@@ -1,0 +1,173 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HumveeDrive
+-- Decompile time: 5.60 ms
+
+local Keybinds = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Keybinds"))
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local HullProbe = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("HullProbe"))
+local u40 = {}
+local u41 = nil
+local u42 = 0
+local u43 = 0
+local u44 = nil
+local u45 = nil
+
+local function buildHud() -- Line: 23; upvalues: u44 (ref), u45 (ref), Players (val)
+    u44 = Instance.new("ScreenGui")
+    u44.Name = "HumveeHUD"
+    u44.ResetOnSpawn = false
+    u44.Enabled = false
+    local Frame = Instance.new("Frame")
+    Frame.AnchorPoint = Vector2.new(0.5, 1)
+    Frame.Position = UDim2.new(0.5, 0, 1, -18)
+    Frame.Size = UDim2.fromOffset(660, 58)
+    Frame.BackgroundColor3 = Color3.fromRGB(16, 20, 16)
+    Frame.BackgroundTransparency = 0.3
+    Frame.BorderSizePixel = 0
+    Frame.Parent = u44
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 6)
+    UICorner.Parent = Frame
+
+    local function label(a1, a2, a3) -- Line: 39; upvalues: Frame (val); types: a1: number, a2: number, a3: userdata
+        local TextLabel = Instance.new("TextLabel")
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.Size = UDim2.new(1, 0, 0, 24)
+        TextLabel.Position = UDim2.fromOffset(0, a1)
+        TextLabel.Font = Enum.Font.GothamBold
+        TextLabel.TextSize = a2
+        TextLabel.TextColor3 = a3
+        TextLabel.Parent = Frame
+
+        return TextLabel
+    end
+
+    u45 = label(4, 17, Color3.fromRGB(255, 208, 84))
+    local v1 = label(30, 13, Color3.fromRGB(150, 160, 140))
+    v1.Text = "[W/S] Throttle   [A/D] Steer   [Mouse] Aim .50 cal   [LMB] Fire   [U] Unload Troops   [V] Exit"
+    u44.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+end
+
+function u40.IsHumvee(a1) -- Line: 55; types: a1: userdata
+    return 0 < (a1:GetAttribute("Seats") or 0)
+end
+
+function u40.GetDriven() -- Line: 59; upvalues: u41 (ref)
+    return u41
+end
+
+function u40.Stop() -- Line: 63; upvalues: u41 (ref), u43 (ref), u44 (ref)
+    u41 = nil
+    u43 = 0
+
+    if u44 then
+        u44.Enabled = false
+    end
+end
+
+local function key(a1) -- Line: 71; upvalues: UserInputService (val)
+    return UserInputService:IsKeyDown(a1)
+end
+
+function u40.Update(a1, a2, a3, a4)
+    -- Line: 76
+    -- upvalues: u40 (val), u41 (ref), u42 (ref), u43 (ref), u44 (ref), UserInputService (val), Keybinds (val)
+    -- upvalues: HullProbe (val), u45 (ref)
+    -- types: a1: userdata, a2: userdata, a3: userdata, a4: number
+    local v1
+
+    if not u40.IsHumvee(a1) then
+        return false
+    end
+
+    if u41 ~= a1 then
+        u41 = a1
+        _, v1 = a3.CFrame:ToEulerAnglesYXZ()
+        u42 = v1
+        u43 = 0
+        u44.Enabled = true
+    end
+
+    local v2 = 0
+    v1 = 0
+
+    if not UserInputService:GetFocusedTextBox() then
+        if UserInputService:IsKeyDown((Keybinds.Key("Forward"))) then
+            v2 = v2 + 1
+        end
+
+        if UserInputService:IsKeyDown((Keybinds.Key("Back"))) then
+            v2 = v2 - 0.45
+        end
+
+        if UserInputService:IsKeyDown((Keybinds.Key("Left"))) then
+            v1 = v1 + 1
+        end
+
+        if UserInputService:IsKeyDown((Keybinds.Key("Right"))) then
+            v1 = v1 - 1
+        end
+    end
+
+    local v3 = HullProbe.Kind(a1)
+    local v4 = if v2 == 0 then math.sign(u43) else math.sign(v2)
+
+    if v3
+        and v4 ~= 0
+        and HullProbe.Ahead(a3.Position, CFrame.Angles(0, u42, 0).LookVector * v4, v3.hw, v3.hl + 2) then
+        v2 = 0
+
+        if 0 < u43 * v4 then
+            u43 = 0
+        end
+    end
+
+    local v5 = u43
+    local v6 = v2 - u43
+    local v7 = a4 * -1.8
+    u43 = v5
+        + math.clamp(v6, v7, (if a1:GetAttribute("ConfigKey") ~= "JLTV" or not (u43 >= 0) then 1.8 else (1 - u43 * 0.7 * u43) * 0.42) * a4)
+    v4 = math.abs(u43)
+    v5 = u42
+    v6 = v1 * 1.2217304763960306 * math.clamp(v4 * 1.6, 0.25, 1) * a4
+    u42 = v5 + v6 * (if not (u43 < -0.02) then 1 else -1)
+    v4 = (CFrame.new(a3.Position)) * CFrame.Angles(0, u42, 0)
+    a3.CFrame = v4
+
+    a2:Move(v4.LookVector * u43, false)
+
+    u45.Text = ("%s  |  %d MPH  |  GUNNER: AUTO-ENGAGING  |  TROOPS %d/%d"):format(if a1:GetAttribute("ConfigKey") == "Stryker" then "M1126 STRYKER" else if a1:GetAttribute("ConfigKey") == "JLTV" then "M1278 JLTV" else if a1:GetAttribute("ConfigKey") == "Dragoon" then "M1296 DRAGOON  |  30 MM " .. (tostring((a1:GetAttribute("AmmoMode")) or "AUTO")) .. " [N]" else if a1:GetAttribute("ConfigKey") ~= "Bradley" then "M1151 HUMVEE" else "M2A3 BRADLEY  |  25 MM " .. (tostring((a1:GetAttribute("AmmoMode")) or "AUTO")) .. " [N]", math.floor(a3.AssemblyLinearVelocity.Magnitude * 1.4), a1:GetAttribute("Passengers") or 0, a1:GetAttribute("Seats") or 3)
+
+    if a1:GetAttribute("ManualGunner") == true then
+        u45.Text = u45.Text:gsub("GUNNER: AUTO%-ENGAGING", "GUNNER: YOU - [LMB] FIRE")
+    end
+
+    if a1:GetAttribute("ConfigKey") == "SupplyTruck" or a1:GetAttribute("ConfigKey") == "HEMTT" then
+        u45.Text = (u45.Text:gsub("M1151 HUMVEE", if a1:GetAttribute("Variant") ~= "HEMTT" then "M1083 SUPPLY TRUCK" else "M977 HEMTT")):gsub("GUNNER: AUTO%-ENGAGING", (("UNARMED  |  AMMO %d/%d"):format(math.floor(((a1:GetAttribute("SupplyStock")) or 0) + 0.5), (a1:GetAttribute("SupplyMax")) or 0)))
+    end
+
+    if a1:GetAttribute("Winchester") == true then
+        u45.Text = u45.Text:gsub("GUNNER: [^|]+", "GUNNER: NO AMMO - RESUPPLY [B]  ")
+    end
+
+    v5 = u45
+    local v8 = if not v4 then Color3.fromRGB(255, 208, 84) else Color3.fromRGB(235, 45, 40)
+    v5.TextColor3 = v8
+
+    return true
+end
+
+function u40.Init() -- Line: 116; upvalues: buildHud (val), u44 (ref), u41 (ref), u40 (val)
+    buildHud()
+
+    ;(require((script.Parent:WaitForChild("PilotGuard")))).Own(
+        "Humvee",
+        u44,
+        function() -- Line: 118; upvalues: u41 (upval)
+            return u41 ~= nil
+        end,
+        u40.Stop
+    )
+end
+
+return u40

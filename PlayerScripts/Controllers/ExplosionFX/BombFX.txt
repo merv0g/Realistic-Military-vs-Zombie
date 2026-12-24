@@ -1,0 +1,450 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ExplosionFX.BombFX
+-- Decompile time: 12.45 ms
+
+local v1
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+
+game:GetService("RunService")
+game:GetService("TweenService")
+
+local BlastExtras = require(script.Parent:WaitForChild("BlastExtras"))
+local v2 = {}
+local u34 = 0
+local u35 = {}
+local u36 = nil
+
+local function part(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 26
+    -- types: a1: userdata, a3: vector, a4: userdata, a5: CFrame, a7: number
+    local Part = Instance.new("Part")
+    Part.Shape = a2
+    Part.Size = a3
+    Part.CFrame = a4
+    Part.Color = a5
+    Part.Material = a6
+    Part.Transparency = a7
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Parent = a1
+
+    return Part
+end
+
+local function tw(a1, a2, a3, a4) -- Line: 43; upvalues: GamePause (val); types: a1: userdata, a2: number, a3: table
+    local Tween = GamePause.Tween
+    local new = TweenInfo.new
+
+    Tween(a1, new(a2, a4 or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), a3):Play()
+end
+
+local function stepChunks(a1) -- Line: 47; upvalues: u35 (val), u36 (ref); types: a1: number
+    local v1, v2
+    local v3 = a1
+
+    for i = #u35, 1, -1 do
+        v1 = u35[i]
+        v1.life = v1.life - v3
+
+        if not v1.landed then
+            v1.vel = v1.vel + Vector3.new(0, -80, 0) * v3
+            v1.ang = v1.ang + v1.rot * v3
+            v2 = v1.part.Position + v1.vel * v3
+
+            if v2.Y <= v1.groundY + 0.3 and v1.vel.Y < 0 then
+                v2 = Vector3.new(v2.X, v1.groundY + 0.3, v2.Z)
+                v1.landed = true
+            end
+
+            v1.part.CFrame = (CFrame.new(v2))
+                * CFrame.Angles(v1.ang.X, v1.ang.Y, v1.ang.Z)
+        end
+
+        if v1.life <= 0 then
+            v1.part:Destroy()
+            table.remove(u35, i)
+        end
+    end
+
+    if #u35 == 0 and u36 then
+        u36:Disconnect()
+
+        u36 = nil
+    end
+end
+
+local function emitter(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 72
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: Color3, a6: Color3, a7: number
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = a2
+    ParticleEmitter.Color = a3
+    ParticleEmitter.Size = a4
+    ParticleEmitter.Lifetime = a5
+    ParticleEmitter.Speed = a6
+    ParticleEmitter.SpreadAngle = Vector2.new(a7, a7)
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.Rotation = NumberRange.new(0, 360)
+    ParticleEmitter.RotSpeed = NumberRange.new(-35, 35)
+    ParticleEmitter.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.15),
+        NumberSequenceKeypoint.new(0.7, 0.55),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+function v2.Play(a1, a2, a3, a4, a5, a6)
+    -- Line: 88
+    -- upvalues: u34 (ref), GamePause (val), emitter (val), u35 (val), u36 (ref), stepChunks (val), BlastExtras (val)
+    -- types: a1: userdata, a2: vector, a3: number, a4: string?, a5: number, a6: function
+    local Block_2, Slate, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11
+    local u827 = math.clamp(math.max(a3, if not (a4 == "Napalm") then 16 else 24), 14, 40)
+    local u475 = u34 >= 4
+    u34 = u34 + 1
+
+    GamePause.Delay(
+        7,
+        function() -- Line: 93; upvalues: u34 (upval)
+            u34 = u34 - 1
+        end
+    )
+
+    local Ball = Enum.PartType.Ball
+    local v12 = CFrame.new(a2 + Vector3.new(0, 1.5, 0))
+    local v13 = Color3.fromRGB(255, 250, 235)
+    local Neon = Enum.Material.Neon
+    local u49 = Instance.new("Part")
+    u49.Shape = Ball
+    u49.Size = Vector3.new(2, 2, 2)
+    u49.CFrame = v12
+    u49.Color = v13
+    u49.Material = Neon
+    u49.Transparency = 0
+    u49.Anchored = true
+    u49.CanCollide = false
+    u49.CanQuery = false
+    u49.CanTouch = false
+    u49.CastShadow = false
+    u49.Parent = a1
+    local v14 = {Size = Vector3.new(1, 1, 1) * u827 * 0.9}
+
+    GamePause.Tween(u49, TweenInfo.new(0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v14):Play()
+
+    GamePause.Delay(
+        0.07,
+        function() -- Line: 101; upvalues: u49 (val), u827 (val), GamePause (upval)
+            local v1 = {
+                Transparency = 1,
+                Size = Vector3.new(1, 1, 1) * u827 * 1.15,
+                Color = Color3.fromRGB(255, 160, 60),
+            }
+            local Sine = Enum.EasingStyle.Sine
+            local Tween = GamePause.Tween
+            local new = TweenInfo.new
+
+            Tween(u49, new(0.18, Sine or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v1):Play()
+        end
+    )
+
+    local PointLight = Instance.new("PointLight")
+    PointLight.Color = Color3.fromRGB(255, 200, 130)
+    PointLight.Range = math.min(u827 * 6, 60)
+    PointLight.Brightness = 25
+    PointLight.Shadows = false
+    PointLight.Parent = u49
+    local Sine = Enum.EasingStyle.Sine
+    local Tween_2 = GamePause.Tween
+    local new = TweenInfo.new
+
+    Tween_2(
+        PointLight,
+        new(1.1, Sine or Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Brightness = 0}
+    ):Play()
+
+    GamePause.Delay(
+        1.2,
+        function() -- Line: 111; upvalues: u49 (val)
+            u49:Destroy()
+        end
+    )
+
+    local Ball_2 = Enum.PartType.Ball
+    v13 = CFrame.new(a2 + Vector3.new(0, 0.5, 0))
+    local v15 = Color3.fromRGB(255, 244, 225)
+    local ForceField = Enum.Material.ForceField
+    local u140 = Instance.new("Part")
+    u140.Shape = Ball_2
+    u140.Size = Vector3.new(3, 3, 3)
+    u140.CFrame = v13
+    u140.Color = v15
+    u140.Material = ForceField
+    u140.Transparency = 0.3
+    u140.Anchored = true
+    u140.CanCollide = false
+    u140.CanQuery = false
+    u140.CanTouch = false
+    u140.CastShadow = false
+    u140.Parent = a1
+    v12 = {Transparency = 1, Size = Vector3.new(1, 1, 1) * u827 * 4.2}
+
+    GamePause.Tween(u140, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v12):Play()
+
+    GamePause.Delay(
+        0.4,
+        function() -- Line: 118; upvalues: u140 (val)
+            u140:Destroy()
+        end
+    )
+
+    local Block = Enum.PartType.Block
+    v15 = CFrame.new(a2 + Vector3.new(0, 0.5, 0))
+    local v16 = Color3.new()
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    local u183 = Instance.new("Part")
+    u183.Shape = Block
+    u183.Size = Vector3.new(1, 1, 1)
+    u183.CFrame = v15
+    u183.Color = v16
+    u183.Material = SmoothPlastic
+    u183.Transparency = 1
+    u183.Anchored = true
+    u183.CanCollide = false
+    u183.CanQuery = false
+    u183.CanTouch = false
+    u183.CastShadow = false
+    u183.Parent = a1
+    v13 = emitter(
+        u183,
+        "rbxasset://textures/particles/fire_main.dds",
+        ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 246, 205)),
+            ColorSequenceKeypoint.new(0.35, Color3.fromRGB(255, 150, 50)),
+            (ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 45, 12))),
+        }),
+        NumberSequence.new({
+            NumberSequenceKeypoint.new(0, u827 * 0.35),
+            NumberSequenceKeypoint.new(0.25, u827 * 0.8),
+            (NumberSequenceKeypoint.new(1, u827 * 0.55)),
+        }),
+        NumberRange.new(0.35, 0.8),
+        NumberRange.new(u827 * 0.9, u827 * 2),
+        180
+    )
+    local Sphere = Enum.ParticleEmitterShape.Sphere
+    local Outward = Enum.ParticleEmitterShapeInOut.Outward
+    v13.Shape = Sphere
+    v13.ShapeInOut = Outward
+    local v17 = Vector3.new(0, u827 * 1.2, 0)
+    v13.Drag = 7
+    v13.LightEmission = 0.8
+    v13.Acceleration = v17
+
+    v13:Emit(if not u475 then 34 else 16)
+
+    v13 = emitter(
+        u183,
+        "rbxasset://textures/particles/fire_main.dds",
+        ColorSequence.new(Color3.fromRGB(255, 196, 105), Color3.fromRGB(160, 48, 14)),
+        NumberSequence.new({
+            NumberSequenceKeypoint.new(0, u827 * 0.55),
+            (NumberSequenceKeypoint.new(1, u827 * 0.2)),
+        }),
+        NumberRange.new(0.6, 1.1),
+        NumberRange.new(u827 * 0.4, u827 * 0.9),
+        35
+    )
+    v17 = Vector3.new(0, u827 * 1.8, 0)
+    v13.Drag = 1.5
+    v13.LightEmission = 0.6
+    v13.Acceleration = v17
+
+    v13:Emit(if not u475 then 14 else 6)
+
+    v13 = emitter(
+        u183,
+        "rbxasset://textures/particles/smoke_main.dds",
+        ColorSequence.new(Color3.fromRGB(98, 84, 66), Color3.fromRGB(58, 52, 46)),
+        NumberSequence.new({
+            NumberSequenceKeypoint.new(0, u827 * 0.35),
+            NumberSequenceKeypoint.new(0.4, u827 * 0.8),
+            (NumberSequenceKeypoint.new(1, u827 * 1.25)),
+        }),
+        NumberRange.new(1.6, 2.8),
+        NumberRange.new(u827 * 2.4, u827 * 4.2),
+        16
+    )
+    v16 = Vector3.new(0, -u827 * 0.6, 0)
+    v13.Drag = 2.2
+    v13.Acceleration = v16
+    v13.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.05),
+        NumberSequenceKeypoint.new(0.6, 0.35),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+
+    v13:Emit(if not u475 then 20 else 8)
+
+    for i = 1, if not u475 then 8 else 4 do
+        v13 = Instance.new("Attachment")
+        v13.CFrame = CFrame.Angles(0, i * 3.141592653589793 * 2 / (if not u475 then 8 else 4), 0)
+        v13.Parent = u183
+        v1 = emitter(
+            v13,
+            "rbxasset://textures/particles/smoke_main.dds",
+            ColorSequence.new(Color3.fromRGB(150, 136, 116), Color3.fromRGB(104, 96, 86)),
+            NumberSequence.new({
+                NumberSequenceKeypoint.new(0, u827 * 0.45),
+                (NumberSequenceKeypoint.new(1, u827 * 1.4)),
+            }),
+            NumberRange.new(1.4, 2.4),
+            NumberRange.new(u827 * 2, u827 * 3.2),
+            22
+        )
+        v1.EmissionDirection = Enum.NormalId.Front
+        v1.Drag = 2.6
+        v1.Acceleration = Vector3.new(0, 1.5, 0)
+
+        v1:Emit(3)
+    end
+
+    local u515 = emitter(
+        u183,
+        "rbxasset://textures/particles/smoke_main.dds",
+        ColorSequence.new(Color3.fromRGB(28, 26, 24), Color3.fromRGB(78, 72, 66)),
+        NumberSequence.new({
+            NumberSequenceKeypoint.new(0, u827 * 0.5),
+            (NumberSequenceKeypoint.new(1, u827 * 1.7)),
+        }),
+        NumberRange.new(4.5, 7),
+        NumberRange.new(6, 14),
+        20
+    )
+    u515.Acceleration = Vector3.new(0, 3, 0)
+    u515.Drag = 1.5
+
+    GamePause.Delay(
+        0.35,
+        function() -- Line: 164; upvalues: u515 (val), u475 (val)
+            u515:Emit(if not u475 then 16 else 8)
+
+            u515.Rate = if not u475 then 14 else 8
+        end
+    )
+
+    GamePause.Delay(
+        3.5,
+        function() -- Line: 168; upvalues: u515 (val)
+            u515.Rate = 0
+        end
+    )
+
+    if v11 then
+        local u574 = emitter(
+            u183,
+            "rbxasset://textures/particles/fire_main.dds",
+            ColorSequence.new(Color3.fromRGB(255, 190, 70), Color3.fromRGB(230, 50, 10)),
+            NumberSequence.new({
+                NumberSequenceKeypoint.new(0, u827 * 0.3),
+                (NumberSequenceKeypoint.new(1, u827 * 0.05)),
+            }),
+            NumberRange.new(0.8, 1.6),
+            NumberRange.new(2, 8),
+            80
+        )
+        u574.LightEmission = 1
+        u574.Rate = 40
+
+        GamePause.Delay(
+            3,
+            function() -- Line: 178; upvalues: u574 (val)
+                u574.Rate = 0
+            end
+        )
+    end
+
+    GamePause.Delay(
+        12,
+        function() -- Line: 182; upvalues: u183 (val)
+            u183:Destroy()
+        end
+    )
+
+    for j = 1, if not u475 then math.clamp(math.floor(u827 * 0.6), 8, 16) else 5 do
+        v2 = math.random() * 3.141592653589793 * 2
+        v3 = u827 * (0.8 + math.random() * 1.6)
+        v4 = 0.5 + math.random() * 1.3
+        v5 = 30 + math.random(0, 35)
+        Block_2 = Enum.PartType.Block
+        v7 = Vector3.new(v4, v4 * (0.5 + math.random()), v4)
+        v8 = CFrame.new(v18 + Vector3.new(0, 1.5, 0))
+        v9 = Color3.fromRGB(v5, v5 - 3, v5 - 6)
+        Slate = Enum.Material.Slate
+        v6 = Instance.new("Part")
+        v6.Shape = Block_2
+        v6.Size = v7
+        v6.CFrame = v8
+        v6.Color = v9
+        v6.Material = Slate
+        v6.Transparency = 0
+        v6.Anchored = true
+        v6.CanCollide = false
+        v6.CanQuery = false
+        v6.CanTouch = false
+        v6.CastShadow = false
+        v6.Parent = v19
+
+        table.insert(
+            u35,
+            {
+                ang = Vector3.new(0, 0, 0),
+                landed = false,
+                part = v6,
+                vel = Vector3.new(math.cos(v2) * v3 * 1.6, 45 + math.random() * 55, (math.sin(v2)) * v3 * 1.6),
+                rot = Vector3.new(math.random() * 12 - 6, math.random() * 12 - 6, (math.random()) * 12 - 6),
+                groundY = v18.Y,
+                life = 5 + math.random() * 2,
+            }
+        )
+    end
+
+    if not u36 then
+        u36 = GamePause.Heartbeat:Connect(stepChunks)
+    end
+
+    v16 = BlastExtras.Begin() and not u475
+    BlastExtras.Sparks(v19, v18, u827, if not u475 then 40 else 14)
+    BlastExtras.Flash(v10, u827 * 1.6)
+
+    if v16 then
+        BlastExtras.Dust(v19, v18, u827)
+        BlastExtras.Scorch(v19, v18, u827 * 1.2)
+        BlastExtras.Afterglow(v19, v18, u827, if not v11 then 3.5 else 6)
+    end
+
+    if v10 < 450 then
+        local u829 = (1 - v10 / 450) * u827 * 0.075
+        a6(u829)
+
+        GamePause.Delay(
+            0.15,
+            function() -- Line: 218; upvalues: a6 (val), u829 (val)
+                a6(u829 * 0.6)
+            end
+        )
+
+        GamePause.Delay(
+            0.35,
+            function() -- Line: 221; upvalues: a6 (val), u829 (val)
+                a6(u829 * 0.35)
+            end
+        )
+    end
+end
+
+return v2

@@ -1,0 +1,449 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionCine.Showcase.Card
+-- Decompile time: 12.79 ms
+
+local Players = game:GetService("Players")
+local u5 = {}
+u5.__index = u5
+local fromRGB = Color3.fromRGB
+local u12 = fromRGB(255, 184, 76)
+local u18 = fromRGB(236, 240, 232)
+local u24 = fromRGB(168, 176, 160)
+local u29 = fromRGB(120, 200, 120)
+local u30 = {"ARMOR", "FIREPOWER", "SPEED"}
+
+local function frame(a1, a2, a3, a4) -- Line: 15; types: a1: userdata, a2: string, a3: userdata, a4: number
+    local Frame = Instance.new("Frame")
+    Frame.Name = a2
+    Frame.BackgroundColor3 = a3
+    Frame.BackgroundTransparency = a4
+    Frame.BorderSizePixel = 0
+    Frame.Parent = a1
+
+    return Frame
+end
+
+local function text(a1, a2, a3, a4, a5)
+    -- Line: 22
+    -- upvalues: fromRGB (val)
+    -- types: a1: userdata, a3: number, a4: userdata
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = a2
+    TextLabel.TextSize = a3
+    TextLabel.TextColor3 = a4
+    local Left = a5 or Enum.TextXAlignment.Left
+    local v1 = fromRGB(0, 0, 0)
+    TextLabel.TextXAlignment = Left
+    TextLabel.Text = ""
+    TextLabel.TextStrokeColor3 = v1
+    TextLabel.TextStrokeTransparency = 0.6
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+local function round(a1, a2) -- Line: 30; types: a1: userdata, a2: number
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(a2, 0)
+    UICorner.Parent = a1
+end
+
+local function clamp01(a1) -- Line: 35; types: a1: number
+    return (math.clamp(a1, 0, 1))
+end
+
+local function ramp(a1, a2, a3) -- Line: 36; types: a1: number, a2: number, a3: number
+    return (math.clamp((a1 - a2) / (a3 - a2), 0, 1))
+end
+
+local function ease(a1) -- Line: 37; types: a1: number
+    return 1 - (1 - a1) ^ 3
+end
+
+function u5.New(a1)
+    -- Line: 39
+    -- upvalues: u5 (val), fromRGB (val), u12 (val), u18 (val), u24 (val), u30 (val), Players (val)
+    local GothamBold_4, Left_6, UICorner_3, v1, v2, v3, v4, v5
+    local v6 = {info = a1}
+    local v7 = setmetatable(v6, u5)
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "UnitShowcaseGui"
+    ScreenGui.DisplayOrder = 60
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    v7.gui = ScreenGui
+    local v8 = fromRGB(0, 0, 0)
+    local v9 = Instance.new("Frame")
+    v9.Name = "BarTop"
+    v9.BackgroundColor3 = v8
+    v9.BackgroundTransparency = 0
+    v9.BorderSizePixel = 0
+    v9.Parent = ScreenGui
+    v8 = fromRGB(0, 0, 0)
+    local v10 = Instance.new("Frame")
+    v10.Name = "BarBottom"
+    v10.BackgroundColor3 = v8
+    v10.BackgroundTransparency = 0
+    v10.BorderSizePixel = 0
+    v10.Parent = ScreenGui
+    v8 = Vector2.new(0, 1)
+    local v11 = UDim2.fromScale(0, 1)
+    v10.AnchorPoint = v8
+    v10.Position = v11
+    v7.top = v9
+    v7.bot = v10
+    v8 = fromRGB(8, 10, 12)
+    v10 = Instance.new("Frame")
+    v10.Name = "TitleCard"
+    v10.BackgroundColor3 = v8
+    v10.BackgroundTransparency = 1
+    v10.BorderSizePixel = 0
+    v10.Parent = ScreenGui
+    v8 = Vector2.new(0, 0.5)
+    v11 = UDim2.new(0, 48, 0.5, -20)
+    local v12 = UDim2.fromOffset(430, 238)
+    v10.AnchorPoint = v8
+    v10.Position = v11
+    v10.Size = v12
+    v10.ZIndex = 2
+    v9 = Instance.new("UICorner")
+    v9.CornerRadius = UDim.new(0.03, 0)
+    v9.Parent = v10
+    v8 = Instance.new("Frame")
+    v8.Name = "Edge"
+    v8.BackgroundColor3 = u12
+    v8.BackgroundTransparency = 1
+    v8.BorderSizePixel = 0
+    v8.Parent = v10
+    v8.Size = (UDim2.new(0, 4, 1, 0))
+    v8.ZIndex = 3
+    v7.plate = v10
+    v7.edge = v8
+    local GothamBlack = Enum.Font.GothamBlack
+    v11 = Instance.new("TextLabel")
+    v11.BackgroundTransparency = 1
+    v11.Font = GothamBlack
+    v11.TextSize = 13
+    v11.TextColor3 = u12
+    local Left = Enum.TextXAlignment.Left
+    local v13 = fromRGB(0, 0, 0)
+    v11.TextXAlignment = Left
+    v11.Text = ""
+    v11.TextStrokeColor3 = v13
+    v11.TextStrokeTransparency = 0.6
+    v11.Parent = v10
+    v7.kicker = v11
+    local kicker = v7.kicker
+    local kicker_2 = v7.kicker
+    local kicker_3 = v7.kicker
+    local v14 = UDim2.fromOffset(22, 14)
+    local v15 = UDim2.new(1, -36, 0, 16)
+    kicker.Position = v14
+    kicker_2.Size = v15
+    kicker_3.ZIndex = 3
+    local GothamBlack_2 = Enum.Font.GothamBlack
+    v11 = Instance.new("TextLabel")
+    v11.BackgroundTransparency = 1
+    v11.Font = GothamBlack_2
+    v11.TextSize = 30
+    v11.TextColor3 = u18
+    local Left_2 = Enum.TextXAlignment.Left
+    v13 = fromRGB(0, 0, 0)
+    v11.TextXAlignment = Left_2
+    v11.Text = ""
+    v11.TextStrokeColor3 = v13
+    v11.TextStrokeTransparency = 0.6
+    v11.Parent = v10
+    v7.name = v11
+    local name = v7.name
+    local name_2 = v7.name
+    local name_3 = v7.name
+    v14 = UDim2.fromOffset(22, 34)
+    v15 = UDim2.new(1, -36, 0, 38)
+    name.Position = v14
+    name_2.Size = v15
+    name_3.ZIndex = 3
+    v7.name.TextScaled = true
+    local UITextSizeConstraint = Instance.new("UITextSizeConstraint")
+    local name_4 = v7.name
+    UITextSizeConstraint.MaxTextSize = 30
+    UITextSizeConstraint.Parent = name_4
+    local GothamBold = Enum.Font.GothamBold
+    v11 = Instance.new("TextLabel")
+    v11.BackgroundTransparency = 1
+    v11.Font = GothamBold
+    v11.TextSize = 16
+    v11.TextColor3 = u24
+    local Left_3 = Enum.TextXAlignment.Left
+    v13 = fromRGB(0, 0, 0)
+    v11.TextXAlignment = Left_3
+    v11.Text = ""
+    v11.TextStrokeColor3 = v13
+    v11.TextStrokeTransparency = 0.6
+    v11.Parent = v10
+    v7.role = v11
+    local role = v7.role
+    local role_2 = v7.role
+    local role_3 = v7.role
+    v14 = UDim2.fromOffset(22, 74)
+    v15 = UDim2.new(1, -36, 0, 20)
+    role.Position = v14
+    role_2.Size = v15
+    role_3.ZIndex = 3
+    v7.rows = {}
+    v12 = nil
+    local v16 = nil
+
+    for i, j in u30, v12, v16 do
+        v8 = 108 + (i - 1) * 40
+        GothamBold_4 = Enum.Font.GothamBold
+        v13 = Instance.new("TextLabel")
+        v13.BackgroundTransparency = 1
+        v13.Font = GothamBold_4
+        v13.TextSize = 12
+        v13.TextColor3 = u24
+        Left_6 = Enum.TextXAlignment.Left
+        v3 = fromRGB(0, 0, 0)
+        v13.TextXAlignment = Left_6
+        v13.Text = ""
+        v13.TextStrokeColor3 = v3
+        v13.TextStrokeTransparency = 0.6
+        v13.Parent = v10
+        v1 = UDim2.fromOffset(22, v8)
+        v2 = UDim2.fromOffset(120, 14)
+        v13.Text = j
+        v13.Position = v1
+        v13.Size = v2
+        v13.ZIndex = 3
+        v1 = {}
+
+        for k = 1, 5 do
+            v4 = "Seg" .. i .. k
+            v5 = fromRGB(60, 66, 62)
+            v3 = Instance.new("Frame")
+            v3.Name = v4
+            v3.BackgroundColor3 = v5
+            v3.BackgroundTransparency = 1
+            v3.BorderSizePixel = 0
+            v3.Parent = v10
+            v4 = UDim2.fromOffset((k - 1) * 76 + 22, v8 + 18)
+            v5 = UDim2.fromOffset(70, 10)
+            v3.Position = v4
+            v3.Size = v5
+            v3.ZIndex = 3
+            UICorner_3 = Instance.new("UICorner")
+            UICorner_3.CornerRadius = UDim.new(0.3, 0)
+            UICorner_3.Parent = v3
+            v1[k] = v3
+        end
+
+        v7.rows[i] = {label = v13, segs = v1}
+    end
+
+    v11 = fromRGB(10, 12, 14)
+    v10 = Instance.new("Frame")
+    v10.Name = "Radio"
+    v10.BackgroundColor3 = v11
+    v10.BackgroundTransparency = 1
+    v10.BorderSizePixel = 0
+    v10.Parent = ScreenGui
+    v11 = Vector2.new(0.5, 1)
+    v12 = UDim2.new(0.5, 0, 0.885, 0)
+    v16 = UDim2.new(0.56, 0, 0, 62)
+    v10.AnchorPoint = v11
+    v10.Position = v12
+    v10.Size = v16
+    v10.ZIndex = 2
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0.08, 0)
+    UICorner.Parent = v10
+    v7.radio = v10
+    local GothamBlack_3 = Enum.Font.GothamBlack
+    v11 = Instance.new("TextLabel")
+    v11.BackgroundTransparency = 1
+    v11.Font = GothamBlack_3
+    v11.TextSize = 13
+    v11.TextColor3 = u12
+    local Left_4 = Enum.TextXAlignment.Left
+    v13 = fromRGB(0, 0, 0)
+    v11.TextXAlignment = Left_4
+    v11.Text = ""
+    v11.TextStrokeColor3 = v13
+    v11.TextStrokeTransparency = 0.6
+    v11.Parent = v10
+    v7.who = v11
+    local who = v7.who
+    local who_2 = v7.who
+    local who_3 = v7.who
+    v14 = UDim2.fromOffset(18, 8)
+    v15 = UDim2.new(1, -36, 0, 16)
+    who.Position = v14
+    who_2.Size = v15
+    who_3.ZIndex = 3
+    local GothamBold_2 = Enum.Font.GothamBold
+    v11 = Instance.new("TextLabel")
+    v11.BackgroundTransparency = 1
+    v11.Font = GothamBold_2
+    v11.TextSize = 18
+    v11.TextColor3 = u18
+    local Left_5 = Enum.TextXAlignment.Left
+    v13 = fromRGB(0, 0, 0)
+    v11.TextXAlignment = Left_5
+    v11.Text = ""
+    v11.TextStrokeColor3 = v13
+    v11.TextStrokeTransparency = 0.6
+    v11.Parent = v10
+    v7.line = v11
+    local line = v7.line
+    local line_2 = v7.line
+    local line_3 = v7.line
+    v14 = UDim2.fromOffset(18, 27)
+    v15 = UDim2.new(1, -36, 0, 26)
+    line.Position = v14
+    line_2.Size = v15
+    line_3.ZIndex = 3
+    v7.line.TextScaled = true
+    v10 = Instance.new("UITextSizeConstraint")
+    local line_4 = v7.line
+    v10.MaxTextSize = 18
+    v10.Parent = line_4
+    v10 = Instance.new("TextButton")
+    local GothamBold_3 = Enum.Font.GothamBold
+    v10.Name = "SkipCinematic"
+    v10.Text = "SKIP CINEMATIC  ›"
+    v10.Font = GothamBold_3
+    v10.TextSize = 14
+    v10.ZIndex = 8
+    v11 = Vector2.new(1, 1)
+    v12 = UDim2.new(1, -28, 1, -22)
+    v16 = UDim2.fromOffset(190, 38)
+    v10.AnchorPoint = v11
+    v10.Position = v12
+    v10.Size = v16
+    v10.BackgroundColor3 = (fromRGB(20, 22, 25))
+    v10.BackgroundTransparency = 0.15
+    v10.TextColor3 = u24
+    v10.AutoButtonColor = true
+    v10.Parent = ScreenGui
+    local UICorner_2 = Instance.new("UICorner")
+    UICorner_2.CornerRadius = UDim.new(0.15, 0)
+    UICorner_2.Parent = v10
+    v7.skip = v10
+    v12 = fromRGB(0, 0, 0)
+    v11 = Instance.new("Frame")
+    v11.Name = "Fade"
+    v11.BackgroundColor3 = v12
+    v11.BackgroundTransparency = 1
+    v11.BorderSizePixel = 0
+    v11.Parent = ScreenGui
+    v7.fade = v11
+    local fade = v7.fade
+    local fade_2 = v7.fade
+    fade.Size = (UDim2.fromScale(1, 1))
+    fade_2.ZIndex = 20
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+    v7:Show(0)
+
+    return v7
+end
+
+function u5.Fade(a1, a2) -- Line: 104; types: a1: table, a2: number
+    a1.fade.BackgroundTransparency = 1 - math.clamp(a2, 0, 1)
+end
+
+function u5:Show(a2) -- Line: 106; upvalues: fromRGB (val), u12 (val), u29 (val); types: self: table, a2: number
+    local v1, v2, v3, v4, v5, v6, v7, v8
+    local info = self.info
+    local dur = self.info.dur
+    local v9 = (1 - (1 - math.clamp((a2 - 0) / 0.5, 0, 1)) ^ 3) * 0.085
+    local v10 = dur - 0.35
+    local v11 = v9 * (1 - math.clamp((a2 - v10) / (dur - v10), 0, 1))
+    local top = self.top
+    local bot = self.bot
+    local v12 = UDim2.fromScale(1, v11)
+    v10 = UDim2.fromScale(1, v11)
+    top.Size = v12
+    bot.Size = v10
+    v9 = 1 - (1 - math.clamp((a2 - 0.7) / 0.5, 0, 1)) ^ 3
+    v10 = dur - 0.6
+    local v13 = dur - 0.25
+    v11 = v9 * (1 - math.clamp((a2 - v10) / (v13 - v10), 0, 1))
+    v9 = (1 - (1 - (1 - math.clamp((a2 - 0.7) / 0.6000000000000001, 0, 1)) ^ 3)) * -40
+    self.plate.Position = UDim2.new(0, v9 + 48, 0.5, -20)
+    local plate = self.plate
+    local edge = self.edge
+    v10 = 1 - v11 * 0.72
+    v13 = 1 - v11
+    plate.BackgroundTransparency = v10
+    edge.BackgroundTransparency = v13
+    local kicker = self.kicker
+    local name = self.name
+    local role = self.role
+    local kicker_2 = info.kicker
+    local name_2 = info.name
+    local role_2 = info.role
+    kicker.Text = kicker_2
+    name.Text = name_2
+    role.Text = role_2
+
+    for i, j in {self.kicker, self.name, self.role} do
+        v1 = 1 - v11
+        v2 = 1 - v11 * 0.4
+        j.TextTransparency = v1
+        j.TextStrokeTransparency = v2
+    end
+
+    local rows = self.rows
+    v12 = nil
+    v10 = nil
+    local v14, v15 = a2, self
+
+    for k, n in rows, v12, v10 do
+        n.label.TextTransparency = 1 - v11
+        v9 = math.clamp(math.floor((tonumber(info.stats[k])) or 0), 0, 5)
+        v4 = 1.3 + k * 0.18
+        v5 = 2.1 + k * 0.18
+        v1 = (1 - (1 - math.clamp((v14 - v4) / (v5 - v4), 0, 1)) ^ 3) * v9
+        v3 = nil
+        v4 = nil
+
+        for m, i5 in n.segs, v3, v4 do
+            v6 = math.clamp(v1 - (m - 1), 0, 1)
+            v7 = fromRGB(60, 66, 62)
+            v8 = if not (v9 >= 4) then u29 else u12
+            i5.BackgroundColor3 = v7:Lerp(v8, v6)
+            i5.BackgroundTransparency = 1 - v11 * (v6 * 0.45 + 0.55)
+        end
+    end
+
+    local v16 = 1 - (1 - math.clamp((v14 - 1.5) / 0.3999999999999999, 0, 1)) ^ 3
+    v13 = dur - 0.6
+    local v17 = dur - 0.25
+    v11 = v16 * (1 - math.clamp((v14 - v13) / (v17 - v13), 0, 1))
+    v15.radio.BackgroundTransparency = 1 - v11 * 0.85
+    local who = v15.who
+    local who_2 = v15.who
+    v10 = "RADIO  //  " .. info.who
+    v13 = 1 - v11
+    who.Text = v10
+    who_2.TextTransparency = v13
+    local line = info.line
+    local line_2 = v15.line
+    v2 = #line
+    v4 = #line / 42 + 1.7
+    line_2.Text = string.sub(line, 1, (math.floor(v2 * (math.clamp((v14 - 1.7) / (v4 - 1.7), 0, 1)))))
+    local line_3 = v15.line
+    local line_4 = v15.line
+    v10 = 1 - v11
+    v13 = 1 - v11 * 0.4
+    line_3.TextTransparency = v10
+    line_4.TextStrokeTransparency = v13
+end
+
+function u5:Destroy() -- Line: 134
+    self.gui:Destroy()
+end
+
+return u5

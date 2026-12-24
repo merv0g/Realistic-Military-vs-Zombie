@@ -1,0 +1,514 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WeatherController
+-- Decompile time: 10.92 ms
+
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local fromRGB = Color3.fromRGB
+local u26 = {}
+u26.Clear = {
+    Lighting = {
+        Brightness = 3.2,
+        ExposureCompensation = 0.25,
+        ClockTime = 13.5,
+        Ambient = fromRGB(110, 120, 130),
+        OutdoorAmbient = fromRGB(140, 150, 165),
+    },
+    Atmosphere = {
+        Density = 0.2,
+        Haze = 0.5,
+        Offset = 0,
+        Glare = 0.4,
+        Color = fromRGB(170, 200, 235),
+        Decay = fromRGB(120, 150, 190),
+    },
+    Clouds = {Cover = 0.22, Density = 0.35, Color = fromRGB(255, 255, 255)},
+}
+u26.Rain = {
+    rain = 1400,
+    Lighting = {
+        Brightness = 1.4,
+        ExposureCompensation = -0.1,
+        ClockTime = 15,
+        Ambient = fromRGB(72, 80, 92),
+        OutdoorAmbient = fromRGB(88, 98, 112),
+    },
+    Atmosphere = {
+        Density = 0.42,
+        Haze = 2.4,
+        Offset = 0.05,
+        Glare = 0,
+        Color = fromRGB(150, 162, 175),
+        Decay = fromRGB(90, 100, 112),
+    },
+    Clouds = {Cover = 0.92, Density = 0.85, Color = fromRGB(110, 118, 128)},
+}
+u26.Storm = {
+    rain = 2600,
+    lightning = true,
+    Lighting = {
+        Brightness = 0.7,
+        ExposureCompensation = -0.35,
+        ClockTime = 16,
+        Ambient = fromRGB(48, 54, 66),
+        OutdoorAmbient = fromRGB(60, 68, 82),
+    },
+    Atmosphere = {
+        Density = 0.5,
+        Haze = 3.2,
+        Offset = 0.08,
+        Glare = 0,
+        Color = fromRGB(110, 118, 130),
+        Decay = fromRGB(60, 66, 76),
+    },
+    Clouds = {Cover = 1, Density = 1, Color = fromRGB(70, 76, 86)},
+}
+u26.Fog = {
+    Lighting = {
+        Brightness = 1.6,
+        ExposureCompensation = 0,
+        ClockTime = 9,
+        Ambient = fromRGB(110, 115, 120),
+        OutdoorAmbient = fromRGB(130, 136, 142),
+    },
+    Atmosphere = {
+        Density = 0.72,
+        Haze = 5,
+        Offset = 0.2,
+        Glare = 0,
+        Color = fromRGB(205, 210, 215),
+        Decay = fromRGB(170, 176, 182),
+    },
+    Clouds = {Cover = 0.9, Density = 0.6, Color = fromRGB(200, 205, 210)},
+}
+u26.Snow = {
+    snow = 700,
+    Lighting = {
+        Brightness = 1.8,
+        ExposureCompensation = 0.2,
+        ClockTime = 12,
+        Ambient = fromRGB(130, 140, 155),
+        OutdoorAmbient = fromRGB(160, 170, 185),
+    },
+    Atmosphere = {
+        Density = 0.4,
+        Haze = 2.6,
+        Offset = 0.1,
+        Glare = 0,
+        Color = fromRGB(215, 225, 238),
+        Decay = fromRGB(180, 192, 208),
+    },
+    Clouds = {Cover = 0.85, Density = 0.7, Color = fromRGB(225, 230, 238)},
+}
+u26.Sandstorm = {
+    dust = 90,
+    Lighting = {
+        Brightness = 2.4,
+        ExposureCompensation = 0.1,
+        ClockTime = 14,
+        Ambient = fromRGB(140, 105, 70),
+        OutdoorAmbient = fromRGB(170, 128, 84),
+    },
+    Atmosphere = {
+        Density = 0.62,
+        Haze = 4.5,
+        Offset = 0.12,
+        Glare = 0,
+        Color = fromRGB(205, 150, 90),
+        Decay = fromRGB(150, 100, 55),
+    },
+    Clouds = {Cover = 0.5, Density = 0.4, Color = fromRGB(200, 150, 100)},
+}
+u26.Night = {
+    Lighting = {
+        Brightness = 0.35,
+        ExposureCompensation = 0.3,
+        ClockTime = 23,
+        Ambient = fromRGB(26, 32, 52),
+        OutdoorAmbient = fromRGB(36, 44, 70),
+    },
+    Atmosphere = {
+        Density = 0.3,
+        Haze = 1.2,
+        Offset = 0,
+        Glare = 0,
+        Color = fromRGB(60, 74, 110),
+        Decay = fromRGB(30, 36, 60),
+    },
+    Clouds = {Cover = 0.4, Density = 0.4, Color = fromRGB(60, 68, 90)},
+}
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u232 = nil
+local u233 = nil
+local u234 = ""
+local u235 = 0
+local u236 = nil
+local u237 = {}
+
+local function targets() -- Line: 64; upvalues: Lighting (val)
+    return Lighting, (Lighting:FindFirstChildOfClass("Atmosphere")),
+        workspace.Terrain:FindFirstChildOfClass("Clouds")
+end
+
+local function snapshot() -- Line: 68; upvalues: Lighting (val), u26 (val)
+    local v1 = {Lighting = {}, Atmosphere = {}, Clouds = {}}
+    local v2 = {
+        Lighting = Lighting,
+        Atmosphere = Lighting:FindFirstChildOfClass("Atmosphere"),
+        Clouds = workspace.Terrain:FindFirstChildOfClass("Clouds"),
+    }
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in v2, v3, v4 do
+        if j then
+            for k in u26.Clear[i] do
+                v1[i][k] = j[k]
+            end
+        end
+    end
+
+    return v1
+end
+
+local function emitter(a1, a2) -- Line: 81; upvalues: u236 (ref); types: a1: string, a2: table
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Name = a1
+    ParticleEmitter.Rate = 0
+
+    for i, j in a2 do
+        ParticleEmitter[i] = j
+    end
+
+    ParticleEmitter.Parent = u236
+
+    return ParticleEmitter
+end
+
+local function buildFx() -- Line: 89; upvalues: u236 (ref), u237 (val), fromRGB (val)
+    local Part = Instance.new("Part")
+    Part.Name = "WeatherFX"
+    Part.Size = Vector3.new(220, 1, 220)
+    Part.Transparency = 1
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Parent = workspace.CurrentCamera
+    u236 = Part
+    local v1 = {
+        Texture = "rbxasset://textures/particles/sparkles_main.dds",
+        Acceleration = Vector3.new(-6, -30, 0),
+        LightEmission = 0.2,
+        Color = ColorSequence.new(fromRGB(190, 205, 225)),
+        Size = NumberSequence.new(0.2),
+        Transparency = NumberSequence.new(0.35),
+        Lifetime = NumberRange.new(1.5),
+        Speed = NumberRange.new(110, 140),
+        EmissionDirection = Enum.NormalId.Bottom,
+        SpreadAngle = Vector2.new(3, 3),
+        Orientation = Enum.ParticleOrientation.VelocityParallel,
+    }
+    local v2 = Instance.new("ParticleEmitter")
+    v2.Name = "Rain"
+    v2.Rate = 0
+
+    for i, j in v1 do
+        v2[i] = j
+    end
+
+    v2.Parent = u236
+    u237.rain = v2
+    v1 = {
+        Texture = "rbxasset://textures/particles/smoke_main.dds",
+        Acceleration = Vector3.new(5, -3, 2),
+        LightEmission = 0.5,
+        Color = ColorSequence.new(fromRGB(255, 255, 255)),
+        Size = NumberSequence.new(0.5),
+        Transparency = NumberSequence.new(0.15),
+        Lifetime = NumberRange.new(7),
+        Speed = NumberRange.new(6, 12),
+        EmissionDirection = Enum.NormalId.Bottom,
+        SpreadAngle = Vector2.new(25, 25),
+    }
+    v2 = Instance.new("ParticleEmitter")
+    v2.Name = "Snow"
+    v2.Rate = 0
+
+    for k, n in v1 do
+        v2[k] = n
+    end
+
+    v2.Parent = u236
+    u237.snow = v2
+    v1 = {
+        Texture = "rbxasset://textures/particles/smoke_main.dds",
+        Acceleration = Vector3.new(60, 0, 25),
+        Color = ColorSequence.new(fromRGB(196, 150, 96)),
+        Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 10), (NumberSequenceKeypoint.new(1, 18))}),
+        Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.75), (NumberSequenceKeypoint.new(1, 1))}),
+        Lifetime = NumberRange.new(2.5),
+        Speed = NumberRange.new(50, 70),
+        EmissionDirection = Enum.NormalId.Left,
+        SpreadAngle = Vector2.new(15, 15),
+    }
+    v2 = Instance.new("ParticleEmitter")
+    v2.Name = "Dust"
+    v2.Rate = 0
+
+    for m, i5 in v1 do
+        v2[m] = i5
+    end
+
+    v2.Parent = u236
+    u237.dust = v2
+end
+
+local function thunder() -- Line: 108
+    task.delay(
+        0.4 + math.random() * 2,
+        function() -- Line: 109
+            pcall(function() -- Line: 110
+                require(script.Parent:WaitForChild("SoundController")).PlayUI("TankCannonBoom", 0.6)
+            end)
+        end
+    )
+end
+
+local function lightning(a1) -- Line: 116; upvalues: u235 (ref), Lighting (val); types: a1: number
+    task.spawn(function() -- Line: 117; upvalues: u235 (upval), a1 (val), Lighting (upval)
+        local Brightness, ExposureCompensation, v1, v2
+
+        while u235 == a1 do
+            task.wait(6 + math.random() * 10)
+
+            if u235 ~= a1 then
+                return
+            end
+
+            v1 = 1 + math.random(0, 1)
+
+            for i = 1, v1 do
+                Brightness = Lighting.Brightness
+                ExposureCompensation = Lighting.ExposureCompensation
+                v2 = Lighting
+                Lighting.Brightness = 6
+                v2.ExposureCompensation = 1.2
+
+                task.wait(0.08)
+
+                v2 = Lighting
+                Lighting.Brightness = Brightness
+                v2.ExposureCompensation = ExposureCompensation
+
+                task.wait(0.12)
+            end
+
+            task.delay(
+                0.4 + math.random() * 2,
+                function() -- Line: 109
+                    pcall(function() -- Line: 110
+                        require(script.Parent:WaitForChild("SoundController")).PlayUI("TankCannonBoom", 0.6)
+                    end)
+                end
+            )
+        end
+    end)
+end
+
+local function effective() -- Line: 133; upvalues: LocalPlayer (val), u232 (ref)
+    local Attribute = LocalPlayer:GetAttribute("HubState")
+
+    if Attribute ~= "WarRoom" and Attribute ~= "Debrief" then
+        local Attribute_2 = u232:GetAttribute("Weather")
+
+        if type(Attribute_2) == "string" then
+            return Attribute_2
+        end
+
+        return "Default"
+    end
+
+    return "Default"
+end
+
+local function desertGrade(a1) -- Line: 144; upvalues: fromRGB (val); types: a1: table
+    local v1 = table.clone(a1.Lighting)
+    local v2 = table.clone(
+        a1.Atmosphere or {}
+    )
+
+    if v1.Brightness then
+        v1.Brightness = v1.Brightness * 0.68
+    end
+
+    v1.ExposureCompensation = (v1.ExposureCompensation or 0) - 0.35
+
+    if v1.OutdoorAmbient then
+        v1.OutdoorAmbient = v1.OutdoorAmbient:Lerp(fromRGB(96, 84, 70), 0.35)
+    end
+
+    if v1.ClockTime and 11 < v1.ClockTime and v1.ClockTime < 15 then
+        v1.ClockTime = 15.8
+    end
+
+    if v2.Glare then
+        v2.Glare = v2.Glare * 0.5
+    end
+
+    v2.Haze = math.max(v2.Haze or 0, 1.4)
+
+    if v2.Decay then
+        v2.Decay = v2.Decay:Lerp(fromRGB(160, 130, 96), 0.4)
+    end
+
+    return {
+        Lighting = v1,
+        Atmosphere = v2,
+        Clouds = a1.Clouds,
+        rain = a1.rain,
+        snow = a1.snow,
+        dust = a1.dust,
+        lightning = a1.lightning,
+    }
+end
+
+local function apply()
+    -- Line: 156
+    -- upvalues: LocalPlayer (val), u232 (ref), u234 (ref), u235 (ref), u26 (val), u233 (ref), desertGrade (val)
+    -- upvalues: Lighting (val), TweenService (val), u236 (ref), buildFx (val), u237 (val)
+    local v1, v2, v3
+    local Attribute = LocalPlayer:GetAttribute("HubState")
+
+    if Attribute == "WarRoom" then
+        v1 = "Default"
+    elseif Attribute ~= "Debrief" then
+        local Attribute_2 = u232:GetAttribute("Weather")
+        v1 = if type(Attribute_2) ~= "string" then "Default" else Attribute_2
+    else
+        v1 = "Default"
+    end
+
+    local v4 = false
+
+    if u232:GetAttribute("MissionMapTheme") == "Desert" then
+        v4 = LocalPlayer:GetAttribute("HubState") == "Deployed"
+    end
+
+    local v5 = v1 .. (if not v4 then "" else "|Desert")
+
+    if v5 == u234 then
+        return
+    end
+
+    u234 = v5
+    u235 = u235 + 1
+    v5 = u26[v1] or u233
+
+    if v4 then
+        v5 = desertGrade(v5)
+    end
+
+    for i, j in {
+        Lighting = Lighting,
+        Atmosphere = Lighting:FindFirstChildOfClass("Atmosphere"),
+        Clouds = workspace.Terrain:FindFirstChildOfClass("Clouds"),
+    } do
+        if j and v5[i] then
+            v2 = TweenInfo.new(4, Enum.EasingStyle.Sine)
+            v3 = v5[i]
+
+            TweenService:Create(j, v2, v3):Play()
+        end
+    end
+
+    if not u236 then
+        buildFx()
+    end
+
+    local rain = u237.rain
+    local snow = u237.snow
+    local dust = u237.dust
+    local v6 = v5.rain or 0
+    local v7 = v5.snow or 0
+    local dust_2 = v5.dust
+    rain.Rate = v6
+    snow.Rate = v7
+    dust.Rate = dust_2 or 0
+
+    if v5.lightning then
+        local u93 = u235
+        task.spawn(function() -- Line: 117; upvalues: u235 (upval), u93 (val), Lighting (upval)
+            local Brightness, ExposureCompensation, v1, v2
+
+            while u235 == u93 do
+                task.wait(6 + math.random() * 10)
+
+                if u235 ~= u93 then
+                    return
+                end
+
+                v1 = 1 + math.random(0, 1)
+
+                for i = 1, v1 do
+                    Brightness = Lighting.Brightness
+                    ExposureCompensation = Lighting.ExposureCompensation
+                    v2 = Lighting
+                    Lighting.Brightness = 6
+                    v2.ExposureCompensation = 1.2
+
+                    task.wait(0.08)
+
+                    v2 = Lighting
+                    Lighting.Brightness = Brightness
+                    v2.ExposureCompensation = ExposureCompensation
+
+                    task.wait(0.12)
+                end
+
+                task.delay(
+                    0.4 + math.random() * 2,
+                    function() -- Line: 109
+                        pcall(function() -- Line: 110
+                            require(script.Parent:WaitForChild("SoundController")).PlayUI("TankCannonBoom", 0.6)
+                        end)
+                    end
+                )
+            end
+        end)
+    end
+end
+
+function v1.Init()
+    -- Line: 178
+    -- upvalues: u232 (ref), ReplicatedStorage (val), u233 (ref), snapshot (val), apply (val), LocalPlayer (val)
+    -- upvalues: RunService (val), u236 (ref)
+    u232 = ReplicatedStorage:WaitForChild("GameState")
+    u233 = snapshot()
+
+    ;(u232:GetAttributeChangedSignal("Weather")):Connect(apply)
+    ;(u232:GetAttributeChangedSignal("MissionMapTheme")):Connect(apply)
+    ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(apply)
+
+    RunService.RenderStepped:Connect(function() -- Line: 184; upvalues: u236 (upval)
+        local CurrentCamera = workspace.CurrentCamera
+        local v1 = u236
+
+        if CurrentCamera and v1 then
+            if v1.Parent ~= CurrentCamera then
+                v1.Parent = CurrentCamera
+            end
+
+            local v2 = Vector3.new(CurrentCamera.CFrame.LookVector.X, 0, CurrentCamera.CFrame.LookVector.Z)
+            v1.CFrame = CFrame.new(CurrentCamera.CFrame.Position + Vector3.new(0, 40, 0) + v2 * 55)
+        end
+    end)
+
+    apply()
+end
+
+return v1

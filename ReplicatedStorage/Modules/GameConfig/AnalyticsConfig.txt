@@ -1,0 +1,102 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.AnalyticsConfig
+-- Decompile time: 1.21 ms
+
+local function set(a1) -- Line: 4; types: a1: table
+    local v1 = {}
+
+    for i, j in a1 do
+        v1[j] = true
+    end
+
+    return v1
+end
+
+local v1 = {}
+local v2 = {}
+
+for i, j in {
+    "MoveOut",
+    "Map_WorldMap",
+    "Map_Landing",
+    "Map_SeaForces",
+    "Map_Stockpile",
+    "Map_CampStart",
+    "Map_CampEnd",
+    "Operations",
+    "TaskForce",
+    "Hangar",
+    "Loadout",
+    "Loadout_Ground",
+    "Loadout_Depot",
+    "Loadout_Aero",
+    "Loadout_Base",
+    "Armament",
+    "Research",
+    "Research_NAVY",
+    "Research_USMC",
+    "Research_ARMY",
+    "Research_USAF",
+    "Research_DELTA",
+    "Factory",
+    "Recruit",
+    "YourSquads",
+    "Store",
+    "Settings",
+    "Keybinds",
+    "Community",
+    "DailyOrders",
+    "IntelFiles",
+} do
+    v2[j] = true
+end
+
+v1.Screens = v2
+v2 = {}
+
+for k, n in {"NAVY", "USMC", "ARMY", "USAF", "DELTA"} do
+    v2[n] = true
+end
+
+v1.Divisions = v2
+v1.Alias = {
+    Tech = "Research",
+    Carrier = "Loadout",
+    Shop = "Store",
+    Squad = "Settings",
+    Keys = "Keybinds",
+    Roster = "Recruit",
+    Squads = "YourSquads",
+    Armory = "TaskForce",
+    Deploy = "MoveOut",
+    Production = "Factory",
+}
+v2 = {}
+
+for m, i5 in {
+    "Loadout",
+    "Loadout_Ground",
+    "Loadout_Depot",
+    "Loadout_Aero",
+    "Loadout_Base",
+    "Armament",
+    "TaskForce",
+    "Hangar",
+} do
+    v2[i5] = true
+end
+
+v1.Loadout = v2
+v2 = {}
+
+for i6, i7 in {"MoveOut", "Operations"} do
+    v2[i7] = true
+end
+
+v1.MissionTable = v2
+v1.Funnel = "FirstHub"
+v1.FunnelSteps = {"FirstResearchOpen", "FirstDivisionView", "FirstLoadoutOpen", "FirstMissionTableOpen", "FirstLaunch"}
+v1.Throttle = 2
+v1.PerMinute = 15
+v1.MaxSeconds = 900
+
+return v1

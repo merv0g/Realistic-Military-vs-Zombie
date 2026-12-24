@@ -1,0 +1,109 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.RadioBanner.SquadTitle
+-- Decompile time: 3.55 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local Types = (require(((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("RosterConfig")))).Types
+local v1 = {}
+local u31 = {}
+
+local function leaderOf(a1, a2, a3) -- Line: 14; types: a1: userdata
+    local Attribute, Humanoid, v1
+
+    for i, j in if not a1.Parent then {} else a1.Parent:GetChildren() do
+        Attribute = j:GetAttribute("RoleName")
+        Humanoid = j:FindFirstChildOfClass("Humanoid")
+
+        if typeof(Attribute) == "string"
+            and j:GetAttribute("RosterSquad") == a2
+            and j:GetAttribute("OwnerUserId") == a3
+            and Humanoid
+            and 0 < Humanoid.Health then
+            v1 = string.upper(Attribute)
+
+            if v1:find("LEADER", 1, true)
+                and not v1:find("ASSISTANT", 1, true)
+                and not v1:find("FIRETEAM", 1, true) then
+                return Attribute
+            end
+        end
+    end
+
+    return nil
+end
+
+function v1.Get(a1, a2)
+    -- Line: 26
+    -- upvalues: Players (val), u31 (val), HttpService (val), Types (val), leaderOf (val)
+    -- types: a1: string
+    local u = if type(a2) ~= "table" then nil else a2.u
+
+    if typeof(u) == "Instance" and u:IsA("Model") then
+        local v1 = u:GetAttribute("RosterSquad")
+        local Attribute = u:GetAttribute("OwnerUserId")
+        local PlayerByUserId = Players:GetPlayerByUserId((tonumber(Attribute)) or 0)
+        local Attribute_2 = PlayerByUserId and PlayerByUserId:GetAttribute("Roster")
+
+        if v1 ~= nil and PlayerByUserId and typeof(Attribute_2) == "string" then
+            local err, map, success, v2
+            local v3 = u31[PlayerByUserId.UserId]
+
+            if not v3 then
+                v3 = {raw = Attribute_2, map = {}}
+                success, err = pcall(HttpService.JSONDecode, HttpService, Attribute_2)
+
+                for i, j in if not success then {} else if type(err) ~= "table" then {} else err do
+                    if type(j) == "table"
+                        and j.Id ~= nil
+                        and type(j.UnitType) == "string" then
+                        map = v3.map
+                        v2 = tostring(j.Id)
+                        map[v2] = j.UnitType
+                    end
+                end
+
+                u31[PlayerByUserId.UserId] = v3
+            elseif v3.raw ~= Attribute_2 then
+                v3 = {raw = Attribute_2, map = {}}
+                success, err = pcall(HttpService.JSONDecode, HttpService, Attribute_2)
+
+                for k, n in if not success then {} else if type(err) ~= "table" then {} else err do
+                    if type(n) == "table"
+                        and n.Id ~= nil
+                        and type(n.UnitType) == "string" then
+                        map = v3.map
+                        v2 = tostring(n.Id)
+                        map[v2] = n.UnitType
+                    end
+                end
+
+                u31[PlayerByUserId.UserId] = v3
+            end
+
+            local v4 = v3.map[tostring(v1)]
+            v3 = v4 and Types[v4]
+
+            if not v3 then
+                return nil
+            end
+
+            v4 = u:GetAttribute("RoleName")
+
+            if string.upper(a1) == "SQUAD LEADER" then
+                v4 = leaderOf(u, v1, Attribute) or a1
+            end
+
+            if typeof(v4) == "string" and v4 ~= "" then
+                return string.upper((tostring(v3.Short or v3.Name)) .. " - " .. v4)
+            end
+
+            return nil
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+return v1

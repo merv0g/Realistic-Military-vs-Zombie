@@ -1,0 +1,289 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.NapalmFX.NapalmGround
+-- Decompile time: 11.32 ms
+
+local Players = game:GetService("Players")
+game:GetService("RunService")
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local u30 = Color3.fromRGB(255, 236, 160)
+local u36 = Color3.fromRGB(255, 120, 30)
+local u41 = Color3.fromRGB(170, 34, 8)
+
+Color3.fromRGB(96, 22, 8)
+
+local u52 = Color3.fromRGB(26, 22, 20)
+local v1 = {}
+local u54 = {}
+local u55 = nil
+
+local function ease(a1) -- Line: 24; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function emit(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 26
+    -- types: a1: userdata, a2: number, a3: table, a4: table, a5: table, a6: table, a7: userdata, a8: number
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    local v1 = ColorSequence.new(a7)
+    ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    ParticleEmitter.Rate = a2
+    ParticleEmitter.LightEmission = 0
+    ParticleEmitter.Color = v1
+    local v2 = NumberSequence.new(a3[1], a3[2])
+    local v3 = NumberSequence.new(a4[1], a4[2])
+    ParticleEmitter.Size = v2
+    ParticleEmitter.Transparency = v3
+    v2 = NumberRange.new(a5[1], a5[2])
+    v3 = NumberRange.new(a6[1], a6[2])
+    ParticleEmitter.Lifetime = v2
+    ParticleEmitter.Speed = v3
+    v2 = Vector2.new(a8, a8)
+    v3 = NumberRange.new(0, 360)
+    v1 = NumberRange.new(-25, 25)
+    ParticleEmitter.SpreadAngle = v2
+    ParticleEmitter.Rotation = v3
+    ParticleEmitter.RotSpeed = v1
+    ParticleEmitter.EmissionDirection = Enum.NormalId.Top
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+local function step()
+    -- Line: 37
+    -- upvalues: GamePause (val), u54 (val), u36 (val), u41 (val), u30 (val), u52 (val), emit (val), u55 (ref)
+    local core, core_2, core_4, core_5, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12
+    local v13 = GamePause.Now()
+
+    for i = #u54, 1, -1 do
+        v9 = u54[i]
+
+        if not (v13 < v9.next) then
+            v9.next = v13 + 0.1
+            v10 = v13 - v9.t0
+            v11 = nil
+            v12 = nil
+
+            for j, k in v9.isl, v11, v12 do
+                if k.core.Parent then
+                    if not (v10 < k.die) then
+                        v2 = math.clamp((v10 - k.die) / 1.5, 0, 1)
+                        v1 = v2 * v2 * (3 - v2 * 2)
+
+                        for n, m in k.rim do
+                            v6 = u41:Lerp(u52, v1)
+                            v7 = v1 * 0.8 + 0.2
+                            m.Color = v6
+                            m.Transparency = v7
+                        end
+
+                        core_4 = k.core
+                        core_5 = k.core
+                        v3 = u41:Lerp(u52, v1)
+                        v4 = v1 * 0.65 + 0.35
+                        core_4.Color = v3
+                        core_5.Transparency = v4
+
+                        if v1 >= 1 then
+                            for i5, i6 in k.rim do
+                                i6:Destroy()
+                            end
+
+                            k.core:Destroy()
+                        end
+                    else
+                        v2 = math.clamp((v10 - v9.lit) / (k.die - v9.lit), 0, 1)
+                        v1 = v2 * v2 * (3 - v2 * 2)
+                        v2 = 1 - v1 * 0.7
+
+                        for i7, i8 in k.rim do
+                            v7 = k.s0[i7] * Vector3.new(1, v2, v2)
+                            v8 = u36:Lerp(u41, v1)
+                            i8.Size = v7
+                            i8.Color = v8
+                        end
+
+                        core = k.core
+                        core_2 = k.core
+                        v4 = k.c0 * Vector3.new(1, v2, v2)
+                        v5 = u30:Lerp(u36, v1)
+                        core.Size = v4
+                        core_2.Color = v5
+                        k.core.Transparency = 0.05 + math.random() * 0.15 + v1 * 0.3
+                    end
+                end
+            end
+
+            if v9.burn <= v10 and not v9.wisp then
+                v9.wisp = v9.part(Vector3.new(v9.L * 0.5, 1, v9.W * 0.5), CFrame.lookAt(v9.g + Vector3.new(0, 1, 0), v9.g + Vector3.new(0, 1, 0) + v9.d), Color3.new(), Enum.Material.SmoothPlastic, 1)
+                v9.we = emit(
+                    v9.wisp,
+                    3,
+                    {2, 8},
+                    {0.6, 1},
+                    {4, 6},
+                    {3, 5},
+                    Color3.fromRGB(205, 205, 200),
+                    15
+                )
+            end
+
+            if v9.we then
+                v9.we.Rate = math.max(0, 1 - (v10 - v9.burn) / 60) * 3
+            end
+
+            if v9.burn + 60 <= v10 then
+                if v9.wisp then
+                    v9.wisp:Destroy()
+                end
+
+                table.remove(u54, i)
+            end
+        end
+    end
+
+    if #u54 == 0 and u55 then
+        u55:Disconnect()
+
+        u55 = nil
+    end
+end
+
+function v1.Add(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
+    -- Line: 75
+    -- upvalues: u36 (val), u30 (val), emit (val), Players (val), u54 (val), GamePause (val), u55 (ref), step (val)
+    -- types: a1: vector, a2: vector, a3: vector, a4: number, a5: number, a6: number, a9: userdata, a10: table
+    local rim, v1, v2, v3, v4, v5, v6, v7, v8, v9
+    local v10 = math.min(5, a6 * 0.3)
+    local v11 = {}
+    local v12 = 8 + math.random(0, 6)
+    local v13 = 0
+    local v14, v15, v16, v17 = a3, a7, a6, a9
+
+    while #v11 < v12 do
+        if not (v13 < v12 * 4) then
+            break
+        end
+
+        v13 = v13 + 1
+        v1 = (math.random() * 2 - 1) * a4 * 0.42
+        v2 = (math.random() * 2 - 1) * a5 * 0.4
+        v3 = (v1 / (a4 * 0.45)) ^ 2 + (v2 / (a5 * 0.45)) ^ 2
+
+        if not (v3 > 1) then
+            v4 = 3 + math.random() * 6 * (1 - math.sqrt(v3) * 0.5)
+            v5 = a1 + a2 * v1 + v14 * v2
+            v2 = v15(v5.X, v5.Z, a1.Y)
+
+            if v2 and not (v2 < -0.6) then
+                v1 = true
+
+                for i = 0, 3 do
+                    v6 = (a2 * math.cos(i * 3.141592653589793 / 2)
+                        + v14 * math.sin(i * 3.141592653589793 / 2))
+                        * v4
+                        * 0.5
+                    v7 = v15(v5.X + v6.X, v5.Z + v6.Z, a1.Y)
+
+                    if v7 and not (v7 < -0.6) and not (0.7 < (math.abs(v7 - v2))) then
+                        continue
+                    end
+
+                    v1 = false
+                    break
+                end
+
+                if v1 then
+                    v1 = Vector3.new(v5.X, v2 + 0.1 + #v11 % 3 * 0.012, v5.Z)
+                    v5 = {rim = {}, s0 = {}, ph = math.random() * 6}
+                    v5.die = math.max(v10 + 1, v10 + (v16 - v10) * ((1 - (math.sqrt(v3))) * 0.6 + 0.4))
+
+                    for j = 1, (math.random(1, 2)) do
+                        v2 = v4 * (if j ~= 1 then 0.55 + math.random() * 0.3 else 1)
+                        rim = v5.rim
+                        v8 = Vector3.new(0.1, v2, v2)
+                        v9 = CFrame.fromMatrix(v1 + (a2 * (math.random() - 0.5) + v14 * (math.random() - 0.5)) * v4 * 0.6 * (j - 1), Vector3.new(0, 1, 0), a2)
+                        rim[j] = (a8(v8, v9, u36, Enum.Material.Neon, 0.2, Enum.PartType.Cylinder))
+                        v5.s0[j] = v5.rim[j].Size
+
+                        table.insert(a10, v5.rim[j])
+                    end
+
+                    v5.core = a8(Vector3.new(0.1, v4 * 0.6, v4 * 0.6), CFrame.fromMatrix(v1 + Vector3.new(0, 0.029999999329447746, 0), Vector3.new(0, 1, 0), a2), u30, Enum.Material.Neon, 0.05, Enum.PartType.Cylinder)
+                    v5.c0 = v5.core.Size
+
+                    table.insert(a10, v5.core)
+                    table.insert(v11, v5)
+                end
+            end
+        end
+    end
+
+    local u353 = {}
+
+    for k = 1, 2 do
+        v12 = emit(
+            v17,
+            5,
+            {12, 30},
+            {0.1, 1},
+            {8, 10},
+            {10, 14},
+            Color3.fromRGB(20, 18, 17),
+            12
+        )
+        v12.Acceleration = Vector3.new(2.200000047683716, 0.6000000238418579, 1.100000023841858)
+
+        table.insert(u353, v12)
+    end
+
+    if Players.LocalPlayer:GetAttribute("GraphicsQuality") ~= "LOW" then
+        task.defer(function()
+            -- Line: 115
+            -- upvalues: a1 (val), a8 (val), a4 (val), a5 (val), a2 (val), a10 (val), u353 (val), emit (upval)
+            local v1 = a1 + Vector3.new(0, 1.5, 0)
+            local v2 = a8(Vector3.new(a4 * 0.7, 1, a5 * 0.7), CFrame.lookAt(v1, v1 + a2), Color3.new(), Enum.Material.SmoothPlastic, 1)
+
+            table.insert(a10, v2)
+
+            table.insert(
+                u353,
+                (emit(
+                    v2,
+                    2,
+                    {26, 30},
+                    {0.7, 1},
+                    {6, 6},
+                    {0.5, 1.5},
+                    Color3.fromRGB(70, 62, 56),
+                    80
+                ))
+            )
+        end)
+    end
+
+    table.insert(
+        u54,
+        {
+            next = 0,
+            t0 = GamePause.Now(),
+            burn = v16,
+            lit = v10,
+            isl = v11,
+            g = a1,
+            d = a2,
+            L = a4,
+            W = a5,
+            part = a8,
+        }
+    )
+
+    if not u55 then
+        u55 = GamePause.Heartbeat:Connect(step)
+    end
+
+    return u353
+end
+
+return v1

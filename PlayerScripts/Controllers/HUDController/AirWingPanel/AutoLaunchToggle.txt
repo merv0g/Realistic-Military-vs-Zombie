@@ -1,0 +1,156 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.AirWingPanel.AutoLaunchToggle
+-- Decompile time: 4.10 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+
+return {
+    Attach = function(a1, a2)
+        -- Line: 12
+        -- upvalues: ReplicatedStorage (val), LocalPlayer (val)
+        -- types: a1: userdata, a2: userdata
+        local Settings = require(script.Parent.Parent.Parent:WaitForChild("Settings"))
+        local StoreRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("StoreRequest")
+        local TextButton = Instance.new("TextButton")
+        local v1 = UDim2.fromOffset(290, 30)
+        local ZIndex = a1.ZIndex
+        TextButton.Name = "AutoLaunchToggle"
+        TextButton.Size = v1
+        TextButton.AutoButtonColor = true
+        TextButton.BorderSizePixel = 0
+        TextButton.ZIndex = ZIndex
+        local GothamBold = Enum.Font.GothamBold
+        local v2 = Color3.fromRGB(205, 210, 214)
+        local Left = Enum.TextXAlignment.Left
+        TextButton.Font = GothamBold
+        TextButton.TextSize = 12
+        TextButton.TextColor3 = v2
+        TextButton.TextXAlignment = Left
+        local UIPadding = Instance.new("UIPadding")
+        UIPadding.PaddingLeft = UDim.new(0, 26)
+        UIPadding.Parent = TextButton
+        local Frame = Instance.new("Frame")
+        v2 = UDim2.fromOffset(8, 8)
+        local v3 = Vector2.new(0.5, 0.5)
+        local v4 = UDim2.new(0, -14, 0.5, 0)
+        local v5 = TextButton.ZIndex + 1
+        Frame.Name = "StateDot"
+        Frame.Size = v2
+        Frame.AnchorPoint = v3
+        Frame.Position = v4
+        Frame.BorderSizePixel = 0
+        Frame.ZIndex = v5
+        local UICorner = Instance.new("UICorner")
+        UICorner.CornerRadius = UDim.new(1, 0)
+        UICorner.Parent = Frame
+        Frame.Parent = TextButton
+        local UICorner_2 = Instance.new("UICorner")
+        UICorner_2.CornerRadius = UDim.new(0, 4)
+        UICorner_2.Parent = TextButton
+        local UIStroke = Instance.new("UIStroke")
+        local Border = Enum.ApplyStrokeMode.Border
+        UIStroke.Thickness = 1.5
+        UIStroke.ApplyStrokeMode = Border
+        UIStroke.Parent = TextButton
+        TextButton.Parent = a2
+        local u87 = 0
+
+        local function owned() -- Line: 31; upvalues: LocalPlayer (upval)
+            return LocalPlayer:GetAttribute("Pass_AutoRelaunch") == true
+        end
+
+        local function on() -- Line: 32; upvalues: LocalPlayer (upval), Settings (val)
+            local Attribute = LocalPlayer:GetAttribute("AutoLaunchMission")
+            local v1 = LocalPlayer:GetAttribute("Pass_AutoRelaunch") == true
+
+            if v1 then
+                if Attribute ~= nil then
+                    return Attribute == true
+                end
+
+                v1 = Settings.Get("AutoLaunch") ~= false
+            end
+
+            return v1
+        end
+
+        local function paint()
+            -- Line: 36
+            -- upvalues: LocalPlayer (upval), Settings (val), TextButton (val), UIStroke (val), Frame (val)
+            local v1
+            local Attribute = LocalPlayer:GetAttribute("AutoLaunchMission")
+            TextButton.Text = "ENABLE AUTO LAUNCH:  "
+                .. (if not (LocalPlayer:GetAttribute("Pass_AutoRelaunch") == true)
+                    or not (if Attribute == nil then
+                        Settings.Get("AutoLaunch") ~= false
+                    else
+                        Attribute == true) then
+                    "OFF"
+                else
+                    "ON")
+                    .. (if not (LocalPlayer:GetAttribute("Pass_AutoRelaunch") == true) then
+                        "   (R$ PASS)"
+                    else
+                        "")
+            TextButton.BackgroundColor3 = (Color3.fromRGB(24, 27, 31))
+            TextButton.BackgroundTransparency = 0.12
+            UIStroke.Color = (Color3.fromRGB(70, 76, 84))
+            UIStroke.Transparency = 0.2
+            local v2 = if not v1 then
+                Color3.fromRGB(105, 110, 116)
+            else
+                Color3.fromRGB(96, 200, 112)
+            Frame.BackgroundColor3 = v2
+        end
+
+        for i, j in {"Size", "Position", "Visible"} do
+            (a1:GetPropertyChangedSignal(j)):Connect(function() -- Line: 43; upvalues: TextButton (val), a1 (val)
+                TextButton.Position = UDim2.new(a1.Position.X.Scale, a1.Position.X.Offset, a1.Position.Y.Scale, a1.Position.Y.Offset - 36)
+                TextButton.Visible = a1.Visible
+            end)
+        end
+
+        TextButton.Activated:Connect(function()
+            -- Line: 48
+            -- upvalues: LocalPlayer (upval), u87 (ref), StoreRequest (val), ReplicatedStorage (upval), Settings (val)
+            -- upvalues: paint (val)
+            if not (LocalPlayer:GetAttribute("Pass_AutoRelaunch") == true) then
+                if os.clock() < u87 then
+                    return
+                end
+
+                u87 = os.clock() + 1.5
+                StoreRequest:FireServer("Buy", "AutoRelaunch")
+
+                return
+            end
+
+            if LocalPlayer:GetAttribute("AutoLaunchMission") ~= nil then
+                local AutoLaunchMission = ReplicatedStorage.Remotes:FindFirstChild("AutoLaunchMission")
+
+                if AutoLaunchMission then
+                    local Attribute = LocalPlayer:GetAttribute("AutoLaunchMission")
+                    AutoLaunchMission:FireServer(not (LocalPlayer:GetAttribute("Pass_AutoRelaunch") == true and (if Attribute == nil then Settings.Get("AutoLaunch") ~= false else Attribute == true)))
+                end
+
+                return
+            end
+
+            local Set = Settings.Set
+            local Attribute_2 = LocalPlayer:GetAttribute("AutoLaunchMission")
+
+            Set("AutoLaunch", not (LocalPlayer:GetAttribute("Pass_AutoRelaunch") == true and (if Attribute_2 == nil then Settings.Get("AutoLaunch") ~= false else Attribute_2 == true)))
+            paint()
+        end)
+
+        ;(LocalPlayer:GetAttributeChangedSignal("Pass_AutoRelaunch")):Connect(paint)
+        ;(LocalPlayer:GetAttributeChangedSignal("AutoLaunchMission")):Connect(paint)
+        Settings.Changed:Connect(paint)
+
+        TextButton.Position = UDim2.new(a1.Position.X.Scale, a1.Position.X.Offset, a1.Position.Y.Scale, a1.Position.Y.Offset - 36)
+        TextButton.Visible = a1.Visible
+
+        paint()
+    end,
+}

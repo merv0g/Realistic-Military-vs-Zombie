@@ -1,0 +1,43 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.U1Config
+-- Decompile time: 0.44 ms
+
+return {
+    Flag = "Flags.U1Enemies",
+    Spitter = {
+        Share = 0.05,
+        MinWave = 1,
+        MaxAlive = 30,
+        HP = 1.2,
+        Range = 75,
+        MinRange = 14,
+        Cooldown = 4.5,
+        Flight = 1.3,
+        Splash = 7,
+        Damage = 22,
+        Jitter = 4,
+    },
+    Mother = {
+        HP = 150000,
+        Scale = 4,
+        Damage = 90,
+        AttackRate = 2.2,
+        ArmorClosed = 0.5,
+        ArmorOpen = 1.5,
+        SacsEvery = 14,
+        SacsOpen = 5,
+        VolleyRange = 140,
+        SlamRange = 70,
+        SlamRadius = 22,
+        SlamDelay = 2,
+        SlamDamage = 140,
+        Phases = {0.66, 0.33},
+        CallEvery = {18, 14, 10},
+        CallRunners = {10, 14, 18},
+        GuardBrutes = {0, 2, 3},
+        VolleyEvery = {8, 7, 6},
+        VolleyN = {3, 4, 6},
+        SlamEvery = {0, 9, 6},
+        Speed = {0, 0, 9},
+    },
+    Hive = {Offset = Vector3.new(60, 0, 30), Radius = 26},
+}

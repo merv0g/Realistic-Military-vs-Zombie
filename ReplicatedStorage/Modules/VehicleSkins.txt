@@ -1,0 +1,157 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.VehicleSkins
+-- Decompile time: 5.95 ms
+
+local HttpService = game:GetService("HttpService")
+local VehicleSkinConfig = require((script.Parent:WaitForChild("GameConfig")):WaitForChild("VehicleSkinConfig"))
+local u17 = {Config = VehicleSkinConfig}
+
+local function seedOf(a1) -- Line: 15; types: a1: string
+    local v1 = 5381
+    local v2 = #a1
+
+    for i = 1, v2 do
+        v1 = (v1 * 33 + string.byte(a1, i)) % 4294967291
+    end
+
+    return v1
+end
+
+local function roll(a1, a2, a3, a4) -- Line: 21; types: a1: number, a2: number, a3: number, a4: number
+    local v1 = bit32.bxor(a1, a2 * 73856093 % 4294967296, a3 * 19349663 % 4294967296, a4 * 83492791 % 4294967296)
+    v1 = bit32.bxor(v1, (bit32.lshift(v1, 13)))
+    v1 = bit32.bxor(v1, (bit32.rshift(v1, 17)))
+    v1 = bit32.bxor(v1, (bit32.lshift(v1, 5)))
+    v1 = bit32.bxor(v1, (bit32.lshift(v1, 13)))
+    v1 = bit32.bxor(v1, (bit32.rshift(v1, 17)))
+
+    return bit32.bxor(v1, (bit32.lshift(v1, 5))) % 100
+end
+
+local function shade(a1, a2) -- Line: 31; types: a1: userdata, a2: number
+    return Color3.new(math.clamp(a1.R * a2, 0, 1), math.clamp(a1.G * a2, 0, 1), (math.clamp(a1.B * a2, 0, 1)))
+end
+
+function u17.Paint(a1, a2, a3)
+    -- Line: 35
+    -- upvalues: VehicleSkinConfig (val), roll (val)
+    -- types: a1: userdata, a2: string, a3: string?
+    local Attribute, Trim, new, v1, v2, v3, v4, v5, v6
+    local v7 = VehicleSkinConfig.Palette(a2, a3)
+    local v8 = VehicleSkinConfig.Cell[VehicleSkinConfig.Items[a2] and VehicleSkinConfig.Items[a2].Class or "Ground"]
+        or 4
+    local v9 = 5381
+    local v10 = #a2
+
+    for i = 1, v10 do
+        v9 = (v9 * 33 + string.byte(a2, i)) % 4294967291
+    end
+
+    local Pivot = if not a1:IsA("Model") then CFrame.new() else a1:GetPivot()
+    local v11 = 0
+
+    for j, k in a1:GetDescendants() do
+        if k:IsA("BasePart") and k:HasTag("Paint") then
+            Attribute = k:GetAttribute("PaintC")
+
+            if typeof(Attribute) == "Color3" then
+                if v7 then
+                    v1 = k:GetAttribute("PaintF") or 1
+
+                    if k:GetAttribute("PaintZone") ~= "Trim" then
+                        v2 = Pivot:PointToObjectSpace(k.Position)
+                        v3 = roll(v9, math.floor(v2.X / v8), math.floor(v2.Y / v8), (math.floor(v2.Z / v8)))
+                        Trim = if not (v3 < v7.Cut[1]) then
+                            if not (v3 < v7.Cut[2]) then v7.B2 else v7.B1
+                        else
+                            v7.Base
+                    else
+                        Trim = v7.Trim
+                    end
+
+                    new = Color3.new
+                    v4 = math.clamp(Trim.R * v1, 0, 1)
+                    v5 = math.clamp(Trim.G * v1, 0, 1)
+                    v6 = Trim.B * v1
+                    k.Color = new(v4, v5, (math.clamp(v6, 0, 1)))
+                else
+                    k.Color = Attribute
+                end
+
+                v11 = v11 + 1
+            end
+        end
+    end
+
+    return v11
+end
+
+function u17.ItemOf(a1) -- Line: 67; upvalues: VehicleSkinConfig (val)
+    if typeof(a1) ~= "string" then
+        local Attribute = a1:GetAttribute("SkinKey") or a1:GetAttribute("ConfigKey")
+        local ByModel = VehicleSkinConfig.ByModel
+
+        return ByModel[if type(Attribute) ~= "string" then a1.Name else Attribute]
+            or VehicleSkinConfig.ByModel[a1.Name]
+    end
+
+    local v1 = VehicleSkinConfig.ByModel[a1]
+
+    if not v1 then
+        if VehicleSkinConfig.Items[a1] then
+            return a1
+        end
+
+        v1 = nil
+    end
+
+    return v1
+end
+
+function u17.Choice(a1, a2) -- Line: 73; upvalues: VehicleSkinConfig (val), HttpService (val); types: a2: string
+    if type(a1) == "string" and a1 ~= "" then
+        local success, err = pcall(HttpService.JSONDecode, HttpService, a1)
+        local v1 = success
+
+        if v1 then
+            v1 = false
+
+            if type(err) == "table" then
+                v1 = err[a2]
+            end
+        end
+
+        if type(v1) == "string"
+            and VehicleSkinConfig.Sets[v1]
+            and VehicleSkinConfig.InSet(a2, v1) then
+            return v1
+        end
+
+        return VehicleSkinConfig.Default
+    end
+
+    return VehicleSkinConfig.Default
+end
+
+function u17.Mine(a1) -- Line: 81; upvalues: VehicleSkinConfig (val), u17 (val); types: a1: string
+    local LocalPlayer = game:GetService("Players").LocalPlayer
+    local Release_2 = require(((script.Parent:WaitForChild("GameConfig")):WaitForChild("Release")))
+
+    if LocalPlayer and Release_2.VehicleSkinsEnabled == true then
+        local v1 = u17.Choice(LocalPlayer:GetAttribute("VehicleSkins"), a1)
+        local Pass = VehicleSkinConfig.Sets[v1].Pass
+
+        if v1 == VehicleSkinConfig.Default then
+            return v1
+        end
+
+        if Pass and LocalPlayer:GetAttribute("Pass_" .. Pass) == true then
+            return v1
+        end
+
+        return VehicleSkinConfig.Default
+    end
+
+    return VehicleSkinConfig.Default
+end
+
+return u17

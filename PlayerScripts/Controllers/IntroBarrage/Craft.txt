@@ -1,0 +1,341 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroBarrage.Craft
+-- Decompile time: 8.04 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+local Debris = game:GetService("Debris")
+local Vehicles = (ReplicatedStorage:WaitForChild("Assets")):WaitForChild("Vehicles")
+local u28 = Color3.fromRGB(255, 156, 70)
+local u29 = {}
+
+local function fx() -- Line: 16
+    return workspace:FindFirstChild("ClientFX") or workspace
+end
+
+local function prep(a1) -- Line: 20; types: a1: userdata
+    for i, j in a1:GetDescendants() do
+        if j:IsA("BasePart") then
+            j.CanCollide = false
+            j.CanQuery = false
+            j.CanTouch = false
+        elseif j:IsA("LuaSourceContainer") then
+            j:Destroy()
+        end
+    end
+
+    if a1.PrimaryPart then
+        a1.PrimaryPart.Anchored = true
+    end
+
+    a1:SetAttribute("IntroProp", true)
+
+    return a1
+end
+
+function u29.Gear(a1, a2) -- Line: 33; types: a1: userdata, a2: boolean
+    local Gear = a1:FindFirstChild("Gear")
+    local v1 = if not Gear then {} else Gear:GetDescendants()
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in v1, v2, v3 do
+        if j:IsA("BasePart") then
+            j.LocalTransparencyModifier = if not a2 then 1 else 0
+        end
+    end
+end
+
+function u29.Burn(a1, a2) -- Line: 42; upvalues: u28 (val); types: a1: userdata, a2: boolean
+    local IntroFlame, ParticleEmitter, PointLight, v1, v2, v3
+    local v4 = {"Afterburner_L", "Afterburner_R"}
+    local v5 = nil
+    local v6 = nil
+    local v7, v8 = a1, a2
+
+    for i, j in v4, v5, v6 do
+        v3 = v7:FindFirstChild(j)
+
+        if v3 and v3:IsA("BasePart") then
+            v3.Material = Enum.Material.Neon
+            v3.Color = u28
+            IntroFlame = v3:FindFirstChild("IntroFlame")
+
+            if not IntroFlame then
+                ParticleEmitter = Instance.new("ParticleEmitter")
+                ParticleEmitter.Name = "IntroFlame"
+                ParticleEmitter.Texture = "rbxasset://textures/particles/fire_main.dds"
+                ParticleEmitter.Color = ColorSequence.new(Color3.fromRGB(255, 220, 160), Color3.fromRGB(255, 90, 30))
+                ParticleEmitter.Size = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0, 1.6),
+                    (NumberSequenceKeypoint.new(1, 0.2)),
+                })
+                ParticleEmitter.Transparency = NumberSequence.new(0.15, 1)
+                v1 = NumberRange.new(0.08, 0.14)
+                v2 = NumberRange.new(30, 40)
+                ParticleEmitter.Lifetime = v1
+                ParticleEmitter.Rate = 140
+                ParticleEmitter.Speed = v2
+                ParticleEmitter.EmissionDirection = Enum.NormalId.Back
+                ParticleEmitter.LightEmission = 1
+                ParticleEmitter.Parent = v3
+                PointLight = Instance.new("PointLight")
+                PointLight.Color = u28
+                PointLight.Range = 14
+                PointLight.Brightness = 3
+                PointLight.Parent = v3
+                IntroFlame = ParticleEmitter
+            end
+
+            IntroFlame.Enabled = v8
+        end
+    end
+end
+
+function u29.Jet(a1) -- Line: 67; upvalues: prep (val), Vehicles (val), u29 (val); types: a1: boolean
+    local v1 = prep(Vehicles:WaitForChild("FighterJet"):Clone())
+    v1.Name = "IntroJet"
+
+    ;(game:GetService("CollectionService")):RemoveTag(v1, "FighterJet")
+    u29.Gear(v1, a1)
+
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    v1.Parent = ClientFX
+
+    return v1
+end
+
+function u29.Vapor(a1) -- Line: 77; types: a1: userdata
+    local Attachment, Trail, v1, v2, v3
+    local PrimaryPart = a1.PrimaryPart
+    local v4 = {}
+
+    if not PrimaryPart then
+        return v4
+    end
+
+    local v5 = PrimaryPart.CFrame:ToObjectSpace((a1:GetPivot()))
+
+    for i, j in {-10, 10} do
+        v3 = Instance.new("Attachment")
+        Attachment = Instance.new("Attachment")
+        v1 = v5 * CFrame.new(j, 0.25, 3.2)
+        v2 = v5 * (CFrame.new(j, -0.25, 3.2))
+        v3.CFrame = v1
+        Attachment.CFrame = v2
+        v3.Parent = PrimaryPart
+        Attachment.Parent = PrimaryPart
+        Trail = Instance.new("Trail")
+        Trail.Attachment0 = v3
+        Trail.Attachment1 = Attachment
+        Trail.Lifetime = 0.55
+        Trail.MinLength = 0.3
+        Trail.Enabled = false
+        Trail.Color = ColorSequence.new(Color3.new(1, 1, 1))
+        Trail.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.35), (NumberSequenceKeypoint.new(1, 1))})
+        Trail.WidthScale = NumberSequence.new(0.6, 2.4)
+        Trail.LightEmission = 0.3
+        Trail.Parent = PrimaryPart
+
+        table.insert(v4, Trail)
+    end
+
+    return v4
+end
+
+function u29.Heli() -- Line: 97; upvalues: prep (val), Vehicles (val)
+    local v1 = prep(Vehicles:WaitForChild("AH1Z"):Clone())
+    v1.Name = "IntroViper"
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    v1.Parent = ClientFX
+
+    return v1
+end
+
+function u29.Spin(a1, a2) -- Line: 104; types: a1: userdata, a2: number
+    local PrimaryPart = a1.PrimaryPart
+    local MainRotorMotor = PrimaryPart and PrimaryPart:FindFirstChild("MainRotorMotor")
+    local TailRotorMotor = PrimaryPart and PrimaryPart:FindFirstChild("TailRotorMotor")
+
+    if MainRotorMotor then
+        MainRotorMotor.Transform = CFrame.Angles(0, a2 * 26, 0)
+    end
+
+    if TailRotorMotor then
+        TailRotorMotor.Transform = CFrame.Angles(a2 * 70, 0, 0)
+    end
+end
+
+local function part(a1, a2, a3) -- Line: 112; types: a1: vector, a2: userdata, a3: boolean
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Size = a1
+    Part.Color = a2
+    Part.Material = if not a3 then Enum.Material.Metal else Enum.Material.Neon
+    Part.CastShadow = false
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    Part.Parent = ClientFX
+
+    return Part
+end
+
+function u29.Bomb() -- Line: 122
+    local v1 = Color3.fromRGB(70, 76, 66)
+    local v2 = Instance.new("Part")
+    v2.Anchored = true
+    v2.CanCollide = false
+    v2.CanQuery = false
+    v2.CanTouch = false
+    v2.Size = Vector3.new(0.8500000238418579, 0.8500000238418579, 3.4000000953674316)
+    v2.Color = v1
+    v2.Material = Enum.Material.Metal
+    v2.CastShadow = false
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    v2.Parent = ClientFX
+
+    return v2
+end
+
+function u29.Rocket() -- Line: 127
+    local v1 = Color3.fromRGB(255, 214, 150)
+    local v2 = Instance.new("Part")
+    v2.Anchored = true
+    v2.CanCollide = false
+    v2.CanQuery = false
+    v2.CanTouch = false
+    v2.Size = Vector3.new(0.4000000059604645, 0.4000000059604645, 2.200000047683716)
+    v2.Color = v1
+    v2.Material = Enum.Material.Neon
+    v2.CastShadow = false
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    v2.Parent = ClientFX
+    v1 = Instance.new("Attachment")
+    local Attachment = Instance.new("Attachment")
+    v1.Position = Vector3.new(0, 0.25, 1)
+    Attachment.Position = Vector3.new(0, -0.25, 1)
+    v1.Parent = v2
+    Attachment.Parent = v2
+    local Trail = Instance.new("Trail")
+    Trail.Attachment0 = v1
+    Trail.Attachment1 = Attachment
+    Trail.Lifetime = 0.9
+    Trail.MinLength = 0.1
+    Trail.Color = ColorSequence.new(Color3.fromRGB(255, 190, 120), Color3.fromRGB(150, 146, 140))
+    Trail.Transparency = NumberSequence.new(0.1, 1)
+    Trail.WidthScale = NumberSequence.new(0.6, 3)
+    Trail.LightEmission = 0.4
+    Trail.Parent = v2
+
+    return v2
+end
+
+function u29.Tracer() -- Line: 144
+    local v1 = Color3.fromRGB(255, 226, 120)
+    local v2 = Instance.new("Part")
+    v2.Anchored = true
+    v2.CanCollide = false
+    v2.CanQuery = false
+    v2.CanTouch = false
+    v2.Size = Vector3.new(0.2199999988079071, 0.2199999988079071, 7)
+    v2.Color = v1
+    v2.Material = Enum.Material.Neon
+    v2.CastShadow = false
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    v2.Parent = ClientFX
+
+    return v2
+end
+
+function u29.Retire(a1) -- Line: 148; upvalues: Debris (val); types: a1: userdata
+    a1.Transparency = 1
+
+    for i, j in a1:GetChildren() do
+        if j:IsA("Trail") then
+            j.Enabled = false
+        end
+    end
+
+    Debris:AddItem(a1, 1.2)
+end
+
+local function template(a1) -- Line: 156; upvalues: SoundService (val); types: a1: string
+    local Sounds = SoundService:FindFirstChild("Sounds")
+    local v1 = Sounds and Sounds:FindFirstChild(a1)
+
+    if v1 and v1:IsA("Sound") then
+        return v1
+    end
+
+    return nil
+end
+
+function u29.Loop(a1, a2, a3, a4)
+    -- Line: 162
+    -- upvalues: SoundService (val)
+    -- types: a1: userdata, a2: string, a3: number, a4: number
+    local Sounds = SoundService:FindFirstChild("Sounds")
+    local v1 = Sounds and Sounds:FindFirstChild(a2)
+    local v2 = if not v1 then nil else if not v1:IsA("Sound") then nil else v1
+    local PrimaryPart = a1.PrimaryPart
+
+    if v2 and PrimaryPart then
+        local v3 = v2:Clone()
+        v3.Looped = true
+        v3.Volume = a3
+        v3.PlaybackSpeed = a4
+        v3.RollOffMode = Enum.RollOffMode.InverseTapered
+        v3.RollOffMinDistance = 60
+        v3.RollOffMaxDistance = 1200
+        v3.Parent = PrimaryPart
+
+        v3:Play()
+
+        return v3
+    end
+
+    return nil
+end
+
+function u29.OneShot(a1, a2, a3)
+    -- Line: 173
+    -- upvalues: SoundService (val), Debris (val)
+    -- types: a1: vector, a2: string, a3: number
+    local v1
+    local Sounds = SoundService:FindFirstChild("Sounds")
+    local v2 = Sounds and Sounds:FindFirstChild(a2)
+
+    if not (if not v2 then nil else if not v2:IsA("Sound") then nil else v2) then
+        return nil
+    end
+
+    v2 = Color3.new()
+    local v3 = Instance.new("Part")
+    v3.Anchored = true
+    v3.CanCollide = false
+    v3.CanQuery = false
+    v3.CanTouch = false
+    v3.Size = Vector3.new(1, 1, 1)
+    v3.Color = v2
+    v3.Material = Enum.Material.Metal
+    v3.CastShadow = false
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    v3.Parent = ClientFX
+    v3.Transparency = 1
+    v3.Position = a1
+    v2 = v1:Clone()
+    v2.Looped = false
+    v2.Volume = a3
+    v2.RollOffMode = Enum.RollOffMode.InverseTapered
+    v2.RollOffMinDistance = 40
+    v2.RollOffMaxDistance = 900
+    v2.Parent = v3
+
+    v2:Play()
+    Debris:AddItem(v3, 4)
+
+    return v2
+end
+
+return u29

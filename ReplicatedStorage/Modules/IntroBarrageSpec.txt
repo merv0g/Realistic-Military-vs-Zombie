@@ -1,0 +1,432 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.IntroBarrageSpec
+-- Decompile time: 30.06 ms
+
+local v1, v2
+local JetPath = require(script:WaitForChild("JetPath"))
+local u230 = {ATTR = "IntroBarrageAt", HEAD_START = 0, LIFETIME = 34, DAMAGE = 500}
+
+local function V(a1, a2, a3) -- Line: 20; types: a1: number, a2: number, a3: number
+    return (Vector3.new(a1, a2, a3))
+end
+
+u230.ROUTE = {
+    Vector3.new(-1345, 78, -12),
+    Vector3.new(-1150, 40, -14),
+    Vector3.new(-960, 42, -22),
+    Vector3.new(-805, 48, -34),
+    Vector3.new(-690, 82, -44),
+    Vector3.new(-600, 108, -52),
+    Vector3.new(-490, 130, -71),
+    Vector3.new(-409, 148, -152),
+    Vector3.new(-380, 160, -262),
+    Vector3.new(-409, 165, -372),
+    Vector3.new(-490, 160, -453),
+    Vector3.new(-600, 155, -482),
+    Vector3.new(-655, 150, -482),
+    Vector3.new(-730, 140, -462),
+    Vector3.new(-785, 125, -407),
+    Vector3.new(-805, 110, -332),
+    Vector3.new(-805, 88, -240),
+    Vector3.new(-805, 70, -120),
+    Vector3.new(-805, 64, 0),
+    Vector3.new(-804, 66, 110),
+    Vector3.new(-800, 92, 230),
+    Vector3.new(-790, 200, 420),
+    (Vector3.new(-770, 420, 700)),
+}
+u230.JET_SPEED = 238
+local u43 = JetPath.Build(u230.ROUTE, u230.JET_SPEED, u230.JET_SPEED, 0)
+
+function u230.JetPose(a1) -- Line: 31; upvalues: JetPath (val), u43 (val); types: a1: number
+    return (JetPath.At(u43, (math.max(a1, 0))))
+end
+
+u230.RUN_AT = 6
+u230.FALL = 1.2
+u230.BOMB_X = -792
+u230.LEAD = 240
+u230.BOMB_TARGETS = {{z = -112, r = 40}, {z = -56, r = 40}, {z = 56, r = 40}, {z = 112, r = 40}}
+local u54 = nil
+
+function u230.Bombs() -- Line: 42; upvalues: u54 (ref), u230 (val)
+    local Position, RUN_AT, v1, v2, v3
+
+    if u54 then
+        return u54
+    end
+
+    local v4 = {}
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in u230.BOMB_TARGETS, v5, v6 do
+        v1 = Vector3.new(u230.BOMB_X, 0, j.z)
+        v2 = u230.RUN_AT + 4
+        RUN_AT = u230.RUN_AT
+        v3 = u230.RUN_AT + 6
+
+        for k = RUN_AT, v3, 0.01 do
+            Position = u230.JetPose(k).Position
+
+            if Vector3.new(Position.X - v1.X, 0, Position.Z - v1.Z).Magnitude
+                <= u230.LEAD then
+                v2 = k
+                break
+            end
+        end
+
+        table.insert(
+            v4,
+            {
+                kind = "JDAM",
+                rel = v2,
+                t = v2 + u230.FALL,
+                pos = v1,
+                r = j.r,
+            }
+        )
+    end
+
+    u54 = v4
+
+    return v4
+end
+
+u230.RAMP_AIM = Vector3.new(-812, 0, 0)
+local u57 = {}
+local v3 = {
+    0,
+    9.5,
+    Vector3.new(-1185, 30, -62),
+    Vector3.new(-905, 28, -58),
+    Vector3.new(-700, 0, -58),
+    false,
+}
+local v4 = {
+    9.5,
+    12.8,
+    Vector3.new(-905, 28, -58),
+    Vector3.new(-874, 25, -44),
+    u230.RAMP_AIM,
+    true,
+}
+local v5 = {
+    12.8,
+    15.6,
+    Vector3.new(-874, 25, -44),
+    Vector3.new(-870, 24, -40),
+    u230.RAMP_AIM,
+    true,
+}
+local v6 = {
+    15.6,
+    21.5,
+    Vector3.new(-870, 24, -40),
+    Vector3.new(-1010, 140, -320),
+    Vector3.new(-1200, 150, -520),
+    false,
+}
+local v7 = {
+    21.5,
+    34,
+    Vector3.new(-1010, 140, -320),
+    Vector3.new(-1560, 190, -900),
+    Vector3.new(-1800, 190, -1150),
+    false,
+}
+u57[1] = v3
+u57[2] = v4
+u57[3] = v5
+u57[4] = v6
+u57[5] = v7
+local u93 = {0, 1.4, 0, 1.8, 0}
+
+local function ease(a1) -- Line: 69; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function legAt(a1) -- Line: 70; upvalues: u57 (val); types: a1: number
+    for i, j in u57 do
+        if a1 <= j[2] then
+            return i
+        end
+    end
+
+    return #u57
+end
+
+local function posIn(a1, a2) -- Line: 74; upvalues: u57 (val); types: a1: number, a2: number
+    local v1 = u57[a1]
+    local v2 = v1[3]
+    local v3 = v1[4]
+    local v4 = math.clamp((a2 - v1[1]) / (v1[2] - v1[1]), 0, 1)
+
+    return v2:Lerp(v3, v4 * v4 * (3 - v4 * 2))
+end
+
+local function yawIn(a1, a2) -- Line: 78; upvalues: u57 (val); types: a1: number, a2: number
+    local v1 = u57[a1]
+    local v2 = u57[a1]
+    local v3 = v2[3]
+    local v4 = v2[4]
+    local v5 = math.clamp((a2 - v2[1]) / (v2[2] - v2[1]), 0, 1)
+    local v6 = v3:Lerp(v4, v5 * v5 * (3 - v5 * 2))
+    v4 = a2 + 0.1
+    local v7 = u57[a1]
+    v5 = v7[3]
+    local v8 = v7[4]
+    local v9 = math.clamp((v4 - v7[1]) / (v7[2] - v7[1]), 0, 1)
+    local v10 = v5:Lerp(v8, v9 * v9 * (3 - v9 * 2))
+    v7 = a2 - 0.1
+    v5 = u57[a1]
+    local v11 = v5[3]
+    local v12 = v5[4]
+    local v13 = math.clamp((v7 - v5[1]) / (v5[2] - v5[1]), 0, 1)
+    v2 = (v10 - v11:Lerp(v12, v13 * v13 * (3 - v13 * 2))) / 0.2
+    v3 = Vector3.new(v2.X, 0, v2.Z)
+    local Unit = Vector3.new(v1[5].X - v6.X, 0, v1[5].Z - v6.Z).Unit
+
+    if not v1[6] and 0.1 < v3.Magnitude then
+        Unit = Unit:Lerp(v3.Unit, (math.clamp(v3.Magnitude / 45, 0, 1)))
+    end
+
+    return (math.atan2(-Unit.X, -Unit.Z))
+end
+
+function u230.HeliPose(a1) -- Line: 87; upvalues: u57 (val), yawIn (val), u93 (val); types: a1: number
+    local v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, wrap
+    local v12 = u57
+    local v13 = nil
+    local v14 = nil
+
+    for i, j in v12, v13, v14 do
+        if a1 <= j[2] then
+            v12 = u57[i]
+            v14 = u57[v1]
+            v7 = v14[3]
+            v9 = v14[4]
+            v11 = math.clamp((a1 - v14[1]) / (v14[2] - v14[1]), 0, 1)
+            v13 = v7:Lerp(v9, v11 * v11 * (3 - v11 * 2))
+            v14 = yawIn(v1, a1)
+
+            if 0 < u93[v1] and a1 - v12[1] < u93[v1] then
+                function wrap(a1) -- Line: 93; types: a1: number
+                    return (a1 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+                end
+
+                v8 = yawIn(v1 - 1, v12[1])
+                v9 = yawIn(v1, v12[1])
+                v11 = (v9 - v8 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+                    + ((v14 - v9 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793)
+                v3 = math.clamp((a1 - v12[1]) / u93[v1], 0, 1)
+                v14 = v8 + v11 * (v3 * v3 * (3 - v3 * 2))
+            end
+
+            v9 = a1 + 0.1
+            v10 = u57[v1]
+            v11 = v10[3]
+            v3 = v10[4]
+            v5 = math.clamp((v9 - v10[1]) / (v10[2] - v10[1]), 0, 1)
+            v8 = v11:Lerp(v3, v5 * v5 * (3 - v5 * 2))
+            v10 = a1 - 0.1
+            v11 = u57[v1]
+            v2 = v11[3]
+            v4 = v11[4]
+            v6 = math.clamp((v10 - v11[1]) / (v11[2] - v11[1]), 0, 1)
+            v12 = (v8 - v2:Lerp(v4, v6 * v6 * (3 - v6 * 2))) / 0.2
+            v7 = Vector3.new(-math.sin(v14), 0, -(math.cos(v14)))
+            v7 = -math.clamp((Vector3.new(v12.X, 0, v12.Z)):Dot(v7) * 0.006, -0.1, 0.22)
+
+            return (CFrame.new(v13 + (Vector3.new(0, math.sin(a1 * 1.7) * 0.5, 0))))
+                * CFrame.Angles(0, v14, 0)
+                * CFrame.Angles(v7, 0, 0)
+        end
+    end
+
+    v1 = #u57
+    v12 = u57[v1]
+    v14 = u57[v1]
+    v7 = v14[3]
+    v9 = v14[4]
+    v11 = math.clamp((a1 - v14[1]) / (v14[2] - v14[1]), 0, 1)
+    v13 = v7:Lerp(v9, v11 * v11 * (3 - v11 * 2))
+    v14 = yawIn(v1, a1)
+
+    if 0 < u93[v1] and a1 - v12[1] < u93[v1] then
+        function wrap(a1) -- Line: 93; types: a1: number
+            return (a1 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+        end
+
+        v8 = yawIn(v1 - 1, v12[1])
+        v9 = yawIn(v1, v12[1])
+        v11 = (v9 - v8 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+            + ((v14 - v9 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793)
+        v3 = math.clamp((a1 - v12[1]) / u93[v1], 0, 1)
+        v14 = v8 + v11 * (v3 * v3 * (3 - v3 * 2))
+    end
+
+    v9 = a1 + 0.1
+    v10 = u57[v1]
+    v11 = v10[3]
+    v3 = v10[4]
+    v5 = math.clamp((v9 - v10[1]) / (v10[2] - v10[1]), 0, 1)
+    v8 = v11:Lerp(v3, v5 * v5 * (3 - v5 * 2))
+    v10 = a1 - 0.1
+    v11 = u57[v1]
+    v2 = v11[3]
+    v4 = v11[4]
+    v6 = math.clamp((v10 - v11[1]) / (v11[2] - v11[1]), 0, 1)
+    v12 = (v8 - v2:Lerp(v4, v6 * v6 * (3 - v6 * 2))) / 0.2
+    v7 = Vector3.new(-math.sin(v14), 0, -(math.cos(v14)))
+    v7 = -math.clamp((Vector3.new(v12.X, 0, v12.Z)):Dot(v7) * 0.006, -0.1, 0.22)
+
+    return (CFrame.new(v13 + (Vector3.new(0, math.sin(a1 * 1.7) * 0.5, 0))))
+        * CFrame.Angles(0, v14, 0)
+        * CFrame.Angles(v7, 0, 0)
+end
+
+u230.ROCKETS = {}
+u230.GUN = {}
+local v8 = {
+    {13.3, {{-816, -8}, {-812, -3}, {-818, 2}, {-810, 6}, {-815, 10}}},
+    {14.7, {{-808, -9}, {-816, -12}, {-813, 0}, {-806, 4}, {-817, 8}, {-809, 12}}},
+}
+local v9 = nil
+local v10 = nil
+
+for i, j in v8, v9, v10 do
+    v1 = nil
+    v2 = nil
+
+    for k, n in j[2], v1, v2 do
+        table.insert(
+            u230.GUN,
+            {
+                r = 9,
+                fly = 0.12,
+                t = j[1] + (k - 1) * 0.13,
+                pos = Vector3.new(n[1], 0, n[2]),
+                burst = i,
+                first = k == 1,
+                last = k == #j[2],
+            }
+        )
+    end
+end
+
+u230.VICTIMS = {
+    {
+        key = "N2",
+        n = 16,
+        r = 16,
+        alertAt = 6.05,
+        bomb = 1,
+        c = Vector3.new(-784, 0, -112),
+        alertTo = Vector3.new(-800, 0, -112),
+    },
+    {
+        key = "N1",
+        n = 16,
+        r = 14,
+        alertAt = 6.05,
+        bomb = 2,
+        c = Vector3.new(-794, 0, -48),
+        alertTo = Vector3.new(-806, 0, -44),
+    },
+    {
+        key = "NS",
+        n = 12,
+        r = 8,
+        alertAt = 6.05,
+        bomb = 2,
+        c = Vector3.new(-814, 0, -30),
+        alertTo = Vector3.new(-821, 0, -30),
+    },
+    {
+        key = "SS",
+        n = 12,
+        r = 8,
+        alertAt = 6.05,
+        bomb = 3,
+        c = Vector3.new(-814, 0, 30),
+        alertTo = Vector3.new(-821, 0, 30),
+    },
+    {
+        key = "S1",
+        n = 16,
+        r = 14,
+        alertAt = 6.05,
+        bomb = 3,
+        c = Vector3.new(-794, 0, 48),
+        alertTo = Vector3.new(-806, 0, 44),
+    },
+    {
+        key = "S2",
+        n = 16,
+        r = 16,
+        alertAt = 6.05,
+        bomb = 4,
+        c = Vector3.new(-784, 0, 112),
+        alertTo = Vector3.new(-800, 0, 112),
+    },
+    {
+        key = "R",
+        n = 24,
+        r = 10,
+        alertAt = 10.6,
+        gun = true,
+        c = Vector3.new(-810, 0, 0),
+        alertTo = Vector3.new(-817, 0, 0),
+    },
+}
+u230.CLEAR_AT = 15.6
+u230.SHIELD_UNTIL = 36
+
+function u230.Packs() -- Line: 127; upvalues: u230 (val)
+    local t
+    local v1 = {}
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in u230.VICTIMS, v2, v3 do
+        t = if not j.bomb then
+            u230.GUN[#u230.GUN].t
+        else
+            u230.Bombs()[j.bomb].t
+        table.insert(
+            v1,
+            {
+                key = j.key,
+                c = j.c,
+                r = j.r,
+                alertAt = j.alertAt,
+                diesAt = math.min(t, u230.CLEAR_AT),
+            }
+        )
+    end
+
+    return v1
+end
+
+function u230.BombPos(a1, a2, a3, a4)
+    -- Line: 138
+    -- upvalues: u230 (val)
+    -- types: a1: vector, a2: vector, a3: vector, a4: number
+    local FALL = u230.FALL
+    local v1 = a4 * FALL
+    local v2 = Vector3.new(a2.X, 0, a2.Z)
+    local v3 = ((Vector3.new(a3.X - a1.X, 0, a3.Z - a1.Z)) - v2 * FALL)
+        * (2 / (FALL * FALL))
+    local v4 = 2 * (a3.Y - a1.Y - a2.Y * FALL) / (FALL * FALL)
+    local v5 = v2 * v1 + v3 * (v1 * v1 / 2)
+
+    return (Vector3.new(a1.X + v5.X, a1.Y + a2.Y * v1 + v4 * v1 * v1 / 2, a1.Z + v5.Z))
+end
+
+function u230.Ballistic(a1, a2, a3) -- Line: 148; types: a1: vector, a2: vector, a3: number
+    local v1 = a1:Lerp(a2, a3)
+    return (Vector3.new(v1.X, a1.Y + (a2.Y - a1.Y) * a3 * a3, v1.Z))
+end
+
+return u230

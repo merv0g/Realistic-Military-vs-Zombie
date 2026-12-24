@@ -1,0 +1,422 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroBarrage.Flyover
+-- Decompile time: 12.08 ms
+
+local v1
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TutorialGate = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("TutorialGate"))
+local u30 = {}
+local LocalPlayer = Players.LocalPlayer
+local u37 = CFrame.new(0, -1000, 0)
+local v2 = Color3.fromRGB(150, 156, 164)
+local v3 = Color3.fromRGB(96, 102, 110)
+local v4 = Color3.fromRGB(30, 40, 52)
+local v5 = Color3.fromRGB(225, 228, 230)
+local v6 = Color3.fromRGB(255, 150, 70)
+local u70 = CFrame.new(16, 3, 14)
+local u71 = {}
+local v7 = {
+    a = Vector3.new(-380, 260, -700),
+    b = Vector3.new(-380, 260, 700),
+    t0 = -4,
+    t1 = 10,
+    upto = 24,
+    roll = 0,
+    contrail = true,
+}
+local v8 = {
+    a = Vector3.new(-650, 70, -600),
+    b = Vector3.new(-650, 45, 600),
+    t0 = 30.2,
+    t1 = 34.2,
+    upto = 35.3,
+    roll = -0.20943951023931956,
+    contrail = false,
+}
+u71[1] = v7
+u71[2] = v8
+local u74 = {}
+v8 = {}
+local v9 = CFrame.new(0, 0, 0.6)
+v8[1] = (Vector3.new(1.600000023841858, 1.2000000476837158, 10.5))
+v8[2] = v9
+v8[3] = v2
+local v10 = {}
+local v11 = CFrame.new(0, 0.05, -6.3)
+v10[1] = (Vector3.new(1, 0.8500000238418579, 3.4000000953674316))
+v10[2] = v11
+v10[3] = v2
+v9 = {}
+local v12 = CFrame.new(0, 0.05, -8.7)
+v9[1] = (Vector3.new(0.550000011920929, 0.5, 1.600000023841858))
+v9[2] = v12
+v9[3] = v3
+v11 = {}
+local v13 = CFrame.new(1.05, -0.35, -0.6)
+v11[1] = (Vector3.new(0.699999988079071, 0.75, 2.5999999046325684))
+v11[2] = v13
+v11[3] = v3
+v12 = {}
+local v14 = CFrame.new(-1.05, -0.35, -0.6)
+v12[1] = (Vector3.new(0.699999988079071, 0.75, 2.5999999046325684))
+v12[2] = v14
+v12[3] = v3
+v13 = {}
+local v15 = CFrame.new(0, 0.8, -4.4)
+v13[1] = (Vector3.new(0.75, 0.5, 2.4000000953674316))
+v13[2] = v15
+v13[3] = v4
+v13[4] = Enum.Material.Glass
+v13[5] = 0.15
+v14 = {}
+local v16 = (CFrame.new(0.95, 0.15, -3)) * CFrame.Angles(0, -0.15707963267948966, 0)
+v14[1] = (Vector3.new(1.100000023841858, 0.11999999731779099, 4.199999809265137))
+v14[2] = v16
+v14[3] = v2
+v15 = {}
+local v17 = (CFrame.new(-0.95, 0.15, -3)) * CFrame.Angles(0, 0.15707963267948966, 0)
+v15[1] = (Vector3.new(1.100000023841858, 0.11999999731779099, 4.199999809265137))
+v15[2] = v17
+v15[3] = v2
+v16 = {}
+local v18 = CFrame.new(0, -0.05, 1.3)
+v16[1] = (Vector3.new(6, 0.1599999964237213, 3.5999999046325684))
+v16[2] = v18
+v16[3] = v2
+v17 = {}
+local v19 = (CFrame.new(4.6, -0.05, 1.2)) * CFrame.Angles(0, 0.3141592653589793, 0)
+v17[1] = (Vector3.new(4, 0.14000000059604645, 2.4000000953674316))
+v17[2] = v19
+v17[3] = v2
+v18 = {}
+local v20 = (CFrame.new(-4.6, -0.05, 1.2)) * CFrame.Angles(0, -0.3141592653589793, 0)
+v18[1] = (Vector3.new(4, 0.14000000059604645, 2.4000000953674316))
+v18[2] = v20
+v18[3] = v2
+v19 = {}
+local v21 = CFrame.new(6.6, -0.05, 0.8)
+v19[1] = (Vector3.new(0.20000000298023224, 0.20000000298023224, 2.799999952316284))
+v19[2] = v21
+v19[3] = v5
+v20 = {}
+local v22 = CFrame.new(-6.6, -0.05, 0.8)
+v20[1] = (Vector3.new(0.20000000298023224, 0.20000000298023224, 2.799999952316284))
+v20[2] = v22
+v20[3] = v5
+v21 = {}
+local v23 = (CFrame.new(0.75, 1.35, 3.4)) * CFrame.Angles(0, 0, -0.3839724354387525)
+v21[1] = (Vector3.new(0.14000000059604645, 2.4000000953674316, 2.200000047683716))
+v21[2] = v23
+v21[3] = v2
+v22 = {}
+local v24 = (CFrame.new(-0.75, 1.35, 3.4)) * CFrame.Angles(0, 0, 0.3839724354387525)
+v22[1] = (Vector3.new(0.14000000059604645, 2.4000000953674316, 2.200000047683716))
+v22[2] = v24
+v22[3] = v2
+v23 = {}
+local v25 = CFrame.new(0, -0.05, 5)
+v23[1] = (Vector3.new(5.800000190734863, 0.14000000059604645, 1.7999999523162842))
+v23[2] = v25
+v23[3] = v2
+u74[1] = v8
+u74[2] = v10
+u74[3] = v9
+u74[4] = v11
+u74[5] = v12
+u74[6] = v13
+u74[7] = v14
+u74[8] = v15
+u74[9] = v16
+u74[10] = v17
+u74[11] = v18
+u74[12] = v19
+u74[13] = v20
+u74[14] = v21
+u74[15] = v22
+u74[16] = v23
+v8 = {}
+v9 = (CFrame.new(0.42, -0.05, 6.1)) * CFrame.Angles(0, 1.5707963267948966, 0)
+v8[1] = (Vector3.new(0.75, 0.800000011920929, 0.800000011920929))
+v8[2] = v9
+v8[3] = v3
+v8[4] = Enum.Material.Metal
+v8[5] = 0
+v8[6] = Enum.PartType.Cylinder
+v10 = {}
+v11 = (CFrame.new(-0.42, -0.05, 6.1)) * CFrame.Angles(0, 1.5707963267948966, 0)
+v10[1] = (Vector3.new(0.75, 0.800000011920929, 0.800000011920929))
+v10[2] = v11
+v10[3] = v3
+v10[4] = Enum.Material.Metal
+v10[5] = 0
+v10[6] = Enum.PartType.Cylinder
+v9 = {}
+v12 = (CFrame.new(-0.42, -0.05, 6.55)) * CFrame.Angles(0, 1.5707963267948966, 0)
+v9[1] = (Vector3.new(0.30000001192092896, 0.6000000238418579, 0.6000000238418579))
+v9[2] = v12
+v9[3] = v6
+v9[4] = Enum.Material.Neon
+v9[5] = 0.1
+v9[6] = Enum.PartType.Cylinder
+v11 = {}
+v25 = (CFrame.new(0.42, -0.05, 6.55)) * CFrame.Angles(0, 1.5707963267948966, 0)
+v11[1] = (Vector3.new(0.30000001192092896, 0.6000000238418579, 0.6000000238418579))
+v11[2] = v25
+v11[3] = v6
+v11[4] = Enum.Material.Neon
+v11[5] = 0.1
+v11[6] = Enum.PartType.Cylinder
+u74[17] = v8
+u74[18] = v10
+u74[19] = v9
+u74[20] = v11
+local u309 = nil
+
+local function trail(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 52
+    -- types: a1: userdata, a2: vector, a3: vector, a4: number, a5: number, a6: number, a7: number
+    local v1 = Instance.new("Attachment")
+    local Attachment = Instance.new("Attachment")
+    v1.Position = a2
+    Attachment.Position = a3
+    v1.Parent = a1
+    Attachment.Parent = a1
+    local Trail = Instance.new("Trail")
+    Trail.Attachment0 = v1
+    Trail.Attachment1 = Attachment
+    Trail.Lifetime = a4
+    Trail.MinLength = 0.5
+    Trail.FaceCamera = true
+    Trail.LightEmission = 0.15
+    Trail.Color = ColorSequence.new(Color3.fromRGB(245, 247, 250))
+    Trail.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, a7), (NumberSequenceKeypoint.new(1, 1))})
+    Trail.WidthScale = NumberSequence.new({NumberSequenceKeypoint.new(0, a5), (NumberSequenceKeypoint.new(1, a6))})
+    Trail.Enabled = false
+    Trail.Parent = a1
+
+    return Trail
+end
+
+local function jet(a1, a2) -- Line: 67; upvalues: u74 (val), u37 (val), trail (val); types: a1: userdata
+    local Part, SmoothPlastic, offs, parts, v1, v2, v3
+    local v4 = {live = false, parts = {}, offs = {}, trails = {}}
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in u74, v5, v6 do
+        Part = Instance.new("Part")
+        v3 = j[1]
+        v1 = j[3]
+        SmoothPlastic = j[4] or Enum.Material.SmoothPlastic
+        Part.Size = v3
+        Part.Color = v1
+        Part.Material = SmoothPlastic
+        Part.Transparency = j[5] or 0
+
+        if j[6] then
+            Part.Shape = j[6]
+        end
+
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.CFrame = u37
+        Part.Parent = v7
+        parts = v4.parts
+        offs = v4.offs
+        v2 = j[2]
+        parts[i] = Part
+        offs[i] = v2
+    end
+
+    local v8 = v4.parts[1]
+
+    if a2.contrail then
+        table.insert(v4.trails, (trail(v8, Vector3.new(-1.2000000476837158, 0, 6.199999809265137), Vector3.new(1.2000000476837158, 0, 6.199999809265137), 14, 0.5, 2.4, 0.15)))
+        return v4
+    end
+
+    table.insert(v4.trails, (trail(v8, Vector3.new(-6.800000190734863, -0.05000000074505806, 2), Vector3.new(-6.5, -0.05000000074505806, 2), 0.8, 1, 0.2, 0.35)))
+    table.insert(v4.trails, (trail(v8, Vector3.new(6.5, -0.05000000074505806, 2), Vector3.new(6.800000190734863, -0.05000000074505806, 2), 0.8, 1, 0.2, 0.35)))
+
+    local PointLight = Instance.new("PointLight")
+    PointLight.Color = (Color3.fromRGB(255, 160, 80))
+    PointLight.Brightness = 2
+    PointLight.Range = 10
+    PointLight.Parent = v4.parts[#u74]
+
+    return v4
+end
+
+local function poseOf(a1, a2) -- Line: 92; types: a2: number
+    if not (a2 < a1.t0 - 0.5) and not (a1.upto < a2) then
+        local v1 = a1.b - a1.a
+        local v2 = a1.a + v1 * ((a2 - a1.t0) / (a1.t1 - a1.t0))
+
+        return (CFrame.lookAt(v2, v2 + v1)) * CFrame.Angles(0, 0, a1.roll)
+    end
+
+    return nil
+end
+
+function u30.Stop() -- Line: 99; upvalues: u309 (ref)
+    local v1 = u309
+    u309 = nil
+
+    if not v1 then
+        return
+    end
+
+    if v1.conn then
+        v1.conn:Disconnect()
+    end
+
+    v1.folder:Destroy()
+end
+
+function u30.Start(a1)
+    -- Line: 107
+    -- upvalues: u30 (val), u309 (ref), u71 (val), jet (val), SoundService (val), RunService (val), TutorialGate (val)
+    -- upvalues: LocalPlayer (val), poseOf (val), u70 (val), u37 (val)
+    -- types: a1: number
+    local pairs, v1
+    u30.Stop()
+
+    local Folder = Instance.new("Folder")
+    Folder.Name = "IntroFlyover"
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    Folder.Parent = ClientFX
+    local u16 = {folder = Folder}
+    u16.pairs = {}
+    u309 = u16
+    local v2 = u71
+
+    for i, j in v2 do
+        pairs = u16.pairs
+        v1 = {pass = j, lead = jet(Folder, j), wing = jet(Folder, j)}
+        pairs[i] = v1
+    end
+
+    local u33 = u16.pairs[2].lead.parts[1]
+    local Sounds = SoundService:FindFirstChild("Sounds")
+    local JetEngine = Sounds and Sounds:FindFirstChild("JetEngine", true)
+
+    if JetEngine and JetEngine:IsA("Sound") then
+        v2 = JetEngine:Clone()
+        v2.Looped = true
+        v2.Volume = 2.4
+        v2.RollOffMinDistance = 60
+        v2.RollOffMaxDistance = 2500
+        local SFX = SoundService:FindFirstChild("SFX")
+        v2.SoundGroup = if not SFX then nil else if not SFX:IsA("SoundGroup") then nil else SFX
+        v2.Parent = u33
+        u16.roar = v2
+    end
+
+    local u78 = {}
+    local u79 = {}
+    u16.conn = RunService.RenderStepped:Connect(function()
+        -- Line: 129
+        -- upvalues: u309 (upval), u16 (val), a1 (val), TutorialGate (upval), LocalPlayer (upval), u30 (upval)
+        -- upvalues: u78 (val), u79 (val), poseOf (upval), u70 (upval), u37 (upval), u71 (upval), u33 (val)
+        if u309 ~= u16 then
+            return
+        end
+
+        local v1 = (workspace:GetServerTimeNow()) - a1
+
+        if not (v1 > 36) and TutorialGate.Active(LocalPlayer) then
+            local v2, v3, v4, v5, v6, v7, v8
+            table.clear(u78)
+            table.clear(u79)
+
+            local v9 = {}
+            local v10 = nil
+            local v11 = nil
+
+            for i, j in u16.pairs, v10, v11 do
+                v6 = poseOf(j.pass, v1)
+                v7 = {j.lead, j.wing}
+                v8 = nil
+                v2 = nil
+
+                for k, n in v7, v8, v2 do
+                    if not (if not v6 then v6 else if n ~= j.wing then v6 else v6 * u70)
+                        and n.live then
+                        n.live = false
+
+                        for m, i5 in n.trails do
+                            i5.Enabled = false
+                        end
+                    end
+
+                    if v3 and not n.live then
+                        n.live = true
+                        table.insert(v9, n)
+                    end
+
+                    v4 = nil
+                    v5 = nil
+
+                    for i6, i7 in n.parts, v4, v5 do
+                        table.insert(u78, i7)
+                        table.insert(u79, if not v3 then u37 else v3 * n.offs[i6])
+                    end
+                end
+            end
+
+            workspace:BulkMoveTo(u78, u79, Enum.BulkMoveMode.FireCFrameChanged)
+
+            v10 = nil
+            v11 = nil
+
+            for i8, i9 in v9, v10, v11 do
+                for i10, i11 in i9.trails do
+                    i11:Clear()
+
+                    i11.Enabled = true
+                end
+            end
+
+            local roar = u16.roar
+            local CurrentCamera = workspace.CurrentCamera
+
+            if roar and CurrentCamera then
+                v9 = false
+
+                if v1 > 30.2 then
+                    v9 = v1 < 35
+                end
+
+                if not v9 then
+                    if not v9 and roar.IsPlaying then
+                        roar:Stop()
+                    end
+                elseif not roar.IsPlaying then
+                    roar:Play()
+                elseif not v9 and roar.IsPlaying then
+                    roar:Stop()
+                end
+
+                if v9 then
+                    v11 = u71[2]
+                    local v12 = (v11.b - v11.a) / (v11.t1 - v11.t0)
+                    v11 = CurrentCamera.CFrame.Position - u33.Position
+                    roar.PlaybackSpeed = math.clamp(1210 / (1100 - (if not (1 < v11.Magnitude) then 0 else v12:Dot(v11.Unit))), 0.75, 1.6)
+                end
+            end
+
+            return
+        end
+
+        return u30.Stop()
+    end)
+end
+
+u30.Jet = jet
+
+return u30

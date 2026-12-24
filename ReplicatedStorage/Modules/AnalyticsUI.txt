@@ -1,0 +1,210 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.AnalyticsUI
+-- Decompile time: 4.04 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local AnalyticsConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("AnalyticsConfig"))
+local u24 = {}
+local u25 = {}
+local u26 = {}
+local u27 = {}
+local u28 = nil
+
+local function send(a1, a2) -- Line: 15; upvalues: u28 (ref), u27 (val); types: a1: string, a2: string
+    if u28 then
+        u28:FireServer(a1, a2)
+        return
+    end
+
+    if #u27 < 50 then
+        table.insert(
+            u27,
+            {a1, a2}
+        )
+    end
+end
+
+task.spawn(function() -- Line: 19; upvalues: u28 (ref), ReplicatedStorage (val), u27 (val)
+    local v1, v2
+    u28 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("UITrack")
+
+    for i, j in u27 do
+        v1 = j[1]
+        v2 = j[2]
+
+        if u28 then
+            u28:FireServer(v1, v2)
+        elseif #u27 < 50 then
+            table.insert(
+                u27,
+                {v1, v2}
+            )
+        end
+    end
+
+    table.clear(u27)
+end)
+
+function u24.Open(a1) -- Line: 25; upvalues: u25 (val), u28 (ref), u27 (val); types: a1: string
+    if table.find(u25, a1) then
+        return
+    end
+
+    table.insert(u25, a1)
+
+    if u28 then
+        u28:FireServer("Open", a1)
+        return
+    end
+
+    if #u27 < 50 then
+        table.insert(
+            u27,
+            {"Open", a1}
+        )
+    end
+end
+
+function u24.Close(a1) -- Line: 31; upvalues: u25 (val), u28 (ref), u27 (val); types: a1: string
+    local v1 = table.find(u25, a1)
+
+    if not v1 then
+        return
+    end
+
+    table.remove(u25, v1)
+
+    if u28 then
+        u28:FireServer("Close", a1)
+        return
+    end
+
+    if #u27 < 50 then
+        table.insert(
+            u27,
+            {"Close", a1}
+        )
+    end
+end
+
+function u24.Action(a1) -- Line: 38; upvalues: u25 (val), u28 (ref), u27 (val); types: a1: string?
+    local v1 = a1 or u25[#u25]
+
+    if v1 then
+        if u28 then
+            u28:FireServer("Action", v1)
+            return
+        end
+
+        if #u27 < 50 then
+            table.insert(
+                u27,
+                {"Action", v1}
+            )
+        end
+    end
+end
+
+function u24.Set(a1, a2)
+    -- Line: 43
+    -- upvalues: AnalyticsConfig (val), u26 (val), u24 (val)
+    -- types: a1: string, a2: string?
+    local v1 = if not a2 then nil else AnalyticsConfig.Alias[a2] or a2
+    local v2 = u26[a1]
+
+    if v2 == v1 then
+        return
+    end
+
+    u26[a1] = v1
+
+    if v2 then
+        u24.Close(v2)
+    end
+
+    if v1 then
+        u24.Open(v1)
+    end
+end
+
+function u24.Watch(a1, a2) -- Line: 52; upvalues: u24 (val); types: a1: userdata, a2: string
+    (a1:GetPropertyChangedSignal("Visible")):Connect(function() -- Line: 53; upvalues: a1 (val), u24 (upval), a2 (val)
+        if a1.Visible then
+            u24.Open(a2)
+            return
+        end
+
+        u24.Close(a2)
+    end)
+
+    if a1.Visible then
+        u24.Open(a2)
+    end
+end
+
+function u24.Division(a1) -- Line: 59; upvalues: u28 (ref), u27 (val); types: a1: string
+    if u28 then
+        u28:FireServer("DivisionView", a1)
+        return
+    end
+
+    if #u27 < 50 then
+        table.insert(
+            u27,
+            {"DivisionView", a1}
+        )
+    end
+end
+
+local u39 = {}
+
+local function isClick(a1) -- Line: 62; types: a1: userdata
+    local v1 = true
+
+    if a1.UserInputType ~= Enum.UserInputType.MouseButton1 then
+        v1 = true
+
+        if a1.UserInputType ~= Enum.UserInputType.Touch then
+            v1 = a1.KeyCode == Enum.KeyCode.ButtonA
+        end
+    end
+
+    return v1
+end
+
+UserInputService.InputBegan:Connect(function(a1) -- Line: 65; upvalues: u25 (val), u39 (val); types: a1: userdata
+    local v1 = true
+
+    if a1.UserInputType ~= Enum.UserInputType.MouseButton1 then
+        v1 = true
+
+        if a1.UserInputType ~= Enum.UserInputType.Touch then
+            v1 = a1.KeyCode == Enum.KeyCode.ButtonA
+        end
+    end
+
+    if v1 and u25[#u25] then
+        u39[a1] = u25[#u25]
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(a1)
+    -- Line: 68
+    -- upvalues: u39 (val), u25 (val), u24 (val)
+    -- types: a1: userdata
+    local u2 = u39[a1]
+    u39[a1] = nil
+
+    if u2 then
+        task.delay(
+            0.1,
+            function() -- Line: 71; upvalues: u25 (upval), u2 (val), u24 (upval)
+                if table.find(u25, u2) then
+                    u24.Action(u2)
+                end
+            end
+        )
+    end
+end)
+
+return u24

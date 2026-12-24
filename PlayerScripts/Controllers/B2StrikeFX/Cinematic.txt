@@ -1,0 +1,209 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.B2StrikeFX.Cinematic
+-- Decompile time: 5.22 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+local B2CarpetSpec = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("B2CarpetSpec"))
+local Shots = require(script:WaitForChild("Shots"))
+local Sky = require(script:WaitForChild("Sky"))
+local v1 = {}
+
+local function back() -- Line: 26; upvalues: ReplicatedStorage (val), GamePause (val)
+    local Parent_2 = script.Parent.Parent
+    local CameraController = require(Parent_2:WaitForChild("CameraController"))
+
+    if CameraController.GetState() == "RTS" then
+        return
+    end
+
+    ;(ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("UnpossessUnitRequest"):FireServer()
+
+    local v1 = GamePause.Now()
+
+    while CameraController.GetState() ~= "RTS" do
+        if not (GamePause.Now() - v1 < 2) then
+            break
+        end
+
+        GamePause.Wait(0.05)
+    end
+end
+
+function v1:Play(a2)
+    -- Line: 35
+    -- upvalues: Players (val), back (val), Shots (val), Sky (val), B2CarpetSpec (val), SoundService (val)
+    -- upvalues: GamePause (val)
+    -- types: a2: boolean?
+    local Play, Sound, finish, u39, u43, u44, u45, u68
+    local CinematicController = require(script.Parent.Parent:WaitForChild("CinematicController"))
+
+    if not a2 then
+        back()
+
+        u39 = Shots.Context(self, Sky.Body())
+        u43 = Sky.Clouds(self)
+        u44 = ""
+        u45 = 180
+
+        if B2CarpetSpec.Voice then
+            Sound = Instance.new("Sound")
+            Sound.SoundId = B2CarpetSpec.Voice
+            Sound.Volume = 1.2
+            Sound.Parent = SoundService
+            Sound.SoundGroup = SoundService:FindFirstChild("Radio")
+
+            Sound:Play()
+
+            Sound.Ended:Once(function() -- Line: 52; upvalues: Sound (val)
+                Sound:Destroy()
+            end)
+        end
+
+        u68 = false
+
+        function finish()
+            -- Line: 55
+            -- upvalues: u68 (ref), Sky (upval), GamePause (upval), u43 (val), Players (upval), u45 (ref)
+            if u68 then
+                return
+            end
+
+            u68 = true
+            Sky.Grade(nil)
+            GamePause.Delay(1.5, u43.Destroy, u43)
+            Players.LocalPlayer:SetAttribute("B2CineSunMargin", (math.floor(u45 * 10)) / 10)
+        end
+
+        Play = CinematicController.Play
+
+        if not Play({
+                name = "B2Carpet",
+                always = true,
+                blendIn = 0.4,
+                blendOut = 0.9,
+                maxTime = u39.T.done + 2,
+                focus = if not a2 then self.target else nil,
+                onStop = finish,
+                onDone = finish,
+                update = function()
+                    -- Line: 65
+                    -- upvalues: GamePause (upval), self (val), Shots (upval), u39 (val), u44 (ref), Sky (upval)
+                    -- upvalues: u45 (ref)
+                    local v1 = GamePause.ServerNow() - self.t0
+                    local v2, v3, v4 = Shots.Frame(u39, v1)
+
+                    if v2 then
+                        if u44 ~= v4 then
+                            u44 = v4
+                            Sky.Grade(v4)
+                        end
+
+                        u45 = math.min(u45, (Sky.Guard(v2, v3)))
+
+                        return v2, v3
+                    else
+                        if u44 ~= "" then
+                            u44 = ""
+                            Sky.Grade(nil)
+                        end
+
+                        return nil
+                    end
+                end,
+            })
+            and not u68 then
+            u68 = true
+            Sky.Grade(nil)
+            GamePause.Delay(1.5, u43.Destroy, u43)
+            Players.LocalPlayer:SetAttribute("B2CineSunMargin", (math.floor(u45 * 10)) / 10)
+        end
+
+        return
+    end
+
+    if require(script.Parent.Parent:WaitForChild("CameraController")).GetState() == "RTS"
+        and not CinematicController.IsPlaying()
+        and Players.LocalPlayer:GetAttribute("InCinematic") ~= true then
+        u39 = Shots.Context(self, Sky.Body())
+        u43 = Sky.Clouds(self)
+        u44 = ""
+        u45 = 180
+
+        if B2CarpetSpec.Voice then
+            Sound = Instance.new("Sound")
+            Sound.SoundId = B2CarpetSpec.Voice
+            Sound.Volume = 1.2
+            Sound.Parent = SoundService
+            Sound.SoundGroup = SoundService:FindFirstChild("Radio")
+
+            Sound:Play()
+
+            Sound.Ended:Once(function() -- Line: 52; upvalues: Sound (val)
+                Sound:Destroy()
+            end)
+        end
+
+        u68 = false
+
+        function finish()
+            -- Line: 55
+            -- upvalues: u68 (ref), Sky (upval), GamePause (upval), u43 (val), Players (upval), u45 (ref)
+            if u68 then
+                return
+            end
+
+            u68 = true
+            Sky.Grade(nil)
+            GamePause.Delay(1.5, u43.Destroy, u43)
+            Players.LocalPlayer:SetAttribute("B2CineSunMargin", (math.floor(u45 * 10)) / 10)
+        end
+
+        Play = CinematicController.Play
+
+        if not Play({
+                name = "B2Carpet",
+                always = true,
+                blendIn = 0.4,
+                blendOut = 0.9,
+                maxTime = u39.T.done + 2,
+                focus = if not a2 then self.target else nil,
+                onStop = finish,
+                onDone = finish,
+                update = function()
+                    -- Line: 65
+                    -- upvalues: GamePause (upval), self (val), Shots (upval), u39 (val), u44 (ref), Sky (upval)
+                    -- upvalues: u45 (ref)
+                    local v1 = GamePause.ServerNow() - self.t0
+                    local v2, v3, v4 = Shots.Frame(u39, v1)
+
+                    if v2 then
+                        if u44 ~= v4 then
+                            u44 = v4
+                            Sky.Grade(v4)
+                        end
+
+                        u45 = math.min(u45, (Sky.Guard(v2, v3)))
+
+                        return v2, v3
+                    else
+                        if u44 ~= "" then
+                            u44 = ""
+                            Sky.Grade(nil)
+                        end
+
+                        return nil
+                    end
+                end,
+            })
+            and not u68 then
+            u68 = true
+            Sky.Grade(nil)
+            GamePause.Delay(1.5, u43.Destroy, u43)
+            Players.LocalPlayer:SetAttribute("B2CineSunMargin", (math.floor(u45 * 10)) / 10)
+        end
+    end
+end
+
+return v1

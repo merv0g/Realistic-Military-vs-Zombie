@@ -1,0 +1,312 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView.Armament.Presets
+-- Decompile time: 7.61 ms
+
+local u0 = {}
+
+local function first(a1, a2, a3, a4, a5) -- Line: 10
+    for i, j in a5 do
+        if a1.Stores[j] and a1.Fits(j, a2, a3, a4) then
+            return j
+        end
+    end
+
+    return ""
+end
+
+local function bestBomb(a1, a2, a3, a4) -- Line: 17
+    local v1
+    local v2 = ""
+    local v3 = 0
+    local Stores = a1.Stores
+    local v4 = nil
+    local v5 = nil
+    local v6, v7, v8, v9 = a1, a2, a3, a4
+
+    for i, j in Stores, v4, v5 do
+        if j.Kind == "Bomb" and v6.Fits(i, v7, v8, v9) then
+            v1 = v6.Per(i, v7, v8)
+
+            if v3 < v1
+                or v1 == v3 and v2 ~= "" and j.Order < v6.Stores[v2].Order then
+                v2 = i
+                v3 = v1
+            end
+        end
+    end
+
+    return v2
+end
+
+function u0.Build(a1, a2, a3) -- Line: 28; upvalues: first (val), bestBomb (val)
+    local u4 = a1.Airframes[a2]
+    local u5 = {}
+
+    table.insert(
+        u5,
+        {
+            Name = "DEFAULT",
+            Desc = "The standard issue loadout for this jet.",
+            L = table.clone(u4.Default),
+        }
+    )
+
+    local function make(a1, a2, a3, a4) -- Line: 31; upvalues: u4 (val), u5 (val)
+        local v1
+        local v2 = {}
+        local v3 = false
+        local v4 = a4 == nil
+        local Stations = u4.Stations
+        local v5 = nil
+        local v6 = nil
+        local v7, v8, v9 = a1, a2, a3
+
+        for i, j in Stations, v5, v6 do
+            v1 = v9(j) or ""
+            v2[j] = v1
+            v3 = v3 or v1 ~= ""
+
+            if v1 == v10 then
+                v4 = true
+            end
+        end
+
+        if v3 and v4 then
+            table.insert(
+                u5,
+                {Name = v7, Desc = v8, L = v2}
+            )
+        end
+    end
+
+    if a2 ~= "FA18E" then
+        if a2 == "F35C" then
+            make(
+                "STEALTH BOMBER",
+                "Weapons bays only (the most bombs that fit inside) and the gun pod: keeps the stealth bonus.",
+                function(a1_2)
+                    -- Line: 58
+                    -- upvalues: first (upval), a1 (val), a2 (val), a3 (val), u4 (val), bestBomb (upval)
+                    if a1_2 == "C" then
+                        return (first(
+                            a1,
+                            a2,
+                            a1_2,
+                            a3,
+                            {"GUNPOD"}
+                        ))
+                    end
+
+                    if not u4.External[a1_2] then
+                        return (bestBomb(a1, a2, a1_2, a3))
+                    end
+
+                    return ""
+                end
+            )
+
+            make(
+                "BEAST BOMBER",
+                "Bays AND all four pylons loaded with the most bombs: maximum payload, stealth lost.",
+                function(a1_2) -- Line: 63; upvalues: first (upval), a1 (val), a2 (val), a3 (val), bestBomb (upval)
+                    if a1_2 == "C" then
+                        return (first(
+                            a1,
+                            a2,
+                            a1_2,
+                            a3,
+                            {"GUNPOD"}
+                        ))
+                    end
+
+                    return (bestBomb(a1, a2, a1_2, a3))
+                end
+            )
+        end
+
+        return u5
+    end
+
+    make(
+        "CAS / BALANCED",
+        "Mavericks outboard for armour, cluster / retarded bombs inboard for the horde, a drop tank on the centerline.",
+        function(a1_2) -- Line: 42; upvalues: first (upval), a1 (val), a2 (val), a3 (val)
+            if a1_2 ~= "W1" and a1_2 ~= "W4" then
+                if a1_2 == "C" then
+                    return (first(
+                        a1,
+                        a2,
+                        a1_2,
+                        a3,
+                        {"TANK"}
+                    ))
+                end
+
+                return (first(
+                    a1,
+                    a2,
+                    a1_2,
+                    a3,
+                    {"ROCKEYE", "MK82", "GBU32"}
+                ))
+            end
+
+            return (first(
+                a1,
+                a2,
+                a1_2,
+                a3,
+                {"AGM65"}
+            ))
+        end
+    )
+
+    make(
+        "NAPALM",
+        "Mk-77 firebombs on both inboard pylons, two Mavericks outboard, drop tank on the centerline.",
+        function(a1_2) -- Line: 47; upvalues: first (upval), a1 (val), a2 (val), a3 (val)
+            if a1_2 ~= "W2" and a1_2 ~= "W3" then
+                if a1_2 == "C" then
+                    return (first(
+                        a1,
+                        a2,
+                        a1_2,
+                        a3,
+                        {"TANK"}
+                    ))
+                end
+
+                return (first(
+                    a1,
+                    a2,
+                    a1_2,
+                    a3,
+                    {"AGM65"}
+                ))
+            end
+
+            return (first(
+                a1,
+                a2,
+                a1_2,
+                a3,
+                {"MK77"}
+            ))
+        end,
+        "MK77"
+    )
+
+    make(
+        "ANTI-ARMOR",
+        "Four Mavericks on the wing stations (Brutes, air-defence sites) and a drop tank.",
+        function(a1_2) -- Line: 52; upvalues: first (upval), a1 (val), a2 (val), a3 (val)
+            if a1_2 == "C" then
+                return (first(
+                    a1,
+                    a2,
+                    a1_2,
+                    a3,
+                    {"TANK"}
+                ))
+            end
+
+            return (first(
+                a1,
+                a2,
+                a1_2,
+                a3,
+                {"AGM65"}
+            ))
+        end,
+        "AGM65"
+    )
+
+    make(
+        "BOMBER",
+        "The most bombs the jet can hang: every station gets the biggest rack you have researched.",
+        function(a1_2) -- Line: 56; upvalues: bestBomb (upval), a1 (val), a2 (val), a3 (val)
+            return (bestBomb(a1, a2, a1_2, a3))
+        end
+    )
+
+    return u5
+end
+
+function u0.New(a1, a2, a3, a4, a5, a6, a7) -- Line: 71; upvalues: u0 (val)
+    local v1 = {}
+    local u23 = a2.Frame(a1, "Presets", UDim2.fromOffset(250, 120), UDim2.new(1, -274, 0, 96), a3.Panel, 0)
+
+    a2.Corner(u23, 8)
+    a2.Stroke(u23, a3.Amber, 1.5, 0.3)
+    a2.Label(u23, "PRESETS  -  ONE CLICK", UDim2.new(1, -24, 0, 18), UDim2.fromOffset(12, 8), 14, a3.Text, nil, Enum.Font.GothamBlack)
+
+    local u71 = a2.Label(u23, "", UDim2.new(1, -24, 0, 48), UDim2.new(0, 12, 1, -54), 11, a3.Muted, nil, Enum.Font.Gotham)
+    local Top = Enum.TextYAlignment.Top
+    u71.TextWrapped = true
+    u71.TextYAlignment = Top
+    local u74 = {}
+
+    function v1.Refresh()
+        -- Line: 81
+        -- upvalues: u74 (val), a6 (val), u0 (upval), a4 (val), a5 (val), u71 (val), a2 (val), u23 (val), a3 (val)
+        -- upvalues: a7 (val)
+        local Stations, v1, v2, v3, v4
+
+        for i, j in u74 do
+            j:Destroy()
+        end
+
+        table.clear(u74)
+
+        local v5 = a6()
+
+        if not v5 then
+            return
+        end
+
+        local v6 = u0.Build(a4, v5.af, a5.Has)
+        u71.Text = "Loads a ready-made loadout onto every station. Only weapons you have researched are used."
+        local v7 = nil
+        local v8 = nil
+
+        for k, n in v6, v7, v8 do
+            v2 = v5.L ~= nil
+            Stations = a4.Airframes[v5.af].Stations
+            v4 = nil
+            v1 = nil
+
+            for m, i5 in Stations, v4, v1 do
+                if (v5.L and v5.L[i5] or "") ~= (n.L[i5] or "") then
+                    v2 = false
+                    break
+                end
+            end
+
+            v3 = a2.Button(u23, "", UDim2.new(1, -24, 0, 32), UDim2.fromOffset(12, 32 + (k - 1) * 36), if not v2 then a3.Btn else Color3.fromRGB(16, 52, 74), 12)
+            a2.Corner(v3, 5)
+            a2.Label(v3, n.Name, UDim2.new(0.65, 0, 1, 0), UDim2.fromOffset(8, 0), 12, a3.Text, nil, Enum.Font.GothamBold)
+            a2.Label(v3, if not v2 then "" else "ACTIVE", UDim2.new(0.35, -8, 1, 0), UDim2.new(0.65, 0, 0, 0), 10, a3.Line, Enum.TextXAlignment.Right, Enum.Font.GothamBold)
+
+            v3.MouseEnter:Connect(function() -- Line: 97; upvalues: u71 (upval), n (val)
+                u71.Text = n.Desc
+            end)
+
+            v3.MouseLeave:Connect(function() -- Line: 98; upvalues: u71 (upval)
+                u71.Text = "Loads a ready-made loadout onto every station. Only weapons you have researched are used."
+            end)
+
+            v3.Activated:Connect(function() -- Line: 99; upvalues: a6 (upval), a7 (upval), n (val)
+                if a6() then
+                    a7(table.clone(n.L))
+                end
+            end)
+
+            table.insert(u74, v3)
+        end
+
+        u23.Size = UDim2.fromOffset(250, #v6 * 36 + 32 + 62)
+    end
+
+    return v1
+end
+
+return u0

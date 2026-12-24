@@ -1,0 +1,153 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.HintConfig
+-- Decompile time: 1.54 ms
+
+local u0 = {
+    OFF = "off",
+    MAX = 120,
+    LEN = 32,
+    Order = {
+        "cmdview",
+        "select",
+        "order",
+        "sd",
+        "possess",
+        "strike",
+        "hunt",
+        "sweep",
+        "airwing",
+        "callin",
+        "artillery",
+        "hub",
+        "armament",
+        "research",
+        "production",
+    },
+    Hints = {
+        select = {
+            Title = "SELECT TROOPS",
+            Text = "{LMB} a unit, or drag a box over several. Hold {SHIFT} to add more.",
+        },
+        order = {
+            Title = "GIVE ORDERS",
+            Text = "{RMB} the ground to move the selection there. Ctrl + 1-9 saves it as a control group.",
+        },
+        possess = {
+            Title = "TAKE CONTROL",
+            Text = "Select one unit and press {V} to fight as it (WASD + mouse). {V} again returns to command.",
+        },
+        sweep = {
+            Title = "AREA SWEEP",
+            Text = "The AREA SWEEP button sends the selected troops hunting the zombies left in this sector.",
+        },
+        airwing = {
+            Title = "AIR WING",
+            Text = "LAUNCH a jet in the Air Wing panel, then pick a weapon and click the map. Jets loiter between strikes.",
+        },
+        callin = {
+            Title = "AIR SUPPORT",
+            Text = "{K} opens your call-ins (A-10, Reaper, AC-130 ...). Click a READY card, then the target.",
+        },
+        artillery = {
+            Title = "ARTILLERY BATTERY",
+            Text = "Click your guns to open the BATTERY card: AIM AT [T], FIRE ALL [G], pick shells. {V} aims one gun by hand.",
+        },
+        hub = {
+            Title = "THE WAR ROOM",
+            Text = "Walk the hangar deck (WASD). Stations open with E: DEPLOY, FORCES, RESEARCH, PRODUCTION.",
+        },
+        armament = {
+            Title = "JET ARMAMENT",
+            Text = "You can customize every jet's weapons: at FORCES (E) click a jet on the flight deck and choose ADJUST ARMAMENT. One click loads a PRESET - NAPALM, ANTI-ARMOR, BOMBER ...",
+        },
+        research = {
+            Title = "RESEARCH",
+            Text = "Liberated sectors pay Research Samples. Spend them at the RESEARCH station on new units and upgrades.",
+        },
+        helo = {
+            Title = "HELICOPTERS + TAKE CONTROL",
+            Text = "Helicopters are great for cleaning up stragglers by hand. Any unit can be piloted at any time: select it and press {V}. {V} again returns to command.",
+        },
+        cmdview = {
+            Title = "COMMAND VIEW",
+            Text = "You command from above. The battle keeps running while you give orders. Select a unit and press {V} to fight as it; {V} again brings you back here.",
+        },
+        sd = {
+            Title = "SEARCH & DESTROY",
+            Text = "With infantry selected, [ SEARCH & DESTROY ] sends them through the whole sector to hunt down every zombie on their own.",
+        },
+        strike = {
+            Title = "PLACE THE STRIKE",
+            Text = "The rings show where it hits. Move the mouse to aim, {LMB} to confirm, [T] turns the attack run, {RMB} cancels.",
+        },
+        hunt = {
+            Title = "JET HUNT",
+            Text = "Set a jet to HUNT in its order row: between your strikes it picks its own targets in the area.",
+        },
+        production = {
+            Title = "PRODUCTION",
+            Text = "Build researched units at PRODUCTION with War Funds - ready after won operations. FINISH NOW skips the wait.",
+        },
+    },
+    Taught = {Beachhead = {"select", "order"}, LaunchReady = {"airwing"}, PilotJet = {"possess"}},
+    Veteran = {"select", "order", "possess", "airwing", "hub"},
+}
+
+function u0.Valid(a1) -- Line: 47; upvalues: u0 (val)
+    local v1 = false
+
+    if type(a1) == "string" then
+        v1 = false
+
+        if #a1 <= u0.LEN then
+            v1 = true
+
+            if u0.Hints[a1] == nil then
+                v1 = true
+
+                if a1 ~= u0.OFF then
+                    v1 = true
+
+                    if a1 ~= "cmdfreeze" then
+                        v1 = true
+
+                        if a1 ~= "community" then
+                            v1 = true
+
+                            if a1 ~= "community_due" then
+                                v1 = true
+
+                                if a1 ~= "starter" then
+                                    v1 = true
+
+                                    if a1 ~= "starter_due" then
+                                        v1 = true
+
+                                        if a1 ~= "firstloss" then
+                                            v1 = true
+
+                                            if a1 ~= "firstloss_due" then
+                                                v1 = true
+
+                                                if a1 ~= "mp_alpha_seen" then
+                                                    v1 = true
+
+                                                    if string.match(a1, "^cine_[%a_]+$") == nil then
+                                                        v1 = string.match(a1, "^radio_[%a_]+$") ~= nil
+                                                    end
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    return v1
+end
+
+return u0

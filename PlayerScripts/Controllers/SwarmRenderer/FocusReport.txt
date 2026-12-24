@@ -1,0 +1,47 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SwarmRenderer.FocusReport
+-- Decompile time: 1.33 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+return {
+    Start = function() -- Line: 10; upvalues: ReplicatedStorage (val), GamePause (val)
+        task.spawn(function() -- Line: 11; upvalues: ReplicatedStorage (upval), GamePause (upval)
+            local CFrame, CurrentCamera, LookVector, Position, v1, v2
+            local SwarmFocus = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("SwarmFocus", 60)
+
+            if not SwarmFocus then
+                return
+            end
+
+            local v3 = nil
+
+            while true do
+                GamePause.Wait(0.5)
+
+                CurrentCamera = workspace.CurrentCamera
+
+                if CurrentCamera then
+                    CFrame = CurrentCamera.CFrame
+                    Position = CFrame.Position
+                    LookVector = CFrame.LookVector
+
+                    if LookVector.Y < -0.05 then
+                        v1 = -Position.Y / LookVector.Y
+
+                        if v1 < 2500 then
+                            Position = Position + LookVector * v1
+                        end
+                    end
+
+                    v2 = Vector3.new(math.round(Position.X), 0, (math.round(Position.Z)))
+
+                    if not v3 or 8 < (v2 - v3).Magnitude then
+                        v3 = v2
+                        SwarmFocus:FireServer(v2)
+                    end
+                end
+            end
+        end)
+    end,
+}

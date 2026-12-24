@@ -1,0 +1,708 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionCine.Pathfinders
+-- Decompile time: 21.56 ms
+
+local v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Debris = game:GetService("Debris")
+local Actors = require((script.Parent.Parent:WaitForChild("IntroMelee")):WaitForChild("Actors"))
+local Kit = require(script.Parent:WaitForChild("Kit"))
+local v2 = {}
+local u32 = {9.8, 10.8}
+local u39 = Color3.fromRGB(150, 255, 200)
+local u44 = Color3.fromRGB(255, 246, 226)
+
+local function out2(a1) -- Line: 29; types: a1: number
+    return 1 - (1 - math.clamp(a1, 0, 1)) ^ 2
+end
+
+local function yawOf(a1) -- Line: 30; types: a1: vector
+    return (math.atan2(-a1.X, -a1.Z))
+end
+
+local function toward(a1, a2, a3) -- Line: 31; types: a1: vector, a2: vector, a3: number
+    local v1 = a2 - a1
+
+    if v1.Magnitude <= a3 then
+        return a2
+    end
+
+    return a1 + v1.Unit * a3
+end
+
+local function remote() -- Line: 35; upvalues: ReplicatedStorage (val)
+    local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+    local InsertionRecon = Remotes and Remotes:FindFirstChild("InsertionRecon")
+
+    if InsertionRecon and InsertionRecon:IsA("RemoteEvent") then
+        return InsertionRecon
+    end
+
+    return nil
+end
+
+local function seg(a1) -- Line: 41; upvalues: u39 (val); types: a1: userdata
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    local Neon = Enum.Material.Neon
+    local v1 = CFrame.new(0, -1000, 0)
+    Part.Material = Neon
+    Part.Color = u39
+    Part.Size = Vector3.new(1.100000023841858, 0.15000000596046448, 1)
+    Part.CFrame = v1
+    Part.Parent = a1
+
+    return Part
+end
+
+function v2.Make(a1) -- Line: 49; upvalues: ReplicatedStorage (val), Kit (val), u32 (val), u39 (val)
+    local Neon, folder, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10
+    local Assets = ReplicatedStorage:FindFirstChild("Assets")
+        and ReplicatedStorage.Assets:FindFirstChild("Units")
+    local Rifleman = Assets and Assets:FindFirstChild("Rifleman")
+    local v11 = a1.G((a1.H[1] + a1.H[2]) / 2)
+    local v12 = {
+        pinged = false,
+        smoked = false,
+        lit = false,
+        src = Rifleman,
+        C = v11,
+    }
+    v12.men = {}
+    v12.rings = {}
+    v12.inst = {}
+    a1.pf = v12
+    local v13 = {}
+
+    for i = 1, 8 do
+        v8 = math.ceil(i / 2)
+        v9 = math.ceil(v8 / 2)
+        v2 = (i - 1) % 2
+        v3 = v1.G(((v1.heli(v9, 7)) * Kit.ROPE(if v8 % 2 ~= 1 then -1 else 1)).Position)
+        v4 = {
+            k = i,
+            h = v9,
+            s = v10,
+            t0 = v2 * 0.55 + 6.2 + v8 * 0.12,
+            ang = math.atan2(v3.Z - v11.Z, v3.X - v11.X),
+        }
+
+        table.insert(v12.men, v4)
+        table.insert(v13, v4)
+    end
+
+    table.sort(
+        v13,
+        function(a1, a2) -- Line: 64
+            return a1.ang < a2.ang
+        end
+    )
+
+    local v14 = nil
+    local v15 = nil
+
+    for j, k in v13, v14, v15 do
+        v10 = v13[1].ang + (j - 1) * 2 * 3.141592653589793 / 8
+        v3 = math.cos(v10)
+        v5 = math.sin(v10)
+        k.out = Vector3.new(v3, 0, v5)
+        v10 = 13
+
+        repeat
+            k.slot = v1.G(v11 + k.out * v10)
+            v2 = true
+
+            for n = 1, 2 do
+                v6 = (v1.heli(n, 14)):PointToObjectSpace(k.slot)
+
+                if (math.abs(v6.X)) < 6 and -15 < v6.Z and v6.Z < 28 then
+                    v2 = false
+                end
+            end
+
+            v10 = v10 + 3
+        until v2 or v10 > 43
+    end
+
+    local v16 = #u32
+
+    for m = 1, v16 do
+        v12.rings[m] = {}
+
+        for i5 = 1, 32 do
+            v2 = v12.rings[m]
+            folder = v1.folder
+            v3 = Instance.new("Part")
+            v3.Anchored = true
+            v3.CanCollide = false
+            v3.CanQuery = false
+            v3.CanTouch = false
+            v3.CastShadow = false
+            Neon = Enum.Material.Neon
+            v7 = CFrame.new(0, -1000, 0)
+            v3.Material = Neon
+            v3.Color = u39
+            v3.Size = Vector3.new(1.100000023841858, 0.15000000596046448, 1)
+            v3.CFrame = v7
+            v3.Parent = folder
+            v2[i5] = v3
+        end
+    end
+
+    v13 = ReplicatedStorage:FindFirstChild("Remotes")
+    v11 = v13 and v13:FindFirstChild("InsertionRecon")
+    v12 = if not v11 then nil else if not v11:IsA("RemoteEvent") then nil else v11
+
+    if v12 then
+        v12:FireServer("Begin")
+    end
+end
+
+local function scanOn(a1, a2) -- Line: 87; upvalues: u44 (val)
+    local Attachment, Beam, Front, a, muzzle, v1
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in a2.men, v2, v3 do
+        a = j.a
+        muzzle = a and a.muzzle
+
+        if muzzle and muzzle.Parent then
+            v1 = Instance.new("SpotLight")
+            Front = Enum.NormalId.Front
+            v1.Brightness = 3
+            v1.Range = 34
+            v1.Angle = 38
+            v1.Color = u44
+            v1.Face = Front
+            v1.Parent = muzzle
+            Attachment = Instance.new("Attachment")
+            Attachment.Parent = workspace.Terrain
+            Beam = Instance.new("Beam")
+            Beam.Attachment0 = muzzle
+            Beam.Attachment1 = Attachment
+            Beam.FaceCamera = true
+            Beam.Segments = 1
+            Beam.Width0 = 0.3
+            Beam.Width1 = 5
+            Beam.LightEmission = 1
+            Beam.LightInfluence = 0
+            Beam.Color = ColorSequence.new(u44)
+            Beam.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.55), (NumberSequenceKeypoint.new(1, 1))})
+            Beam.Parent = muzzle
+            j.light = v1
+            j.tip = Attachment
+            j.beam = Beam
+
+            table.insert(v4.inst, v1)
+            table.insert(v4.inst, Attachment)
+            table.insert(v4.inst, Beam)
+        end
+    end
+end
+
+local function smoke(a1, a2) -- Line: 109; upvalues: Debris (val)
+    if a2.smoked then
+        return
+    end
+
+    a2.smoked = true
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    local Folder = Instance.new("Folder")
+    Folder.Name = "InsertionSmoke"
+    local Part = Instance.new("Part")
+    local Cylinder = Enum.PartType.Cylinder
+    local v1 = Color3.fromRGB(58, 70, 48)
+    local Metal = Enum.Material.Metal
+    Part.Shape = Cylinder
+    Part.Size = Vector3.new(0.8999999761581421, 0.44999998807907104, 0.44999998807907104)
+    Part.Color = v1
+    Part.Material = Metal
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CFrame = (CFrame.new(a2.C + Vector3.new(0, 0.25, 0)))
+        * CFrame.Angles(0, 0.7, 0)
+    Part.Parent = Folder
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Color = ColorSequence.new(Color3.fromRGB(120, 200, 110), Color3.fromRGB(150, 196, 140))
+    ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 1.5), (NumberSequenceKeypoint.new(1, 10))})
+    ParticleEmitter.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.25),
+        NumberSequenceKeypoint.new(0.7, 0.6),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    local v2 = NumberRange.new(6, 9)
+    local v3 = NumberRange.new(3, 6)
+    local v4 = Vector2.new(18, 18)
+    ParticleEmitter.Lifetime = v2
+    ParticleEmitter.Rate = 14
+    ParticleEmitter.Speed = v3
+    ParticleEmitter.SpreadAngle = v4
+    local Top = Enum.NormalId.Top
+    ParticleEmitter.Acceleration = Vector3.new(2.5, 1.5, 0)
+    ParticleEmitter.Drag = 0.6
+    ParticleEmitter.LightEmission = 0.05
+    ParticleEmitter.EmissionDirection = Top
+    ParticleEmitter.Parent = Part
+    Folder.Parent = ClientFX
+
+    ParticleEmitter:Emit(24)
+
+    task.delay(
+        38,
+        function() -- Line: 129; upvalues: ParticleEmitter (val)
+            if ParticleEmitter.Parent then
+                ParticleEmitter.Enabled = false
+            end
+        end
+    )
+
+    Debris:AddItem(Folder, 48)
+end
+
+local function scan(a1) -- Line: 133; upvalues: ReplicatedStorage (val)
+    if a1.pinged then
+        return
+    end
+
+    a1.pinged = true
+    local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+    local InsertionRecon = Remotes and Remotes:FindFirstChild("InsertionRecon")
+    local v1 = if not InsertionRecon then
+        nil
+    else
+        if not InsertionRecon:IsA("RemoteEvent") then nil else InsertionRecon
+
+    if v1 then
+        v1:FireServer("Scan", a1.C)
+    end
+end
+
+function v2.Step(a1, a2, a3)
+    -- Line: 140
+    -- upvalues: scanOn (val), Actors (val), Kit (val), u32 (val), ReplicatedStorage (val), smoke (val)
+    -- types: a2: number, a3: number
+    local InsertionRecon, Position, Position_2, Remotes, a, at, at_2, at_3, at_4, out_2, slot, v1, v2, v3, v4, v5, v6,
+        v7, v8, v9, v10, v11, v12, v13
+    local pf = a1.pf
+
+    if not pf then
+        return
+    end
+
+    if a2 >= 9 and not pf.lit then
+        pf.lit = true
+        scanOn(a1, pf)
+    end
+
+    if a2 >= 12.2 and pf.lit and not pf.dark then
+        pf.dark = true
+
+        for i, j in pf.men do
+            if j.light then
+                j.light:Destroy()
+                j.beam:Destroy()
+                j.tip:Destroy()
+
+                j.light = nil
+            end
+        end
+    end
+
+    local men_2 = pf.men
+    local v14 = nil
+    local v15 = nil
+    local v16, v17, v18 = a1, a2, a3
+
+    for k2, n in men_2, v14, v15 do
+        if not n.gone and not (v17 < n.t0) and pf.src then
+            if n.a then
+                a = n.a
+                v1 = v16.heli(n.h, v17)
+                at_2 = nil
+                v3 = nil
+                v4 = nil
+                v5 = (v17 - n.t0) / 0.7
+
+                if v5 < 1 then
+                    Position = (v1 * Kit.ROPE(n.s)).Position
+                    v7 = v16.G(Position)
+                    v8 = v1.Position - Position
+                    v3 = math.atan2(-v8.X, -v8.Z)
+                    n.at = v7
+
+                    Actors.Pose(
+                        a,
+                        (Position:Lerp(v7, v5 * v5)) - Vector3.new(0, 2.4000000953674316, 0) * (1 - v5),
+                        v3,
+                        v4,
+                        v17,
+                        v18,
+                        {}
+                    )
+
+                    if n.tip and a.r.grip and a.r.grip.Part1 and a.muzzle then
+                        n.tip.WorldPosition = a.muzzle.WorldPosition
+                            + a.r.grip.Part1.CFrame.LookVector * 24
+                    end
+                elseif not (v17 < 13 + n.k * 0.06) then
+                    v6 = v16.G((v1 * Kit.DOOR(n.s, n.k)).Position)
+
+                    if not n.boardT then
+                        v7 = v17 > 14.5
+                        at_3 = n.at
+                        v10 = (if not v7 then 14 else 19.599999999999998) * v18
+                        v11 = v6 - at_3
+                        v8 = if not (v11.Magnitude <= v10) then
+                            at_3 + v11.Unit * v10
+                        else
+                            v6
+                        n.at = v8
+                        at_2 = n.at
+                        v8 = v6 - n.at
+                        v3 = math.atan2(-v8.X, -v8.Z)
+
+                        if (n.at - v6).Magnitude < 0.05 or v17 > 15.05 then
+                            at_4 = n.at
+                            n.boardT = v17
+                            n.from = at_4
+                        end
+                    end
+
+                    if not n.boardT then
+                        Actors.Pose(
+                            a,
+                            at_2,
+                            v3,
+                            v4,
+                            v17,
+                            v18,
+                            {}
+                        )
+
+                        if n.tip
+                            and a.r.grip
+                            and a.r.grip.Part1
+                            and a.muzzle then
+                            n.tip.WorldPosition = a.muzzle.WorldPosition
+                                + a.r.grip.Part1.CFrame.LookVector * 24
+                        end
+                    else
+                        v6 = math.clamp((v17 - n.boardT) / 0.35, 0, 1)
+                        Position_2 = (v1 * Kit.FLOOR(n.s, n.k)).Position
+                        at_2 = n.from:Lerp(Position_2, v6)
+                        v8 = Position_2 - n.from
+                        v3 = math.atan2(-v8.X, -v8.Z)
+
+                        if not (v6 >= 1) then
+                            Actors.Pose(
+                                a,
+                                at_2,
+                                v3,
+                                v4,
+                                v17,
+                                v18,
+                                {}
+                            )
+
+                            if n.tip
+                                and a.r.grip
+                                and a.r.grip.Part1
+                                and a.muzzle then
+                                n.tip.WorldPosition = a.muzzle.WorldPosition
+                                    + a.r.grip.Part1.CFrame.LookVector * 24
+                            end
+                        else
+                            a.model:Destroy()
+
+                            n.a = nil
+                            n.gone = true
+                        end
+                    end
+                else
+                    at = n.at
+                    slot = n.slot
+                    v9 = v18 * 14
+                    v10 = slot - at
+                    v6 = if not (v10.Magnitude <= v9) then at + v10.Unit * v9 else slot
+                    n.at = v6
+                    at_2 = n.at
+
+                    if not ((n.at - n.slot).Magnitude < 0.05) then
+                        v6 = n.slot - n.at
+                        v3 = math.atan2(-v6.X, -v6.Z)
+                    else
+                        v7 = (CFrame.Angles(0, if not (v17 > 9) or not (v17 < 12.2) then 0 else math.sin((v17 - 9) * 1.7 + n.k) * 0.6, 0)):VectorToWorldSpace(n.out)
+                        out_2 = n.out
+                        v3 = math.atan2(-out_2.X, -out_2.Z)
+                        v4 = n.slot + v7 * 30 + Vector3.new(0, 1, 0) * (a.h + 1.2)
+
+                        Actors.Ready(a, v17)
+                    end
+
+                    Actors.Pose(
+                        a,
+                        at_2,
+                        v3,
+                        v4,
+                        v17,
+                        v18,
+                        {}
+                    )
+
+                    if n.tip and a.r.grip and a.r.grip.Part1 and a.muzzle then
+                        n.tip.WorldPosition = a.muzzle.WorldPosition
+                            + a.r.grip.Part1.CFrame.LookVector * 24
+                    end
+                end
+            else
+                n.a = Actors.Make(pf.src, v16.folder, n.k * 1.7)
+
+                if n.a then
+                    a = n.a
+                    v1 = v16.heli(n.h, v17)
+                    at_2 = nil
+                    v3 = nil
+                    v4 = nil
+                    v5 = (v17 - n.t0) / 0.7
+
+                    if v5 < 1 then
+                        Position = (v1 * Kit.ROPE(n.s)).Position
+                        v7 = v16.G(Position)
+                        v8 = v1.Position - Position
+                        v3 = math.atan2(-v8.X, -v8.Z)
+                        n.at = v7
+
+                        Actors.Pose(
+                            a,
+                            (Position:Lerp(v7, v5 * v5)) - Vector3.new(0, 2.4000000953674316, 0) * (1 - v5),
+                            v3,
+                            v4,
+                            v17,
+                            v18,
+                            {}
+                        )
+
+                        if n.tip
+                            and a.r.grip
+                            and a.r.grip.Part1
+                            and a.muzzle then
+                            n.tip.WorldPosition = a.muzzle.WorldPosition
+                                + a.r.grip.Part1.CFrame.LookVector * 24
+                        end
+                    elseif not (v17 < 13 + n.k * 0.06) then
+                        v6 = v16.G((v1 * Kit.DOOR(n.s, n.k)).Position)
+
+                        if not n.boardT then
+                            v7 = v17 > 14.5
+                            at_3 = n.at
+                            v10 = (if not v7 then 14 else 19.599999999999998) * v18
+                            v11 = v6 - at_3
+                            v8 = if not (v11.Magnitude <= v10) then
+                                at_3 + v11.Unit * v10
+                            else
+                                v6
+                            n.at = v8
+                            at_2 = n.at
+                            v8 = v6 - n.at
+                            v3 = math.atan2(-v8.X, -v8.Z)
+
+                            if (n.at - v6).Magnitude < 0.05 or v17 > 15.05 then
+                                at_4 = n.at
+                                n.boardT = v17
+                                n.from = at_4
+                            end
+                        end
+
+                        if not n.boardT then
+                            Actors.Pose(
+                                a,
+                                at_2,
+                                v3,
+                                v4,
+                                v17,
+                                v18,
+                                {}
+                            )
+
+                            if n.tip
+                                and a.r.grip
+                                and a.r.grip.Part1
+                                and a.muzzle then
+                                n.tip.WorldPosition = a.muzzle.WorldPosition
+                                    + a.r.grip.Part1.CFrame.LookVector * 24
+                            end
+                        else
+                            v6 = math.clamp((v17 - n.boardT) / 0.35, 0, 1)
+                            Position_2 = (v1 * Kit.FLOOR(n.s, n.k)).Position
+                            at_2 = n.from:Lerp(Position_2, v6)
+                            v8 = Position_2 - n.from
+                            v3 = math.atan2(-v8.X, -v8.Z)
+
+                            if not (v6 >= 1) then
+                                Actors.Pose(
+                                    a,
+                                    at_2,
+                                    v3,
+                                    v4,
+                                    v17,
+                                    v18,
+                                    {}
+                                )
+
+                                if n.tip
+                                    and a.r.grip
+                                    and a.r.grip.Part1
+                                    and a.muzzle then
+                                    n.tip.WorldPosition = a.muzzle.WorldPosition
+                                        + a.r.grip.Part1.CFrame.LookVector * 24
+                                end
+                            else
+                                a.model:Destroy()
+
+                                n.a = nil
+                                n.gone = true
+                            end
+                        end
+                    else
+                        at = n.at
+                        slot = n.slot
+                        v9 = v18 * 14
+                        v10 = slot - at
+                        v6 = if not (v10.Magnitude <= v9) then at + v10.Unit * v9 else slot
+                        n.at = v6
+                        at_2 = n.at
+
+                        if not ((n.at - n.slot).Magnitude < 0.05) then
+                            v6 = n.slot - n.at
+                            v3 = math.atan2(-v6.X, -v6.Z)
+                        else
+                            v7 = (CFrame.Angles(0, if not (v17 > 9) or not (v17 < 12.2) then 0 else math.sin((v17 - 9) * 1.7 + n.k) * 0.6, 0)):VectorToWorldSpace(n.out)
+                            out_2 = n.out
+                            v3 = math.atan2(-out_2.X, -out_2.Z)
+                            v4 = n.slot + v7 * 30 + Vector3.new(0, 1, 0) * (a.h + 1.2)
+
+                            Actors.Ready(a, v17)
+                        end
+
+                        Actors.Pose(
+                            a,
+                            at_2,
+                            v3,
+                            v4,
+                            v17,
+                            v18,
+                            {}
+                        )
+
+                        if n.tip
+                            and a.r.grip
+                            and a.r.grip.Part1
+                            and a.muzzle then
+                            n.tip.WorldPosition = a.muzzle.WorldPosition
+                                + a.r.grip.Part1.CFrame.LookVector * 24
+                        end
+                    end
+                else
+                    n.gone = true
+                end
+            end
+        end
+    end
+
+    local v19 = {}
+    v14 = {}
+    local v20 = nil
+    local v21 = nil
+
+    for m, i5 in u32, v20, v21 do
+        v2 = (v17 - i5) / 1.6
+        v3 = false
+
+        if v2 >= 0 then
+            v3 = v2 < 1
+        end
+
+        if v3 and m == 1 and not pf.pinged then
+            pf.pinged = true
+            Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+            InsertionRecon = Remotes and Remotes:FindFirstChild("InsertionRecon")
+            v4 = if not InsertionRecon then
+                nil
+            else
+                if not InsertionRecon:IsA("RemoteEvent") then nil else InsertionRecon
+
+            if v4 then
+                v4:FireServer("Scan", pf.C)
+            end
+        end
+
+        v4 = (1 - (1 - math.clamp(v2, 0, 1)) ^ 2) * 110 + 3
+
+        for i6, i7 in pf.rings[m] do
+            table.insert(v19, i7)
+
+            if not v3 then
+                table.insert(v14, (CFrame.new(0, -1000, 0)))
+            else
+                v10 = (i6 - 0.5) * 2 * 3.141592653589793 / 32
+                v12 = 1.1 + 0.8 * v2
+                v13 = 6.283185307179586 * v4 / 32 * 1.08
+                i7.Size = Vector3.new(v12, 0.15, v13)
+                i7.Transparency = 0.2 + 0.8 * v2
+
+                table.insert(v14, (CFrame.new(pf.C + Vector3.new(0, 0.3499999940395355, 0))) * CFrame.Angles(0, -v10, 0) * (CFrame.new(v4, 0, 0)))
+            end
+        end
+
+        if v3 and not pf["sound" .. m] and v16.look then
+            pf["sound" .. m] = true
+            v16.look:Sound("SonarPing", 1.2, 0.5)
+        end
+    end
+
+    workspace:BulkMoveTo(v19, v14, Enum.BulkMoveMode.FireCFrameChanged)
+
+    if v17 >= 11.8 then
+        smoke(v16, pf)
+    end
+end
+
+function v2.Stop(a1) -- Line: 218; upvalues: ReplicatedStorage (val), smoke (val)
+    local pf = a1.pf
+
+    if not pf then
+        return
+    end
+
+    a1.pf = nil
+
+    if not pf.pinged then
+        pf.pinged = true
+        local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+        local InsertionRecon = Remotes and Remotes:FindFirstChild("InsertionRecon")
+        local v1 = if not InsertionRecon then
+            nil
+        else
+            if not InsertionRecon:IsA("RemoteEvent") then nil else InsertionRecon
+
+        if v1 then
+            v1:FireServer("Scan", pf.C)
+        end
+    end
+
+    smoke(a1, pf)
+
+    for i, j in pf.inst do
+        if j.Parent then
+            j:Destroy()
+        end
+    end
+end
+
+return v2

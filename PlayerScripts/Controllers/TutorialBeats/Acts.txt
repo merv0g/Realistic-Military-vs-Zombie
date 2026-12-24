@@ -1,0 +1,459 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialBeats.Acts
+-- Decompile time: 10.57 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Parent = script.Parent.Parent
+local CinematicController = require(Parent:WaitForChild("CinematicController"))
+local SelectionController = require(Parent:WaitForChild("SelectionController"))
+local TutorialPointer = require(Parent:WaitForChild("TutorialPointer"))
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+
+local function gui(a1) -- Line: 21; upvalues: LocalPlayer (val); types: a1: string
+    local v1 = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild(a1, true)
+
+    if v1 and v1:IsA("GuiObject") then
+        return v1
+    end
+
+    return nil
+end
+
+local function mine(a1, a2) -- Line: 26; upvalues: LocalPlayer (val); types: a1: string, a2: function
+    local v1 = workspace:FindFirstChild(a1)
+    local v2 = {}
+
+    for i, j in if not v1 then {} else v1:GetChildren() do
+        if (j:GetAttribute("OwnerUserId")) == LocalPlayer.UserId and a2(j) then
+            table.insert(v2, j)
+        end
+    end
+
+    return v2
+end
+
+local function tank() -- Line: 35; upvalues: mine (val)
+    return mine(
+        "Units",
+        function(a1) -- Line: 36
+            local v1 = false
+            local Attribute = a1:GetAttribute("ConfigKey") or a1:GetAttribute("UnitType")
+
+            if Attribute == "AbramsTank" then
+                v1 = a1:GetAttribute("CinematicHold") == nil
+            end
+
+            return v1
+        end
+    )[1]
+end
+
+local function hostiles() -- Line: 42; upvalues: LocalPlayer (val)
+    local Attribute = LocalPlayer:GetAttribute("SectorHostiles")
+
+    if typeof(Attribute) == "number" then
+        return Attribute
+    end
+
+    return nil
+end
+
+local function quiet() -- Line: 47; upvalues: CinematicController (val)
+    return not CinematicController.IsPlaying()
+end
+
+function v1.Build(a1, a2)
+    -- Line: 49
+    -- upvalues: LocalPlayer (val), UserInputService (val), SelectionController (val), mine (val)
+    -- upvalues: CinematicController (val), Parent (val), ReplicatedStorage (val), quiet (val), TutorialPointer (val)
+    local Text = a2.Text
+    local Timeouts = a2.Timeouts
+    local Choices = a2.Choices
+    local u5 = 0
+    local u6 = 0
+    local u7 = nil
+    local u8 = {}
+    local u9 = false
+    local u11 = nil
+
+    ;(LocalPlayer:GetAttributeChangedSignal("SectorHostiles")):Connect(function()
+        -- Line: 58
+        -- upvalues: LocalPlayer (upval), u5 (ref), u6 (ref)
+        local Attribute = LocalPlayer:GetAttribute("SectorHostiles")
+
+        if typeof(Attribute) == "number" and LocalPlayer:GetAttribute("TutorialStage") == "Siege" then
+            u5 = math.max(u5, Attribute)
+        end
+
+        if LocalPlayer:GetAttribute("TutorialStage") == "Landing" then
+            u5 = 0
+            u6 = 0
+        end
+    end)
+
+    UserInputService.InputBegan:Connect(function(a1_2, a2)
+        -- Line: 63
+        -- upvalues: a1 (val), SelectionController (upval), u9 (ref)
+        if not a2
+            and a1_2.UserInputType == Enum.UserInputType.MouseButton2
+            and a1.Current() == "Group"
+            and #SelectionController.GetSelected() >= 4 then
+            u9 = true
+        end
+    end)
+
+    local function snapshot() -- Line: 68; upvalues: LocalPlayer (upval), mine (upval)
+        return {
+            LocalPlayer:GetAttribute("TroopDropLeft"),
+            LocalPlayer:GetAttribute("SquadBoatLeft"),
+            LocalPlayer:GetAttribute("Hangar"),
+            #mine(
+                "Units",
+                function() -- Line: 69
+                    return true
+                end
+            ),
+        }
+    end
+
+    return {
+        {
+            id = "Tank",
+            stage = "Siege",
+            line = 30,
+            timeout = Timeouts.Tank,
+            when = function() -- Line: 73; upvalues: CinematicController (upval), mine (upval)
+                return not CinematicController.IsPlaying()
+                    and mine(
+                        "Units",
+                        function(a1) -- Line: 36
+                            local v1 = false
+                            local Attribute = a1:GetAttribute("ConfigKey") or a1:GetAttribute("UnitType")
+
+                            if Attribute == "AbramsTank" then
+                                v1 = a1:GetAttribute("CinematicHold") == nil
+                            end
+
+                            return v1
+                        end
+                    )[1]
+                        ~= nil
+            end,
+            start = function()
+                -- Line: 74
+                -- upvalues: mine (upval), u7 (ref), SelectionController (upval), Parent (upval), Choices (val)
+                -- upvalues: ReplicatedStorage (upval)
+                local u4 = mine(
+                    "Units",
+                    function(a1) -- Line: 36
+                        local v1 = false
+                        local Attribute = a1:GetAttribute("ConfigKey") or a1:GetAttribute("UnitType")
+
+                        if Attribute == "AbramsTank" then
+                            v1 = a1:GetAttribute("CinematicHold") == nil
+                        end
+
+                        return v1
+                    end
+                )[1]
+
+                if not u4 then
+                    return
+                end
+
+                u7 = Instance.new("Highlight")
+                local v1 = u7
+                local v2 = u7
+                local v3 = Color3.fromRGB(255, 214, 70)
+                v1.FillTransparency = 0.85
+                v2.OutlineColor = v3
+                u7.Parent = u4
+
+                pcall(function() -- Line: 80; upvalues: SelectionController (upval), u4 (val)
+                    SelectionController.Set({u4})
+                end)
+
+                pcall(function() -- Line: 81; upvalues: Parent (upval), u4 (val)
+                    require(Parent:WaitForChild("CameraController")).SetFocus(u4:GetPivot().Position)
+                end)
+
+                if Choices.ForceTankV then
+                    pcall(function() -- Line: 83; upvalues: ReplicatedStorage (upval), u4 (val)
+                        (ReplicatedStorage.Remotes:FindFirstChild("PossessUnitRequest")):FireServer(u4)
+                    end)
+                end
+            end,
+            text = function(a1) -- Line: 86; upvalues: Choices (val), Text (val)
+                if a1.t < Choices.SuggestFallback then
+                    return Text.Tank
+                end
+
+                return Text.TankAlt
+            end,
+            done = function() -- Line: 87; upvalues: mine (upval), LocalPlayer (upval)
+                local v1 = mine(
+                    "Units",
+                    function(a1) -- Line: 36
+                        local v1 = false
+                        local Attribute = a1:GetAttribute("ConfigKey") or a1:GetAttribute("UnitType")
+
+                        if Attribute == "AbramsTank" then
+                            v1 = a1:GetAttribute("CinematicHold") == nil
+                        end
+
+                        return v1
+                    end
+                )[1]
+                local v2 = false
+
+                if v1 ~= nil then
+                    v2 = (v1:GetAttribute("PossessedBy")) == LocalPlayer.UserId
+                end
+
+                return v2
+            end,
+            stop = function() -- Line: 88; upvalues: u7 (ref)
+                if u7 then
+                    u7:Destroy()
+
+                    u7 = nil
+                end
+            end,
+        },
+        {
+            id = "Hold",
+            stage = "Siege",
+            line = 31,
+            timeout = Timeouts.Hold,
+            when = quiet,
+            start = function() -- Line: 90; upvalues: u11 (ref), LocalPlayer (upval)
+                local Attribute = LocalPlayer:GetAttribute("SectorHostiles")
+                u11 = if typeof(Attribute) ~= "number" then nil else Attribute
+            end,
+            text = function() -- Line: 91; upvalues: Text (val), LocalPlayer (upval)
+                local Hold = Text.Hold
+                local Attribute = LocalPlayer:GetAttribute("SectorHostiles")
+
+                return Hold:format((tostring((if typeof(Attribute) ~= "number" then nil else Attribute) or "?")))
+            end,
+            done = function() -- Line: 92; upvalues: LocalPlayer (upval), u5 (ref), u11 (ref)
+                local v1
+                local Attribute = LocalPlayer:GetAttribute("SectorHostiles")
+
+                if not (if typeof(Attribute) ~= "number" then nil else Attribute) then
+                    return false
+                end
+
+                u5 = math.max(u5, v1)
+                local v2 = false
+
+                if u5 > 0 then
+                    v2 = v1 <= math.min(u5 * 0.5, (u11 or v1) * 0.75)
+                end
+
+                return v2
+            end,
+        },
+        {
+            id = "Reserves",
+            stage = "Siege",
+            timeout = Timeouts.Reserves,
+            when = function() -- Line: 99; upvalues: CinematicController (upval), LocalPlayer (upval)
+                return not CinematicController.IsPlaying()
+                    and LocalPlayer:GetAttribute("TutorialReinforce") == true
+            end,
+            start = function() -- Line: 100; upvalues: u8 (ref), snapshot (val)
+                u8 = snapshot()
+            end,
+            text = function() -- Line: 101; upvalues: Text (val)
+                return Text.Reserves
+            end,
+            pulse = function() -- Line: 102; upvalues: LocalPlayer (upval)
+                local v1 = {}
+                local TroopDrop = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("TroopDrop", true)
+                local v2 = if not TroopDrop then
+                    nil
+                else
+                    if not TroopDrop:IsA("GuiObject") then nil else TroopDrop
+                local SquadBoat = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("SquadBoat", true)
+                local v3 = if not SquadBoat then
+                    nil
+                else
+                    if not SquadBoat:IsA("GuiObject") then nil else SquadBoat
+                v1[1] = v2
+                v1[2] = v3
+
+                return v1
+            end,
+            done = function() -- Line: 103; upvalues: snapshot (val), u8 (ref)
+                local v1 = snapshot()
+                local v2 = true
+
+                if v1[1] == u8[1] then
+                    v2 = true
+
+                    if v1[2] == u8[2] then
+                        v2 = true
+
+                        if v1[3] == u8[3] then
+                            local v3 = v1[4]
+                            v2 = u8[4] < v3
+                        end
+                    end
+                end
+
+                return v2
+            end,
+            expire = function(a1) -- Line: 107
+                a1.fire("Drop")
+            end,
+        },
+        {
+            id = "Group",
+            stage = "Siege",
+            line = 32,
+            timeout = Timeouts.Group,
+            when = quiet,
+            start = function() -- Line: 109; upvalues: u9 (ref)
+                u9 = false
+            end,
+            text = function() -- Line: 110; upvalues: Text (val)
+                return Text.Group
+            end,
+            done = function() -- Line: 111; upvalues: u9 (ref)
+                return u9
+            end,
+            stop = function(a1) -- Line: 112
+                a1.fire("SiegeReady")
+            end,
+        },
+        {
+            id = "Held",
+            stage = "Financial",
+            line = 33,
+            timeout = 4,
+            when = quiet,
+            text = function() -- Line: 113; upvalues: Text (val)
+                return Text.Held
+            end,
+        },
+        {
+            id = "Viper",
+            stage = "Financial",
+            timeout = Timeouts.Viper,
+            when = quiet,
+            text = function() -- Line: 115; upvalues: Text (val)
+                return Text.Viper
+            end,
+            pulse = function() -- Line: 116; upvalues: LocalPlayer (upval)
+                local v1 = {}
+                local ViperPanel = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("ViperPanel", true)
+                v1[1] = if not ViperPanel then
+                    nil
+                else
+                    if not ViperPanel:IsA("GuiObject") then nil else ViperPanel
+
+                return v1
+            end,
+            done = function() -- Line: 117; upvalues: mine (upval)
+                return #mine(
+                    "AirSupport",
+                    function(a1) -- Line: 118
+                        local Attribute = a1:GetAttribute("ViperState")
+                        local v1 = false
+
+                        if Attribute ~= nil then
+                            v1 = false
+
+                            if Attribute ~= "Parked" then
+                                v1 = Attribute ~= "Rearming"
+                            end
+                        end
+
+                        return v1
+                    end
+                )
+                    > 0
+            end,
+            expire = function(a1) -- Line: 120
+                a1.fire("Viper")
+                a1.radio(34)
+            end,
+        },
+        {
+            id = "Scan",
+            stage = "Financial",
+            timeout = Timeouts.Scan,
+            when = quiet,
+            text = function() -- Line: 122; upvalues: Text (val)
+                return Text.Scan
+            end,
+            pulse = function() -- Line: 123; upvalues: LocalPlayer (upval)
+                local v1 = {}
+                local ReconScan = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("ReconScan", true)
+                v1[1] = if not ReconScan then
+                    nil
+                else
+                    if not ReconScan:IsA("GuiObject") then nil else ReconScan
+
+                return v1
+            end,
+            done = function() -- Line: 124; upvalues: LocalPlayer (upval)
+                local Attribute = LocalPlayer:GetAttribute("SectorHostiles")
+                return (if typeof(Attribute) ~= "number" then nil else Attribute) ~= nil
+            end,
+            expire = function(a1) -- Line: 125
+                a1.fire("Reveal")
+            end,
+        },
+        {
+            id = "Sweep",
+            stage = "Financial",
+            line = 37,
+            when = function() -- Line: 127; upvalues: LocalPlayer (upval), u6 (ref)
+                local v1
+                local Attribute = LocalPlayer:GetAttribute("SectorHostiles")
+
+                if not (if typeof(Attribute) ~= "number" then nil else Attribute) then
+                    return false
+                end
+
+                u6 = math.max(u6, v1)
+
+                return v1 <= u6 * 0.6
+            end,
+            text = function() -- Line: 133; upvalues: Text (val), LocalPlayer (upval)
+                local Sweep = Text.Sweep
+                local Attribute = LocalPlayer:GetAttribute("SectorHostiles")
+
+                return Sweep:format((tostring((if typeof(Attribute) ~= "number" then nil else Attribute) or "?")))
+            end,
+            pulse = function() -- Line: 134; upvalues: TutorialPointer (upval), LocalPlayer (upval)
+                local Set = TutorialPointer.Set
+                local AreaSweep = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("AreaSweep", true)
+
+                Set("Sweep", nil, if not AreaSweep then nil else if not AreaSweep:IsA("GuiObject") then nil else AreaSweep)
+
+                return {}
+            end,
+            stop = function() -- Line: 134; upvalues: TutorialPointer (upval)
+                TutorialPointer.Set("Sweep")
+            end,
+        },
+        {
+            id = "Evacuate",
+            stage = "Evacuate",
+            text = function(a1) -- Line: 136; upvalues: Choices (val)
+                if Choices.OneClickRetreat and a1.base then
+                    return (string.gsub(a1.base, ", then click it again to confirm", ""))
+                end
+
+                return nil
+            end,
+        },
+    }
+end
+
+return v1

@@ -1,0 +1,238 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ArtilleryAim.GunPanel.Target
+-- Decompile time: 7.33 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Keybinds = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Keybinds"))
+local AimRing = require(script.Parent.Parent.Parent:WaitForChild("AimRing"))
+local u45 = Color3.fromRGB(255, 190, 60)
+local u50 = Color3.fromRGB(255, 70, 50)
+local LocalPlayer = Players.LocalPlayer
+local u52 = {}
+local u53 = {}
+local u54 = nil
+local u55 = {}
+local u56 = nil
+local u57 = nil
+local u58 = nil
+local u59 = {}
+
+function u52.Armed() -- Line: 25; upvalues: u54 (ref)
+    return u54
+end
+
+function u52.Cancel() -- Line: 27; upvalues: u54 (ref), u56 (ref), u57 (ref), AimRing (val), u53 (val), u45 (val)
+    u54 = nil
+    u56 = nil
+    u57.InputBlocked = false
+
+    AimRing.Draw(u53, Vector3.new(0, 0, 0), 1, 1, u45, false)
+end
+
+function u52.Begin(a1, a2)
+    -- Line: 33
+    -- upvalues: u58 (ref), u54 (ref), u52 (val), u55 (ref), u56 (ref), u57 (ref)
+    -- types: a1: string, a2: table
+    if u58.Suspended then
+        return
+    end
+
+    if u54 ~= a1 and #a2 ~= 0 and u58.GetState() == "RTS" then
+        u54 = a1
+        u55 = a2
+        u56 = nil
+        u57.InputBlocked = true
+
+        return
+    end
+
+    return u52.Cancel()
+end
+
+local function radiusNow() -- Line: 40; upvalues: AimRing (val), u56 (ref)
+    local v1 = AimRing.Ground()
+
+    if u56 and v1 then
+        local Magnitude = ((Vector3.new(v1.X, 0, v1.Z)) - Vector3.new(u56.X, 0, u56.Z)).Magnitude
+
+        if Magnitude < 12 then
+            return 45
+        end
+
+        return (math.clamp(Magnitude, 20, 140))
+    end
+
+    return 45
+end
+
+local function reached(a1) -- Line: 47; upvalues: u55 (ref); types: a1: vector
+    local Position
+
+    for i, j in u55 do
+        Position = j:GetPivot().Position
+
+        if j.Parent
+            and Vector3.new(a1.X - Position.X, 0, a1.Z - Position.Z).Magnitude
+                <= (j:GetAttribute("Range") or 1100) then
+            return true
+        end
+    end
+
+    return false
+end
+
+local function markers(a1)
+    -- Line: 55
+    -- upvalues: u59 (val), AimRing (val), u45 (val), LocalPlayer (val)
+    -- types: a1: number
+    local Attribute, v1
+    local Artillery = workspace:FindFirstChild("Artillery")
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in u59, v2, v3 do
+        if not i.Parent then
+            AimRing.Draw(j, Vector3.new(0, 0, 0), 1, 1, u45, false)
+
+            if not i.Parent then
+                for k, n in j do
+                    n:Destroy()
+                end
+
+                u59[i] = nil
+            end
+        elseif i:GetAttribute("PlotAt") == nil then
+            AimRing.Draw(j, Vector3.new(0, 0, 0), 1, 1, u45, false)
+
+            if not i.Parent then
+                for m, i5 in j do
+                    i5:Destroy()
+                end
+
+                u59[i] = nil
+            end
+        end
+    end
+
+    local v4 = if not Artillery then {} else Artillery:GetChildren()
+    v2 = nil
+    v3 = nil
+
+    for i6, i7 in v4, v2, v3 do
+        Attribute = i7:GetAttribute("PlotAt")
+
+        if typeof(Attribute) == "Vector3" and (i7:GetAttribute("OwnerUserId")) == LocalPlayer.UserId then
+            v1 = u59[i7]
+
+            if not v1 then
+                v1 = {}
+
+                for i8 = 1, 28 do
+                    table.insert(v1, (AimRing.Part()))
+                end
+
+                u59[i7] = v1
+            end
+
+            AimRing.Draw(v1, Vector3.new(Attribute.X, 0.8, Attribute.Z), i7:GetAttribute("PlotR") or 30, a1 * 0.8, u45, true)
+        end
+    end
+end
+
+function u52.Init(a1, a2, a3)
+    -- Line: 77
+    -- upvalues: u57 (ref), u58 (ref), u53 (val), AimRing (val), RunService (val), markers (val), u54 (ref), u52 (val)
+    -- upvalues: u56 (ref), u45 (val), reached (val), u50 (val), UserInputService (val), Keybinds (val)
+    -- types: a3: function
+    u57 = a1
+    u58 = a2
+
+    for i = 1, 48 do
+        table.insert(u53, (AimRing.Part()))
+    end
+
+    RunService.RenderStepped:Connect(function()
+        -- Line: 80
+        -- upvalues: markers (upval), u54 (upval), u58 (upval), u52 (upval), u56 (upval), AimRing (upval), u53 (upval)
+        -- upvalues: u45 (upval), reached (upval), u50 (upval)
+        local v1
+        local v2 = math.max(0.8, workspace.CurrentCamera.CFrame.Position.Y / 70)
+
+        markers(v2)
+
+        if not u54 then
+            return
+        end
+
+        if u58.GetState() ~= "RTS" then
+            return u52.Cancel()
+        end
+
+        local v3 = u56 or AimRing.Ground()
+
+        if not v3 then
+            return AimRing.Draw(u53, Vector3.new(0, 0, 0), 1, 1, u45, false)
+        end
+
+        local Draw = AimRing.Draw
+        local v4 = Vector3.new(v3.X, 0.8, v3.Z)
+        local v5 = AimRing.Ground()
+
+        if not u56 then
+            v1 = 45
+        elseif v5 then
+            local Magnitude = ((Vector3.new(v5.X, 0, v5.Z)) - Vector3.new(u56.X, 0, u56.Z)).Magnitude
+            v1 = if not (Magnitude < 12) then math.clamp(Magnitude, 20, 140) else 45
+        else
+            v1 = 45
+        end
+
+        local v6 = if not reached(v3) then
+            u50
+        else
+            if u54 ~= "Plot" then Color3.fromRGB(255, 120, 60) else u45
+        Draw(u53, v4, v1, v2, v6, true)
+    end)
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 89
+        -- upvalues: u54 (upval), Keybinds (upval), u52 (upval), u56 (upval), AimRing (upval)
+        if not u54 then
+            return
+        end
+
+        if a1.KeyCode ~= Enum.KeyCode.Escape and not Keybinds.Click(a1, 2) then
+            if not a2 and Keybinds.Click(a1, 1) then
+                u56 = AimRing.Ground()
+            end
+
+            return
+        end
+
+        return u52.Cancel()
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1)
+        -- Line: 94
+        -- upvalues: u54 (upval), u56 (upval), Keybinds (upval), a3 (val), AimRing (upval), u52 (upval)
+        if u54 and u56 and Keybinds.Click(a1, 1) then
+            local v1
+            local v2 = AimRing.Ground()
+
+            if not u56 then
+                v1 = 45
+            elseif v2 then
+                local Magnitude = ((Vector3.new(v2.X, 0, v2.Z)) - Vector3.new(u56.X, 0, u56.Z)).Magnitude
+                v1 = if not (Magnitude < 12) then math.clamp(Magnitude, 20, 140) else 45
+            else
+                v1 = 45
+            end
+
+            a3(u54, u56, v1)
+            task.defer(u52.Cancel)
+        end
+    end)
+end
+
+return u52

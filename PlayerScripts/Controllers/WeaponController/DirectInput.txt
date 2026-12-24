@@ -1,0 +1,208 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WeaponController.DirectInput
+-- Decompile time: 5.27 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local u28 = Remotes:WaitForChild("ReloadRequest")
+local SprintRequest = Remotes:WaitForChild("SprintRequest")
+local u33 = false
+local u34 = false
+
+local function shout(a1) -- Line: 22; upvalues: Players (val); types: a1: userdata
+    print(("[ReloadShout] TRIGGER first V-mode reload: %s (%s)"):format(a1.Name, (tostring((a1:GetAttribute("ConfigKey"))))))
+    Players.LocalPlayer:SetAttribute("ReloadVOPlayed", true)
+
+    local Sound = Instance.new("Sound")
+    Sound.Name = "ReloadShout"
+    Sound.SoundId = "rbxassetid://76042896280985"
+    Sound.Volume = 2
+    local Radio = (game:GetService("SoundService")):FindFirstChild("Radio")
+
+    if Radio and Radio:IsA("SoundGroup") then
+        Sound.SoundGroup = Radio
+    end
+
+    Sound.Parent = game:GetService("SoundService")
+    Sound.Played:Connect(function() -- Line: 30
+        print("[ReloadShout] PLAY rbxassetid://76042896280985")
+    end)
+
+    Sound.Ended:Connect(function() -- Line: 31; upvalues: Sound (val)
+        Sound:Destroy()
+    end)
+
+    task.spawn(function() -- Line: 32; upvalues: Sound (val)
+        local v1 = os.clock()
+
+        while not Sound.IsLoaded do
+            if not (os.clock() - v1 < 4) then
+                break
+            end
+
+            task.wait(0.05)
+        end
+
+        if not Sound.IsLoaded then
+            warn("[ReloadShout] voice did not load in 4 s (asset / permission?): rbxassetid://76042896280985")
+        end
+
+        Sound:Play()
+    end)
+end
+
+local v1 = {}
+local u37 = 0
+local u38 = 0
+local u39 = nil
+local u40 = nil
+local u41 = nil
+local u42 = nil
+
+function v1.Kick(a1, a2) -- Line: 48; upvalues: u37 (ref), u38 (ref); types: a1: number, a2: number
+    local v1 = a1 - 1
+
+    for i = 0, v1 do
+        task.delay(
+            i * a2,
+            function() -- Line: 50; upvalues: u37 (upval), u38 (upval)
+                u37 = math.min(u37 + 0.011, 0.06)
+                u38 = math.clamp(u38 + (math.random() - 0.5) * 0.008, -0.03, 0.03)
+            end
+        )
+    end
+end
+
+local function buildBar() -- Line: 57; upvalues: u41 (ref), u42 (ref), Players (val)
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "StaminaGui"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 50
+    u41 = Instance.new("Frame")
+    u41.Name = "Stamina"
+    local v1 = u41
+    local v2 = u41
+    local v3 = u41
+    local v4 = Vector2.new(1, 1)
+    local v5 = UDim2.new(1, -12, 1, -112)
+    local v6 = UDim2.fromOffset(300, 7)
+    v1.AnchorPoint = v4
+    v2.Position = v5
+    v3.Size = v6
+    v2 = u41
+    v3 = u41
+    v4 = u41
+    u41.BackgroundColor3 = (Color3.fromRGB(20, 22, 24))
+    v2.BackgroundTransparency = 0.35
+    v3.BorderSizePixel = 0
+    v4.Visible = false
+    u41.Parent = ScreenGui
+    u42 = Instance.new("Frame")
+    u42.Name = "Fill"
+    v2 = u42
+    u42.BackgroundColor3 = (Color3.fromRGB(255, 196, 70))
+    v2.BorderSizePixel = 0
+    u42.Size = UDim2.fromScale(1, 1)
+    u42.Parent = u41
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local function render(a1)
+    -- Line: 73
+    -- upvalues: u40 (ref), u39 (ref), u34 (ref), u33 (ref), shout (val), u41 (ref), u42 (ref), u37 (ref), u38 (ref)
+    -- types: a1: number
+    local v1 = u40.GetPossessed()
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = false
+
+        if u39.GetState() == "Possessed" then
+            v2 = v1:GetAttribute("Reloading") == true
+        end
+    end
+
+    if v2 and not u34 and not u33 then
+        u33 = true
+        shout(v1)
+    end
+
+    u34 = v2
+    local Attribute = v1 and v1:GetAttribute("Stamina")
+    local v3 = u41
+    local v4 = false
+
+    if v1 ~= nil then
+        v4 = false
+
+        if typeof(Attribute) == "number" then
+            v4 = Attribute < 0.999
+        end
+    end
+
+    v3.Visible = v4
+
+    if u41.Visible then
+        u42.Size = UDim2.fromScale(Attribute, 1)
+        v3 = u42
+        v4 = if not (Attribute < 0.25) then
+            Color3.fromRGB(255, 196, 70)
+        else
+            Color3.fromRGB(220, 80, 70)
+        v3.BackgroundColor3 = v4
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+
+    if CurrentCamera then
+        if 0.0001 < (math.abs(u37)) or 0.0001 < (math.abs(u38)) then
+            CurrentCamera.CFrame = CurrentCamera.CFrame * CFrame.Angles(u37, u38, 0)
+        end
+    end
+
+    v2 = math.exp(a1 * -12)
+    u37 = u37 * v2
+    u38 = u38 * v2
+end
+
+function v1.Init(a1, a2)
+    -- Line: 96
+    -- upvalues: u39 (ref), u40 (ref), buildBar (val), UserInputService (val), u28 (val), SprintRequest (val)
+    -- upvalues: RunService (val), render (val)
+    u39 = a1
+    u40 = a2
+
+    buildBar()
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 99
+        -- upvalues: u39 (upval), u28 (upval), SprintRequest (upval)
+        if not a2 and u39.GetState() == "Possessed" then
+            if a1.KeyCode == Enum.KeyCode.R then
+                u28:FireServer()
+                return
+            end
+
+            if a1.KeyCode == Enum.KeyCode.LeftShift
+                or a1.KeyCode == Enum.KeyCode.RightShift then
+                SprintRequest:FireServer(true)
+            end
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1) -- Line: 109; upvalues: u39 (upval), SprintRequest (upval)
+        if a1.KeyCode == Enum.KeyCode.LeftShift then
+            if u39.GetState() == "Possessed" then
+                SprintRequest:FireServer(false)
+            end
+        elseif a1.KeyCode == Enum.KeyCode.RightShift and u39.GetState() == "Possessed" then
+            SprintRequest:FireServer(false)
+        end
+    end)
+
+    RunService:BindToRenderStep("DirectInputKick", Enum.RenderPriority.Camera.Value + 3, render)
+end
+
+return v1

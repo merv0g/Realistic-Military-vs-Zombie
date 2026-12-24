@@ -1,0 +1,358 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GunshipSFX
+-- Decompile time: 7.66 ms
+
+local Players = game:GetService("Players")
+local SoundService = game:GetService("SoundService")
+local Debris = game:GetService("Debris")
+local Sounds = SoundService:WaitForChild("Sounds")
+local LocalPlayer = Players.LocalPlayer
+local u20 = {}
+local u21 = {
+    gs25 = {"Cannon", 0.9, 0.25},
+    gs30 = {"Bushmaster", 1, 0.25},
+    gs40 = {"Bushmaster", 1.3, 0},
+    gs105 = {"TankCannonBoom", 1.8, 0},
+}
+local u38 = {
+    gs25 = {"Cannon", 0.3, 0.45},
+    gs30 = {"Cannon", 0.35, 0.45},
+    gs40 = {"Explosion", 1.1, 0},
+    gs105 = {"TankCannonBoom", 1.7, 0},
+    griffin = {"Explosion", 1.3, 0},
+    sdb = {"TankCannonBoom", 1.9, 0},
+}
+local u63 = {}
+
+local function own(a1) -- Line: 19; upvalues: LocalPlayer (val)
+    local v1 = false
+
+    if typeof(a1) == "Instance" then
+        v1 = (a1:GetAttribute("OwnerUserId")) == LocalPlayer.UserId
+    end
+
+    return v1
+end
+
+local function gated(a1, a2) -- Line: 23; upvalues: u63 (val); types: a1: string, a2: number
+    local v1 = os.clock()
+
+    if v1 - (u63[a1] or -1) < a2 then
+        return false
+    end
+
+    u63[a1] = v1
+
+    return true
+end
+
+local function clone(a1, a2) -- Line: 30; upvalues: Sounds (val); types: a1: string, a2: number
+    local v1 = Sounds:FindFirstChild(a1)
+
+    if v1 and v1:IsA("Sound") then
+        local v2 = v1:Clone()
+        v2.Volume = a2
+        v2.PlaybackSpeed = v2.PlaybackSpeed * (0.95 + math.random() * 0.1)
+
+        return v2
+    end
+
+    return nil
+end
+
+local RunService = game:GetService("RunService")
+local u72 = {gs25 = 1.5, gs30 = 1.6}
+local u73 = nil
+local u74 = 0
+local u75 = nil
+local u76 = ""
+local u77 = 0
+
+local function brrt(a1)
+    -- Line: 45
+    -- upvalues: u74 (ref), u76 (ref), u73 (ref), u77 (ref), clone (val), SoundService (val), Debris (val), u72 (val)
+    -- upvalues: u75 (ref), RunService (val)
+    -- types: a1: string
+    u74 = os.clock()
+    u76 = a1
+
+    if u73 then
+        return
+    end
+
+    u77 = os.clock()
+    local v1 = clone("MinigunWindUp", 1)
+    local v2 = clone("MinigunFire", 0.01)
+
+    if not v2 then
+        return
+    end
+
+    local v3 = SoundService
+    v2.Looped = true
+    v2.Parent = v3
+    u73 = v2
+
+    if v1 then
+        v1.Parent = SoundService
+        v1:Play()
+        Debris:AddItem(v1, 3)
+    end
+
+    v2:Play()
+
+    local u34 = u72[a1] or 1.5
+    u75 = RunService.Heartbeat:Connect(function()
+        -- Line: 55
+        -- upvalues: u73 (upval), u74 (upval), u76 (upval), u77 (upval), clone (upval), SoundService (upval)
+        -- upvalues: Debris (upval), u75 (upval), u34 (val)
+        local v1 = u73
+
+        if not v1 then
+            return
+        end
+
+        local v2 = os.clock() - u74
+
+        if (if u76 ~= "gs30" then 0.4 else 0.5) < v2 then
+            v2 = os.clock() - u77
+
+            if v2 > 0.9 then
+                v1:Stop()
+                v1:Destroy()
+
+                u73 = nil
+                v2 = clone("MinigunFireStop", 1.2)
+
+                if v2 then
+                    v2.Parent = SoundService
+                    v2:Play()
+                    Debris:AddItem(v2, 3)
+                end
+
+                if not u75 then
+                    return
+                end
+
+                u75:Disconnect()
+
+                u75 = nil
+
+                return
+            end
+        end
+
+        v1.Volume = math.min(u34, v1.Volume + 0.12)
+    end)
+end
+
+function u20.Fire(a1, a2)
+    -- Line: 70
+    -- upvalues: u21 (val), LocalPlayer (val), u72 (val), brrt (val), u63 (val), clone (val), SoundService (val)
+    -- upvalues: Debris (val)
+    local v1 = if type(a1) ~= "string" then nil else u21[a1]
+
+    if v1 then
+        local v2 = false
+
+        if typeof(a2) == "Instance" then
+            v2 = (a2:GetAttribute("OwnerUserId")) == LocalPlayer.UserId
+        end
+
+        if v2 then
+            if u72[a1] then
+                brrt(a1)
+                return true
+            end
+
+            local v3 = "f" .. a1
+            local v4 = v1[3]
+            local v5 = os.clock()
+
+            if not (v5 - (u63[v3] or -1) < v4) then
+                u63[v3] = v5
+                v2 = true
+            else
+                v2 = false
+            end
+
+            if v2 then
+                v2 = clone(v1[1], v1[2])
+
+                if v2 then
+                    v2.Parent = SoundService
+                    v2:Play()
+                    Debris:AddItem(v2, 6)
+                end
+            end
+
+            return true
+        end
+    end
+
+    return false
+end
+
+function u20.Impact(a1, a2, a3)
+    -- Line: 86
+    -- upvalues: u38 (val), LocalPlayer (val), u63 (val), clone (val), Debris (val)
+    -- types: a2: vector
+    local v1 = if type(a1) ~= "string" then nil else u38[a1]
+
+    if v1 then
+        local v2 = false
+
+        if typeof(a3) == "Instance" then
+            v2 = (a3:GetAttribute("OwnerUserId")) == LocalPlayer.UserId
+        end
+
+        if v2 then
+            local v3 = "h" .. a1
+            local v4 = v1[3]
+            local v5 = os.clock()
+
+            if not (v5 - (u63[v3] or -1) < v4) then
+                u63[v3] = v5
+                v2 = true
+            else
+                v2 = false
+            end
+
+            if v2 then
+                v2 = clone(v1[1], v1[2])
+
+                if not v2 then
+                    return
+                end
+
+                v1 = Instance.new("Part")
+                v1.Anchored = true
+                v1.CanCollide = false
+                v1.CanQuery = false
+                v1.CanTouch = false
+                v1.Transparency = 1
+                v1.Size = Vector3.new(1, 1, 1)
+                v1.Position = a2
+                v2.RollOffMode = Enum.RollOffMode.InverseTapered
+                v2.RollOffMinDistance = 90
+                v2.RollOffMaxDistance = 1600
+                v2.Parent = v1
+                v1.Parent = workspace
+
+                v2:Play()
+                Debris:AddItem(v1, 6)
+            end
+        end
+    end
+end
+
+local function playLocal(a1, a2, a3)
+    -- Line: 102
+    -- upvalues: clone (val), SoundService (val), Debris (val)
+    -- types: a1: string, a2: number, a3: number?
+    local v1 = clone(a1, a2)
+
+    if not v1 then
+        return
+    end
+
+    if a3 then
+        v1.PlaybackSpeed = a3
+    end
+
+    v1.Parent = SoundService
+    v1:Play()
+    Debris:AddItem(v1, 6)
+end
+
+local function ownShip() -- Line: 110; upvalues: LocalPlayer (val)
+    local Attribute
+    local Aircraft = workspace:FindFirstChild("Aircraft")
+
+    for i, j in if not Aircraft then {} else Aircraft:GetChildren() do
+        Attribute = LocalPlayer:GetAttribute("GunshipKind")
+
+        if Attribute ~= nil
+            and j:IsA("Model")
+            and j.PrimaryPart
+            and (j:GetAttribute("OwnerUserId")) == LocalPlayer.UserId
+            and j:GetAttribute("CallIn") == Attribute then
+            return j
+        end
+    end
+
+    return nil
+end
+
+local function watch(a1)
+    -- Line: 118
+    -- upvalues: ownShip (val), clone (val), SoundService (val), Debris (val), u20 (val)
+    -- types: a1: userdata
+    if not a1:IsA("BasePart") then
+        return
+    end
+
+    if a1.Name ~= "Griffin" and a1.Name ~= "Bomb" then
+        return
+    end
+
+    local Attribute = a1:GetAttribute("Kind")
+
+    if Attribute ~= "Griffin" and Attribute ~= "SDB" then
+        return
+    end
+
+    local u13 = ownShip()
+    local PrimaryPart = if not u13 then nil else u13.PrimaryPart
+
+    if u13 and PrimaryPart and not (60 < (a1.Position - PrimaryPart.Position).Magnitude) then
+        local v1
+        local u27 = a1.Name == "Bomb"
+
+        if not u27 then
+            v1 = clone("MortarLaunch", 1.6)
+
+            if v1 then
+                v1.Parent = SoundService
+                v1:Play()
+                Debris:AddItem(v1, 6)
+            end
+        else
+            v1 = clone("CatapultClank", 1.3)
+
+            if v1 then
+                v1.Parent = SoundService
+                v1:Play()
+                Debris:AddItem(v1, 6)
+            end
+
+            v1 = clone("BulletWhiz1", 0.8)
+
+            if v1 then
+                v1.PlaybackSpeed = 0.5
+                v1.Parent = SoundService
+
+                v1:Play()
+                Debris:AddItem(v1, 6)
+            end
+        end
+
+        a1.AncestryChanged:Connect(function(a1_2, a2)
+            -- Line: 127
+            -- upvalues: u20 (upval), u27 (val), a1 (val), u13 (val)
+            if a2 == nil then
+                local v1 = if not u27 then "griffin" else "sdb"
+                u20.Impact(v1, a1.Position, u13)
+            end
+        end)
+    end
+end
+
+task.spawn(function() -- Line: 131; upvalues: watch (val)
+    local AirSupport = workspace:WaitForChild("AirSupport", 60)
+
+    if AirSupport then
+        AirSupport.ChildAdded:Connect(watch)
+    end
+end)
+
+return u20

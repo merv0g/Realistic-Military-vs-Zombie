@@ -1,0 +1,574 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ArrivalShots
+-- Decompile time: 14.84 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CinematicController = require(script.Parent:WaitForChild("CinematicController"))
+
+require(script.Parent.CinematicController:WaitForChild("CinematicUI"))
+
+local GameConfig = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig"))
+require(script.Parent:WaitForChild("SoundController"))
+
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u62 = false
+local u63 = nil
+
+local function flat(a1) -- Line: 32; types: a1: vector
+    local v1 = Vector3.new(a1.X, 0, a1.Z)
+
+    if 0.01 < v1.Magnitude then
+        return v1.Unit
+    end
+
+    return (Vector3.new(0, 0, 1))
+end
+
+local RadioBanner = require((script.Parent:WaitForChild("HUDController")):WaitForChild("RadioBanner"))
+
+local function say(a1) -- Line: 38; upvalues: GameConfig (val), RadioBanner (val); types: a1: number
+    if GameConfig.RadioScriptConfig[a1] then
+        RadioBanner.PlayScript(a1)
+    end
+end
+
+local function whenFree(a1, a2)
+    -- Line: 45
+    -- upvalues: CinematicController (val), LocalPlayer (val), u63 (ref)
+    -- types: a1: number, a2: function
+    task.spawn(function()
+        -- Line: 46
+        -- upvalues: CinematicController (upval), LocalPlayer (upval), a1 (val), u63 (upval), a2 (val)
+        while true do
+            if CinematicController.IsPlaying() then
+                if not (os.clock() < a1) then
+                    break
+                end
+            elseif LocalPlayer:GetAttribute("TutorialStage") ~= "RadioCall" or not (os.clock() < a1) then
+                break
+            end
+
+            task.wait(0.25)
+        end
+
+        if not CinematicController.IsPlaying()
+            and LocalPlayer:GetAttribute("TutorialStage") ~= "RadioCall"
+            and u63.Active(LocalPlayer) then
+            a2()
+        end
+    end)
+end
+
+local function afterProbeLine(a1)
+    -- Line: 52
+    -- upvalues: CinematicController (val), LocalPlayer (val), u63 (ref)
+    -- types: a1: function
+    task.spawn(function()
+        -- Line: 53
+        -- upvalues: CinematicController (upval), a1 (val), LocalPlayer (upval), u63 (upval)
+        local v1
+        local RadioBanner = require((script.Parent:WaitForChild("HUDController")):WaitForChild("RadioBanner"))
+        local v2 = os.clock()
+
+        while true do
+            if not (os.clock() - v2 < 120) then
+                break
+            end
+
+            v1 = RadioBanner.HasPlayed(24)
+
+            if v1 and RadioBanner.HasFinished(24) and not CinematicController.IsPlaying() then
+                break
+            end
+
+            if not v1 and 2 < os.clock() - v2 then
+                break
+            end
+
+            task.wait(0.25)
+        end
+
+        task.wait(0.8)
+
+        local u46 = os.clock() + 10
+        local u47 = a1
+
+        task.spawn(function()
+            -- Line: 46
+            -- upvalues: CinematicController (upval), LocalPlayer (upval), u46 (val), u63 (upval), u47 (val)
+            while true do
+                if CinematicController.IsPlaying() then
+                    if not (os.clock() < u46) then
+                        break
+                    end
+                elseif LocalPlayer:GetAttribute("TutorialStage") ~= "RadioCall" or not (os.clock() < u46) then
+                    break
+                end
+
+                task.wait(0.25)
+            end
+
+            if not CinematicController.IsPlaying()
+                and LocalPlayer:GetAttribute("TutorialStage") ~= "RadioCall"
+                and u63.Active(LocalPlayer) then
+                u47()
+            end
+        end)
+    end)
+end
+
+local function toCommandView() -- Line: 67; upvalues: ReplicatedStorage (val)
+    local CameraController = require(script.Parent:WaitForChild("CameraController"))
+
+    if CameraController.GetState() == "RTS" then
+        return true
+    end
+
+    ;(ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("UnpossessUnitRequest"):FireServer()
+
+    local v1 = os.clock()
+
+    while CameraController.GetState() ~= "RTS" do
+        if not (os.clock() - v1 < 2) then
+            break
+        end
+
+        task.wait(0.05)
+    end
+
+    return CameraController.GetState() == "RTS"
+end
+
+local function findCraft() -- Line: 77; upvalues: LocalPlayer (val)
+    local Attribute, v1
+    local LandingCraft = workspace:FindFirstChild("LandingCraft")
+    local v2 = nil
+    local v3 = (-1 / 0)
+    local v4 = if not LandingCraft then {} else LandingCraft:GetChildren()
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in v4, v5, v6 do
+        Attribute = j:GetAttribute("CraftStart")
+
+        if j:IsA("Model")
+            and j.Name == "ArmorCraft_" .. LocalPlayer.Name
+            and typeof((j:GetAttribute("CraftBeach"))) == "Vector3" then
+            v1 = if typeof(Attribute) ~= "number" then 0 else Attribute
+
+            if v3 < v1 then
+                v2 = j
+                v3 = v1
+            end
+        end
+    end
+
+    return v2
+end
+
+local function findTank(a1) -- Line: 90; types: a1: vector
+    local Magnitude
+    local Units = workspace:FindFirstChild("Units")
+    local v1 = nil
+    local v2 = 28
+
+    for i, j in if not Units then {} else Units:GetChildren() do
+        if j:IsA("Model")
+            and j:GetAttribute("ConfigKey") == "AbramsTank"
+            and j.PrimaryPart
+            and j:GetAttribute("PossessedBy") == nil then
+            Magnitude = (j.PrimaryPart.Position - a1).Magnitude
+
+            if Magnitude < v2 then
+                v1 = j
+                v2 = Magnitude
+            end
+        end
+    end
+
+    return v1
+end
+
+local function armor(a1)
+    -- Line: 102
+    -- upvalues: u63 (ref), LocalPlayer (val), findCraft (val), toCommandView (val), CinematicController (val)
+    -- upvalues: GamePause (val), findTank (val), GameConfig (val), RadioBanner (val), u62 (ref)
+    -- types: a1: number
+    if not u63.Active(LocalPlayer) then
+        return
+    end
+
+    local u6 = findCraft()
+
+    if u6 and toCommandView() then
+        local Attribute = u6:GetAttribute("CraftBeach")
+        local Attribute_2 = u6:GetAttribute("CraftOrigin")
+        local v1 = (if typeof(Attribute_2) ~= "Vector3" then
+            Attribute - Vector3.new(100, 0, 0)
+        else
+            Attribute_2)
+            - Attribute
+        local v2 = Vector3.new(v1.X, 0, v1.Z)
+        local Unit = if not (0.01 < v2.Magnitude) then Vector3.new(0, 0, 1) else v2.Unit
+        local u36 = -Unit
+        local u40 = Unit:Cross((Vector3.new(0, 1, 0)))
+        local u50 = Vector3.new(Attribute.X, math.max(Attribute.Y, 0), Attribute.Z)
+        local u53 = a1 - 8
+        local u54 = nil
+        local u55 = false
+
+        if CinematicController.Play({
+            name = "ArmorArrival",
+            blendIn = 0.8,
+            blendOut = 1.4,
+            maxTime = 11,
+            focus = u50 + u36 * 34,
+            update = function(a1)
+                -- Line: 116
+                -- upvalues: GamePause (upval), u53 (val), u6 (val), u50 (val), Unit (val), u40 (val), u54 (ref)
+                -- upvalues: findTank (upval), u36 (val), u55 (ref), GameConfig (upval), RadioBanner (upval)
+                -- types: a1: number
+                local v1 = GamePause.ServerNow() - u53
+
+                if not (v1 >= 11.5) then
+                    if u6.Parent then
+                        local Position = u6:GetPivot().Position
+
+                        if not (v1 < 4.5) then
+                            if not u54 then
+                                u54 = findTank(Position)
+                            end
+
+                            local Position_2 = if not u54 then
+                                Position + u36 * 14
+                            else
+                                if not u54.PrimaryPart then
+                                    Position + u36 * 14
+                                else
+                                    u54.PrimaryPart.Position
+
+                            if not (v1 < 10) then
+                                if u54 then
+                                    if u54.PrimaryPart then
+                                        local v2 = (v1 - 10) / 1.5
+                                        local CFrame_2 = u54.PrimaryPart.CFrame
+                                        local LookVector = CFrame_2.LookVector
+                                        local v3 = Vector3.new(LookVector.X, 0, LookVector.Z)
+                                        local Unit_2 = if not (0.01 < v3.Magnitude) then
+                                            Vector3.new(0, 0, 1)
+                                        else
+                                            v3.Unit
+                                        local RightVector = CFrame_2.RightVector
+                                        v3 = Vector3.new(RightVector.X, 0, RightVector.Z)
+                                        v3 = Position_2
+                                            + (if not (0.01 < v3.Magnitude) then
+                                                Vector3.new(0, 0, 1)
+                                            else
+                                                v3.Unit)
+                                                * (17 - 2 * v2)
+
+                                        return (CFrame.lookAt(v3 + Unit_2 * (16 - 5 * v2) + Vector3.new(0, 1, 0) * (2.2 + 1.2 * v2), Position_2 + Vector3.new(0, 3, 0))),
+                                            42
+                                    end
+                                end
+
+                                return nil
+                            else
+                                local v4 = (v1 - 4.5) / 5.5
+
+                                if not u55 then
+                                    if v1 > 5 then
+                                        u55 = true
+
+                                        if GameConfig.RadioScriptConfig[27] then
+                                            RadioBanner.PlayScript(27)
+                                        end
+                                    end
+                                end
+
+                                return (CFrame.lookAt(u50 + u36 * (22 + 3 * v4) - u40 * (9 - 2 * v4) + Vector3.new(0, 1.7999999523162842, 0), Position_2 + Vector3.new(0, 1, 0) * (4 + v4))),
+                                    48
+                            end
+                        else
+                            local v5 = v1 / 4.5
+                            return (CFrame.lookAt(u50 + Unit * (16 - 4 * v5) + u40 * (30 - 5 * v5) + Vector3.new(0, 1, 0) * (2.2 + 0.6 * v5), Position + Vector3.new(0, 5, 0))),
+                                38 - 4 * v5
+                        end
+                    end
+                end
+
+                return nil
+            end,
+        }) then
+            u62 = true
+        end
+    end
+end
+
+local function findViper() -- Line: 148
+    local AirSupport = workspace:FindFirstChild("AirSupport")
+
+    for i, j in if not AirSupport then {} else AirSupport:GetChildren() do
+        if j:IsA("Model")
+            and j:GetAttribute("UnitType") == "AH1Z"
+            and j.PrimaryPart
+            and j:GetAttribute("ViperState") == "Parked" then
+            return j
+        end
+    end
+
+    return nil
+end
+
+local function viper()
+    -- Line: 158
+    -- upvalues: u63 (ref), LocalPlayer (val), findViper (val), toCommandView (val), GameConfig (val), RadioBanner (val)
+    -- upvalues: CinematicController (val)
+    if not u63.Active(LocalPlayer) then
+        return
+    end
+
+    local u5 = findViper()
+
+    if u5 and u5.PrimaryPart and toCommandView() then
+        local CFrame_2 = u5.PrimaryPart.CFrame
+        local Position = CFrame_2.Position
+        local LookVector = CFrame_2.LookVector
+        local v1 = Vector3.new(LookVector.X, 0, LookVector.Z)
+        local Unit = if not (0.01 < v1.Magnitude) then Vector3.new(0, 0, 1) else v1.Unit
+        local RightVector = CFrame_2.RightVector
+        v1 = Vector3.new(RightVector.X, 0, RightVector.Z)
+        local Unit_2 = if not (0.01 < v1.Magnitude) then Vector3.new(0, 0, 1) else v1.Unit
+        local u33 = false
+
+        local function done() -- Line: 165; upvalues: u5 (val), u33 (ref), GameConfig (upval), RadioBanner (upval)
+            u5:SetAttribute("CineSpin", nil)
+
+            if u33 then
+                return
+            end
+
+            u33 = true
+            task.delay(
+                1,
+                function() -- Line: 169; upvalues: GameConfig (upval), RadioBanner (upval)
+                    if GameConfig.RadioScriptConfig[30] then
+                        RadioBanner.PlayScript(30)
+                    end
+                end
+            )
+
+            task.delay(
+                6,
+                function() -- Line: 170
+                    pcall(function() -- Line: 170
+                        require(script.Parent:WaitForChild("FirstHints")).Flash("helo", 16)
+                    end)
+                end
+            )
+        end
+
+        u5:SetAttribute("CineSpin", true)
+
+        local u42 = false
+
+        if not CinematicController.Play({
+            name = "ViperReady",
+            blendIn = 1.2,
+            blendOut = 1.6,
+            maxTime = 7.5,
+            onStop = done,
+            onDone = done,
+            update = function(a1)
+                -- Line: 176
+                -- upvalues: u5 (val), u42 (ref), GameConfig (upval), RadioBanner (upval), Position (val), Unit (val)
+                -- upvalues: Unit_2 (val)
+                -- types: a1: number
+                if not (a1 >= 6) then
+                    if u5.Parent then
+                        if not u42 then
+                            if a1 > 0.8 then
+                                u42 = true
+
+                                if GameConfig.RadioScriptConfig[28] then
+                                    RadioBanner.PlayScript(28)
+                                end
+                            end
+                        end
+
+                        if not (a1 < 2) then
+                            local v1
+
+                            if not (a1 < 4.5) then
+                                v1 = (a1 - 4.5) / 1.5
+                                return (CFrame.lookAt(Position - Unit_2 * (v1 * 10 + 20) + Unit * (v1 * 6 + 16) + Vector3.new(0, 1, 0) * (v1 * 8 + 11), Position)),
+                                    52
+                            else
+                                v1 = (a1 - 2) / 2.5
+                                local v2 = math.rad(v1 * 110 + 110)
+
+                                return (CFrame.lookAt(Position + (Unit * math.cos(v2) + Unit_2 * math.sin(v2)) * 24 + Vector3.new(0, 1, 0) * (v1 * 6 + 1), Position + Vector3.new(0, 2, 0))),
+                                    46
+                            end
+                        else
+                            return (CFrame.lookAt(Position + Unit * (24 - a1 / 2 * 5) + Unit_2 * 9 - Vector3.new(0, 1.2000000476837158, 0), Position + Vector3.new(0, 1.5, 0))),
+                                34
+                        end
+                    end
+                end
+
+                return nil
+            end,
+        }) then
+            done()
+        end
+    end
+end
+
+function v1.Init()
+    -- Line: 197
+    -- upvalues: u63 (ref), ReplicatedStorage (val), LocalPlayer (val), u62 (ref), GamePause (val), armor (val)
+    -- upvalues: CinematicController (val), viper (val)
+    u63 = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("TutorialGate"))
+    ;((ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("ArmorStatusEvent")).OnClientEvent:Connect(function(a1, a2, a3)
+        -- Line: 200
+        -- upvalues: LocalPlayer (upval), u62 (upval), u63 (upval), GamePause (upval), armor (upval)
+        -- upvalues: CinematicController (upval)
+        local Attribute = LocalPlayer:GetAttribute("TutorialStage")
+
+        if a1 == "Inbound"
+            and a2 == "AbramsTank"
+            and type(a3) == "number"
+            and not u62
+            and Attribute ~= nil
+            and Attribute ~= "Done"
+            and u63.Active(LocalPlayer) then
+            task.spawn(function()
+                -- Line: 203
+                -- upvalues: a3 (val), GamePause (upval), u62 (upval), armor (upval), CinematicController (upval)
+                -- upvalues: LocalPlayer (upval), u63 (upval)
+                local v1 = a3 - 8 + 2.5 - GamePause.ServerNow()
+
+                if v1 > 0 then
+                    task.wait(v1)
+                end
+
+                local u13 = os.clock() + 10
+
+                local function u14() -- Line: 206; upvalues: u62 (upval), GamePause (upval), a3 (upval), armor (upval)
+                    if not u62 and GamePause.ServerNow() < a3 + 1 then
+                        armor(a3)
+                    end
+                end
+
+                task.spawn(function()
+                    -- Line: 46
+                    -- upvalues: CinematicController (upval), LocalPlayer (upval), u13 (val), u63 (upval), u14 (val)
+                    while true do
+                        if CinematicController.IsPlaying() then
+                            if not (os.clock() < u13) then
+                                break
+                            end
+                        elseif LocalPlayer:GetAttribute("TutorialStage") ~= "RadioCall"
+                            or not (os.clock() < u13) then
+                            break
+                        end
+
+                        task.wait(0.25)
+                    end
+
+                    if not CinematicController.IsPlaying()
+                        and LocalPlayer:GetAttribute("TutorialStage") ~= "RadioCall"
+                        and u63.Active(LocalPlayer) then
+                        u14()
+                    end
+                end)
+            end)
+        end
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("TutorialStage")):Connect(function()
+        -- Line: 211
+        -- upvalues: LocalPlayer (upval), u62 (upval)
+        if LocalPlayer:GetAttribute("TutorialStage") == "Landing" then
+            u62 = false
+        end
+    end)
+
+    ;((ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("IntroEvent")).OnClientEvent:Connect(function(a1, a2, a3, a4)
+        -- Line: 216
+        -- upvalues: u63 (upval), LocalPlayer (upval), viper (upval), CinematicController (upval)
+        if a1 == "Financial" and a4 == "ViperReady" and u63.Active(LocalPlayer) then
+            local u8 = viper
+            task.spawn(function()
+                -- Line: 53
+                -- upvalues: CinematicController (upval), u8 (val), LocalPlayer (upval), u63 (upval)
+                local v1
+                local RadioBanner = require((script.Parent:WaitForChild("HUDController")):WaitForChild("RadioBanner"))
+                local v2 = os.clock()
+
+                while true do
+                    if not (os.clock() - v2 < 120) then
+                        break
+                    end
+
+                    v1 = RadioBanner.HasPlayed(24)
+
+                    if v1 and RadioBanner.HasFinished(24) and not CinematicController.IsPlaying() then
+                        break
+                    end
+
+                    if not v1 and 2 < os.clock() - v2 then
+                        break
+                    end
+
+                    task.wait(0.25)
+                end
+
+                task.wait(0.8)
+
+                local u46 = os.clock() + 10
+                local u47 = u8
+
+                task.spawn(function()
+                    -- Line: 46
+                    -- upvalues: CinematicController (upval), LocalPlayer (upval), u46 (val), u63 (upval), u47 (val)
+                    while true do
+                        if CinematicController.IsPlaying() then
+                            if not (os.clock() < u46) then
+                                break
+                            end
+                        elseif LocalPlayer:GetAttribute("TutorialStage") ~= "RadioCall"
+                            or not (os.clock() < u46) then
+                            break
+                        end
+
+                        task.wait(0.25)
+                    end
+
+                    if not CinematicController.IsPlaying()
+                        and LocalPlayer:GetAttribute("TutorialStage") ~= "RadioCall"
+                        and u63.Active(LocalPlayer) then
+                        u47()
+                    end
+                end)
+            end)
+        end
+    end)
+
+    pcall(function() -- Line: 219
+        require(script:WaitForChild("TomahawkShot")).Init()
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("CineTest")):Connect(function()
+        -- Line: 220
+        -- upvalues: LocalPlayer (upval), viper (upval)
+        if LocalPlayer:GetAttribute("CineTest") == "Viper" then
+            viper()
+        end
+    end)
+end
+
+return v1

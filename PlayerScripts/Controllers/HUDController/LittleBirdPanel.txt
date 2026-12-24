@@ -1,0 +1,235 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.LittleBirdPanel
+-- Decompile time: 6.92 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local LZRules = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("LZRules"))
+local u50 = Color3.fromRGB(230, 200, 120)
+
+return {
+    Init = function(a1, a2)
+        -- Line: 18
+        -- upvalues: Players (val), ReplicatedStorage (val), HttpService (val), u50 (val), GamePause (val)
+        -- upvalues: LZRules (val), RunService (val)
+        -- types: a2: userdata
+        task.spawn(function()
+            -- Line: 19
+            -- upvalues: a2 (val), Players (upval), ReplicatedStorage (upval), a1 (val), HttpService (upval)
+            -- upvalues: u50 (upval), GamePause (upval), LZRules (upval), RunService (upval)
+            local RecruitDock = a2:WaitForChild("RecruitDock")
+            local Parent = script.Parent.Parent
+            local LZTargeting = require(Parent:WaitForChild("LZTargeting"))
+            local SoundController = require(Parent:WaitForChild("SoundController"))
+            local LocalPlayer = Players.LocalPlayer
+            local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+            local LittleBirdRequest = Remotes:WaitForChild("LittleBirdRequest")
+            local AirDropStatus = Remotes:WaitForChild("AirDropStatus")
+            local Colors = a1.Colors
+
+            local function decode(a1)
+                -- Line: 29
+                -- upvalues: HttpService (upval), LocalPlayer (val)
+                -- types: a1: string
+                local success, err = pcall(function()
+                    -- Line: 30
+                    -- upvalues: HttpService (upval), LocalPlayer (upval), a1 (val)
+                    return HttpService:JSONDecode((LocalPlayer:GetAttribute(a1)))
+                end)
+
+                if success and type(err) == "table" then
+                    return err
+                end
+
+                return {}
+            end
+
+            local function onGround() -- Line: 33; upvalues: LocalPlayer (val)
+                local Humanoid
+                local v1 = 0
+                local Units = workspace:FindFirstChild("Units")
+
+                for i, j in if not Units then {} else Units:GetChildren() do
+                    Humanoid = j:FindFirstChildOfClass("Humanoid")
+
+                    if j:GetAttribute("Elite") == "DELTA"
+                        and (j:GetAttribute("OwnerUserId")) == LocalPlayer.UserId
+                        and j:GetAttribute("RosterSquad") == nil
+                        and Humanoid
+                        and 0 < Humanoid.Health then
+                        v1 = v1 + 1
+                    end
+                end
+
+                return v1
+            end
+
+            local function teams() -- Line: 41; upvalues: decode (val)
+                local v1 = {}
+
+                for i, j in decode("ContingentSquads") do
+                    if type(j) == "table" and j.Type == "Delta_Force" and j.State == "Ready" then
+                        table.insert(v1, j)
+                    end
+                end
+
+                return v1
+            end
+
+            local u55 = a1.MakeButton(nil, "", UDim2.fromOffset(156, 66), UDim2.new(), Color3.fromRGB(28, 26, 20))
+            u55.Name = "LittleBirdCall"
+            u55.LayoutOrder = 109
+            u55.Visible = false
+            local UIStroke = u55:FindFirstChildOfClass("UIStroke")
+            UIStroke.Color = u50
+            UIStroke.Thickness = 2
+            local u82 = a1.MakeLabel(u55, "DELTA INSERT / EXTRACT", UDim2.new(1, -12, 0, 18), UDim2.fromOffset(6, 4), 11, true, u50)
+            local v1 = a1.MakeLabel(u55, "MH-6 LITTLE BIRD", UDim2.new(1, -12, 0, 22), UDim2.fromOffset(6, 20), 14, true)
+            v1.TextScaled = true
+            local u118 = a1.MakeLabel(u55, "", UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 42), 12, true, Colors.Cash)
+            u118.TextScaled = true
+            u55.Parent = RecruitDock
+            local u120 = 0
+
+            local function say(a1, a2, a3)
+                -- Line: 58
+                -- upvalues: u118 (val), Colors (val), u120 (ref)
+                -- types: a1: string, a2: boolean, a3: boolean?
+                local Good = if not a2 then Colors.Bad else Colors.Good
+                u118.Text = a1
+                u118.TextColor3 = Good
+                u120 = if not a3 then os.clock() + 2.5 else (1 / 0)
+            end
+
+            u55.Activated:Connect(function()
+                -- Line: 62
+                -- upvalues: LocalPlayer (val), GamePause (upval), say (val), decode (val), teams (val), onGround (val)
+                -- upvalues: LZTargeting (val), u118 (val), Colors (val), u120 (ref), LittleBirdRequest (val)
+                -- upvalues: u50 (upval), LZRules (upval)
+                local v1
+                local v2 = (LocalPlayer:GetAttribute("LittleBirdReadyAt") or 0) - GamePause.ServerNow()
+
+                if v2 > 0 then
+                    return say(("READY IN %ds"):format((math.ceil(v2))), false)
+                end
+
+                v2 = if not (#decode("DeltaAboard") > 0) then teams() else {}
+                local Id = if not v2[1] then nil else v2[1].Id
+
+                if not v1 and not Id and onGround() == 0 then
+                    return (say("NO DELTA TEAM", false))
+                end
+
+                local u53 = v1 or Id ~= nil
+
+                if LZTargeting.GetMode() then
+                    LZTargeting.Cancel()
+                end
+
+                local Good = Colors.Good
+                u118.Text = if not u53 then "PICKUP POINT  (RMB = CANCEL)" else "INSERTION LZ  (RMB = CANCEL)"
+                u118.TextColor3 = Good
+                u120 = (1 / 0)
+                local Begin = LZTargeting.Begin
+                local v3 = {
+                    mode = "LittleBird",
+                    label = if not u53 then "PICKUP" else "DELTA LZ",
+                    diameter = if not u53 then 90 else 24,
+                    color = u50,
+                    validate = LZRules.Validate,
+                }
+
+                Begin(
+                    function(a1)
+                        -- Line: 72
+                        -- upvalues: u120 (upval), GamePause (upval), LittleBirdRequest (upval), Id (val), u53 (ref)
+                        -- types: a1: vector
+                        u120 = 0
+                        local v1 = if not Id then if not u53 then "Extract" else "Insert" else "InsertSquad"
+
+                        GamePause.Fire(LittleBirdRequest, v1, a1, Id)
+                    end,
+                    v3
+                )
+            end)
+
+            AirDropStatus.OnClientEvent:Connect(function(a1, a2, a3)
+                -- Line: 77
+                -- upvalues: u118 (val), Colors (val), u120 (ref), SoundController (val)
+                if a3 == "LittleBird" and typeof(a2) == "string" then
+                    local Good = if not (a1 == true) then Colors.Bad else Colors.Good
+                    u118.Text = a2
+                    u118.TextColor3 = Good
+                    u120 = os.clock() + 2.5
+
+                    if a1 == true then
+                        SoundController.PlayUI("RadioConfirm")
+                    end
+                end
+            end)
+
+            local u132 = 0
+            RunService.Heartbeat:Connect(function(a1)
+                -- Line: 84
+                -- upvalues: u132 (ref), decode (val), u120 (ref), LZTargeting (val), u55 (val), LocalPlayer (val)
+                -- upvalues: onGround (val), teams (val), GamePause (upval), u82 (val), u118 (val), Colors (val)
+                local v1
+                u132 = u132 + a1
+
+                if u132 < 0.2 then
+                    return
+                end
+
+                u132 = 0
+                local v2 = 0 < (tonumber((decode("Hangar")).MH6) or 0)
+
+                if u120 == (1 / 0) and LZTargeting.GetMode() ~= "LittleBird" then
+                    u120 = 0
+                end
+
+                local v3 = os.clock() < u120
+
+                if not v2 then
+                    v1 = v3
+                else
+                    v1 = true
+
+                    if LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+                        v1 = v3
+                    end
+                end
+
+                u55.Visible = v1
+
+                if v3 then
+                    return
+                end
+
+                local v4 = #decode("DeltaAboard")
+                v1 = onGround()
+                local v5 = #teams()
+                v3 = (LocalPlayer:GetAttribute("LittleBirdReadyAt") or 0) - GamePause.ServerNow()
+                u82.Text = if v4 > 0 then
+                    "DELTA INSERT"
+                else
+                    if not (v5 > 0) then
+                        if not (v1 > 0) then "DELTA INSERT / EXTRACT" else "DELTA EXTRACT"
+                    else
+                        "DELTA INSERT"
+                u118.TextColor3 = Colors.Cash
+                u118.Text = if v3 > 0 then
+                    ("REFUELLING  %ds"):format((math.ceil(v3)))
+                else
+                    if v4 > 0 then
+                        ("TEAM ABOARD (%d)"):format(v4)
+                    else
+                        if not (v5 > 0) then
+                            if not (v1 > 0) then "NO DELTA TEAM" else ("%d ON THE GROUND"):format(v1)
+                        else
+                            ("%d DELTA TEAM%s READY"):format(v5, if v5 ~= 1 then "S" else "")
+            end)
+        end)
+    end,
+}

@@ -1,0 +1,119 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXSuite.Juice
+-- Decompile time: 2.73 ms
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local u10 = {GFXHitFeel = true, KillFeedback = true}
+local v1 = {}
+local u12 = nil
+local u13 = {}
+
+local function scaleOf(a1) -- Line: 16; types: a1: userdata
+    local GFXJuice = a1:FindFirstChild("GFXJuice")
+
+    if GFXJuice then
+        return GFXJuice
+    end
+
+    if a1:FindFirstChildOfClass("UIScale") then
+        return nil
+    end
+
+    local v1 = Instance.new("UIScale")
+    v1.Name = "GFXJuice"
+    v1.Parent = a1
+
+    return v1
+end
+
+local function to(a1, a2, a3, a4)
+    -- Line: 26
+    -- upvalues: u12 (ref), TweenService (val)
+    -- types: a1: userdata, a2: number, a3: number
+    local v1
+    local GFXJuice = a1:FindFirstChild("GFXJuice")
+
+    if GFXJuice then
+        v1 = GFXJuice
+    elseif not a1:FindFirstChildOfClass("UIScale") then
+        local v2 = Instance.new("UIScale")
+        v2.Name = "GFXJuice"
+        v2.Parent = a1
+        v1 = v2
+    else
+        v1 = nil
+    end
+
+    if not v1 then
+        return
+    end
+
+    local v3 = if not u12.Off() then a2 else 1
+    TweenService:Create(
+        v1,
+        TweenInfo.new(a3, a4 or Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Scale = v3}
+    ):Play()
+end
+
+local function hook(a1) -- Line: 33; upvalues: u13 (val), u10 (val), to (val); types: a1: userdata
+    if a1:IsA("GuiButton") and not u13[a1] then
+        local v1 = a1:FindFirstAncestorWhichIsA("LayerCollector")
+
+        if v1 and u10[v1.Name] then
+            return
+        end
+
+        if a1:FindFirstChildOfClass("UIScale") and not a1:FindFirstChild("GFXJuice") then
+            return
+        end
+
+        local CurrentCamera = workspace.CurrentCamera
+
+        if CurrentCamera then
+            local X = a1.AbsoluteSize.X
+
+            if CurrentCamera.ViewportSize.X * 0.7 < X then
+                return
+            end
+        end
+
+        u13[a1] = true
+        a1.MouseEnter:Connect(function() -- Line: 41; upvalues: to (upval), a1 (val)
+            to(a1, 1.035, 0.09)
+        end)
+
+        a1.MouseLeave:Connect(function() -- Line: 42; upvalues: to (upval), a1 (val)
+            to(a1, 1, 0.12)
+        end)
+
+        a1.MouseButton1Down:Connect(function() -- Line: 43; upvalues: to (upval), a1 (val)
+            to(a1, 0.95, 0.05)
+        end)
+
+        a1.MouseButton1Up:Connect(function() -- Line: 44; upvalues: to (upval), a1 (val)
+            to(a1, 1.035, 0.22, Enum.EasingStyle.Back)
+        end)
+
+        a1.Destroying:Connect(function() -- Line: 45; upvalues: u13 (upval), a1 (val)
+            u13[a1] = nil
+        end)
+    end
+end
+
+function v1.Init(a1) -- Line: 48; upvalues: u12 (ref), Players (val), hook (val)
+    u12 = a1
+    local PlayerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+    for i, j in PlayerGui:GetDescendants() do
+        hook(j)
+    end
+
+    PlayerGui.DescendantAdded:Connect(function(a1) -- Line: 52; upvalues: hook (upval)
+        if a1:IsA("GuiButton") then
+            task.defer(hook, a1)
+        end
+    end)
+end
+
+return v1

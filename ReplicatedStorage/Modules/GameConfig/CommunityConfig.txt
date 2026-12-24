@@ -1,0 +1,39 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.CommunityConfig
+-- Decompile time: 0.42 ms
+
+return {
+    Enabled = {Group = false, Discord = true},
+    GroupId = 0,
+    DiscordGuildId = "1582188449824514090",
+    BloxlinkSecretName = "BloxlinkKey",
+    DiscordInvite = "discord.gg/hxNSp8eed",
+    Referral = {
+        Enabled = true,
+        MaxRewards = 5,
+        Inviter = {Funds = 1000, MoabCredits = 1, Samples = 40},
+        Invitee = {Funds = 500, Samples = 40, MoabCredits = 1},
+    },
+    Rewards = {
+        Group = {MoabCredits = 1, Samples = 10, Badge = "REGIMENT"},
+        Discord = {Funds = 2000, MoabCredits = 1, VetSquad = {Key = "SEAL_Team", Level = 3}},
+    },
+    Card = {
+        Group = {Title = "JOIN THE REGIMENT", How = "Join our Roblox group, then press CLAIM."},
+        Referral = {
+            Title = "INVITE FRIENDS",
+            How = "Invite friends who never played. When a friend finishes the intro, they get +500 FUNDS, +40 SAMPLES, 1x B-2 - and you get (max 5):",
+        },
+        Discord = {
+            Title = "JOIN OUR DISCORD",
+            How = "Find our Discord through the link on the game page. Link your Roblox account there with Bloxlink, then press CLAIM.",
+        },
+    },
+    Codes = {
+        Enabled = true,
+        Owner = 572477879,
+        Store = "PromoCodes_v1",
+        CacheTTL = 60,
+        PerMinute = 5,
+        MaxPerProfile = 200,
+    },
+}

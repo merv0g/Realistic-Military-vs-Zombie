@@ -1,0 +1,461 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.HubShell
+-- Decompile time: 12.82 ms
+
+local Players = game:GetService("Players")
+local UI = require(script.Parent:WaitForChild("UI"))
+local WarData = require(script.Parent:WaitForChild("WarData"))
+local C = UI.C
+local LocalPlayer = Players.LocalPlayer
+local u23 = {
+    Hangar = "Carrier",
+    Deploy = "MoveOut",
+    Factory = "Production",
+    Roster = "Production",
+    Squads = "Production",
+}
+local u24 = {Production = {{"Factory", "Factory"}, {"Roster", "Recruit"}, {"Squads", "Your squads"}}}
+
+if require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Release")).VehicleSkinsEnabled then
+    table.insert(
+        u24.Production,
+        {"PaintShop", "Paint shop"}
+    )
+
+    u23.PaintShop = "Production"
+end
+
+return {
+    Build = function(a1, a2)
+        -- Line: 24
+        -- upvalues: UI (val), C (val), LocalPlayer (val), WarData (val), u23 (val), u24 (val)
+        -- types: a1: userdata
+        local v1
+        local u15 = UI.Frame(a1, "HubShell", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+        u15.ZIndex = 0
+        local u17 = {}
+        local TweenService = game:GetService("TweenService")
+        local u28 = TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+        local u34 = Color3.fromRGB(13, 17, 22)
+        local u39 = Color3.new(1, 1, 1)
+
+        local function ops(a1, a2, a3, a4)
+            -- Line: 31
+            -- upvalues: u34 (val), u39 (val), TweenService (val), u28 (val)
+            -- types: a1: userdata, a2: UDim2, a3: string, a4: string
+            a1.Text = ""
+            a1.AutoButtonColor = false
+            a1.BackgroundColor3 = u34
+            a1.BackgroundTransparency = 0.06
+            a1.BorderSizePixel = 0
+            local UICorner = a1:FindFirstChildOfClass("UICorner")
+
+            if UICorner then
+                UICorner:Destroy()
+            end
+
+            local UIStroke = Instance.new("UIStroke")
+            local Border = Enum.ApplyStrokeMode.Border
+            UIStroke.Color = a2
+            UIStroke.Thickness = 1.5
+            UIStroke.Transparency = 0.5
+            UIStroke.ApplyStrokeMode = Border
+            UIStroke.Parent = a1
+            local Frame = Instance.new("Frame")
+            local v1 = UDim2.fromScale(1, 1)
+            Frame.Name = "Wash"
+            Frame.Size = v1
+            Frame.BackgroundColor3 = a2
+            Frame.BackgroundTransparency = 0.55
+            Frame.BorderSizePixel = 0
+            local UIGradient = Instance.new("UIGradient")
+            UIGradient.Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0.2),
+                NumberSequenceKeypoint.new(0.55, 0.85),
+                (NumberSequenceKeypoint.new(1, 1)),
+            })
+            UIGradient.Parent = Frame
+            Frame.Parent = a1
+            local Frame_2 = Instance.new("Frame")
+            local v2 = UDim2.new(0, 5, 1, 0)
+            Frame_2.Name = "Edge"
+            Frame_2.Size = v2
+            Frame_2.BackgroundColor3 = a2
+            Frame_2.BorderSizePixel = 0
+            Frame_2.Parent = a1
+            local TextLabel_2 = Instance.new("TextLabel")
+            local v3 = UDim2.new(1, -40, 0, 12)
+            local v4 = UDim2.fromOffset(18, 7)
+            TextLabel_2.Name = "Code"
+            TextLabel_2.BackgroundTransparency = 1
+            TextLabel_2.Size = v3
+            TextLabel_2.Position = v4
+            local GothamBold = Enum.Font.GothamBold
+            v3 = a2:Lerp(u39, 0.45)
+            local Left = Enum.TextXAlignment.Left
+            TextLabel_2.Font = GothamBold
+            TextLabel_2.TextSize = 10
+            TextLabel_2.TextColor3 = v3
+            TextLabel_2.TextXAlignment = Left
+            TextLabel_2.Text = a4
+            TextLabel_2.Parent = a1
+            local TextLabel_3 = Instance.new("TextLabel")
+            v3 = UDim2.new(1, -44, 0, 30)
+            v4 = UDim2.fromOffset(18, 21)
+            TextLabel_3.Name = "Label"
+            TextLabel_3.BackgroundTransparency = 1
+            TextLabel_3.Size = v3
+            TextLabel_3.Position = v4
+            TextLabel_3.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+            local v5 = Color3.fromRGB(240, 242, 236)
+            local Left_2 = Enum.TextXAlignment.Left
+            TextLabel_3.TextSize = 27
+            TextLabel_3.TextColor3 = v5
+            TextLabel_3.TextXAlignment = Left_2
+            TextLabel_3.Text = a3
+            TextLabel_3.Parent = a1
+            local TextLabel = Instance.new("TextLabel")
+            v3 = Vector2.new(1, 0.5)
+            v4 = UDim2.fromOffset(20, 30)
+            local v6 = UDim2.new(1, -12, 0.5, 0)
+            TextLabel.Name = "Chevron"
+            TextLabel.BackgroundTransparency = 1
+            TextLabel.AnchorPoint = v3
+            TextLabel.Size = v4
+            TextLabel.Position = v6
+            local GothamBlack = Enum.Font.GothamBlack
+            v3 = a2:Lerp(u39, 0.25)
+            TextLabel.Font = GothamBlack
+            TextLabel.TextSize = 24
+            TextLabel.TextColor3 = v3
+            TextLabel.Text = "›"
+            TextLabel.Parent = a1
+
+            local function hover(a1)
+                -- Line: 53
+                -- upvalues: TweenService (upval), Frame (val), u28 (upval), Frame_2 (val), UIStroke (val)
+                -- upvalues: TextLabel (val)
+                -- types: a1: boolean
+                local v1 = u28
+                TweenService:Create(
+                    Frame,
+                    v1,
+                    {BackgroundTransparency = if not a1 then 0.55 else 0.25}
+                ):Play()
+
+                v1 = u28
+                TweenService:Create(
+                    Frame_2,
+                    v1,
+                    {Size = UDim2.new(0, if not a1 then 5 else 9, 1, 0)}
+                ):Play()
+
+                v1 = u28
+                TweenService:Create(
+                    UIStroke,
+                    v1,
+                    {Transparency = if not a1 then 0.5 else 0.05}
+                ):Play()
+
+                v1 = u28
+                TweenService:Create(
+                    TextLabel,
+                    v1,
+                    {Position = UDim2.new(1, if not a1 then -12 else -6, 0.5, 0)}
+                ):Play()
+            end
+
+            a1.MouseEnter:Connect(function() -- Line: 59; upvalues: hover (val)
+                hover(true)
+            end)
+
+            a1.MouseLeave:Connect(function() -- Line: 60; upvalues: hover (val)
+                hover(false)
+            end)
+
+            a1.SelectionGained:Connect(function() -- Line: 61; upvalues: hover (val)
+                hover(true)
+            end)
+
+            a1.SelectionLost:Connect(function() -- Line: 62; upvalues: hover (val)
+                hover(false)
+            end)
+        end
+
+        local function nav(a1, a2_2, a3, a4, a5)
+            -- Line: 65
+            -- upvalues: UI (upval), u15 (val), C (upval), ops (val), a2 (val), u17 (val)
+            -- types: a1: string, a2_2: string, a3: userdata, a4: UDim2?, a5: string?
+            local Button = UI.Button
+            local Panel = a4 or C.Panel
+            local v1 = if not a4 then 15 else 24
+            local v2 = Button(u15, a2_2, if not a4 then UDim2.fromOffset(104, 36) else UDim2.fromOffset(200, 58), a3, Panel, v1)
+            local GothamBold = if not a4 then
+                Enum.Font.GothamMedium
+            else
+                Enum.Font.GothamBold
+            local Muted = if not a4 then C.Muted else Color3.new(1, 1, 1)
+            v2.Font = GothamBold
+            v2.TextColor3 = Muted
+            v2.BackgroundTransparency = if not a4 then 0.15 else 0
+
+            if not a4 then
+                UI.Stroke(v2, C.Line, 1, 0.8)
+            else
+                ops(v2, a4, a2_2, a5 or "")
+            end
+
+            v2.Name = "Nav_" .. a1
+            v2.Activated:Connect(function() -- Line: 70; upvalues: a2 (upval), a1 (val)
+                a2.open(a1)
+            end)
+
+            table.insert(
+                u17,
+                {key = a1, b = v2, fixed = a4 ~= nil}
+            )
+
+            return v2
+        end
+
+        local v2 = UI.Frame(u15, "Resources", UDim2.fromOffset(190, 36), UDim2.fromOffset(16, 12), C.Panel, 0.15)
+
+        UI.Corner(v2, 8)
+        UI.Stroke(v2, C.Line, 1, 0.85)
+
+        local u88 = UI.Label(v2, "", UDim2.fromOffset(100, 36), UDim2.fromOffset(12, 0), 17, C.Amber, nil, Enum.Font.GothamBold)
+        local v3 = UI.Frame(v2, "Vial", UDim2.fromOffset(9, 9), UDim2.fromOffset(122, 13), Color3.fromRGB(110, 224, 120), 0)
+
+        UI.Corner(v3, 5)
+
+        local u133 = UI.Label(v2, "", UDim2.fromOffset(56, 36), UDim2.fromOffset(137, 0), 17, Color3.fromRGB(150, 232, 156), nil, Enum.Font.GothamBold)
+        local Center = Enum.TextYAlignment.Center
+        local Center_2 = Enum.TextYAlignment.Center
+        u88.TextYAlignment = Center
+        u133.TextYAlignment = Center_2
+
+        nav("Squad", "Settings", UDim2.new(1, -124, 0, 12))
+        nav("Carrier", "LOADOUT", UDim2.new(1, -220, 0.5, -97), Color3.fromRGB(58, 120, 214), "01  //  FORCES")
+        nav("Tech", "RESEARCH", UDim2.new(1, -220, 0.5, -29), Color3.fromRGB(52, 168, 98), "02  //  R&D")
+        nav("Production", "PRODUCTION", UDim2.new(1, -220, 0.5, 39), Color3.fromRGB(214, 138, 40), "03  //  FACTORY")
+
+        local u210 = nav("MoveOut", "MOVE OUT!", UDim2.new(1, -220, 0.5, -185), Color3.fromRGB(206, 58, 44), "00  //  DEPLOY")
+        u210.Size = UDim2.fromOffset(200, 74)
+        local Label_3 = u210:FindFirstChild("Label")
+        local v4 = UDim2.new(1, -44, 0, 42)
+        local v5 = UDim2.fromOffset(18, 24)
+        Label_3.TextSize = 36
+        Label_3.Size = v4
+        Label_3.Position = v5
+        local u245 = nav("Shop", "PREMIUM SHOP", UDim2.new(1, -220, 0.5, -251), Color3.fromRGB(226, 168, 58), "")
+        local v6 = Color3.fromRGB(30, 21, 6)
+        v4 = Color3.fromRGB(255, 220, 130)
+        u245.Size = (UDim2.fromOffset(200, 56))
+        u245.BackgroundColor3 = u39
+        u245.BackgroundTransparency = 0
+        u245.ClipsDescendants = true
+
+        for i, j in {"Wash", "Edge", "Code"} do
+            v1 = u245:FindFirstChild(j)
+
+            if v1 then
+                v1:Destroy()
+            end
+        end
+
+        local UIStroke = u245:FindFirstChildOfClass("UIStroke")
+
+        if UIStroke then
+            UIStroke.Color = v4
+            UIStroke.Transparency = 0
+            UIStroke.Thickness = 2
+        end
+
+        local UIGradient = Instance.new("UIGradient")
+        UIGradient.Color = (ColorSequence.new(Color3.fromRGB(255, 208, 104), Color3.fromRGB(210, 140, 36)))
+        UIGradient.Rotation = 90
+        UIGradient.Parent = u245
+        local Label_4 = u245:FindFirstChild("Label")
+        local v7 = UDim2.new(1, -82, 0, 30)
+        local v8 = UDim2.fromOffset(54, 13)
+        Label_4.TextColor3 = v6
+        Label_4.TextSize = 25
+        Label_4.Size = v7
+        Label_4.Position = v8
+        u245:FindFirstChild("Chevron").TextColor3 = v6
+        v5 = UI.Label(u245, "R$", UDim2.fromOffset(32, 32), UDim2.new(0, 12, 0.5, -16), 12, v4, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+        local Center_3 = Enum.TextYAlignment.Center
+        v5.Name = "Coin"
+        v5.BackgroundColor3 = v6
+        v5.BackgroundTransparency = 0
+        v5.TextYAlignment = Center_3
+
+        UI.Corner(v5, 16)
+        UI.Stroke(v5, v4, 2, 0)
+
+        local Frame_4 = Instance.new("Frame")
+        v7 = UDim2.new(0, 46, 1, 0)
+        v8 = UDim2.new(0, -60, 0, 0)
+        Frame_4.Name = "Shine"
+        Frame_4.Size = v7
+        Frame_4.Position = v8
+        Frame_4.BackgroundColor3 = u39
+        Frame_4.BorderSizePixel = 0
+        Frame_4.ZIndex = 2
+        v4 = Instance.new("UIGradient")
+        v4.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 1),
+            NumberSequenceKeypoint.new(0.5, 0.65),
+            (NumberSequenceKeypoint.new(1, 1)),
+        })
+        v4.Parent = Frame_4
+        Frame_4.Parent = u245
+
+        TweenService:Create(
+            Frame_4,
+            TweenInfo.new(2.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, false, 4),
+            {Position = UDim2.new(1, 14, 0, 0)}
+        ):Play()
+
+        local u442 = UI.Button(a1, "✕  CLOSE", UDim2.fromOffset(156, 48), UDim2.new(1, -172, 0, 12), Color3.fromRGB(22, 26, 32), 20)
+        local GothamBlack = Enum.Font.GothamBlack
+        v8 = Color3.new(1, 1, 1)
+        u442.Name = "HubClose"
+        u442.ZIndex = 100
+        u442.Visible = false
+        u442.Font = GothamBlack
+        u442.TextColor3 = v8
+        u442.AutoButtonColor = true
+
+        UI.Stroke(u442, Color3.fromRGB(232, 92, 70), 2, 0.05)
+
+        u442.Activated:Connect(function() -- Line: 114; upvalues: a2 (val)
+            a2.close()
+        end)
+
+        local u471 = nil
+        local u478 = LocalPlayer:GetAttribute("CinematicGateBound") == true
+        local u479 = {}
+
+        ;(LocalPlayer:GetAttributeChangedSignal("CinematicGateBound")):Connect(function()
+            -- Line: 116
+            -- upvalues: u478 (ref), LocalPlayer (upval), u210 (val), u471 (ref), u245 (val)
+            u478 = LocalPlayer:GetAttribute("CinematicGateBound") == true
+            local v1 = false
+
+            if u471 == nil then
+                v1 = not u478
+            end
+
+            u210.Visible = v1
+            u245.Visible = u210.Visible
+        end)
+
+        local u507 = (require((script:WaitForChild("ProdCards")))).Build(
+            a1,
+            function(a1) -- Line: 120; upvalues: a2 (val); types: a1: string
+                a2.open(a1)
+            end
+        )
+        local frame = u507.frame
+
+        ;(LocalPlayer:GetAttributeChangedSignal("HubOpen")):Connect(function()
+            -- Line: 123
+            -- upvalues: LocalPlayer (upval), a2 (val)
+            local Attribute = LocalPlayer:GetAttribute("HubOpen")
+
+            if type(Attribute) == "string" and Attribute ~= "" then
+                a2.open(Attribute)
+            end
+        end)
+
+        WarData.OnChange(function() -- Line: 128; upvalues: u88 (val), WarData (upval), u133 (val)
+            u88.Text = "$ " .. WarData.Money(WarData.Funds())
+            u133.Text = WarData.Money(WarData.Samples())
+        end)
+
+        local v9 = {
+            Active = function(a1)
+                -- Line: 135
+                -- upvalues: u23 (upval), u471 (ref), u442 (val), LocalPlayer (upval), UI (upval), u479 (val), a2 (val)
+                -- upvalues: u17 (val), u478 (ref), u210 (val), u245 (val), C (upval), u24 (upval), frame (val)
+                -- upvalues: u507 (val), u88 (val), WarData (upval), u133 (val)
+                -- types: a1: string?
+                local Card, Text, b, b_2, b_3, v1, v2
+                local v3 = if not a1 then nil else u23[a1] or a1
+                u471 = a1
+                u442.Visible = a1 ~= nil
+
+                LocalPlayer:SetAttribute("HubMenu", a1)
+                UI.Track("Set", "menu", a1)
+
+                for i, j in u479 do
+                    j.Visible = true
+                end
+
+                table.clear(u479)
+
+                local panels = a1
+                    and a2.panels and a2.panels[a1] and a2.panels[a1].window
+
+                for k, n in if not panels then
+                    {}
+                else
+                    {
+                        panels:FindFirstChild("Close"),
+                        panels:FindFirstChild("TitleBar") and panels.TitleBar:FindFirstChild("Close"),
+                    } do
+                    if n and n:IsA("GuiObject") and n.Visible then
+                        n.Visible = false
+                        table.insert(u479, n)
+                    end
+                end
+
+                local v4 = nil
+                local v5 = nil
+                local v6 = a1
+
+                for m, i5 in u17, v4, v5 do
+                    b = i5.b
+                    v2 = false
+
+                    if v6 == nil then
+                        v1 = u478
+
+                        if v1 then
+                            v1 = true
+
+                            if i5.b ~= u210 then
+                                v1 = i5.b == u245
+                            end
+                        end
+
+                        v2 = not v1
+                    end
+
+                    b.Visible = v2
+
+                    if not i5.fixed then
+                        b_2 = i5.b
+                        Text = if i5.key ~= v3 then C.Muted else C.Text
+                        b_2.TextColor3 = Text
+                        b_3 = i5.b
+                        Card = if i5.key ~= v3 then C.Panel else C.Card
+                        b_3.BackgroundColor3 = Card
+                    end
+                end
+
+                local v7 = v3 and u24[v3]
+                frame.Visible = v7 ~= nil
+
+                u507.Set(v7, v6)
+
+                u88.Text = "$ " .. WarData.Money(WarData.Funds())
+                u133.Text = WarData.Money(WarData.Samples())
+            end,
+        }
+        u88.Text = "$ " .. WarData.Money(WarData.Funds())
+        u133.Text = WarData.Money(WarData.Samples())
+
+        return v9
+    end,
+}

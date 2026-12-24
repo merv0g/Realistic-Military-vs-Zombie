@@ -1,0 +1,371 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.LoadingScreenController
+-- Decompile time: 10.36 ms
+
+game:GetService("ContentProvider")
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+game:GetService("SoundService")
+
+local TweenService = game:GetService("TweenService")
+local u30 = {}
+local u35 = Color3.fromRGB(10, 14, 11)
+local u40 = Color3.fromRGB(104, 128, 78)
+local u45 = Color3.fromRGB(232, 190, 70)
+local u50 = Color3.fromRGB(205, 214, 196)
+local u55 = Color3.fromRGB(255, 255, 255)
+local u60 = Color3.fromRGB(150, 160, 144)
+local u61 = false
+local u62 = nil
+u30.OnPreview = nil
+u30.OnQuickstart = nil
+local BindableEvent = Instance.new("BindableEvent")
+
+local function make(a1, a2, a3) -- Line: 34; types: a1: string, a2: table, a3: userdata?
+    local v1 = Instance.new(a1)
+
+    for i, j in a2 do
+        v1[i] = j
+    end
+
+    v1.Parent = a3
+
+    return v1
+end
+
+local function label(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 43
+    -- types: a1: userdata, a2: string, a3: number, a4: userdata, a5: UDim2
+    local v1 = {
+        BackgroundTransparency = 1,
+        Text = a2,
+        TextSize = a3,
+        Position = a4,
+        Size = UDim2.new(1, 0, 0, a3 + 6),
+        TextColor3 = a5,
+        Font = a6,
+        TextXAlignment = a7 or Enum.TextXAlignment.Left,
+    }
+    local v2 = Instance.new("TextLabel")
+
+    for i, j in v1 do
+        v2[i] = j
+    end
+
+    v2.Parent = a1
+
+    return v2
+end
+
+local Preload = require(script:WaitForChild("Preload"))
+local Collect = Preload.Collect
+
+function u30.Pending() -- Line: 53; upvalues: u61 (ref), u62 (ref)
+    return not u61 and u62 ~= nil
+end
+
+function u30.Resume() -- Line: 57; upvalues: u62 (ref), u61 (ref)
+    if u62 and not u61 then
+        u62.Enabled = true
+    end
+end
+
+function u30.WaitDeploy() -- Line: 61; upvalues: u61 (ref), BindableEvent (val)
+    if not u61 then
+        BindableEvent.Event:Wait()
+    end
+end
+
+function u30.Init()
+    -- Line: 67
+    -- upvalues: Players (val), u62 (ref), u35 (val), ReplicatedStorage (val), u50 (val), u40 (val), u45 (val)
+    -- upvalues: u55 (val), u60 (val), u30 (val), Collect (val), RunService (val), Preload (val), u61 (ref)
+    -- upvalues: BindableEvent (val), TweenService (val)
+    local v1, v2, v3, v4
+    local LocalPlayer = Players.LocalPlayer
+    local v5 = {
+        Name = "LoadingScreen",
+        DisplayOrder = 100,
+        IgnoreGuiInset = true,
+        ResetOnSpawn = false,
+        AutoLocalize = false,
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    }
+    local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+    local u378 = Instance.new("ScreenGui")
+
+    for i, j in v5 do
+        u378[i] = j
+    end
+
+    u378.Parent = PlayerGui
+    u62 = u378
+    local v6 = {
+        BorderSizePixel = 0,
+        Active = true,
+        Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = u35,
+    }
+    local u379 = Instance.new("Frame")
+
+    for k, n in v6 do
+        u379[k] = n
+    end
+
+    u379.Parent = u378
+    local CampaignConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("CampaignConfig"))
+    local u381 = require(script:WaitForChild("Card")).Build(u379, CampaignConfig.LoadingImage)
+    local bgImage = u381.bgImage
+    local content = u381.content
+    local status = u381.status
+    local Keybinds = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("Keybinds"))
+    local v7 = {
+        BackgroundTransparency = 1,
+        Position = UDim2.fromOffset(0, 174),
+        Size = UDim2.new(1, 0, 0, 38),
+    }
+    local v8 = Instance.new("Frame")
+
+    for m, i5 in v7 do
+        v8[m] = i5
+    end
+
+    v8.Parent = content
+    v8.Visible = Keybinds.LAPTOP == true
+    local u382 = {}
+    v7 = {{"PC", "PC"}, {"Laptop", "LAPTOP"}}
+    local v9 = nil
+    local v10 = nil
+
+    for i6, i7 in v7, v9, v10 do
+        v2 = {
+            BorderSizePixel = 0,
+            TextSize = 15,
+            Position = UDim2.fromOffset((i6 - 1) * 250 + 135, 0),
+            Size = UDim2.fromOffset(240, 38),
+            Text = i7[2],
+            Font = Enum.Font.GothamBold,
+            TextColor3 = u50,
+            BackgroundColor3 = Color3.fromRGB(34, 44, 30),
+            AutoButtonColor = i7[1] ~= "Mobile",
+        }
+        v1 = Instance.new("TextButton")
+
+        for i8, i9 in v2 do
+            v1[i8] = i9
+        end
+
+        v1.Parent = v8
+        v2 = i7[1]
+        v3 = {b = v1}
+        v4 = Instance.new("UIStroke")
+
+        for i10, i11 in {Thickness = 1, Color = u40} do
+            v4[i10] = i11
+        end
+
+        v4.Parent = v1
+        v3.st = v4
+        u382[v2] = v3
+
+        if i7[1] ~= "Mobile" then
+            v1.Activated:Connect(function() -- Line: 97; upvalues: Keybinds (val), i7 (val)
+                Keybinds.SetProfile(i7[1])
+            end)
+        else
+            v2 = Color3.fromRGB(110, 114, 108)
+            v3 = Color3.fromRGB(26, 28, 26)
+            v1.TextColor3 = v2
+            v1.BackgroundColor3 = v3
+            v1.Active = false
+        end
+    end
+
+    local function paintPlatform()
+        -- Line: 100
+        -- upvalues: u382 (val), Keybinds (val), u45 (upval), u40 (upval), u55 (upval), u60 (upval)
+        local b, st, st_2, v1, v2
+        local v3 = nil
+        local v4 = nil
+
+        for i, j in u382, v3, v4 do
+            if i ~= "Mobile" then
+                v1 = Keybinds.Profile() == i
+                st = j.st
+                st_2 = j.st
+                st.Color = if not v1 then u40 else u45
+                st_2.Thickness = if not v1 then 1 else 3
+                b = j.b
+                v2 = if not v1 then Color3.fromRGB(26, 34, 23) else Color3.fromRGB(58, 86, 44)
+                b.BackgroundColor3 = v2
+                v2 = if not v1 then u60 else u55
+                j.b.TextColor3 = v2
+            end
+        end
+    end
+
+    Keybinds.Changed:Connect(paintPlatform)
+    paintPlatform()
+
+    local button = u381.button
+    button:SetAttribute("UISound", "None")
+    require(script:WaitForChild("MainMenu")).Build(u379, u378, button, u30)
+
+    local u169 = os.clock()
+    local u171, u179 = Collect()
+
+    if bgImage then
+        table.insert(u171, 1, bgImage)
+
+        u179 = u179 + 1
+    end
+
+    local u181 = #u171
+    local u182 = 0
+    local u183 = 0
+    local u184 = false
+    local u198 = RunService.RenderStepped:Connect(function(a1)
+        -- Line: 131
+        -- upvalues: u181 (val), u182 (ref), u169 (val), u184 (ref), u183 (ref), u381 (val), u179 (ref), button (val)
+        -- upvalues: status (val)
+        local v1 = math.min(1, ((os.clock()) - u169) / 12)
+        local v2 = math.max(if u181 ~= 0 then u182 / u181 else 1, v1)
+
+        if not u184 then
+            v2 = math.min(v2, ((os.clock()) - u169) / 2.5)
+        end
+
+        u183 = u183 + (v2 - u183) * math.min(1, a1 * 6)
+
+        if v2 >= 1 and u183 > 0.995 then
+            u183 = 1
+        end
+
+        u381.Update(u183, u182, u181, u179, u184)
+
+        if u183 >= 1 and u184 and not button.Visible then
+            status.Text = "ALL ASSETS LOADED - AWAITING ORDERS"
+            button.Visible = true
+        end
+    end)
+
+    task.spawn(function()
+        -- Line: 147
+        -- upvalues: status (val), Preload (upval), u171 (val), u169 (val), u182 (ref), u179 (ref), u181 (val)
+        -- upvalues: u184 (ref)
+        status.Text = "LOADING RADIO TRAFFIC..."
+        Preload.Run(
+            u171,
+            u169 + 12,
+            function(a1) -- Line: 149; upvalues: u182 (upval), status (upval), u179 (upval); types: a1: number
+                u182 = a1
+                status.Text = if not (a1 < u179) then "LOADING FIELD ASSETS..." else "LOADING RADIO TRAFFIC..."
+            end
+        )
+
+        u182 = u181
+        u184 = true
+    end)
+
+    local u210 = require(script.Parent:WaitForChild("GraphicsQuality"))
+    local gfx = u381.gfx
+
+    local function paintGfx() -- Line: 160; upvalues: gfx (val), u210 (val)
+        gfx.Text = if not u210.IsHigh() then "GRAPHICS: LOW" else "GRAPHICS: HIGH"
+    end
+
+    gfx.Activated:Connect(function() -- Line: 163; upvalues: u210 (val), gfx (val)
+        u210.Set(not u210.IsHigh())
+
+        gfx.Text = if not u210.IsHigh() then "GRAPHICS: LOW" else "GRAPHICS: HIGH"
+    end)
+
+    gfx.Text = if not u210.IsHigh() then "GRAPHICS: LOW" else "GRAPHICS: HIGH"
+
+    local function deploy(a1)
+        -- Line: 169
+        -- upvalues: u61 (upval), LocalPlayer (val), Keybinds (val), status (val), BindableEvent (upval)
+        -- upvalues: Preload (upval), u378 (val), u379 (val), TweenService (upval), u198 (ref)
+        -- types: a1: boolean?
+        if u61 then
+            return
+        end
+
+        if LocalPlayer:GetAttribute("DevMapBusy") == true and not a1 then
+            return
+        end
+
+        u61 = true
+        Keybinds.SetProfile(Keybinds.Profile())
+
+        pcall(function() -- Line: 175
+            require(script.Parent:WaitForChild("SoundController")).Purchase()
+        end)
+
+        status.Text = "DEPLOYING..."
+        BindableEvent:Fire()
+        task.spawn(Preload.Background)
+
+        local v1 = {BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1)}
+        local v2 = Instance.new("CanvasGroup")
+
+        for i, j in v1 do
+            v2[i] = j
+        end
+
+        v2.Parent = u378
+        u379.Parent = v2
+        v1 = TweenService:Create(
+            v2,
+            TweenInfo.new(1.1, Enum.EasingStyle.Sine),
+            {GroupTransparency = 1}
+        )
+
+        v1:Play()
+        v1.Completed:Wait()
+        u198:Disconnect()
+        u378:Destroy()
+    end
+
+    button.Activated:Connect(function() -- Line: 189; upvalues: deploy (val)
+        deploy()
+    end)
+
+    function u30.OnQuickstart(a1)
+        -- Line: 193
+        -- upvalues: u61 (upval), ReplicatedStorage (upval), status (val), LocalPlayer (val), deploy (val)
+        if not u61
+            and require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("IsDev")) then
+            local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+            status.Text = "QUICKSTART - WAITING FOR THE SERVER..."
+            local v1 = 0
+
+            while LocalPlayer:GetAttribute("HubState") == nil do
+                if not (v1 < 20) then
+                    break
+                end
+
+                v1 = v1 + task.wait(0.1)
+            end
+
+            ;(Remotes:WaitForChild("IntroRequest")):FireServer("Skip")
+
+            local v2 = if not a1 then "Quickstart" else "TestOp"
+            ;(Remotes:WaitForChild("WarRoomRequest")):FireServer(v2, a1)
+
+            status.Text = "QUICKSTART - SKIPPING OPENING MISSION..."
+            deploy(true)
+        end
+    end
+
+    pcall(function() -- Line: 204; upvalues: button (val), deploy (val)
+        require(script:WaitForChild("FastJoin")).Build(button, deploy)
+    end)
+
+    u30.Deploy = deploy
+    require(script:WaitForChild("DevSkip")).Build(u379, deploy, u30.Pending)
+end
+
+return u30

@@ -1,0 +1,102 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.StrikeCam.Overlay
+-- Decompile time: 2.88 ms
+
+local u0 = {}
+u0.__index = u0
+local fromRGB = Color3.fromRGB
+local u6 = fromRGB(226, 232, 214)
+
+local function bar(a1, a2, a3, a4, a5)
+    -- Line: 12
+    -- upvalues: u6 (val)
+    -- types: a1: userdata, a2: Vector2, a3: number, a4: number, a5: userdata?
+    local Frame = Instance.new("Frame")
+    local v1 = a5 or Vector2.new(0.5, 0.5)
+    local v2 = UDim2.fromOffset(a3, a4)
+    Frame.AnchorPoint = v1
+    Frame.Position = a2
+    Frame.Size = v2
+    Frame.BackgroundColor3 = u6
+    Frame.BackgroundTransparency = 0.3
+    Frame.BorderSizePixel = 0
+    Frame.Active = false
+    Frame.Parent = a1
+
+    return Frame
+end
+
+function u0.New(a1) -- Line: 20; upvalues: bar (val), u6 (val), fromRGB (val), u0 (val); types: a1: userdata
+    local Frame, v1
+    local CanvasGroup = Instance.new("CanvasGroup")
+    local v2 = UDim2.fromScale(1, 1)
+    CanvasGroup.Name = "GunCam"
+    CanvasGroup.Size = v2
+    CanvasGroup.BackgroundTransparency = 1
+    CanvasGroup.ZIndex = 2
+    CanvasGroup.Active = false
+
+    pcall(function() -- Line: 24; upvalues: CanvasGroup (val)
+        CanvasGroup.Interactable = false
+    end)
+
+    CanvasGroup.Parent = a1
+    local v3 = UDim2.fromScale(0.5, 0.5)
+
+    bar(CanvasGroup, v3 + UDim2.fromOffset(-13, 0), 14, 1)
+    bar(CanvasGroup, v3 + UDim2.fromOffset(13, 0), 14, 1)
+    bar(CanvasGroup, v3 + UDim2.fromOffset(0, -10), 1, 10)
+    bar(CanvasGroup, v3 + UDim2.fromOffset(0, 10), 1, 10)
+
+    for i, j in {{0, 0, 1, 1}, {1, 0, -1, 1}, {0, 1, 1, -1}, {1, 1, -1, -1}} do
+        v3 = UDim2.new(j[1], j[3] * 10, j[2], j[4] * 24)
+        bar(CanvasGroup, v3, 16, 2, Vector2.new(j[1], j[2]))
+        bar(CanvasGroup, v3, 2, 12, Vector2.new(j[1], j[2]))
+    end
+
+    local TextLabel = Instance.new("TextLabel")
+    local Code = Enum.Font.Code
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = Code
+    TextLabel.TextSize = 10
+    TextLabel.TextColor3 = u6
+    local Left = Enum.TextXAlignment.Left
+    local v4 = Vector2.new(0, 1)
+    TextLabel.TextXAlignment = Left
+    TextLabel.AnchorPoint = v4
+    local v5 = UDim2.new(0, 8, 1, -4)
+    v4 = UDim2.new(1, -16, 0, 12)
+    TextLabel.Position = v5
+    TextLabel.Size = v4
+    TextLabel.TextStrokeTransparency = 0.5
+    TextLabel.Parent = CanvasGroup
+    v5 = {}
+
+    for k = 1, 40 do
+        Frame = Instance.new("Frame")
+        Frame.Size = (UDim2.fromOffset(2, 2))
+        Frame.BorderSizePixel = 0
+        Frame.Active = false
+        v1 = if k % 2 ~= 0 then fromRGB(0, 0, 0) else fromRGB(255, 255, 255)
+        Frame.BackgroundColor3 = v1
+        Frame.Parent = CanvasGroup
+
+        table.insert(v5, Frame)
+    end
+
+    return (setmetatable(
+        {root = CanvasGroup, read = TextLabel, specks = v5},
+        u0
+    ))
+end
+
+function u0.Step(a1, a2, a3, a4, a5) -- Line: 54; types: a1: table, a2: number, a3: vector, a4: number, a5: number
+    a1.root.GroupTransparency = a5
+    a1.read.Text = ("T+%04.1f  GRID %04d %04d  RNG %03dm  ● LIVE"):format(a2, math.floor(a3.X) % 10000, math.floor(a3.Z) % 10000, (math.floor(a4)))
+
+    for i, j in a1.specks do
+        j.Position = UDim2.fromScale(math.random(), math.random())
+        j.BackgroundTransparency = 0.55 + math.random() * 0.4
+    end
+end
+
+return u0

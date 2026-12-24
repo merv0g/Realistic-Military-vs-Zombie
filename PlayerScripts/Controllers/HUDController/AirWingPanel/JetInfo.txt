@@ -1,0 +1,343 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.AirWingPanel.JetInfo
+-- Decompile time: 8.84 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Modules_2 = (game:GetService("ReplicatedStorage")):WaitForChild("Modules")
+local LandJets = require(Modules_2:WaitForChild("LandJets"))
+local u30 = {}
+local ParkedJets = require(Modules_2:WaitForChild("GameConfig")).Jets.ParkedJets
+local Carriers = require(Modules_2:WaitForChild("Carriers"))
+local LocalPlayer = game:GetService("Players").LocalPlayer
+u30.EXTRA = Carriers.EXTRA
+
+function u30.Spot(a1) -- Line: 18; upvalues: Carriers (val), LocalPlayer (val); types: a1: number
+    return Carriers.RowSpot(a1, LocalPlayer:GetAttribute("HomeCarrier")) or a1
+end
+
+function u30.RowList(a1) -- Line: 21; upvalues: ParkedJets (val), Carriers (val); types: a1: number
+    local v1 = {}
+
+    for i = 1, a1 do
+        v1[i] = i
+    end
+
+    for j = 1, ParkedJets do
+        table.insert(v1, Carriers.EXTRA + j)
+    end
+
+    return v1
+end
+
+local u55 = nil
+local u56 = nil
+
+function u30.ExtraShown(a1)
+    -- Line: 25
+    -- upvalues: Carriers (val), u30 (val), u55 (ref), u56 (ref), LocalPlayer (val)
+    -- types: a1: number
+    if not Carriers.Get("B") then
+        return false
+    end
+
+    local v1 = u30.Spot(a1)
+    local GameState = (game:GetService("ReplicatedStorage")):FindFirstChild("GameState")
+    local Attribute = GameState
+
+    if Attribute then
+        Attribute = GameState:GetAttribute("CoopTags")
+    end
+
+    if type(Attribute) ~= "string" then
+        local Aircraft = workspace:FindFirstChild("Aircraft")
+        local v2 = true
+
+        if u30.JetAt(a1) == nil then
+            v2 = false
+
+            if Aircraft ~= nil then
+                v2 = true
+
+                if Aircraft:GetAttribute("Destroyed" .. v1) ~= true then
+                    v2 = type((Aircraft:GetAttribute("Spare" .. v1))) == "number"
+                end
+            end
+        end
+
+        return v2
+    end
+
+    if Attribute ~= u55 then
+        local u34 = game:GetService("HttpService")
+        local success, err = pcall(function() -- Line: 30; upvalues: u34 (val), Attribute (val)
+            return u34:JSONDecode(Attribute)
+        end)
+        local v3 = if not success then nil else if type(err) ~= "table" then nil else err
+        u55 = Attribute
+        u56 = v3
+    end
+
+    local v4 = false
+
+    if u56 ~= nil then
+        v4 = false
+
+        if type(u56.C) == "table" then
+            v4 = u56.C[tostring(v1)] == LocalPlayer.UserId
+        end
+    end
+
+    return v4
+end
+
+function u30.JetAt(a1) -- Line: 37; upvalues: u30 (val), LandJets (val); types: a1: number
+    local v1
+    local Aircraft = workspace:FindFirstChild("Aircraft")
+    local v2 = u30.Spot(a1)
+    _, v1 = LandJets.ByIndex(a1)
+    local v3 = if not Aircraft then {} else Aircraft:GetChildren()
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in v3, v4, v5 do
+        if j:IsA("Model")
+            and j:GetAttribute("SpotIndex") == v2
+            and v1 ~= nil == LandJets.Is(j:GetAttribute("Variant")) then
+            return j
+        end
+    end
+
+    return nil
+end
+
+local function land(a1) -- Line: 46; upvalues: LandJets (val); types: a1: number
+    local v1
+    _, v1 = LandJets.ByIndex(a1)
+
+    return v1
+end
+
+function u30.IsHog(a1) -- Line: 51; upvalues: LandJets (val); types: a1: number
+    local v1
+    _, v1 = LandJets.ByIndex(a1)
+
+    return v1 ~= nil
+end
+
+function u30.Designation(a1) -- Line: 56; upvalues: LandJets (val), u30 (val); types: a1: number
+    local v1
+    _, v1 = LandJets.ByIndex(a1)
+    local v2 = v1
+
+    if v2 then
+        return v2.Name
+    end
+
+    v2 = u30.JetAt(a1)
+    local Aircraft = workspace:FindFirstChild("Aircraft")
+
+    if not v2 and Aircraft then
+        if not Aircraft:GetAttribute("Destroyed" .. (u30.Spot(a1)))
+            and not Aircraft:GetAttribute("Unmanned" .. (u30.Spot(a1))) then
+            if v2 and v2:GetAttribute("Variant") == "F35C" then
+                return "F-35C LIGHTNING II"
+            end
+
+            return "F/A-18E SUPER HORNET"
+        end
+
+        if type((Aircraft:GetAttribute("Spare" .. (u30.Spot(a1))))) ~= "number" then
+            return "EMPTY"
+        end
+    end
+
+    if v2 and v2:GetAttribute("Variant") == "F35C" then
+        return "F-35C LIGHTNING II"
+    end
+
+    return "F/A-18E SUPER HORNET"
+end
+
+function u30.Callsign(a1) -- Line: 65; upvalues: LandJets (val), u30 (val), ParkedJets (val); types: a1: number
+    local v1
+    _, v1 = LandJets.ByIndex(a1)
+    local v2 = v1
+
+    if v2 then
+        return v2.Callsign
+    end
+
+    return "FALCON " .. (if not (u30.EXTRA < a1) then a1 else a1 - u30.EXTRA + ParkedJets)
+end
+
+function u30.Fuel(a1) -- Line: 70; upvalues: u30 (val); types: a1: number
+    local v1 = u30.JetAt(a1)
+    local Attribute = v1 and v1:GetAttribute("Fuel")
+
+    if type(Attribute) == "number" then
+        return (math.floor(Attribute + 0.5))
+    end
+
+    return 100
+end
+
+function u30.Queued(a1) -- Line: 76; upvalues: u30 (val); types: a1: number
+    local v1 = u30.JetAt(a1)
+    local Attribute = v1 and v1:GetAttribute("QueuedOrder")
+    local Attribute_2 = v1 and v1:GetAttribute("JetState")
+
+    if type(Attribute) == "string" and Attribute_2 == "Wing" then
+        return Attribute
+    end
+
+    return nil
+end
+
+function u30.Info(a1) -- Line: 83; upvalues: u30 (val), LandJets (val), GamePause (val); types: a1: number
+    local v1
+    local v2 = u30.JetAt(a1)
+    _, v1 = LandJets.ByIndex(a1)
+    local v3 = v1
+
+    if v2 then
+        local Attribute_2 = v2:GetAttribute("JetState")
+        v1 = if Attribute_2 == "Wing" then
+            v2:GetAttribute("WingStatus") or "PARKED"
+        else
+            if Attribute_2 == "Rearming" then
+                v2:GetAttribute("WingStatus") or "PARKED"
+            else
+                if Attribute_2 ~= "Parked" then
+                    if Attribute_2 ~= "Returning" then
+                        if Attribute_2 ~= "Egress" then
+                            if Attribute_2 ~= "Piloted" then
+                                if Attribute_2 ~= "Strike" then tostring(Attribute_2) else "AI STRIKE"
+                            else
+                                "PILOTED"
+                        else
+                            "EGRESS"
+                    else
+                        "RTB REARMING"
+                else
+                    v2:GetAttribute("WingStatus") or "PARKED"
+
+        if v3 and v1 == "LAUNCHING" then
+            v1 = "INBOUND"
+        end
+
+        return v1, v2:GetAttribute("Bombs") or 0, v2:GetAttribute("Cannon") or 0,
+            v2:GetAttribute("Discretion") == true, v2:GetAttribute("FreeHunt") == true
+    end
+
+    if v3 then
+        return "NOT ON STATION", 0, 0, false, false
+    end
+
+    local Aircraft = workspace:FindFirstChild("Aircraft")
+    local Attribute = Aircraft and Aircraft:GetAttribute("Spare" .. (u30.Spot(a1)))
+
+    if type(Attribute) == "number" then
+        return (("SPARE UP IN %ds"):format((math.max(0, (math.ceil(Attribute - (GamePause.ServerNow()))))))), 0, 0,
+            false, false
+    end
+
+    return if not Aircraft then
+        if not Aircraft then
+            "RESPAWNING"
+        else
+            if not Aircraft:GetAttribute("Unmanned" .. (u30.Spot(a1))) then
+                "RESPAWNING"
+            else
+                "NOT IN TASK FORCE"
+    else
+        if Aircraft:GetAttribute("Destroyed" .. (u30.Spot(a1))) then
+            "LOST"
+        else
+            if not Aircraft then
+                "RESPAWNING"
+            else
+                if not Aircraft:GetAttribute("Unmanned" .. (u30.Spot(a1))) then
+                    "RESPAWNING"
+                else
+                    "NOT IN TASK FORCE", 0, 0, false, false
+end
+
+function u30.Load(a1) -- Line: 101; upvalues: u30 (val), LandJets (val); types: a1: number
+    local v1
+    local v2, v3, v4, v5, v6 = u30.Info(a1)
+
+    if v2 == "LOST" then
+        local Aircraft = workspace:FindFirstChild("Aircraft")
+        local Attribute = Aircraft and Aircraft:GetAttribute("SparesLeft")
+        v1 = tostring(Aircraft and Aircraft:GetAttribute("LostHow" .. (u30.Spot(a1))) or "LOST")
+
+        if type(Attribute) == "number" and Attribute > 0 then
+            return (("%s  |  %d SPARE%s BELOW DECK"):format(v1, Attribute, if Attribute ~= 1 then "S" else ""))
+        end
+
+        return v1 .. "  |  NO SPARE JET LEFT"
+    end
+
+    if string.sub(v2, 1, 5) == "SPARE" then
+        return "SPARE AIRFRAME TAXIING TO THE CATAPULT"
+    end
+
+    if v2 == "NOT IN TASK FORCE" then
+        return "EMPTY CATAPULT  |  PICK MORE CARRIER JETS IN THE TASK FORCE"
+    end
+
+    v2 = u30.JetAt(a1)
+    _, v1 = LandJets.ByIndex(a1)
+    local v7 = v1
+    local v8 = if not v2 then
+        0
+    else
+        (v2:GetAttribute("Mavericks") or 0) + (v2:GetAttribute("HARMs") or 0)
+    local Attribute_3 = v2 and v2:GetAttribute("Flares")
+    local v9 = if not v7 or not v2 then
+        ""
+    else
+        (("  |  MSL %d"):format(v8))
+            .. (if type(Attribute_3) ~= "number" then "" else ("  |  FLR %d"):format(Attribute_3))
+    v1 = u30.Queued(a1)
+
+    return ("FUEL %d%%  |  BOMBS %d  |  %s %d%s%s%s"):format(u30.Fuel(a1), v3, if not v7 then "20MM" else v7.Gun, v4, v9, if not v6 then if not v5 then "" else "  |  AREA" else "  |  HUNT", if not v1 then "" else "  |  NEXT " .. v1)
+end
+
+function u30.Menu(a1, a2) -- Line: 118; upvalues: u30 (val), LandJets (val); types: a1: number, a2: string
+    local v1, v2, v3
+    _, v1, v2 = u30.Info(a1)
+    local u12 = u30.JetAt(a1)
+    _, v3 = LandJets.ByIndex(a1)
+    local v4 = v3
+    local v5 = u30.Queued(a1)
+
+    if v5 then
+        a2 = a2 .. "  |  NEXT: " .. v5 .. " RUN"
+    end
+
+    if not v4 then
+        return ("STATUS: %s  |  FUEL %d%%\nLOADOUT: %d x GBU-32 JDAM  |  M61A1 20MM HEI %d RDS"):format(a2, u30.Fuel(a1), v1, v2)
+    end
+
+    local function a(a1) -- Line: 125; upvalues: u12 (val); types: a1: string
+        if u12 then
+            return u12:GetAttribute(a1) or 0
+        end
+
+        return 0
+    end
+
+    v3 = if v4.Variant ~= "F16CJ" then
+        u12 and u12:GetAttribute("Mavericks") or 0
+    else
+        u12 and u12:GetAttribute("HARMs") or 0
+
+    return ("STATUS: %s  |  FUEL %d%%\n" .. v4.Menu):format(a2, u30.Fuel(a1), v1, v3, u12 and u12:GetAttribute("Rockets") or 0, v2)
+end
+
+function u30.FuelLine(a1) -- Line: 132; upvalues: u30 (val); types: a1: number
+    local v1 = u30.Queued(a1)
+    return ("FUEL %d%%%s"):format(u30.Fuel(a1), if not v1 then "" else "   |   NEXT: " .. v1)
+end
+
+return u30

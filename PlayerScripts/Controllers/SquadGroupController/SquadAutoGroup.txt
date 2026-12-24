@@ -1,0 +1,101 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SquadGroupController.SquadAutoGroup
+-- Decompile time: 2.65 ms
+
+local Players = game:GetService("Players")
+local v1 = {}
+local u6 = nil
+local u7 = {}
+local u11 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+
+local function reserved(a1, a2) -- Line: 19; upvalues: u7 (val); types: a1: number, a2: number
+    for i, j in u7 do
+        if j.slot == a1 and a2 - j.t < 15 then
+            return true
+        end
+    end
+
+    return false
+end
+
+local function slotFor(a1) -- Line: 28; upvalues: u7 (val), u6 (ref); types: a1: string
+    local v1 = os.clock()
+    local v2 = u7[a1]
+
+    if v2 then
+        v2.t = v1
+        return v2.slot
+    end
+
+    local v3 = a1
+
+    for i = 1, 9 do
+        if #u6[i] == 0 then
+            for j, k in u7 do
+                if k.slot == i and v1 - k.t < 15 then
+                    if true then
+                        break
+                    end
+
+                    u7[v3] = {slot = i, t = v1}
+
+                    return i
+                end
+            end
+
+            if true then
+                u7[v3] = {slot = i, t = v1}
+                return i
+            end
+        end
+    end
+
+    return nil
+end
+
+local function consider(a1)
+    -- Line: 44
+    -- upvalues: u11 (val), Players (val), slotFor (val), u6 (ref)
+    -- types: a1: userdata
+    if a1:IsA("Model") and not u11[a1] then
+        local Attribute = a1:GetAttribute("SquadId")
+
+        if typeof(Attribute) == "string"
+            and (a1:GetAttribute("OwnerUserId")) == Players.LocalPlayer.UserId then
+            local Humanoid = a1:FindFirstChildOfClass("Humanoid")
+
+            if Humanoid and not (Humanoid.Health <= 0) then
+                local v1 = slotFor(Attribute)
+
+                if v1 then
+                    u11[a1] = true
+                    table.insert(u6[v1], a1)
+                end
+            end
+        end
+    end
+end
+
+function v1.Init(a1, a2) -- Line: 63; upvalues: u6 (ref), consider (val); types: a2: userdata
+    u6 = a1.ControlGroups
+
+    for i, j in a2:GetChildren() do
+        consider(j)
+
+        ;(j:GetAttributeChangedSignal("SquadId")):Connect(function() -- Line: 67; upvalues: consider (upval), j (val)
+            consider(j)
+        end)
+    end
+
+    a2.ChildAdded:Connect(function(a1) -- Line: 65; upvalues: consider (upval); types: a1: userdata
+        consider(a1)
+
+        ;(a1:GetAttributeChangedSignal("SquadId")):Connect(function() -- Line: 67; upvalues: consider (upval), a1 (val)
+            consider(a1)
+        end)
+    end)
+end
+
+return v1

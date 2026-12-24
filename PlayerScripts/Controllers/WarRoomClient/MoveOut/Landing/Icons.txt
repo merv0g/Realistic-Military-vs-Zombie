@@ -1,0 +1,119 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.Landing.Icons
+-- Decompile time: 4.14 ms
+
+local UI = require(script.Parent.Parent.Parent:WaitForChild("UI"))
+local C = UI.C
+local u11 = {}
+u11.POSTER = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+u11.STAR = "★"
+u11.HOLLOW = "☆"
+u11.LABELS = {"ROUTINE", "STANDARD", "DEMANDING", "HAZARDOUS", "EXTREME"}
+u11.MODES = {"Liberation", "Defense", "Convoy", "City"}
+u11.WORD = {Liberation = "LIBERATION", Defense = "DEFENSE", Convoy = "CONVOY", City = "FULL CITY"}
+u11.WX = {
+    Default = {"☁", "OVERCAST"},
+    Clear = {"☀", "CLEAR"},
+    Rain = {"🌧", "RAIN"},
+    Storm = {"⛈", "STORM"},
+    Fog = {"🌫", "FOG"},
+    Snow = {"❄", "SNOW"},
+    Night = {"🌙", "NIGHT"},
+    Sandstorm = {"🌪", "SANDSTORM"},
+}
+
+function u11.Mode(a1) -- Line: 20
+    if a1.Defense then
+        return "Defense"
+    end
+
+    if a1.Escort then
+        return "Convoy"
+    end
+
+    if a1.Type == "FullCity" then
+        return "City"
+    end
+
+    return "Liberation"
+end
+
+function u11.Weather(a1) -- Line: 24; upvalues: u11 (val)
+    local Default = u11.WX[a1.Weather or "Default"] or u11.WX.Default
+    return Default[1], Default[2]
+end
+
+function u11.Stars(a1) -- Line: 29; upvalues: u11 (val); types: a1: number?
+    local v1 = math.clamp(math.floor(a1 or 1), 1, 5)
+    return (string.rep(u11.STAR, v1))
+        .. ("<font transparency=\"0.72\">%s</font>"):format((string.rep(u11.HOLLOW, 5 - v1)))
+end
+
+function u11.Money(a1) -- Line: 34; types: a1: number?
+    local v1, v2
+    local v3 = tostring((math.floor(a1 or 0)))
+
+    repeat
+        v1, v2 = string.gsub(v3, "^(%d+)(%d%d%d)", "%1,%2")
+        v3 = v1
+    until v2 == 0
+
+    return "$" .. v3
+end
+
+function u11.Icon(a1, a2, a3, a4, a5)
+    -- Line: 45
+    -- upvalues: UI (val), C (val)
+    -- types: a1: userdata, a2: string, a3: number, a4: UDim2, a5: userdata
+    local v1
+    local u17 = UI.Frame(a1, "ModeIcon", UDim2.fromOffset(a3, a3), a5, C.BG, 1)
+
+    local function box(a1, a2, a3, a4_2, a5)
+        -- Line: 47
+        -- upvalues: UI (upval), u17 (val), a4 (val)
+        -- types: a1: number, a2: number, a3: number, a4_2: number, a5: number?
+        local v1 = UI.Frame(u17, "S", UDim2.fromScale(a3, a4_2), UDim2.fromScale(a1, a2), a4, 0)
+
+        if a5 then
+            UI.Corner(v1, a5)
+        end
+
+        return v1
+    end
+
+    if a2 == "Defense" then
+        v1 = UI.Frame(u17, "Ring", UDim2.fromScale(0.8, 0.8), UDim2.fromScale(0.1, 0.1), a4, 1)
+        UI.Corner(v1, a3)
+        UI.Stroke(v1, a4, math.max(1.5, a3 / 9), 0)
+        box(0.36, 0.36, 0.28, 0.28, a3)
+
+        return u17
+    end
+
+    if a2 == "Convoy" then
+        v1 = UI.Frame(u17, "S", UDim2.fromScale(0.28, 0.32), UDim2.fromScale(0.02, 0.34), a4, 0)
+        UI.Corner(v1, 2)
+
+        v1 = UI.Frame(u17, "S", UDim2.fromScale(0.28, 0.32), UDim2.fromScale(0.36000000000000004, 0.34), a4, 0)
+        UI.Corner(v1, 2)
+
+        v1 = UI.Frame(u17, "S", UDim2.fromScale(0.28, 0.32), UDim2.fromScale(0.7000000000000001, 0.34), a4, 0)
+        UI.Corner(v1, 2)
+
+        return u17
+    end
+
+    if a2 ~= "City" then
+        UI.Frame(u17, "S", UDim2.fromScale(0.1, 0.92), UDim2.fromScale(0.12, 0.04), a4, 0)
+        UI.Frame(u17, "S", UDim2.fromScale(0.66, 0.46), UDim2.fromScale(0.22, 0.06), a4, 0)
+
+        return u17
+    end
+
+    UI.Frame(u17, "S", UDim2.fromScale(0.26, 0.56), UDim2.fromScale(0.04, 0.42), a4, 0)
+    UI.Frame(u17, "S", UDim2.fromScale(0.26, 0.94), UDim2.fromScale(0.37, 0.04), a4, 0)
+    UI.Frame(u17, "S", UDim2.fromScale(0.26, 0.72), UDim2.fromScale(0.7, 0.26), a4, 0)
+
+    return u17
+end
+
+return u11

@@ -1,0 +1,285 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionCine.Horde
+-- Decompile time: 10.51 ms
+
+local Parent = script.Parent.Parent
+local SwarmRenderer = require(Parent:WaitForChild("SwarmRenderer"))
+local SwarmRigs = require(Parent.SwarmRenderer:WaitForChild("SwarmRigs"))
+local v1 = {}
+local u21 = CFrame.new(0, -1000, 0)
+local u22 = {Walker = 7, Runner = 13, Brute = 7.5}
+local u23 = {Walker = 0.75, Runner = 0.5, Brute = 0.42}
+
+local function pos(a1, a2) -- Line: 20; types: a2: number
+    local v1 = math.clamp((a2 - a1.t0) / math.max(a1.span, 0.001), 0, 1)
+    return a1.fx + (a1.tx - a1.fx) * v1, a1.fz + (a1.tz - a1.fz) * v1
+end
+
+function v1.Dir(a1) -- Line: 26; upvalues: SwarmRenderer (val); types: a1: vector
+    local v1, v2, v3, v4
+    local v5 = 0
+    local v6 = 0
+    local v7 = 0
+    local v8 = os.clock()
+
+    for i, j in SwarmRenderer.List or {} do
+        v3 = math.clamp((v8 - j.t0) / math.max(j.span, 0.001), 0, 1)
+        v1 = j.fx + (j.tx - j.fx) * v3
+        v2 = j.fz + (j.tz - j.fz) * v3
+        v3 = v1 - a1.X
+        v4 = v2 - a1.Z
+
+        if v3 * v3 + v4 * v4 < 67600 then
+            v5 = v5 + v3
+            v6 = v6 + v4
+            v7 = v7 + 1
+        end
+    end
+
+    if v7 >= 3 and 1 < v5 * v5 + v6 * v6 then
+        return Vector3.new(v5, 0, v6).Unit
+    end
+
+    return (Vector3.new(1, 0, 0))
+end
+
+local function add(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
+    -- Line: 36
+    -- upvalues: u22 (val), u23 (val)
+    -- types: a3: number, a4: number, a5: number, a6: number, a7: number, a8: number, a9: vector, a10: number?
+    local v1 = Random.new((math.floor(a8 * 1000000)))
+    local v2 = v1:NextNumber(0, 6.283185307179586)
+    local v3 = v1:NextNumber(0, 16)
+
+    table.insert(
+        a1.list,
+        {
+            hits = 0,
+            rig = a2,
+            x = a3,
+            z = a4,
+            yaw = a5,
+            ph = a6,
+            b = a7,
+            seed = a8,
+            fade = a10,
+            hp = math.floor(a8 * 4) + 3,
+            ox = math.cos(v2) * v3,
+            oz = math.sin(v2) * v3,
+            slack = v1:NextNumber(0, 7),
+            d0 = Vector2.new(a3 - a9.X, a4 - a9.Z).Magnitude,
+            speed = (u22[a2.base] or 7) * v1:NextNumber(0.85, 1.2),
+            stride = u23[a2.base] or 0.75,
+        }
+    )
+end
+
+function v1.Make(a1, a2)
+    -- Line: 46
+    -- upvalues: SwarmRenderer (val), add (val), SwarmRigs (val), u21 (val)
+    -- types: a2: number
+    local rig, v1, v2, v3, v4
+    local v5 = {list = {}, hidden = {}}
+    a1.horde = v5
+    local v6 = os.clock()
+    local C = a1.C
+    local v7 = 0
+    local List = SwarmRenderer.List or {}
+    local v8 = nil
+    local v9 = nil
+    local v10, v11 = a1, a2
+
+    for i, j in List, v8, v9 do
+        if v7 >= 60 then
+            break
+        end
+
+        rig = j.rig
+
+        if rig and not rig.faded then
+            v4 = math.clamp((v6 - j.t0) / math.max(j.span, 0.001), 0, 1)
+            v2 = j.fx + (j.tx - j.fx) * v4
+            v3 = j.fz + (j.tz - j.fz) * v4
+
+            if not (170 < Vector2.new(v2 - C.X, v3 - C.Z).Magnitude) then
+                add(v5, SwarmRigs.Build(rig.key, v10.folder, u21), v2, v3, j.yaw, j.phase, j.blend, j.seed, C, nil)
+
+                for k, n in rig.parts do
+                    v5.hidden[n] = n.LocalTransparencyModifier
+                    n.LocalTransparencyModifier = 1
+                end
+
+                v7 = v7 + 1
+            end
+        end
+    end
+
+    local v12 = Random.new(11)
+    v8 = math.atan2(v10.h.Z, v10.h.X)
+
+    for m = v7 + 1, v11 do
+        v1 = v8 + v12:NextNumber(-1.2, 1.2)
+        v2 = v12:NextNumber(150, 210)
+        v3 = SwarmRigs.Build(if m % 9 ~= 0 then if m % 4 ~= 0 then "Walker" else "Runner" else "Brute", v10.folder, u21)
+
+        SwarmRigs.SetTransparency(v3, 1)
+        add(v5, v3, C.X + math.cos(v1) * v2, C.Z + math.sin(v1) * v2, 0, v12:NextNumber(0, 6), 0, v12:NextNumber(), C, v12:NextNumber(0, 1.5))
+    end
+
+    v5.taken = v7
+end
+
+function v1.Step(a1, a2, a3, a4, a5, a6)
+    -- Line: 71
+    -- upvalues: u21 (val), SwarmRigs (val)
+    -- types: a2: number, a3: number, a4: number, a5: table, a6: table
+    local b, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, x, yaw, z
+    local horde = a1.horde
+
+    if not horde then
+        return
+    end
+
+    local v16 = os.clock()
+    local C = a1.C
+    local list = horde.list
+    local v17 = nil
+    local v18 = nil
+    local v19, v20, v21, v22, v23 = a2, a5, a6, a3, a4
+
+    for i, j in list, v17, v18 do
+        if not j.gone then
+            if not j.dead then
+                if j.fade then
+                    v1 = math.clamp((v19 - j.fade) / 1.2, 0, 1)
+                    SwarmRigs.SetTransparency(j.rig, 1 - v1)
+
+                    if v1 >= 1 then
+                        j.fade = nil
+                    end
+                end
+
+                v1 = C.X + j.ox
+                v2 = C.Z + j.oz
+                v3 = v1 - j.x
+                v4 = v2 - j.z
+                v2 = math.sqrt(v3 * v3 + v4 * v4)
+                x = j.x
+                z = j.z
+
+                if v2 > 0.05 then
+                    v1 = math.min(v2, j.speed * v22)
+                    x = j.x + v3 / v2 * v1
+                    z = j.z + v4 / v2 * v1
+                end
+
+                v5 = x - C.X
+                v6 = z - C.Z
+                v4 = math.sqrt(v5 * v5 + v6 * v6)
+                v3 = math.min(v23 + j.slack, j.d0)
+
+                if v4 < v3 and v4 > 0.01 then
+                    x = C.X + v5 / v4 * v3
+                    z = C.Z + v6 / v4 * v3
+                end
+
+                v7 = x - j.x
+                v8 = z - j.z
+                v6 = math.sqrt(v7 * v7 + v8 * v8)
+                j.x = x
+                j.z = z
+                j.ph = j.ph + v6 * j.stride
+                b = j.b
+                v11 = (math.clamp((if not (v22 > 0.0001) then 0 else v6 / v22) / 4, 0, 1))
+                    - j.b
+                v14 = v22 * 6
+                j.b = b + v11 * math.min(1, v14)
+                v9 = if not (v6 > 0.02) then C.X - x else v7
+                v10 = if not (v6 > 0.02) then C.Z - z else v8
+                v8 = math.atan2(-v9, -v10)
+                yaw = j.yaw
+                v13 = math.atan2(math.sin(v8 - j.yaw), (math.cos(v8 - j.yaw)))
+                v15 = v22 * 5
+                j.yaw = yaw + v13 * math.min(1, v15)
+                v12 = CFrame.new(x, SwarmRigs.GroundY(x, z), z)
+                j.base = v12 * CFrame.Angles(0, j.yaw, 0)
+
+                SwarmRigs.Pose(j.rig, j.base, j.ph, j.b, v16, j.seed, false, v20, v21)
+            else
+                v1 = (v19 - j.dead) / 1.5
+
+                if not (v1 >= 1) then
+                    if v1 > 0.5 then
+                        SwarmRigs.SetTransparency(j.rig, (v1 - 0.5) * 2)
+                    end
+
+                    SwarmRigs.Pose(j.rig, j.base, j.ph, 0, v16, j.seed, true, v20, v21, SwarmRigs.DeathPose(j.rig, j.base, v1, v16, j.seed))
+                else
+                    j.gone = true
+
+                    for k, n in j.rig.parts do
+                        table.insert(v20, n)
+                        table.insert(v21, u21)
+                    end
+                end
+            end
+        end
+    end
+end
+
+function v1.Target(a1, a2, a3) -- Line: 119; types: a2: vector, a3: number
+    local v1, v2, v3
+    local horde = a1.horde
+    local v4 = nil
+    local v5 = a3 * a3
+
+    for i, j in if not horde then {} else horde.list do
+        if not j.dead and not j.fade and j.base then
+            v1 = j.x - a2.X
+            v2 = j.z - a2.Z
+            v3 = v1 * v1 + v2 * v2
+
+            if v3 < v5 then
+                v4 = j
+                v5 = v3
+            end
+        end
+    end
+
+    return v4
+end
+
+function v1.Chest(a1) -- Line: 132
+    return a1.rig.parts[3].Position
+end
+
+function v1.Hit(a1, a2, a3, a4) -- Line: 134; types: a3: number, a4: vector
+    local rig_2 = a2.rig
+    local rig_3 = a2.rig
+    local rig = a2.rig
+    rig_2.hitT = os.clock()
+    rig_3.hitDir = a4
+    rig.hitPow = 1
+    a2.hits = a2.hits + 1
+
+    if a2.hp <= a2.hits and not a2.dead then
+        a2.dead = a3
+    end
+end
+
+function v1.Stop(a1) -- Line: 140
+    local horde = a1.horde
+
+    if not horde then
+        return
+    end
+
+    a1.horde = nil
+
+    for i, j in horde.hidden do
+        if i.Parent then
+            i.LocalTransparencyModifier = j
+        end
+    end
+end
+
+return v1

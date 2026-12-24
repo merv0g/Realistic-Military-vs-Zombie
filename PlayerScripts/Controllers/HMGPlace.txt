@@ -1,0 +1,266 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HMGPlace
+-- Decompile time: 7.49 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local Modules = ReplicatedStorage:WaitForChild("Modules")
+local GamePause = require(Modules:WaitForChild("GamePause"))
+local Keybinds = require(Modules:WaitForChild("Keybinds"))
+local HMG = require((Modules:WaitForChild("GameConfig")):WaitForChild("CombatConfig")).HMG
+local u54 = require(script:WaitForChild("Cone"))
+local u58 = math.rad(HMG.Arc) / 2
+local Range = HMG.Unit.Range
+local u66 = Color3.fromRGB(80, 230, 110)
+local v1 = {}
+local u68 = nil
+local u69 = nil
+local u70 = nil
+local u71 = nil
+local u72 = nil
+
+local function mine(a1) -- Line: 34; upvalues: Players (val); types: a1: userdata
+    local v1 = false
+
+    if a1:GetAttribute("ConfigKey") == "HMGTeam" then
+        v1 = (a1:GetAttribute("OwnerUserId")) == Players.LocalPlayer.UserId
+    end
+
+    return v1
+end
+
+local function teams() -- Line: 38; upvalues: u69 (ref), Players (val)
+    local v1
+    local v2 = {}
+
+    for i, j in u69.GetSelected() do
+        if j.Parent then
+            v1 = false
+
+            if j:GetAttribute("ConfigKey") == "HMGTeam" then
+                v1 = (j:GetAttribute("OwnerUserId")) == Players.LocalPlayer.UserId
+            end
+
+            if v1 and j:GetAttribute("InVehicle") ~= true then
+                table.insert(v2, j)
+            end
+        end
+    end
+
+    return v2
+end
+
+local function mouseRay() -- Line: 46; upvalues: UserInputService (val)
+    local MouseLocation = UserInputService:GetMouseLocation()
+    return workspace.CurrentCamera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y)
+end
+
+local function vehicleUnder(a1) -- Line: 51; upvalues: u70 (ref); types: a1: userdata
+    local v1 = RaycastParams.new()
+    v1.FilterType = Enum.RaycastFilterType.Include
+    v1.FilterDescendantsInstances = {u70}
+    local v2 = workspace:Raycast(a1.Origin, a1.Direction * 2000, v1)
+    local Instance = v2 and v2.Instance
+
+    while Instance do
+        if Instance.Parent == u70 then
+            break
+        end
+
+        Instance = Instance.Parent
+    end
+
+    local v3 = false
+
+    if Instance ~= nil then
+        v3 = false
+
+        if 0 < (Instance:GetAttribute("Seats") or 0) then
+            v3 = Instance:GetAttribute("Team") == "Military"
+        end
+    end
+
+    return v3
+end
+
+local function groundAt(a1) -- Line: 61; upvalues: u70 (ref); types: a1: userdata
+    local v1 = RaycastParams.new()
+    v1.FilterType = Enum.RaycastFilterType.Exclude
+    v1.FilterDescendantsInstances = {u70, (workspace:FindFirstChild("ClientFX"))}
+    local v2 = workspace:Raycast(a1.Origin, a1.Direction * 2000, v1)
+
+    return v2 and v2.Position
+end
+
+local function onPlane(a1, a2) -- Line: 69; types: a1: userdata, a2: number
+    if (math.abs(a1.Direction.Y)) < 0.0001 then
+        return nil
+    end
+
+    local v1 = (a2 - a1.Origin.Y) / a1.Direction.Y
+
+    if v1 > 0 then
+        return a1.Origin + a1.Direction * v1
+    end
+
+    return nil
+end
+
+local function yawOf(a1) -- Line: 75; types: a1: vector
+    return (math.atan2(-a1.X, -a1.Z))
+end
+
+local function aimYaw(a1) -- Line: 77; upvalues: UserInputService (val)
+    local v1
+    local MouseLocation = UserInputService:GetMouseLocation()
+    local v2 = workspace.CurrentCamera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y)
+    local Y_2 = a1.anchor.Y
+    local v3 = math.abs(v2.Direction.Y)
+
+    if not (v3 < 0.0001) then
+        v3 = (Y_2 - v2.Origin.Y) / v2.Direction.Y
+        v1 = if not (v3 > 0) then nil else v2.Origin + v2.Direction * v3
+    else
+        v1 = nil
+    end
+
+    if v1 then
+        v2 = Vector3.new(v1.X - a1.anchor.X, 0, v1.Z - a1.anchor.Z)
+
+        if 3 <= v2.Magnitude then
+            return (math.atan2(-v2.X, -v2.Z))
+        end
+    end
+
+    v1 = Vector3.new(0, 0, 0)
+
+    for i, j in a1.units do
+        v1 = v1 + j:GetPivot().Position
+    end
+
+    v2 = a1.anchor - v1 / #a1.units
+    v2 = Vector3.new(v2.X, 0, v2.Z)
+
+    if 1 < v2.Magnitude then
+        return (math.atan2(-v2.X, -v2.Z))
+    end
+
+    return a1.fallback
+end
+
+local function begin(a1, a2)
+    -- Line: 90
+    -- upvalues: u69 (ref), Keybinds (val), u68 (ref), Players (val), teams (val), UserInputService (val)
+    -- upvalues: vehicleUnder (val), groundAt (val), u71 (ref)
+    -- types: a1: userdata, a2: boolean
+    if not a2
+        and not u69.InputBlocked
+        and Keybinds.Click(a1, 2)
+        and u68.GetState() == "RTS" then
+        if Players.LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+            return
+        end
+
+        local v1 = teams()
+
+        if #v1 == 0 then
+            return
+        end
+
+        local MouseLocation = UserInputService:GetMouseLocation()
+        local v2 = workspace.CurrentCamera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y)
+
+        if vehicleUnder(v2) then
+            return
+        end
+
+        local v3 = groundAt(v2)
+
+        if not v3 then
+            return
+        end
+
+        v2 = v1[1]:GetAttribute("HMGYaw")
+
+        if typeof(v2) ~= "number" then
+            local v4
+            _, v4 = v1[1]:GetPivot():ToEulerAnglesYXZ()
+            v2 = v4
+        end
+
+        u71 = {units = v1, anchor = v3, fallback = v2}
+        u68.DragLock = true
+    end
+end
+
+local function finish(a1)
+    -- Line: 108
+    -- upvalues: u71 (ref), Keybinds (val), u68 (ref), u72 (ref), aimYaw (val), u58 (val), Range (val)
+    -- upvalues: ReplicatedStorage (val), GamePause (val)
+    -- types: a1: userdata
+    if u71 and Keybinds.Click(a1, 2) then
+        local v1 = u71
+        u71 = nil
+        u68.DragLock = false
+
+        if u68.GetState() ~= "RTS" then
+            u72:Show(false)
+            return
+        end
+
+        local v2 = aimYaw(v1)
+        u72:Set(v1.anchor, v2, u58, Range)
+        u72:Show(true)
+        u72:Fade(0.7)
+
+        local success, err = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+        if success then
+            err.PlayUI("RadioConfirm", 0.6)
+        end
+
+        local HMGOrder = (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("HMGOrder")
+
+        if HMGOrder then
+            GamePause.Fire(HMGOrder, "Place", v1.units, v1.anchor, v2)
+        end
+    end
+end
+
+function v1.Init(a1, a2)
+    -- Line: 124
+    -- upvalues: u68 (ref), u69 (ref), u70 (ref), u72 (ref), u54 (val), u66 (val), UserInputService (val), begin (val)
+    -- upvalues: finish (val), RunService (val), u71 (ref), aimYaw (val), u58 (val), Range (val)
+    u68 = a1
+    u69 = a2
+    u70 = workspace:WaitForChild("Units")
+    u72 = u54.new(u66, 0.7)
+
+    UserInputService.InputBegan:Connect(begin)
+    UserInputService.InputEnded:Connect(finish)
+
+    RunService.RenderStepped:Connect(function()
+        -- Line: 130
+        -- upvalues: u71 (upval), u68 (upval), u72 (upval), aimYaw (upval), u58 (upval), Range (upval)
+        if not u71 then
+            return
+        end
+
+        if u68.GetState() == "RTS" then
+            u72:Set(u71.anchor, aimYaw(u71), u58, Range)
+            u72:Show(true)
+
+            return
+        end
+
+        u71 = nil
+        u68.DragLock = false
+
+        u72:Show(false)
+    end)
+
+    require(script.Parent:WaitForChild("HMGCrewFX")).Init(a2)
+end
+
+return v1

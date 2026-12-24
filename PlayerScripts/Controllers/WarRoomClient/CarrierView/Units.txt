@@ -1,0 +1,292 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView.Units
+-- Decompile time: 7.87 ms
+
+local v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Assets = ReplicatedStorage:WaitForChild("Assets")
+local VehicleSkins = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("VehicleSkins"))
+local u19 = {}
+local u20 = {
+    FA18E = {"Vehicles", "FighterJet"},
+    F35C = {"Vehicles", "F35C"},
+    AH1Z = {"Vehicles", "AH1Z"},
+    CH47F = {"Vehicles", "Chinook", 0.6},
+    UH60 = {"Vehicles", "BlackHawk"},
+    UH1Y = {"Vehicles", "UH1Y"},
+    MV22 = {"Vehicles", "MV22", 0.7},
+    MH6 = {"Vehicles", "MH6"},
+    AH6 = {"Vehicles", "AH6"},
+    DAP = {"Vehicles", "DAP"},
+    AH64E = {"Vehicles", "AH64E"},
+    MQ9 = {"Vehicles", "MQ9"},
+    MH60D = {"Vehicles", "MH60D"},
+    HH60M = {"Vehicles", "HH60M"},
+    A10C = {"Display", "A10", 1, true},
+    F15E = {"Vehicles", "F15E"},
+    E2D = {"Vehicles", "E2D"},
+    F16CJ = {"Vehicles", "F16CJ"},
+    AC130U = {"Display", "AC130", 0.5},
+    AC130J = {"Display", "AC130", 0.5},
+    B2 = {"Display", "B2", 0.45},
+    B2FLY = {"Display", "B2Flight", 0.45},
+    B1B = {"Display", "B1B", 0.45},
+    B52 = {"Display", "B52", 0.4},
+    M1A2 = {"Units", "AbramsTank"},
+    M1151 = {"Units", "Humvee"},
+    M1278 = {"Units", "JLTV"},
+    M1126 = {"Units", "Stryker"},
+    M1296 = {"Units", "Dragoon"},
+    M2A3 = {"Units", "Bradley"},
+    M1083 = {"Units", "SupplyTruck"},
+    M977 = {"Units", "HEMTT"},
+    M777 = {"Display", "M777"},
+    PALADIN = {"Display", "PALADIN"},
+    HIMARS = {"Display", "HIMARS"},
+    MARS = {"Display", "MARS"},
+    BLACKHAWK = {"Vehicles", "BlackHawk"},
+    LCRAFT = {"Vehicles", "LandingCraft"},
+}
+u19.AIR = (require(((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Release")))).Strip({
+    "FA18E",
+    "F35C",
+    "A10C",
+    "F15E",
+    "F16CJ",
+    "E2D",
+    "MQ9",
+    "AH1Z",
+    "AH64E",
+    "AH6",
+    "DAP",
+    "UH1Y",
+    "MV22",
+    "MH6",
+    "CH47F",
+    "AC130U",
+    "AC130J",
+    "B2",
+    "B1B",
+    "B52",
+})
+u19.GROUND = {
+    "M1A2",
+    "M2A3",
+    "M1296",
+    "M1126",
+    "M977",
+    "M1083",
+    "M1278",
+    "M1151",
+    "M777",
+    "PALADIN",
+    "HIMARS",
+    "MARS",
+}
+u19.SPOT = {
+    AH1Z = "helo",
+    AH64E = "helo",
+    UH1Y = "helo",
+    MV22 = "helo",
+    MH6 = "helo",
+    AH6 = "helo",
+    DAP = "helo",
+    CH47F = "helo",
+    AC130U = "big",
+    AC130J = "big",
+    B2 = "big",
+    B1B = "big",
+    B52 = "big",
+}
+local u201 = {
+    "Humanoid",
+    "LuaSourceContainer",
+    "Sound",
+    "BillboardGui",
+    "ProximityPrompt",
+    "ParticleEmitter",
+    "Trail",
+    "Beam",
+    "Smoke",
+    "Fire",
+}
+
+local function clean(a1, a2) -- Line: 27; upvalues: u201 (val); types: a1: userdata, a2: boolean
+    local v1
+
+    for i, j in a1:GetTags() do
+        a1:RemoveTag(j)
+    end
+
+    for k in a1:GetAttributes() do
+        a1:SetAttribute(k, nil)
+    end
+
+    for n, m in a1:GetDescendants() do
+        v1 = false
+
+        for i5, i6 in u201 do
+            if m:IsA(i6) then
+                v1 = true
+                break
+            end
+        end
+
+        if not v1 then
+            for i7, i8 in m:GetTags() do
+                m:RemoveTag(i8)
+            end
+
+            if m:IsA("BasePart") then
+                m.CanCollide = false
+                m.CanQuery = false
+                m.CanTouch = false
+                m.Massless = true
+                m.Anchored = v2
+            end
+        else
+            m:Destroy()
+        end
+    end
+end
+
+function u19.Vehicle(a1, a2)
+    -- Line: 47
+    -- upvalues: u20 (val), ReplicatedStorage (val), Assets (val), VehicleSkins (val), clean (val)
+    -- types: a1: string, a2: string?
+    local v1 = u20[a1]
+    local DisplayAssets = v1
+        and (if v1[1] ~= "Display" then
+            Assets:FindFirstChild(v1[1])
+        else
+            ReplicatedStorage:FindFirstChild("DisplayAssets"))
+    local v2 = DisplayAssets and DisplayAssets:FindFirstChild(v1[2])
+
+    if v2 and v2:IsA("Model") then
+        local v3 = v2:Clone()
+        v2 = a2 or VehicleSkins.Mine(a1)
+
+        if v2 ~= "FACTORY" then
+            pcall(VehicleSkins.Paint, v3, a1, v2)
+        end
+
+        clean(v3, true)
+
+        if v1[3] and v1[3] ~= 1 then
+            v3:ScaleTo(v1[3])
+        end
+
+        v3:SetAttribute("NoseBack", v1[4] == true)
+
+        v3.Name = "Unit_" .. a1
+
+        return v3
+    end
+
+    return nil
+end
+
+function u19.Place(a1, a2) -- Line: 61; types: a1: userdata, a2: userdata
+    local Pivot = a1:GetPivot()
+    local BoundingBox, BoundingBox_2 = a1:GetBoundingBox()
+    local v1 = (BoundingBox * CFrame.new(0, -BoundingBox_2.Y / 2, 0)):ToObjectSpace(Pivot)
+
+    a1:PivotTo(a2 * (if not a1:GetAttribute("NoseBack") then CFrame.identity else CFrame.Angles(0, 3.141592653589793, 0)) * v1)
+end
+
+local function motor(a1, a2) -- Line: 68; types: a1: userdata?, a2: string
+    local v1 = a1 and a1:FindFirstChild(a2)
+
+    if v1 and v1:IsA("Motor6D") then
+        return v1
+    end
+
+    return nil
+end
+
+function u19.Soldier(a1) -- Line: 73; upvalues: Assets (val), clean (val); types: a1: string
+    local Units = Assets:FindFirstChild("Units")
+    local Rifleman = Units and (Units:FindFirstChild(a1) or Units:FindFirstChild("Rifleman"))
+
+    if not Rifleman
+        or not Rifleman:IsA("Model")
+        or not Rifleman.PrimaryPart
+        or 40 < Rifleman:GetExtentsSize().Magnitude then
+        Rifleman = Units and Units:FindFirstChild("Rifleman")
+    end
+
+    if Rifleman and Rifleman.PrimaryPart then
+        local v1 = Rifleman:Clone()
+        clean(v1, false)
+
+        local PrimaryPart = v1.PrimaryPart
+        PrimaryPart.Anchored = true
+        local Torso = v1:FindFirstChild("Torso")
+        local v2 = {model = v1, root = PrimaryPart}
+        local RootJoint = PrimaryPart and PrimaryPart:FindFirstChild("RootJoint")
+        v2.root6 = if not RootJoint then nil else if not RootJoint:IsA("Motor6D") then nil else RootJoint
+        local Neck = Torso and Torso:FindFirstChild("Neck")
+        v2.neck = if not Neck then nil else if not Neck:IsA("Motor6D") then nil else Neck
+        local v3 = Torso and Torso:FindFirstChild("Right Hip")
+        v2.rh = if not v3 then nil else if not v3:IsA("Motor6D") then nil else v3
+        v3 = Torso and Torso:FindFirstChild("Left Hip")
+        v2.lh = if not v3 then nil else if not v3:IsA("Motor6D") then nil else v3
+
+        return v2
+    end
+
+    return nil
+end
+
+function u19.Stand(a1, a2, a3, a4) -- Line: 89; types: a2: userdata, a3: boolean, a4: number
+    a1.model:PivotTo(a2 * (CFrame.new(0, 3, 0)))
+
+    if a1.root6 then
+        a1.root6.Transform = CFrame.Angles(0.05, 0, 0)
+    end
+
+    if a1.rh then
+        a1.rh.Transform = CFrame.Angles(0, 0, 0.11)
+    end
+
+    if a1.lh then
+        a1.lh.Transform = CFrame.Angles(0, 0, -0.11)
+    end
+
+    if a1.neck then
+        a1.neck.Transform = CFrame.Angles(0.06, if not a3 then math.sin(a4 * 12.9) * 0.12 else 0, 0)
+    end
+end
+
+function u19.Formation(a1, a2, a3) -- Line: 99; upvalues: u19 (val); types: a2: userdata, a3: number
+    local Stand, v1, v2, v3, v4, v5
+    local Model = Instance.new("Model")
+    Model.Name = "Squad_" .. a1.id
+    local n = a1.n
+    local v6, v7, v8 = a1, a2, a3
+
+    for i = 1, (math.max(1, (math.min(n, 9)))) do
+        v3 = u19.Soldier(v6.unit)
+
+        if v3 then
+            v4 = 0
+            v5 = -5
+
+            if i > 1 then
+                v1 = i - 2
+                v4 = (v1 % 4 - 1.5) * 4
+                v5 = v1 // 4 * 4.5
+            end
+
+            Stand = u19.Stand
+            v2 = i == 1
+
+            Stand(v3, v7 * CFrame.new(v4, 0, v5), v2, v8 * 7 + i)
+
+            v3.model.Parent = Model
+        end
+    end
+
+    return Model
+end
+
+return u19

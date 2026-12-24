@@ -1,0 +1,109 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.AimSurface
+-- Decompile time: 4.02 ms
+
+local UserInputService = game:GetService("UserInputService")
+local u5 = {}
+u5.Point = Vector3.new(0, 0, 0)
+u5.Normal = Vector3.new(0, 1, 0)
+local u9 = RaycastParams.new()
+u9.FilterType = Enum.RaycastFilterType.Include
+
+function u5.Hit() -- Line: 11; upvalues: UserInputService (val), u9 (val), u5 (val)
+    local v1
+    local MouseLocation = UserInputService:GetMouseLocation()
+    local v2 = workspace.CurrentCamera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y)
+    local v3 = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("Environment")
+    local v4 = {}
+    local v5 = {"Buildings", "Procedural"}
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in v5, v6, v7 do
+        v1 = v3 and v3:FindFirstChild(j)
+
+        if v1 then
+            table.insert(v4, v1)
+        end
+    end
+
+    if #v4 > 0 then
+        u9.FilterDescendantsInstances = v4
+        v3 = workspace:Raycast(v2.Origin, v2.Direction * 3000, u9)
+
+        if v3 and 3 < v3.Position.Y then
+            local Position = v3.Position
+            local Normal = v3.Normal
+            u5.Point = Position
+            u5.Normal = Normal
+
+            return v3.Position, v3.Normal
+        end
+    end
+
+    u5.Normal = Vector3.new(0, 1, 0)
+
+    if -0.01 <= v2.Direction.Y then
+        u5.Point = Vector3.new(0, 0, 0)
+        return nil, nil
+    end
+
+    v4 = v2.Origin + v2.Direction * (-v2.Origin.Y / v2.Direction.Y)
+    u5.Point = v4
+
+    return v4, nil
+end
+
+function u5.Lift(a1) -- Line: 35; types: a1: vector
+    if 3 < a1.Y then
+        return a1
+    end
+
+    return (Vector3.new(a1.X, 0.8, a1.Z))
+end
+
+local function wall(a1) -- Line: 39; upvalues: u5 (val); types: a1: vector
+    local v1 = false
+
+    if 3 < u5.Point.Y then
+        v1 = (a1 - u5.Point).Magnitude < 1
+    end
+
+    return v1
+end
+
+function u5.Place(a1, a2, a3) -- Line: 43; upvalues: u5 (val); types: a1: vector, a2: number, a3: number
+    local Unit
+    local v1 = Vector3.new(math.cos(a2), 0, (math.sin(a2)))
+    local v2 = false
+
+    if 3 < u5.Point.Y then
+        v2 = (a1 - u5.Point).Magnitude < 1
+    end
+
+    if not v2 then
+        return CFrame.fromMatrix(a1 + v1 * a3, Vector3.new(-v1.Z, 0, v1.X), (Vector3.new(0, 1, 0)))
+    end
+
+    local Normal = u5.Normal
+    local v3 = (if not (0.99 < Normal.Y) then Vector3.new(0, 1, 0):Cross(Normal).Unit else Vector3.new(1, 0, 0)):Cross(Normal)
+
+    return CFrame.fromMatrix(a1 + Normal * 0.3 + (Unit * math.cos(a2) + v3 * math.sin(a2)) * a3, -Unit * math.sin(a2) + v3 * math.cos(a2), Normal)
+end
+
+function u5.Disc(a1) -- Line: 52; upvalues: u5 (val); types: a1: vector
+    local v1 = false
+
+    if 3 < u5.Point.Y then
+        v1 = (a1 - u5.Point).Magnitude < 1
+    end
+
+    if not v1 then
+        return (CFrame.new(a1)) * CFrame.Angles(0, 0, 1.5707963267948966)
+    end
+
+    v1 = a1 + u5.Normal * 0.2
+
+    return (CFrame.new(v1, v1 + u5.Normal)) * CFrame.Angles(0, 1.5707963267948966, 0)
+end
+
+return u5

@@ -1,0 +1,303 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.NavalAim.Weapons
+-- Decompile time: 8.83 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Modules_2 = ReplicatedStorage:WaitForChild("Modules")
+local GameConfig = require(Modules_2:WaitForChild("GameConfig"))
+local LZRules = require(Modules_2:WaitForChild("LZRules"))
+local u60 = require(script.Parent.Parent:WaitForChild("AimRing"))
+local NavalGunfire = GameConfig.NavalGunfire
+local Tomahawk = NavalGunfire.Tomahawk
+local LocalPlayer = Players.LocalPlayer
+local u69 = Color3.fromRGB(255, 150, 60)
+local u75 = Color3.fromRGB(255, 70, 50)
+local u81 = Color3.fromRGB(255, 228, 200)
+local u86 = Color3.fromRGB(36, 26, 18)
+local u87 = {}
+local u88 = nil
+local u89 = nil
+local u90 = nil
+local u91 = nil
+local u92 = nil
+local u93 = nil
+local u94 = nil
+local u95 = nil
+local u96 = {}
+local u97 = nil
+local u98 = ""
+local u99 = 0
+local u100 = true
+
+local function validate(a1) -- Line: 30; upvalues: LZRules (val); types: a1: vector
+    return LZRules.ValidateStrike(a1)
+end
+
+local function styled(a1, a2, a3, a4)
+    -- Line: 34
+    -- upvalues: u86 (val), u81 (val), u69 (val)
+    -- types: a1: string, a2: userdata, a3: userdata, a4: userdata
+    local v1 = Instance.new(a1)
+    v1.Size = a3
+    v1.Position = a4
+    v1.BackgroundColor3 = u86
+    v1.BackgroundTransparency = 0.15
+
+    if v1:IsA("TextLabel") or v1:IsA("TextButton") then
+        v1.Font = Enum.Font.GothamBold
+        v1.TextSize = 14
+        v1.TextColor3 = u81
+        v1.RichText = true
+    end
+
+    local UIStroke = Instance.new("UIStroke")
+    local Border = Enum.ApplyStrokeMode.Border
+    UIStroke.Color = u69
+    UIStroke.Thickness = 1.5
+    UIStroke.ApplyStrokeMode = Border
+    UIStroke.Parent = v1
+    v1.Parent = a2
+
+    return v1
+end
+
+function u87.Active() -- Line: 47; upvalues: u97 (ref)
+    return u97 ~= nil
+end
+
+function u87.Leave() -- Line: 49; upvalues: u97 (ref), u94 (ref), u95 (ref), u60 (val), u96 (val), u69 (val)
+    u97 = nil
+    local v1 = u95
+    u94.Visible = false
+    v1.Visible = false
+
+    u60.Draw(u96, Vector3.new(0, 0, 0), 1, 1, u69, false)
+end
+
+function u87.Aim(a1) -- Line: 55; upvalues: u97 (ref), u94 (ref), u95 (ref); types: a1: userdata
+    u97 = a1
+    local v1 = u95
+    u94.Visible = true
+    v1.Visible = true
+end
+
+local u106 = nil
+
+function u87.Show(a1)
+    -- Line: 62
+    -- upvalues: u106 (ref), u90 (ref), u97 (ref), Tomahawk (val), u91 (ref), u92 (ref), NavalGunfire (val), u93 (ref)
+    -- types: a1: userdata?
+    u106 = a1
+    local v1 = u90
+    local v2 = false
+
+    if a1 ~= nil then
+        v2 = u97 == nil
+    end
+
+    v1.Visible = v2
+
+    if not a1 then
+        return
+    end
+
+    v1 = a1:GetAttribute("Tlam") or 0
+    local Attribute = a1:GetAttribute("TlamSize") or Tomahawk.PerShip
+    local v3 = a1:GetAttribute("Mag") or 0
+    local v4 = a1:GetAttribute("MagSize") or 0
+    u91.Text = ("%s  %s  -  SELECT WEAPON"):format(a1.Name, (tostring((a1:GetAttribute("ShipClass")) or "ARLEIGH BURKE")))
+    local v5 = u92
+    local v6 = if a1:GetAttribute("ShipItem") ~= "CG" then "MK 45 5-INCH GUN\n" else "TWIN MK 45 5-INCH GUNS\n"
+    local Attribute_3 = a1:GetAttribute("GunRange") or NavalGunfire.Range
+    v5.Text = v6
+        .. ("<font size='12' color='#d8c0a8'>aimed shells  -  %d / %d ready  -  range %d</font>"):format(v3, v4, Attribute_3)
+    u93.Text = ("TOMAHAWK CRUISE MISSILE\n<font size='12' color='#d8c0a8'>%s</font>"):format(if not (v1 > 0) then "cells empty  -  reload in port (next operation)" else ("one missile per click  -  %d / %d in the cells  -  any range"):format(v1, Attribute))
+    u93.TextTransparency = if not (v1 > 0) then 0.45 else 0
+end
+
+local function step()
+    -- Line: 75
+    -- upvalues: u97 (ref), u88 (ref), LocalPlayer (val), u87 (val), u60 (val), GamePause (val), u69 (val), u75 (val)
+    -- upvalues: LZRules (val), u99 (ref), u98 (ref), u95 (ref), Tomahawk (val), u100 (ref), u81 (val), u96 (val)
+    local v1 = u97
+
+    if not v1 then
+        return
+    end
+
+    if v1.Parent
+        and u88.GetState() == "RTS"
+        and LocalPlayer:GetAttribute("InCinematic") ~= true then
+        local v2 = u60.Ground()
+        local v3 = v1:GetAttribute("Tlam") or 0
+        local v4 = (v1:GetAttribute("TlamNext") or 0) - GamePause.ServerNow()
+        local v5 = "READY"
+        local v6 = u69
+
+        if v3 < 1 then
+            v5 = "CELLS EMPTY - NO RELOAD AT SEA"
+            v6 = u75
+        elseif not v2 then
+            v5 = "AIM AT THE GROUND"
+            v6 = u75
+        elseif not LZRules.ValidateStrike(v2) then
+            v5 = "NOT A STREET TARGET"
+            v6 = u75
+        elseif v4 > 0 then
+            v5 = ("NEXT CELL IN %.1fs (clicks queue)"):format(v4)
+        end
+
+        if os.clock() < u99 then
+            v5 = u98
+        end
+
+        u95.Text = ("%s  TOMAHAWK   |   MISSILES %d / %d   |   %s\n[CLICK] launch ONE Tomahawk at the target     [RMB / Esc] back to the weapons menu"):format(v1.Name, v3, v1:GetAttribute("TlamSize") or Tomahawk.PerShip, v5)
+        u95.TextColor3 = if not (os.clock() < u99) then
+            if v6 ~= u69 then v6 else u81
+        else
+            if not u100 then u75 else u81
+        v5 = math.max(0.8, workspace.CurrentCamera.CFrame.Position.Y / 70)
+
+        if v2 then
+            u60.Draw(u96, Vector3.new(v2.X, 0.8, v2.Z), Tomahawk.Radius, v5, v6, true)
+            return
+        end
+
+        u60.Draw(u96, Vector3.new(0, 0, 0), 1, 1, v6, false)
+
+        return
+    end
+
+    return u87.Leave()
+end
+
+function u87.Init(a1, a2, a3, a4)
+    -- Line: 100
+    -- upvalues: u88 (ref), u89 (ref), u90 (ref), styled (val), u91 (ref), u69 (val), u92 (ref), u93 (ref), u94 (ref)
+    -- upvalues: u95 (ref), u96 (val), u60 (val), u106 (ref), u97 (ref), LZRules (val), GamePause (val), u87 (val)
+    -- upvalues: UserInputService (val), ReplicatedStorage (val), u98 (ref), u100 (ref), u99 (ref), RunService (val)
+    -- upvalues: step (val)
+    -- types: a1: userdata, a3: userdata, a4: function
+    u88 = a2
+    u89 = a3
+    u90 = styled("Frame", a1, UDim2.fromOffset(420, 150), UDim2.new(0.5, 0, 1, -196))
+    local v1 = u90
+    local v2 = u90
+    local v3 = u90
+    local v4 = u90
+    local v5 = Vector2.new(0.5, 1)
+    v1.Name = "ShipWeapons"
+    v2.AnchorPoint = v5
+    v3.Visible = false
+    v4.ZIndex = 2
+    u91 = styled("TextLabel", u90, UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 6))
+    v2 = u91
+    u91.BackgroundTransparency = 1
+    v2.TextColor3 = u69
+
+    u91:FindFirstChildOfClass("UIStroke"):Destroy()
+
+    u92 = styled("TextButton", u90, UDim2.new(1, -16, 0, 52), UDim2.fromOffset(8, 36))
+    u93 = styled("TextButton", u90, UDim2.new(1, -16, 0, 52), UDim2.fromOffset(8, 92))
+    v2 = u93
+    v3 = u92
+    v4 = u93
+    u92.Name = "Gun"
+    v2.Name = "Tomahawk"
+    v3.TextSize = 16
+    v4.TextSize = 16
+
+    for i, j in {u91, u92, u93} do
+        j.ZIndex = 3
+    end
+
+    u94 = Instance.new("TextButton")
+    v1 = u94
+    v2 = u94
+    v3 = u94
+    v4 = u94
+    local v6 = u94
+    v5 = u94
+    local v7 = UDim2.fromScale(1, 1)
+    v1.Name = "TlamCatcher"
+    v2.Size = v7
+    v3.BackgroundTransparency = 1
+    v4.Text = ""
+    v6.AutoButtonColor = false
+    v5.Visible = false
+
+    u94:SetAttribute("WheelThrough", true)
+
+    u94.Parent = a1
+    u95 = styled("TextLabel", a1, UDim2.fromOffset(820, 58), UDim2.new(0.5, 0, 1, -196))
+    v1 = u95
+    v2 = u95
+    v3 = u95
+    v4 = u95
+    v6 = u95
+    local v8 = Vector2.new(0.5, 1)
+    v1.Name = "TomahawkInfo"
+    v2.AnchorPoint = v8
+    v3.Visible = false
+    v4.ZIndex = 2
+    v6.TextSize = 15
+
+    for k = 1, 48 do
+        table.insert(u96, (u60.Part()))
+    end
+
+    u92.Activated:Connect(function() -- Line: 117; upvalues: u106 (upval), a4 (val)
+        if u106 then
+            a4(u106)
+        end
+    end)
+
+    u93.Activated:Connect(function()
+        -- Line: 118
+        -- upvalues: u106 (upval), u97 (upval), u94 (upval), u95 (upval), u90 (upval)
+        if u106 then
+            u97 = u106
+            local v1 = u95
+            u94.Visible = true
+            v1.Visible = true
+            u90.Visible = false
+        end
+    end)
+
+    u94.Activated:Connect(function()
+        -- Line: 119
+        -- upvalues: u60 (upval), u97 (upval), LZRules (upval), GamePause (upval), u89 (upval)
+        local v1 = u60.Ground()
+
+        if u97 and v1 and 0 < (u97:GetAttribute("Tlam") or 0) and LZRules.ValidateStrike(v1) then
+            GamePause.Fire(u89, "Tomahawk", u97, v1)
+        end
+    end)
+
+    u94.MouseButton2Click:Connect(u87.Leave)
+
+    UserInputService.InputBegan:Connect(function(a1) -- Line: 124; upvalues: u97 (upval), u87 (upval)
+        if u97 and a1.KeyCode == Enum.KeyCode.Escape then
+            u87.Leave()
+        end
+    end)
+
+    ;((ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("AirDropStatus")).OnClientEvent:Connect(function(a1, a2, a3)
+        -- Line: 128
+        -- upvalues: u98 (upval), u100 (upval), u99 (upval)
+        if a3 == "Tlam" and typeof(a2) == "string" then
+            local v1 = a1 == true
+            local v2 = (os.clock()) + 2
+            u98 = a2
+            u100 = v1
+            u99 = v2
+        end
+    end)
+
+    RunService.RenderStepped:Connect(step)
+end
+
+return u87

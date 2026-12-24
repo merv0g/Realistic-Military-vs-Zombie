@@ -1,0 +1,121 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.VeteranCrews.Toast
+-- Decompile time: 3.54 ms
+
+local TweenService = game:GetService("TweenService")
+local WarRoomClient = script.Parent.Parent:WaitForChild("WarRoomClient")
+local UI = require(WarRoomClient:WaitForChild("UI"))
+local u26 = require(script.Parent:WaitForChild("Card"))
+local C = UI.C
+
+return {
+    Build = function(a1) -- Line: 13; upvalues: UI (val), C (val), TweenService (val), u26 (val); types: a1: userdata
+        local u18 = UI.Frame(a1, "CrewToast", UDim2.fromOffset(440, 58), UDim2.new(0.5, 0, 0, 252), C.BG, 0.08)
+        u18.AnchorPoint = Vector2.new(0.5, 0)
+        u18.Visible = false
+
+        UI.Corner(u18, 6)
+
+        local u36 = UI.Stroke(u18, C.Bad, 1, 0.2)
+        local u53 = UI.Frame(u18, "Accent", UDim2.new(0, 4, 1, -12), UDim2.fromOffset(8, 6), C.Bad)
+        local u73 = UI.Label(u18, "", UDim2.new(1, -28, 0, 20), UDim2.fromOffset(20, 7), 16, C.Bad, nil, Enum.Font.GothamBlack)
+        local u91 = UI.Label(u18, "", UDim2.new(1, -28, 0, 18), UDim2.fromOffset(20, 31), 13, C.Text)
+        local UIScale = Instance.new("UIScale")
+        UIScale.Parent = u18
+        local u95 = {}
+        local u96 = false
+
+        local function run()
+            -- Line: 27
+            -- upvalues: u96 (ref), u95 (val), u73 (val), u91 (val), u36 (val), u53 (val), u18 (val), UIScale (val)
+            -- upvalues: TweenService (upval)
+            local v1, v2, v3, v4, v5
+
+            if u96 then
+                return
+            end
+
+            u96 = true
+
+            while true do
+                if not (#u95 > 0) then
+                    break
+                end
+
+                v1 = table.remove(u95, 1)
+                v2 = v1[1]
+                v3 = v1[2]
+                u73.Text = v2
+                u91.Text = v3
+                v3 = v1[3]
+                v4 = v1[3]
+                v5 = v1[3]
+                u73.TextColor3 = v3
+                u36.Color = v4
+                u53.BackgroundColor3 = v5
+                u18.Visible = true
+                u18.BackgroundTransparency = 0.08
+                UIScale.Scale = 0.92
+
+                TweenService:Create(
+                    UIScale,
+                    TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+                    {Scale = 1}
+                ):Play()
+
+                task.wait(v1[4])
+
+                TweenService:Create(
+                    UIScale,
+                    TweenInfo.new(0.25),
+                    {Scale = 0.96}
+                ):Play()
+
+                task.wait(0.25)
+
+                u18.Visible = false
+            end
+
+            u96 = false
+        end
+
+        return function(a1, a2)
+            -- Line: 46
+            -- upvalues: C (upval), u26 (upval), u95 (val), run (val)
+            -- types: a1: string
+            if type(a2) ~= "table" then
+                return
+            end
+
+            local v1 = nil
+
+            if a1 ~= "Result" then
+                local v2 = ("%s · %s · %s · %s KILLS"):format(tostring(a2.Name), tostring(a2.Type), tostring(a2.Title), (u26.Num(a2.Kills or 0)))
+
+                if a1 == "Lost" then
+                    v1 = {"CREW LOST", v2, C.Bad, 3.5}
+                elseif a1 == "New" then
+                    v1 = {"NEW VETERAN CREW", v2, C.Amber, 3.5}
+                elseif a1 == "Promoted" then
+                    v1 = {
+                        ("CREW PROMOTED - %s (+%d%%)"):format(tostring(a2.Title), (math.floor((a2.Bonus or 0) * 100 + 0.5))),
+                        v2,
+                        C.Good,
+                        3,
+                    }
+                end
+            else
+                v1 = {
+                    if not a2.ok then "CREWS - REFUSED" else "CREWS",
+                    tostring(a2.text or ""),
+                    if not a2.ok then C.Bad else C.Line,
+                    2,
+                }
+            end
+
+            if v1 then
+                table.insert(u95, v1)
+                task.spawn(run)
+            end
+        end
+    end,
+}

@@ -1,0 +1,158 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SoftHighlight
+-- Decompile time: 4.72 ms
+
+local RunService = game:GetService("RunService")
+local u9 = Color3.fromRGB(255, 214, 70)
+local v1 = {}
+local u11 = {}
+local u12 = nil
+
+local function release(a1, a2) -- Line: 22; upvalues: u11 (val); types: a1: userdata, a2: table
+    local stroke = a2.stroke
+
+    if a2.own then
+        stroke:Destroy()
+    elseif stroke.Parent then
+        local color = a2.color
+        local thickness = a2.thickness
+        local transparency = a2.transparency
+        local enabled = a2.enabled
+        local mode = a2.mode
+        stroke.Color = color
+        stroke.Thickness = thickness
+        stroke.Transparency = transparency
+        stroke.Enabled = enabled
+        stroke.ApplyStrokeMode = mode
+    end
+
+    u11[a1] = nil
+end
+
+local function step() -- Line: 32; upvalues: u11 (val), u12 (ref)
+    local color, enabled, mode, stroke, thickness, transparency
+    local v1 = math.sin((os.clock()) * 3.2) * 0.5 + 0.5
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in u11, v2, v3 do
+        if not i.Parent then
+            stroke = j.stroke
+
+            if j.own then
+                stroke:Destroy()
+            elseif stroke.Parent then
+                color = j.color
+                thickness = j.thickness
+                transparency = j.transparency
+                enabled = j.enabled
+                mode = j.mode
+                stroke.Color = color
+                stroke.Thickness = thickness
+                stroke.Transparency = transparency
+                stroke.Enabled = enabled
+                stroke.ApplyStrokeMode = mode
+            end
+
+            u11[i] = nil
+        elseif j.stroke.Parent then
+            j.stroke.Transparency = (1 - v1) * 0.5 + 0.15
+            j.stroke.Thickness = v1 * 1.5 + 1.5
+        else
+            stroke = j.stroke
+
+            if j.own then
+                stroke:Destroy()
+            elseif stroke.Parent then
+                color = j.color
+                thickness = j.thickness
+                transparency = j.transparency
+                enabled = j.enabled
+                mode = j.mode
+                stroke.Color = color
+                stroke.Thickness = thickness
+                stroke.Transparency = transparency
+                stroke.Enabled = enabled
+                stroke.ApplyStrokeMode = mode
+            end
+
+            u11[i] = nil
+        end
+    end
+
+    if next(u11) == nil and u12 then
+        u12:Disconnect()
+
+        u12 = nil
+    end
+end
+
+function v1.Set(...) -- Line: 48; upvalues: u11 (val), u9 (val), u12 (ref), RunService (val), step (val)
+    local Border, UIStroke, UIStroke_2, color, enabled, mode, stroke, thickness, transparency, v1, v2, v3
+    local v4 = {}
+
+    for i = 1, (select("#", ...)) do
+        v2 = select(i, ...)
+
+        if typeof(v2) == "Instance" and v2:IsA("GuiObject") then
+            v4[v2] = true
+        end
+    end
+
+    local v5 = nil
+    local v6 = nil
+
+    for j, k in u11, v5, v6 do
+        if not v4[j] then
+            stroke = k.stroke
+
+            if k.own then
+                stroke:Destroy()
+            elseif stroke.Parent then
+                color = k.color
+                thickness = k.thickness
+                transparency = k.transparency
+                enabled = k.enabled
+                mode = k.mode
+                stroke.Color = color
+                stroke.Thickness = thickness
+                stroke.Transparency = transparency
+                stroke.Enabled = enabled
+                stroke.ApplyStrokeMode = mode
+            end
+
+            u11[j] = nil
+        end
+    end
+
+    v5 = nil
+    v6 = nil
+
+    for n in v4, v5, v6 do
+        if not u11[n] then
+            UIStroke = n:FindFirstChildOfClass("UIStroke")
+            v3 = UIStroke == nil
+            UIStroke_2 = UIStroke or Instance.new("UIStroke")
+            v1 = {
+                stroke = UIStroke_2,
+                own = v3,
+                color = UIStroke_2.Color,
+                thickness = UIStroke_2.Thickness,
+                transparency = UIStroke_2.Transparency,
+                enabled = UIStroke_2.Enabled,
+                mode = UIStroke_2.ApplyStrokeMode,
+            }
+            u11[n] = v1
+            Border = Enum.ApplyStrokeMode.Border
+            UIStroke_2.Color = u9
+            UIStroke_2.Enabled = true
+            UIStroke_2.ApplyStrokeMode = Border
+            UIStroke_2.Parent = n
+        end
+    end
+
+    if next(u11) ~= nil and not u12 then
+        u12 = RunService.RenderStepped:Connect(step)
+    end
+end
+
+return v1

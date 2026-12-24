@@ -1,0 +1,317 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ArrivalShots.TomahawkShot
+-- Decompile time: 11.89 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Parent = script.Parent.Parent
+local CinematicController = require(Parent:WaitForChild("CinematicController"))
+local RadioBanner = require((Parent:WaitForChild("HUDController")):WaitForChild("RadioBanner"))
+local TutorialGate = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("TutorialGate"))
+local LocalPlayer = Players.LocalPlayer
+local v1 = {}
+
+local function remote() -- Line: 23; upvalues: ReplicatedStorage (val)
+    return ((ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("TomahawkEvent", 30))
+end
+
+local function go()
+    -- Line: 27
+    -- upvalues: CinematicController (val), RadioBanner (val), ReplicatedStorage (val), TutorialGate (val)
+    -- upvalues: LocalPlayer (val)
+    local v1 = os.clock()
+
+    while not CinematicController.IsPlaying() do
+        if not (os.clock() - v1 < 25) then
+            break
+        end
+
+        task.wait(0.2)
+    end
+
+    while CinematicController.IsPlaying() do
+        if not (os.clock() - v1 < 45) then
+            break
+        end
+
+        task.wait(0.2)
+    end
+
+    task.wait(1.3)
+
+    v1 = os.clock()
+
+    while RadioBanner.IsStoryPriority do
+        if not (os.clock() - v1 < 20) then
+            break
+        end
+
+        task.wait(0.2)
+    end
+
+    local TomahawkEvent = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("TomahawkEvent", 30)
+
+    if TomahawkEvent
+        and TutorialGate.Active(LocalPlayer)
+        and LocalPlayer:GetAttribute("TutorialStage") == "Financial" then
+        TomahawkEvent:FireServer("Go")
+    end
+end
+
+local function geo() -- Line: 38
+    local v1 = {}
+    local Map = workspace:FindFirstChild("Map")
+    local Environment = Map and Map:FindFirstChild("Environment")
+    local Buildings = Environment and Environment:FindFirstChild("Buildings")
+
+    if Buildings then
+        table.insert(v1, Buildings)
+    end
+
+    local BuildingDebris = Map and Map:FindFirstChild("BuildingDebris")
+
+    if BuildingDebris then
+        table.insert(v1, BuildingDebris)
+    end
+
+    local v2 = RaycastParams.new()
+    local v3 = OverlapParams.new()
+    v2.FilterType = Enum.RaycastFilterType.Include
+    v2.FilterDescendantsInstances = v1
+    v3.FilterType = Enum.RaycastFilterType.Include
+    v3.FilterDescendantsInstances = v1
+
+    return v2, v3
+end
+
+local function sees(a1, a2, a3, a4, a5)
+    -- Line: 52
+    -- types: a1: userdata, a2: vector, a3: vector, a4: userdata?, a5: number
+    local v1 = workspace:Raycast(a2, a3 - a2, a1)
+
+    if not v1 then
+        return true
+    end
+
+    if not a4 then
+        return Vector3.new(v1.Position.X - a3.X, 0, v1.Position.Z - a3.Z).Magnitude
+            < a5 + 12
+    end
+
+    if v1.Instance ~= a4 and not v1.Instance:IsDescendantOf(a4) then
+        return Vector3.new(v1.Position.X - a3.X, 0, v1.Position.Z - a3.Z).Magnitude
+            < a5 + 12
+    end
+
+    return true
+end
+
+local function frontEye(a1, a2, a3, a4)
+    -- Line: 61
+    -- upvalues: geo (val), sees (val)
+    -- types: a1: vector, a2: number, a3: number, a4: userdata?
+    local Unit, v1, v2, v3, v4
+    local Map = workspace:FindFirstChild("Map")
+    local HQ = Map and Map:FindFirstChild("HQ")
+    local v5 = if not HQ or not HQ:IsA("BasePart") then
+        Vector3.new(-1, -0, -0)
+    else
+        Vector3.new(HQ.Position.X - a1.X, 0, HQ.Position.Z - a1.Z)
+    local v6 = Vector3.new(-(if not (1 < v5.Magnitude) then Vector3.new(-1, -0, -0) else v5.Unit).Z, 0, Unit.X)
+    local v7, v8 = geo()
+    local v9 = a1 + Unit * (a2 * 1.4 + a3 + 40) + Vector3.new(0, 1, 0) * a2 * 0.5
+    local v10 = {0.9, 1.15, 1.45, 1.85, 2.4}
+    local v11 = nil
+    local v12 = nil
+    local v13, v14, v15, v16 = a1, a2, a3, a4
+
+    for i, j in v10, v11, v12 do
+        v1 = {0.3, -0.3, 0, 0.55, -0.55}
+        v2 = nil
+        v3 = nil
+
+        for k, n in v1, v2, v3 do
+            for m, i5 in {0.45, 0.3, 0.65, 0.9} do
+                v4 = v13 + Unit * (v14 * j + v15 + 40) + v6 * (v14 * j * n)
+                    + Vector3.new(0, 1, 0) * v14 * i5
+
+                if #workspace:GetPartBoundsInRadius(v4, 10, v8) == 0
+                    and sees(v7, v4, v13 + Vector3.new(0, 1, 0) * v14 * 0.25, v16, v15)
+                    and sees(v7, v4, v13 + Vector3.new(0, 1, 0) * v14 * 0.6, v16, v15)
+                    and sees(v7, v4, v13 + Vector3.new(0, 1, 0) * v14 * 0.92, v16, v15) then
+                    return v4, true
+                end
+            end
+        end
+    end
+
+    return v9, false
+end
+
+local function shot(a1)
+    -- Line: 83
+    -- upvalues: TutorialGate (val), LocalPlayer (val), frontEye (val), geo (val), sees (val), CinematicController (val)
+    if type(a1) == "table" and TutorialGate.Active(LocalPlayer) then
+        task.wait((math.max(0, a1.lead or 0)))
+
+        if TutorialGate.Active(LocalPlayer) and LocalPlayer:GetAttribute("TutorialStage") == "Financial" then
+            local spots = a1.spots or {}
+            local v1 = Vector3.new(0, 0, 0)
+
+            for i, j in spots do
+                v1 = v1 + j
+            end
+
+            local u46 = if not (#spots > 0) then
+                a1.tower or Vector3.new(0, 0, 0)
+            else
+                v1 / #spots
+            local u344 = 40
+
+            for k, n in spots do
+                u344 = math.max(u344, ((Vector3.new(n.X, 0, n.Z)) - (Vector3.new(u46.X, 0, u46.Z))).Magnitude)
+            end
+
+            local u61 = a1.height or 0
+            local dir = a1.dir
+            local u64 = a1.length or 8
+            local u73 = if typeof(a1.tower) ~= "Vector3" then
+                nil
+            else
+                a1.tower - Vector3.new(0, 1, 0) * u61 / 2
+            local u84 = if not u73 then
+                u64
+            else
+                math.clamp((a1.towerIn or 3) - 0.6, 2.5, u64 - 3)
+            local u113 = Vector3.new(0, 0, 0)
+            local u152 = Vector3.new(0, 0, 0)
+            local u87 = 0
+
+            if u73 then
+                local key_2, v2
+                local v3 = tonumber(a1.foot) or 20
+                local v4, v5 = frontEye(u73, u61, v3, if typeof(a1.key) ~= "Instance" then nil else a1.key)
+                u113 = v4
+                local v6 = v5
+                v5 = u113.X - u73.X
+                local v7 = u113.Z - u73.Z
+                v5 = u113 + Vector3.new(v5, 0, v7).Unit * 80
+                u152 = v5 + Vector3.new(0, 50, 0)
+                v5, v2 = geo()
+                local _workspace = workspace
+                local v8 = u152
+
+                if #_workspace:GetPartBoundsInRadius(v8, 10, v2) > 0 then
+                    u152 = u113
+                else
+                    local v9 = u152
+
+                    if not sees(v5, v9, u73 + Vector3.new(0, 1, 0) * u61 * 0.6, key_2, v3) then
+                        u152 = u113
+                    end
+                end
+
+                for m, i5 in {0.3, 0.15} do
+                    v4 = u113 + Vector3.new(0, 1, 0) * u61 * i5
+
+                    if #workspace:GetPartBoundsInRadius(v4, 10, v2) == 0
+                        and sees(v5, v4, u73 + Vector3.new(0, 1, 0) * u61 * 0.25, key_2, v3)
+                        and sees(v5, v4, u73 + Vector3.new(0, 1, 0) * u61 * 0.6, key_2, v3)
+                        and sees(v5, v4, u73 + Vector3.new(0, 1, 0) * u61 * 0.92, key_2, v3) then
+                        u87 = u61 * i5
+                        break
+                    end
+                end
+
+                local _print = print
+                local Magnitude = (u113 - u73).Magnitude
+                local v10 = tostring(v6)
+                local v11 = tostring(u152 ~= u113)
+                local v12 = math.max(u61, 1)
+
+                _print(("[TomahawkShot] front camera %.0f studs from the tower base, clear=%s, wide=%s, lift=%.2fh"):format(Magnitude, v10, v11, u87 / v12))
+            end
+
+            CinematicController.Play({
+                name = "TomahawkStrike",
+                blendIn = 1,
+                blendOut = 1.4,
+                maxTime = u64 + 2,
+                update = function(a1)
+                    -- Line: 115
+                    -- upvalues: u64 (val), u73 (val), u46 (ref), u344 (ref), u84 (val), u152 (ref), u113 (ref)
+                    -- upvalues: u61 (val), dir (val), u87 (ref)
+                    -- types: a1: number
+                    local v1
+
+                    if u64 <= a1 then
+                        return nil
+                    end
+
+                    if not u73 then
+                        v1 = a1 / math.max(u64, 0.1)
+                        return (CFrame.lookAt(u46 + Vector3.new(-(u344 + 220) + v1 * 60, 150 - v1 * 20, -(u344 * 0.6 + 80)), u46 + Vector3.new(0, 10, 0))),
+                            55
+                    end
+
+                    if a1 < u84 then
+                        v1 = a1 / math.max(u84, 0.1)
+                        return (CFrame.lookAt(u152:Lerp(u113, v1), u73 + Vector3.new(0, 1, 0) * u61 * 0.5)), 62
+                    end
+
+                    v1 = (a1 - u84) / math.max(u64 - u84, 0.1)
+                    local v2 = u73 + dir * u61 * 0.5 * v1
+                        + Vector3.new(0, 1, 0) * u61 * (0.5 - 0.35 * v1)
+
+                    return (CFrame.lookAt(u113 + Vector3.new(0, 1, 0) * u87 * v1, v2)), 62 - 4 * v1
+                end,
+            })
+        end
+    end
+end
+
+function v1.Init()
+    -- Line: 133
+    -- upvalues: ReplicatedStorage (val), TutorialGate (val), LocalPlayer (val), go (val), Parent (val), shot (val)
+    ((ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("IntroEvent")).OnClientEvent:Connect(function(a1, a2, a3, a4)
+        -- Line: 135
+        -- upvalues: TutorialGate (upval), LocalPlayer (upval), go (upval)
+        if a1 == "Financial" and a4 == "ViperReady" and TutorialGate.Active(LocalPlayer) then
+            task.spawn(go)
+        end
+    end)
+
+    task.spawn(function() -- Line: 138; upvalues: ReplicatedStorage (upval), Parent (upval), shot (upval)
+        local TomahawkEvent = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("TomahawkEvent", 30)
+
+        while not TomahawkEvent do
+            TomahawkEvent = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("TomahawkEvent", 30)
+        end
+
+        local TlamPass = require(((Parent:WaitForChild("TutorialController")):WaitForChild("AirActs")):WaitForChild("TlamPass"))
+        TomahawkEvent.OnClientEvent:Connect(function(a1, a2, a3, a4, a5, a6)
+            -- Line: 142
+            -- upvalues: TlamPass (val), shot (upval), Parent (upval)
+            if a1 == "Tlam" and typeof(a2) == "Vector3" then
+                local Fly = TlamPass.Fly
+                local v1 = tonumber(a4)
+                local v2 = if typeof(a5) ~= "Vector3" then nil else a5
+                local v3 = if typeof(a6) ~= "Vector3" then nil else a6
+
+                pcall(Fly, a2, tonumber(a3) or 4.5, v1, v2, v3)
+
+                return
+            end
+
+            if a1 == "Cine" then
+                task.spawn(pcall, shot, a2)
+                return
+            end
+
+            if a1 == "Auto" then
+                task.spawn(pcall, require((Parent:WaitForChild("TutorialController")):WaitForChild("AutoActs")).Run)
+            end
+        end)
+    end)
+end
+
+return v1

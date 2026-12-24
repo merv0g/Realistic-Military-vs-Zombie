@@ -1,0 +1,403 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.AmmoHUD
+-- Decompile time: 12.12 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
+local GameConfig = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig"))
+local v1 = {}
+local u35 = Color3.fromRGB(255, 196, 70)
+local u40 = Color3.fromRGB(255, 86, 72)
+local u41 = {"Units", "Aircraft", "Vehicles", "AirSupport"}
+local u46 = {
+    {"GunRounds", "GUN"},
+    {"MiniRounds", "MINIGUN"},
+    {"Rockets", "ROCKETS"},
+    {"Hellfires", "HELLFIRE"},
+    {"Bombs", "BOMBS"},
+    {"Mavericks", "AGM-65 MAVERICK"},
+    {"HARMs", "AGM-88 HARM"},
+}
+local u68 = {
+    AbramsTank = "120MM CANNON",
+    Bradley = "25MM CHAIN GUN",
+    Dragoon = "30MM CANNON",
+    Stryker = ".50 CAL",
+    JLTV = ".50 CAL",
+    Humvee = ".50 CAL",
+    PALADIN = "155MM HOWITZER",
+    M777 = "155MM HOWITZER",
+    HIMARS = "GMLRS ROCKETS",
+    MARS = "GMLRS ROCKETS",
+    MortarTeam = "81MM MORTAR",
+    HMGTeam = ".50 CAL HMG",
+}
+
+function v1.Init(a1, a2)
+    -- Line: 30
+    -- upvalues: Players (val), u35 (val), u41 (val), CollectionService (val), u68 (val), u46 (val)
+    -- upvalues: ReplicatedStorage (val), GameConfig (val), u40 (val), RunService (val)
+    -- types: a2: userdata
+    local Left, Left_2, Right, v1, v2, v3, v4
+    local Colors = a1.Colors
+    local LocalPlayer = Players.LocalPlayer
+    local ScreenGui = Instance.new("ScreenGui")
+    local v5 = a2.DisplayOrder + 1
+    ScreenGui.Name = "VehicleAmmoHUD"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = v5
+    ScreenGui.Enabled = false
+    ScreenGui.IgnoreGuiInset = a2.IgnoreGuiInset
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    local u35_2 = a1.MakePanel(ScreenGui, "AmmoPanel", UDim2.fromOffset(300, 46), UDim2.new(1, -12, 1, -48), Vector2.new(1, 1))
+    local u52 = a1.MakeLabel(u35_2, "", UDim2.new(1, -16, 0, 16), UDim2.fromOffset(10, 4), 12, true, Colors.Muted)
+    u52.TextXAlignment = Enum.TextXAlignment.Left
+    u52.RichText = true
+    u52.TextScaled = true
+    local UITextSizeConstraint = Instance.new("UITextSizeConstraint")
+    UITextSizeConstraint.MaxTextSize = 12
+    UITextSizeConstraint.MinTextSize = 8
+    UITextSizeConstraint.Parent = u52
+    local u61 = {}
+
+    for i = 1, 5 do
+        v1 = (i - 1) * 18 + 22
+        v2 = a1.MakeLabel(u35_2, "", UDim2.fromOffset(112, 18), UDim2.fromOffset(10, v1), 12, true, Colors.Text)
+        v3 = a1.MakeLabel(u35_2, "", UDim2.fromOffset(104, 18), UDim2.fromOffset(124, v1), 15, true, Colors.Text)
+        v4 = a1.MakeLabel(u35_2, "", UDim2.fromOffset(70, 18), UDim2.new(1, -78, 0, v1), 11, true, u35)
+        Left = Enum.TextXAlignment.Left
+        Left_2 = Enum.TextXAlignment.Left
+        Right = Enum.TextXAlignment.Right
+        v2.TextXAlignment = Left
+        v3.TextXAlignment = Left_2
+        v4.TextXAlignment = Right
+        v3.Font = Enum.Font.Code
+        v3.RichText = true
+        u61[i] = {name = v2, count = v3, state = v4}
+    end
+
+    local u132 = nil
+    local u133 = {}
+
+    local function mine(a1) -- Line: 54; upvalues: LocalPlayer (val); types: a1: userdata?
+        if a1 and a1:IsA("Model") then
+            if (a1:GetAttribute("PossessedBy")) ~= LocalPlayer.UserId
+                and (a1:GetAttribute("M134Gunner")) ~= LocalPlayer.UserId then
+                return false
+            end
+
+            if a1:IsDescendantOf(workspace) then
+                local Humanoid = a1:FindFirstChildOfClass("Humanoid")
+                return not (Humanoid and Humanoid.Health <= 0)
+            end
+        end
+
+        return false
+    end
+
+    local function find() -- Line: 59; upvalues: u132 (ref), mine (val), u41 (upval), CollectionService (upval)
+        local v1
+
+        if u132 and mine(u132) then
+            return u132
+        end
+
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in u41, v2, v3 do
+            v1 = workspace:FindFirstChild(j)
+
+            for k, n in if not v1 then {} else v1:GetChildren() do
+                if mine(n) then
+                    return n
+                end
+            end
+        end
+
+        for m, i5 in CollectionService:GetTagged("FighterJet") do
+            if mine(i5) then
+                return i5
+            end
+        end
+
+        return nil
+    end
+
+    local function channel(a1, a2, a3, a4) -- Line: 73; types: a1: userdata, a2: string, a3: string, a4: table
+        local Attribute = a1:GetAttribute(a2 .. "Mag")
+
+        if typeof(Attribute) ~= "number" then
+            return
+        end
+
+        local v1 = a1:GetAttribute(a2 .. "Reserve") or 0
+        local v2 = a1:GetAttribute(a2 .. "Reloading") == true
+        local v3 = true
+
+        if a1:GetAttribute(a2 .. "Winchester") ~= true then
+            v3 = false
+
+            if Attribute <= 0 then
+                v3 = false
+
+                if v1 <= 0 then
+                    v3 = not v2
+                end
+            end
+        end
+
+        local v4 = {}
+        local v5 = math.max(a1:GetAttribute(a2 .. "MagSize") or Attribute, 1)
+        local v6 = if not v3 then
+            if not v2 then if not (v1 <= 0) then "" else "LAST MAG" else "RELOADING"
+        else
+            "EMPTY"
+        v4[1] = a3
+        v4[2] = Attribute
+        v4[3] = v5
+        v4[4] = v1
+        v4[5] = v6
+
+        table.insert(a4, v4)
+    end
+
+    local function weapons(a1, a2)
+        -- Line: 83
+        -- upvalues: channel (val), u68 (upval), u46 (upval), u133 (val)
+        -- types: a1: userdata, a2: string
+        local Attribute_2, v1, v2, v3, v4, v5
+        local v6 = {}
+        local v7 = typeof((a1:GetAttribute("CoaxMag"))) == "number"
+
+        channel(a1, "", (if a1:GetAttribute("Gun") ~= "M134" then u68[a2] else "M134 MINIGUN") or (if not v7 then "WEAPON" else "MAIN GUN"), v6)
+        channel(a1, "Coax", if a2 ~= "ThermoGunner" then "MG" else "SMAW", v6)
+
+        local v8 = nil
+        local v9 = nil
+        local v10 = a1
+
+        for i, j in u46, v8, v9 do
+            v7 = v10:GetAttribute(j[1])
+
+            if typeof(v7) == "number" then
+                v1 = j[1]
+                u133[v1] = (math.max(u133[j[1]] or 0, v7))
+                Attribute_2 = v10:GetAttribute(j[1] .. "Max")
+                v1 = if typeof(Attribute_2) ~= "number" then
+                    u133[j[1]]
+                else
+                    if not (Attribute_2 > 0) then u133[j[1]] else Attribute_2
+                v2 = {}
+                v3 = j[2]
+                v4 = math.max(v1, 1)
+                v5 = if not (v7 <= 0) then "" else "EMPTY"
+                v2[1] = v3
+                v2[2] = v7
+                v2[3] = v4
+                v2[4] = nil
+                v2[5] = v5
+
+                table.insert(v6, v2)
+            end
+        end
+
+        return v6
+    end
+
+    local u140 = nil
+    local u141 = {}
+
+    local function squadTitle(a1)
+        -- Line: 101
+        -- upvalues: Players (upval), u140 (ref), u141 (ref), ReplicatedStorage (upval)
+        -- types: a1: userdata
+        local v1 = a1:GetAttribute("RosterSquad")
+        local Attribute = Players.LocalPlayer:GetAttribute("Roster")
+
+        if v1 ~= nil and typeof(Attribute) == "string" then
+            if Attribute ~= u140 then
+                local v2, v3
+                u140 = Attribute
+                u141 = {}
+                local success, err = pcall(function() -- Line: 104; upvalues: Attribute (val)
+                    return (game:GetService("HttpService")):JSONDecode(Attribute)
+                end)
+
+                for i, j in if not success then {} else if type(err) ~= "table" then {} else err do
+                    if type(j) == "table"
+                        and j.Id ~= nil
+                        and type(j.UnitType) == "string" then
+                        v2 = u141
+                        v3 = tostring(j.Id)
+                        v2[v3] = j.UnitType
+                    end
+                end
+            end
+
+            local v4 = u141[tostring(v1)]
+                and require(ReplicatedStorage.Modules.GameConfig:WaitForChild("RosterConfig")).Types[u141[tostring(v1)]]
+            v1 = a1:GetAttribute("RoleName")
+
+            if not v4 then
+                return nil
+            end
+
+            local Short = v4.Short or v4.Name
+
+            return Short
+                .. (if typeof(v1) ~= "string" then "" else if v1 == "" then "" else " - " .. v1)
+        end
+
+        return nil
+    end
+
+    local function paint(a1, a2)
+        -- Line: 109
+        -- upvalues: GameConfig (upval), squadTitle (val), u52 (val), u61 (val), u40 (upval), u35 (upval), Colors (val)
+        -- upvalues: u35_2 (val)
+        -- types: a1: userdata, a2: table
+        local count, name, name_2, state, state_2, v1, v2, v3, v4, v5
+        local Attribute = a1:GetAttribute("ConfigKey") or a1.Name
+        local Units = GameConfig.Units and GameConfig.Units[Attribute]
+        local v6 = a1:GetAttribute("OutOfAmmo") == true
+        local v7 = #a2 > 0
+
+        for i, j in a2 do
+            if j[5] ~= "EMPTY" then
+                v7 = false
+            end
+        end
+
+        local v8 = squadTitle(a1)
+
+        if v8 then
+            if v6 or v7 then
+                v8 = v8:match(" %- (.+)$") or v8
+            end
+        end
+
+        local v9 = string.upper(v8 or (if a1:GetAttribute("Gun") ~= "M134" then if not Units then Attribute else if not Units.DisplayName then Attribute else Units.DisplayName else "M134 MINIGUN TEAM"))
+        u52.Text = v9
+            .. (if v6 then
+                ("  <font color=\"#FF5648\">OUT OF AMMO%s</font>"):format(if typeof((a1:GetAttribute("Mag"))) ~= "number" then "" else " - RESUPPLY [B]")
+            else
+                if not v7 then
+                    ""
+                else
+                    ("  <font color=\"#FF5648\">OUT OF AMMO%s</font>"):format(if typeof((a1:GetAttribute("Mag"))) ~= "number" then "" else " - RESUPPLY [B]"))
+        local v10 = nil
+        v9 = nil
+        local v11 = a2
+
+        for k, n in u61, v10, v9 do
+            v8 = v11[k]
+            name = n.name
+            count = n.count
+            state = n.state
+            v3 = v8 ~= nil
+            v4 = v8 ~= nil
+            v5 = v8 ~= nil
+            name.Visible = v3
+            count.Visible = v4
+            state.Visible = v5
+
+            if v8 then
+                v7 = v8[5] == "EMPTY"
+                name_2 = n.name
+                state_2 = n.state
+                v2 = v8[1]
+                v3 = v8[5]
+                name_2.Text = v2
+                state_2.Text = v3
+                n.count.Text = (("%d / %d"):format(v8[2], v8[3]))
+                    .. (if not v8[4] then
+                        ""
+                    else
+                        ("  <font color=\"#8A96A6\" size=\"11\">+%d</font>"):format(v8[4]))
+                n.count.TextColor3 = if not v7 then
+                    if not (v8[2] <= math.max(1, v8[3] * 0.2)) then Colors.Text else u35
+                else
+                    u40
+                n.name.TextColor3 = if not v7 then Colors.Text else u40
+                v1 = if not v7 then u35 else u40
+                n.state.TextColor3 = v1
+                n.state.TextTransparency = if v8[5] ~= "RELOADING" then
+                    0
+                else
+                    math.sin((os.clock()) * 8) * 0.35 + 0.35
+            end
+        end
+
+        u35_2.Size = UDim2.fromOffset(300, math.min(#v11, 5) * 18 + 22 + 6)
+    end
+
+    task.spawn(function() -- Line: 134; upvalues: ScreenGui (val), mine (val), u132 (ref)
+        local success, err = pcall(function() -- Line: 135
+            return (require(script.Parent.Parent:WaitForChild("PilotGuard", 10)))
+        end)
+
+        if success and err and type(err.Own) == "function" then
+            err.Own(
+                "Ammo",
+                ScreenGui,
+                function() -- Line: 137; upvalues: mine (upval), u132 (upval)
+                    return (mine(u132))
+                end,
+                function() -- Line: 137; upvalues: u132 (upval), ScreenGui (upval)
+                    u132 = nil
+                    ScreenGui.Enabled = false
+                end
+            )
+        end
+    end)
+
+    local u154 = 0
+    local u155 = 0
+
+    RunService.Heartbeat:Connect(function(a1)
+        -- Line: 142
+        -- upvalues: u154 (ref), u155 (ref), mine (val), u132 (ref), u133 (val), ScreenGui (val), find (val)
+        -- upvalues: weapons (val), paint (val)
+        u154 = u154 + a1
+
+        if u154 < 0.1 then
+            return
+        end
+
+        u155 = u155 + u154
+        u154 = 0
+
+        if not mine(u132) then
+            if u132 then
+                u132 = nil
+                table.clear(u133)
+            end
+
+            if u155 < 0.25 then
+                ScreenGui.Enabled = false
+                return
+            end
+
+            u155 = 0
+            u132 = find()
+        end
+
+        local v1 = u132
+
+        if not v1 then
+            ScreenGui.Enabled = false
+            return
+        end
+
+        local v2 = weapons(v1, v1:GetAttribute("ConfigKey") or v1.Name)
+        ScreenGui.Enabled = #v2 > 0
+
+        if #v2 > 0 then
+            paint(v1, v2)
+        end
+    end)
+end
+
+return v1

@@ -1,0 +1,978 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.Barracks.Hall
+-- Decompile time: 25.83 ms
+
+local u4 = CFrame.new(0, 400, 17000)
+local u10 = Color3.fromRGB(70, 72, 74)
+local u16 = Color3.fromRGB(104, 106, 102)
+local u21 = Color3.fromRGB(76, 84, 60)
+local u27 = Color3.fromRGB(60, 64, 68)
+local u33 = Color3.fromRGB(26, 28, 30)
+local u38 = Color3.fromRGB(255, 226, 180)
+local Material = Enum.Material
+local v1 = {ORIGIN = u4}
+
+local function part(a1, a2, a3, a4, a5, a6)
+    -- Line: 18
+    -- upvalues: Material (val)
+    -- types: a1: userdata, a2: vector, a3: userdata, a4: userdata
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    local SmoothPlastic = a5 or Material.SmoothPlastic
+    Part.Size = a2
+    Part.CFrame = a3
+    Part.Color = a4
+    Part.Material = SmoothPlastic
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+
+    if a6 then
+        Part.Shape = a6
+    end
+
+    Part.Parent = a1
+
+    return Part
+end
+
+local function light(a1, a2, a3, a4, a5)
+    -- Line: 28
+    -- upvalues: u38 (val)
+    -- types: a1: userdata, a2: string, a3: number, a4: number, a5: number?
+    local v1 = Instance.new(a2)
+    v1.Range = a3
+    v1.Brightness = a4
+    v1.Color = u38
+
+    if a5 then
+        v1.Face = Enum.NormalId.Bottom
+        v1.Angle = a5
+        v1.Shadows = true
+    end
+
+    v1.Parent = a1
+end
+
+local function sign(a1, a2, a3, a4, a5) -- Line: 35; types: a1: userdata, a3: string, a4: string?, a5: number?
+    local SurfaceGui = Instance.new("SurfaceGui")
+    local PixelsPerStud = Enum.SurfaceGuiSizingMode.PixelsPerStud
+    SurfaceGui.Face = a2
+    SurfaceGui.SizingMode = PixelsPerStud
+    SurfaceGui.PixelsPerStud = 40
+    SurfaceGui.LightInfluence = 0
+    SurfaceGui.Parent = a1
+
+    local function lab(a1, a2, a3, a4, a5)
+        -- Line: 39
+        -- upvalues: SurfaceGui (val)
+        -- types: a1: number, a2: number, a3: string, a4: userdata
+        local TextLabel = Instance.new("TextLabel")
+        local v1 = UDim2.fromScale(1, a2)
+        local v2 = UDim2.fromScale(0, a1)
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.Size = v1
+        TextLabel.Position = v2
+        TextLabel.Text = a3
+        TextLabel.TextColor3 = a4
+        TextLabel.Font = a5
+        TextLabel.TextScaled = true
+        TextLabel.Parent = SurfaceGui
+
+        return TextLabel
+    end
+
+    return (lab(if not a4 then 0.1 else 0.12, if not a4 then 0.8 else 0.46, a3, Color3.fromRGB(236, 238, 240), Enum.Font.GothamBlack)),
+        (lab(0.62, 0.26, a4 or "", Color3.fromRGB(232, 160, 44), Enum.Font.GothamBold))
+end
+
+local function room(a1, a2, a3, a4, a5)
+    -- Line: 52
+    -- upvalues: u10 (val), Material (val), u16 (val), u21 (val), u33 (val), u27 (val)
+    -- types: a1: userdata, a2: userdata, a3: number, a4: number, a5: number
+    local Concrete_5, Concrete_6, Metal, Part_5, Part_6, Part_8, SmoothPlastic_5, SmoothPlastic_6, SmoothPlastic_8,
+        Smooth_10, Smooth_11, Smooth_12, Smooth_15, Smooth_16, Smooth_9, v1, v2
+    local v3 = Vector3.new(a3, 1, a4)
+    local v4 = a2 * CFrame.new(0, -0.5, 0)
+    local Concrete = Material.Concrete
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    local SmoothPlastic = Concrete or Material.SmoothPlastic
+    Part.Size = v3
+    Part.CFrame = v4
+    Part.Color = u10
+    Part.Material = SmoothPlastic
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+    Part.Parent = a1
+    v3 = Vector3.new(a3, a5, 1)
+    v4 = a2 * CFrame.new(0, a5 / 2, -a4 / 2 - 0.5)
+    local Concrete_2 = Material.Concrete
+    local Part_2 = Instance.new("Part")
+    Part_2.Anchored = true
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CanTouch = false
+    local SmoothPlastic_2 = Concrete_2 or Material.SmoothPlastic
+    Part_2.Size = v3
+    Part_2.CFrame = v4
+    Part_2.Color = u16
+    Part_2.Material = SmoothPlastic_2
+    local Smooth_3 = Enum.SurfaceType.Smooth
+    local Smooth_4 = Enum.SurfaceType.Smooth
+    Part_2.TopSurface = Smooth_3
+    Part_2.BottomSurface = Smooth_4
+    Part_2.Parent = a1
+    v3 = Vector3.new(a3, a5, 1)
+    v4 = a2 * CFrame.new(0, a5 / 2, a4 / 2 + 0.5)
+    local Concrete_3 = Material.Concrete
+    local Part_3 = Instance.new("Part")
+    Part_3.Anchored = true
+    Part_3.CanCollide = false
+    Part_3.CanQuery = false
+    Part_3.CanTouch = false
+    local SmoothPlastic_3 = Concrete_3 or Material.SmoothPlastic
+    Part_3.Size = v3
+    Part_3.CFrame = v4
+    Part_3.Color = u16
+    Part_3.Material = SmoothPlastic_3
+    local Smooth_5 = Enum.SurfaceType.Smooth
+    local Smooth_6 = Enum.SurfaceType.Smooth
+    Part_3.TopSurface = Smooth_5
+    Part_3.BottomSurface = Smooth_6
+    Part_3.Parent = a1
+    v3 = Vector3.new(a3, 4, 0.2)
+    v4 = a2 * CFrame.new(0, 2, -a4 / 2 + 0.1)
+    local Concrete_4 = Material.Concrete
+    local Part_4 = Instance.new("Part")
+    Part_4.Anchored = true
+    Part_4.CanCollide = false
+    Part_4.CanQuery = false
+    Part_4.CanTouch = false
+    local SmoothPlastic_4 = Concrete_4 or Material.SmoothPlastic
+    Part_4.Size = v3
+    Part_4.CFrame = v4
+    Part_4.Color = u21
+    Part_4.Material = SmoothPlastic_4
+    local Smooth_7 = Enum.SurfaceType.Smooth
+    local Smooth_8 = Enum.SurfaceType.Smooth
+    Part_4.TopSurface = Smooth_7
+    Part_4.BottomSurface = Smooth_8
+    Part_4.Parent = a1
+    local v5, v6, v7, v8 = a5, a4, a3, a2
+
+    for i = -1, 1, 2 do
+        v1 = Vector3.new(1, v5, v6)
+        v2 = v8 * CFrame.new(i * (v7 / 2 + 0.5), v5 / 2, 0)
+        Concrete_5 = Material.Concrete
+        Part_5 = Instance.new("Part")
+        Part_5.Anchored = true
+        Part_5.CanCollide = false
+        Part_5.CanQuery = false
+        Part_5.CanTouch = false
+        SmoothPlastic_5 = Concrete_5 or Material.SmoothPlastic
+        Part_5.Size = v1
+        Part_5.CFrame = v2
+        Part_5.Color = u16
+        Part_5.Material = SmoothPlastic_5
+        Smooth_9 = Enum.SurfaceType.Smooth
+        Smooth_10 = Enum.SurfaceType.Smooth
+        Part_5.TopSurface = Smooth_9
+        Part_5.BottomSurface = Smooth_10
+        Part_5.Parent = v9
+        v1 = Vector3.new(0.2, 4, v6)
+        v2 = v8 * CFrame.new(i * (v7 / 2 - 0.1), 2, 0)
+        Concrete_6 = Material.Concrete
+        Part_6 = Instance.new("Part")
+        Part_6.Anchored = true
+        Part_6.CanCollide = false
+        Part_6.CanQuery = false
+        Part_6.CanTouch = false
+        SmoothPlastic_6 = Concrete_6 or Material.SmoothPlastic
+        Part_6.Size = v1
+        Part_6.CFrame = v2
+        Part_6.Color = u21
+        Part_6.Material = SmoothPlastic_6
+        Smooth_11 = Enum.SurfaceType.Smooth
+        Smooth_12 = Enum.SurfaceType.Smooth
+        Part_6.TopSurface = Smooth_11
+        Part_6.BottomSurface = Smooth_12
+        Part_6.Parent = v9
+    end
+
+    v3 = Vector3.new(v7, 1, v6)
+    v4 = v8 * CFrame.new(0, v5 + 0.5, 0)
+    local Concrete_7 = Material.Concrete
+    local Part_7 = Instance.new("Part")
+    Part_7.Anchored = true
+    Part_7.CanCollide = false
+    Part_7.CanQuery = false
+    Part_7.CanTouch = false
+    local SmoothPlastic_7 = Concrete_7 or Material.SmoothPlastic
+    Part_7.Size = v3
+    Part_7.CFrame = v4
+    Part_7.Color = u33
+    Part_7.Material = SmoothPlastic_7
+    local Smooth_13 = Enum.SurfaceType.Smooth
+    local Smooth_14 = Enum.SurfaceType.Smooth
+    Part_7.TopSurface = Smooth_13
+    Part_7.BottomSurface = Smooth_14
+    Part_7.Parent = v9
+    local v10 = -v6 / 2 + 8
+    v3 = v6 / 2 - 4
+
+    for j = v10, v3, 14 do
+        v1 = Vector3.new(v7, 1.4, 1.2)
+        v2 = v8 * CFrame.new(0, v5 - 0.7, j)
+        Metal = Material.Metal
+        Part_8 = Instance.new("Part")
+        Part_8.Anchored = true
+        Part_8.CanCollide = false
+        Part_8.CanQuery = false
+        Part_8.CanTouch = false
+        SmoothPlastic_8 = Metal or Material.SmoothPlastic
+        Part_8.Size = v1
+        Part_8.CFrame = v2
+        Part_8.Color = u27
+        Part_8.Material = SmoothPlastic_8
+        Smooth_15 = Enum.SurfaceType.Smooth
+        Smooth_16 = Enum.SurfaceType.Smooth
+        Part_8.TopSurface = Smooth_15
+        Part_8.BottomSurface = Smooth_16
+        Part_8.Parent = v9
+    end
+end
+
+local function flag(a1, a2) -- Line: 67; upvalues: Material (val); types: a1: userdata, a2: userdata
+    local Ball, Part, Part_3, Smooth, SmoothPlastic, SmoothPlastic_3, SmoothPlastic_4, Smooth_2, Smooth_5, Smooth_6,
+        v1, v2, v3, v4, v5, v6
+
+    for i = 1, 13 do
+        v4 = a2 * CFrame.new(0, (7 - i) * 0.95, 0)
+        v5 = if i % 2 ~= 1 then Color3.fromRGB(240, 240, 240) else Color3.fromRGB(178, 34, 52)
+        Part = Instance.new("Part")
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        SmoothPlastic = Material.SmoothPlastic
+        Part.Size = Vector3.new(23.399999618530273, 0.949999988079071, 0.20000000298023224)
+        Part.CFrame = v4
+        Part.Color = v5
+        Part.Material = SmoothPlastic
+        Smooth = Enum.SurfaceType.Smooth
+        Smooth_2 = Enum.SurfaceType.Smooth
+        Part.TopSurface = Smooth
+        Part.BottomSurface = Smooth_2
+        Part.Parent = a1
+    end
+
+    local v7 = a2 * CFrame.new(-6.999999999999999, 2.85, 0.12)
+    v2, v3, v4 = Color3.fromRGB(40, 50, 110)
+    local Part_2 = Instance.new("Part")
+    Part_2.Anchored = true
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CanTouch = false
+    local SmoothPlastic_2 = v3 or Material.SmoothPlastic
+    Part_2.Size = Vector3.new(9.399999618530273, 6.650000095367432, 0.20000000298023224)
+    Part_2.CFrame = v7
+    Part_2.Color = v2
+    Part_2.Material = SmoothPlastic_2
+    local Smooth_3 = Enum.SurfaceType.Smooth
+    local Smooth_4 = Enum.SurfaceType.Smooth
+    Part_2.TopSurface = Smooth_3
+    Part_2.BottomSurface = Smooth_4
+
+    if v4 then
+        Part_2.Shape = v4
+    end
+
+    Part_2.Parent = a1
+
+    for j = 0, 3 do
+        for k = 0, 4 do
+            v6 = v7 * CFrame.new(k * 1.8 + -3.6 + j % 2 * 0.9, 2.3 - j * 1.5, 0.15)
+            v1 = Color3.fromRGB(245, 245, 245)
+            SmoothPlastic_3 = Material.SmoothPlastic
+            Ball = Enum.PartType.Ball
+            Part_3 = Instance.new("Part")
+            Part_3.Anchored = true
+            Part_3.CanCollide = false
+            Part_3.CanQuery = false
+            Part_3.CanTouch = false
+            SmoothPlastic_4 = SmoothPlastic_3 or Material.SmoothPlastic
+            Part_3.Size = Vector3.new(0.44999998807907104, 0.44999998807907104, 0.44999998807907104)
+            Part_3.CFrame = v6
+            Part_3.Color = v1
+            Part_3.Material = SmoothPlastic_4
+            Smooth_5 = Enum.SurfaceType.Smooth
+            Smooth_6 = Enum.SurfaceType.Smooth
+            Part_3.TopSurface = Smooth_5
+            Part_3.BottomSurface = Smooth_6
+
+            if Ball then
+                Part_3.Shape = Ball
+            end
+
+            Part_3.Parent = a1
+        end
+    end
+end
+
+local function locker(a1, a2)
+    -- Line: 82
+    -- upvalues: u21 (val), Material (val), u33 (val)
+    -- types: a1: userdata, a2: userdata
+    local v1 = a2 * CFrame.new(0, 4, 0)
+    local Metal = Material.Metal
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    local SmoothPlastic = Metal or Material.SmoothPlastic
+    Part.Size = Vector3.new(2.700000047683716, 8, 2.200000047683716)
+    Part.CFrame = v1
+    Part.Color = u21
+    Part.Material = SmoothPlastic
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+    Part.Parent = a1
+    v1 = a2 * CFrame.new(0, 4, 1.12)
+    local Part_2 = Instance.new("Part")
+    Part_2.Anchored = true
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CanTouch = false
+    local SmoothPlastic_2 = Material.SmoothPlastic
+    Part_2.Size = Vector3.new(0.07999999821186066, 7.400000095367432, 0.05000000074505806)
+    Part_2.CFrame = v1
+    Part_2.Color = u33
+    Part_2.Material = SmoothPlastic_2
+    local Smooth_3 = Enum.SurfaceType.Smooth
+    local Smooth_4 = Enum.SurfaceType.Smooth
+    Part_2.TopSurface = Smooth_3
+    Part_2.BottomSurface = Smooth_4
+    Part_2.Parent = a1
+    v1 = a2 * CFrame.new(0, 7.2, 1.12)
+    local Part_3 = Instance.new("Part")
+    Part_3.Anchored = true
+    Part_3.CanCollide = false
+    Part_3.CanQuery = false
+    Part_3.CanTouch = false
+    local SmoothPlastic_3 = Material.SmoothPlastic
+    Part_3.Size = Vector3.new(2.200000047683716, 0.5, 0.05000000074505806)
+    Part_3.CFrame = v1
+    Part_3.Color = u33
+    Part_3.Material = SmoothPlastic_3
+    local Smooth_5 = Enum.SurfaceType.Smooth
+    local Smooth_6 = Enum.SurfaceType.Smooth
+    Part_3.TopSurface = Smooth_5
+    Part_3.BottomSurface = Smooth_6
+    Part_3.Parent = a1
+end
+
+local function bunk(a1, a2) -- Line: 88; upvalues: u27 (val), Material (val); types: a1: userdata, a2: userdata
+    local Fabric, Fabric_2, Metal, Metal_2, Part, Part_2, Part_3, Part_4, Smooth, SmoothPlastic, SmoothPlastic_2,
+        SmoothPlastic_3, SmoothPlastic_4, Smooth_2, Smooth_3, Smooth_4, Smooth_5, Smooth_6, Smooth_7, Smooth_8, v1,
+        v2, v3, v4
+    local v5 = {-1.6, 1.6}
+    local v6 = nil
+    local v7 = nil
+    local v8, v9 = a1, a2
+
+    for i, j in v5, v6, v7 do
+        v2 = {-3.5, 3.5}
+        v3 = nil
+        v4 = nil
+
+        for k, n in v2, v3, v4 do
+            v1 = v9 * CFrame.new(j, 3.5, n)
+            Metal_2 = Material.Metal
+            Part_4 = Instance.new("Part")
+            Part_4.Anchored = true
+            Part_4.CanCollide = false
+            Part_4.CanQuery = false
+            Part_4.CanTouch = false
+            SmoothPlastic_4 = Metal_2 or Material.SmoothPlastic
+            Part_4.Size = Vector3.new(0.30000001192092896, 7, 0.30000001192092896)
+            Part_4.CFrame = v1
+            Part_4.Color = u27
+            Part_4.Material = SmoothPlastic_4
+            Smooth_7 = Enum.SurfaceType.Smooth
+            Smooth_8 = Enum.SurfaceType.Smooth
+            Part_4.TopSurface = Smooth_7
+            Part_4.BottomSurface = Smooth_8
+            Part_4.Parent = v8
+        end
+    end
+
+    v5 = {1.6, 5}
+    v6 = nil
+    v7 = nil
+
+    for m, i5 in v5, v6, v7 do
+        v2 = v9 * CFrame.new(0, i5, 0)
+        Metal = Material.Metal
+        Part = Instance.new("Part")
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        SmoothPlastic = Metal or Material.SmoothPlastic
+        Part.Size = Vector3.new(3.200000047683716, 0.30000001192092896, 7.199999809265137)
+        Part.CFrame = v2
+        Part.Color = u27
+        Part.Material = SmoothPlastic
+        Smooth = Enum.SurfaceType.Smooth
+        Smooth_2 = Enum.SurfaceType.Smooth
+        Part.TopSurface = Smooth
+        Part.BottomSurface = Smooth_2
+        Part.Parent = v8
+        v2 = v9 * CFrame.new(0, i5 + 0.45, 0)
+        v3 = Color3.fromRGB(92, 100, 78)
+        Fabric = Material.Fabric
+        Part_2 = Instance.new("Part")
+        Part_2.Anchored = true
+        Part_2.CanCollide = false
+        Part_2.CanQuery = false
+        Part_2.CanTouch = false
+        SmoothPlastic_2 = Fabric or Material.SmoothPlastic
+        Part_2.Size = Vector3.new(2.9000000953674316, 0.6000000238418579, 6.800000190734863)
+        Part_2.CFrame = v2
+        Part_2.Color = v3
+        Part_2.Material = SmoothPlastic_2
+        Smooth_3 = Enum.SurfaceType.Smooth
+        Smooth_4 = Enum.SurfaceType.Smooth
+        Part_2.TopSurface = Smooth_3
+        Part_2.BottomSurface = Smooth_4
+        Part_2.Parent = v8
+        v2 = v9 * CFrame.new(0, i5 + 0.9, -2.6)
+        v3 = Color3.fromRGB(210, 210, 200)
+        Fabric_2 = Material.Fabric
+        Part_3 = Instance.new("Part")
+        Part_3.Anchored = true
+        Part_3.CanCollide = false
+        Part_3.CanQuery = false
+        Part_3.CanTouch = false
+        SmoothPlastic_3 = Fabric_2 or Material.SmoothPlastic
+        Part_3.Size = Vector3.new(2.200000047683716, 0.4000000059604645, 1.2000000476837158)
+        Part_3.CFrame = v2
+        Part_3.Color = v3
+        Part_3.Material = SmoothPlastic_3
+        Smooth_5 = Enum.SurfaceType.Smooth
+        Smooth_6 = Enum.SurfaceType.Smooth
+        Part_3.TopSurface = Smooth_5
+        Part_3.BottomSurface = Smooth_6
+        Part_3.Parent = v8
+    end
+end
+
+local function crate(a1, a2, a3)
+    -- Line: 99
+    -- upvalues: Material (val)
+    -- types: a1: userdata, a2: userdata, a3: vector
+    local v1 = a2 * CFrame.new(0, a3.Y / 2, 0)
+    local v2 = Color3.fromRGB(88, 92, 64)
+    local WoodPlanks = Material.WoodPlanks
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    local SmoothPlastic = WoodPlanks or Material.SmoothPlastic
+    Part.Size = a3
+    Part.CFrame = v1
+    Part.Color = v2
+    Part.Material = SmoothPlastic
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+    Part.Parent = a1
+end
+
+local function buildHall(a1, a2)
+    -- Line: 103
+    -- upvalues: u4 (val), room (val), flag (val), u33 (val), Material (val), sign (val), locker (val), bunk (val)
+    -- upvalues: u38 (val), u27 (val)
+    -- types: a1: userdata
+    local Cylinder, Cylinder_2, Metal, Metal_2, Metal_3, Neon, PointLight, SmoothPlastic_2, SmoothPlastic_3,
+        SmoothPlastic_4, SmoothPlastic_5, SmoothPlastic_6, SmoothPlastic_7, SmoothPlastic_8, Smooth_10, Smooth_11,
+        Smooth_12, Smooth_13, Smooth_14, Smooth_3, Smooth_4, Smooth_5, Smooth_6, Smooth_7, Smooth_8, Smooth_9,
+        SpotLight, WoodPlanks, pads, rings, v1, v2, v3, v4, v5, v6, v7, v8
+    local v9 = u4
+
+    room(a1, v9 * CFrame.new(0, 0, 14), 170, 92, 28)
+    flag(a1, v9 * CFrame.new(0, 19, -31.8))
+
+    local v10 = v9 * CFrame.new(0, 10.6, -31.7)
+    local v11 = Instance.new("Part")
+    v11.Anchored = true
+    v11.CanCollide = false
+    v11.CanQuery = false
+    v11.CanTouch = false
+    local SmoothPlastic = Material.SmoothPlastic
+    v11.Size = Vector3.new(30, 3.200000047683716, 0.30000001192092896)
+    v11.CFrame = v10
+    v11.Color = u33
+    v11.Material = SmoothPlastic
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    v11.TopSurface = Smooth
+    v11.BottomSurface = Smooth_2
+    v11.Parent = a1
+
+    sign(v11, Enum.NormalId.Back, "USMC TRAINING COMMAND", "BARRACKS  //  RECRUIT DEPOT", 1)
+
+    for i = -80, 80, 3 do
+        if 19 < (math.abs(i)) then
+            locker(a1, v9 * CFrame.new(i, 0, -30.9))
+        end
+    end
+
+    for j = -1, 1, 2 do
+        for k = -16, 50, 13 do
+            bunk(a1, v9 * CFrame.new(j * 81, 0, k))
+        end
+    end
+
+    v10 = {{-74, 52}, {-68, 54}, {72, 52}}
+    local v12 = nil
+    local v13 = nil
+
+    for n, m in v10, v12, v13 do
+        v1 = v9 * CFrame.new(m[1], 0, m[2]) * CFrame.new(0, 2, 0)
+        v2 = Color3.fromRGB(88, 92, 64)
+        WoodPlanks = Material.WoodPlanks
+        v11 = Instance.new("Part")
+        v11.Anchored = true
+        v11.CanCollide = false
+        v11.CanQuery = false
+        v11.CanTouch = false
+        SmoothPlastic_8 = WoodPlanks or Material.SmoothPlastic
+        v11.Size = Vector3.new(4, 4, 4)
+        v11.CFrame = v1
+        v11.Color = v2
+        v11.Material = SmoothPlastic_8
+        Smooth_13 = Enum.SurfaceType.Smooth
+        Smooth_14 = Enum.SurfaceType.Smooth
+        v11.TopSurface = Smooth_13
+        v11.BottomSurface = Smooth_14
+        v11.Parent = a1
+    end
+
+    v10 = {-60, -20, 20, 60}
+    v12 = nil
+    v13 = nil
+
+    for i5, i6 in v10, v12, v13 do
+        v8 = {-10, 24}
+        v1 = nil
+        v2 = nil
+
+        for i7, i8 in v8, v1, v2 do
+            v5 = v9 * CFrame.new(i6, 26.4, i8)
+            Neon = Material.Neon
+            v4 = Instance.new("Part")
+            v4.Anchored = true
+            v4.CanCollide = false
+            v4.CanQuery = false
+            v4.CanTouch = false
+            SmoothPlastic_7 = Neon or Material.SmoothPlastic
+            v4.Size = Vector3.new(10, 0.30000001192092896, 1)
+            v4.CFrame = v5
+            v4.Color = u38
+            v4.Material = SmoothPlastic_7
+            Smooth_11 = Enum.SurfaceType.Smooth
+            Smooth_12 = Enum.SurfaceType.Smooth
+            v4.TopSurface = Smooth_11
+            v4.BottomSurface = Smooth_12
+            v4.Parent = a1
+            PointLight = Instance.new("PointLight")
+            PointLight.Range = 46
+            PointLight.Brightness = 1.1
+            PointLight.Color = u38
+            PointLight.Parent = v4
+        end
+    end
+
+    for i9 = 1, 12 do
+        v7 = v9 * CFrame.new((i9 - 1) * 13 + -71.5, 0, -8)
+        v8 = v7 * CFrame.new(0, 0.25, 0) * CFrame.Angles(0, 0, 1.5707963267948966)
+        Metal = Material.Metal
+        Cylinder = Enum.PartType.Cylinder
+        v6 = Instance.new("Part")
+        v6.Anchored = true
+        v6.CanCollide = false
+        v6.CanQuery = false
+        v6.CanTouch = false
+        SmoothPlastic_2 = Metal or Material.SmoothPlastic
+        v6.Size = Vector3.new(0.5, 12.5, 12.5)
+        v6.CFrame = v8
+        v6.Color = u33
+        v6.Material = SmoothPlastic_2
+        Smooth_3 = Enum.SurfaceType.Smooth
+        Smooth_4 = Enum.SurfaceType.Smooth
+        v6.TopSurface = Smooth_3
+        v6.BottomSurface = Smooth_4
+
+        if Cylinder then
+            v6.Shape = Cylinder
+        end
+
+        v6.Parent = a1
+        rings = a2.rings
+        v2 = v7 * CFrame.new(0, 0.15, 0) * CFrame.Angles(0, 0, 1.5707963267948966)
+        v3 = Color3.fromRGB(96, 102, 110)
+        SmoothPlastic_3 = Material.SmoothPlastic
+        Cylinder_2 = Enum.PartType.Cylinder
+        v1 = Instance.new("Part")
+        v1.Anchored = true
+        v1.CanCollide = false
+        v1.CanQuery = false
+        v1.CanTouch = false
+        SmoothPlastic_4 = SmoothPlastic_3 or Material.SmoothPlastic
+        v1.Size = Vector3.new(0.30000001192092896, 13, 13)
+        v1.CFrame = v2
+        v1.Color = v3
+        v1.Material = SmoothPlastic_4
+        Smooth_5 = Enum.SurfaceType.Smooth
+        Smooth_6 = Enum.SurfaceType.Smooth
+        v1.TopSurface = Smooth_5
+        v1.BottomSurface = Smooth_6
+
+        if Cylinder_2 then
+            v1.Shape = Cylinder_2
+        end
+
+        v1.Parent = a1
+        rings[i9] = v1
+        v1 = v7 * CFrame.new(0, 26.6, 0)
+        Metal_2 = Material.Metal
+        v8 = Instance.new("Part")
+        v8.Anchored = true
+        v8.CanCollide = false
+        v8.CanQuery = false
+        v8.CanTouch = false
+        SmoothPlastic_5 = Metal_2 or Material.SmoothPlastic
+        v8.Size = Vector3.new(2.4000000953674316, 0.5, 2.4000000953674316)
+        v8.CFrame = v1
+        v8.Color = u27
+        v8.Material = SmoothPlastic_5
+        Smooth_7 = Enum.SurfaceType.Smooth
+        Smooth_8 = Enum.SurfaceType.Smooth
+        v8.TopSurface = Smooth_7
+        v8.BottomSurface = Smooth_8
+        v8.Parent = a1
+        SpotLight = Instance.new("SpotLight")
+        SpotLight.Range = 34
+        SpotLight.Brightness = 2.6
+        SpotLight.Color = u38
+        SpotLight.Face = Enum.NormalId.Bottom
+        SpotLight.Angle = 46
+        SpotLight.Shadows = true
+        SpotLight.Parent = v8
+        v1 = v7 * CFrame.new(0, 1.1, 10.5) * CFrame.Angles(-0.4363323129985824, 0, 0)
+        Metal_3 = Material.Metal
+        v8 = Instance.new("Part")
+        v8.Anchored = true
+        v8.CanCollide = false
+        v8.CanQuery = false
+        v8.CanTouch = false
+        SmoothPlastic_6 = Metal_3 or Material.SmoothPlastic
+        v8.Size = Vector3.new(9, 2.200000047683716, 0.30000001192092896)
+        v8.CFrame = v1
+        v8.Color = u33
+        v8.Material = SmoothPlastic_6
+        Smooth_9 = Enum.SurfaceType.Smooth
+        Smooth_10 = Enum.SurfaceType.Smooth
+        v8.TopSurface = Smooth_9
+        v8.BottomSurface = Smooth_10
+        v8.Parent = a1
+        a2.placards[i9] = (sign(v8, Enum.NormalId.Back, "-"))
+        pads = a2.pads
+        v3 = v7 * CFrame.new(0, 0.5, 0)
+        pads[i9] = v3 * CFrame.Angles(0, 3.141592653589793, 0)
+    end
+end
+
+local function buildArmory(a1, a2)
+    -- Line: 135
+    -- upvalues: u4 (val), room (val), u27 (val), Material (val), u33 (val), sign (val), u38 (val)
+    -- types: a1: userdata
+    local Metal_3, Metal_4, Metal_5, Neon, Part_3, Part_4, Part_5, Part_6, Part_7, PointLight, SmoothPlastic_10,
+        SmoothPlastic_11, SmoothPlastic_12, SmoothPlastic_13, SmoothPlastic_8, SmoothPlastic_9, Smooth_11, Smooth_12,
+        Smooth_13, Smooth_14, Smooth_15, Smooth_16, Smooth_17, Smooth_18, Smooth_19, Smooth_20, Smooth_21, Smooth_22,
+        WoodPlanks, v1, v2, v3, v4, v5, v6, v7, v8, v9
+    local v10 = u4 * CFrame.new(0, 0, 200)
+
+    room(a1, v10 * CFrame.new(0, 0, 5), 64, 50, 22)
+
+    local v11 = {4.5, 9.5, 14.5}
+    local v12 = nil
+    local v13 = nil
+
+    for i, j in v11, v12, v13 do
+        v9 = v10 * CFrame.new(0, j, -19.1)
+        Metal_3 = Material.Metal
+        Part_4 = Instance.new("Part")
+        Part_4.Anchored = true
+        Part_4.CanCollide = false
+        Part_4.CanQuery = false
+        Part_4.CanTouch = false
+        SmoothPlastic_10 = Metal_3 or Material.SmoothPlastic
+        Part_4.Size = Vector3.new(60, 0.30000001192092896, 0.6000000238418579)
+        Part_4.CFrame = v9
+        Part_4.Color = u27
+        Part_4.Material = SmoothPlastic_10
+        Smooth_15 = Enum.SurfaceType.Smooth
+        Smooth_16 = Enum.SurfaceType.Smooth
+        Part_4.TopSurface = Smooth_15
+        Part_4.BottomSurface = Smooth_16
+        Part_4.Parent = v1
+
+        for k = -27, 27, 3 do
+            if i == 1 or math.abs(k) > 11 then
+                v4 = v10 * CFrame.new(k, j + 1.8, -19.1) * CFrame.Angles(0.12, 0, 0)
+                Metal_4 = Material.Metal
+                Part_5 = Instance.new("Part")
+                Part_5.Anchored = true
+                Part_5.CanCollide = false
+                Part_5.CanQuery = false
+                Part_5.CanTouch = false
+                SmoothPlastic_11 = Metal_4 or Material.SmoothPlastic
+                Part_5.Size = Vector3.new(0.3499999940395355, 3, 0.5)
+                Part_5.CFrame = v4
+                Part_5.Color = u33
+                Part_5.Material = SmoothPlastic_11
+                Smooth_17 = Enum.SurfaceType.Smooth
+                Smooth_18 = Enum.SurfaceType.Smooth
+                Part_5.TopSurface = Smooth_17
+                Part_5.BottomSurface = Smooth_18
+                Part_5.Parent = v1
+                v5 = v4 * CFrame.new(0, -1.3, 0.1)
+                v6, v7, v8 = Color3.fromRGB(52, 48, 40)
+                Part_6 = Instance.new("Part")
+                Part_6.Anchored = true
+                Part_6.CanCollide = false
+                Part_6.CanQuery = false
+                Part_6.CanTouch = false
+                SmoothPlastic_12 = v7 or Material.SmoothPlastic
+                Part_6.Size = Vector3.new(0.36000001430511475, 0.8999999761581421, 0.75)
+                Part_6.CFrame = v5
+                Part_6.Color = v6
+                Part_6.Material = SmoothPlastic_12
+                Smooth_19 = Enum.SurfaceType.Smooth
+                Smooth_20 = Enum.SurfaceType.Smooth
+                Part_6.TopSurface = Smooth_19
+                Part_6.BottomSurface = Smooth_20
+
+                if v8 then
+                    Part_6.Shape = v8
+                end
+
+                Part_6.Parent = v1
+                v5 = v4 * CFrame.new(0, 0.1, 0.4)
+                Metal_5 = Material.Metal
+                Part_7 = Instance.new("Part")
+                Part_7.Anchored = true
+                Part_7.CanCollide = false
+                Part_7.CanQuery = false
+                Part_7.CanTouch = false
+                SmoothPlastic_13 = Metal_5 or Material.SmoothPlastic
+                Part_7.Size = Vector3.new(0.30000001192092896, 0.800000011920929, 0.3499999940395355)
+                Part_7.CFrame = v5
+                Part_7.Color = u33
+                Part_7.Material = SmoothPlastic_13
+                Smooth_21 = Enum.SurfaceType.Smooth
+                Smooth_22 = Enum.SurfaceType.Smooth
+                Part_7.TopSurface = Smooth_21
+                Part_7.BottomSurface = Smooth_22
+                Part_7.Parent = v1
+            end
+        end
+    end
+
+    v12 = v10 * CFrame.new(0, 12.6, -19.3)
+    local Metal = Material.Metal
+    v11 = Instance.new("Part")
+    v11.Anchored = true
+    v11.CanCollide = false
+    v11.CanQuery = false
+    v11.CanTouch = false
+    local SmoothPlastic = Metal or Material.SmoothPlastic
+    v11.Size = Vector3.new(20, 8, 0.4000000059604645)
+    v11.CFrame = v12
+    v11.Color = u33
+    v11.Material = SmoothPlastic
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    v11.TopSurface = Smooth
+    v11.BottomSurface = Smooth_2
+    v11.Parent = v1
+    v12, v13 = sign(v11, Enum.NormalId.Back, "-", "-")
+    v2.title = v12
+    v2.sub = v13
+    v12 = v10 * CFrame.new(0, 8.4, -19.05)
+    v13 = Color3.fromRGB(232, 160, 44)
+    local SmoothPlastic_2 = Material.SmoothPlastic
+    v11 = Instance.new("Part")
+    v11.Anchored = true
+    v11.CanCollide = false
+    v11.CanQuery = false
+    v11.CanTouch = false
+    local SmoothPlastic_3 = SmoothPlastic_2 or Material.SmoothPlastic
+    v11.Size = Vector3.new(20, 0.25, 0.30000001192092896)
+    v11.CFrame = v12
+    v11.Color = v13
+    v11.Material = SmoothPlastic_3
+    local Smooth_3 = Enum.SurfaceType.Smooth
+    local Smooth_4 = Enum.SurfaceType.Smooth
+    v11.TopSurface = Smooth_3
+    v11.BottomSurface = Smooth_4
+    v11.Parent = v1
+    v12 = {{-26, -15}, {-26, -11}, {26, -15}, {24, 22}}
+    v13 = nil
+    local v14 = nil
+
+    for n, m in v12, v13, v14 do
+        v3 = v10 * CFrame.new(m[1], 0, m[2]) * CFrame.new(0, 1.100000023841858, 0)
+        v4 = Color3.fromRGB(88, 92, 64)
+        WoodPlanks = Material.WoodPlanks
+        Part_3 = Instance.new("Part")
+        Part_3.Anchored = true
+        Part_3.CanCollide = false
+        Part_3.CanQuery = false
+        Part_3.CanTouch = false
+        SmoothPlastic_9 = WoodPlanks or Material.SmoothPlastic
+        Part_3.Size = Vector3.new(4, 2.200000047683716, 3)
+        Part_3.CFrame = v3
+        Part_3.Color = v4
+        Part_3.Material = SmoothPlastic_9
+        Smooth_13 = Enum.SurfaceType.Smooth
+        Smooth_14 = Enum.SurfaceType.Smooth
+        Part_3.TopSurface = Smooth_13
+        Part_3.BottomSurface = Smooth_14
+        Part_3.Parent = v1
+    end
+
+    v12 = v10 * CFrame.new(0, 0.2, 0)
+    local DiamondPlate = Material.DiamondPlate
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    local SmoothPlastic_4 = DiamondPlate or Material.SmoothPlastic
+    Part.Size = Vector3.new(34, 0.4000000059604645, 14)
+    Part.CFrame = v12
+    Part.Color = u27
+    Part.Material = SmoothPlastic_4
+    local Smooth_5 = Enum.SurfaceType.Smooth
+    local Smooth_6 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth_5
+    Part.BottomSurface = Smooth_6
+    Part.Parent = v1
+    v12 = v10 * CFrame.new(0, 0.42, 7)
+    v13 = Color3.fromRGB(232, 160, 44)
+    local SmoothPlastic_5 = Material.SmoothPlastic
+    local Part_2 = Instance.new("Part")
+    Part_2.Anchored = true
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CanTouch = false
+    local SmoothPlastic_6 = SmoothPlastic_5 or Material.SmoothPlastic
+    Part_2.Size = Vector3.new(34, 0.11999999731779099, 0.30000001192092896)
+    Part_2.CFrame = v12
+    Part_2.Color = v13
+    Part_2.Material = SmoothPlastic_6
+    local Smooth_7 = Enum.SurfaceType.Smooth
+    local Smooth_8 = Enum.SurfaceType.Smooth
+    Part_2.TopSurface = Smooth_7
+    Part_2.BottomSurface = Smooth_8
+    Part_2.Parent = v1
+    v13 = v10 * CFrame.new(0, 21.4, 4)
+    local Metal_2 = Material.Metal
+    v12 = Instance.new("Part")
+    v12.Anchored = true
+    v12.CanCollide = false
+    v12.CanQuery = false
+    v12.CanTouch = false
+    local SmoothPlastic_7 = Metal_2 or Material.SmoothPlastic
+    v12.Size = Vector3.new(3, 0.5, 3)
+    v12.CFrame = v13
+    v12.Color = u27
+    v12.Material = SmoothPlastic_7
+    local Smooth_9 = Enum.SurfaceType.Smooth
+    local Smooth_10 = Enum.SurfaceType.Smooth
+    v12.TopSurface = Smooth_9
+    v12.BottomSurface = Smooth_10
+    v12.Parent = v1
+    local SpotLight = Instance.new("SpotLight")
+    SpotLight.Range = 32
+    SpotLight.Brightness = 3
+    SpotLight.Color = u38
+    SpotLight.Face = Enum.NormalId.Bottom
+    SpotLight.Angle = 70
+    SpotLight.Shadows = true
+    SpotLight.Parent = v12
+    v13 = {-18, 18}
+    v14 = nil
+    local v15 = nil
+
+    for i5, i6 in v13, v14, v15 do
+        v3 = v10 * CFrame.new(i6, 20.4, 0)
+        Neon = Material.Neon
+        v12 = Instance.new("Part")
+        v12.Anchored = true
+        v12.CanCollide = false
+        v12.CanQuery = false
+        v12.CanTouch = false
+        SmoothPlastic_8 = Neon or Material.SmoothPlastic
+        v12.Size = Vector3.new(8, 0.30000001192092896, 1)
+        v12.CFrame = v3
+        v12.Color = u38
+        v12.Material = SmoothPlastic_8
+        Smooth_11 = Enum.SurfaceType.Smooth
+        Smooth_12 = Enum.SurfaceType.Smooth
+        v12.TopSurface = Smooth_11
+        v12.BottomSurface = Smooth_12
+        v12.Parent = v1
+        PointLight = Instance.new("PointLight")
+        PointLight.Range = 40
+        PointLight.Brightness = 0.9
+        PointLight.Color = u38
+        PointLight.Parent = v12
+    end
+
+    v2.stage = v10 * CFrame.new(0, 0.4, 1) * CFrame.Angles(0, 3.141592653589793, 0)
+end
+
+function v1.Build() -- Line: 164; upvalues: buildHall (val), buildArmory (val)
+    local Model = Instance.new("Model")
+    Model.Name = "BarracksSet"
+    local v1 = {model = Model, pads = {}, rings = {}, placards = {}}
+
+    buildHall(Model, v1)
+    buildArmory(Model, v1)
+
+    v1.squads = Instance.new("Folder")
+    v1.squads.Name = "Squads"
+    v1.squads.Parent = Model
+
+    return v1
+end
+
+return v1

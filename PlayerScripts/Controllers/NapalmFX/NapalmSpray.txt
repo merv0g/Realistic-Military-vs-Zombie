@@ -1,0 +1,659 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.NapalmFX.NapalmSpray
+-- Decompile time: 19.76 ms
+
+local Players = game:GetService("Players")
+game:GetService("RunService")
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Surface = require(script:WaitForChild("Surface"))
+local u37 = Color3.fromRGB(18, 15, 13)
+local u43 = Color3.fromRGB(58, 49, 41)
+local u49 = Color3.fromRGB(255, 104, 24)
+local u54 = Color3.fromRGB(8, 8, 10)
+local u59 = Color3.fromRGB(104, 90, 76)
+local u60 = {
+    high = {rays = 30, faces = 60, labels = 1200, per = 8},
+    low = {rays = 12, faces = 25, labels = 400, per = 4},
+}
+local v1 = {}
+local u64 = {}
+local u65 = {}
+local u66 = {}
+local u67 = 0
+local u68 = 0
+local u69 = 1
+local u70 = nil
+local u72 = RaycastParams.new()
+u72.FilterType = Enum.RaycastFilterType.Include
+
+local function hitOk(a1) -- Line: 36; types: a1: userdata?
+    if a1 and a1.Material ~= Enum.Material.Water and not a1.Instance:IsA("Terrain") then
+        local Instance_2 = a1.Instance
+        local v1 = Instance_2:IsA("BasePart")
+
+        if v1 then
+            v1 = false
+
+            if Instance_2.Transparency < 0.5 then
+                v1 = Instance_2.Material ~= Enum.Material.Water
+            end
+        end
+
+        return v1
+    end
+
+    return false
+end
+
+local function tintAt(a1) -- Line: 42; upvalues: u66 (val), u37 (val); types: a1: userdata
+    local v1 = u66[a1]
+    return v1.orig:Lerp(u37, (math.min(0.4, v1.n * 0.15)))
+end
+
+local function tintAdd(a1) -- Line: 47; upvalues: u66 (val), u37 (val); types: a1: userdata
+    local v1 = u66[a1]
+
+    if not v1 then
+        u66[a1] = {n = 0, orig = a1.Color}
+    end
+
+    v1.n = v1.n + 1
+    v1 = u66[a1]
+    a1.Color = v1.orig:Lerp(u37, (math.min(0.4, v1.n * 0.15)))
+end
+
+local function tintSub(a1) -- Line: 57; upvalues: u66 (val), u37 (val); types: a1: userdata
+    local v1 = u66[a1]
+
+    if not v1 then
+        return
+    end
+
+    v1.n = v1.n - 1
+
+    if not (v1.n <= 0) then
+        if a1.Parent then
+            local v2 = u66[a1]
+            a1.Color = v2.orig:Lerp(u37, (math.min(0.4, v2.n * 0.15)))
+        end
+
+        return
+    end
+
+    u66[a1] = nil
+
+    if not a1.Parent then
+        return
+    end
+
+    a1.Color = v1.orig
+end
+
+local function release(a1)
+    -- Line: 69
+    -- upvalues: u68 (ref), u65 (val), u67 (ref), u66 (val), u37 (val)
+    -- types: a1: table
+    local orig, rec, v1, v2, v3
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in a1.labs, v4, v5 do
+        j.l:Destroy()
+
+        u68 = u68 - 1
+        rec = j.rec
+        rec.n = rec.n - 1
+
+        if j.rec.n <= 0 then
+            j.rec.gui:Destroy()
+
+            v2 = u65[j.rec.part]
+
+            if v2 then
+                v2[j.rec.id] = nil
+            end
+
+            u67 = u67 - 1
+        end
+    end
+
+    for k, n2 in a1.tint do
+        v2 = u66[n2]
+
+        if v2 then
+            v2.n = v2.n - 1
+
+            if v2.n <= 0 then
+                u66[n2] = nil
+
+                if n2.Parent then
+                    n2.Color = v2.orig
+                end
+            elseif n2.Parent then
+                v3 = u66[n2]
+                orig = v3.orig
+                v1 = math.min(0.4, v3.n * 0.15)
+                n2.Color = orig:Lerp(u37, v1)
+            end
+        end
+    end
+end
+
+local function step(a1)
+    -- Line: 84
+    -- upvalues: GamePause (val), u69 (ref), u64 (val), u49 (val), u43 (val), release (val), u70 (ref)
+    -- types: a1: number
+    local age_3, l, l_2, v1, v2, v3, v4
+    local v5 = (GamePause.Dt(a1)) * u69
+
+    for i = #u64, 1, -1 do
+        v3 = u64[i]
+        v3.age = v3.age + v5
+
+        if v3.age < 9.5 and v3.nextEmb <= v3.age then
+            v4 = #v3.emb
+
+            if v4 > 0 then
+                v3.nextEmb = v3.age + 0.4
+                v4 = math.min(v3.age / 9, 1)
+
+                for j, k in v3.emb do
+                    l = k.l
+                    l_2 = k.l
+                    v1 = u49:Lerp(u43, v4 ^ 0.6)
+                    v2 = k.base + (0.5 - k.base) * v4
+                    l.ImageColor3 = v1
+                    l_2.ImageTransparency = v2
+                end
+            end
+        end
+
+        if not (v3.life <= v3.age) then
+            age_3 = v3.age
+
+            if v3.life - 12 <= age_3 and v3.nextFade <= v3.age then
+                v3.nextFade = v3.age + 0.5
+                v4 = (v3.age - (v3.life - 12)) / 12
+
+                for n, m in v3.labs do
+                    m.l.ImageTransparency = m.base + (1 - m.base) * v4
+                end
+            end
+        else
+            release(v3)
+            table.remove(u64, i)
+        end
+    end
+
+    if #u64 == 0 and u70 then
+        u70:Disconnect()
+
+        u70 = nil
+    end
+end
+
+local function getRec(a1, a2, a3) -- Line: 106; upvalues: u65 (val), u67 (ref), Surface (val); types: a1: userdata
+    local v1 = u65[a1]
+
+    if not v1 then
+        u65[a1] = {}
+    end
+
+    local v2 = v1[a2.id]
+
+    if v2 then
+        return v2
+    end
+
+    if a3.faces <= u67 then
+        return nil
+    end
+
+    local v3, v4 = Surface.Size(a1, a2)
+
+    if not (v3 < 0.5) and not (v4 < 0.5) then
+        local v5 = math.clamp(1500 / math.max(v3, v4), 1, 8)
+        local SurfaceGui = Instance.new("SurfaceGui")
+        local id = a2.id
+        local PixelsPerStud = Enum.SurfaceGuiSizingMode.PixelsPerStud
+        SurfaceGui.Name = "NapalmGraffiti"
+        SurfaceGui.Face = id
+        SurfaceGui.SizingMode = PixelsPerStud
+        SurfaceGui.PixelsPerStud = v5
+        local Sibling = Enum.ZIndexBehavior.Sibling
+        SurfaceGui.ClipsDescendants = true
+        SurfaceGui.LightInfluence = 0.3
+        SurfaceGui.ZIndexBehavior = Sibling
+        SurfaceGui.Parent = a1
+        v2 = {
+            n = 0,
+            gui = SurfaceGui,
+            part = a1,
+            id = a2.id,
+            W = v3,
+            H = v4,
+            pps = v5,
+        }
+        v1[a2.id] = v2
+        u67 = u67 + 1
+
+        return v2
+    end
+
+    return nil
+end
+
+local function marks(a1, a2, a3, a4, a5)
+    -- Line: 129
+    -- upvalues: u37 (val), u43 (val), u59 (val), u49 (val), u54 (val)
+    -- types: a1: vector, a2: vector, a3: vector, a4: number, a5: number
+    local v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12
+    local u5 = {}
+    local random = math.random
+
+    local function j(a1) -- Line: 132; upvalues: random (val); types: a1: number
+        return (random() * 2 - 1) * a1
+    end
+
+    local function sc(a1) -- Line: 133; upvalues: u37 (upval), u43 (upval); types: a1: number
+        return u37:Lerp(u43, a1)
+    end
+
+    local function m(a1_2, a2_2, a3_2, a4, a5, a6, a7)
+        -- Line: 134
+        -- upvalues: u5 (val), a1 (val), a2 (val), a3 (val)
+        -- types: a1_2: number, a2_2: number, a3_2: number, a4: number, a5: number, a6: userdata, a7: boolean?
+        table.insert(
+            u5,
+            {
+                along = true,
+                p = a1 + a2 * a1_2 + a3 * a2_2,
+                len = a3_2,
+                wid = a4,
+                base = a5,
+                col = a6,
+                ember = a7 == true,
+            }
+        )
+    end
+
+    for i = 1, 3 do
+        v2 = a4 * 0.1
+        v1 = (random() * 2 - 1) * v2
+        v3 = a5 * 0.1
+        v2 = (random() * 2 - 1) * v3
+        v3 = a5 * (1.7 + random() * 0.4)
+        v4 = a5 * (1.3 + random() * 0.3)
+        v5 = 0.62 + random() * 0.06
+
+        table.insert(
+            u5,
+            {
+                along = true,
+                ember = false,
+                p = a1 + a2 * v1 + a3 * v2,
+                len = v3,
+                wid = v4,
+                base = v5,
+                col = u59,
+            }
+        )
+    end
+
+    for j2 = 1, 9 do
+        v1 = (j2 + random() * 0.6) / 9 * 3.141592653589793 * 2
+        v2 = math.cos(v1) * a4 * 0.27
+        v3 = math.sin(v1) * a5 * 0.3
+        v4 = a4 * (0.26 + random() * 0.12)
+        v5 = a5 * (0.5 + random() * 0.22)
+        v6 = 0.18 + random() * 0.12
+        v9 = 0.2 + random() * 0.2
+        v10, v11 = u37:Lerp(u43, v9)
+
+        table.insert(
+            u5,
+            {
+                along = true,
+                p = a1 + a2 * v2 + a3 * v3,
+                len = v4,
+                wid = v5,
+                base = v6,
+                col = v10,
+                ember = v11 == true,
+            }
+        )
+    end
+
+    for k = 1, 3 do
+        v2 = a4 * 0.08
+        v1 = (random() * 2 - 1) * v2
+        v3 = a5 * 0.08
+        v2 = (random() * 2 - 1) * v3
+        v3 = a4 * (0.45 + random() * 0.15)
+        v4 = a5 * (0.6 + random() * 0.15)
+        v7, v8 = u37:Lerp(u43, 0)
+
+        table.insert(
+            u5,
+            {
+                along = true,
+                base = 0,
+                p = a1 + a2 * v1 + a3 * v2,
+                len = v3,
+                wid = v4,
+                col = v7,
+                ember = v8 == true,
+            }
+        )
+    end
+
+    for n = 1, 6 do
+        v2 = a4 * 0.2
+        v1 = (random() * 2 - 1) * v2
+        v3 = a5 * 0.6
+        v2 = (random() * 2 - 1) * v3
+        v3 = a4 * (0.55 + random() * 0.4)
+        v4 = a5 * (0.09 + random() * 0.05)
+        v5 = 0.15 + random() * 0.15
+        v8, v9 = u37:Lerp(u43, 0.3)
+
+        table.insert(
+            u5,
+            {
+                along = true,
+                p = a1 + a2 * v1 + a3 * v2,
+                len = v3,
+                wid = v4,
+                base = v5,
+                col = v8,
+                ember = v9 == true,
+            }
+        )
+    end
+
+    for m2 = 1, 8 do
+        v12 = (m2 + random() * 0.5) / 8 * 3.141592653589793 * 2
+        v1 = math.cos(v12) * a4 * 0.4
+        v2 = math.sin(v12) * a5 * 0.42
+        v3 = a5 * (0.34 + random() * 0.2)
+        v4 = a5 * (0.16 + random() * 0.08)
+        v5 = 0.05 + random() * 0.12
+
+        table.insert(
+            u5,
+            {
+                along = true,
+                ember = true,
+                p = a1 + a2 * v1 + a3 * v2,
+                len = v3,
+                wid = v4,
+                base = v5,
+                col = u49,
+            }
+        )
+    end
+
+    for i5 = 1, 6 do
+        v3 = {along = false, base = 0.1, ember = false}
+        v8 = a4 * 0.18
+        v5 = a1 + a2 * ((random() * 2 - 1) * v8)
+        v8 = a5 * 0.18
+        v3.p = v5 + a3 * ((random() * 2 - 1) * v8)
+        v3.len = a5 * (0.2 + random() * 0.15)
+        v3.wid = a5 * (0.12 + random() * 0.08)
+        v3.col = u54
+
+        table.insert(u5, v3)
+    end
+
+    for i6 = 1, 10 do
+        v3 = {along = false, base = 0.05, ember = true}
+        v8 = a4 * 0.3
+        v5 = a1 + a2 * ((random() * 2 - 1) * v8)
+        v8 = a5 * 0.3
+        v3.p = v5 + a3 * ((random() * 2 - 1) * v8)
+        v3.len = 6 + random() * 6
+        v3.wid = 0.15 + random() * 0.1
+        v3.col = u49
+
+        table.insert(u5, v3)
+    end
+
+    return u5
+end
+
+local function stamp(a1, a2, a3, a4, a5, a6)
+    -- Line: 151
+    -- upvalues: u68 (ref), Surface (val)
+    -- types: a1: table, a3: table, a5: table, a6: vector
+    if a2.labels <= u68 then
+        return
+    end
+
+    local part = a3.part
+    local v1, v2 = Surface.UV(part, a4, a5.p, a3.W, a3.H)
+    local v3 = math.max(a5.len, a5.wid) * 0.5
+
+    if not (v1 < -v3)
+        and not (v2 < -v3)
+        and not (a3.W + v3 < v1)
+        and not (a3.H + v3 < v2) then
+        local v4, v5
+        local v6 = math.random() * 360
+        local len_2 = a5.len
+        local wid_2 = a5.wid
+        local col = a5.col
+
+        if a5.along then
+            v4 = part.CFrame:VectorToObjectSpace(a6)
+            v5 = v4:Dot(a4.right)
+            local v7 = -v4:Dot(a4.up)
+
+            if not (0.09 < v5 * v5 + v7 * v7) then
+                len_2 = wid_2
+            else
+                v6 = math.deg((math.atan2(v7, v5)))
+            end
+
+            v6 = v6 + (math.random() - 0.5) * 20
+        end
+
+        local v8 = Instance.new("ImageLabel")
+        local base = a5.base
+        v8.BackgroundTransparency = 1
+        v8.Image = "rbxasset://textures/particles/smoke_main.dds"
+        v8.ImageTransparency = base
+        v8.ImageColor3 = col
+        v4 = Vector2.new(0.5, 0.5)
+        v5 = UDim2.fromOffset(v1 * a3.pps, v2 * a3.pps)
+        v8.AnchorPoint = v4
+        v8.Position = v5
+        v8.Rotation = v6
+        v8.Size = UDim2.fromOffset(len_2 * a3.pps, wid_2 * a3.pps)
+        v8.Parent = a3.gui
+        a3.n = a3.n + 1
+        u68 = u68 + 1
+
+        table.insert(
+            a1.labs,
+            {l = v8, base = if not a5.ember then a5.base else 0.5, rec = a3}
+        )
+
+        if a5.ember then
+            table.insert(
+                a1.emb,
+                {l = v8, base = a5.base, rec = a3}
+            )
+        end
+    end
+end
+
+function v1.Add(a1, a2, a3, a4, a5, a6)
+    -- Line: 177
+    -- upvalues: Players (val), u60 (val), u64 (val), u72 (val), u68 (ref), u67 (ref), release (val), hitOk (val)
+    -- upvalues: Surface (val), u66 (val), u37 (val), marks (val), getRec (val), stamp (val), u70 (ref), GamePause (val)
+    -- upvalues: step (val)
+    -- types: a1: vector, a2: vector, a3: number, a4: number, a5: number, a6: number
+    local Instance_2, Unit, low, v1, v2, v3, v4, v5, v6, v7, v8, v9
+    local v10 = math.floor((if Players.LocalPlayer:GetAttribute("GraphicsQuality") ~= "LOW" then u60.high else u60.low).rays * 0.5)
+    local v11 = Vector3.new(a2.X, 0, a2.Z)
+    v11 = (if not (0.1 < v11.Magnitude) then Vector3.new(1, 0, 0) else v11.Unit):Cross((Vector3.new(0, 1, 0)))
+    local Map = workspace:FindFirstChild("Map")
+
+    if not Map then
+        return
+    end
+
+    local v12 = u64
+
+    for i, j in v12 do
+        if j.age < j.life - 12 then
+            v2 = a1 - j.c
+            v3 = (v2:Dot(j.d)) / (j.L * 0.5)
+            v4 = (v2:Dot((j.d:Cross((Vector3.new(0, 1, 0)))))) / (j.W * 0.5)
+
+            if v3 * v3 + v4 * v4 < 0.5 then
+                return
+            end
+        end
+    end
+
+    u72.FilterDescendantsInstances = {Map}
+    local v13, v14, v15, v16 = a6, a1, a3, a4
+
+    while true do
+        v12 = u68
+
+        if low.labels - low.per * 46 < v12 then
+            if not (#u64 > 0) then
+                break
+            end
+        else
+            v12 = u67
+
+            if not (low.faces - 10 < v12) or not (#u64 > 0) then
+                break
+            end
+        end
+
+        release(u64[1])
+        table.remove(u64, 1)
+    end
+
+    local v17 = {
+        age = 0,
+        nextFade = 0,
+        nextEmb = 0,
+        life = v13,
+        c = v14,
+    }
+    v17.labs = {}
+    v17.tint = {}
+    v17.emb = {}
+    v17.d = Unit
+    v17.L = v15
+    v17.W = v16
+    v12 = {}
+    local v18 = {}
+    local v19 = {}
+    local random = math.random
+    local v20 = 0
+    v2 = v10 * 3
+
+    for k = 1, v2 do
+        if v10 <= v20 then
+            break
+        end
+
+        v5 = (random() * 2 - 1) * v15 / 2
+        v6 = (random() * 2 - 1) * v16 / 2
+        v7 = (v5 / (v15 / 2)) ^ 2 + (v6 / (v16 / 2)) ^ 2
+
+        if not (v7 > 1) then
+            v7 = (Unit * (random() - 0.5) + v11 * (random() - 0.5)) * 9
+            v8 = workspace:Raycast(v14 + Unit * v5 + v11 * v6 + Vector3.new(0, 10, 0), Vector3.new(v7.X, -24, v7.Z), u72)
+
+            if hitOk(v8) then
+                v20 = v20 + 1
+                Instance_2 = v8.Instance
+
+                if Instance_2:IsA("Part") then
+                    v6 = Surface.Of(Instance_2, v8.Normal)
+
+                    if v6 then
+                        v9 = v12[Instance_2] or {}
+                        v12[Instance_2] = v9
+
+                        if not v12[Instance_2][v6.id] then
+                            v12[Instance_2][v6.id] = true
+                            table.insert(
+                                v18,
+                                {
+                                    part = Instance_2,
+                                    f = v6,
+                                    dist = (v8.Position - v14).Magnitude,
+                                }
+                            )
+                        end
+                    end
+                end
+
+                if not v19[Instance_2]
+                    and (math.max(Instance_2.Size.X, Instance_2.Size.Y, Instance_2.Size.Z))
+                        <= 14 then
+                    v19[Instance_2] = true
+                    v8 = u66[Instance_2]
+
+                    if not v8 then
+                        u66[Instance_2] = {n = 0, orig = Instance_2.Color}
+                    end
+
+                    v8.n = v8.n + 1
+                    v8 = u66[Instance_2]
+                    Instance_2.Color = v8.orig:Lerp(u37, (math.min(0.4, v8.n * 0.15)))
+
+                    table.insert(v17.tint, Instance_2)
+                end
+            end
+        end
+    end
+
+    table.sort(
+        v18,
+        function(a1, a2) -- Line: 228
+            return a1.dist < a2.dist
+        end
+    )
+
+    v20 = marks(v14, Unit, v11, v15, v16)
+
+    for n2 = 1, (math.min(#v18, low.per)) do
+        v1 = getRec(v18[n2].part, v18[n2].f, low)
+
+        if v1 then
+            for m, i5 in v20 do
+                stamp(v17, low, v1, v18[n2].f, i5, Unit)
+            end
+        end
+    end
+
+    table.insert(u64, v17)
+
+    if not u70 then
+        u70 = GamePause.Heartbeat:Connect(step)
+    end
+end
+
+function v1.SetWash(a1) -- Line: 240; upvalues: u69 (ref); types: a1: number
+    u69 = math.max(0, a1)
+end
+
+function v1.WashArea(a1, a2, a3) -- Line: 242; upvalues: u64 (val); types: a1: vector, a2: number, a3: number
+    for i, j in u64 do
+        if (j.c - a1).Magnitude <= a2 + 40 then
+            j.age = j.age + a3
+        end
+    end
+end
+
+return v1

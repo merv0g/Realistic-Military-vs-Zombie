@@ -1,0 +1,245 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.Boot
+-- Decompile time: 7.48 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local u15 = {LIMIT = 10, Steps = {}}
+local u20 = RunService:IsServer()
+local u22 = if not u20 then "client" else "server"
+local u24 = os.clock()
+
+local function holder() -- Line: 21; upvalues: u20 (val), Players (val)
+    if u20 then
+        return game:GetService("ServerScriptService")
+    end
+
+    local LocalPlayer = Players.LocalPlayer
+
+    return LocalPlayer:FindFirstChildOfClass("PlayerScripts") or LocalPlayer
+end
+
+local function bump(a1) -- Line: 27; upvalues: u20 (val), Players (val); types: a1: string
+    local ServerScriptService
+
+    if not u20 then
+        local LocalPlayer = Players.LocalPlayer
+        ServerScriptService = LocalPlayer:FindFirstChildOfClass("PlayerScripts") or LocalPlayer
+    else
+        ServerScriptService = game:GetService("ServerScriptService")
+    end
+
+    ServerScriptService:SetAttribute(a1, ((tonumber((ServerScriptService:GetAttribute(a1)))) or 0) + 1)
+end
+
+local function add(a1, a2) -- Line: 32; upvalues: u20 (val), Players (val); types: a1: string, a2: string
+    local ServerScriptService
+
+    if not u20 then
+        local LocalPlayer = Players.LocalPlayer
+        ServerScriptService = LocalPlayer:FindFirstChildOfClass("PlayerScripts") or LocalPlayer
+    else
+        ServerScriptService = game:GetService("ServerScriptService")
+    end
+
+    local Attribute = ServerScriptService:GetAttribute(a1)
+    ServerScriptService:SetAttribute(a1, if type(Attribute) ~= "string" then a2 else if Attribute == "" then a2 else Attribute .. ", " .. a2)
+end
+
+local function report(a1, a2)
+    -- Line: 39
+    -- upvalues: u22 (val), u20 (val), ReplicatedStorage (val)
+    -- types: a1: string, a2: string
+    warn(("[Boot] %s step %s %s"):format(u22, a1, a2))
+
+    local u20_2 = (a2:match("^[^\n]*") or a2):sub(1, 180)
+
+    if u20 then
+        pcall(function() -- Line: 43; upvalues: a1 (val), u20_2 (val)
+            local Managers = (game:GetService("ServerScriptService")):FindFirstChild("Managers")
+            local ErrorReport = Managers and Managers:FindFirstChild("ErrorReport")
+
+            if ErrorReport then
+                (require(ErrorReport)).Record("Server", "Boot." .. a1, u20_2)
+            end
+        end)
+        return
+    end
+
+    task.spawn(function() -- Line: 49; upvalues: ReplicatedStorage (upval), a1 (val), u20_2 (val)
+        local Remotes = ReplicatedStorage:WaitForChild("Remotes", 60)
+        local ErrorReport = Remotes
+
+        if ErrorReport then
+            ErrorReport = Remotes:WaitForChild("ErrorReport", 60)
+        end
+
+        if ErrorReport then
+            pcall(function() -- Line: 52; upvalues: ErrorReport (val), a1 (upval), u20_2 (upval)
+                ErrorReport:FireServer("Boot." .. a1, u20_2)
+            end)
+        end
+    end)
+end
+
+function u15.Run(a1, a2, a3)
+    -- Line: 57
+    -- upvalues: RunService (val), u15 (val), u20 (val), Players (val), u22 (val), report (val)
+    -- types: a1: string, a2: function, a3: number?
+    local ServerScriptService
+
+    if RunService:IsStudio() then
+        local u7 = a2
+
+        if workspace:GetAttribute("BootTestFail") == a1 then
+            function a2() -- Line: 60
+                error("boot-robust test failure")
+            end
+        end
+
+        if workspace:GetAttribute("BootTestHang") == a1 then
+            function a2() -- Line: 61; upvalues: u7 (val)
+                task.wait(15)
+                u7()
+            end
+        end
+    end
+
+    local u22_2 = {Name = a1}
+    table.insert(u15.Steps, u22_2)
+
+    if not u20 then
+        local LocalPlayer = Players.LocalPlayer
+        ServerScriptService = LocalPlayer:FindFirstChildOfClass("PlayerScripts") or LocalPlayer
+    else
+        ServerScriptService = game:GetService("ServerScriptService")
+    end
+
+    ServerScriptService:SetAttribute("BootSteps", ((tonumber((ServerScriptService:GetAttribute("BootSteps")))) or 0) + 1)
+
+    local u56 = os.clock()
+    local u57 = false
+
+    task.spawn(function()
+        -- Line: 68
+        -- upvalues: a2 (ref), u57 (ref), u22_2 (val), u56 (val), u20 (upval), Players (upval), u22 (upval), a1 (val)
+        -- upvalues: report (upval)
+        local ServerScriptService_2
+        local success, result = xpcall(
+            a2,
+            function(a1) -- Line: 69
+                return (tostring(a1)) .. "\n" .. debug.traceback(nil, 2)
+            end
+        )
+        u57 = true
+        local v1 = (os.clock()) - u56
+        u22_2.Ok = success
+        u22_2.Secs = v1
+
+        if success then
+            local ServerScriptService
+
+            if not u20 then
+                local LocalPlayer = Players.LocalPlayer
+                ServerScriptService = LocalPlayer:FindFirstChildOfClass("PlayerScripts") or LocalPlayer
+            else
+                ServerScriptService = game:GetService("ServerScriptService")
+            end
+
+            ServerScriptService:SetAttribute("BootOk", ((tonumber((ServerScriptService:GetAttribute("BootOk")))) or 0) + 1)
+
+            if not u22_2.Late then
+                return
+            end
+
+            warn(("[Boot] %s step %s finished late after %.1f s"):format(u22, a1, u22_2.Secs))
+
+            return
+        end
+
+        local v2 = a1
+
+        if not u20 then
+            local LocalPlayer_2 = Players.LocalPlayer
+            ServerScriptService_2 = LocalPlayer_2:FindFirstChildOfClass("PlayerScripts") or LocalPlayer_2
+        else
+            ServerScriptService_2 = game:GetService("ServerScriptService")
+        end
+
+        local Attribute_2 = ServerScriptService_2:GetAttribute("BootFail")
+        ServerScriptService_2:SetAttribute("BootFail", if type(Attribute_2) ~= "string" then v2 else if Attribute_2 == "" then v2 else Attribute_2 .. ", " .. v2)
+        report(a1, "failed: " .. tostring(result))
+    end)
+
+    local LIMIT = a3 or u15.LIMIT
+
+    while not u57 do
+        if not (os.clock() - u56 < LIMIT) then
+            break
+        end
+
+        task.wait()
+    end
+
+    if not u57 then
+        local ServerScriptService_2
+        u22_2.Late = true
+
+        if not u20 then
+            local LocalPlayer_2 = Players.LocalPlayer
+            ServerScriptService_2 = LocalPlayer_2:FindFirstChildOfClass("PlayerScripts") or LocalPlayer_2
+        else
+            ServerScriptService_2 = game:GetService("ServerScriptService")
+        end
+
+        local Attribute_2 = ServerScriptService_2:GetAttribute("BootStuck")
+        ServerScriptService_2:SetAttribute("BootStuck", if type(Attribute_2) ~= "string" then a1 else if Attribute_2 == "" then a1 else Attribute_2 .. ", " .. a1)
+        report(a1, ("still running after %d s - booting the rest"):format(LIMIT))
+    end
+end
+
+function u15.Finish() -- Line: 89; upvalues: u20 (val), Players (val), u15 (val), u24 (val), u22 (val)
+    local ServerScriptService
+
+    if not u20 then
+        local LocalPlayer = Players.LocalPlayer
+        ServerScriptService = LocalPlayer:FindFirstChildOfClass("PlayerScripts") or LocalPlayer
+    else
+        ServerScriptService = game:GetService("ServerScriptService")
+    end
+
+    local v1 = 0
+    local v2 = {}
+    local v3 = {}
+    local v4 = {}
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in u15.Steps, v5, v6 do
+        if j.Ok == true then
+            v1 = v1 + 1
+        elseif j.Ok ~= false then
+            table.insert(v4, j.Name)
+        else
+            table.insert(v3, j.Name)
+        end
+
+        if j.Secs and 1 <= j.Secs then
+            table.insert(v2, (("%s %.1f"):format(j.Name, j.Secs)))
+        end
+    end
+
+    ServerScriptService:SetAttribute("BootSecs", (math.floor(((os.clock()) - u24) * 10 + 0.5)) / 10)
+    ServerScriptService:SetAttribute("BootSlow", (table.concat(v2, ", ")))
+    ServerScriptService:SetAttribute("BootDone", true)
+
+    local _print = print
+    local v7 = #u15.Steps
+    local v8 = if not (#v3 > 0) then "" else " | FAILED: " .. table.concat(v3, ", ")
+    local v9 = if not (#v4 > 0) then "" else " | still running: " .. table.concat(v4, ", ")
+    local v10 = if not (#v2 > 0) then "" else " | slow: " .. table.concat(v2, ", ")
+
+    _print(("[Boot] %s: %d/%d steps ok in %.1f s%s%s%s"):format(u22, v1, v7, os.clock() - u24, v8, v9, v10))
+end
+
+return u15

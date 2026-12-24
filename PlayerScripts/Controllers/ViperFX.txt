@@ -1,0 +1,130 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ViperFX
+-- Decompile time: 3.23 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("RunService")
+
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local ChinGun = require(script:WaitForChild("ChinGun"))
+local v1 = {}
+local u36 = {}
+
+local function track(a1) -- Line: 21; upvalues: u36 (val), ChinGun (val); types: a1: userdata
+    if a1:IsA("Model") and a1:GetAttribute("AttackHelo") == true then
+        local Fuselage = a1:WaitForChild("Fuselage", 10)
+
+        if not Fuselage then
+            return
+        end
+
+        u36[a1] = {
+            spin = 0,
+            a = 0,
+            b = 0,
+            model = a1,
+            main = Fuselage:FindFirstChild("MainRotorMotor"),
+            tail = Fuselage:FindFirstChild("TailRotorMotor"),
+            light = a1:FindFirstChild("AntiCollisionLight"),
+        }
+        local v1 = ChinGun.new(a1)
+
+        if u36[a1] then
+            u36[a1].gun = v1
+        end
+    end
+end
+
+local function step(a1) -- Line: 37; upvalues: GamePause (val), u36 (val), SoundController (val); types: a1: number
+    local Attribute, v1, v2, v3, v4
+    local v5 = GamePause.Now()
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in u36, v6, v7 do
+        if i.Parent then
+            Attribute = i:GetAttribute("ViperState")
+            v4 = true
+
+            if Attribute ~= "Launching" then
+                v4 = true
+
+                if Attribute ~= "Loiter" then
+                    v4 = true
+
+                    if Attribute ~= "RTB" then
+                        v4 = true
+
+                        if Attribute ~= "Piloted" then
+                            v4 = i:GetAttribute("CineSpin") == true
+                        end
+                    end
+                end
+            end
+
+            v3 = if not v4 then -0.21 else 0.35
+            v2 = j.spin + v3 * v1
+            j.spin = math.clamp(v2, 0, 1)
+            j.a = (j.a + j.spin * 26 * v1) % 6.283185307179586
+            j.b = (j.b + j.spin * 70 * v1) % 6.283185307179586
+
+            if j.main then
+                j.main.Transform = CFrame.Angles(0, j.a, 0)
+            end
+
+            if j.tail then
+                j.tail.Transform = CFrame.Angles(j.b, 0, 0)
+            end
+
+            if j.gun then
+                j.gun:Step(v1)
+            end
+
+            if j.light then
+                j.light.Transparency = if not v4 then 0.85 else if not (v5 % 1.2 < 0.12) then 0.85 else 0
+            end
+
+            if not (0.05 < j.spin) or j.sound then
+                if j.spin <= 0.05 and j.sound then
+                    j.sound:Destroy()
+
+                    j.sound = nil
+                end
+            elseif i.PrimaryPart then
+                j.sound = SoundController.AttachLoop("HeliRotor", i.PrimaryPart)
+            elseif j.spin <= 0.05 and j.sound then
+                j.sound:Destroy()
+
+                j.sound = nil
+            end
+
+            if j.sound then
+                j.sound.PlaybackSpeed = j.spin * 0.5 + 0.7
+                j.sound.Volume = j.spin * 0.9
+            end
+        else
+            if j.sound then
+                j.sound:Destroy()
+            end
+
+            u36[i] = nil
+        end
+    end
+end
+
+function v1.Init() -- Line: 77; upvalues: track (val), GamePause (val), step (val)
+    task.spawn(function() -- Line: 78; upvalues: track (upval)
+        local AirSupport = workspace:WaitForChild("AirSupport")
+
+        for i, j in AirSupport:GetChildren() do
+            task.spawn(track, j)
+        end
+
+        AirSupport.ChildAdded:Connect(function(a1) -- Line: 83; upvalues: track (upval)
+            task.spawn(track, a1)
+        end)
+    end)
+
+    GamePause.RenderStepped:Connect(step)
+end
+
+return v1

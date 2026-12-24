@@ -1,0 +1,72 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.FlyoverFX
+-- Decompile time: 2.27 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local CollectionService = game:GetService("CollectionService")
+
+game:GetService("RunService")
+
+local v1 = {}
+local u26 = {}
+
+local function track(a1) -- Line: 16; upvalues: u26 (val); types: a1: userdata
+    if a1:IsA("Model") and a1:IsDescendantOf(workspace) then
+        u26[a1] = (a1:FindFirstChild("AntiCollisionLight"))
+
+        if a1.PrimaryPart then
+            require(script.Parent:WaitForChild("SoundController")).AttachLoop("JetEngine", a1.PrimaryPart)
+        end
+    end
+end
+
+local function step() -- Line: 25; upvalues: u26 (val), GamePause (val)
+    local Attribute, Attribute_2, PrimaryPart, v1, v2, v3, v4
+
+    if next(u26) == nil then
+        return
+    end
+
+    local v5 = GamePause.ServerNow()
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in u26, v6, v7 do
+        PrimaryPart = i.PrimaryPart
+        v3 = i:GetAttribute("FlyFrom")
+        Attribute = i:GetAttribute("FlyTo")
+        v4 = i:GetAttribute("FlyStart")
+        Attribute_2 = i:GetAttribute("FlyTime")
+
+        if not i.Parent then
+            u26[i] = nil
+        elseif PrimaryPart
+            and typeof(v3) == "Vector3"
+            and typeof(Attribute) == "Vector3"
+            and type(v4) == "number"
+            and type(Attribute_2) == "number" then
+            v1 = v3:Lerp(Attribute, (math.clamp((v5 - v4) / Attribute_2, 0, 1)))
+            PrimaryPart.CFrame = CFrame.lookAt(v1, v1 + (Attribute - v3))
+
+            if j then
+                v2 = if not (v5 % 1.3 < 0.14) then 0.85 else 0
+                j.Transparency = v2
+            end
+        end
+    end
+end
+
+function v1.Init() -- Line: 46; upvalues: CollectionService (val), track (val), u26 (val), GamePause (val), step (val)
+    (CollectionService:GetInstanceAddedSignal("C17")):Connect(track)
+
+    ;(CollectionService:GetInstanceRemovedSignal("C17")):Connect(function(a1) -- Line: 48; upvalues: u26 (upval)
+        u26[a1] = nil
+    end)
+
+    for i, j in CollectionService:GetTagged("C17") do
+        track(j)
+    end
+
+    GamePause.RenderStepped:Connect(step)
+end
+
+return v1

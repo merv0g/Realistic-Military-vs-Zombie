@@ -1,0 +1,83 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.PhotoMode.Public
+-- Decompile time: 2.05 ms
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local u10 = {}
+local v1 = Vector2.new(1, 0)
+local v2 = UDim2.new(1, -12, 0, 14)
+u10.ANCHOR = v1
+u10.POS = v2
+u10.ORDER = 40
+u10.HINT = "PHOTO MODE  WASD/QE fly - RMB look - MMB pan - wheel FOV - Shift fast / Ctrl slow - Enter capture - O / Esc exit"
+local LocalPlayer = Players.LocalPlayer
+
+function u10.Allowed() -- Line: 18; upvalues: UserInputService (val)
+    return UserInputService.KeyboardEnabled and UserInputService.MouseEnabled
+end
+
+function u10.Blocked() -- Line: 22; upvalues: LocalPlayer (val)
+    local v1 = true
+
+    if LocalPlayer:GetAttribute("InCinematic") ~= true then
+        v1 = true
+
+        if LocalPlayer:GetAttribute("CinematicGateBound") ~= true then
+            v1 = LocalPlayer:GetAttribute("Teleporting") == true
+        end
+    end
+
+    return v1
+end
+
+function u10.Hooks(a1, a2, a3)
+    -- Line: 27
+    -- upvalues: u10 (val), LocalPlayer (val)
+    -- types: a1: function, a2: function, a3: userdata
+    local function kick() -- Line: 28; upvalues: a2 (val), a1 (val)
+        if a2() then
+            a1()
+        end
+    end
+
+    ;(a3:GetPropertyChangedSignal("Visible")):Connect(function() -- Line: 33; upvalues: a3 (val), u10 (upval)
+        if a3.Visible and u10.Blocked() then
+            a3.Visible = false
+        end
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(kick)
+
+    for i, j in {"InCinematic", "CinematicGateBound", "Teleporting"} do
+        (LocalPlayer:GetAttributeChangedSignal(j)):Connect(function()
+            -- Line: 29
+            -- upvalues: u10 (upval), a2 (val), a1 (val), a3 (val)
+            if u10.Blocked() and a2() then
+                a1()
+            end
+
+            if not a2() then
+                a3.Visible = not u10.Blocked()
+            end
+        end)
+    end
+
+    LocalPlayer.OnTeleport:Connect(function(a1_2) -- Line: 38; upvalues: a2 (val), a1 (val)
+        if a1_2 == Enum.TeleportState.Started and a2() then
+            a1()
+        end
+    end)
+
+    LocalPlayer.CharacterAdded:Connect(kick)
+    LocalPlayer.CharacterRemoving:Connect(kick)
+
+    if u10.Blocked() and a2() then
+        a1()
+    end
+
+    if not a2() then
+        a3.Visible = not u10.Blocked()
+    end
+end
+
+return u10

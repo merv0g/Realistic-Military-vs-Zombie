@@ -1,0 +1,16 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.RadioVoiceConfig
+-- Decompile time: 0.38 ms
+
+return {
+    InlandNoCarrier = {
+        Callsign = "AIR BOSS",
+        Tone = "info",
+        Text = "We're out of carrier range, Commander. Airfield assets only, but the fleet's Tomahawks still reach the target.",
+        SoundId = "rbxassetid://116855940990663",
+    },
+    InlandTanker = {
+        Callsign = "AIR BOSS",
+        Tone = "info",
+        Text = "Long way from the boat, Commander, but the tankers are up. Your carrier jets can make it - figure thirty seconds of transit each way. Tomahawks still reach the target too.",
+    },
+}

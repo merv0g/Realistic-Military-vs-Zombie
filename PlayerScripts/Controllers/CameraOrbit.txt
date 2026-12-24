@@ -1,0 +1,100 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CameraOrbit
+-- Decompile time: 2.63 ms
+
+local UserInputService = game:GetService("UserInputService")
+local v1 = {}
+local u6 = false
+local u7 = 0
+local u9 = RaycastParams.new()
+u9.FilterType = Enum.RaycastFilterType.Exclude
+u9.IgnoreWater = true
+
+function v1.Held() -- Line: 18; upvalues: u6 (ref)
+    return u6
+end
+
+function v1.Step(a1) -- Line: 23; upvalues: u6 (ref), UserInputService (val), u7 (ref); types: a1: number
+    if not u6 then
+        return 0
+    end
+
+    local MouseDelta = UserInputService:GetMouseDelta()
+    u7 = math.clamp(a1 + u7 - MouseDelta.Y * 0.004, 0.5235987755982988, 1.3089969389957472)
+        - a1
+
+    return -MouseDelta.X * 0.006
+end
+
+function v1.Pitch(a1) -- Line: 30; upvalues: u7 (ref); types: a1: number
+    return (math.clamp(a1 + u7, 0.5235987755982988, 1.3089969389957472))
+end
+
+function v1.AntiClip(a1, a2) -- Line: 35; upvalues: u9 (val); types: a1: vector, a2: userdata
+    local v1
+    local Position = a2.Position
+    local v2 = a1 + Vector3.new(0, 2, 0)
+    local v3 = Position - v2
+
+    if v3.Magnitude < 6 then
+        return a2
+    end
+
+    local Character = game:GetService("Players").LocalPlayer.Character
+
+    if not Character then
+        v1 = {}
+    else
+        v1 = {}
+        local Units = workspace:FindFirstChild("Units")
+        v1[1] = Character
+        v1[2] = Units
+        v1[3] = workspace:FindFirstChild("Zombies")
+    end
+
+    u9.FilterDescendantsInstances = v1
+    local v4 = workspace:Raycast(v2, v3, u9)
+
+    if v4 and v4.Instance.CanCollide then
+        local v5 = math.max(6, (v4.Position - v2).Magnitude - 1.5)
+        return a2 - a2.Position + (v2 + v3.Unit * v5)
+    end
+
+    return a2
+end
+
+function v1.WheelThrough() -- Line: 52; upvalues: UserInputService (val)
+    local v1 = (UserInputService:GetMouseLocation()) - game:GetService("GuiService"):GetGuiInset()
+    local v2 = false
+
+    for i, j in (game:GetService("Players")).LocalPlayer.PlayerGui:GetGuiObjectsAtPosition(v1.X, v1.Y) do
+        if j:IsA("ScrollingFrame") then
+            return false
+        end
+
+        if j:GetAttribute("WheelThrough") == true then
+            v2 = true
+        end
+    end
+
+    return v2
+end
+
+function v1.Init() -- Line: 62; upvalues: UserInputService (val), u6 (ref)
+    UserInputService.InputBegan:Connect(function(a1, a2) -- Line: 63; upvalues: u6 (upval)
+        if not a2 and a1.UserInputType == Enum.UserInputType.MouseButton3 then
+            u6 = true
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1) -- Line: 66; upvalues: u6 (upval)
+        if a1.UserInputType == Enum.UserInputType.MouseButton3 then
+            u6 = false
+        end
+    end)
+
+    UserInputService.WindowFocusReleased:Connect(function() -- Line: 69; upvalues: u6 (upval)
+        u6 = false
+    end)
+end
+
+return v1

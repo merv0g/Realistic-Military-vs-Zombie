@@ -1,0 +1,444 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroShotsAir
+-- Decompile time: 14.30 ms
+
+local v1
+local Debris = game:GetService("Debris")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local AirWingPath = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("AirWingPath"))
+local u28 = require(script.Parent:WaitForChild("DeckShooterAnim"))
+local RadiomanAnim = require(script.Parent:WaitForChild("RadiomanAnim"))
+local v2 = {}
+local u38 = nil
+local u39 = nil
+
+local function jetPos(a1) -- Line: 29; upvalues: u38 (ref), u39 (ref), AirWingPath (val); types: a1: userdata
+    if not a1.Parent then
+        return nil
+    end
+
+    local Attribute = a1:GetAttribute("WingPlan")
+
+    if typeof(Attribute) == "string" then
+        if Attribute ~= u38 then
+            local v1 = AirWingPath.Decode(Attribute)
+            u38 = Attribute
+            u39 = v1
+        end
+
+        if u39 then
+            return AirWingPath.Pose(u39, (workspace:GetServerTimeNow()) - u39.start).Position
+        end
+    end
+
+    if a1.PrimaryPart then
+        return a1.PrimaryPart.Position
+    end
+
+    return nil
+end
+
+local function flat(a1, a2) -- Line: 45; types: a1: vector, a2: vector
+    local v1 = Vector3.new(a1.X, 0, a1.Z)
+
+    if 1 < v1.Magnitude then
+        return v1.Unit
+    end
+
+    return a2
+end
+
+local function smooth(a1) -- Line: 50; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function smoke(a1) -- Line: 55; upvalues: Debris (val); types: a1: vector
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Transparency = 1
+    Part.Size = Vector3.new(14, 1, 14)
+    Part.Position = a1
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    ParticleEmitter.Color = ColorSequence.new(Color3.fromRGB(150, 146, 138), Color3.fromRGB(96, 94, 90))
+    ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 4), (NumberSequenceKeypoint.new(1, 11))})
+    ParticleEmitter.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.55), (NumberSequenceKeypoint.new(1, 1))})
+    local v1 = NumberRange.new(3, 5)
+    local v2 = NumberRange.new(1, 3)
+    ParticleEmitter.Lifetime = v1
+    ParticleEmitter.Rate = 16
+    ParticleEmitter.Speed = v2
+    v1 = Vector2.new(180, 180)
+    local v3 = NumberRange.new(-20, 20)
+    ParticleEmitter.SpreadAngle = v1
+    ParticleEmitter.RotSpeed = v3
+    ParticleEmitter.Parent = Part
+    Part.Parent = ClientFX
+
+    task.delay(
+        5,
+        function() -- Line: 69; upvalues: ParticleEmitter (val)
+            ParticleEmitter.Enabled = false
+        end
+    )
+
+    Debris:AddItem(Part, 11)
+end
+
+local Carriers = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Carriers"))
+
+function v2.Catapult(a1, a2)
+    -- Line: 74
+    -- upvalues: Carriers (val), u28 (val), jetPos (val)
+    -- types: a1: userdata, a2: number
+    local Position = if not a1.PrimaryPart then
+        Vector3.new(-1262, 25.5, -100)
+    else
+        a1.PrimaryPart.Position
+    local Map = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("Environment")
+    local A = Map and Carriers.InMap("A")
+    local v1 = A and A:FindFirstChild("DeckShooter")
+    local Pivot = if not v1 or not v1:IsA("Model") then
+        (CFrame.new(-1276, 26.1, -92)) * CFrame.Angles(0, -1.5707963267948966, 0)
+    else
+        v1:GetPivot()
+    local Position_2 = (Pivot * CFrame.new(2, -2.35, 9)).Position
+    local u69 = Vector3.new(Position.X - 28, 23.7, Position.Z - 36)
+
+    return {
+        name = "Act3_Catapult",
+        blendIn = 0.35,
+        blendOut = 1,
+        maxTime = 9,
+        update = function()
+            -- Line: 83
+            -- upvalues: a2 (val), u28 (upval), a1 (val), jetPos (upval), Position (val), Pivot (val), Position_2 (val)
+            -- upvalues: u69 (val)
+            local v1 = (workspace:GetServerTimeNow()) - a2
+            u28.Play(v1)
+
+            if not (v1 > 2.2) and a1.Parent then
+                local v2 = jetPos(a1) or Position
+
+                if v1 < -1.4 then
+                    return (CFrame.lookAt(Position_2, (Pivot.Position + Vector3.new(0, 1.600000023841858, 0)):Lerp(v2 + Vector3.new(0, 1.5, 0), 0.6))),
+                        50
+                end
+
+                return (CFrame.lookAt(u69, v2 + Vector3.new(0, 1.2000000476837158, 0))),
+                    60 - math.clamp(v1, 0, 3) * 4
+            end
+
+            return nil
+        end,
+    }
+end
+
+function v2.Ambush(a1, a2, a3, a4) -- Line: 99; types: a1: vector, a2: vector, a3: number, a4: userdata?
+    local v1 = a1 - a2
+    local v2 = Vector3.new(v1.X, 0, v1.Z)
+    local Unit = if not (1 < v2.Magnitude) then Vector3.new(1, 0, 0) else v2.Unit
+    local u20 = Vector3.new(-Unit.Z, 0, Unit.X)
+
+    return {
+        name = "Act4_Ambush",
+        blendIn = 0.7,
+        blendOut = 1.1,
+        maxTime = 8,
+        height = 115,
+        focus = a2:Lerp(a1, 0.45),
+        update = function(a1_2)
+            -- Line: 105
+            -- upvalues: a3 (val), a4 (val), a2 (val), Unit (val), u20 (val), a1 (val)
+            -- types: a1_2: number
+            local Position
+            local ServerTimeNow = workspace:GetServerTimeNow()
+
+            if a3 + 0.25 < ServerTimeNow then
+                return nil
+            end
+
+            local Parent = a4 and a4.Parent and a4.PrimaryPart
+
+            return (CFrame.lookAt((Vector3.new((if not Parent then a2 else Parent.Position).X, 5.2, Position.Z)) - Unit * 7 + u20 * 3 + Unit * (a1_2 * 1.5), a1 + Vector3.new(0, 3, 0) - Unit * (a1_2 * 13))),
+                56
+        end,
+    }
+end
+
+local function findBomb(a1, a2) -- Line: 118; types: a1: vector, a2: table
+    local Position
+    local AirSupport = workspace:FindFirstChild("AirSupport")
+
+    if not AirSupport then
+        return nil
+    end
+
+    for i, j in AirSupport:GetChildren() do
+        if j.Name == "Bomb"
+            and j:IsA("BasePart")
+            and not a2[j]
+            and j:GetAttribute("Kind") ~= "Bomblet" then
+            Position = j.Position
+
+            if Vector3.new(Position.X - a1.X, 0, Position.Z - a1.Z).Magnitude
+                < 420 then
+                return j
+            end
+
+            a2[j] = true
+        end
+    end
+
+    return nil
+end
+
+local function nearestSoldier(a1) -- Line: 132; types: a1: vector
+    local Head, Humanoid, Magnitude
+    local v1 = nil
+    local v2 = (1 / 0)
+    local Units = workspace:FindFirstChild("Units") or workspace.Terrain
+
+    for i, j in Units:GetChildren() do
+        Head = j:IsA("Model")
+
+        if Head then
+            Head = false
+
+            if j:GetAttribute("Team") == "Military" then
+                Head = j:FindFirstChild("Head") and j.PrimaryPart
+            end
+        end
+
+        if Head then
+            Humanoid = j:FindFirstChildOfClass("Humanoid") or {Health = 1}
+
+            if 0 < Humanoid.Health then
+                Magnitude = Vector3.new(Head.Position.X - v3.X, 0, Head.Position.Z - v3.Z).Magnitude
+
+                if Magnitude < v2 then
+                    v1 = Head
+                    v2 = Magnitude
+                end
+            end
+        end
+    end
+
+    return v1
+end
+
+function v2.BombRun(a1, a2, a3, a4, a5, a6)
+    -- Line: 145
+    -- upvalues: findBomb (val), jetPos (val), nearestSoldier (val), smoke (val), RadiomanAnim (val)
+    -- types: a1: userdata, a2: vector, a3: userdata?, a4: number, a5: function?, a6: function?
+    local PrimaryPart = a3 and a3.PrimaryPart
+    local Position = if not PrimaryPart then
+        a2 + Vector3.new(-80, 0, 0)
+    else
+        PrimaryPart.Position
+    local v1 = Position - a2
+    local v2 = Vector3.new(v1.X, 0, v1.Z)
+    local Unit = if not (1 < v2.Magnitude) then Vector3.new(-1, -0, -0) else v2.Unit
+    local u31 = Vector3.new(-Unit.Z, 0, Unit.X)
+    local u38 = a2 + Unit * 52 + u31 * 9 + Vector3.new(0, 4, 0)
+    local u39 = {}
+    local AirSupport = workspace:FindFirstChild("AirSupport")
+
+    if AirSupport then
+        for i, j in AirSupport:GetChildren() do
+            u39[j] = true
+        end
+    end
+
+    local u59 = nil
+    local u62 = a2
+    local u63 = Vector3.new(0, -1, 0)
+    local u64 = a2
+    local u65 = nil
+    local u66 = nil
+    local u67 = nil
+    local u68 = nil
+    local u69 = false
+    local u70 = false
+    local u71 = false
+    local u72 = false
+    local u73 = Vector3.new(0, 0, 0)
+    local u74 = nil
+    local u75 = nil
+
+    return {
+        name = "Act4_BombRun",
+        blendIn = 0.5,
+        blendOut = 1.6,
+        height = 90,
+        maxTime = math.max(a4 - workspace:GetServerTimeNow(), 0.5) + 30,
+        focus = Position:Lerp(a2, 0.3),
+        update = function(a1_2, a2_2)
+            -- Line: 166
+            -- upvalues: u65 (ref), u59 (ref), findBomb (upval), a2 (val), u39 (val), u62 (ref), u63 (ref), Unit (val)
+            -- upvalues: u31 (val), u66 (ref), u64 (ref), a4 (val), jetPos (upval), a1 (val), u74 (ref), u73 (ref)
+            -- upvalues: u72 (ref), u75 (ref), u38 (val), a3 (val), u68 (ref), nearestSoldier (upval), Position (val)
+            -- upvalues: u70 (ref), a5 (val), u69 (ref), smoke (upval), RadiomanAnim (upval), u71 (ref), a6 (val)
+            -- upvalues: u67 (ref)
+            -- types: a1_2: number, a2_2: number
+            local v1, v2, v3, v4
+            local ServerTimeNow = workspace:GetServerTimeNow()
+
+            if not u65 then
+                local v5
+
+                if not u59 then
+                    u59 = findBomb(a2, u39)
+                end
+
+                local v6 = u59
+
+                if v6 and v6.Parent then
+                    local Position_2 = v6.Position
+
+                    if 0.05 < (Position_2 - u62).Magnitude and a2_2 > 0 then
+                        u63 = u63:Lerp((Position_2 - u62) / a2_2, 1 - (math.exp(a2_2 * -8)))
+                    end
+
+                    u62 = Position_2
+                    local Unit_2 = if not (1 < u63.Magnitude) then
+                        Vector3.new(0, -1, 0)
+                    else
+                        u63.Unit
+                    v5 = -Unit
+                    v4 = Vector3.new(Unit_2.X, 0, Unit_2.Z)
+                    local Unit_3 = if not (1 < v4.Magnitude) then v5 else v4.Unit
+                    v5 = CFrame.lookAt(Position_2 - Unit_2 * 15 - Unit_3 * 4 + Vector3.new(0, 5, 0) + u31 * 3, Position_2 + Unit_2 * 18)
+
+                    return if not u66 then v5 else u66:Lerp(v5, 1 - (math.exp(a2_2 * -10))), 58
+                end
+
+                if v6 then
+                    v2 = Vector3.new(u62.X, a2.Y, u62.Z)
+                    u65 = a1_2
+                    u64 = v2
+                elseif not (a4 + 3 < ServerTimeNow) then
+                    local v7
+                    v2 = jetPos(a1)
+
+                    if v2 and u74 and a2_2 > 0 then
+                        u73 = u73:Lerp((v2 - u74) / a2_2, 1 - (math.exp(a2_2 * -6)))
+                    end
+
+                    u74 = v2
+
+                    if v2 and 20 < u73.Magnitude and not u72 then
+                        v7 = Vector3.new(a2.X - v2.X, 0, a2.Z - v2.Z)
+                        v3 = Vector3.new(u73.X, 0, u73.Z)
+
+                        if not (1 < v7.Magnitude) or not (1 < v3.Magnitude) then
+                            v5 = a4 - 3 < ServerTimeNow
+                        else
+                            v5 = true
+
+                            if not (0.94 < (v7.Unit:Dot(v3.Unit))) then
+                                v5 = a4 - 3 < ServerTimeNow
+                            end
+                        end
+
+                        u72 = v5
+                    end
+
+                    if u72 and v2 and 20 < u73.Magnitude then
+                        local Unit_6 = u73.Unit
+                        v3 = Vector3.new(-Unit_6.Z, 0, Unit_6.X)
+                        v5 = CFrame.lookAt(v2 - Unit_6 * 36 + Vector3.new(0, 8, 0) + v3 * 7, v2 + Unit_6 * 70 - Vector3.new(0, 10, 0))
+
+                        return if not u75 then v5 else u75:Lerp(v5, 1 - (math.exp(a2_2 * -9))), 66
+                    end
+
+                    v7 = a2 + Vector3.new(0, 4, 0)
+
+                    if v2 then
+                        v7 = v7:Lerp(v2, (math.clamp(1 - (v2 - a2).Magnitude / 480, 0, 1)) * 0.55)
+                    end
+
+                    return (CFrame.lookAt(u38, v7)), 62
+                else
+                    u65 = a1_2
+                    u64 = a2
+                end
+            end
+
+            local v8 = u65 + 1.4
+            v2 = v8 + 2.8
+            local Parent = a3 and a3.Parent and a3.PrimaryPart
+
+            if a1_2 < v8 then
+                u68 = u68 or nearestSoldier(u64) or Parent
+                v3 = u68
+                local Position_3 = if not v3 then
+                    Position
+                else
+                    if not v3.Parent then Position else v3.Position
+                v4 = u64 - Position_3
+                local v9 = -Unit
+                v1 = Vector3.new(v4.X, 0, v4.Z)
+                local Unit_7 = if not (1 < v1.Magnitude) then v9 else v1.Unit
+
+                return (CFrame.lookAt(Position_3 + Vector3.new(0, 1.600000023841858, 0) + Unit_7 * 0.9, u64 + Vector3.new(0, 8, 0))),
+                    64
+            end
+
+            if a1_2 < v2 and Parent and a3 then
+                if not u70 then
+                    u70 = true
+
+                    if a5 then
+                        task.spawn(a5)
+                    end
+                end
+
+                if not u69 then
+                    u69 = true
+                    smoke(Parent.Position - Vector3.new(0, 2.5, 0))
+                end
+
+                RadiomanAnim.Wipe(a3, a1_2 - v8 - 0.5)
+
+                return (CFrame.lookAt((Parent.CFrame * CFrame.Angles(0, -0.35, 0) * (CFrame.new(0, 1.3, -6.5))).Position, Parent.Position + Vector3.new(0, 1.2000000476837158, 0))),
+                    48
+            end
+
+            if not u70 then
+                u70 = true
+
+                if a5 then
+                    task.spawn(a5)
+                end
+            end
+
+            if not (a1_2 < v2 + 3.4) then
+                return nil
+            end
+
+            if not u71 then
+                u71 = true
+
+                if a6 then
+                    task.spawn(a6)
+                end
+            end
+
+            local Position_5 = if not Parent then Position else Parent.Position
+            v3 = jetPos(a1) or Position_5 + Vector3.new(0, 200, 0)
+            v4 = v3 - Position_5
+            v1 = Vector3.new(v4.X, 0, v4.Z)
+            local Unit_8 = if not (1 < v1.Magnitude) then Unit else v1.Unit
+            v4 = if not u67 then v3 else u67:Lerp(v3, 1 - (math.exp(a2_2 * -4)))
+
+            return (CFrame.lookAt(Position_5 - Unit_8 * 6 + Vector3.new(0, 1.2000000476837158, 0), v4)), 58
+        end,
+    }
+end
+
+return v2

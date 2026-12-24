@@ -1,0 +1,220 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HQDropFX
+-- Decompile time: 5.63 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+
+game:GetService("RunService")
+
+local DistrictEvent = (ReplicatedStorage_2:WaitForChild("Remotes")):WaitForChild("DistrictEvent")
+local u41 = require(script.Parent:WaitForChild("SoundController"))
+local u46 = Color3.fromRGB(78, 88, 62)
+local v1 = {}
+
+local function fxFolder() -- Line: 20
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = Instance.new("Folder")
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = workspace
+    end
+
+    return ClientFX
+end
+
+local function part(a1, a2, a3, a4, a5, a6) -- Line: 30; types: a1: userdata, a2: string, a3: vector, a4: userdata
+    local Part = Instance.new("Part")
+    Part.Name = a2
+    Part.Size = a3
+    Part.Color = a4
+    Part.Material = a5
+
+    if a6 then
+        Part.Shape = a6
+    end
+
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Parent = a1
+
+    return Part
+end
+
+local function smoke(a1, a2, a3) -- Line: 41; types: a1: userdata, a2: userdata, a3: number
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    ParticleEmitter.Color = ColorSequence.new(a2)
+    ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 3), (NumberSequenceKeypoint.new(1, 14))})
+    ParticleEmitter.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.2), (NumberSequenceKeypoint.new(1, 1))})
+    ParticleEmitter.Lifetime = NumberRange.new(3, 5)
+    ParticleEmitter.Speed = NumberRange.new(4, 9)
+    ParticleEmitter.SpreadAngle = Vector2.new(25, 25)
+    ParticleEmitter.Rate = a3
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+local function play(a1, a2)
+    -- Line: 55
+    -- upvalues: smoke (val), u46 (val), GamePause (val), u41 (val)
+    -- types: a1: vector, a2: number
+    local SmoothPlastic_2, v1, v2
+    local Model = Instance.new("Model")
+    Model.Name = "HQDrop"
+    local u10 = Vector3.new(a1.X, 0, a1.Z)
+    local v3 = Color3.fromRGB(70, 150, 80)
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    local v4 = Instance.new("Part")
+    v4.Name = "DropMarker"
+    v4.Size = Vector3.new(1, 1, 1)
+    v4.Color = v3
+    v4.Material = SmoothPlastic
+    v4.Anchored = true
+    v4.CanCollide = false
+    v4.CanQuery = false
+    v4.CanTouch = false
+    v4.Parent = Model
+    v4.CFrame = CFrame.new(u10 + Vector3.new(0, 0.5, 0))
+
+    smoke(v4, Color3.fromRGB(80, 220, 90), 30)
+
+    local WoodPlanks = Enum.Material.WoodPlanks
+    local u45 = Instance.new("Part")
+    u45.Name = "Crate"
+    u45.Size = Vector3.new(14, 9, 14)
+    u45.Color = u46
+    u45.Material = WoodPlanks
+    u45.Anchored = true
+    u45.CanCollide = false
+    u45.CanQuery = false
+    u45.CanTouch = false
+    u45.Parent = Model
+    local v5 = Color3.fromRGB(40, 44, 36)
+    local Metal = Enum.Material.Metal
+    local u61 = Instance.new("Part")
+    u61.Name = "Band"
+    u61.Size = Vector3.new(14.300000190734863, 1.2000000476837158, 14.300000190734863)
+    u61.Color = v5
+    u61.Material = Metal
+    u61.Anchored = true
+    u61.CanCollide = false
+    u61.CanQuery = false
+    u61.CanTouch = false
+    u61.Parent = Model
+    local v6 = Color3.fromRGB(200, 200, 186)
+    local Fabric = Enum.Material.Fabric
+    local Ball = Enum.PartType.Ball
+    local u78 = Instance.new("Part")
+    u78.Name = "Chute"
+    u78.Size = Vector3.new(34, 12, 34)
+    u78.Color = v6
+    u78.Material = Fabric
+
+    if Ball then
+        u78.Shape = Ball
+    end
+
+    u78.Anchored = true
+    u78.CanCollide = false
+    u78.CanQuery = false
+    u78.CanTouch = false
+    u78.Parent = Model
+    local u87 = {}
+
+    for i = 1, 4 do
+        v2 = Color3.fromRGB(60, 60, 60)
+        SmoothPlastic_2 = Enum.Material.SmoothPlastic
+        v1 = Instance.new("Part")
+        v1.Name = "Line"
+        v1.Size = Vector3.new(0.15000000596046448, 0.15000000596046448, 1)
+        v1.Color = v2
+        v1.Material = SmoothPlastic_2
+        v1.Anchored = true
+        v1.CanCollide = false
+        v1.CanQuery = false
+        v1.CanTouch = false
+        v1.Parent = Model
+
+        table.insert(u87, v1)
+    end
+
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = Instance.new("Folder")
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = workspace
+    end
+
+    Model.Parent = ClientFX
+    local u135 = GamePause.ServerNow()
+    local u143 = math.max(0.5, a2 - u135)
+    local u144 = nil
+    u144 = (GamePause.RenderStepped:Connect(function()
+        -- Line: 73
+        -- upvalues: GamePause (upval), u135 (val), u143 (val), u10 (val), u45 (val), u61 (val), u78 (val), u87 (val)
+        -- upvalues: u144 (ref), smoke (upval), u41 (upval), Model (val)
+        local Magnitude, Position, Position_2, lookAt, new, new_2, v1
+        local v2 = GamePause.ServerNow()
+        local v3 = math.clamp((v2 - u135) / u143, 0, 1)
+        local v4 = (1 - v3) ^ 1.3 * 240 + 4.5
+        local v5 = math.sin(v2 * 1.7) * 6 * (1 - v3)
+        local v6 = (CFrame.new(u10 + Vector3.new(v5, v4, 0)))
+            * CFrame.Angles(0, v2 * 0.3, (math.rad(v5)))
+        u45.CFrame = v6
+        u61.CFrame = v6
+        v5 = v6 * CFrame.new(0, 26, 0)
+        u78.CFrame = v5
+        local v7 = nil
+        local v8 = nil
+
+        for i, j in u87, v7, v8 do
+            new = CFrame.new
+            Position = (v6 * new(if not (i <= 2) then 6 else -6, 4.5, if i % 2 ~= 0 then 6 else -6)).Position
+            new_2 = CFrame.new
+            Position_2 = (v5 * new_2(if not (i <= 2) then 14 else -14, -3, if i % 2 ~= 0 then 14 else -14)).Position
+            Magnitude = (Position_2 - Position).Magnitude
+            j.Size = Vector3.new(0.15, 0.15, Magnitude)
+            lookAt = CFrame.lookAt
+            v1 = (Position + Position_2) / 2
+            j.CFrame = lookAt(v1, Position_2)
+        end
+
+        if v3 >= 1 then
+            u144:Disconnect()
+            u78:Destroy()
+
+            for k, n in u87 do
+                n:Destroy()
+            end
+
+            v6 = smoke(u45, Color3.fromRGB(150, 140, 120), 0)
+            v6.Speed = NumberRange.new(18, 30)
+            v6.SpreadAngle = Vector2.new(90, 10)
+
+            v6:Emit(45)
+            u41.PlayAtPosition("Explosion", u10, 0.35)
+
+            GamePause.Delay(
+                3,
+                function() -- Line: 99; upvalues: Model (upval)
+                    Model:Destroy()
+                end
+            )
+        end
+    end))
+end
+
+function v1.Init() -- Line: 106; upvalues: DistrictEvent (val), play (val)
+    DistrictEvent.OnClientEvent:Connect(function(a1, a2, a3) -- Line: 107; upvalues: play (upval); types: a1: string
+        if a1 == "HQInbound" and typeof(a2) == "Vector3" and typeof(a3) == "number" then
+            play(a2, a3)
+        end
+    end)
+end
+
+return v1

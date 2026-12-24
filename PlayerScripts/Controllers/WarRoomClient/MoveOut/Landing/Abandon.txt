@@ -1,0 +1,279 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.Landing.Abandon
+-- Decompile time: 16.33 ms
+
+local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local UI = require(script.Parent.Parent.Parent:WaitForChild("UI"))
+local Art = require(script.Parent.Parent:WaitForChild("Art"))
+local Icons = require(script.Parent:WaitForChild("Icons"))
+local Campaign = require(script.Parent.Parent:WaitForChild("Campaign"))
+local C = UI.C
+local u52 = {
+    "The campaign ends now as ABANDONED - no medals for this run, no difficulty unlocks",
+    "It goes into your Hall of Fame as abandoned",
+    "Next you pick what carries over: secured research and veteran squads",
+    "Starting the next campaign resets the run (its own warning lists what you lose)",
+}
+local v1 = {}
+
+local function label(a1, a2, a3, a4, a5, a6) -- Line: 26; upvalues: UI (val)
+    local v1 = UI.Label(a1, a2, UDim2.new(1, 0, 0, 0), UDim2.new(), a3, a4, Enum.TextXAlignment.Left, a5)
+    v1.AutomaticSize = Enum.AutomaticSize.Y
+    v1.TextWrapped = true
+    v1.LayoutOrder = a6
+
+    return v1
+end
+
+local function stack(a1, a2, a3) -- Line: 32
+    local UIPadding = Instance.new("UIPadding")
+    local v1 = UDim.new(0, a2)
+    local v2 = UDim.new(0, a2)
+    local v3 = UDim.new(0, a2 + 4)
+    local v4 = UDim.new(0, a2 + 4)
+    UIPadding.PaddingTop = v1
+    UIPadding.PaddingBottom = v2
+    UIPadding.PaddingLeft = v3
+    UIPadding.PaddingRight = v4
+    UIPadding.Parent = a1
+    local UIListLayout = Instance.new("UIListLayout")
+    local LayoutOrder = Enum.SortOrder.LayoutOrder
+    v2 = UDim.new(0, a3)
+    UIListLayout.SortOrder = LayoutOrder
+    UIListLayout.Padding = v2
+    UIListLayout.Parent = a1
+end
+
+function v1.Build(a1, a2, a3)
+    -- Line: 41
+    -- upvalues: Art (val), C (val), UI (val), stack (val), label (val), Icons (val), u52 (val), GuiService (val)
+    -- upvalues: Campaign (val), UserInputService (val), Players (val)
+    -- types: a1: userdata
+    local v1
+    local u18 = Art.Btn(a1, "ABANDON CAMPAIGN", UDim2.fromOffset(200, 40), UDim2.new(1, -240, 1, -71), false)
+    local Muted = C.Muted
+    u18.Name = "AbandonCampaign"
+    u18.TextColor3 = Muted
+    u18.TextSize = 13
+    u18.Visible = false
+    local TextButton = Instance.new("TextButton")
+    TextButton.Name = "AbandonConfirm"
+    TextButton.Text = ""
+    TextButton.AutoButtonColor = false
+    TextButton.Modal = true
+    TextButton.Selectable = false
+    local v2 = UDim2.fromScale(1, 1)
+    local v3 = Color3.new(0, 0, 0)
+    TextButton.Size = v2
+    TextButton.BackgroundColor3 = v3
+    TextButton.BackgroundTransparency = 0.3
+    TextButton.BorderSizePixel = 0
+    TextButton.Visible = false
+    TextButton.ZIndex = 50
+    TextButton.Parent = a1
+    v2 = UI.Frame(TextButton, "Box", UDim2.fromOffset(640, 0), UDim2.fromScale(0.5, 0.5), C.Panel, 0)
+    v3 = Vector2.new(0.5, 0.5)
+    local Y = Enum.AutomaticSize.Y
+    v2.AnchorPoint = v3
+    v2.AutomaticSize = Y
+
+    UI.Corner(v2, 8)
+    UI.Stroke(v2, C.Bad, 2, 0)
+    stack(v2, 22, 10)
+
+    v3 = label(v2, "ABANDON THIS CAMPAIGN?", 32, C.Text, nil, 1)
+    v3.FontFace = Icons.POSTER
+    v3.Name = "Title"
+    local u104 = label(v2, "", 13, C.Bad, Enum.Font.GothamBold, 2)
+    u104.Name = "Who"
+    local v4 = UI.Frame(v2, "Lines", UDim2.new(1, 0, 0, 0), UDim2.new(), C.Card, 0)
+    v4.AutomaticSize = Enum.AutomaticSize.Y
+    v4.LayoutOrder = 3
+
+    UI.Corner(v4, 6)
+    stack(v4, 12, 6)
+
+    for i, j in u52 do
+        v1 = label(v4, "•  " .. j, 15, C.Text, Enum.Font.GothamMedium, i)
+        v1.Name = "Line" .. i
+    end
+
+    label(v2, "Kept: medals, commander XP, secured research, veterans, cosmetics and purchases.", 12, C.Muted, Enum.Font.GothamMedium, 4)
+
+    v4 = UI.Frame(v2, "Buttons", UDim2.new(1, 0, 0, 62), UDim2.new(), C.Panel, 1)
+    v4.LayoutOrder = 5
+    local u185 = Art.Btn(v4, "CANCEL", UDim2.fromOffset(220, 50), UDim2.fromOffset(0, 12), true)
+    local v5 = Art.Btn(v4, "ABANDON CAMPAIGN", UDim2.fromOffset(300, 50), UDim2.new(1, -300, 0, 12), false)
+    local Bad = C.Bad
+    u185.Name = "Cancel"
+    v5.Name = "Confirm"
+    v5.TextColor3 = Bad
+    v4 = v5:FindFirstChildOfClass("UIStroke")
+
+    if v4 then
+        v4.Color = C.Bad
+    end
+
+    local u213 = 0
+
+    local function refresh() -- Line: 78; upvalues: Campaign (upval), u18 (val), TextButton (val), GuiService (upval)
+        local v1 = Campaign.View()
+        local v2 = false
+
+        if v1 ~= nil then
+            v2 = false
+
+            if v1.Status == "Active" then
+                v2 = Campaign.On()
+            end
+        end
+
+        u18.Visible = v2
+
+        if not u18.Visible then
+            TextButton.Visible = false
+            local SelectedObject = GuiService.SelectedObject
+
+            if SelectedObject and SelectedObject:IsDescendantOf(TextButton) then
+                GuiService.SelectedObject = nil
+            end
+        end
+    end
+
+    u18.Activated:Connect(function()
+        -- Line: 83
+        -- upvalues: Campaign (upval), refresh (val), u104 (val), u213 (ref), TextButton (val), UserInputService (upval)
+        -- upvalues: GuiService (upval), u185 (val)
+        local v1 = Campaign.View()
+
+        if v1 and v1.Status == "Active" then
+            u104.Text = ("%s  ·  %s  ·  DAY %d"):format(Campaign.CmdName(v1.Commander), Campaign.DiffName(v1.Difficulty), v1.Day or 1)
+            u213 = os.clock() + 0.6
+            TextButton.Visible = true
+
+            if UserInputService.GamepadEnabled then
+                GuiService.SelectedObject = u185
+            end
+
+            return
+        end
+
+        return refresh()
+    end)
+
+    u185.Activated:Connect(function() -- Line: 73; upvalues: TextButton (val), GuiService (upval)
+        TextButton.Visible = false
+        local SelectedObject = GuiService.SelectedObject
+
+        if SelectedObject and SelectedObject:IsDescendantOf(TextButton) then
+            GuiService.SelectedObject = nil
+        end
+    end)
+
+    v5.Activated:Connect(function()
+        -- Line: 91
+        -- upvalues: TextButton (val), u213 (ref), GuiService (upval), Campaign (upval), a3 (val), a2 (val)
+        if TextButton.Visible and not (os.clock() < u213) then
+            TextButton.Visible = false
+            local SelectedObject = GuiService.SelectedObject
+
+            if SelectedObject and SelectedObject:IsDescendantOf(TextButton) then
+                GuiService.SelectedObject = nil
+            end
+
+            Campaign.Ask(
+                "Abandon",
+                nil,
+                nil,
+                function(a1, a2_2) -- Line: 94; upvalues: a3 (upval), a2 (upval)
+                    local v1 = if not a1 then a2_2 else "CAMPAIGN ABANDONED"
+                    a3.toast(v1)
+
+                    if a1 then
+                        a2.go("CampEnd")
+                    end
+                end
+            )
+        end
+    end)
+
+    UserInputService.InputBegan:Connect(function(a1) -- Line: 99; upvalues: TextButton (val), GuiService (upval)
+        if TextButton.Visible then
+            if a1.KeyCode == Enum.KeyCode.Escape
+                or a1.KeyCode == Enum.KeyCode.ButtonB then
+                TextButton.Visible = false
+                local SelectedObject = GuiService.SelectedObject
+
+                if SelectedObject and SelectedObject:IsDescendantOf(TextButton) then
+                    GuiService.SelectedObject = nil
+                end
+            end
+        end
+    end)
+
+    ;(Players.LocalPlayer:GetAttributeChangedSignal("CampaignView")):Connect(refresh)
+
+    ;(a1:GetPropertyChangedSignal("Visible")):Connect(function()
+        -- Line: 103
+        -- upvalues: a1 (val), Campaign (upval), u18 (val), TextButton (val), GuiService (upval)
+        if not a1.Visible then
+            TextButton.Visible = false
+            local SelectedObject_2 = GuiService.SelectedObject
+
+            if SelectedObject_2 and SelectedObject_2:IsDescendantOf(TextButton) then
+                GuiService.SelectedObject = nil
+            end
+
+            return
+        end
+
+        local v1 = Campaign.View()
+        local v2 = false
+
+        if v1 ~= nil then
+            v2 = false
+
+            if v1.Status == "Active" then
+                v2 = Campaign.On()
+            end
+        end
+
+        u18.Visible = v2
+
+        if not u18.Visible then
+            TextButton.Visible = false
+            local SelectedObject = GuiService.SelectedObject
+
+            if SelectedObject and SelectedObject:IsDescendantOf(TextButton) then
+                GuiService.SelectedObject = nil
+            end
+        end
+    end)
+
+    v5 = Campaign.View()
+    local v6 = false
+
+    if v5 ~= nil then
+        v6 = false
+
+        if v5.Status == "Active" then
+            v6 = Campaign.On()
+        end
+    end
+
+    u18.Visible = v6
+
+    if not u18.Visible then
+        TextButton.Visible = false
+        local SelectedObject = GuiService.SelectedObject
+
+        if SelectedObject and SelectedObject:IsDescendantOf(TextButton) then
+            GuiService.SelectedObject = nil
+        end
+    end
+
+    return {Refresh = refresh}
+end
+
+return v1

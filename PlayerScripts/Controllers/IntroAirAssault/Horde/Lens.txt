@@ -1,0 +1,507 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroAirAssault.Horde.Lens
+-- Decompile time: 17.97 ms
+
+local v1 = {}
+local new = Vector3.new
+local u2 = nil
+local u3 = nil
+
+local function free(a1) -- Line: 19
+    local v1 = false
+
+    if a1.rig ~= nil then
+        v1 = false
+
+        if -800 < a1.pos.Y then
+            local f = a1.f
+                or a1.burn or a1.stag or a1.float or a1.done or a1.pier
+            v1 = not f
+        end
+    end
+
+    return v1
+end
+
+function v1.Clear(a1, a2, a3, a4) -- Line: 23; upvalues: u2 (ref), u3 (ref), new (val); types: a4: function
+    local Unit, err, f, success, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16
+    u2 = a2
+    u3 = a3
+    local CurrentCamera = workspace.CurrentCamera
+    local ViewportSize = CurrentCamera and CurrentCamera.ViewportSize or Vector3.new(16, 9, 0)
+    local v17 = math.max(ViewportSize.X / math.max(ViewportSize.Y, 1), 1.5)
+    local v18 = 0
+    local v19 = 0
+    local LEN = a3.LEN
+
+    for i = 0, LEN, 0.1 do
+        success, err, v2 = pcall(function() -- Line: 30; upvalues: a3 (val), i (val), a2 (val)
+            return a2.Camera(i, (a3.Sim(i)))
+        end)
+
+        if success and typeof(err) == "CFrame" then
+            v1 = math.tan((math.rad((v2 or 50) / 2)))
+            v2 = v1 * v17
+            v16 = new(err.RightVector.X, 0, err.RightVector.Z)
+            Unit = if not (0.1 < v16.Magnitude) then Vector3.new(1, 0, 0) else v16.Unit
+            v3 = nil
+            v4 = nil
+
+            for j, k in a1.list, v3, v4 do
+                v5 = false
+
+                if k.rig ~= nil then
+                    v5 = false
+
+                    if -800 < k.pos.Y then
+                        f = k.f
+                            or k.burn
+                                or k.stag or k.float or k.done or k.pier
+                        v5 = not f
+                    end
+                end
+
+                if v5 then
+                    v5 = err:PointToObjectSpace(k.pos + Vector3.new(0, 3, 0))
+                    v6 = -v5.Z
+
+                    if not (v6 < -1.5) and not (v6 > 15) then
+                        v7 = math.max(v6, 0)
+                        v8 = math.abs(v5.X)
+
+                        if not (v7 * v2 + 3 < v8) then
+                            v8 = math.abs(v5.Y)
+
+                            if not (v7 * v1 + 4 < v8) then
+                                v6 = v7 * v2 + 3 + 1.5 - math.abs(v5.X)
+                                v7 = if not (0 <= v5.X) then -1 else 1
+                                v8 = false
+                                v9 = {v7, -v7}
+                                v10 = nil
+                                v11 = nil
+
+                                for n, m in v9, v10, v11 do
+                                    v12 = if m ~= v7 then v6 + math.abs(v5.X) * 2 else v6
+                                    v13 = k.pos + Unit * (m * v12)
+                                    v14, v15 = a4(v13.X, v13.Z)
+
+                                    if v14 and not v15 and (math.abs(v14 - k.y)) < 3 then
+                                        v8 = true
+                                        k.pos = new(v13.X, v14, v13.Z)
+                                        k.y = v14
+                                        v18 = v18 + 1
+                                        break
+                                    end
+                                end
+
+                                if not v8 then
+                                    k.pos = Vector3.new(0, -900, 0)
+                                    k.y = -900
+                                    v19 = v19 + 1
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    local success_2, err_2 = pcall(function() -- Line: 61; upvalues: a2 (val), a3 (val)
+        return a2.Camera(6, (a3.Sim(6)))
+    end)
+
+    if success_2 and typeof(err_2) == "CFrame" then
+        local Magnitude, f_2, v20, v21
+        v17 = new(err_2.LookVector.X, 0, err_2.LookVector.Z)
+        local Unit_2 = if not (0.1 < v17.Magnitude) then Vector3.new(-1, 0, 0) else v17.Unit
+
+        for i5, i6 in {7, 6, 8.5} do
+            v3 = err_2.Position + Unit_2 * i6
+            v4, v20 = a4(v3.X, v3.Z)
+
+            if v4 and not v20 then
+                v21 = nil
+                v5 = (1 / 0)
+                v7 = nil
+                v8 = nil
+
+                for i7, i8 in a1.list, v7, v8 do
+                    v11 = false
+
+                    if i8.rig ~= nil then
+                        v11 = false
+
+                        if -800 < i8.pos.Y then
+                            f_2 = i8.f
+                                or i8.burn
+                                    or i8.stag or i8.float or i8.done or i8.pier
+                            v11 = not f_2
+                        end
+                    end
+
+                    if v11 and i8.zone == 1 then
+                        Magnitude = new(i8.pos.X - v3.X, 0, i8.pos.Z - v3.Z).Magnitude
+
+                        if Magnitude < v5 then
+                            v21 = i8
+                            v5 = Magnitude
+                        end
+                    end
+                end
+
+                if not v21 then
+                    break
+                end
+
+                v5 = math.atan2(-Unit_2.X, -Unit_2.Z)
+                v21.pos = (new(v3.X, v4, v3.Z))
+                v21.y = v4
+                v21.drift = 0
+                v21.mode = 2
+                v21.yaw = v5
+                v21.fw = Unit_2
+
+                print(("[IntroAirAssault/Lens] A-10 reveal blocker at (%d, %d), %.1f studs out"):format(v3.X, v3.Z, i6))
+                break
+            end
+        end
+    end
+
+    a1.Step(0)
+    a1.Step(0)
+    a1.Step(0)
+    a1.Step(0)
+    print(("[IntroAirAssault/Lens] %d rigs slid out of the camera corridors, %d parked"):format(v18, v19))
+end
+
+function v1.Runners(a1, a2, a3)
+    -- Line: 89
+    -- upvalues: u2 (ref), u3 (ref), new (val)
+    -- types: a2: number, a3: function
+    if u2 and u3 then
+        local X, Z, f, v1
+        local v2 = {}
+        local list = a1.list
+        local v3 = nil
+        local v4 = nil
+        local v5, v6 = a2, a3
+
+        for i, j in list, v3, v4 do
+            v1 = false
+
+            if j.rig ~= nil then
+                v1 = false
+
+                if -800 < j.pos.Y then
+                    f = j.f
+                        or j.burn or j.stag or j.float or j.done or j.pier
+                    v1 = not f
+                end
+            end
+
+            if v1 or j.burn and not j.f then
+                X = j.pos.X
+                Z = j.pos.Z
+
+                if ((new(X, 0, Z)) - Vector3.new(-756, 0, -158)).Magnitude < 34 then
+                    table.insert(v2, j)
+                end
+            end
+        end
+
+        table.sort(
+            v2,
+            function(a1, a2) -- Line: 95
+                return (a1.pos - Vector3.new(-756, 0, -158)).Magnitude
+                    < (a2.pos - Vector3.new(-756, 0, -158)).Magnitude
+            end
+        )
+
+        local u36 = require((script.Parent.Parent.Parent:WaitForChild("IntroMelee")):WaitForChild("Body")).FX()
+
+        for k = 1, (math.min(6, #v2)) do
+            local u48 = v2[k]
+            v6(
+                v5 + (k - 1) * 0.32,
+                function(a1)
+                    -- Line: 100
+                    -- upvalues: u48 (val), u2 (upval), k (val), new (upval), u36 (val)
+                    -- types: a1: number
+                    if not u48.f and not u48.done then
+                        local success, err = pcall(u2.Camera, a1, a1)
+
+                        if success and typeof(err) == "CFrame" then
+                            local v1 = err.Position
+                                + err.RightVector * ((if k % 2 ~= 0 then -1 else 1) * (k % 3 + 3.5))
+                                - err.LookVector * 14
+                            local p = if not u48.burn then
+                                u48.pos
+                            else
+                                if not u48.burn.p then u48.pos else u48.burn.p
+                            local v2 = v1.X - p.X
+                            local v3 = v1.Z - p.Z
+                            local v4 = new(v2, 0, v3)
+
+                            if v4.Magnitude < 1 then
+                                return
+                            end
+
+                            local Unit = v4.Unit
+
+                            if not u48.rig.burnT and u36 then
+                                pcall(u36.Burn, u48.rig, 9)
+                            end
+
+                            local rig_2 = u48.rig
+                            local rig_3 = u48.rig
+                            rig_2.burnSeed = u48.seed
+                            rig_3.panic = true
+                            u48.burn = {
+                                dur = 9,
+                                t0 = a1,
+                                p0 = p,
+                                p = p,
+                                dir = Unit,
+                                yaw = math.atan2(-Unit.X, -Unit.Z),
+                                turn = a1 + 4.2,
+                            }
+                        end
+                    end
+                end
+            )
+        end
+    end
+end
+
+local u7 = {18.6, 19.8, 24, 28.8}
+local u16 = {-800, -752, -704}
+
+local function inFire(a1) -- Line: 121; upvalues: u16 (val); types: a1: vector
+    if not (a1.Z < -165) and not (85 < a1.Z) then
+        for i, j in u16 do
+            if (math.abs(a1.X - j)) < 26 then
+                return true
+            end
+        end
+
+        return false
+    end
+
+    return false
+end
+
+function v1.Panic(a1, a2)
+    -- Line: 126
+    -- upvalues: u2 (ref), u3 (ref), u7 (val), u16 (val), new (val)
+    -- types: a2: function
+    if u2 and u3 then
+        local u19 = require((script.Parent.Parent.Parent:WaitForChild("IntroMelee")):WaitForChild("Body")).FX()
+        local CurrentCamera = workspace.CurrentCamera
+        local ViewportSize = CurrentCamera and CurrentCamera.ViewportSize or Vector3.new(16, 9, 0)
+        local u34 = math.max(ViewportSize.X / math.max(ViewportSize.Y, 1), 1.5)
+
+        for i, j in u7 do
+            a2(
+                u3.Sim(j),
+                function(a1_2)
+                    -- Line: 135
+                    -- upvalues: u2 (upval), j (val), u34 (val), a1 (val), u16 (upval), new (upval), a2 (val), u19 (val)
+                    -- types: a1_2: number
+                    local success, err, v1 = pcall(u2.Camera, j, a1_2)
+
+                    if success and typeof(err) == "CFrame" then
+                        local f, p, v2, v3, v4
+                        local v5 = (math.tan((math.rad((v1 or 50) / 2)))) * u34
+                        v1 = {}
+                        local v6 = nil
+                        local v7 = nil
+
+                        for i, j2 in a1.list, v6, v7 do
+                            v4 = false
+
+                            if j2.rig ~= nil then
+                                v4 = false
+
+                                if -800 < j2.pos.Y then
+                                    f = j2.f
+                                        or j2.burn
+                                            or j2.stag
+                                                or j2.float or j2.done or j2.pier
+                                    v4 = not f
+                                end
+                            end
+
+                            if v4 then
+                                p = if not j2.burn then
+                                    j2.pos
+                                else
+                                    if not j2.burn.p then j2.pos else j2.burn.p
+
+                                if not (p.Z < -165) then
+                                    if not (85 < p.Z) then
+                                        for k, n in u16 do
+                                            if (math.abs(p.X - n)) < 26 then
+                                                v2 = true
+
+                                                if v2 then
+                                                    v2 = err:PointToObjectSpace(p + Vector3.new(0, 3, 0))
+                                                    v4 = -v2.Z
+
+                                                    if v4 > 30
+                                                        and v4 < 300
+                                                        and (math.abs(v2.X)) < v4 * v5 * 0.85 then
+                                                        table.insert(
+                                                            v1,
+                                                            {z = j2, d = v4}
+                                                        )
+                                                    end
+                                                end
+
+                                                break
+                                            end
+                                        end
+                                    end
+                                end
+
+                                v2 = false
+
+                                if v2 then
+                                    v2 = err:PointToObjectSpace(p + Vector3.new(0, 3, 0))
+                                    v4 = -v2.Z
+
+                                    if v4 > 30
+                                        and v4 < 300
+                                        and (math.abs(v2.X)) < v4 * v5 * 0.85 then
+                                        table.insert(
+                                            v1,
+                                            {z = j2, d = v4}
+                                        )
+                                    end
+                                end
+                            elseif j2.burn and not j2.f then
+                                p = if not j2.burn then
+                                    j2.pos
+                                else
+                                    if not j2.burn.p then j2.pos else j2.burn.p
+
+                                if not (p.Z < -165) then
+                                    if not (85 < p.Z) then
+                                        for m, i5 in u16 do
+                                            if (math.abs(p.X - i5)) < 26 then
+                                                v2 = true
+
+                                                if v2 then
+                                                    v2 = err:PointToObjectSpace(p + Vector3.new(0, 3, 0))
+                                                    v4 = -v2.Z
+
+                                                    if v4 > 30
+                                                        and v4 < 300
+                                                        and (math.abs(v2.X)) < v4 * v5 * 0.85 then
+                                                        table.insert(
+                                                            v1,
+                                                            {z = j2, d = v4}
+                                                        )
+                                                    end
+                                                end
+
+                                                break
+                                            end
+                                        end
+                                    end
+                                end
+
+                                v2 = false
+
+                                if v2 then
+                                    v2 = err:PointToObjectSpace(p + Vector3.new(0, 3, 0))
+                                    v4 = -v2.Z
+
+                                    if v4 > 30
+                                        and v4 < 300
+                                        and (math.abs(v2.X)) < v4 * v5 * 0.85 then
+                                        table.insert(
+                                            v1,
+                                            {z = j2, d = v4}
+                                        )
+                                    end
+                                end
+                            end
+                        end
+
+                        table.sort(
+                            v1,
+                            function(a1, a2) -- Line: 148
+                                return a1.d < a2.d
+                            end
+                        )
+
+                        local X_2 = err.RightVector.X
+                        local Z = err.RightVector.Z
+                        local v8 = new(X_2, 0, Z)
+                        local X_3 = err.LookVector.X
+                        local Z_2 = err.LookVector.Z
+                        v6 = new(X_3, 0, Z_2)
+                        local Unit = if not (0.1 < v8.Magnitude) then
+                            Vector3.new(1, 0, 0)
+                        else
+                            v8.Unit
+                        local Unit_2 = if not (0.1 < v6.Magnitude) then
+                            Vector3.new(0, 0, 1)
+                        else
+                            v6.Unit
+
+                        for i6 = 1, (math.min(5, #v1)) do
+                            v3 = #v1
+                            local u82 = v1[math.max(1, (math.floor(i6 * v3 / 5)))]
+
+                            a2(
+                                a1_2 + (i6 - 1) * 0.45,
+                                function(a1)
+                                    -- Line: 155
+                                    -- upvalues: u82 (val), Unit (ref), i6 (val), Unit_2 (ref), new (upval), u19 (upval)
+                                    -- types: a1: number
+                                    local z = u82.z
+
+                                    if not z.f and not z.done then
+                                        local p = if not z.burn then
+                                            z.pos
+                                        else
+                                            if not z.burn.p then z.pos else z.burn.p
+                                        local v1 = Unit
+                                        local Unit_3 = (v1 * (if i6 % 2 ~= 0 then -1 else 1) + Unit_2 * 0.35).Unit
+
+                                        if p.X < -800 and Unit_3.X < 0 then
+                                            v1 = -Unit_3.X
+                                            local Z = Unit_3.Z
+                                            Unit_3 = new(v1, 0, Z)
+                                        end
+
+                                        if not z.rig.burnT and u19 then
+                                            pcall(u19.Burn, z.rig, 9)
+                                        end
+
+                                        local rig_2 = z.rig
+                                        local rig_3 = z.rig
+                                        rig_2.burnSeed = z.seed
+                                        rig_3.panic = true
+                                        z.burn = {
+                                            dur = 8,
+                                            t0 = a1,
+                                            p0 = p,
+                                            p = p,
+                                            dir = Unit_3,
+                                            yaw = math.atan2(-Unit_3.X, -Unit_3.Z),
+                                            turn = a1 + 1.6,
+                                        }
+                                    end
+                                end
+                            )
+                        end
+                    end
+                end
+            )
+        end
+    end
+end
+
+return v1

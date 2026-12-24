@@ -1,0 +1,334 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.PlayerController
+-- Decompile time: 8.19 ms
+
+local Keybinds = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Keybinds"))
+local Players = game:GetService("Players")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local HumanoidTuning = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("HumanoidTuning"))
+local GameConfig = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("GameConfig"))
+local TankDrive = require(script.Parent:WaitForChild("TankDrive"))
+local HumveeDrive = require(script.Parent:WaitForChild("HumveeDrive"))
+local Remotes = ReplicatedStorage_2:WaitForChild("Remotes")
+local u79 = Remotes:WaitForChild("PossessUnitRequest")
+local UnpossessUnitRequest = Remotes:WaitForChild("UnpossessUnitRequest")
+local LocalPlayer = Players.LocalPlayer
+local v1 = {}
+local u86 = nil
+local u87 = nil
+local u88 = nil
+local u89 = nil
+
+local function isAlive(a1) -- Line: 30; types: a1: userdata
+    local Humanoid = a1:FindFirstChildOfClass("Humanoid")
+    local v1 = false
+
+    if Humanoid ~= nil then
+        v1 = false
+
+        if 0 < Humanoid.Health then
+            v1 = a1:IsDescendantOf(workspace)
+        end
+    end
+
+    return v1
+end
+
+local function enterPossess(a1)
+    -- Line: 35
+    -- upvalues: u89 (ref), HumanoidTuning (val), u87 (ref), u86 (ref)
+    -- types: a1: userdata
+    u89 = a1
+    local Humanoid = a1:FindFirstChildOfClass("Humanoid")
+
+    if Humanoid then
+        HumanoidTuning.Apply(Humanoid)
+    end
+
+    u87.Clear()
+    u86.EnterPossessed(a1)
+end
+
+local function exitPossess()
+    -- Line: 45
+    -- upvalues: u89 (ref), TankDrive (val), HumveeDrive (val), u86 (ref), u87 (ref)
+    local v1 = u89
+
+    if not v1 then
+        return
+    end
+
+    u89 = nil
+    TankDrive.Stop()
+    HumveeDrive.Stop()
+
+    local Humanoid = v1:FindFirstChildOfClass("Humanoid")
+
+    if Humanoid then
+        Humanoid:Move((Vector3.new(0, 0, 0)))
+    end
+
+    u86.EnterRTS()
+
+    local v2 = v1:FindFirstChildOfClass("Humanoid")
+    local v3 = false
+
+    if v2 ~= nil then
+        v3 = false
+
+        if 0 < v2.Health then
+            v3 = v1:IsDescendantOf(workspace)
+        end
+    end
+
+    if v3 then
+        u87.Set({v1})
+    end
+end
+
+local function togglePossess()
+    -- Line: 63
+    -- upvalues: u89 (ref), UnpossessUnitRequest (val), exitPossess (val), u86 (ref), u87 (ref), u79 (val)
+    if u89 then
+        UnpossessUnitRequest:FireServer()
+        exitPossess()
+
+        return
+    end
+
+    if u86.GetState() == "RTS" then
+        local v1 = u87.GetFirst()
+
+        if v1 and v1:GetAttribute("UnitType") == "MQ9" then
+            require(script.Parent:WaitForChild("ReaperView")).Open()
+            return
+        end
+
+        if v1 and v1:GetAttribute("ConfigKey") == "HMGTeam" then
+            if v1:GetAttribute("Gun") == "M134" then
+                require(script.Parent:WaitForChild("M134Gunner")).Toggle(v1)
+            end
+
+            return
+        end
+
+        if v1 and v1:GetAttribute("ConfigKey") == "MortarTeam" then
+            require(script.Parent:WaitForChild("MortarAim")).Toggle()
+            return
+        end
+
+        if v1 then
+            u79:FireServer(v1)
+        end
+    end
+end
+
+local function watchUnit(a1)
+    -- Line: 83
+    -- upvalues: LocalPlayer (val), u89 (ref), HumanoidTuning (val), u87 (ref), u86 (ref), exitPossess (val)
+    -- types: a1: userdata
+    if not a1:IsA("Model") then
+        return
+    end
+
+    ;(a1:GetAttributeChangedSignal("PossessedBy")):Connect(function()
+        -- Line: 87
+        -- upvalues: a1 (val), LocalPlayer (upval), u89 (upval), HumanoidTuning (upval), u87 (upval), u86 (upval)
+        -- upvalues: exitPossess (upval)
+        local Attribute = a1:GetAttribute("PossessedBy")
+
+        if Attribute == LocalPlayer.UserId and u89 ~= a1 then
+            local v1 = a1
+            u89 = v1
+            local Humanoid = v1:FindFirstChildOfClass("Humanoid")
+
+            if Humanoid then
+                HumanoidTuning.Apply(Humanoid)
+            end
+
+            u87.Clear()
+            u86.EnterPossessed(v1)
+
+            return
+        end
+
+        if u89 == a1 and Attribute ~= LocalPlayer.UserId then
+            exitPossess()
+        end
+    end)
+end
+
+local function updateControl(a1)
+    -- Line: 98
+    -- upvalues: u89 (ref), exitPossess (val), HumveeDrive (val), TankDrive (val), UserInputService (val)
+    -- upvalues: Keybinds (val), u86 (ref), GameConfig (val)
+    -- types: a1: number
+    local v1 = u89
+
+    if not v1 then
+        return
+    end
+
+    local Humanoid = v1:FindFirstChildOfClass("Humanoid")
+    local PrimaryPart = v1.PrimaryPart
+
+    if Humanoid and PrimaryPart then
+        local Humanoid_2 = v1:FindFirstChildOfClass("Humanoid")
+        local v2 = false
+
+        if Humanoid_2 ~= nil then
+            v2 = false
+
+            if 0 < Humanoid_2.Health then
+                v2 = v1:IsDescendantOf(workspace)
+            end
+        end
+
+        if v2 then
+            if not HumveeDrive.Update(v1, Humanoid, PrimaryPart, a1)
+                and not TankDrive.Update(v1, Humanoid, PrimaryPart, a1) then
+                local v3
+                v2 = Vector3.new(0, 0, 0)
+
+                if not UserInputService:GetFocusedTextBox() then
+                    if UserInputService:IsKeyDown((Keybinds.Key("Forward"))) then
+                        v2 = v2 + Vector3.new(0, 0, -1)
+                    end
+
+                    if UserInputService:IsKeyDown((Keybinds.Key("Back"))) then
+                        v2 = v2 + Vector3.new(0, 0, 1)
+                    end
+
+                    if UserInputService:IsKeyDown((Keybinds.Key("Left"))) then
+                        v2 = v2 + Vector3.new(-1, 0, 0)
+                    end
+
+                    if UserInputService:IsKeyDown((Keybinds.Key("Right"))) then
+                        v2 = v2 + Vector3.new(1, 0, 0)
+                    end
+
+                    if UserInputService:IsKeyDown((Keybinds.Key("Jump"))) then
+                        Humanoid.Jump = true
+                    end
+                end
+
+                local v4 = u86.GetLookYaw()
+                local v5 = if not (0 < v2.Magnitude) then
+                    Vector3.new(0, 0, 0)
+                else
+                    (CFrame.Angles(0, v4, 0)):VectorToWorldSpace(v2.Unit)
+                local Units = GameConfig.Units
+                local Attribute = v1:GetAttribute("ConfigKey") or v1.Name
+                local v6 = Units[Attribute]
+
+                if v6 then
+                    local FiringMove = GameConfig.FiringMove
+                    local WalkSpeed = v6.WalkSpeed
+                    Humanoid.WalkSpeed = WalkSpeed
+                        * (if not v1:GetAttribute("Sprinting") then
+                            if v1:GetAttribute("IsFiring") then
+                                if not (0 < v2.Z) then
+                                    FiringMove.Forward
+                                else
+                                    FiringMove.Backward
+                            else
+                                1
+                        else
+                            1.55)
+                end
+
+                Humanoid:Move(v5, false)
+
+                _, v3 = PrimaryPart.CFrame:ToEulerAnglesYXZ()
+                v6 = v3
+                    + ((v4 - v3 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793)
+                        * (1 - (math.exp(a1 * -14)))
+                PrimaryPart.CFrame = (CFrame.new(PrimaryPart.Position))
+                    * CFrame.Angles(0, v6, 0)
+
+                return
+            end
+
+            return
+        end
+    end
+
+    exitPossess()
+end
+
+function v1.GetPossessed() -- Line: 140; upvalues: u89 (ref)
+    return u89
+end
+
+function v1.Init(a1, a2)
+    -- Line: 144
+    -- upvalues: u86 (ref), u87 (ref), u88 (ref), TankDrive (val), HumveeDrive (val), u89 (ref), exitPossess (val)
+    -- upvalues: LocalPlayer (val), HumanoidTuning (val), watchUnit (val), UserInputService (val), Keybinds (val)
+    -- upvalues: togglePossess (val), RunService (val), updateControl (val)
+    u86 = a1
+    u87 = a2
+    u88 = workspace:WaitForChild("Units")
+
+    TankDrive.Init()
+    HumveeDrive.Init()
+
+    ;(require((script.Parent:WaitForChild("PilotGuard")))).Own(
+        "V-mode unit",
+        nil,
+        function() -- Line: 150; upvalues: u89 (upval)
+            return u89 ~= nil
+        end,
+        exitPossess
+    )
+
+    for i, j in u88:GetChildren() do
+        if j:IsA("Model") then
+            (j:GetAttributeChangedSignal("PossessedBy")):Connect(function()
+                -- Line: 87
+                -- upvalues: j (val), LocalPlayer (upval), u89 (upval), HumanoidTuning (upval), u87 (upval), u86 (upval)
+                -- upvalues: exitPossess (upval)
+                local Attribute = j:GetAttribute("PossessedBy")
+
+                if Attribute == LocalPlayer.UserId and u89 ~= j then
+                    local v1 = j
+                    u89 = v1
+                    local Humanoid = v1:FindFirstChildOfClass("Humanoid")
+
+                    if Humanoid then
+                        HumanoidTuning.Apply(Humanoid)
+                    end
+
+                    u87.Clear()
+                    u86.EnterPossessed(v1)
+
+                    return
+                end
+
+                if u89 == j and Attribute ~= LocalPlayer.UserId then
+                    exitPossess()
+                end
+            end)
+        end
+    end
+
+    u88.ChildAdded:Connect(watchUnit)
+
+    u88.ChildRemoved:Connect(function(a1) -- Line: 156; upvalues: u89 (upval), exitPossess (upval)
+        if a1 == u89 then
+            exitPossess()
+        end
+    end)
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 162
+        -- upvalues: Keybinds (upval), togglePossess (upval)
+        if not a2 and Keybinds.Is(a1, "Possess") then
+            togglePossess()
+        end
+    end)
+
+    RunService:BindToRenderStep("UnitControl", Enum.RenderPriority.Input.Value, updateControl)
+end
+
+return v1

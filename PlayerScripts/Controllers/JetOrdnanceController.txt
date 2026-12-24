@@ -1,0 +1,23 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.JetOrdnanceController
+-- Decompile time: 0.88 ms
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u15 = {JDAM = "Napalm", Napalm = "JSOW", JSOW = "JDAM"}
+
+return {
+    Init = function() -- Line: 12; upvalues: Players (val), ReplicatedStorage (val), UserInputService (val), u15 (val)
+        local LocalPlayer = Players.LocalPlayer
+        local JetOrdnanceRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("JetOrdnanceRequest")
+
+        UserInputService.InputBegan:Connect(function(a1, a2)
+            -- Line: 15
+            -- upvalues: LocalPlayer (val), JetOrdnanceRequest (val), u15 (upval)
+            if not a2 and a1.KeyCode == Enum.KeyCode.J then
+                local v1 = LocalPlayer:GetAttribute("JetOrdnance") or "JDAM"
+                JetOrdnanceRequest:FireServer(u15[v1] or "JDAM")
+            end
+        end)
+    end,
+}

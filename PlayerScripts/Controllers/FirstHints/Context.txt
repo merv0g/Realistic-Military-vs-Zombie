@@ -1,0 +1,243 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.FirstHints.Context
+-- Decompile time: 6.77 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Parent = script.Parent.Parent
+local DistrictScope = require(Parent:WaitForChild("DistrictScope"))
+local WarData = require((Parent:WaitForChild("WarRoomClient")):WaitForChild("WarData"))
+local GameState = ReplicatedStorage:WaitForChild("GameState")
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u35 = nil
+local u36 = nil
+local u37 = nil
+
+local function shown(a1) -- Line: 21; types: a1: userdata?
+    local Parent = a1
+
+    while Parent do
+        if not Parent:IsA("GuiObject") then
+            break
+        end
+
+        if not Parent.Visible then
+            return false
+        end
+
+        Parent = Parent.Parent
+    end
+
+    local Enabled = false
+
+    if Parent ~= nil then
+        Enabled = Parent:IsA("ScreenGui") and Parent.Enabled
+    end
+
+    return Enabled
+end
+
+local function mine(a1) -- Line: 30; upvalues: LocalPlayer (val); types: a1: string
+    local v1 = 0
+    local v2 = workspace:FindFirstChild(a1)
+
+    for i, j in if not v2 then {} else v2:GetChildren() do
+        if (j:GetAttribute("OwnerUserId")) == LocalPlayer.UserId then
+            v1 = v1 + 1
+        end
+    end
+
+    return v1
+end
+
+local function callInReady(a1) -- Line: 39; upvalues: shown (val); types: a1: userdata?
+    local AirSupportBox = a1 and a1:FindFirstChild("AirSupportBox", true)
+
+    if AirSupportBox and shown(AirSupportBox) then
+        for i, j in AirSupportBox:GetDescendants() do
+            if j:IsA("TextButton") and j.Text:find("AIR SUPPORT") and shown(j) then
+                return true
+            end
+        end
+
+        return false
+    end
+
+    return false
+end
+
+local function target() -- Line: 48; upvalues: GameState (val), DistrictScope (val)
+    local Attribute, Attribute_2, Attribute_3, v1
+    local Districts = GameState:FindFirstChild("Districts")
+    local v2 = nil
+    local v3 = if not Districts then {} else Districts:GetChildren()
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in v3, v4, v5 do
+        Attribute = j:GetAttribute("Order")
+        Attribute_2 = j:GetAttribute("Status")
+
+        if Attribute and Attribute_2 ~= "Liberated" and not DistrictScope.OutOfScope(Attribute) then
+            if not v2 or Attribute < v2.order then
+                v1 = {order = Attribute}
+                Attribute_3 = j:GetAttribute("DisplayName") or j.Name
+                v1.name = Attribute_3
+                v1.status = Attribute_2
+                v1.left = j:GetAttribute("Remaining") or 0
+                v2 = v1
+            end
+        end
+    end
+
+    return v2
+end
+
+local function research(a1) -- Line: 61; upvalues: WarData (val), LocalPlayer (val); types: a1: number
+    local Requires, v1, v2, v3, v4, v5, v6, v7
+    local u132 = WarData.Tech()
+    local Nodes = WarData.Div.Nodes
+
+    if not Nodes then
+        Nodes = {}
+    end
+
+    local function has(a1) -- Line: 64; upvalues: Nodes (val), u132 (val), LocalPlayer (upval); types: a1: string
+        local v1 = Nodes[a1]
+        local v2 = true
+
+        if u132[a1] ~= true then
+            v2 = false
+
+            if v1 ~= nil then
+                v2 = true
+
+                if v1.Root ~= true then
+                    v2 = false
+
+                    if type(v1.Owned) == "string" then
+                        v2 = LocalPlayer:GetAttribute(v1.Owned) == true
+                    end
+                end
+            end
+        end
+
+        return v2
+    end
+
+    local v8 = nil
+    local v9 = nil
+    local v10 = nil
+
+    for i, j in Nodes, v9, v10 do
+        v1 = tonumber(j.Sa)
+
+        if v1 and v1 <= a1 then
+            v3 = Nodes[i]
+            v2 = true
+
+            if u132[i] ~= true then
+                v2 = false
+
+                if v3 ~= nil then
+                    v2 = true
+
+                    if v3.Root ~= true then
+                        v2 = false
+
+                        if type(v3.Owned) == "string" then
+                            v2 = LocalPlayer:GetAttribute(v3.Owned) == true
+                        end
+                    end
+                end
+            end
+
+            if not v2 and not j.Planned and not j.Mod then
+                v2 = true
+                Requires = j.Requires or {}
+                v4 = nil
+                v5 = nil
+
+                for k, n in Requires, v4, v5 do
+                    v7 = Nodes[n]
+                    v6 = true
+
+                    if u132[n] ~= true then
+                        v6 = false
+
+                        if v7 ~= nil then
+                            v6 = true
+
+                            if v7.Root ~= true then
+                                v6 = false
+
+                                if type(v7.Owned) == "string" then
+                                    v6 = LocalPlayer:GetAttribute(v7.Owned) == true
+                                end
+                            end
+                        end
+                    end
+
+                    if not v6 then
+                        v2 = false
+                        break
+                    end
+                end
+
+                if v2 then
+                    if not v8 or v1 < v8.cost then
+                        v8 = {name = j.Name or i, cost = v1}
+                    end
+                end
+            end
+        end
+    end
+
+    return v8
+end
+
+function v1.Init(a1, a2) -- Line: 82; upvalues: u35 (ref), u36 (ref)
+    u35 = a1
+    u36 = a2
+end
+
+function v1.Get()
+    -- Line: 86
+    -- upvalues: LocalPlayer (val), u37 (ref), WarData (val), u35 (ref), mine (val), u36 (ref), GameState (val)
+    -- upvalues: shown (val), callInReady (val), target (val), research (val), Parent (val)
+    local v1
+    local Attribute = LocalPlayer:GetAttribute("HubState")
+    u37 = if not (Attribute == "Deployed") then nil else u37 or os.clock()
+    local MilitaryHUD = LocalPlayer.PlayerGui:FindFirstChild("MilitaryHUD")
+    local v2 = WarData.Samples()
+    local v3 = {hub = Attribute == "WarRoom", deployed = v1}
+    v3.debrief = Attribute == "Debrief"
+    v3.rts = u35.GetState() == "RTS"
+    v3.units = mine("Units")
+    v3.sel = #u36.GetSelected()
+    v3.deployedFor = if not u37 then 0 else os.clock() - u37
+    v3.guns = mine("Artillery")
+    v3.samples = v2
+    v3.defense = GameState:GetAttribute("DefenseMode") == true
+    v3.convoy = GameState:GetAttribute("ConvoyPhase") ~= nil
+    v3.retreat = LocalPlayer:GetAttribute("RetreatActive") == true
+    v3.sweepBar = shown(MilitaryHUD and MilitaryHUD:FindFirstChild("UnitCommandBar", true))
+    v3.airWing = shown(MilitaryHUD and MilitaryHUD:FindFirstChild("AirWingPanel", true))
+    v3.callIn = v1 and callInReady(MilitaryHUD)
+    v3.target = if not v1 then nil else target()
+    v3.research = if Attribute ~= "WarRoom" then nil else research(v2)
+    v3.skipped = LocalPlayer:GetAttribute("IntroSkipped") == true
+    v3.sd = v1 and shown(MilitaryHUD and MilitaryHUD:FindFirstChild("SearchDestroy", true))
+    v3.strike = v1 and require(Parent:WaitForChild("AirStrikePreviewUI")).IsActive()
+    local v4 = true
+
+    if not (0 < (WarData.Available("FA18E"))) then
+        v4 = 0 < (WarData.Available("F35C"))
+    end
+
+    v3.jets = v4
+
+    return v3
+end
+
+return v1

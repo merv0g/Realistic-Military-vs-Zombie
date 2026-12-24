@@ -1,0 +1,143 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroAirAssault.Flight
+-- Decompile time: 5.37 ms
+
+local SoundService = game:GetService("SoundService")
+local u5 = {SPEED = 1000}
+
+local function tan(a1, a2) -- Line: 16; types: a1: table, a2: number
+    local v1 = #a1
+    local v2 = a1[math.max(a2 - 1, 1)]
+    local v3 = a1[math.min(a2 + 1, v1)]
+
+    return (v3[2] - v2[2]) / (v3[1] - v2[1])
+end
+
+function u5.Pos(a1, a2) -- Line: 22; types: a1: table, a2: number
+    local v1, v2, v3, v4
+    local v5 = #a1
+
+    if a2 <= a1[1][1] then
+        v1 = a1[1][2]
+        v2 = #a1
+        v3 = a1[1]
+        v4 = a1[math.min(2, v2)]
+
+        return v1 + (v4[2] - v3[2]) / (v4[1] - v3[1]) * (a2 - a1[1][1])
+    end
+
+    if a1[v5][1] <= a2 then
+        v1 = a1[v5][2]
+        v2 = #a1
+        v3 = a1[math.max(v5 - 1, 1)]
+        v4 = a1[math.min(v5 + 1, v2)]
+
+        return v1 + (v4[2] - v3[2]) / (v4[1] - v3[1]) * (a2 - a1[v5][1])
+    end
+
+    v5 = 1
+
+    while a1[v5 + 1][1] < a2 do
+        v5 = v5 + 1
+    end
+
+    local v6 = a1[v5][1]
+    local v7 = a1[v5 + 1][1] - v6
+    v1 = (a2 - v6) / v7
+    local v8 = v1 * v1
+    v2 = v1 * v1 * v1
+    local v9 = a1[v5][2] * (2 * v2 - 3 * v8 + 1)
+    v6 = #a1
+    local v10 = a1[math.max(v5 - 1, 1)]
+    local v11 = a1[math.min(v5 + 1, v6)]
+    v4 = v9 + (v11[2] - v10[2]) / (v11[1] - v10[1]) * (v7 * (v2 - 2 * v8 + v1))
+        + a1[v5 + 1][2] * (3 * v8 - 2 * v2)
+    local v12 = v5 + 1
+    local v13 = #a1
+    local v14 = a1[math.max(v12 - 1, 1)]
+    v10 = a1[math.min(v12 + 1, v13)]
+
+    return v4 + (v10[2] - v14[2]) / (v10[1] - v14[1]) * (v7 * (v2 - v8))
+end
+
+function u5.Vel(a1, a2) -- Line: 36; upvalues: u5 (val); types: a1: table, a2: number
+    return ((u5.Pos(a1, a2 + 0.03333333333333333)) - u5.Pos(a1, a2 - 0.03333333333333333))
+        / 0.06666666666666667
+end
+
+function u5.Frame(a1, a2, a3, a4)
+    -- Line: 41
+    -- upvalues: u5 (val)
+    -- types: a1: table, a2: number, a3: vector?, a4: number?
+    local v1 = u5.Pos(a1, a2 - 0.03333333333333333)
+    local v2 = u5.Pos(a1, a2)
+    local v3 = (u5.Pos(a1, a2 + 0.03333333333333333) - v1) / 0.06666666666666667
+    local v4 = ((u5.Pos(a1, a2 + 0.3)) - v2 * 2 + u5.Pos(a1, a2 - 0.3)) / 0.09
+    local Unit = if not (0.5 < v3.Magnitude) then Vector3.new(-0, -0, -1) else v3.Unit
+
+    if a3 and a4 and a4 > 0 and 1 < (a3 - v2).Magnitude then
+        Unit = Unit:Lerp((a3 - v2).Unit, a4).Unit
+    end
+
+    local v5 = Vector3.new(0, 80, 0) + (v4 - Unit * v4:Dot(Unit))
+    v5 = v5 - Unit * v5:Dot(Unit)
+
+    if v5.Magnitude < 0.001 then
+        v5 = Vector3.new(0, 1, 0)
+    end
+
+    return (CFrame.lookAt(v2, v2 + Unit, v5.Unit)), v3
+end
+
+function u5.Heli(a1, a2) -- Line: 54; upvalues: u5 (val); types: a1: table, a2: number
+    local v1 = u5.Pos(a1, a2)
+    local v2 = ((u5.Pos(a1, a2 + 0.5)) - v1 * 2 + u5.Pos(a1, a2 - 0.5)) / 0.25
+    local v3 = math.clamp(-v2.X / 70, -0.3, 0.3) - 0.05
+        + math.sin(a2 * 0.8) * 0.02
+    local v4 = (math.clamp(-v2.Z / 70, -0.3, 0.3)) + math.sin(a2 * 1.1) * 0.035
+    v1 = v1
+        + Vector3.new(0, math.sin(a2 * 1.4) * 0.35, (math.sin(a2 * 0.9)) * 0.3)
+
+    return (CFrame.lookAt(v1, v1 + Vector3.new(1, 0, 0)))
+        * CFrame.Angles(v3, 0, v4)
+end
+
+function u5.Sound(a1, a2, a3, a4, a5)
+    -- Line: 64
+    -- upvalues: SoundService (val)
+    -- types: a1: string, a2: userdata, a3: number, a4: number, a5: boolean
+    local Sounds = SoundService:FindFirstChild("Sounds")
+    local v1 = Sounds and Sounds:FindFirstChild(a1, true)
+
+    if v1 and v1:IsA("Sound") then
+        local v2 = v1:Clone()
+        v2.Looped = a5
+        v2.Volume = a3
+        v2.PlaybackSpeed = a4
+        v2.RollOffMode = Enum.RollOffMode.InverseTapered
+        v2.RollOffMinDistance = 45
+        v2.RollOffMaxDistance = 2600
+        local SFX = SoundService:FindFirstChild("SFX")
+
+        if SFX and SFX:IsA("SoundGroup") then
+            v2.SoundGroup = SFX
+        end
+
+        v2.Parent = a2
+        v2:Play()
+
+        return v2
+    end
+
+    return nil
+end
+
+function u5.Doppler(a1, a2, a3, a4, a5, a6)
+    -- Line: 80
+    -- upvalues: u5 (val)
+    -- types: a1: userdata, a2: number, a3: vector, a4: vector, a5: vector, a6: number
+    local v1 = a5 - a3
+    local v2 = if not (1 < v1.Magnitude) then 0 else a4:Dot(v1.Unit)
+    a1.PlaybackSpeed = a2 * a6 * math.clamp(u5.SPEED / (u5.SPEED - v2), 0.6, 1.7)
+end
+
+return u5

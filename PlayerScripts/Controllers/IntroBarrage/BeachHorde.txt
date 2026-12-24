@@ -1,0 +1,652 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroBarrage.BeachHorde
+-- Decompile time: 25.93 ms
+
+local v1
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local IntroBarrageSpec = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("IntroBarrageSpec"))
+local TutorialGate = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("TutorialGate"))
+local Parent = script.Parent.Parent
+local SwarmRigs = require((Parent:WaitForChild("SwarmRenderer")):WaitForChild("SwarmRigs"))
+local Body = require((Parent:WaitForChild("IntroMelee")):WaitForChild("Body"))
+local GoreFX = Parent:FindFirstChild("GoreFX")
+local u66 = if not GoreFX then nil else require(GoreFX)
+local Spray = if not GoreFX then
+    nil
+else
+    if not GoreFX:FindFirstChild("Spray") then nil else require(GoreFX.Spray)
+local u76 = {}
+local u81 = IntroBarrageSpec.CLEAR_AT + 1
+local u86 = CFrame.new(0, -1000, 0)
+local LocalPlayer = Players.LocalPlayer
+local u91 = nil
+
+local function smooth(a1) -- Line: 26; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function wrap(a1) -- Line: 27; types: a1: number
+    return (a1 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+end
+
+local function lerpA(a1, a2, a3) -- Line: 28; types: a1: number, a2: number, a3: number
+    return a1 + ((a2 - a1 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793) * a3
+end
+
+local u95 = {}
+local u97 = RaycastParams.new()
+u97.FilterType = Enum.RaycastFilterType.Include
+
+local function cell(a1, a2) -- Line: 32; upvalues: u95 (val), u97 (val); types: a1: number, a2: number
+    local v1 = (a1 + 4096) * 8192 + (a2 + 4096)
+    local Y = u95[v1]
+
+    if Y == nil then
+        local v2 = workspace:Raycast(Vector3.new(a1 * 2 + 1, 3, a2 * 2 + 1), Vector3.new(0, -40, 0), u97)
+        u95[v1] = if not v2 then 0 else v2.Position.Y
+    end
+
+    return Y
+end
+
+local function ground(a1) -- Line: 41; upvalues: u95 (val), u97 (val); types: a1: vector
+    local v1
+    local v2 = (a1.X - 1) / 2
+    local v3 = (a1.Z - 1) / 2
+    local v4 = v2 // 1
+    local v5 = v3 // 1
+    local v6 = v2 - v4
+    local v7 = v3 - v5
+    v3 = (v4 + 4096) * 8192 + (v5 + 4096)
+    local Y = u95[v3]
+
+    if Y == nil then
+        v2 = workspace:Raycast(Vector3.new(v4 * 2 + 1, 3, v5 * 2 + 1), Vector3.new(0, -40, 0), u97)
+        u95[v3] = if not v2 then 0 else v2.Position.Y
+    end
+
+    local v8 = v4 + 1
+    local v9 = (v8 + 4096) * 8192 + (v5 + 4096)
+    local Y_2 = u95[v9]
+
+    if Y_2 == nil then
+        v1 = workspace:Raycast(Vector3.new(v8 * 2 + 1, 3, v5 * 2 + 1), Vector3.new(0, -40, 0), u97)
+        u95[v9] = if not v1 then 0 else v1.Position.Y
+    end
+
+    v8 = v5 + 1
+    v9 = (v4 + 4096) * 8192 + (v8 + 4096)
+    local Y_3 = u95[v9]
+
+    if Y_3 == nil then
+        v1 = workspace:Raycast(Vector3.new(v4 * 2 + 1, 3, v8 * 2 + 1), Vector3.new(0, -40, 0), u97)
+        u95[v9] = if not v1 then 0 else v1.Position.Y
+    end
+
+    v8 = v4 + 1
+    v9 = v5 + 1
+    v1 = (v8 + 4096) * 8192 + (v9 + 4096)
+    local Y_4 = u95[v1]
+
+    if Y_4 == nil then
+        local v10 = workspace:Raycast(Vector3.new(v8 * 2 + 1, 3, v9 * 2 + 1), Vector3.new(0, -40, 0), u97)
+        u95[v1] = if not v10 then 0 else v10.Position.Y
+    end
+
+    return (Y + (Y_2 - Y) * v6) * (1 - v7) + (Y_3 + (Y_4 - Y_3) * v6) * v7
+end
+
+local function flat(a1) -- Line: 48; types: a1: vector
+    local v1 = Vector3.new(a1.X, 0, a1.Z)
+
+    if 0.001 < v1.Magnitude then
+        return v1.Unit
+    end
+
+    return (Vector3.new(1, 0, 0))
+end
+
+local function downBefore(a1, a2) -- Line: 50; types: a2: number
+    local v1 = 0
+
+    for i, j in a1.knocks do
+        v1 = v1 + math.clamp(a2 - math.max(j.t, a1.go), 0, j.len)
+    end
+
+    return v1
+end
+
+local function at(a1, a2) -- Line: 56; upvalues: downBefore (val); types: a2: number
+    local v1 = Vector3.new(math.sin(a2 * 0.45 + a1.seed * 6.3), 0, (math.cos(a2 * 0.37 + a1.seed * 4.1)))
+        * 0.6
+    local v2 = a2 - a1.go - downBefore(a1, a2)
+
+    if v2 <= 0 then
+        return a1.spot + v1, 0
+    end
+
+    v1 = a1.spot
+        + Vector3.new(math.sin(a1.go * 0.45 + a1.seed * 6.3), 0, (math.cos(a1.go * 0.37 + a1.seed * 4.1)))
+            * 0.6
+    local Magnitude = (a1.slot - v1).Magnitude
+    local v3 = a1.v * (v2 - (1 - math.exp(-v2 / 0.35)) * 0.35)
+    v2 = if not (v3 < Magnitude - 1.5) then
+        Magnitude - math.exp(-(v3 - (Magnitude - 1.5)) / 1.5) * 1.5
+    else
+        v3
+    local v4 = Vector3.new(-(a1.slot - v1).Z, 0, (a1.slot - v1).X)
+    local Unit = if not (0.001 < v4.Magnitude) then Vector3.new(0, 0, 0) else v4.Unit
+
+    return (v1:Lerp(a1.slot, if not (Magnitude > 0.1) then 1 else v2 / Magnitude))
+        + Unit * math.sin(3.141592653589793 * v3) * a1.curve, v2
+end
+
+local function alive(a1, a2) -- Line: 70; upvalues: at (val), Body (val), ground (val); types: a2: number
+    local v1, v2, v3, v4, v5, v6, v7, v8
+    local v9, v10 = at(a1, a2)
+    local v11 = at(a1, a2 + 0.05)
+    local v12 = at(a1, a2 - 0.05)
+    local v13 = Vector3.new(v11.X - v12.X, 0, v11.Z - v12.Z) / 0.1
+    local Magnitude = v13.Magnitude
+    local v14 = math.clamp((a2 - a1.turnAt) / 0.6, 0, 1)
+    v11 = v14 * v14 * (3 - v14 * 2)
+    local yaw0 = a1.yaw0
+    v14 = yaw0
+        + ((a1.yawSea - yaw0 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793) * v11
+
+    if Magnitude > 0.3 then
+        v7 = v14
+        v8 = math.atan2(-v13.X, -v13.Z)
+        v2 = math.clamp((Magnitude - 0.3) / 1.6, 0, 1)
+        v1 = v2 * v2 * (3 - v2 * 2)
+        v14 = v7 + ((v8 - v7 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793) * v1
+    end
+
+    v13 = Body.Gait(a1.key, v10 * (if a1.key ~= "Runner" then 1.1 else 0.75) + a2 * 0.6, math.clamp(Magnitude / 2.5, 0.12, 1), a2, a1.seed)
+    v12 = a2 - a1.turnAt
+
+    if v12 > 0 and v12 < 1.1 then
+        v11 = math.sin(3.141592653589793 * v12 / 1.1)
+        v7 = v13.nod + v11 * 0.75
+        v8 = v13.aL + v11 * 0.6
+        v1 = v13.aR + v11 * 0.5
+        v2 = v13.lean + v11 * 0.25
+        v13.nod = v7
+        v13.aL = v8
+        v13.aR = v1
+        v13.lean = v2
+    end
+
+    for i, j in a1.flinch do
+        v12 = a2 - j.t
+
+        if v12 > 0 and v12 < 0.5 then
+            v10 = (CFrame.Angles(0, v14, 0)):VectorToObjectSpace(j.dir)
+            v3 = (math.min(v12 / 0.07, 1)) * (1 - v12 / 0.5) ^ 2 * 0.5
+            v4 = v13.lean + v10.Z * v3
+            v5 = v13.roll - v10.X * v3
+            v6 = v13.nod + v10.Z * v3 * 1.4
+            v13.lean = v4
+            v13.roll = v5
+            v13.nod = v6
+        end
+    end
+
+    return (CFrame.new(v9.X, ground(v9), v9.Z)) * CFrame.Angles(0, v14, 0), v13
+end
+
+local function pose(a1, a2) -- Line: 95; upvalues: Body (val), alive (val); types: a2: number
+    local v1, v2, v3, v4, v5, v6
+
+    if a1.death and a1.death.t0 <= a2 then
+        return Body.Fall(a1.death, a2)
+    end
+
+    for i, j in a1.knocks do
+        if j.t <= a2 and a2 < j.t + j.len then
+            v4 = j.t + j.len - 0.8
+
+            if a2 < v4 then
+                return Body.Fall(j.f, a2)
+            end
+
+            v6 = math.clamp((a2 - v4) / 0.8, 0, 1)
+            v5 = v6 * v6 * (3 - v6 * 2)
+            v6, v1 = Body.Fall(j.f, j.t + (1 - v5) * 0.9)
+            v2, v3 = alive(a1, a2)
+
+            return (v6:Lerp(v2, v5)), Body.Mix(v1, v3, v5)
+        end
+    end
+
+    return alive(a1, a2)
+end
+
+local function fall(a1, a2, a3, a4, a5, a6)
+    -- Line: 110
+    -- upvalues: pose (val), ground (val)
+    -- types: a2: number, a3: string, a4: vector, a5: number, a6: number
+    local v1
+    local v2, v3 = pose(a1, a2)
+    _, v1 = v2:ToEulerAnglesYXZ()
+    local Position = v2.Position
+    local u24 = if a3 ~= "throw" then
+        a5 * 0.35
+    else
+        a5 * ((a6 + math.sqrt(a6 * a6 + 203)) / 70 + 0.18)
+    local u29 = ground(Position)
+    local u35 = ground(Position + a4 * u24)
+
+    return {
+        t0 = a2,
+        pos = Position,
+        yaw = v1,
+        dir = a4,
+        kind = a3,
+        vh = a5,
+        vy = a6,
+        s = a1.rig.s,
+        seed = a1.seed,
+        ground = function(a1)
+            -- Line: 117
+            -- upvalues: Position (val), a4 (val), u24 (val), u29 (val), u35 (val)
+            -- types: a1: vector
+            local v1 = math.clamp(((a1 - Position):Dot(a4)) / math.max(u24, 0.1), 0, 1)
+            return u29 + (u35 - u29) * v1 * v1 * (3 - v1 * 2)
+        end,
+        from = v3,
+    }
+end
+
+local function onLand(a1, a2) -- Line: 124; upvalues: ground (val); types: a1: vector, a2: vector
+    local v1, v2, v3, v4
+
+    for i = 1, 30 do
+        v2 = (1 / 0)
+        v3 = (-1 / 0)
+
+        for j, k in {
+            Vector3.new(0, 0, 0),
+            Vector3.new(1.600000023841858, 0, 0),
+            Vector3.new(-1.600000023841858, 0, 0),
+            Vector3.new(0, 0, 1.600000023841858),
+            (Vector3.new(0, 0, -1.600000023841858)),
+        } do
+            v1 = ground(a1 + k)
+            v2 = math.min(v2, v1)
+            v3 = math.max(v3, v1)
+        end
+
+        if v2 > -2.5 and v3 - v2 < 0.8 then
+            return a1
+        end
+
+        v4 = v5 - a1
+        v4 = Vector3.new(v4.X, 0, v4.Z)
+        a1 = a1 + (if not (0.001 < v4.Magnitude) then Vector3.new(1, 0, 0) else v4.Unit)
+    end
+
+    return a1
+end
+
+local function build() -- Line: 137; upvalues: IntroBarrageSpec (val), onLand (val), pose (val), fall (val), u81 (val)
+    local Magnitude, Unit_2, Unit_3, gun, r, t, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14
+    local v15 = {}
+    local v16 = 0
+    local v17 = nil
+    local v18 = nil
+
+    for i, j in IntroBarrageSpec.VICTIMS, v17, v18 do
+        v13 = j.alertTo - j.c
+        v13 = Vector3.new(v13.X, 0, v13.Z)
+        Unit_3 = if not (0.001 < v13.Magnitude) then Vector3.new(1, 0, 0) else v13.Unit
+        v13 = j.n - 1
+
+        for k = 0, v13 do
+            v16 = v16 + 1
+            v1 = v16 * 0.6180339 % 1
+            v2 = 1.6 + (math.sqrt(k + 0.5)) * (j.r / math.sqrt(j.n)) * 1.05
+            v3 = k * 2.39996 + v1
+            v4 = Vector3.new(math.cos(v3) * v2, 0, (math.sin(v3)) * v2)
+            gun = true
+
+            if v16 % 5 ~= 0 then
+                gun = j.gun and v16 % 3 == 0
+            end
+
+            v2 = v1 * 0.55
+            v5 = j.alertTo + v4 * 0.75 - Unit_3 * (v4:Dot(Unit_3) * 0.45)
+            v8 = {
+                key = if not gun then "Walker" else "Runner",
+                pack = j,
+                seed = v1,
+                spot = onLand(j.c + v4, j.c),
+                slot = onLand(v5, j.c),
+                curve = (v1 - 0.5) * 1.6,
+            }
+            v9 = if not gun then v1 * 1.8 + 3.6 else v1 * 2.5 + 9
+            v8.v = v9
+            v8.go = (j.alertAt or 1000000000) + 0.3 + v2
+            v8.turnAt = (j.alertAt or 1000000000) + v2 * 0.5
+            v8.yaw0 = v1 * 2 * 3.141592653589793
+            v8.yawSea = math.atan2(-Unit_3.X, -Unit_3.Z)
+            v8.knocks = {}
+            v8.flinch = {}
+            v8.rig = {s = 1}
+            v8.gore = v16 % 3 == 0
+
+            table.insert(v15, v8)
+        end
+    end
+
+    v16 = {}
+
+    for n2, m in IntroBarrageSpec.Bombs() do
+        table.insert(
+            v16,
+            {gun = false, t = m.t, pos = m.pos, r = m.r}
+        )
+    end
+
+    for i5, i6 in IntroBarrageSpec.GUN do
+        table.insert(
+            v16,
+            {gun = true, t = i6.t, pos = i6.pos, r = i6.r}
+        )
+    end
+
+    table.sort(
+        v16,
+        function(a1, a2) -- Line: 159
+            return a1.t < a2.t
+        end
+    )
+
+    v17 = nil
+    v18 = nil
+
+    for i7, i8 in v16, v17, v18 do
+        v13 = nil
+        v14 = nil
+
+        for i9, i10 in v15, v13, v14 do
+            if not i10.death and not i10.deadDown then
+                v2 = pose(i10, i8.t)
+                v3 = Vector3.new(v2.Position.X - i8.pos.X, 0, v2.Position.Z - i8.pos.Z)
+                Magnitude = v3.Magnitude
+                v6 = v3 + Vector3.new(i10.seed - 0.5, 0, 0.5 - i10.seed) * 2
+                v6 = Vector3.new(v6.X, 0, v6.Z)
+                Unit_2 = if not (0.001 < v6.Magnitude) then Vector3.new(1, 0, 0) else v6.Unit
+                t = i8.t
+                v3 = t + (if not i8.gun then Magnitude / 700 else 0)
+                v2 = nil
+                v7 = nil
+
+                for i11, i12 in i10.knocks, v7 do
+                    if i12.t <= v3 and v3 < i12.t + i12.len then
+                        v2 = i12
+                    end
+                end
+
+                if not v2 then
+                    if Magnitude < i8.r then
+                        v6 = 1 - Magnitude / i8.r
+
+                        if not i8.gun then
+                            if not i8.gun then
+                                v11 = 8 + 20 * v6
+                                v7 = fall(i10, v3, "throw", Unit_2, v11, 12 + 24 * v6)
+                            else
+                                v11 = 5 + v6 * 4
+                                v7 = fall(i10, v3, "throw", Unit_2, v11, 9 + v6 * 6)
+                            end
+                        elseif Magnitude > 3.5 then
+                            v10 = if not (0.6 < i10.seed) then "plank" else "crumple"
+                            v7 = fall(i10, v3, v10, Unit_2, 3, 0)
+                        elseif not i8.gun then
+                            v11 = 8 + 20 * v6
+                            v7 = fall(i10, v3, "throw", Unit_2, v11, 12 + 24 * v6)
+                        else
+                            v11 = 5 + v6 * 4
+                            v7 = fall(i10, v3, "throw", Unit_2, v11, 9 + v6 * 6)
+                        end
+
+                        i10.death = v7
+                    elseif i8.gun or not (Magnitude < i8.r * 1.75) then
+                        r = i8.r
+
+                        if Magnitude < r * (if not i8.gun then 3 else 1.8) then
+                            table.insert(
+                                i10.flinch,
+                                {t = v3, dir = Unit_2}
+                            )
+                        end
+                    elseif not v2 then
+                        table.insert(
+                            i10.knocks,
+                            {
+                                t = v3,
+                                len = 1.9 + i10.seed * 0.9,
+                                f = fall(i10, v3, "plank", Unit_2, 2.5, 0),
+                            }
+                        )
+                    end
+                elseif Magnitude < i8.r then
+                    v2.len = 1000000000
+                    i10.deadDown = true
+                elseif Magnitude < i8.r then
+                    v6 = 1 - Magnitude / i8.r
+
+                    if not i8.gun then
+                        if not i8.gun then
+                            v11 = 8 + 20 * v6
+                            v7 = fall(i10, v3, "throw", Unit_2, v11, 12 + 24 * v6)
+                        else
+                            v11 = 5 + v6 * 4
+                            v7 = fall(i10, v3, "throw", Unit_2, v11, 9 + v6 * 6)
+                        end
+                    elseif Magnitude > 3.5 then
+                        v10 = if not (0.6 < i10.seed) then "plank" else "crumple"
+                        v7 = fall(i10, v3, v10, Unit_2, 3, 0)
+                    elseif not i8.gun then
+                        v11 = 8 + 20 * v6
+                        v7 = fall(i10, v3, "throw", Unit_2, v11, 12 + 24 * v6)
+                    else
+                        v11 = 5 + v6 * 4
+                        v7 = fall(i10, v3, "throw", Unit_2, v11, 9 + v6 * 6)
+                    end
+
+                    i10.death = v7
+                elseif i8.gun or not (Magnitude < i8.r * 1.75) then
+                    r = i8.r
+
+                    if Magnitude < r * (if not i8.gun then 3 else 1.8) then
+                        table.insert(
+                            i10.flinch,
+                            {t = v3, dir = Unit_2}
+                        )
+                    end
+                elseif not v2 then
+                    table.insert(
+                        i10.knocks,
+                        {
+                            t = v3,
+                            len = 1.9 + i10.seed * 0.9,
+                            f = fall(i10, v3, "plank", Unit_2, 2.5, 0),
+                        }
+                    )
+                end
+            end
+        end
+    end
+
+    v17 = nil
+    v18 = nil
+
+    for i13, i14 in v15, v17, v18 do
+        if not i14.death and not i14.deadDown then
+            v14 = IntroBarrageSpec.CLEAR_AT + i14.seed * 0.3
+            v3 = Vector3.new(math.sin(i14.yawSea), 0, (math.cos(i14.yawSea)))
+            v3 = Vector3.new(v3.X, 0, v3.Z)
+            v1 = -(if not (0.001 < v3.Magnitude) then Vector3.new(1, 0, 0) else v3.Unit)
+            i14.death = fall(i14, v14, "crumple", v1, 1.5, 0)
+        end
+
+        v12 = if not i14.pack.gun then 62 else u81
+        i14.fade = v12
+    end
+
+    return v15
+end
+
+function u76.Stop() -- Line: 190; upvalues: u91 (ref)
+    local v1 = u91
+    u91 = nil
+
+    if not v1 then
+        return
+    end
+
+    v1.conn:Disconnect()
+    v1.folder:Destroy()
+end
+
+function u76.Start(a1)
+    -- Line: 198
+    -- upvalues: u76 (val), u97 (val), build (val), u91 (ref), RunService (val), TutorialGate (val), LocalPlayer (val)
+    -- upvalues: SwarmRigs (val), u86 (val), pose (val), u66 (val), Spray (val), Body (val)
+    -- types: a1: number
+    u76.Stop()
+
+    u97.FilterDescendantsInstances = {workspace:FindFirstChild("Map") or workspace.Terrain, workspace.Terrain}
+    local Folder = Instance.new("Folder")
+    Folder.Name = "IntroBeachHorde"
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    Folder.Parent = ClientFX
+    local u30 = {built = 0, t0 = a1, folder = Folder}
+    u30.list = build()
+    u30.parts = {}
+    u30.cfs = {}
+    u91 = u30
+    u30.conn = RunService.RenderStepped:Connect(function()
+        -- Line: 206
+        -- upvalues: u91 (upval), u30 (val), TutorialGate (upval), LocalPlayer (upval), u76 (upval), SwarmRigs (upval)
+        -- upvalues: Folder (val), u86 (upval), pose (upval), u66 (upval), Spray (upval), Body (upval)
+        if u91 ~= u30 then
+            return
+        end
+
+        local v1 = (workspace:GetServerTimeNow()) - u30.t0
+
+        if not (v1 > 63.5) and TutorialGate.Active(LocalPlayer) then
+            local lp, v2, v3, v4, v5, v6
+
+            for i = 1, 16 do
+                v5 = u30.list[u30.built + 1]
+
+                if not v5 then
+                    break
+                end
+
+                v5.rig = SwarmRigs.Build(v5.key, Folder, u86)
+                u30.built = u30.built + 1
+            end
+
+            local CurrentCamera = workspace.CurrentCamera
+            local Position = CurrentCamera.CFrame.Position
+            local LookVector = CurrentCamera.CFrame.LookVector
+            local parts = u30.parts
+            local cfs = u30.cfs
+
+            table.clear(parts)
+            table.clear(cfs)
+
+            local built = u30.built
+
+            for j = 1, built do
+                v2 = u30.list[j]
+
+                if not v2.gone then
+                    if not (v2.fade + 1.5 < v1) then
+                        lp = v2.lp or v2.spot
+                        v6 = lp - Position
+
+                        if not (20 < v6.Magnitude) then
+                            v3, v4 = pose(v2, v1)
+                            v2.lp = v3.Position
+
+                            if v2.death and v2.death.t0 <= v1 and not v2.bled then
+                                v2.bled = true
+
+                                if v2.gore and u66 and Spray and u66.IsOn() then
+                                    pcall(Spray.Burst, v3.Position + Vector3.new(0, 2, 0), 0.9, false)
+                                end
+                            end
+
+                            v6 = v1 - v2.fade
+
+                            if v6 > 0 then
+                                v3 = CFrame.new(0, -1.6 * v6 / 1.5, 0) * v3
+                                SwarmRigs.SetTransparency(v2.rig, v6 / 1.5)
+                            end
+
+                            Body.Pose(v2.rig, v3, v4, parts, cfs)
+                        else
+                            v3 = v6.Unit:Dot(LookVector)
+
+                            if not (v3 < 0.3) then
+                                v3, v4 = pose(v2, v1)
+                                v2.lp = v3.Position
+
+                                if v2.death and v2.death.t0 <= v1 and not v2.bled then
+                                    v2.bled = true
+
+                                    if v2.gore and u66 and Spray and u66.IsOn() then
+                                        pcall(Spray.Burst, v3.Position + Vector3.new(0, 2, 0), 0.9, false)
+                                    end
+                                end
+
+                                v6 = v1 - v2.fade
+
+                                if v6 > 0 then
+                                    v3 = CFrame.new(0, -1.6 * v6 / 1.5, 0) * v3
+                                    SwarmRigs.SetTransparency(v2.rig, v6 / 1.5)
+                                end
+
+                                Body.Pose(v2.rig, v3, v4, parts, cfs)
+                            end
+                        end
+                    else
+                        v2.gone = true
+                        v6 = #v2.rig.parts
+
+                        for k = 1, v6 do
+                            table.insert(parts, v2.rig.parts[k])
+                            table.insert(cfs, u86)
+                        end
+                    end
+                end
+            end
+
+            if #parts > 0 then
+                workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
+            end
+
+            return
+        end
+
+        return u76.Stop()
+    end)
+end
+
+function u76.Probe() -- Line: 247; upvalues: u91 (ref)
+    if u91 then
+        return u91.list
+    end
+
+    return nil
+end
+
+return u76

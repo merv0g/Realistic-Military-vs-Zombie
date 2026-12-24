@@ -1,0 +1,245 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.InfantryVariants
+-- Decompile time: 2.40 ms
+
+local u0 = {
+    AT = {
+        CarlG = {
+            Name = "M3E1 CARL GUSTAF",
+            Range = 110,
+            Cooldown = 9,
+            Damage = 220,
+            Radius = 10,
+            Speed = 170,
+            Arc = 0,
+        },
+        Javelin = {
+            Name = "FGM-148 JAVELIN",
+            Range = 180,
+            Cooldown = 14,
+            Damage = 420,
+            Radius = 8,
+            Speed = 110,
+            Arc = 55,
+        },
+    },
+    Sniper = {
+        Range = 230,
+        Setup = 1.25,
+        Cooldown = 3.2,
+        Damage = 150,
+        Scan = 0.25,
+        Hold = 3,
+    },
+    Heavy = {MaxHp = 250, Scale = 1.3, Cluster = 5, ClusterR = 10},
+    Doctrines = {
+        Assault = {
+            Text = "ASSAULT - rifle-butt / bayonet melee at 6 studs, +20% damage inside 25 studs",
+            MeleeRange = 6,
+            MeleeDamage = 75,
+            MeleeCooldown = 1.4,
+            CloseRange = 25,
+            CloseMult = 1.2,
+        },
+        Hold = {
+            Text = "HOLD THE LINE - 3 s in place: dug in, +30% damage (sustained fire)",
+            HoldAfter = 3,
+            HoldMult = 1.3,
+            MoveTol = 1.5,
+        },
+        Stealth = {
+            Text = "STEALTH - suppressed: the swarm hears them only up close, +30% sight and range, scouts into the fog",
+        },
+    },
+}
+u0.Variants = {
+    USMC = {
+        Type = "USMC_Marines",
+        Name = "USMC RIFLE SQUAD",
+        Node = "USMC_MARINES",
+        Grant = "Squad_USMC",
+        Doctrine = "Assault",
+        Delivery = {"LandingCraft", "Helo"},
+        Camo = {
+            Pattern = "Digital",
+            Base = Color3.fromRGB(92, 100, 70),
+            Legs = Color3.fromRGB(84, 92, 64),
+            Gear = Color3.fromRGB(118, 108, 80),
+            Helmet = Color3.fromRGB(98, 100, 74),
+            Spots = {
+                Color3.fromRGB(56, 68, 42),
+                Color3.fromRGB(112, 98, 68),
+                (Color3.fromRGB(40, 44, 34)),
+            },
+        },
+        Roles = {
+            {
+                Id = "SL",
+                Name = "SQUAD LEADER",
+                Weapon = "M4A1 + PRC-117G",
+                Template = "Radioman",
+                Count = 1,
+            },
+            {
+                Id = "AR",
+                Name = "AUTOMATIC RIFLEMAN",
+                Weapon = "M4A1",
+                Template = "Rifleman",
+                Count = 3,
+                Dmg = 1.4,
+            },
+            {
+                Id = "AT",
+                Name = "ASSAULTMAN",
+                Weapon = "M3E1 CARL GUSTAF",
+                Template = "Rifleman",
+                Count = 1,
+                AT = "CarlG",
+            },
+            {
+                Id = "TL",
+                Name = "FIRETEAM LEADER",
+                Weapon = "M4A1",
+                Template = "Rifleman",
+                Count = 3,
+                Dmg = 1.1,
+            },
+            {
+                Id = "RF",
+                Name = "RIFLEMAN",
+                Weapon = "M4A1",
+                Template = "Rifleman",
+                Count = 5,
+            },
+        },
+    },
+    ARMY = {
+        Type = "Army_Infantry",
+        Name = "US ARMY SQUAD",
+        Node = "ARMY_INFANTRY",
+        Grant = "Squad_ARMY",
+        Doctrine = "Hold",
+        Mount = "Bradley",
+        Delivery = {"LandingCraft", "Helo", "Bradley"},
+        Camo = {
+            Pattern = "Blotch",
+            Base = Color3.fromRGB(150, 138, 106),
+            Legs = Color3.fromRGB(140, 128, 98),
+            Gear = Color3.fromRGB(138, 120, 88),
+            Helmet = Color3.fromRGB(128, 116, 88),
+            Spots = {
+                Color3.fromRGB(104, 110, 78),
+                Color3.fromRGB(118, 96, 70),
+                (Color3.fromRGB(178, 164, 130)),
+            },
+        },
+        Roles = {
+            {
+                Id = "SL",
+                Name = "SQUAD LEADER",
+                Weapon = "M4A1 + PRC-163",
+                Template = "Radioman",
+                Count = 1,
+                Dmg = 1.15,
+            },
+            {
+                Id = "AR",
+                Name = "AUTOMATIC RIFLEMAN",
+                Weapon = "XM250",
+                Template = "HeavyGunner",
+                Count = 2,
+                Dmg = 1.15,
+            },
+            {
+                Id = "AT",
+                Name = "JAVELIN GUNNER",
+                Weapon = "FGM-148 JAVELIN",
+                Template = "Rifleman",
+                Count = 1,
+                AT = "Javelin",
+                Dmg = 1.15,
+            },
+            {
+                Id = "TL",
+                Name = "TEAM LEADER",
+                Weapon = "M4A1",
+                Template = "Rifleman",
+                Count = 2,
+                Dmg = 1.25,
+            },
+            {
+                Id = "RF",
+                Name = "RIFLEMAN",
+                Weapon = "M4A1",
+                Template = "Rifleman",
+                Count = 3,
+                Dmg = 1.15,
+            },
+        },
+    },
+}
+local u106 = {}
+
+function u0.Slots(a1) -- Line: 56; upvalues: u106 (val)
+    if not u106[a1] then
+        local v1 = {}
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in a1.Roles, v2, v3 do
+            for k = 1, j.Count or 1 do
+                table.insert(v1, j)
+            end
+        end
+
+        u106[a1] = v1
+    end
+
+    return u106[a1]
+end
+
+function u0.Of(a1) -- Line: 65; upvalues: u0 (val)
+    if type(a1) == "table" and a1.Variant then
+        return u0.Variants[a1.Variant]
+    end
+
+    return nil
+end
+
+function u0.Role(a1, a2) -- Line: 69; upvalues: u0 (val); types: a2: number
+    local v1 = u0.Of(a1)
+
+    if not v1 then
+        return nil
+    end
+
+    local v2 = u0.Slots(v1)
+
+    return v2[a2] or v2[#v2]
+end
+
+function u0.Key(a1, a2) -- Line: 76; upvalues: u0 (val); types: a2: number
+    local v1 = u0.Role(a1, a2)
+
+    if v1 then
+        return v1.Template
+    end
+
+    if a2 <= (a1.Radio or 0) then
+        return "Radioman"
+    end
+
+    return a1.Unit
+end
+
+function u0.Register(a1, a2) -- Line: 82; upvalues: u0 (val), u106 (val); types: a1: string
+    u0.Variants[a1] = a2
+    u106[a2] = nil
+end
+
+for i, j in script:GetChildren() do
+    if j:IsA("ModuleScript") then
+        u0.Register(j.Name, (require(j)))
+    end
+end
+
+return u0

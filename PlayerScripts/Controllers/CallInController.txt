@@ -1,0 +1,130 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CallInController
+-- Decompile time: 3.59 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Keybinds = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Keybinds"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+game:GetService("RunService")
+
+local UserInputService = game:GetService("UserInputService")
+game:GetService("Lighting")
+
+local LocalPlayer = Players.LocalPlayer
+
+return {
+    Init = function()
+        -- Line: 15
+        -- upvalues: ReplicatedStorage (val), LocalPlayer (val), UserInputService (val), GamePause (val), Keybinds (val)
+        local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+        local CallInRequest = Remotes:WaitForChild("CallInRequest")
+        local AC130FireRequest = Remotes:WaitForChild("AC130FireRequest")
+        local u16 = Instance.new("ScreenGui")
+        u16.Name = "CallInUI"
+        u16.ResetOnSpawn = false
+        u16.DisplayOrder = 6
+        u16.Parent = LocalPlayer:WaitForChild("PlayerGui")
+        local u25 = nil
+        local TextButton = Instance.new("TextButton")
+        TextButton.Size = UDim2.fromScale(1, 1)
+        TextButton.BackgroundColor3 = Color3.fromRGB(255, 60, 40)
+        TextButton.BackgroundTransparency = 0.92
+        TextButton.Text = "SELECT TARGET  -  click the map  (Esc / right-click cancels)"
+        TextButton.TextColor3 = Color3.fromRGB(255, 220, 200)
+        TextButton.Font = Enum.Font.GothamBold
+        TextButton.TextSize = 20
+        TextButton.Visible = false
+        TextButton.AutoButtonColor = false
+        TextButton.ZIndex = 10
+        TextButton.Parent = u16
+
+        TextButton:SetAttribute("WheelThrough", true)
+
+        local function pick()
+            -- Line: 39
+            -- upvalues: u25 (ref), TextButton (val), UserInputService (upval), GamePause (upval), CallInRequest (val)
+            local v1 = u25
+            u25 = nil
+            TextButton.Visible = false
+
+            if not v1 then
+                return
+            end
+
+            local CurrentCamera = workspace.CurrentCamera
+            local MouseLocation = UserInputService:GetMouseLocation()
+            local v2 = CurrentCamera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y)
+            local v3 = -v2.Origin.Y / v2.Direction.Y
+
+            if v3 > 0 then
+                GamePause.Fire(CallInRequest, v1, v2.Origin + v2.Direction * v3)
+            end
+        end
+
+        TextButton.MouseButton1Click:Connect(pick)
+
+        TextButton.MouseButton2Click:Connect(function() -- Line: 38; upvalues: u25 (ref), TextButton (val)
+            u25 = nil
+            TextButton.Visible = false
+        end)
+
+        UserInputService.InputBegan:Connect(function(a1)
+            -- Line: 51
+            -- upvalues: TextButton (val), Keybinds (upval), pick (val), u25 (ref)
+            if TextButton.Visible and a1.UserInputType == Enum.UserInputType.Keyboard then
+                if Keybinds.Click(a1, 1) then
+                    pick()
+                    return
+                end
+
+                if Keybinds.Click(a1, 2) then
+                    u25 = nil
+                    TextButton.Visible = false
+                end
+            end
+        end)
+
+        local u83 = (require((script:WaitForChild("AirSupportMenu")))).Build(
+            u16,
+            function(a1) -- Line: 57; upvalues: u25 (ref), TextButton (val); types: a1: string
+                u25 = a1
+                TextButton.Visible = true
+            end
+        )
+        local CameraController = require(script.Parent:WaitForChild("CameraController"))
+
+        task.spawn(function() -- Line: 59; upvalues: LocalPlayer (upval), u16 (val), CameraController (val), u83 (val)
+            local GunshipViewUI, ReaperViewUI
+
+            while true do
+                ReaperViewUI = LocalPlayer.PlayerGui:FindFirstChild("ReaperViewUI")
+
+                if not u16.Enabled
+                    and LocalPlayer:GetAttribute("HubState") == "Deployed"
+                    and LocalPlayer:GetAttribute("InCinematic") ~= true
+                    and CameraController.GetState() == "RTS" then
+                    GunshipViewUI = LocalPlayer.PlayerGui:FindFirstChild("GunshipViewUI") or {}
+
+                    if not GunshipViewUI.Enabled then
+                        if not ReaperViewUI or not ReaperViewUI.Enabled then
+                            u16.Enabled = true
+                        end
+                    end
+                end
+
+                u83()
+                task.wait(0.25)
+            end
+        end)
+
+        UserInputService.InputBegan:Connect(function(a1, a2) -- Line: 69; upvalues: u25 (ref), TextButton (val)
+            if a1.KeyCode == Enum.KeyCode.Escape then
+                u25 = nil
+                TextButton.Visible = false
+            end
+        end)
+
+        require(script:WaitForChild("GunshipView")).Init(u16, AC130FireRequest)
+    end,
+}

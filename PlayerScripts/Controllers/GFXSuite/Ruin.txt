@@ -1,0 +1,396 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXSuite.Ruin
+-- Decompile time: 12.93 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("Debris")
+
+local u20 = {Chunks = 0}
+local u22 = nil
+local u23 = nil
+local u24 = {}
+local u25 = {}
+local u26 = {}
+local u27 = false
+
+local function box(a1) -- Line: 24; types: a1: userdata
+    if a1:IsA("BasePart") then
+        return a1.CFrame, a1.Size, a1.Color, a1.Material
+    end
+
+    if not a1:IsA("Model") then
+        return nil, nil, Color3.new(), Enum.Material.Concrete
+    end
+
+    local BoundingBox, BoundingBox_2 = a1:GetBoundingBox()
+    local v1 = nil
+    local v2 = 0
+
+    for i, j in a1:GetChildren() do
+        if j:IsA("BasePart") and v2 < j.Size.X * j.Size.Y * j.Size.Z then
+            v1 = j
+            v2 = j.Size.X * j.Size.Y * j.Size.Z
+        end
+    end
+
+    local v3 = BoundingBox
+    local v4 = BoundingBox_2
+    local Color = if not v1 then Color3.fromRGB(120, 112, 104) else v1.Color
+
+    if v1 then
+        return v3, v4, Color, v1.Material
+    end
+
+    return v3, v4, Color, Enum.Material.Concrete
+end
+
+local function trail(a1, a2) -- Line: 35; upvalues: GamePause (val); types: a1: userdata, a2: boolean
+    if a2 then
+        return
+    end
+
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    ParticleEmitter.Rate = 22
+    ParticleEmitter.LockedToPart = false
+    ParticleEmitter.Color = ColorSequence.new(Color3.fromRGB(150, 140, 126))
+    ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.8), (NumberSequenceKeypoint.new(1, 4))})
+    ParticleEmitter.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.45), (NumberSequenceKeypoint.new(1, 1))})
+    local v1 = NumberRange.new(0.8, 1.6)
+    local v2 = NumberRange.new(0.5, 2)
+    ParticleEmitter.Lifetime = v1
+    ParticleEmitter.Speed = v2
+    ParticleEmitter.Drag = 2
+    ParticleEmitter.Parent = a1
+
+    GamePause.Delay(
+        2.4,
+        function() -- Line: 44; upvalues: ParticleEmitter (val)
+            ParticleEmitter.Enabled = false
+        end
+    )
+end
+
+local function chunk(a1, a2, a3, a4, a5, a6)
+    -- Line: 47
+    -- upvalues: u25 (val), u23 (ref), u20 (val), trail (val), GamePause (val)
+    -- types: a1: vector, a2: vector, a3: number, a4: CFrame, a6: boolean
+    local v1 = #u25
+
+    if v1 >= 70 then
+        v1 = table.remove(u25, 1)
+
+        if v1 then
+            v1:Destroy()
+        end
+    end
+
+    local Part = Instance.new("Part")
+    Part.Name = "RuinChunk"
+    Part.Size = Vector3.new(a3 * (0.6 + math.random() * 0.8), a3 * (0.4 + math.random() * 0.5), a3 * (0.5 + (math.random()) * 0.7))
+    Part.CFrame = (CFrame.new(a1))
+        * CFrame.Angles(math.random() * 6, math.random() * 6, math.random() * 6)
+    Part.Color = a4:Lerp(Color3.fromRGB(40, 36, 34), 0.25 + (math.random()) * 0.3)
+    Part.Material = a5
+    local v2 = a3 > 2.5
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = v2
+    Part.AssemblyLinearVelocity = a2 * (8 + math.random() * 14)
+        + Vector3.new(0, 4 + math.random() * 8, 0)
+    Part.AssemblyAngularVelocity = Vector3.new(math.random() - 0.5, math.random() - 0.5, (math.random()) - 0.5)
+        * 10
+    Part.Parent = u23
+
+    table.insert(u25, Part)
+
+    u20.Chunks = u20.Chunks + 1
+    trail(Part, a6)
+
+    GamePause.Delay(
+        7,
+        function() -- Line: 64; upvalues: Part (val)
+            if Part.Parent then
+                Part.Anchored = true
+            end
+        end
+    )
+
+    GamePause.Delay(
+        35,
+        function() -- Line: 65; upvalues: Part (val), u25 (upval)
+            if not Part.Parent then
+                return
+            end
+
+            for i = 1, 10 do
+                Part.Transparency = i / 10
+                task.wait(0.1)
+            end
+
+            local v1 = table.find(u25, Part)
+
+            if v1 then
+                table.remove(u25, v1)
+            end
+
+            Part:Destroy()
+        end
+    )
+end
+
+local function column(a1, a2, a3)
+    -- Line: 77
+    -- upvalues: u26 (val), u23 (ref), GamePause (val)
+    -- types: a1: userdata, a2: vector, a3: number
+    local v1 = #u26
+
+    if v1 >= 6 then
+        v1 = table.remove(u26, 1)
+
+        if v1 then
+            v1:Destroy()
+        end
+    end
+
+    local Part = Instance.new("Part")
+    Part.Name = "RuinColumn"
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Transparency = 1
+    local v2 = Vector3.new(math.min(a2.X, 30), 1, (math.min(a2.Z, 30)))
+    local v3 = CFrame.new(a1.Position.X, a3, a1.Position.Z)
+    Part.Size = v2
+    Part.CFrame = v3
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    ParticleEmitter.Rate = 3
+    ParticleEmitter.LockedToPart = false
+    ParticleEmitter.Color = ColorSequence.new(Color3.fromRGB(46, 42, 40), Color3.fromRGB(96, 92, 90))
+    ParticleEmitter.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 14),
+        NumberSequenceKeypoint.new(0.5, 34),
+        (NumberSequenceKeypoint.new(1, 60)),
+    })
+    ParticleEmitter.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.5),
+        NumberSequenceKeypoint.new(0.7, 0.75),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    v3 = NumberRange.new(16, 22)
+    local v4 = NumberRange.new(10, 14)
+    ParticleEmitter.Lifetime = v3
+    ParticleEmitter.Speed = v4
+    ParticleEmitter.Drag = 0.2
+    local Top = Enum.NormalId.Top
+    ParticleEmitter.Acceleration = Vector3.new(3, 1.5, 1)
+    ParticleEmitter.EmissionDirection = Top
+    v3 = NumberRange.new(-8, 8)
+    v4 = NumberRange.new(0, 360)
+    ParticleEmitter.RotSpeed = v3
+    ParticleEmitter.Rotation = v4
+    ParticleEmitter.Parent = Part
+    Part.Parent = u23
+
+    table.insert(u26, Part)
+
+    GamePause.Delay(
+        180,
+        function() -- Line: 96; upvalues: ParticleEmitter (val)
+            ParticleEmitter.Rate = 1
+        end
+    )
+
+    GamePause.AddItem(Part, 240)
+end
+
+local function burst(a1, a2)
+    -- Line: 100
+    -- upvalues: box (val), u22 (ref), chunk (val), column (val)
+    -- types: a1: userdata, a2: string
+    local v1, v2, v3, v4 = box(a1)
+
+    if v1 and v2 then
+        local CurrentCamera = workspace.CurrentCamera
+
+        if CurrentCamera
+            and not (900 < (v1.Position - CurrentCamera.CFrame.Position).Magnitude) then
+            local Unit_3, v5, v6, v7, v8
+            local v9 = u22.Low()
+            local v10 = CurrentCamera.CFrame.Position - v1.Position
+            local LookVector = v1.LookVector
+            local v11 = -2
+
+            for i, j in {
+                v1.LookVector,
+                -v1.LookVector,
+                v1.RightVector,
+                -v1.RightVector,
+            } do
+                Unit_3 = v10.Unit
+                v8 = j:Dot(Unit_3)
+
+                if v11 < v8 then
+                    LookVector = j
+                    v11 = v8
+                end
+            end
+
+            v11 = if not (0.5 < (math.abs((LookVector:Dot(v1.RightVector))))) then
+                v2.Z / 2
+            else
+                v2.X / 2
+            local Unit = LookVector:Cross((Vector3.new(0, 1, 0))).Unit
+            local Z = if not (0.5 < (math.abs((LookVector:Dot(v1.RightVector))))) then
+                v2.X
+            else
+                v2.Z
+            local v12 = v1.Position.Y - v2.Y / 2
+            local v13 = if not (a2 == "Destroyed") then
+                math.random(6, 9)
+            else
+                math.random(12, 16)
+
+            if v9 then
+                v13 = math.ceil(v13 / 2)
+            end
+
+            local v14 = if not v5 then
+                v12 + v2.Y * (0.45 + math.random() * 0.35)
+            else
+                v12 + v2.Y * 0.55
+            local v15 = (math.random() - 0.5) * Z * 0.6
+
+            for k = 1, v13 do
+                v6 = if not v5 then
+                    v15 + (math.random() - 0.5) * 8
+                else
+                    (math.random() - 0.5) * Z * 0.9
+                v7 = v1.Position + LookVector * (v11 + 1) + Unit * v6
+
+                chunk(Vector3.new(v7.X, v14 + (math.random() - 0.5) * 6, v7.Z), (LookVector + Unit * (math.random() - 0.5) * 0.6).Unit, if not v5 then 1.2 + math.random() * 2 else 2 + math.random() * 3, v3, v4, v9)
+            end
+
+            if v5 then
+                column(v1, v2, v12 + v2.Y * 0.5)
+            end
+        end
+    end
+end
+
+local function scan() -- Line: 129; upvalues: u22 (ref), u24 (val), u27 (ref), burst (val)
+    local Map = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("Environment")
+
+    if Map and not u22.Off() then
+        local function check(a1)
+            -- Line: 132
+            -- upvalues: u24 (upval), u27 (upval), burst (upval)
+            -- types: a1: userdata
+            local Attribute = a1:GetAttribute("BuildingState")
+
+            if Attribute and u24[a1] ~= Attribute then
+                local v1 = u24[a1]
+                u24[a1] = Attribute
+
+                if u27 and v1 ~= Attribute then
+                    if Attribute ~= "Damaged" and Attribute ~= "Destroyed" then
+                        return
+                    end
+
+                    burst(a1, Attribute)
+
+                    return
+                end
+
+                return
+            end
+
+            if Attribute == nil then
+                u24[a1] = nil
+            end
+        end
+
+        local Buildings = Map:FindFirstChild("Buildings")
+
+        if Buildings then
+            local Attribute, v1
+
+            for i, j in Buildings:GetChildren() do
+                Attribute = j:GetAttribute("BuildingState")
+
+                if not Attribute then
+                    if Attribute == nil then
+                        u24[j] = nil
+                    end
+                elseif u24[j] ~= Attribute then
+                    v1 = u24[j]
+                    u24[j] = Attribute
+
+                    if u27 and v1 ~= Attribute then
+                        if Attribute == "Damaged" or Attribute == "Destroyed" then
+                            burst(j, Attribute)
+                        end
+                    end
+                elseif Attribute == nil then
+                    u24[j] = nil
+                end
+            end
+        end
+
+        local Procedural = Map:FindFirstChild("Procedural")
+
+        if Procedural then
+            local v2, v3
+
+            for k, n in Procedural:GetChildren() do
+                for m, i5 in n:GetChildren() do
+                    if i5.Name == "Building" then
+                        v2 = i5:GetAttribute("BuildingState")
+
+                        if not v2 then
+                            if v2 == nil then
+                                u24[i5] = nil
+                            end
+                        elseif u24[i5] ~= v2 then
+                            v3 = u24[i5]
+                            u24[i5] = v2
+
+                            if u27 and v3 ~= v2 then
+                                if v2 == "Damaged" or v2 == "Destroyed" then
+                                    burst(i5, v2)
+                                end
+                            end
+                        elseif v2 == nil then
+                            u24[i5] = nil
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+function u20.Init(a1) -- Line: 154; upvalues: u22 (ref), u23 (ref), scan (val), u27 (ref)
+    u22 = a1
+    u23 = Instance.new("Folder")
+    u23.Name = "GFXRuin"
+    u23.Parent = workspace
+
+    task.spawn(function() -- Line: 159; upvalues: scan (upval), u27 (upval)
+        local err, success
+
+        while true do
+            task.wait(1.5)
+
+            success, err = pcall(scan)
+            u27 = true
+
+            if not success then
+                warn("[GFXSuite/Ruin] " .. tostring(err))
+            end
+        end
+    end)
+end
+
+return u20

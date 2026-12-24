@@ -1,0 +1,118 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ArrestorFX
+-- Decompile time: 2.42 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("Debris")
+
+local v1 = {}
+
+local function emitter(a1, a2) -- Line: 12; types: a1: userdata, a2: table
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+
+    for i, j in a2 do
+        ParticleEmitter[i] = j
+    end
+
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+function v1.Play(a1) -- Line: 21; upvalues: GamePause (val); types: a1: userdata
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        return
+    end
+
+    local Part_2 = Instance.new("Part")
+    Part_2.Name = "ArrestorHook"
+    Part_2.Size = Vector3.new(0.20000000298023224, 0.20000000298023224, 0.20000000298023224)
+    Part_2.Transparency = 1
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CanTouch = false
+    Part_2.Massless = true
+    Part_2.CFrame = a1.CFrame * CFrame.new(0, -2.8, 12)
+    local WeldConstraint = Instance.new("WeldConstraint")
+    WeldConstraint.Part0 = Part_2
+    WeldConstraint.Part1 = a1
+    WeldConstraint.Parent = Part_2
+    local Attachment = Instance.new("Attachment")
+    Attachment.Parent = Part_2
+    local v1 = {
+        LightEmission = 1,
+        Rate = 0,
+        Acceleration = Vector3.new(0, -60, 0),
+        Color = ColorSequence.new(Color3.fromRGB(255, 230, 150), Color3.fromRGB(255, 120, 30)),
+        Size = NumberSequence.new(0.25, 0),
+        Lifetime = NumberRange.new(0.25, 0.6),
+        Speed = NumberRange.new(25, 45),
+        SpreadAngle = Vector2.new(35, 15),
+        EmissionDirection = Enum.NormalId.Back,
+    }
+    local u62 = Instance.new("ParticleEmitter")
+
+    for i, j in v1 do
+        u62[i] = j
+    end
+
+    u62.Parent = Attachment
+    local v2 = {
+        Rate = 0,
+        Color = ColorSequence.new(Color3.fromRGB(210, 210, 205)),
+        Transparency = NumberSequence.new(0.45, 1),
+        Size = NumberSequence.new(1.5, 7),
+        Lifetime = NumberRange.new(1.2, 2.2),
+        Speed = NumberRange.new(2, 6),
+        SpreadAngle = Vector2.new(60, 60),
+        RotSpeed = NumberRange.new(-40, 40),
+    }
+    local u110 = Instance.new("ParticleEmitter")
+
+    for k, n in v2 do
+        u110[k] = n
+    end
+
+    u110.Parent = Attachment
+    local u126 = Instance.new("PointLight")
+    u126.Color = Color3.fromRGB(255, 190, 90)
+    u126.Range = 14
+    u126.Brightness = 3
+    u126.Parent = Part_2
+    local Part = Instance.new("Part")
+    Part.Name = "ArrestorWire"
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Material = Enum.Material.Neon
+    Part.Color = Color3.fromRGB(255, 220, 160)
+    Part.Size = Vector3.new(24, 0.15000000596046448, 0.15000000596046448)
+    Part.CFrame = (CFrame.new(Part_2.Position.X, a1.Position.Y - 2.85, Part_2.Position.Z))
+        * a1.CFrame.Rotation
+    Part.Parent = ClientFX
+    Part_2.Parent = ClientFX
+
+    u62:Emit(60)
+    u110:Emit(12)
+
+    u62.Rate = 140
+    u110.Rate = 18
+
+    GamePause.Delay(
+        1.4,
+        function() -- Line: 73; upvalues: u62 (val), u110 (val), u126 (val), Part (val)
+            u62.Rate = 0
+            u110.Rate = 0
+            u126.Enabled = false
+
+            Part:Destroy()
+        end
+    )
+
+    GamePause.AddItem(Part_2, 4)
+    GamePause.AddItem(Part, 2)
+end
+
+return v1

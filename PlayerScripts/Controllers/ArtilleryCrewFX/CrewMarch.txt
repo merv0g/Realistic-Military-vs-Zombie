@@ -1,0 +1,209 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ArtilleryCrewFX.CrewMarch
+-- Decompile time: 6.52 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local CrewRig = require(script.Parent:WaitForChild("CrewRig"))
+local v1 = {}
+local u24 = {}
+u24.LegsBackLeft = {Vector3.new(-1.600000023841858, 0.6000000238418579, 0.6000000238418579), 0.45, -0.12}
+u24.LegsBackRight = {Vector3.new(1.600000023841858, 0.6000000238418579, 0.6000000238418579), -0.45, -0.12}
+u24.LegsFrontLeft = {Vector3.new(-2.200000047683716, 0.800000011920929, -3.200000047683716), -0.5, 0.32}
+u24.LegsFrontRight = {Vector3.new(2.200000047683716, 0.800000011920929, -3.200000047683716), 0.5, 0.32}
+local u45 = CFrame.new(0, -40, 0)
+
+local function smooth(a1) -- Line: 19; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function win(a1, a2, a3) -- Line: 23; types: a1: number, a2: number, a3: number
+    local v1 = math.clamp((a1 - a2) / (a3 - a2), 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+function v1.K(a1) -- Line: 27; upvalues: GamePause (val); types: a1: userdata
+    local v1 = a1:GetAttribute("ArtyState") or "Deployed"
+
+    if v1 == "Deployed" then
+        return 0, v1
+    end
+
+    if v1 == "Stowed" then
+        return 1, v1
+    end
+
+    local v2 = math.max(a1:GetAttribute("ArtyStateDur") or 1, 0.1)
+    local v3 = math.clamp((GamePause.ServerNow() - (a1:GetAttribute("ArtyStateAt") or 0)) / v2, 0, 1)
+
+    return if v1 ~= "Stowing" then 1 - v3 else v3, v1
+end
+
+function v1.Barrel(a1) -- Line: 35; types: a1: number
+    local v1 = math.clamp((a1 - 0) / 0.55, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+function v1.Legs(a1, a2) -- Line: 39; upvalues: u24 (val); types: a2: number
+    local spec, v1, v2
+    local v3 = math.clamp((a2 - 0.35) / 0.65, 0, 1)
+    local v4 = v3 * v3 * (3 - v3 * 2)
+
+    if a1.legK == v4 then
+        return
+    end
+
+    a1.legK = v4
+
+    if not a1.legs then
+        local legs, v5
+        a1.legs = {}
+
+        for i, j in a1.model:GetDescendants() do
+            if j:IsA("Weld") and j.Part1 and u24[j.Part1.Name] then
+                legs = a1.legs
+                v5 = {c0 = j.C0, spec = u24[j.Part1.Name], part = j.Part1}
+                legs[j] = v5
+            end
+        end
+    end
+
+    for k, n in a1.legs do
+        v2 = n.spec[1]
+        spec = n.spec
+        v1 = (CFrame.new(v2)) * CFrame.Angles(spec[3] * v4, spec[2] * v4, 0)
+            * CFrame.new(-v2)
+        k.C0 = v1 * n.c0
+    end
+end
+
+local function legTip(a1, a2, a3) -- Line: 55; types: a2: string, a3: userdata
+    local v1, v2
+
+    for i, j in a1.legs or {} do
+        if j.part.Name == a2 then
+            v2 = a2:find("Back") ~= nil
+            v1 = j.part.Position + Vector3.new(0, 0.5, 0)
+
+            return v1 + a3:VectorToWorldSpace((Vector3.new(0, 0, if not v2 then -2 else 1.2)))
+        end
+    end
+
+    return a3.Position
+end
+
+function v1.Step(a1, a2, a3, a4)
+    -- Line: 65
+    -- upvalues: CrewRig (val), GamePause (val), u45 (val), legTip (val)
+    -- types: a2: number, a3: string, a4: number
+    local crew = a1.crew
+    local frame = a1.frame
+    local Pose = CrewRig.Pose
+    local v1 = GamePause.Now()
+    local shell = crew.shell
+    local staff = crew.staff
+    local v2 = frame * u45
+    local v3 = frame * u45
+    shell.CFrame = v2
+    staff.CFrame = v3
+    local stack = crew.stack
+    local v4 = if not (a2 > 0.5) then
+        frame * CFrame.new(7.6, 0.15, 9.4) * CFrame.Angles(0, 0.5, 0)
+    else
+        frame * u45
+    stack.CFrame = v4
+
+    local function at(a1, a2, a3) -- Line: 71; upvalues: frame (val); types: a1: number, a2: number, a3: number
+        return frame * Vector3.new(a1, a2, a3)
+    end
+
+    if a3 ~= "Stowing" and a3 ~= "Deploying" then
+        local u45_2 = a1.model:GetAttribute("Moving") == true
+        local u48 = if not u45_2 then 0.05 else 0.45
+
+        local function man(a1, a2, a3, a4_2, a5)
+            -- Line: 89
+            -- upvalues: Pose (val), frame (val), u48 (val), u45_2 (val), a4 (val)
+            -- types: a2: number, a3: number, a4_2: vector, a5: vector
+            Pose(
+                a1,
+                frame,
+                a2,
+                a3,
+                0,
+                {
+                    lean = u48,
+                    crouch = if not u45_2 then 0 else 0.25,
+                    r = if not u45_2 then nil else a4_2,
+                    l = if not u45_2 then nil else a5,
+                },
+                a4
+            )
+        end
+
+        man(crew.loader, -0.9, 5.9, frame * Vector3.new(-0.8999999761581421, 1.600000023841858, 4.599999904632568), frame * Vector3.new(-0.5, 1.600000023841858, 4.599999904632568))
+        man(crew.rammer, 0.9, 5.9, frame * Vector3.new(0.5, 1.600000023841858, 4.599999904632568), frame * Vector3.new(0.8999999761581421, 1.600000023841858, 4.599999904632568))
+        man(crew.gunner, -4, -0.6, frame * Vector3.new(-3.200000047683716, 2.700000047683716, -1.5), frame * Vector3.new(-3.200000047683716, 2.4000000953674316, -2.200000047683716))
+        man(crew.ag, 4, -0.6, frame * Vector3.new(3.200000047683716, 2.4000000953674316, -2.200000047683716), frame * Vector3.new(3.200000047683716, 2.700000047683716, -1.5))
+
+        Pose(
+            crew.chief,
+            frame,
+            -5.5,
+            -7.5,
+            0,
+            {look = math.sin(v1 * 0.6) * 0.4},
+            a4
+        )
+
+        return
+    end
+
+    local u120 = math.sin(v1 * 4) * 0.5 + 0.5
+
+    local function trail(a1_2, a2, a3, a4_2, a5)
+        -- Line: 74
+        -- upvalues: legTip (upval), a1 (val), frame (val), Pose (val), u120 (val), a4 (val)
+        -- types: a2: number, a3: number, a4_2: number, a5: string
+        local v1 = legTip(a1, a5, frame)
+        Pose(
+            a1_2,
+            frame,
+            a2,
+            a3,
+            a4_2,
+            {
+                lean = 0.35,
+                crouch = u120 * 0.25 + 0.55,
+                r = v1 + frame:VectorToWorldSpace((Vector3.new(0.3499999940395355, 0, 0))),
+                l = v1 - frame:VectorToWorldSpace((Vector3.new(0.3499999940395355, 0, 0))),
+            },
+            a4
+        )
+    end
+
+    trail(crew.loader, -2.6, 6.4, 0, "LegsBackLeft")
+    trail(crew.rammer, 2.6, 6.4, 0, "LegsBackRight")
+    trail(crew.ag, 4.9, -6.6, 1.5707963267948966, "LegsFrontRight")
+
+    v3 = v1 * 13
+    local v5 = frame:VectorToWorldSpace((Vector3.new(0, math.cos(v3), (math.sin(v3)))) * 0.32)
+
+    Pose(
+        crew.gunner,
+        frame,
+        -4.3,
+        0.4,
+        -1.5707963267948966,
+        {
+            lean = 0.2,
+            look = 0.4,
+            r = frame * Vector3.new(-2.299999952316284, 3.3499999046325684, 0.8999999761581421) + v5,
+            l = frame * Vector3.new(-2.299999952316284, 3.049999952316284, 0),
+        },
+        a4
+    )
+
+    trail(crew.chief, -4.9, -6.6, -1.5707963267948966, "LegsFrontLeft")
+end
+
+return v1

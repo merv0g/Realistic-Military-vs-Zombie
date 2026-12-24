@@ -1,0 +1,215 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.ReaperPanel
+-- Decompile time: 6.80 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local LZRules = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("LZRules"))
+local u44 = Color3.fromRGB(150, 220, 255)
+local u45 = {
+    Inbound = "EN ROUTE TO THE ORBIT",
+    Orbit = "ON STATION - ORBITING",
+    Egress = "EGRESS - RETURNING TO BASE",
+}
+local LocalPlayer = Players.LocalPlayer
+local v1 = {}
+
+local function drone() -- Line: 20; upvalues: LocalPlayer (val)
+    local Aircraft = workspace:FindFirstChild("Aircraft")
+
+    for i, j in if not Aircraft then {} else Aircraft:GetChildren() do
+        if j:IsA("Model")
+            and j:GetAttribute("UnitType") == "MQ9"
+            and (j:GetAttribute("OwnerUserId")) == LocalPlayer.UserId then
+            return j
+        end
+    end
+
+    return nil
+end
+
+function v1.Init(a1, a2)
+    -- Line: 28
+    -- upvalues: u44 (val), ReplicatedStorage (val), GamePause (val), drone (val), LZRules (val), RunService (val)
+    -- upvalues: LocalPlayer (val), u45 (val)
+    -- types: a2: userdata
+    local v1
+    local Parent = script.Parent.Parent
+    local LZTargeting = require(Parent:WaitForChild("LZTargeting"))
+    local SelectionController = require(Parent:WaitForChild("SelectionController"))
+    local CameraController = require(Parent:WaitForChild("CameraController"))
+    local ReaperView = require(Parent:WaitForChild("ReaperView"))
+    local Colors = a1.Colors
+    local u42 = a1.MakePanel(a2, "ReaperPanel", UDim2.fromOffset(236, 140), UDim2.fromOffset(256, 320), Vector2.zero)
+    u42.Visible = false
+    local u58 = a1.MakeButton(u42, "MQ-9 REAPER // ISR", UDim2.new(1, -12, 0, 22), UDim2.fromOffset(6, 5), Colors.Panel)
+    local v2 = u44
+    u58.Name = "ReaperSelect"
+    u58.TextSize = 13
+    u58.TextColor3 = v2
+    local u77 = a1.MakeLabel(u42, "", UDim2.new(1, -12, 0, 16), UDim2.fromOffset(6, 30), 12, true)
+    local u94 = a1.MakeLabel(u42, "", UDim2.new(1, -12, 0, 14), UDim2.fromOffset(6, 46), 11, false, Colors.Muted)
+
+    local function btn(a1_2, a2, a3, a4)
+        -- Line: 41
+        -- upvalues: a1 (val), u42 (val)
+        -- types: a1_2: string, a2: number, a3: number, a4: number
+        local v1 = a1.MakeButton(u42, a1_2, UDim2.fromOffset(a4, 30), UDim2.fromOffset(a2, a3))
+        v1.TextSize = 12
+
+        return v1
+    end
+
+    local u107 = a1.MakeButton(u42, "SENSOR VIEW (V)", UDim2.fromOffset(108, 30), UDim2.fromOffset(6, 66))
+    u107.TextSize = 12
+    local u120 = a1.MakeButton(u42, "MOVE ORBIT", UDim2.fromOffset(60, 30), UDim2.fromOffset(118, 66))
+    u120.TextSize = 12
+    local u133 = a1.MakeButton(u42, "RTB", UDim2.fromOffset(48, 30), UDim2.fromOffset(182, 66))
+    u133.TextSize = 12
+    local u146 = a1.MakeButton(u42, "AUTO HELLFIRE: OFF", UDim2.fromOffset(224, 30), UDim2.fromOffset(6, 102))
+    u146.TextSize = 12
+
+    for i, j in {u107, u120} do
+        j.TextScaled = true
+        v1 = Instance.new("UITextSizeConstraint", j)
+        v1.MaxTextSize = 12
+    end
+
+    local function send(a1, a2)
+        -- Line: 51
+        -- upvalues: ReplicatedStorage (upval), GamePause (upval)
+        -- types: a1: string, a2: vector?
+        local ReaperCommand = ReplicatedStorage.Remotes:FindFirstChild("ReaperCommand")
+
+        if ReaperCommand then
+            GamePause.Fire(ReaperCommand, a1, a2)
+        end
+    end
+
+    u58.Activated:Connect(function() -- Line: 55; upvalues: drone (upval), SelectionController (val)
+        local v1 = drone()
+
+        if v1 then
+            SelectionController.Set({v1})
+        end
+    end)
+
+    u107.Activated:Connect(function() -- Line: 59; upvalues: ReaperView (val)
+        ReaperView.Open()
+    end)
+
+    u133.Activated:Connect(function() -- Line: 60; upvalues: ReplicatedStorage (upval), GamePause (upval)
+        local ReaperCommand = ReplicatedStorage.Remotes:FindFirstChild("ReaperCommand")
+
+        if ReaperCommand then
+            GamePause.Fire(ReaperCommand, "RTB", nil)
+        end
+    end)
+
+    u146.Activated:Connect(function() -- Line: 61; upvalues: ReplicatedStorage (upval), GamePause (upval)
+        local ReaperCommand = ReplicatedStorage.Remotes:FindFirstChild("ReaperCommand")
+
+        if ReaperCommand then
+            GamePause.Fire(ReaperCommand, "Auto", nil)
+        end
+    end)
+
+    u120.Activated:Connect(function()
+        -- Line: 62
+        -- upvalues: LZTargeting (val), ReplicatedStorage (upval), GamePause (upval), u44 (upval), LZRules (upval)
+        if LZTargeting.GetMode() then
+            LZTargeting.Cancel()
+        end
+
+        local Begin = LZTargeting.Begin
+        local v1 = {
+            mode = "ReaperOrbit",
+            label = "ISR ORBIT",
+            diameter = 340,
+            color = u44,
+            validate = LZRules.ValidateStrike,
+        }
+
+        Begin(
+            function(a1) -- Line: 64; upvalues: ReplicatedStorage (upval), GamePause (upval); types: a1: vector
+                local ReaperCommand = ReplicatedStorage.Remotes:FindFirstChild("ReaperCommand")
+
+                if ReaperCommand then
+                    GamePause.Fire(ReaperCommand, "Orbit", a1)
+                end
+            end,
+            v1
+        )
+    end)
+
+    local u194 = 0
+    RunService.Heartbeat:Connect(function(a1)
+        -- Line: 69
+        -- upvalues: u194 (ref), drone (upval), a2 (val), u42 (val), LocalPlayer (upval), CameraController (val)
+        -- upvalues: ReaperView (val), u77 (val), u45 (upval), Colors (val), GamePause (upval), u94 (val), u58 (val)
+        -- upvalues: SelectionController (val), u44 (upval), u146 (val), u107 (val), u120 (val), u133 (val)
+        u194 = u194 + a1
+
+        if u194 < 0.2 then
+            return
+        end
+
+        u194 = 0
+        local v1 = drone()
+        local JetCommandMenu = a2:FindFirstChild("JetCommandMenu")
+        local v2 = u42
+        local v3 = false
+
+        if v1 ~= nil then
+            v3 = false
+
+            if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+                v3 = false
+
+                if CameraController.GetState() == "RTS" then
+                    v3 = not ReaperView.IsOpen()
+                        and not (JetCommandMenu and JetCommandMenu.Visible)
+                end
+            end
+        end
+
+        v2.Visible = v3
+
+        if u42.Visible and v1 then
+            local v4 = v1:GetAttribute("ReaperState") or "Inbound"
+            v2 = v4 ~= "Egress"
+            local v5 = u45[v4] or string.upper(v4)
+            u77.Text = v5
+            local Good = if v4 ~= "Orbit" then
+                if not v2 then Colors.Bad else Colors.Text
+            else
+                Colors.Good
+            u77.TextColor3 = Good
+            v4 = math.max(0, (math.floor((LocalPlayer:GetAttribute("ReaperUntil") or 0) - (GamePause.ServerNow()))))
+            local v6 = v4 // 60
+            local v7 = v4 % 60
+            u94.Text = ("HELLFIRE: %d   |   STATION %d:%02d"):format(v1:GetAttribute("Hellfires") or 0, v6, v7)
+            u58.TextColor3 = if not table.find(SelectionController.GetSelected(), v1) then
+                u44
+            else
+                Colors.Good
+            local v8 = if not (v1:GetAttribute("ReaperAuto") == true) then
+                "AUTO HELLFIRE: OFF"
+            else
+                "AUTO HELLFIRE: ON"
+            local Good_3 = if not v4 then Colors.Text else Colors.Good
+            u146.Text = v8
+            u146.TextColor3 = Good_3
+            v3 = {u107, u120, u133, u146}
+            v5 = nil
+            v8 = nil
+
+            for i, j in v3, v5, v8 do
+                j.TextTransparency = if not v2 then 0.6 else 0
+            end
+        end
+    end)
+end
+
+return v1

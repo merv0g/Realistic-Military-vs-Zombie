@@ -1,0 +1,177 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ZombieFX
+-- Decompile time: 5.34 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+game:GetService("RunService")
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Parent = script.Parent
+local SwarmRenderer = require(Parent:WaitForChild("SwarmRenderer"))
+local Burning = require((Parent.SwarmRenderer:WaitForChild("SwarmRigs")):WaitForChild("Burning"))
+local u49 = {anim = 24, fx = 60}
+local u50 = {anim = 8, fx = 20}
+local LocalPlayer = Players.LocalPlayer
+local u52 = {Flail = Burning.Pose}
+local u54 = {}
+local u55 = nil
+local u56 = 0
+local u57 = 0
+
+local function scan(a1) -- Line: 33; upvalues: SwarmRenderer (val), u54 (val), u52 (val); types: a1: number
+    local v1, v2, v3, v4, v5
+    local CurrentCamera = workspace.CurrentCamera
+    local List = SwarmRenderer.List
+
+    for i = #u54, 1, -1 do
+        v5 = u54[i]
+
+        if v5.untilT < a1 then
+            table.remove(u54, i)
+        elseif List then
+            if not CurrentCamera then
+                for j, k in List do
+                    v1 = k.tx - v5.x
+                    v2 = k.tz - v5.z
+                    v3 = (v1 * v5.dx + v2 * v5.dz) / 32
+                    v4 = (v2 * v5.dx - v1 * v5.dz) / 11
+
+                    if v3 * v3 + v4 * v4 <= 1 then
+                        u52.Burn(k, 4)
+                    end
+                end
+            elseif not (900
+                < Vector2.new(CurrentCamera.CFrame.X - v5.x, CurrentCamera.CFrame.Z - v5.z).Magnitude) then
+                for n, m in List do
+                    v1 = m.tx - v5.x
+                    v2 = m.tz - v5.z
+                    v3 = (v1 * v5.dx + v2 * v5.dz) / 32
+                    v4 = (v2 * v5.dx - v1 * v5.dz) / 11
+
+                    if v3 * v3 + v4 * v4 <= 1 then
+                        u52.Burn(m, 4)
+                    end
+                end
+            end
+        end
+    end
+end
+
+local function ensureLoop()
+    -- Line: 51
+    -- upvalues: u55 (ref), GamePause (val), u56 (ref), Burning (val), u54 (val), u57 (ref), scan (val)
+    if u55 then
+        return
+    end
+
+    u55 = GamePause.Heartbeat:Connect(function()
+        -- Line: 53
+        -- upvalues: GamePause (upval), u56 (upval), Burning (upval), u54 (upval), u57 (upval), scan (upval)
+        local v1 = GamePause.Now()
+
+        if 0.2 <= v1 - u56 then
+            u56 = v1
+            Burning.Tick(v1)
+        end
+
+        if #u54 > 0 and 0.3 <= v1 - u57 then
+            u57 = v1
+            scan(v1)
+        end
+    end)
+end
+
+function u52.Burn(a1, a2)
+    -- Line: 66
+    -- upvalues: LocalPlayer (val), u50 (val), u49 (val), Burning (val), u55 (ref), GamePause (val), u56 (ref)
+    -- upvalues: u54 (val), u57 (ref), scan (val)
+    -- types: a2: number?
+    local v1 = if type(a1) ~= "table" then nil else a1.rig or a1
+
+    if type(v1) == "table" and type(v1.parts) == "table" then
+        local v2
+        local v3 = if not (LocalPlayer:GetAttribute("GraphicsQuality") == "LOW") then u49 else u50
+        local v4, v5 = Burning.Count()
+
+        if not Burning.Has(v1) and v3.fx <= v4 then
+            return false
+        end
+
+        if not u55 then
+            u55 = GamePause.Heartbeat:Connect(function()
+                -- Line: 53
+                -- upvalues: GamePause (upval), u56 (upval), Burning (upval), u54 (upval), u57 (upval), scan (upval)
+                local v1 = GamePause.Now()
+
+                if 0.2 <= v1 - u56 then
+                    u56 = v1
+                    Burning.Tick(v1)
+                end
+
+                if #u54 > 0 and 0.3 <= v1 - u57 then
+                    u57 = v1
+                    scan(v1)
+                end
+            end)
+        end
+
+        Burning.Start(v1, a2 or 6, v5 < v3.anim, v2)
+
+        return true
+    end
+
+    return false
+end
+
+function u52.Napalm(a1, a2, a3)
+    -- Line: 78
+    -- upvalues: u54 (val), GamePause (val), u55 (ref), u56 (ref), Burning (val), u57 (ref), scan (val)
+    if typeof(a1) == "Vector3" and typeof(a2) == "Vector3" and type(a3) == "number" then
+        local v1 = Vector3.new(a2.X, 0, a2.Z)
+        local Unit = if not (0.1 < v1.Magnitude) then Vector3.new(1, 0, 0) else v1.Unit
+
+        table.insert(
+            u54,
+            {
+                x = a1.X,
+                z = a1.Z,
+                dx = Unit.X,
+                dz = Unit.Z,
+                untilT = GamePause.Now() + a3,
+            }
+        )
+
+        if u55 then
+            return
+        end
+
+        u55 = GamePause.Heartbeat:Connect(function()
+            -- Line: 53
+            -- upvalues: GamePause (upval), u56 (upval), Burning (upval), u54 (upval), u57 (upval), scan (upval)
+            local v1 = GamePause.Now()
+
+            if 0.2 <= v1 - u56 then
+                u56 = v1
+                Burning.Tick(v1)
+            end
+
+            if #u54 > 0 and 0.3 <= v1 - u57 then
+                u57 = v1
+                scan(v1)
+            end
+        end)
+    end
+end
+
+function u52.Init() -- Line: 86; upvalues: ReplicatedStorage (val), u52 (val)
+    task.spawn(function() -- Line: 87; upvalues: ReplicatedStorage (upval), u52 (upval)
+        local NapalmEvent = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("NapalmEvent", 60)
+
+        if NapalmEvent and NapalmEvent:IsA("RemoteEvent") then
+            NapalmEvent.OnClientEvent:Connect(u52.Napalm)
+        end
+    end)
+end
+
+return u52

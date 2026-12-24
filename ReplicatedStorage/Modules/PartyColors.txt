@@ -1,0 +1,9 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.PartyColors
+-- Decompile time: 0.50 ms
+
+return table.freeze({
+    Color3.fromRGB(70, 140, 235),
+    Color3.fromRGB(240, 140, 45),
+    Color3.fromRGB(90, 190, 90),
+    (Color3.fromRGB(170, 100, 220)),
+})
