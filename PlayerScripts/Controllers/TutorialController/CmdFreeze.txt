@@ -1,0 +1,760 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialController.CmdFreeze
+-- Decompile time: 18.11 ms
+
+local v1
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local UIAudio = require((script.Parent.Parent:WaitForChild("SoundController")):WaitForChild("UIAudio"))
+local LocalPlayer = Players.LocalPlayer
+local u37 = TweenInfo.new(0.3)
+local u38 = {LowGain = -10.5, MidGain = -20.5, HighGain = -40.5}
+local u39 = {LowGain = 0, MidGain = 0, HighGain = 0}
+local u45 = Color3.fromRGB(255, 210, 58)
+local u51 = Color3.fromRGB(150, 215, 255)
+local u57 = Color3.fromRGB(14, 16, 14)
+local u62 = Color3.new(1, 1, 1)
+local u67 = Color3.fromRGB(120, 200, 120)
+local v2 = {}
+local u69 = false
+local u70 = nil
+local u71 = nil
+local u72 = nil
+
+local function seen() -- Line: 34; upvalues: LocalPlayer (val)
+    local Attribute = LocalPlayer:GetAttribute("SeenHints")
+    local v1 = false
+
+    if type(Attribute) == "string" then
+        v1 = table.find(string.split(Attribute, ","), "cmdfreeze") ~= nil
+    end
+
+    return v1
+end
+
+local function muffle() -- Line: 39; upvalues: UIAudio (val), TweenService (val), u37 (val), u38 (val), u72 (ref)
+    local v1
+    _, v1 = UIAudio.Now()
+
+    if v1 and v1.IsPlaying then
+        local v2 = Instance.new("EqualizerSoundEffect")
+        v2.Name = "CmdFreezeMuffle"
+        v2.LowGain = 0
+        v2.MidGain = 0
+        v2.HighGain = 0
+        v2.Priority = 100
+        v2.Parent = v1
+
+        TweenService:Create(v2, u37, u38):Play()
+
+        u72 = {s = v1, p = v1.TimePosition, eq = v2}
+    end
+end
+
+local function unmuffle() -- Line: 49; upvalues: u72 (ref), UIAudio (val), TweenService (val), u37 (val), u39 (val)
+    local v1
+    local u0 = u72
+    u72 = nil
+
+    if not u0 then
+        return
+    end
+
+    _, v1 = UIAudio.Now()
+
+    if v1 == u0.s and u0.s.IsPlaying then
+        u0.s.TimePosition = u0.p
+    end
+
+    v1 = TweenService:Create(u0.eq, u37, u39)
+    v1.Completed:Once(function() -- Line: 56; upvalues: u0 (val)
+        u0.eq:Destroy()
+    end)
+
+    v1:Play()
+end
+
+local function hide() -- Line: 60; upvalues: u71 (ref), u70 (ref), unmuffle (val)
+    if u71 then
+        u71:Disconnect()
+
+        u71 = nil
+    end
+
+    if u70 then
+        u70:Destroy()
+
+        u70 = nil
+    end
+
+    unmuffle()
+end
+
+local function new(a1, a2, a3) -- Line: 66; types: a1: string, a2: userdata, a3: table
+    local v1 = Instance.new(a1)
+
+    for i, j in a3 do
+        v1[i] = j
+    end
+
+    v1.Parent = a2
+
+    return v1
+end
+
+local function label(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 73
+    -- types: a1: userdata, a2: string, a3: number, a4: userdata, a5: Vector2, a6: Vector2
+    local v1 = {
+        BackgroundTransparency = 1,
+        TextWrapped = true,
+        Text = a2,
+        TextSize = a3,
+        TextColor3 = a4,
+        Position = a5,
+        Size = a6,
+        Font = a7 or Enum.Font.GothamBold,
+    }
+    local v2 = Instance.new("TextLabel")
+
+    for i, j in v1 do
+        v2[i] = j
+    end
+
+    v2.Parent = a1
+
+    return v2
+end
+
+local function round(a1, a2) -- Line: 78; types: a1: userdata, a2: number
+    local v1 = {CornerRadius = UDim.new(a2, 0)}
+    local UICorner = Instance.new("UICorner")
+
+    for i, j in v1 do
+        UICorner[i] = j
+    end
+
+    UICorner.Parent = a1
+end
+
+local function demo(a1, a2, a3, a4)
+    -- Line: 80
+    -- upvalues: u57 (val), u45 (val), u62 (val)
+    -- types: a1: userdata, a2: number, a3: string, a4: string
+    local v1 = {
+        BackgroundTransparency = 0.1,
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(a2, 96),
+        Size = UDim2.fromOffset(276, 214),
+        BackgroundColor3 = Color3.fromRGB(24, 28, 24),
+    }
+    local v2 = Instance.new("Frame")
+
+    for i, j in v1 do
+        v2[i] = j
+    end
+
+    v2.Parent = a1
+    v1 = {CornerRadius = UDim.new(0.04, 0)}
+    local UICorner = Instance.new("UICorner")
+
+    for k, n in v1 do
+        UICorner[k] = n
+    end
+
+    UICorner.Parent = v2
+    local v3 = {
+        Name = "Field",
+        BorderSizePixel = 0,
+        ClipsDescendants = true,
+        Position = UDim2.fromOffset(12, 12),
+        Size = UDim2.fromOffset(252, 130),
+        BackgroundColor3 = Color3.fromRGB(40, 46, 38),
+    }
+    v1 = Instance.new("Frame")
+
+    for m, i5 in v3 do
+        v1[m] = i5
+    end
+
+    v1.Parent = v2
+    v3 = {CornerRadius = UDim.new(0.04, 0)}
+    local UICorner_2 = Instance.new("UICorner")
+
+    for i6, i7 in v3 do
+        UICorner_2[i6] = i7
+    end
+
+    UICorner_2.Parent = v1
+    local v4 = {
+        BackgroundTransparency = 1,
+        TextSize = 22,
+        TextWrapped = true,
+        Text = a3,
+        TextColor3 = u57,
+        Position = UDim2.fromOffset(12, 152),
+        Size = UDim2.fromOffset(34, 34),
+        Font = Enum.Font.GothamBlack or Enum.Font.GothamBold,
+    }
+    v3 = Instance.new("TextLabel")
+
+    for i8, i9 in v4 do
+        v3[i8] = i9
+    end
+
+    v3.Parent = v2
+    v3.BackgroundTransparency = 0
+    v3.BackgroundColor3 = u45
+    local v5 = {CornerRadius = UDim.new(0.5, 0)}
+    local UICorner_3 = Instance.new("UICorner")
+
+    for i10, i11 in v5 do
+        UICorner_3[i10] = i11
+    end
+
+    UICorner_3.Parent = v3
+    local v6 = UDim2.fromOffset(54, 148)
+    local v7, v8 = UDim2.fromOffset(214, 58)
+    v4 = {
+        BackgroundTransparency = 1,
+        TextSize = 16,
+        TextWrapped = true,
+        Text = a4,
+        TextColor3 = u62,
+        Position = v6,
+        Size = v7,
+        Font = v8 or Enum.Font.GothamBold,
+    }
+    v3 = Instance.new("TextLabel")
+
+    for i12, i13 in v4 do
+        v3[i12] = i13
+    end
+
+    v3.Parent = v2
+    v3.TextXAlignment = Enum.TextXAlignment.Left
+
+    return v1
+end
+
+local function dots(a1, a2) -- Line: 93; upvalues: u67 (val); types: a1: userdata, a2: table
+    local UICorner, v1, v2
+    local v3 = {}
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in a2, v4, v5 do
+        v2 = {
+            BorderSizePixel = 0,
+            ZIndex = 3,
+            Size = UDim2.fromOffset(12, 12),
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromOffset(j.X, j.Y),
+            BackgroundColor3 = u67,
+        }
+        v1 = Instance.new("Frame")
+
+        for k, n in v2 do
+            v1[k] = n
+        end
+
+        v1.Parent = v6
+        v2 = {CornerRadius = UDim.new(0.5, 0)}
+        UICorner = Instance.new("UICorner")
+
+        for m, i5 in v2 do
+            UICorner[m] = i5
+        end
+
+        UICorner.Parent = v1
+        v3[i] = v1
+    end
+
+    return v3
+end
+
+local function cursor(a1) -- Line: 103; upvalues: u62 (val), u57 (val); types: a1: userdata
+    local v1 = {
+        BorderSizePixel = 0,
+        ZIndex = 5,
+        Rotation = 45,
+        Size = UDim2.fromOffset(10, 10),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        BackgroundColor3 = u62,
+    }
+    local v2 = Instance.new("Frame")
+
+    for i, j in v1 do
+        v2[i] = j
+    end
+
+    v2.Parent = a1
+    local UIStroke = Instance.new("UIStroke")
+
+    for k, n in {Thickness = 1.5, Color = u57} do
+        UIStroke[k] = n
+    end
+
+    UIStroke.Parent = v2
+
+    return v2
+end
+
+local function tween(a1, a2, a3)
+    -- Line: 109
+    -- upvalues: TweenService (val)
+    -- types: a1: userdata, a2: number, a3: table
+    TweenService:Create(a1, TweenInfo.new(a2, Enum.EasingStyle.Quad), a3):Play()
+end
+
+local function animate(a1, a2, a3)
+    -- Line: 111
+    -- upvalues: dots (val), u45 (val), cursor (val), u70 (ref), u67 (val), TweenService (val)
+    -- types: a1: userdata, a2: userdata, a3: userdata
+    local u19 = dots(
+        a2,
+        {Vector2.new(150, 52), Vector2.new(176, 74), (Vector2.new(142, 88))}
+    )
+    local u25 = Instance.new("Frame")
+
+    for i, j in {BackgroundTransparency = 0.85, BorderSizePixel = 0, ZIndex = 2, BackgroundColor3 = u45} do
+        u25[i] = j
+    end
+
+    u25.Parent = a2
+    local UIStroke = Instance.new("UIStroke")
+
+    for k, n in {Thickness = 2, Color = u45} do
+        UIStroke[k] = n
+    end
+
+    UIStroke.Parent = u25
+    local u58 = cursor(a2)
+    local u59 = {}
+    local v1 = Vector2.new(40, 50)
+    local v2 = Vector2.new(62, 72)
+    u59[1] = v1
+    u59[2] = v2
+    u59[3] = Vector2.new(34, 88)
+    local u76 = dots(a3, u59)
+    local v3 = {
+        BackgroundTransparency = 1,
+        ZIndex = 2,
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromOffset(196, 70),
+    }
+    local u89 = Instance.new("Frame")
+
+    for m, i5 in v3 do
+        u89[m] = i5
+    end
+
+    u89.Parent = a3
+    v3 = {CornerRadius = UDim.new(0.5, 0)}
+    local UICorner = Instance.new("UICorner")
+
+    for i6, i7 in v3 do
+        UICorner[i6] = i7
+    end
+
+    UICorner.Parent = u89
+    local u127 = Instance.new("UIStroke")
+
+    for i8, i9 in {Thickness = 3, Color = u45} do
+        u127[i8] = i9
+    end
+
+    u127.Parent = u89
+    local u143 = cursor(a3)
+
+    task.spawn(function()
+        -- Line: 123
+        -- upvalues: u70 (upval), a1 (val), u19 (val), u67 (upval), u25 (val), u58 (val), TweenService (upval)
+        -- upvalues: u76 (val), u59 (val), u45 (upval), u143 (val), u89 (val), u127 (val)
+        local v1, v2, v3, v4, v5, v6
+
+        while u70 == a1 do
+            for i, j in u19 do
+                j.BackgroundColor3 = u67
+            end
+
+            v2 = UDim2.fromOffset(122, 34)
+            v3 = UDim2.fromOffset(0, 0)
+            u25.Position = v2
+            u25.Size = v3
+            u25.Visible = true
+            u58.Position = UDim2.fromOffset(122, 34)
+            v1 = {Size = UDim2.fromOffset(76, 70)}
+
+            TweenService:Create(u25, TweenInfo.new(0.9, Enum.EasingStyle.Quad), v1):Play()
+
+            v1 = {Position = UDim2.fromOffset(198, 104)}
+            TweenService:Create(u58, TweenInfo.new(0.9, Enum.EasingStyle.Quad), v1):Play()
+
+            for k, n in u76 do
+                v4 = UDim2.fromOffset(u59[k].X, u59[k].Y)
+                v5 = u45
+                n.Position = v4
+                n.BackgroundColor3 = v5
+            end
+
+            u143.Position = UDim2.fromOffset(120, 110)
+            u89.Size = (UDim2.fromOffset(4, 4))
+            u127.Transparency = 1
+            v1 = {Position = UDim2.fromOffset(196, 70)}
+
+            TweenService:Create(u143, TweenInfo.new(0.7, Enum.EasingStyle.Quad), v1):Play()
+            task.wait(0.95)
+
+            if u70 ~= a1 then
+                break
+            end
+
+            for m, i5 in u19 do
+                i5.BackgroundColor3 = u45
+            end
+
+            u127.Transparency = 0
+            v1 = {Size = UDim2.fromOffset(34, 34)}
+
+            TweenService:Create(u89, TweenInfo.new(0.6, Enum.EasingStyle.Quad), v1):Play()
+
+            TweenService:Create(
+                u127,
+                TweenInfo.new(0.9, Enum.EasingStyle.Quad),
+                {Transparency = 1}
+            ):Play()
+
+            for i6, i7 in u76 do
+                v4 = {
+                    Position = UDim2.fromOffset((i6 - 2) * 14 + 186, i6 % 2 * 14 + 64),
+                }
+                v5 = TweenService
+                v6 = TweenInfo.new(1.2, Enum.EasingStyle.Quad)
+
+                v5:Create(i7, v6, v4):Play()
+            end
+
+            task.wait(1.6)
+
+            u25.Visible = false
+        end
+    end)
+end
+
+local function show(a1)
+    -- Line: 149
+    -- upvalues: u71 (ref), u70 (ref), unmuffle (val), LocalPlayer (val), u57 (val), u45 (val), u51 (val), u62 (val)
+    -- upvalues: demo (val), muffle (val), animate (val)
+    -- types: a1: userdata
+    if u71 then
+        u71:Disconnect()
+
+        u71 = nil
+    end
+
+    if u70 then
+        u70:Destroy()
+
+        u70 = nil
+    end
+
+    unmuffle()
+
+    local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+    local v1 = {
+        Name = "CmdFreezeCard",
+        ResetOnSpawn = false,
+        IgnoreGuiInset = true,
+        DisplayOrder = 70,
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    }
+    local v2 = Instance.new("ScreenGui")
+
+    for i, j in v1 do
+        v2[i] = j
+    end
+
+    v2.Parent = PlayerGui
+    u70 = v2
+    local v3 = {
+        BackgroundTransparency = 0.45,
+        BorderSizePixel = 0,
+        Active = true,
+        Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = Color3.new(0, 0, 0),
+    }
+    local Frame = Instance.new("Frame")
+
+    for k, n in v3 do
+        Frame[k] = n
+    end
+
+    Frame.Parent = v2
+    v1 = {
+        BackgroundTransparency = 0.08,
+        BorderSizePixel = 0,
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(620, 420),
+        BackgroundColor3 = u57,
+    }
+    v3 = Instance.new("Frame")
+
+    for m, i5 in v1 do
+        v3[m] = i5
+    end
+
+    v3.Parent = v2
+    v1 = {CornerRadius = UDim.new(0.03, 0)}
+    local UICorner = Instance.new("UICorner")
+
+    for i6, i7 in v1 do
+        UICorner[i6] = i7
+    end
+
+    UICorner.Parent = v3
+    local UIStroke = Instance.new("UIStroke")
+
+    for i8, i9 in {Thickness = 2, Transparency = 0.3, Color = u45} do
+        UIStroke[i8] = i9
+    end
+
+    UIStroke.Parent = v3
+    v1 = {
+        Scale = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 760, 0.7, 1.4),
+    }
+    local UIScale = Instance.new("UIScale")
+
+    for i10, i11 in v1 do
+        UIScale[i10] = i11
+    end
+
+    UIScale.Parent = v3
+    local v4 = {
+        BackgroundTransparency = 1,
+        Text = "❄  TIME FROZEN · COMMAND VIEW  ❄",
+        TextSize = 15,
+        TextWrapped = true,
+        TextColor3 = u51,
+        Position = UDim2.fromOffset(160, 14),
+        Size = UDim2.fromOffset(300, 28),
+        Font = Enum.Font.GothamBlack or Enum.Font.GothamBold,
+    }
+    v1 = Instance.new("TextLabel")
+
+    for i12, i13 in v4 do
+        v1[i12] = i13
+    end
+
+    v1.Parent = v3
+    local v5 = Color3.fromRGB(20, 40, 60)
+    v1.BackgroundTransparency = 0.2
+    v1.BackgroundColor3 = v5
+    local v6 = {CornerRadius = UDim.new(0.5, 0)}
+    local UICorner_2 = Instance.new("UICorner")
+
+    for i14, i15 in v6 do
+        UICorner_2[i14] = i15
+    end
+
+    UICorner_2.Parent = v1
+    local UIStroke_2 = Instance.new("UIStroke")
+
+    for i16, i17 in {Thickness = 1.5, Transparency = 0.3, Color = u51} do
+        UIStroke_2[i16] = i17
+    end
+
+    UIStroke_2.Parent = v1
+    local v7 = {
+        BackgroundTransparency = 1,
+        Text = "YOU ARE IN COMMAND VIEW",
+        TextSize = 26,
+        TextWrapped = true,
+        TextColor3 = u62,
+        Position = UDim2.fromOffset(20, 50),
+        Size = UDim2.fromOffset(580, 36),
+        Font = Enum.Font.GothamBlack or Enum.Font.GothamBold,
+    }
+    v4 = Instance.new("TextLabel")
+
+    for i18, i19 in v7 do
+        v4[i18] = i19
+    end
+
+    v4.Parent = v3
+    v1 = demo(v3, 24, "1", "Hold LEFT MOUSE and drag a box over your Marines to select them")
+    v6 = demo(v3, 320, "2", "RIGHT-CLICK the ground to move them there")
+    local v8 = {
+        BackgroundTransparency = 1,
+        Text = "Your squad is Control Group [1] - press 1 to select it.  [V] takes the Radioman back.",
+        TextSize = 15,
+        TextWrapped = true,
+        TextColor3 = Color3.fromRGB(210, 215, 200),
+        Position = UDim2.fromOffset(20, 318),
+        Size = UDim2.fromOffset(580, 24),
+        Font = Enum.Font.Gotham or Enum.Font.GothamBold,
+    }
+    v7 = Instance.new("TextLabel")
+
+    for i20, i21 in v8 do
+        v7[i20] = i21
+    end
+
+    v7.Parent = v3
+    local v9 = {
+        BorderSizePixel = 0,
+        Text = "GOT IT · RESUME",
+        TextSize = 20,
+        AutoButtonColor = true,
+        AnchorPoint = Vector2.new(0.5, 0),
+        Position = UDim2.fromOffset(310, 354),
+        Size = UDim2.fromOffset(250, 48),
+        BackgroundColor3 = u45,
+        Font = Enum.Font.GothamBlack,
+        TextColor3 = u57,
+    }
+    v5 = Instance.new("TextButton")
+
+    for i22, i23 in v9 do
+        v5[i22] = i23
+    end
+
+    v5.Parent = v3
+    v9 = {CornerRadius = UDim.new(0.2, 0)}
+    v3 = Instance.new("UICorner")
+
+    for i24, i25 in v9 do
+        v3[i24] = i25
+    end
+
+    v3.Parent = v5
+    v5.Activated:Connect(function() -- Line: 169; upvalues: a1 (val), u71 (upval), u70 (upval), unmuffle (upval)
+        a1:FireServer("Close")
+
+        if u71 then
+            u71:Disconnect()
+
+            u71 = nil
+        end
+
+        if u70 then
+            u70:Destroy()
+
+            u70 = nil
+        end
+
+        unmuffle()
+    end)
+
+    u71 = (LocalPlayer:GetAttributeChangedSignal("CmdFreezeOpen")):Connect(function()
+        -- Line: 173
+        -- upvalues: LocalPlayer (upval), u71 (upval), u70 (upval), unmuffle (upval)
+        if LocalPlayer:GetAttribute("CmdFreezeOpen") ~= true then
+            if u71 then
+                u71:Disconnect()
+
+                u71 = nil
+            end
+
+            if u70 then
+                u70:Destroy()
+
+                u70 = nil
+            end
+
+            unmuffle()
+        end
+    end)
+    muffle()
+    animate(v2, v1, v6)
+end
+
+local function open() -- Line: 180; upvalues: ReplicatedStorage (val), LocalPlayer (val), show (val)
+    local CmdFreezeRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("CmdFreezeRequest", 5)
+
+    if not CmdFreezeRequest then
+        return
+    end
+
+    CmdFreezeRequest:FireServer("Open")
+
+    local v1 = os.clock()
+
+    while LocalPlayer:GetAttribute("CmdFreezeOpen") ~= true do
+        if not (os.clock() - v1 < 2) then
+            break
+        end
+
+        task.wait(0.05)
+    end
+
+    if LocalPlayer:GetAttribute("CmdFreezeOpen") == true then
+        show(CmdFreezeRequest)
+    end
+end
+
+function v2.Watch(a1, a2)
+    -- Line: 189
+    -- upvalues: u69 (ref), LocalPlayer (val), UserInputService (val), open (val)
+    -- types: a2: function
+    if not u69 then
+        local Attribute = LocalPlayer:GetAttribute("SeenHints")
+        local v1 = false
+
+        if type(Attribute) == "string" then
+            v1 = table.find(string.split(Attribute, ","), "cmdfreeze") ~= nil
+        end
+
+        if not v1 and LocalPlayer:GetAttribute("TutorialHintsOff") ~= true then
+            u69 = true
+            task.spawn(function()
+                -- Line: 192
+                -- upvalues: UserInputService (upval), a1 (val), a2 (val), LocalPlayer (upval), open (upval)
+                -- upvalues: u69 (upval)
+                local Attribute, v1
+                local u49 = -10
+                local v2 = UserInputService.InputBegan:Connect(function(a1)
+                    -- Line: 194
+                    -- upvalues: UserInputService (upval), u49 (ref)
+                    -- types: a1: userdata
+                    if a1.KeyCode == Enum.KeyCode.V
+                        and not UserInputService:GetFocusedTextBox() then
+                        u49 = os.clock()
+                    end
+                end)
+                local v3 = a1.GetState()
+
+                while a2() == "Beachhead" do
+                    Attribute = LocalPlayer:GetAttribute("SeenHints")
+                    v1 = false
+
+                    if type(Attribute) == "string" then
+                        v1 = table.find(string.split(Attribute, ","), "cmdfreeze") ~= nil
+                    end
+
+                    if v1 then
+                        break
+                    end
+
+                    v1 = a1.GetState()
+
+                    if v1 == "RTS" and v3 ~= "RTS" and os.clock() - u49 < 1.5 then
+                        open()
+                        break
+                    end
+
+                    v3 = v1
+                    task.wait(0.1)
+                end
+
+                v2:Disconnect()
+
+                u69 = false
+            end)
+        end
+    end
+end
+
+return v2

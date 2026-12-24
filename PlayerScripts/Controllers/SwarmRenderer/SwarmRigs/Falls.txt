@@ -1,0 +1,128 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SwarmRenderer.SwarmRigs.Falls
+-- Decompile time: 5.21 ms
+
+local v1 = {}
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Angles = CFrame.Angles
+local new = CFrame.new
+
+function v1.Pose(a1, a2, a3, a4, a5, a6)
+    -- Line: 11
+    -- upvalues: GamePause (val), new (val), Angles (val)
+    -- types: a2: userdata, a3: number, a4: number, a5: number, a6: boolean
+    local v1, v2, v3, v4
+
+    if a1.dk == nil or a3 < a1.dk then
+        local v5 = "plain"
+        local blastDir = nil
+
+        if a6 then
+            v5 = "classic"
+        elseif not a1.blastT then
+            if not a1.burnUntil then
+                if not a1.hitT then
+                    if a5 * 7.3 % 1 < 0.3 then
+                        v5 = "knees"
+                    end
+                elseif a4 - a1.hitT < 0.8 then
+                    v5 = "shot"
+                    blastDir = a1.hitDir
+                elseif a5 * 7.3 % 1 < 0.3 then
+                    v5 = "knees"
+                end
+            elseif GamePause.Now() < a1.burnUntil + 1 then
+                v5 = "knees"
+            elseif not a1.hitT then
+                if a5 * 7.3 % 1 < 0.3 then
+                    v5 = "knees"
+                end
+            elseif a4 - a1.hitT < 0.8 then
+                v5 = "shot"
+                blastDir = a1.hitDir
+            elseif a5 * 7.3 % 1 < 0.3 then
+                v5 = "knees"
+            end
+        elseif a4 - a1.blastT < 0.8 then
+            v5 = "fling"
+            blastDir = a1.blastDir
+        elseif not a1.burnUntil then
+            if not a1.hitT then
+                if a5 * 7.3 % 1 < 0.3 then
+                    v5 = "knees"
+                end
+            elseif a4 - a1.hitT < 0.8 then
+                v5 = "shot"
+                blastDir = a1.hitDir
+            elseif a5 * 7.3 % 1 < 0.3 then
+                v5 = "knees"
+            end
+        elseif GamePause.Now() < a1.burnUntil + 1 then
+            v5 = "knees"
+        elseif not a1.hitT then
+            if a5 * 7.3 % 1 < 0.3 then
+                v5 = "knees"
+            end
+        elseif a4 - a1.hitT < 0.8 then
+            v5 = "shot"
+            blastDir = a1.hitDir
+        elseif a5 * 7.3 % 1 < 0.3 then
+            v5 = "knees"
+        end
+
+        v4 = if not blastDir then
+            Vector3.new(math.sin(a5 * 2.1) * 0.6, 0, -(math.abs((math.cos(a5 * 2.1)))) - 0.2)
+        else
+            a2:VectorToObjectSpace(blastDir)
+        v4 = Vector3.new(v4.X, 0, v4.Z)
+        local Unit = if not (0.05 < v4.Magnitude) then Vector3.new(-0, -0, -1) else v4.Unit
+        local blastPow = a1.blastPow
+        a1.dmode = v5
+        a1.dloc = Unit
+        a1.dpow = blastPow or 0.5
+    end
+
+    a1.dk = a3
+    local s = a1.s
+
+    if a1.dmode == "classic" then
+        local v6 = math.min(1, a3 * 2.4)
+        return (new(0, -math.max(0, a3 - 0.45) * 3 * s, 0))
+            * Angles(-v6 * v6 * 1.45, 0, math.sin(a5) * 0.3 * v6)
+    end
+
+    local dloc = a1.dloc
+    v4 = Vector3.new(0, 1, 0):Cross(dloc)
+    local v7 = math.max(0, a3 - 0.62) * 2.6 * s
+
+    if a1.dmode == "fling" then
+        v1 = 0.5 + (a1.dpow or 0.5)
+        v2 = math.min(1, a3 * 2.2)
+        v3 = v2 * 4 * (1 - v2) * 3.4 * v1 * s
+        local v8 = dloc * (v2 * 7 * v1)
+
+        return (new(v8.X, v3 - v7, v8.Z))
+            * CFrame.fromAxisAngle(v4, math.min(1, a3 * 2.6) * 1.6)
+            * Angles(0, (a5 % 1 - 0.5) * 2.4 * v2, 0)
+    end
+
+    if a1.dmode == "knees" then
+        v1 = math.min(1, a3 * 3.5)
+        v2 = math.clamp((a3 - 0.22) * 2.4, 0, 1)
+
+        return (new(0, -v1 * 0.9 * s - v7, 0))
+            * CFrame.fromAxisAngle(v4, v2 * v2 * 1.45)
+    end
+
+    v1 = math.min(1, a3 * 2.6)
+    v3 = v1 * v1 * 1.52
+    v2 = v3
+        - (if not (v1 >= 1) then
+            0
+        else
+            math.sin((math.min(1, (a3 - 0.385) * 6)) * 3.141592653589793) * 0.09)
+    v3 = if a1.dmode ~= "shot" then Vector3.new(0, 0, 0) else dloc * v1 * 0.8 * s
+
+    return (new(v3.X, -v7, v3.Z)) * CFrame.fromAxisAngle(v4, v2)
+end
+
+return v1

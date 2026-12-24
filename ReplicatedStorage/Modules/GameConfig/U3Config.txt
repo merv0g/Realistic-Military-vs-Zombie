@@ -1,0 +1,26 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.U3Config
+-- Decompile time: 0.22 ms
+
+return {
+    Night = {
+        RangeMult = 0.75,
+        FlareLife = 45,
+        FlareRadius = 300,
+        FundsBonus = 0.25,
+        NVG = {"Delta", "MQ9", "AC130"},
+    },
+    Screamer = {
+        Share = 0.03,
+        MaxAlive = 12,
+        HP = 1.3,
+        Sense = 70,
+        SenseNight = 100,
+        Cooldown = 12,
+        Pulse = 120,
+        PulseNight = 200,
+        FrenzyRadius = 40,
+        FrenzySpeed = 1.3,
+        FrenzyTime = 6,
+        FrenzyMax = 25,
+    },
+}

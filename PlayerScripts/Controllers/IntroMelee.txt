@@ -1,0 +1,633 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroMelee
+-- Decompile time: 20.11 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LandingCraftPath = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("LandingCraftPath"))
+local u37 = require((script.Parent:WaitForChild("SwarmRenderer")):WaitForChild("SwarmRigs"))
+local Plan = require(script:WaitForChild("Plan"))
+local Cast = require(script:WaitForChild("Cast"))
+local Zed = require(script:WaitForChild("Zed"))
+local Body = require(script:WaitForChild("Body"))
+local Actors = require(script:WaitForChild("Actors"))
+local FX = require(script:WaitForChild("FX"))
+local Aim = require(script:WaitForChild("Aim"))
+local LocalPlayer = Players.LocalPlayer
+local u88 = {LEN = Plan.LEN}
+local u94 = CFrame.new(0, -500, 0)
+local u95 = {snarl = 1.3, lunge = 1.1, grab = 0.9, tackle = 1.2}
+local u96 = nil
+local u97 = nil
+local u98 = false
+local u100 = RaycastParams.new()
+u100.FilterType = Enum.RaycastFilterType.Exclude
+
+local function ground(a1) -- Line: 42; upvalues: u100 (val); types: a1: vector
+    local v1 = workspace:Raycast(Vector3.new(a1.X, a1.Y + 14, a1.Z), Vector3.new(0, -40, 0), u100)
+
+    if v1 then
+        return v1.Position.Y
+    end
+
+    return a1.Y
+end
+
+local function growls() -- Line: 47; upvalues: Cast (val), u95 (val)
+    local v1
+    local v2 = {}
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in Cast.Z, v3, v4 do
+        for k, n in j.acts or {} do
+            if u95[n[3]] then
+                table.insert(
+                    v2,
+                    {n[1], i, u95[n[3]]}
+                )
+            end
+        end
+
+        if j.leap then
+            table.insert(
+                v2,
+                {j.leap.s, i, 1.4}
+            )
+        end
+
+        v1 = #j.path
+
+        for m = 2, v1 do
+            if j.path[m][4] == "in" and j.path[m - 1][4] ~= "in" then
+                table.insert(
+                    v2,
+                    {j.path[m - 1][1], i, 0.8}
+                )
+            end
+        end
+    end
+
+    return v2
+end
+
+local function start(a1, a2)
+    -- Line: 61
+    -- upvalues: LocalPlayer (val), Plan (val), LandingCraftPath (val), u100 (val), FX (val), Actors (val), Cast (val)
+    -- upvalues: u37 (val), u94 (val), u96 (ref), Zed (val), ground (val), growls (val), RunService (val), u88 (val)
+    -- types: a1: userdata, a2: vector
+    local Attribute, Humanoid, Skins
+    local Units = workspace:FindFirstChild("Units")
+    local v1 = {}
+    local v2 = {}
+
+    for i, j in if not Units then {} else Units:GetChildren() do
+        Humanoid = j:FindFirstChildOfClass("Humanoid")
+
+        if j:IsA("Model")
+            and (j:GetAttribute("OwnerUserId")) == LocalPlayer.UserId
+            and Humanoid
+            and 0 < Humanoid.Health then
+            table.insert(v2, j)
+
+            if #v1 < #Plan.ORDER
+                and j:GetAttribute("ConfigKey") ~= "Radioman"
+                and j:FindFirstChild("Gun") then
+                table.insert(v1, j)
+            end
+        end
+    end
+
+    local v3 = {}
+
+    for k, n in v2 do
+        Attribute = n:GetAttribute("IntroRole")
+
+        if Attribute then
+            v3[Attribute] = n
+        end
+    end
+
+    if v3.A and v3.B and v3.C and v3.D then
+        v1 = {v3.A, v3.B, v3.C, v3.D}
+    end
+
+    if #v1 < #Plan.ORDER then
+        return false
+    end
+
+    local Unit = Vector3.new(a2.X, 0, a2.Z).Unit
+    v3 = math.rad(LandingCraftPath.RAMP_DOWN)
+    local v4 = math.cos(v3) * 6.4
+    local v5 = (math.sin(v3)) * -6.4
+    local v6 = a1
+        * (Vector3.new(0, 2.200000047683716, -19.299999237060547) + Vector3.new(0, v4, v5))
+    local _workspace = workspace:FindFirstChild("ClientFX") or workspace
+    local Folder = Instance.new("Folder")
+    Folder.Name = "IntroMelee"
+    Folder.Parent = _workspace
+    local v7 = {Folder, workspace.CurrentCamera}
+
+    if _workspace ~= workspace then
+        table.insert(v7, _workspace)
+    end
+
+    for m, i5 in {"Units", "SwarmVisuals", "Zombies", "Aircraft", "AirSupport"} do
+        v3 = workspace:FindFirstChild(i5)
+
+        if v3 then
+            table.insert(v7, v3)
+        end
+    end
+
+    u100.FilterDescendantsInstances = v7
+    v7 = v6 + Unit
+    local X_2 = v7.X
+    local _workspace_2 = workspace
+    local v8 = Vector3.new(v7.X, v7.Y + 14, v7.Z)
+    local v9 = u100
+    v6 = _workspace_2:Raycast(v8, Vector3.new(0, -40, 0), v9)
+    v7 = Vector3.new(X_2, if not v6 then v7.Y else v6.Position.Y, v7.Z)
+    local u152 = CFrame.lookAt(v7, v7 + Unit)
+
+    FX.Folder(Folder)
+
+    v7 = {}
+
+    for i6, i7 in v1 do
+        v8 = Actors.Make(i7, Folder, i6 * 1.37)
+
+        if not v8 then
+            Folder:Destroy()
+            return false
+        end
+
+        v7[Plan.ORDER[i6]] = v8
+    end
+
+    function v1(a1, a2, a3) -- Line: 99; upvalues: u152 (val); types: a1: number, a2: number, a3: number
+        return u152 * Vector3.new(a1, a2, -a3)
+    end
+
+    local v10 = {}
+
+    for i8, i9 in Cast.Z do
+        v10[i8] = (u37.Build(i9.key, Folder, u94))
+        Skins = u37.Skins
+
+        if Skins then
+            pcall(Skins.Detail, v10[i8])
+        end
+    end
+
+    u96 = {
+        s = 0,
+        last = os.clock(),
+        folder = Folder,
+        W = v1,
+        cast = v7,
+        rigs = v10,
+        ctx = Zed.Make(v1, ground),
+        growls = growls(),
+        G = function(a1, a2, a3)
+            -- Line: 104
+            -- upvalues: u152 (val), u100 (upval)
+            -- types: a1: number, a2: number, a3: number
+            local v1 = u152 * Vector3.new(a1, 0, -a3)
+            local X = v1.X
+            local _workspace = workspace
+            local v2 = Vector3.new(v1.X, v1.Y + 14, v1.Z)
+            local v3 = u100
+            local v4 = _workspace:Raycast(v2, Vector3.new(0, -40, 0), v3)
+
+            return (Vector3.new(X, (if not v4 then v1.Y else v4.Position.Y) + a2, v1.Z))
+        end,
+        hidden = Actors.Hide(v2),
+    }
+    u96.watch = RunService.Heartbeat:Connect(function() -- Line: 107; upvalues: u96 (upval), u88 (upval)
+        if u96 and 0.5 < os.clock() - u96.last then
+            u88.Stop()
+        end
+    end)
+
+    return true
+end
+
+local function within(a1, a2, a3) -- Line: 113; types: a1: number, a2: number, a3: number
+    local v1 = false
+
+    if a2 < a1 then
+        v1 = a1 <= a3
+    end
+
+    return v1
+end
+
+function u88.Step(a1, a2, a3)
+    -- Line: 115
+    -- upvalues: u98 (ref), u96 (ref), start (val), Plan (val), FX (val), Cast (val), Zed (val), Actors (val)
+    -- upvalues: Body (val), Aim (val), u100 (val)
+    -- types: a1: number, a2: userdata, a3: vector
+    local Blood, Pose, Position_4, RightVector, Solve, Y, parts, parts_2, parts_3, reach, v1, v2, v3, v4, v5, v6, v7,
+        v8, v9, v10, v11, v12, v13, v14, v15
+
+    if u98 then
+        return nil
+    end
+
+    if not u96 and not start(a2, a3) then
+        u98 = true
+        return nil
+    end
+
+    local u949 = u96
+    u949.last = os.clock()
+    local s = u949.s
+    local u952 = math.max(Plan.Warp((math.max(a1, 0))), s)
+    local v16 = u952 - s
+    u949.s = u952
+    FX.slow = Plan.Slow(u952)
+    local cast = u949.cast
+    local rigs = u949.rigs
+    local ctx = u949.ctx
+    local u947 = {}
+
+    local function marine(a1, a2)
+        -- Line: 130
+        -- upvalues: u952 (val), u947 (val), Plan (upval), u949 (val)
+        -- types: a1: string, a2: number
+        if a2 == u952 and u947[a1] then
+            return u947[a1]
+        end
+
+        local v1, v2 = Plan.Marine(a1, a2)
+
+        return u949.G(v1, 0, v2)
+    end
+
+    local v17 = nil
+    local v18 = nil
+
+    for i in cast, v17, v18 do
+        if u952 ~= u952 or not u947[i] then
+            v2, v3 = Plan.Marine(i, u952)
+            v1 = u949.G(v2, 0, v3)
+        else
+            v1 = u947[i]
+        end
+
+        u947[i] = v1
+    end
+
+    local u897 = {}
+    v17 = {}
+
+    for j in Cast.Z do
+        v3, v4 = Zed.Eval(ctx, j, u952, marine)
+        u897[j] = v3
+        v17[j] = v4
+    end
+
+    local function where(a1) -- Line: 138; upvalues: u897 (val), u949 (val)
+        if type(a1) == "number" then
+            return u897[a1].Position
+        end
+
+        return u949.W(a1[1], 0, a1[2])
+    end
+
+    local v19 = nil
+    v1 = nil
+
+    for k, n in cast, v19, v1 do
+        v4 = Plan.Aim(k, u952)
+        Position_4 = if not v4 then
+            nil
+        else
+            if not Cast.Z[v4].leap then
+                Zed.Chest(u897[v4])
+            else
+                if not (Cast.Z[v4].leap.s <= u952) then
+                    Zed.Chest(u897[v4])
+                else
+                    rigs[v4].parts[4].Position
+
+        if Position_4 and (Position_4 - u947[k]).Magnitude < 16 then
+            Actors.Ready(n, u952)
+        end
+
+        Pose = Actors.Pose
+        v7 = u947[k]
+        v8 = Plan.Yaw(k, u952, u947[k], where)
+
+        Pose(n, v7, v8, Position_4, u952, v16, Cast.M[k].moves)
+    end
+
+    local v20 = {}
+    v19 = {}
+    v2 = nil
+    v3 = nil
+
+    for m, i5 in v17, v2, v3 do
+        reach = i5.reach
+        v16 = reach and cast[reach[1]]
+
+        if v16 then
+            RightVector = v16.root.CFrame.RightVector
+            v6 = if reach[2] ~= "muzzle" then Actors.Torso(v16) else Actors.Muzzle(v16)
+            v8 = v6 - RightVector * (if reach[2] ~= "muzzle" then 0.85 else 0.2)
+            v9 = v6 + RightVector * v7
+            i5.reachL = v8
+            i5.reachR = v9
+        end
+
+        Body.Pose(rigs[m], u897[m], i5, v20, v19)
+    end
+
+    workspace:BulkMoveTo(v20, v19, Enum.BulkMoveMode.FireCFrameChanged)
+
+    local function target(a1) -- Line: 161; upvalues: Cast (upval), rigs (val); types: a1: number
+        local v1 = Cast.SHOTS[a1]
+        local v2 = rigs[v1[3]]
+
+        if not v2 then
+            return nil
+        end
+
+        local parts = v2.parts
+
+        return parts[if not v1[4] then 3 else 4].Position
+            + Vector3.new(math.sin(a1 * 2.1), math.cos(a1 * 1.3), (math.sin(a1 * 0.7)))
+                * 0.18
+    end
+
+    v2 = nil
+    v3 = nil
+
+    for i6, i7 in cast, v2, v3 do
+        i7.shot = nil
+        v5, v6, v7, v8 = Aim.Window(i6, u952, Cast.M[i6].moves)
+
+        if not v5 then
+            v9 = nil
+        else
+            v20 = Cast.SHOTS[v5]
+            v17 = rigs[v20[3]]
+
+            if not v17 then
+                v9 = nil
+            else
+                parts_2 = v17.parts
+                v9 = parts_2[if not v20[4] then 3 else 4].Position
+                    + Vector3.new(math.sin(v5 * 2.1), math.cos(v5 * 1.3), (math.sin(v5 * 0.7)))
+                        * 0.18
+            end
+        end
+
+        if not v6 then
+            v10 = nil
+        else
+            v11 = Cast.SHOTS[v6]
+            v12 = rigs[v11[3]]
+
+            if not v12 then
+                v10 = nil
+            else
+                parts_3 = v12.parts
+                v10 = parts_3[if not v11[4] then 3 else 4].Position
+                    + Vector3.new(math.sin(v6 * 2.1), math.cos(v6 * 1.3), (math.sin(v6 * 0.7)))
+                        * 0.18
+            end
+        end
+
+        if v9 and v10 and v8 > 0 then
+            Solve = Aim.Solve
+            v13 = v9:Lerp(v10, v7)
+
+            Solve(i7, v13, v8)
+        end
+    end
+
+    v2 = nil
+    v3 = nil
+
+    for i8, i9 in Cast.SHOTS, v2, v3 do
+        v5 = cast[i9[2]]
+        v6 = rigs[i9[3]]
+        v8 = i9[1]
+        v7 = false
+
+        if s < v8 then
+            v7 = v8 <= u952
+        end
+
+        if v7 and v5 and v6 then
+            v8 = Cast.SHOTS[i8]
+            v9 = rigs[v8[3]]
+
+            if not v9 then
+                v7 = nil
+            else
+                parts = v9.parts
+                v7 = parts[if not v8[4] then 3 else 4].Position
+                    + Vector3.new(math.sin(i8 * 2.1), math.cos(i8 * 1.3), (math.sin(i8 * 0.7)))
+                        * 0.18
+            end
+
+            v8, v9 = Aim.Shot(v5, v7)
+
+            if not v8 or not v9 or not ((v9 - v7).Magnitude <= 0.2) then
+                Aim.Solve(v5, v7, 1)
+
+                v10, v11 = Aim.Shot(v5, v7)
+                v8 = v10
+                v9 = v11
+            end
+
+            if not v8 or not v9 then
+                v8 = Actors.Muzzle(v5)
+                v9 = v7
+            end
+
+            Actors.Kick(v5, u952)
+            FX.Shot(v8, v9)
+            Aim.Record(v5, v8, v9)
+
+            v10 = (math.abs(Cast.Z[i9[3]].die.s - i9[1])) < 0.01
+            Blood = FX.Blood
+            v13 = if not i9[4] then if not v10 then 0.55 else 1.1 else 1.5
+
+            if not v10 then
+                Y = nil
+            else
+                v14 = workspace:Raycast(Vector3.new(v7.X, v7.Y + 14, v7.Z), Vector3.new(0, -40, 0), u100)
+                Y = if not v14 then v7.Y else v14.Position.Y
+            end
+
+            Blood(v7, v13, v9 - v8, Y)
+        end
+    end
+
+    v2 = nil
+    v3 = nil
+
+    for i10, i11 in Cast.HITS, v2, v3 do
+        v19 = rigs[i11[3]]
+        v6 = i11[1]
+        v5 = false
+
+        if s < v6 then
+            v5 = v6 <= u952
+        end
+
+        if v5 and v19 then
+            FX.Thud(v19.parts[3].Position)
+
+            if i11[4] == "butt" or i11[4] == "throw" then
+                FX.Blood(v19.parts[4].Position, 0.8)
+            end
+        end
+    end
+
+    v2 = nil
+    v3 = nil
+
+    for i12, i13 in u949.growls, v2, v3 do
+        v15 = rigs[i13[2]]
+        v6 = i13[1]
+        v5 = false
+
+        if s < v6 then
+            v5 = v6 <= u952
+        end
+
+        if v5 and v15 then
+            FX.Sound("ZombieGrowl" .. 1 + i13[2] % 3, v15.parts[4].Position, i13[3], 0.85 + i13[2] % 4 * 0.08)
+        end
+    end
+
+    v1, v2, v3, v4 = Plan.Camera(
+        u952,
+        u949.G,
+        function(a1, a2)
+            -- Line: 197
+            -- upvalues: u952 (val), u897 (val), Zed (upval), ctx (val), marine (val)
+            -- types: a1: number, a2: number
+            if a2 == u952 then
+                return u897[a1]
+            end
+
+            return (Zed.Eval(ctx, a1, a2, marine))
+        end
+    )
+    FX.Dof(v3, v4)
+
+    return v1, v2
+end
+
+local function settle(a1, a2)
+    -- Line: 205
+    -- upvalues: Plan (val), Cast (val), Zed (val), Body (val)
+    -- types: a2: number
+    local v1, v2
+    local v3 = {}
+    local v4 = {}
+
+    for i in Cast.Z do
+        v1, v2 = Zed.Eval(
+            a1.ctx,
+            i,
+            a2,
+            function(a1_2, a2) -- Line: 206; upvalues: Plan (upval), a1 (val); types: a1_2: string, a2: number
+                local v1, v2 = Plan.Marine(a1_2, a2)
+                return a1.G(v1, 0, v2)
+            end
+        )
+        Body.Pose(a1.rigs[i], v1, v2, v3, v4)
+    end
+
+    workspace:BulkMoveTo(v3, v4, Enum.BulkMoveMode.FireCFrameChanged)
+end
+
+function u88.Stop()
+    -- Line: 215
+    -- upvalues: u96 (ref), FX (val), Aim (val), Plan (val), settle (val), Actors (val), u97 (ref), u37 (val)
+    local v1 = u96
+
+    if not v1 then
+        return
+    end
+
+    u96 = nil
+
+    if v1.watch then
+        v1.watch:Disconnect()
+    end
+
+    FX.slow = false
+    FX.DofOff()
+    Aim.Report()
+
+    if v1.s < Plan.END then
+        pcall(settle, v1, Plan.END)
+    end
+
+    for i, j in v1.cast do
+        j.model:Destroy()
+    end
+
+    Actors.Unhide(v1.hidden)
+
+    local folder = v1.folder
+    local rigs = v1.rigs
+
+    if u97 then
+        u97:Destroy()
+    end
+
+    u97 = folder
+    task.delay(
+        30,
+        function() -- Line: 229; upvalues: u97 (upval), folder (val), rigs (val), u37 (upval)
+            for i = 1, 15 do
+                if u97 ~= folder then
+                    break
+                end
+
+                for j, k in rigs do
+                    u37.SetTransparency(k, i / 15)
+                end
+
+                task.wait(0.1)
+            end
+
+            if u97 == folder then
+                u97 = nil
+            end
+
+            folder:Destroy()
+        end
+    )
+end
+
+function u88.Reset() -- Line: 240; upvalues: u88 (val), u97 (ref), u98 (ref), u37 (val)
+    u88.Stop()
+
+    if u97 then
+        u97:Destroy()
+    end
+
+    u97 = nil
+    u98 = false
+    local Skins = u37.Skins
+
+    if Skins and Skins.Preload then
+        pcall(Skins.Preload)
+    end
+end
+
+function u88.Playing() -- Line: 247; upvalues: u96 (ref)
+    return u96 ~= nil
+end
+
+return u88

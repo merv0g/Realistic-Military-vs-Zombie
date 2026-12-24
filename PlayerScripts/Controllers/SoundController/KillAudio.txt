@@ -1,0 +1,38 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SoundController.KillAudio
+-- Decompile time: 1.05 ms
+
+local SoundService = game:GetService("SoundService")
+local Debris = game:GetService("Debris")
+local Sounds = SoundService:WaitForChild("Sounds")
+local v1 = {}
+local u15 = 0
+local u16 = 0
+
+local function one(a1, a2, a3)
+    -- Line: 14
+    -- upvalues: Sounds (val), SoundService (val), Debris (val)
+    -- types: a1: string, a2: number, a3: number
+    local v1 = Sounds:FindFirstChild(a1)
+
+    if v1 and v1:IsA("Sound") then
+        local v2 = v1:Clone()
+        v2.PlaybackSpeed = a2
+        v2.Volume = v1.Volume * a3
+        v2.Parent = SoundService
+
+        SoundService:PlayLocalSound(v2)
+        Debris:AddItem(v2, 2)
+    end
+end
+
+function v1.Play(a1) -- Line: 28; upvalues: u15 (ref), u16 (ref), one (val); types: a1: number
+    local v1 = os.clock()
+    u15 = if not (v1 - u16 < 1.2) then a1 else u15 + a1
+    u16 = v1
+
+    one("KillTick", math.min(u15, 24) * 0.025 + 1, 1)
+
+    return u15
+end
+
+return v1

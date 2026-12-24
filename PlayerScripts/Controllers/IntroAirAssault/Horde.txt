@@ -1,0 +1,705 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroAirAssault.Horde
+-- Decompile time: 30.63 ms
+
+local Parent = script.Parent.Parent
+local SwarmRigs = require((Parent:WaitForChild("SwarmRenderer")):WaitForChild("SwarmRigs"))
+local Body = require((Parent:WaitForChild("IntroMelee")):WaitForChild("Body"))
+local GoreFX = Parent:FindFirstChild("GoreFX")
+local u31 = if not GoreFX then nil else require(GoreFX)
+local Spray = if not GoreFX then
+    nil
+else
+    if not GoreFX:FindFirstChild("Spray") then nil else require(GoreFX.Spray)
+local Gibs = if not GoreFX then
+    nil
+else
+    if not GoreFX:FindFirstChild("Gibs") then nil else require(GoreFX.Gibs)
+local v1 = {}
+local new = Vector3.new
+local u57 = CFrame.new(0, -900, 0)
+local u58 = {deck = 0, water = -4, edge = Vector3.new(-890, 0, -130), out = Vector3.new(-1, 0, 0)}
+local u59 = {
+    {-826, -772, -250, 250, 277, "shore"},
+    {-768, -716, -160, -80, 34, "land"},
+    {-768, -716, -35, 35, 34, "land"},
+    {-768, -716, 68, 102, 26, "land"},
+    {-800, -784, 120, 205, 70, "land"},
+    {-770, -730, 125, 165, 20, "land"},
+    {-768, -742, -188, -150, 24, "land", 0},
+    {-889, -852, -138, -122, 18, "pier", -1.5707963267948966},
+    {-715, -565, -75, 75, 150, "land"},
+    {-905, -842, -110, 40, 7, "float"},
+}
+
+function v1.Build(a1, a2, a3)
+    -- Line: 41
+    -- upvalues: u59 (val), u58 (val), new (val), SwarmRigs (val), u57 (val), Body (val), u31 (val), Spray (val)
+    -- upvalues: Gibs (val)
+    -- types: a1: userdata, a2: function, a3: number
+    local v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12
+    local v13 = Random.new(4807)
+    local u162 = {}
+    local v14 = nil
+    local v15 = nil
+    local v16, v17, v18 = a1, a2, a3
+
+    for i, j in u59, v14, v15 do
+        v1 = 0
+        v2 = j[5] * 6
+
+        for k = 1, v2 do
+            if j[5] <= v1 then
+                break
+            end
+
+            v3 = v13:NextNumber(j[1], j[2])
+            v4 = v13:NextNumber(j[3], j[4])
+
+            if j[6] == "shore" then
+                v4 = v4 * (if not ((v13:NextNumber()) < 0.55) then 1 else 0.6)
+            end
+
+            v5, v6 = v17(v3, v4)
+
+            if j[6] == "shore" then
+                v8, v9 = v17(v3 - 10, v4)
+                v10 = false
+
+                if v5 ~= nil then
+                    v10 = not v6
+
+                    if v10 then
+                        v10 = false
+
+                        if v8 ~= nil then
+                            v10 = not v9
+
+                            if v10 then
+                                v10 = false
+
+                                if v18 - 3 < v8 then
+                                    v10 = false
+
+                                    if v18 - 2.5 < v5 then
+                                        v10 = v5 < v18 + 9
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+
+                v7 = v10
+            else
+                if j[6] == "pier" then
+                    v8 = false
+
+                    if v5 ~= nil then
+                        v8 = (math.abs(v5 - u58.deck)) < 1.2
+                    end
+                elseif j[6] ~= "float" then
+                    v8 = false
+
+                    if v5 ~= nil then
+                        v8 = not v6
+
+                        if v8 then
+                            v8 = false
+
+                            if v18 - 2.5 < v5 then
+                                v8 = v5 < v18 + 9
+                            end
+                        end
+                    end
+                else
+                    v8 = false
+
+                    if v5 ~= nil then
+                        v8 = v6 and (math.abs(v5 - u58.water)) < 0.6
+                    end
+                end
+
+                v7 = v8
+            end
+
+            if v7 then
+                v10 = nil
+
+                for n, m in u162, nil, v10 do
+                    if (math.abs(m.pos.X - v3)) < 1.6
+                        and (math.abs(m.pos.Z - v4)) < 1.6 then
+                        v7 = false
+                        break
+                    end
+                end
+
+                if v7 then
+                    v1 = v1 + 1
+                    v6 = if not j[7] then
+                        1.5707963267948966 + v13:NextNumber(-0.7, 0.7)
+                    else
+                        j[7] + v13:NextNumber(-1.2, 1.2)
+                    v10 = {
+                        pos = new(v3, v5, v4),
+                        y = v5,
+                        key = if not ((v13:NextNumber()) < 0.72) then "Runner" else "Walker",
+                        zone = i,
+                        pier = j[6] == "pier",
+                        float = j[6] == "float",
+                        yaw = v6,
+                        seed = v13:NextNumber(0, 10),
+                        drift = if j[6] ~= "shore" then 0 else v13:NextNumber(0, 0.3),
+                        mode = v13:NextInteger(1, 4),
+                    }
+                    v11 = -math.sin(v6)
+                    v12 = -(math.cos(v6))
+                    v10.fw = new(v11, 0, v12)
+
+                    table.insert(u162, v10)
+                end
+            end
+        end
+    end
+
+    v13 = Instance.new("Model")
+    v13.Name = "Crowd"
+    v13.Parent = v16
+
+    for i5, i6 in u162 do
+        i6.rig = SwarmRigs.Build(i6.key, v13, u57)
+
+        if i5 % 40 == 0 then
+            task.wait()
+        end
+    end
+
+    local u34 = {frame = 0, list = u162, model = v13, PIER = u58}
+
+    local function feet(a1, a2) -- Line: 85; types: a2: number
+        local pos = a1.pos
+        local v1 = math.min(a2, 24)
+        local v2 = pos + Vector3.new(-1, 0, 0) * (v1 * a1.drift)
+
+        if a1.mode == 4 then
+            return v2 + a1.fw * (math.sin(a2 * 0.45 + a1.seed) * 1.1)
+        end
+
+        return v2
+    end
+
+    local function idle(a1, a2) -- Line: 89; upvalues: Body (upval); types: a2: number
+        local v1, v2
+        local v3 = a2 + a1.seed * 3
+        local mode = a1.mode
+
+        if mode == 4 then
+            return Body.Gait(a1.key, v3 * 1.8, 0.28, a2, a1.seed)
+        end
+
+        local v4 = Body.Gait(a1.key, 0, 0, a2, a1.seed)
+
+        if mode == 1 then
+            v1 = math.sin(v3 * 0.45) * 0.95
+            v2 = (math.sin(v3 * 0.3)) * 0.3
+            v4.hy = v1
+            v4.twist = v2
+
+            return v4
+        end
+
+        if mode == 2 then
+            v1 = math.sin(v3 * 1.2) * 0.14
+            v2 = v4.lean + (math.sin(v3 * 0.8)) * 0.1
+            v4.roll = v1
+            v4.lean = v2
+            v1 = v4.aL - 0.6
+            v2 = v4.aR - 0.4 + (math.sin(v3 * 1.2)) * 0.2
+            v4.aL = v1
+            v4.aR = v2
+
+            return v4
+        end
+
+        v1 = math.max(0, (math.sin(v3 * 2.3))) ^ 14
+            + math.max(0, (math.sin(v3 * 1.37 + 2))) ^ 18
+        v2 = v4.nod + v1 * 0.7
+        local roll = v4.roll
+        local v5 = v1 * 0.35
+        local v6 = roll + v5 * (if not (a1.seed % 2 < 1) then -1 else 1)
+        v4.nod = v2
+        v4.roll = v6
+        v2 = v4.aR + v1 * 0.9
+        v6 = v4.hy + v1 * 0.6
+        v4.aR = v2
+        v4.hy = v6
+
+        return v4
+    end
+
+    function u34.Step(a1, a2)
+        -- Line: 106
+        -- upvalues: u34 (val), u162 (val), u58 (upval), Body (upval), new (upval), u57 (upval), idle (val)
+        -- types: a1: number, a2: userdata?
+        local Angles_3, Gait, Gait_2, X, Z, burn, dir_6, f, ff, onSplash, p, pos, rig_3, rig_4, s, spawn, stag, v1,
+            v2, v3, v4, v5, v6, v7, v8, v9, wy
+        local Position = if not a2 then nil else a2.Position
+        local LookVector = if not a2 then nil else a2.LookVector
+        u34.frame = u34.frame + 1
+        local v10 = {}
+        local v11 = {}
+        local v12 = nil
+        local v13 = nil
+        local v14 = a1
+
+        for i, j in u162, v12, v13 do
+            if not j.done then
+                if not j.float then
+                    if j.f then
+                        f = j.f
+                        v2, v3 = Body.Fall(f, v14)
+
+                        if f.land then
+                            v4 = v14 - f.t0 - f.land
+
+                            if v4 >= 0 and f.onSplash then
+                                onSplash = f.onSplash
+                                f.onSplash = nil
+                                spawn = task.spawn
+                                X = v2.X
+                                wy = f.wy
+                                Z = v2.Z
+
+                                spawn(onSplash, new(X, wy, Z), v14)
+                            end
+
+                            if v4 > 0 then
+                                v7 = v4 * 2.2
+                                v2 = v2 - new(0, v7, 0)
+                            end
+
+                            if v4 > 3 then
+                                v2 = u57
+                                j.done = true
+                            end
+                        elseif 3.2 < v14 - f.t0 then
+                            j.done = true
+                        end
+
+                        Body.Pose(j.rig, v2, v3, v10, v11)
+                    elseif j.stag then
+                        stag = j.stag
+                        v2 = math.max(v14 - stag.t0, 0)
+                        v3 = stag.p0 + stag.dir * (v2 * 3.4)
+                            + stag.side * (math.sin(v2 * 3.1 + j.seed) * 1.2)
+
+                        if not (stag.dist <= v2 * 3.4) then
+                            Gait = Body.Gait
+                            v6 = v2 * 7 + j.seed * 6
+                            j.q = Gait("Walker", v6, 0.7, v14, j.seed)
+
+                            Body.Pose(j.rig, (CFrame.new(v3.X, u58.deck, v3.Z)) * CFrame.Angles(0, stag.yaw + math.sin(v2 * 2.3) * 0.3, 0), j.q, v10, v11)
+                        else
+                            s = j.rig.s
+                            v5 = u58.deck - u58.water
+                            v7 = {
+                                kind = "throw",
+                                vh = 5,
+                                vy = 5,
+                                t0 = v14,
+                                pos = new(v3.X, u58.water, v3.Z),
+                                yaw = stag.yaw,
+                                dir = stag.dir,
+                                s = s,
+                                seed = j.seed,
+                                h = v5,
+                                from = j.q,
+                                wy = u58.water,
+                                onSplash = stag.onSplash,
+                                ground = function(a1) -- Line: 137; upvalues: u58 (upval); types: a1: vector
+                                    return u58.water
+                                end,
+                            }
+                            j.f = v7
+                            j.f.land = (math.sqrt(25 + 140 * (2 * s + v5 - 0.55 * s)) + 5)
+                                / 70
+                            j.stag = nil
+                        end
+                    elseif j.burn then
+                        burn = j.burn
+                        v2 = v14 - burn.t0
+                        v3 = math.clamp(v14 - (burn.last or v14), 0, 0.1)
+                        burn.last = v14
+
+                        if (burn.turn or 0) <= v14 then
+                            burn.turn = v14 + 0.4 + math.random() * 0.4
+                            v4 = (math.atan2(burn.dir.Z, burn.dir.X))
+                                + (math.random() - 0.5) * 2.6
+                            v6 = math.cos(v4)
+                            v8 = math.sin(v4)
+                            burn.dir = new(v6, 0, v8)
+                        end
+
+                        p = burn.p or burn.p0
+
+                        if p.X < -800 and burn.dir.X < 0 and not j.pier then
+                            v6 = -burn.dir.X
+                            burn.dir = new(v6, 0, burn.dir.Z)
+                        end
+
+                        if j.pier then
+                            burn.dir = Vector3.new(0, 0, 0)
+                        end
+
+                        v4 = p
+                            + burn.dir
+                                * (((1 - math.min(v2 / burn.dur, 1)) ^ 1.4 * 11 + 0.8) * v3)
+                        burn.p = v4
+                        burn.yaw = burn.yaw
+                            + (((math.atan2(-burn.dir.X, -burn.dir.Z))
+                                - burn.yaw
+                                + 3.141592653589793)
+                                % 6.283185307179586
+                                - 3.141592653589793)
+                                * math.min(1, v3 * 9)
+
+                        if not (burn.dur < v2) then
+                            Gait_2 = Body.Gait
+                            v8 = v14 * 8 + j.seed * 6
+                            v9 = (1 - math.min(v2 / burn.dur, 1)) * 0.65 + 0.35
+                            j.q = Gait_2("Runner", v8, v9, v14, j.seed)
+
+                            Body.Pose(j.rig, (CFrame.new(v4.X, j.y, v4.Z)) * CFrame.Angles(0, burn.yaw, 0), j.q, v10, v11)
+                        else
+                            rig_3 = j.rig
+                            rig_4 = j.rig
+                            rig_3.burnT = nil
+                            rig_4.panic = nil
+                            v6 = {
+                                kind = "crumple",
+                                vh = 3,
+                                vy = 0,
+                                h = 0,
+                                t0 = v14,
+                                pos = v4,
+                                yaw = burn.yaw,
+                            }
+                            dir_6 = if not (0.1 < burn.dir.Magnitude) then
+                                j.fw
+                            else
+                                burn.dir
+                            v6.dir = dir_6
+                            v6.s = j.rig.s
+                            v6.seed = j.seed
+                            v6.from = j.q
+
+                            function v6.ground(a1) -- Line: 163; upvalues: j (val); types: a1: vector
+                                return j.y
+                            end
+
+                            j.f = v6
+                        end
+                    elseif u34.frame == 1 or (i + u34.frame) % 4 == 0 then
+                        pos = j.pos
+                        v7 = math.min(v14, 24)
+                        v2 = pos + Vector3.new(-1, 0, 0) * (v7 * j.drift)
+                        v1 = if j.mode ~= 4 then
+                            v2
+                        else
+                            v2 + j.fw * (math.sin(v14 * 0.45 + j.seed) * 1.1)
+
+                        if not Position or not LookVector or not (1 < u34.frame) then
+                            j.q = idle(j, v14)
+                            v2 = if j.mode ~= 1 then
+                                math.sin(v14 * 0.6 + j.seed) * 0.25
+                            else
+                                math.sin(v14 * 0.25 + j.seed) * 0.6
+                            v4 = CFrame.new(v1)
+                            Angles_3 = CFrame.Angles
+                            v7 = j.yaw + v2
+                            j.root = v4 * Angles_3(0, v7, 0)
+
+                            Body.Pose(j.rig, j.root, j.q, v10, v11)
+                        else
+                            v2 = (v1 - Position):Dot(LookVector)
+
+                            if not (v2 < -8) and not (700 < (v1 - Position).Magnitude) then
+                                j.q = idle(j, v14)
+                                v2 = if j.mode ~= 1 then
+                                    math.sin(v14 * 0.6 + j.seed) * 0.25
+                                else
+                                    math.sin(v14 * 0.25 + j.seed) * 0.6
+                                v4 = CFrame.new(v1)
+                                Angles_3 = CFrame.Angles
+                                v7 = j.yaw + v2
+                                j.root = v4 * Angles_3(0, v7, 0)
+
+                                Body.Pose(j.rig, j.root, j.q, v10, v11)
+                            end
+                        end
+                    end
+                elseif u34.frame == 1 or (i + u34.frame) % 4 == 0 then
+                    ff = j.ff
+                        or {
+                            t0 = -100,
+                            kind = "plank",
+                            vh = 0,
+                            pos = j.pos,
+                            yaw = j.yaw,
+                            dir = j.fw,
+                            s = j.rig.s,
+                            seed = j.seed,
+                            ground = function(a1) -- Line: 115; upvalues: u58 (upval), j (val); types: a1: vector
+                                return u58.water - 0.35 * j.rig.s
+                            end,
+                        }
+                    j.ff = ff
+                    v1, v2 = Body.Fall(j.ff, v14)
+                    v3 = v14 * 1.3 + j.seed * 4
+
+                    Body.Pose(j.rig, CFrame.new(0, math.sin(v3) * 0.18, 0) * v1 * CFrame.Angles(0, 0, math.sin(v3 * 0.7) * 0.06), v2, v10, v11)
+                end
+            end
+        end
+
+        if #v10 > 0 then
+            workspace:BulkMoveTo(v10, v11, Enum.BulkMoveMode.FireCFrameChanged)
+        end
+    end
+
+    function u34.Hit(a1, a2, a3, a4, a5, a6)
+        -- Line: 182
+        -- upvalues: u31 (upval), Spray (upval), u162 (val), new (upval), u58 (upval), Gibs (upval)
+        -- types: a1: vector, a2: number, a3: string, a4: vector?, a5: number, a6: number
+        local Burst, Chunks, X, Z_3, p, pos, rig, rig_2, v1, v2, v3, v4, v5, v6, v7, v8
+        local v9 = 0
+        local v10 = false
+
+        if u31 ~= nil then
+            v10 = false
+
+            if Spray ~= nil then
+                v10 = u31.IsOn()
+            end
+        end
+
+        local v11 = nil
+        local v12 = nil
+        local v13, v14, v15, v16, v17, v18 = a5, a1, a2, a4, a3, a6
+
+        for i, j in u162, v11, v12 do
+            if not j.f and not j.stag and not j.float and j.rig then
+                if not j.burn or not j.burn.p then
+                    pos = j.pos
+                    v6 = math.min(v13, 24)
+                    v1 = pos + Vector3.new(-1, 0, 0) * (v6 * j.drift)
+                    p = if j.mode ~= 4 then
+                        v1
+                    else
+                        v1 + j.fw * (math.sin(v13 * 0.45 + j.seed) * 1.1)
+                else
+                    p = j.burn.p
+                end
+
+                v2 = p.X - v14.X
+                v4 = p.Z - v14.Z
+                v1 = new(v2, 0, v4)
+
+                if not (v15 < v1.Magnitude) then
+                    rig = j.rig
+                    rig_2 = j.rig
+                    rig.burnT = nil
+                    rig_2.panic = nil
+
+                    if not v16 then
+                        v2 = v1
+                    else
+                        X = v16.X
+                        Z_3 = v16.Z
+                        v2 = new(X, 0, Z_3)
+                    end
+
+                    if v2.Magnitude < 0.05 then
+                        v2 = Vector3.new(-1, 0, 0)
+                    end
+
+                    v3 = j.seed % 1
+                    v4 = {
+                        h = 0,
+                        t0 = v13,
+                        pos = p,
+                        yaw = j.yaw,
+                        dir = v2.Unit,
+                        kind = v17,
+                        s = j.rig.s,
+                        seed = j.seed,
+                    }
+                    v5 = if v17 ~= "plank" then
+                        5 + v3 * 7 * (1 - v1.Magnitude / v15)
+                    else
+                        2.5 + v3 * 2
+                    v4.vh = v5
+                    v4.vy = v18 * (0.65 + v3 * 0.7)
+                    v4.from = j.q
+
+                    function v4.ground(a1) -- Line: 195; upvalues: j (val), u58 (upval); types: a1: vector
+                        if not j.pier then
+                            return j.y
+                        end
+
+                        if not (a1.X < -890) and not (a1.Z < -141) and not (-119 < a1.Z) then
+                            return j.y
+                        end
+
+                        return u58.water - 0.3 * j.rig.s
+                    end
+
+                    j.f = v4
+                    v9 = v9 + 1
+
+                    if v10 and v9 <= 4 then
+                        Burst = Spray.Burst
+                        v8 = 3 * j.rig.s
+                        v7 = if v17 ~= "plank" then 1 else 0.7
+
+                        pcall(Burst, p + new(0, v8, 0), v7, false)
+                    end
+
+                    if v10 and Gibs and v18 >= 20 and v9 <= 2 then
+                        Chunks = Gibs.Chunks
+                        v8 = 2.5 * j.rig.s
+
+                        pcall(Chunks, p + new(0, v8, 0), 0.8, 2, j.y)
+                    end
+                end
+            end
+        end
+
+        return v9
+    end
+
+    function u34.Ignite(a1, a2, a3, a4, a5)
+        -- Line: 205
+        -- upvalues: Body (upval), u162 (val), new (upval)
+        -- types: a1: vector, a2: number, a3: number, a4: number, a5: number
+        local Unit, Z_3, err, pos, rig_2, rig_3, success, v1, v2, v3, v4, v5
+        local v6 = Body.FX()
+
+        if not v6 then
+            return 0
+        end
+
+        local v7 = 0
+        local v8 = nil
+        local v9 = nil
+        local v10, v11, v12, v13, v14 = a4, a1, a2, a3, a5
+
+        for i, j in u162, v8, v9 do
+            if not j.f
+                and not j.burn
+                and not j.stag
+                and not j.float
+                and j.rig then
+                pos = j.pos
+                v5 = math.min(v10, 24)
+                v2 = pos + Vector3.new(-1, 0, 0) * (v5 * j.drift)
+                v3 = (if j.mode ~= 4 then v2 else v2 + j.fw * (math.sin(v10 * 0.45 + j.seed) * 1.1)).X
+                    - v11.X
+                v4 = v1.Z - v11.Z
+                v2 = new(v3, 0, v4)
+
+                if not (v2.Magnitude < v12) and not (v13 < v2.Magnitude) then
+                    success, err = pcall(v6.Burn, j.rig, v14 + 2.5)
+
+                    if not success or not err then
+                        break
+                    end
+
+                    rig_2 = j.rig
+                    rig_3 = j.rig
+                    rig_2.burnSeed = j.seed
+                    rig_3.panic = true
+
+                    if not (0.05 < v2.Magnitude) then
+                        Unit = Vector3.new(1, -0, -0)
+                    else
+                        v4 = math.abs(v2.X)
+                        Z_3 = v2.Z
+                        Unit = new(v4, 0, Z_3).Unit
+                    end
+
+                    v4 = {
+                        t0 = v10,
+                        p0 = v1,
+                        dir = Unit,
+                        yaw = math.atan2(-Unit.X, -Unit.Z),
+                        dur = v14 * (0.9 + j.seed % 1 * 0.8),
+                    }
+                    j.burn = v4
+                    v7 = v7 + 1
+                end
+            end
+        end
+
+        return v7
+    end
+
+    function u34.Faller(a1, a2, a3)
+        -- Line: 225
+        -- upvalues: Body (upval), u162 (val), u58 (upval), new (upval)
+        -- types: a1: number, a2: number, a3: function
+        local X, rig_2, rig_3, v1, v2, v3, v4
+        local v5 = Body.FX()
+        local v6 = {}
+
+        for i, j in u162 do
+            if j.pier and not j.f and not j.burn and not j.stag and j.rig then
+                table.insert(v6, j)
+            end
+        end
+
+        local function edge(a1) -- Line: 230; upvalues: u58 (upval)
+            return (u58.edge - a1.pos):Dot(u58.out)
+        end
+
+        table.sort(
+            v6,
+            function(a1, a2) -- Line: 231; upvalues: u58 (upval)
+                return ((u58.edge - a1.pos):Dot(u58.out))
+                    < (u58.edge - a2.pos):Dot(u58.out)
+            end
+        )
+
+        for k = 1, (math.min(a1, #v6)) do
+            v4 = v6[k]
+
+            if v5 then
+                pcall(v5.Burn, v4.rig, 6)
+            end
+
+            rig_2 = v4.rig
+            rig_3 = v4.rig
+            rig_2.burnSeed = v4.seed
+            rig_3.panic = true
+            v3 = -u58.out.Z
+            X = u58.out.X
+            v2 = new(v3, 0, X)
+            v4.stag = {
+                t0 = v7 + (k - 1) * 0.7,
+                p0 = v4.pos,
+                dir = u58.out,
+                side = v2,
+                dist = math.max((u58.edge - v4.pos):Dot(u58.out), 0) + 1.2,
+                yaw = math.atan2(-u58.out.X, -u58.out.Z),
+                onSplash = v8,
+            }
+        end
+
+        return (math.min(v1, #v6))
+    end
+
+    u34.Step(0)
+
+    return u34
+end
+
+return v1

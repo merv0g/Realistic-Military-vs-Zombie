@@ -1,0 +1,437 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ADGate
+-- Decompile time: 10.76 ms
+
+local Players = game:GetService("Players")
+local GameConfig = ((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")
+local u18 = {}
+local u19 = {
+    "%f[%w]SAMs?%f[%W]",
+    "%f[%w]HARMs?%f[%W]",
+    "Quarantine Grid",
+    "QUARANTINE GRID",
+    "Grid ",
+    "Grid,",
+    "Grid%.",
+    "air%-defen",
+    "air defen",
+    "Air defen",
+    "SEAD",
+    "Wild Weasel",
+    "WILD WEASEL",
+    "anti%-radiation",
+    "ANTI%-RADIATION",
+    "radar lock",
+    "radars",
+}
+local u37 = {}
+
+function u18.Revealed() -- Line: 22; upvalues: Players (val)
+    return Players.LocalPlayer:GetAttribute("ADRevealed") == true
+end
+
+local function hit(a1) -- Line: 26; upvalues: u19 (val); types: a1: string
+    for i, j in u19 do
+        if string.find(a1, j) then
+            return true
+        end
+    end
+
+    return false
+end
+
+function u18.Scrub(a1) -- Line: 31; upvalues: u19 (val); types: a1: string
+    local v1
+    local v2 = u19
+
+    for i, j in v2 do
+        if string.find(a1, j) then
+            if false then
+                return a1
+            end
+
+            v1 = {}
+
+            for k in string.gmatch(a1 .. " ", "(.-[%.;!])%s") do
+                for n, m in u19 do
+                    if string.find(k, m) then
+                        if false then
+                            table.insert(v1, k)
+                        end
+
+                        break
+                    end
+                end
+
+                if true then
+                    table.insert(v1, k)
+                end
+            end
+
+            v2 = table.concat(v1, " ")
+
+            if v2 == "" then
+                return "Classified. Details are released once the threat is confirmed."
+            end
+
+            return (string.gsub(v2, ";$", "."))
+        end
+    end
+
+    if true then
+        return a1
+    end
+
+    v1 = {}
+
+    for i5 in string.gmatch(a1 .. " ", "(.-[%.;!])%s") do
+        for i6, i7 in u19 do
+            if string.find(i5, i7) then
+                if false then
+                    table.insert(v1, i5)
+                end
+
+                break
+            end
+        end
+
+        if true then
+            table.insert(v1, i5)
+        end
+    end
+
+    v2 = table.concat(v1, " ")
+
+    if v2 == "" then
+        return "Classified. Details are released once the threat is confirmed."
+    end
+
+    return (string.gsub(v2, ";$", "."))
+end
+
+local function set(a1, a2, a3) -- Line: 41; upvalues: u37 (val); types: a2: string
+    table.insert(
+        u37,
+        {a1, a2, a1[a2]}
+    )
+
+    a1[a2] = a3
+end
+
+local function scrubFields(a1, a2) -- Line: 46; upvalues: u19 (val), u18 (val), u37 (val); types: a2: table
+    local v1, v2
+    local v3 = nil
+    local v4 = nil
+    local v5 = a1
+
+    for i, j in a2, v3, v4 do
+        v1 = v5[j]
+
+        if type(v1) == "string" then
+            for k, n in u19 do
+                if string.find(v1, n) then
+                    v2 = true
+
+                    if v2 then
+                        v2 = u18.Scrub(v1)
+                        table.insert(
+                            u37,
+                            {v5, j, v5[j]}
+                        )
+
+                        v5[j] = v2
+                    end
+
+                    break
+                end
+            end
+
+            v2 = false
+
+            if v2 then
+                v2 = u18.Scrub(v1)
+                table.insert(
+                    u37,
+                    {v5, j, v5[j]}
+                )
+
+                v5[j] = v2
+            end
+        end
+    end
+end
+
+local function req(a1) -- Line: 53; upvalues: GameConfig (val); types: a1: string
+    local v1 = GameConfig:FindFirstChild(a1)
+
+    if not v1 then
+        return nil
+    end
+
+    local success, err = pcall(require, v1)
+
+    if success then
+        return err
+    end
+
+    return nil
+end
+
+local function hide() -- Line: 60; upvalues: GameConfig (val), u37 (val), scrubFields (val), u19 (val)
+    local v1
+    local DivisionConfig = GameConfig:FindFirstChild("DivisionConfig")
+
+    if DivisionConfig then
+        local success, err = pcall(require, DivisionConfig)
+        v1 = if not success then nil else err
+    else
+        v1 = nil
+    end
+
+    for i, j in v1 and v1.Nodes or {} do
+        if not j.AD then
+            scrubFields(
+                j,
+                {"Desc"}
+            )
+        else
+            table.insert(
+                u37,
+                {j, "Name", j.Name}
+            )
+
+            j.Name = "CLASSIFIED"
+            table.insert(
+                u37,
+                {j, "Class", j.Class}
+            )
+
+            j.Class = "CLASSIFIED"
+            table.insert(
+                u37,
+                {j, "Desc", j.Desc}
+            )
+
+            j.Desc = "Classified. Details are released once the threat is confirmed."
+            table.insert(
+                u37,
+                {j, "Planned", j.Planned}
+            )
+
+            j.Planned = true
+        end
+    end
+
+    local CampaignConfig = GameConfig:FindFirstChild("CampaignConfig")
+
+    if CampaignConfig then
+        local success_2, err_2 = pcall(require, CampaignConfig)
+        v1 = if not success_2 then nil else err_2
+    else
+        v1 = nil
+    end
+
+    local Items = v1 and v1.Contingent and v1.Contingent.Items or {}
+    local v2 = nil
+    local v3 = nil
+
+    for k, n in Items, v2, v3 do
+        if type(n) == "table" then
+            if type(n.Name) == "string" then
+                for m, i5 in u19 do
+                    if string.find(n.Name, i5) then
+                        if true then
+                            table.insert(
+                                u37,
+                                {n, "Name", n.Name}
+                            )
+
+                            n.Name = "CLASSIFIED"
+                        end
+
+                        scrubFields(
+                            n,
+                            {"Role", "Desc", "Note"}
+                        )
+                        break
+                    end
+                end
+
+                if false then
+                    table.insert(
+                        u37,
+                        {n, "Name", n.Name}
+                    )
+
+                    n.Name = "CLASSIFIED"
+                end
+            end
+
+            scrubFields(
+                n,
+                {"Role", "Desc", "Note"}
+            )
+        end
+    end
+
+    for i6, i7 in v1 and v1.Operations or {} do
+        scrubFields(
+            i7,
+            {"Brief"}
+        )
+    end
+
+    v2 = nil
+    v3 = nil
+
+    for i8, i9 in v1 or {}, v2, v3 do
+        if type(i9) == "table" then
+            for i10, i11 in i9 do
+                if type(i11) == "table" then
+                    scrubFields(
+                        i11,
+                        {"Role", "Desc", "Note"}
+                    )
+                end
+            end
+        end
+    end
+
+    local JetStoresConfig = GameConfig:FindFirstChild("JetStoresConfig")
+
+    if JetStoresConfig then
+        local success_3, err_3 = pcall(require, JetStoresConfig)
+        v1 = if not success_3 then nil else err_3
+    else
+        v1 = nil
+    end
+
+    v2 = nil
+    v3 = nil
+
+    for i12, i13 in v1 or {}, v2, v3 do
+        if type(i13) == "table" then
+            for i14, i15 in i13 do
+                if type(i15) ~= "table" then
+                    if type(i15) == "string" and i14 == "AGM88" then
+                        table.insert(
+                            u37,
+                            {i13, i14, i13[i14]}
+                        )
+
+                        i13[i14] = "----"
+                    end
+                elseif i15.Kind ~= "HARM" then
+                    scrubFields(
+                        i15,
+                        {"Desc"}
+                    )
+                else
+                    table.insert(
+                        u37,
+                        {i15, "Name", i15.Name}
+                    )
+
+                    i15.Name = "CLASSIFIED"
+                    table.insert(
+                        u37,
+                        {i15, "Desc", i15.Desc}
+                    )
+
+                    i15.Desc = "Classified. Details are released once the threat is confirmed."
+                end
+            end
+        end
+    end
+
+    local MonetizationConfig = GameConfig:FindFirstChild("MonetizationConfig")
+
+    if MonetizationConfig then
+        local success_4, err_4 = pcall(require, MonetizationConfig)
+        v1 = if not success_4 then nil else err_4
+    else
+        v1 = nil
+    end
+
+    v2 = nil
+    v3 = nil
+
+    for i16, i17 in v1 or {}, v2, v3 do
+        if type(i17) == "table" then
+            for i18, i19 in i17 do
+                if type(i19) == "table" then
+                    scrubFields(
+                        i19,
+                        {"Desc"}
+                    )
+                end
+            end
+        end
+    end
+
+    local StoryConfig = GameConfig:FindFirstChild("StoryConfig")
+
+    if StoryConfig then
+        local success_5, err_5 = pcall(require, StoryConfig)
+        v1 = if not success_5 then nil else err_5
+    else
+        v1 = nil
+    end
+
+    for i20, i21 in v1 and v1.Docs or {} do
+        scrubFields(
+            i21,
+            {"Title", "From", "Body"}
+        )
+    end
+
+    for i22, i23 in v1 and v1.Lines or {} do
+        if not string.find(i22, "^Story3_") then
+            scrubFields(
+                i23,
+                {"Text"}
+            )
+        end
+    end
+end
+
+local function restore() -- Line: 95; upvalues: u37 (val)
+    local v1
+
+    for i = #u37, 1, -1 do
+        v1 = u37[i]
+        v1[1][v1[2]] = v1[3]
+    end
+
+    table.clear(u37)
+end
+
+function u18.Init() -- Line: 103; upvalues: Players (val), u18 (val), hide (val), u37 (val)
+    local LocalPlayer = Players.LocalPlayer
+
+    if not u18.Revealed() then
+        hide()
+    end
+
+    ;(LocalPlayer:GetAttributeChangedSignal("ADRevealed")):Connect(function()
+        -- Line: 106
+        -- upvalues: u18 (upval), u37 (upval), hide (upval)
+        local v1
+
+        if not u18.Revealed() then
+            if #u37 == 0 then
+                hide()
+            end
+
+            return
+        end
+
+        for i = #u37, 1, -1 do
+            v1 = u37[i]
+            v1[1][v1[2]] = v1[3]
+        end
+
+        table.clear(u37)
+    end)
+end
+
+return u18

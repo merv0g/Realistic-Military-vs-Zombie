@@ -1,0 +1,220 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.JetFX
+-- Decompile time: 6.51 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+
+game:GetService("RunService")
+
+local JetStrikePath = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("JetStrikePath"))
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local CarrierReturnPath = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("CarrierReturnPath"))
+local ArrestorFX = require(script.Parent:WaitForChild("ArrestorFX"))
+local u61 = {Return = 0.5, Final = 0.3, Rollout = 0.08, Trap = 0.05}
+local AirWingPath = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("AirWingPath"))
+local u72 = {
+    Catapult = 1,
+    Climb = 0.85,
+    Transit = 0.45,
+    Dive = 0.5,
+    Run = 1,
+    Pull = 0.9,
+    Rejoin = 0.5,
+    Orbit = 0.3,
+}
+local Engines = require(script:WaitForChild("Engines"))
+local u80 = {"Afterburner_L", "Afterburner_R"}
+local u83 = {Catapult = 1, Climb = 1, Run = 1, Egress = 0.6}
+local v1 = {}
+local u85 = {}
+
+local function track(a1)
+    -- Line: 35
+    -- upvalues: u85 (val), u80 (val), SoundController (val), Engines (val)
+    -- types: a1: userdata
+    if a1:IsA("Model") and not u85[a1] then
+        local FlameAttachment, v1
+        local v2 = {}
+        local v3 = nil
+        local v4 = nil
+        local v5 = a1
+
+        for i, j in u80, v3, v4 do
+            v1 = v5:FindFirstChild(j)
+
+            if v1 and v1:IsA("BasePart") then
+                FlameAttachment = v1:FindFirstChild("FlameAttachment")
+                table.insert(
+                    v2,
+                    {
+                        part = v1,
+                        flame = FlameAttachment and FlameAttachment:FindFirstChildOfClass("ParticleEmitter"),
+                        light = v1:FindFirstChildOfClass("PointLight"),
+                    }
+                )
+            end
+        end
+
+        local v6 = if not v5.PrimaryPart then
+            nil
+        else
+            SoundController.AttachLoop("JetEngine", v5.PrimaryPart)
+        local Volume = if not v6 then 0 else v6.Volume
+
+        if v6 then
+            v6.Volume = 0
+        end
+
+        u85[v5] = {
+            level = 0,
+            burners = v2,
+            engine = v6,
+            engineBase = Volume,
+            last = v5:GetAttribute("JetState"),
+        }
+        Engines.Watch(v5, u85[v5], SoundController)
+    end
+end
+
+local function setBurner(a1, a2) -- Line: 60; types: a1: table, a2: number
+    if (math.abs(a2 - a1.level)) < 0.01 then
+        return
+    end
+
+    a1.level = a2
+
+    if a1.engine then
+        a1.engine.Volume = if not (a2 > 0.02) then 0 else a1.engineBase * (a2 * 0.65 + 0.35)
+        a1.engine.PlaybackSpeed = (a2 * 0.55 + 0.75) * (a1.engine:GetAttribute("Mult") or 1)
+    end
+
+    local v1 = nil
+    local v2 = nil
+
+    for i, j in a1.burners, v1, v2 do
+        j.part.Transparency = 0.85 - a2 * 0.75
+
+        if j.flame then
+            j.flame.Rate = if not (a2 > 0.05) then 0 else a2 * 260
+            j.flame.Size = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, a2 * 0.7 + 0.5),
+                (NumberSequenceKeypoint.new(1, 0.1)),
+            })
+        end
+
+        if j.light then
+            j.light.Brightness = a2 * 3.5
+        end
+    end
+end
+
+local function step(a1)
+    -- Line: 82
+    -- upvalues: u85 (val), GamePause (val), ArrestorFX (val), JetStrikePath (val), u83 (val), CarrierReturnPath (val)
+    -- upvalues: u61 (val), AirWingPath (val), u72 (val), setBurner (val)
+    -- types: a1: number
+    local Attribute, Attribute_2, Attribute_3, PrimaryPart, plan, ret, retStart, start, v1, v2, v3, v4, v5
+
+    if next(u85) == nil then
+        return
+    end
+
+    local v6 = GamePause.ServerNow()
+    local v7 = nil
+    local v8 = nil
+
+    for i, j in u85, v7, v8 do
+        if i.Parent then
+            PrimaryPart = i.PrimaryPart
+
+            if PrimaryPart then
+                Attribute = i:GetAttribute("JetState")
+                v5 = 0
+
+                if Attribute ~= j.last then
+                    j.ret = nil
+                    j.retStart = nil
+
+                    if Attribute == "Trapped" then
+                        ArrestorFX.Play(PrimaryPart)
+                    end
+
+                    j.last = Attribute
+                end
+
+                if Attribute == "Strike" then
+                    if not j.plan then
+                        v1, v2 = JetStrikePath.FromModel(i)
+                        j.plan = v1
+                        j.start = v2
+                    end
+
+                    plan = j.plan
+                    start = j.start
+
+                    if plan and start then
+                        v3, v4 = JetStrikePath.Pose(plan, v6 - start)
+                        PrimaryPart.CFrame = v3
+                        v5 = u83[v4] or 0
+                    end
+                elseif Attribute == "Returning" or Attribute == "Trapped" then
+                    if not j.ret then
+                        v1, v2 = CarrierReturnPath.FromModel(i)
+                        j.ret = v1
+                        j.retStart = v2
+                    end
+
+                    ret = j.ret
+                    retStart = j.retStart
+
+                    if ret and retStart then
+                        v3, v4 = CarrierReturnPath.Pose(ret, v6 - retStart)
+                        PrimaryPart.CFrame = v3
+                        v5 = u61[v4] or 0
+                    end
+                elseif Attribute == "Wing" then
+                    Attribute_2 = i:GetAttribute("WingPlan")
+
+                    if Attribute_2 ~= j.wingSrc then
+                        v2 = AirWingPath.Decode(Attribute_2)
+                        j.wingSrc = Attribute_2
+                        j.wing = v2
+                    end
+
+                    if j.wing then
+                        v2, v3 = AirWingPath.Pose(j.wing, v6 - j.wing.start)
+                        PrimaryPart.CFrame = v2
+                        v5 = u72[v3] or 0.3
+                    end
+                elseif Attribute == "Piloted" then
+                    Attribute_3 = i:GetAttribute("Burner")
+                    v2 = math.clamp(PrimaryPart.AssemblyLinearVelocity.Magnitude / 240, 0, 1)
+                    v5 = if typeof(Attribute_3) ~= "number" then
+                        v2
+                    else
+                        math.max(Attribute_3, v2 * 0.8)
+                end
+
+                setBurner(j, v5)
+            end
+        else
+            u85[i] = nil
+        end
+    end
+end
+
+function v1.Init() -- Line: 144; upvalues: track (val), GamePause (val), step (val)
+    task.spawn(function() -- Line: 145; upvalues: track (upval)
+        local Aircraft = workspace:WaitForChild("Aircraft")
+
+        for i, j in Aircraft:GetChildren() do
+            track(j)
+        end
+
+        Aircraft.ChildAdded:Connect(track)
+    end)
+
+    GamePause.RenderStepped:Connect(step)
+end
+
+return v1

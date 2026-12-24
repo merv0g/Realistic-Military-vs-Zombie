@@ -1,0 +1,207 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.AlertHUD
+-- Decompile time: 5.36 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local v1 = {}
+local u16 = {}
+u16[0] = (Color3.fromRGB(120, 200, 255))
+local v2 = Color3.fromRGB(255, 220, 90)
+local v3 = Color3.fromRGB(255, 160, 50)
+local v4 = Color3.fromRGB(255, 90, 40)
+u16[1] = v2
+u16[2] = v3
+u16[3] = v4
+u16[4] = Color3.fromRGB(255, 40, 40)
+
+function v1.Init() -- Line: 12; upvalues: ReplicatedStorage (val), Players (val), u16 (val), TweenService (val)
+    local Frame_4, v1, v2, v3
+    local Alertness = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Alertness"))
+    local GameState = ReplicatedStorage:WaitForChild("GameState")
+    local LocalPlayer = Players.LocalPlayer
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "AlertHUD"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 40
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    local Frame = Instance.new("Frame")
+    local v4 = UDim2.fromOffset(190, 34)
+    local v5 = UDim2.new(1, -16, 0, 110)
+    local v6 = Vector2.new(1, 0)
+    Frame.Size = v4
+    Frame.Position = v5
+    Frame.AnchorPoint = v6
+    Frame.BackgroundColor3 = (Color3.fromRGB(10, 18, 30))
+    Frame.BackgroundTransparency = 0.25
+    Frame.BorderSizePixel = 0
+    Frame.Visible = false
+    Frame.Parent = ScreenGui
+    local TextLabel = Instance.new("TextLabel")
+    v5 = UDim2.new(1, -8, 0, 16)
+    v6 = UDim2.fromOffset(4, 1)
+    TextLabel.Size = v5
+    TextLabel.Position = v6
+    TextLabel.BackgroundTransparency = 1
+    local GothamBold = Enum.Font.GothamBold
+    local Left = Enum.TextXAlignment.Left
+    local v7 = u16[0]
+    TextLabel.Font = GothamBold
+    TextLabel.TextSize = 12
+    TextLabel.TextXAlignment = Left
+    TextLabel.TextColor3 = v7
+    TextLabel.Parent = Frame
+    local Frame_3 = Instance.new("Frame")
+    v6 = UDim2.new(1, -8, 0, 8)
+    local v8 = UDim2.fromOffset(4, 21)
+    v7 = Color3.fromRGB(35, 45, 60)
+    Frame_3.Size = v6
+    Frame_3.Position = v8
+    Frame_3.BackgroundColor3 = v7
+    Frame_3.BorderSizePixel = 0
+    Frame_3.Parent = Frame
+    local Frame_2 = Instance.new("Frame")
+    v8 = UDim2.fromScale(0, 1)
+    v7 = u16[0]
+    Frame_2.Size = v8
+    Frame_2.BackgroundColor3 = v7
+    Frame_2.BorderSizePixel = 0
+    Frame_2.Parent = Frame_3
+    local u111 = Alertness.Thresholds[#Alertness.Thresholds]
+    v7 = #Alertness.Thresholds - 1
+
+    for i = 1, v7 do
+        Frame_4 = Instance.new("Frame")
+        v1 = UDim2.new(0, 1, 1, 0)
+        v2 = UDim2.fromScale(Alertness.Thresholds[i] / u111, 0)
+        v3 = Color3.fromRGB(10, 18, 30)
+        Frame_4.Size = v1
+        Frame_4.Position = v2
+        Frame_4.BackgroundColor3 = v3
+        Frame_4.BorderSizePixel = 0
+        Frame_4.Parent = Frame_3
+    end
+
+    local u151 = Instance.new("TextLabel")
+    v7 = UDim2.fromOffset(600, 40)
+    local v9 = UDim2.fromScale(0.5, 0.24)
+    local v10 = Vector2.new(0.5, 0.5)
+    u151.Size = v7
+    u151.Position = v9
+    u151.AnchorPoint = v10
+    u151.BackgroundTransparency = 1
+    u151.Font = Enum.Font.GothamBlack
+    u151.TextSize = 26
+    u151.TextStrokeTransparency = 0.4
+    u151.TextTransparency = 1
+    u151.Visible = false
+    u151.Parent = ScreenGui
+    local u172 = nil
+
+    local function showBanner(a1)
+        -- Line: 47
+        -- upvalues: u151 (val), Alertness (val), u16 (upval), TweenService (upval)
+        -- types: a1: number
+        u151.Text = "HORDE ALERTNESS: " .. (Alertness.StageNames[a1] or "?")
+        local v1 = u151
+        local v2 = u151
+        local v3 = u151
+        local v4 = u151
+        local v5 = u16[a1] or u16[4]
+        v1.TextColor3 = v5
+        v2.TextTransparency = 0
+        v3.TextStrokeTransparency = 0.4
+        v4.Visible = true
+        local u25 = os.clock()
+
+        u151:SetAttribute("Shot", u25)
+
+        task.delay(
+            3,
+            function() -- Line: 51; upvalues: u151 (upval), u25 (val), TweenService (upval)
+                if (u151:GetAttribute("Shot")) ~= u25 then
+                    return
+                end
+
+                TweenService:Create(
+                    u151,
+                    TweenInfo.new(0.8),
+                    {TextTransparency = 1, TextStrokeTransparency = 1}
+                ):Play()
+            end
+        )
+    end
+
+    local function refresh()
+        -- Line: 57
+        -- upvalues: GameState (val), LocalPlayer (val), Frame (val), u172 (ref), u151 (val), u16 (upval)
+        -- upvalues: TextLabel (val), Frame_2 (val), Alertness (val), u111 (val), showBanner (val)
+        local v1 = GameState:GetAttribute("AlertStage")
+        local Attribute = GameState:GetAttribute("AlertPct")
+        local v2 = false
+
+        if type(v1) == "number" then
+            v2 = LocalPlayer:GetAttribute("HubState") == "Deployed"
+        end
+
+        Frame.Visible = v2
+
+        if not v2 then
+            u172 = nil
+            u151.Visible = false
+
+            return
+        end
+
+        v2 = u16[v1] or u16[4]
+        TextLabel.Text = "HORDE ALERTNESS: " .. (Alertness.StageNames[v1] or "?")
+        TextLabel.TextColor3 = v2
+        Frame_2.BackgroundColor3 = v2
+        Frame_2.Size = UDim2.fromScale(math.clamp((tonumber(Attribute) or 0) / u111, 0, 1), 1)
+
+        if u172 ~= nil and v1 ~= u172 then
+            showBanner(v1)
+        end
+
+        u172 = v1
+    end
+
+    for j, k in {"AlertStage", "AlertPct"} do
+        (GameState:GetAttributeChangedSignal(k)):Connect(refresh)
+    end
+
+    local Simple = require(((script.Parent:WaitForChild("SwarmRenderer")):WaitForChild("SwarmRigs")):WaitForChild("Simple"))
+    local u215 = 0
+
+    ;(GameState:GetAttributeChangedSignal("AlertStage")):Connect(function()
+        -- Line: 72
+        -- upvalues: GameState (val), Alertness (val), u215 (ref), Simple (val)
+        local Attribute = GameState:GetAttribute("AlertStage")
+        local v1 = if not Alertness.EyesEnabled then
+            0
+        else
+            if type(Attribute) ~= "number" then 0 else Attribute
+
+        if v1 ~= u215 then
+            u215 = v1
+            Simple.SetEyes(Alertness.EyeColors[v1] or Alertness.EyeColors[0])
+        end
+    end)
+
+    local Attribute = GameState:GetAttribute("AlertStage")
+    v3 = if not Alertness.EyesEnabled then
+        0
+    else
+        if type(Attribute) ~= "number" then 0 else Attribute
+
+    if v3 ~= u215 then
+        u215 = v3
+        Simple.SetEyes(Alertness.EyeColors[v3] or Alertness.EyeColors[0])
+    end
+
+    ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(refresh)
+    refresh()
+end
+
+return v1

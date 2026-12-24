@@ -1,0 +1,553 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.U1FX
+-- Decompile time: 15.90 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("RunService")
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+game:GetService("Debris")
+game:GetService("TweenService")
+
+local v1 = {}
+local u41 = Color3.fromRGB(150, 255, 60)
+local u47 = Color3.fromRGB(70, 110, 20)
+local u52 = Color3.fromRGB(255, 50, 40)
+local u53 = nil
+local u54 = {}
+local u56 = RaycastParams.new()
+u56.FilterType = Enum.RaycastFilterType.Include
+
+local function sound(a1, a2, a3, a4) -- Line: 22; types: a1: string, a2: vector, a3: number, a4: number
+    local success, err = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+    if not success then
+        return
+    end
+
+    local v1 = err.PlayAtPosition(a1, a2, a3, 0.08)
+
+    if v1 then
+        v1.PlaybackSpeed = v1.PlaybackSpeed * a4
+    end
+end
+
+local function groundY(a1) -- Line: 29; upvalues: u56 (val); types: a1: vector
+    local Map = workspace:FindFirstChild("Map")
+
+    if not Map then
+        return 0.2
+    end
+
+    u56.FilterDescendantsInstances = {Map}
+    local v1 = workspace:Raycast(Vector3.new(a1.X, 60, a1.Z), Vector3.new(0, -120, 0), u56)
+
+    if v1 then
+        return v1.Position.Y + 0.15
+    end
+
+    return 0.2
+end
+
+local function disc(a1, a2, a3, a4, a5)
+    -- Line: 37
+    -- upvalues: u53 (ref)
+    -- types: a1: vector, a2: number, a3: userdata, a4: number
+    local Part = Instance.new("Part")
+    Part.Shape = Enum.PartType.Cylinder
+    Part.Size = Vector3.new(0.2, a2, a2)
+    Part.CFrame = (CFrame.new(a1)) * CFrame.Angles(0, 0, 1.5707963267948966)
+    local Neon = a5 or Enum.Material.Neon
+    Part.Color = a3
+    Part.Material = Neon
+    Part.Transparency = a4
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Parent = u53
+
+    return Part
+end
+
+local function ring(a1, a2, a3, a4)
+    -- Line: 48
+    -- upvalues: disc (val)
+    -- types: a1: vector, a2: number, a3: userdata, a4: number
+    local v1 = disc(a1, a2, a3, a4)
+    local v2 = a1 + Vector3.new(0, 0.029999999329447746, 0)
+    local v3 = math.max(0.5, a2 - 1.2)
+    local v4 = Color3.new(0, 0, 0)
+    disc(v2, v3, v4, 0.85, Enum.Material.SmoothPlastic).Parent = v1
+
+    return v1
+end
+
+local function acid(a1, a2, a3, a4)
+    -- Line: 55
+    -- upvalues: groundY (val), u41 (val), disc (val), u53 (ref), u54 (val), GamePause (val)
+    -- types: a1: vector, a2: vector, a3: number, a4: number
+    local v1 = Vector3.new(a2.X, groundY(a2), a2.Z)
+    local v2 = a4 * 2
+    local v3 = disc(v1, v2, u41, 0.45)
+    local v4 = v1 + Vector3.new(0, 0.029999999329447746, 0)
+    local v5 = math.max(0.5, v2 - 1.2)
+    local v6 = Color3.new(0, 0, 0)
+    disc(v4, v5, v6, 0.85, Enum.Material.SmoothPlastic).Parent = v3
+    local Part = Instance.new("Part")
+    local Ball = Enum.PartType.Ball
+    local Neon = Enum.Material.Neon
+    Part.Shape = Ball
+    Part.Size = Vector3.new(1.7999999523162842, 1.7999999523162842, 1.7999999523162842)
+    Part.Color = u41
+    Part.Material = Neon
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.CFrame = CFrame.new(a1)
+    Part.Parent = u53
+    local PointLight = Instance.new("PointLight")
+    PointLight.Color = u41
+    PointLight.Range = 10
+    PointLight.Brightness = 1.5
+    PointLight.Parent = Part
+
+    table.insert(
+        u54,
+        {
+            part = Part,
+            tele = v3,
+            a = a1,
+            b = v1,
+            t0 = GamePause.Now(),
+            dur = math.max(0.2, a3),
+            splash = a4,
+            h = 8 + (v1 - a1).Magnitude * 0.3,
+        }
+    )
+
+    local success, err = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+    if not success then
+        return
+    end
+
+    local v7 = err.PlayAtPosition("ZombieGrowl2", a1, 0.7, 0.08)
+
+    if v7 then
+        v7.PlaybackSpeed = v7.PlaybackSpeed * 1.7
+    end
+end
+
+local function splat(a1) -- Line: 72; upvalues: disc (val), u47 (val), GamePause (val)
+    a1.part:Destroy()
+    a1.tele:Destroy()
+
+    local v1 = disc(a1.b, a1.splash * 2, u47, 0.25, Enum.Material.Neon)
+    GamePause.Tween(
+        v1,
+        TweenInfo.new(3, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+        {
+            Transparency = 1,
+            Size = Vector3.new(0.2, a1.splash * 2.4, a1.splash * 2.4),
+        }
+    ):Play()
+
+    GamePause.AddItem(v1, 3.1)
+
+    local b_2 = a1.b
+    local success, err = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+    if not success then
+        return
+    end
+
+    local v2 = err.PlayAtPosition("Explosion", b_2, 0.22, 0.08)
+
+    if v2 then
+        v2.PlaybackSpeed = v2.PlaybackSpeed * 2.2
+    end
+end
+
+local function slam(a1, a2, a3)
+    -- Line: 81
+    -- upvalues: groundY (val), u52 (val), disc (val), GamePause (val)
+    -- types: a1: vector, a2: number, a3: number
+    local u10 = Vector3.new(a1.X, groundY(a1), a1.Z)
+    local v1 = a2 * 2
+    local u19 = disc(u10, v1, u52, 0.35)
+    local v2 = disc
+    local v3 = u10 + Vector3.new(0, 0.029999999329447746, 0)
+    local v4 = math.max(0.5, v1 - 1.2)
+    local v5 = Color3.new(0, 0, 0)
+    v2(v3, v4, v5, 0.85, Enum.Material.SmoothPlastic).Parent = u19
+    local u41 = disc(u10 + Vector3.new(0, 0.05000000074505806, 0), 1, u52, 0.55)
+
+    GamePause.Tween(
+        u41,
+        TweenInfo.new(a3, Enum.EasingStyle.Linear),
+        {Size = Vector3.new(0.2, a2 * 2, a2 * 2)}
+    ):Play()
+
+    GamePause.Delay(
+        a3,
+        function() -- Line: 87; upvalues: u19 (val), u41 (val), disc (upval), u10 (val), a2 (val), GamePause (upval)
+            u19:Destroy()
+            u41:Destroy()
+
+            local v1 = disc(u10 + Vector3.new(0, 0.10000000149011612, 0), a2 * 2, Color3.fromRGB(255, 220, 200), 0.3)
+            GamePause.Tween(
+                v1,
+                TweenInfo.new(0.6),
+                {Transparency = 1, Size = Vector3.new(0.2, a2 * 2.6, a2 * 2.6)}
+            ):Play()
+
+            GamePause.AddItem(v1, 0.7)
+
+            local success, err = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+            if not success then
+                return
+            end
+
+            local v2 = err.PlayAtPosition("TankCannonBoom", u10, 1.2, 0.08)
+
+            if v2 then
+                v2.PlaybackSpeed = v2.PlaybackSpeed * 0.55
+            end
+        end
+    )
+end
+
+local function step() -- Line: 97; upvalues: GamePause (val), u54 (val), splat (val)
+    local v1, v2, v3
+    local v4 = GamePause.Now()
+
+    for i = #u54, 1, -1 do
+        v1 = u54[i]
+        v2 = (v4 - v1.t0) / v1.dur
+
+        if not (v2 >= 1) then
+            v3 = (v1.a:Lerp(v1.b, v2))
+                + Vector3.new(0, 4 * v1.h * v2 * (1 - v2), 0)
+            v1.part.CFrame = CFrame.new(v3)
+            v1.tele.Transparency = 0.45 - math.abs((math.sin(v4 * 10))) * 0.25
+        else
+            table.remove(u54, i)
+            splat(v1)
+        end
+    end
+end
+
+function v1.Init()
+    -- Line: 113
+    -- upvalues: u53 (ref), GamePause (val), step (val), ReplicatedStorage (val), acid (val), slam (val)
+    u53 = Instance.new("Folder")
+    u53.Name = "U1FX"
+    u53.Parent = workspace
+
+    GamePause.Heartbeat:Connect(step)
+    require(script:WaitForChild("Boss")).Init(u53)
+
+    local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+
+    local function hook(a1) -- Line: 120; upvalues: acid (upval), slam (upval); types: a1: userdata
+        if a1.Name == "U1FX" and a1:IsA("RemoteEvent") then
+            a1.OnClientEvent:Connect(function(a1, a2, a3, a4, a5) -- Line: 122; upvalues: acid (upval), slam (upval)
+                local err_2, err_3, success_2, success_3, v1, v2
+
+                if a1 == "Acid" and typeof(a2) == "Vector3" and typeof(a3) == "Vector3" then
+                    local v3 = tonumber(a4) or 1.3
+                    acid(a2, a3, v3, tonumber(a5) or 7)
+
+                    return
+                end
+
+                if a1 == "Slam" and typeof(a2) == "Vector3" then
+                    v2 = tonumber(a3) or 20
+                    slam(a2, v2, tonumber(a4) or 2)
+
+                    return
+                end
+
+                if a1 ~= "Call" and a1 ~= "Phase" then
+                    if a1 == "HiveDown" and typeof(a2) == "Vector3" then
+                        success_2, err_2 = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+                        if success_2 then
+                            v1 = err_2.PlayAtPosition("Explosion", a2, 2.5, 0.08)
+
+                            if v1 then
+                                v1.PlaybackSpeed = v1.PlaybackSpeed * 0.45
+                            end
+                        end
+
+                        success_3, err_3 = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+                        if not success_3 then
+                            return
+                        end
+
+                        v1 = err_3.PlayAtPosition("ZombieGrowl3", a2, 4, 0.08)
+
+                        if v1 then
+                            v1.PlaybackSpeed = v1.PlaybackSpeed * 0.3
+                        end
+                    end
+
+                    return
+                end
+
+                if typeof(a2) == "Vector3" then
+                    local v4 = 0.34 - (tonumber(a3) or 1) * 0.03
+                    local success, err = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+                    if not success then
+                        return
+                    end
+
+                    v2 = err.PlayAtPosition("ZombieGrowl1", a2, if a1 ~= "Phase" then 2.6 else 4, 0.08)
+
+                    if not v2 then
+                        return
+                    end
+
+                    v2.PlaybackSpeed = v2.PlaybackSpeed * v4
+
+                    return
+                end
+
+                if a1 == "HiveDown" and typeof(a2) == "Vector3" then
+                    success_2, err_2 = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+                    if success_2 then
+                        v1 = err_2.PlayAtPosition("Explosion", a2, 2.5, 0.08)
+
+                        if v1 then
+                            v1.PlaybackSpeed = v1.PlaybackSpeed * 0.45
+                        end
+                    end
+
+                    success_3, err_3 = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+                    if not success_3 then
+                        return
+                    end
+
+                    v1 = err_3.PlayAtPosition("ZombieGrowl3", a2, 4, 0.08)
+
+                    if v1 then
+                        v1.PlaybackSpeed = v1.PlaybackSpeed * 0.3
+                    end
+                end
+            end)
+        end
+    end
+
+    local U1FX = Remotes:FindFirstChild("U1FX")
+
+    if not U1FX then
+        local u43 = nil
+        u43 = (Remotes.ChildAdded:Connect(function(a1) -- Line: 136; upvalues: u43 (ref), acid (upval), slam (upval)
+            if a1.Name == "U1FX" then
+                u43:Disconnect()
+
+                if a1.Name == "U1FX" then
+                    if not a1:IsA("RemoteEvent") then
+                        return
+                    end
+
+                    a1.OnClientEvent:Connect(function(a1, a2, a3, a4, a5)
+                        -- Line: 122
+                        -- upvalues: acid (upval), slam (upval)
+                        local err_2, err_3, success_2, success_3, v1, v2
+
+                        if a1 == "Acid" and typeof(a2) == "Vector3" and typeof(a3) == "Vector3" then
+                            local v3 = tonumber(a4) or 1.3
+                            acid(a2, a3, v3, tonumber(a5) or 7)
+
+                            return
+                        end
+
+                        if a1 == "Slam" and typeof(a2) == "Vector3" then
+                            v2 = tonumber(a3) or 20
+                            slam(a2, v2, tonumber(a4) or 2)
+
+                            return
+                        end
+
+                        if a1 ~= "Call" and a1 ~= "Phase" then
+                            if a1 == "HiveDown" and typeof(a2) == "Vector3" then
+                                success_2, err_2 = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+                                if success_2 then
+                                    v1 = err_2.PlayAtPosition("Explosion", a2, 2.5, 0.08)
+
+                                    if v1 then
+                                        v1.PlaybackSpeed = v1.PlaybackSpeed * 0.45
+                                    end
+                                end
+
+                                success_3, err_3 = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+                                if not success_3 then
+                                    return
+                                end
+
+                                v1 = err_3.PlayAtPosition("ZombieGrowl3", a2, 4, 0.08)
+
+                                if v1 then
+                                    v1.PlaybackSpeed = v1.PlaybackSpeed * 0.3
+                                end
+                            end
+
+                            return
+                        end
+
+                        if typeof(a2) == "Vector3" then
+                            local v4 = 0.34 - (tonumber(a3) or 1) * 0.03
+                            local success, err = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+                            if not success then
+                                return
+                            end
+
+                            v2 = err.PlayAtPosition("ZombieGrowl1", a2, if a1 ~= "Phase" then 2.6 else 4, 0.08)
+
+                            if not v2 then
+                                return
+                            end
+
+                            v2.PlaybackSpeed = v2.PlaybackSpeed * v4
+
+                            return
+                        end
+
+                        if a1 == "HiveDown" and typeof(a2) == "Vector3" then
+                            success_2, err_2 = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+                            if success_2 then
+                                v1 = err_2.PlayAtPosition("Explosion", a2, 2.5, 0.08)
+
+                                if v1 then
+                                    v1.PlaybackSpeed = v1.PlaybackSpeed * 0.45
+                                end
+                            end
+
+                            success_3, err_3 = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+                            if not success_3 then
+                                return
+                            end
+
+                            v1 = err_3.PlayAtPosition("ZombieGrowl3", a2, 4, 0.08)
+
+                            if v1 then
+                                v1.PlaybackSpeed = v1.PlaybackSpeed * 0.3
+                            end
+                        end
+                    end)
+                end
+            end
+        end))
+
+        return
+    end
+
+    if U1FX.Name ~= "U1FX" or not U1FX:IsA("RemoteEvent") then
+        return
+    end
+
+    U1FX.OnClientEvent:Connect(function(a1, a2, a3, a4, a5) -- Line: 122; upvalues: acid (upval), slam (upval)
+        local err_2, err_3, success_2, success_3, v1, v2
+
+        if a1 == "Acid" and typeof(a2) == "Vector3" and typeof(a3) == "Vector3" then
+            local v3 = tonumber(a4) or 1.3
+            acid(a2, a3, v3, tonumber(a5) or 7)
+
+            return
+        end
+
+        if a1 == "Slam" and typeof(a2) == "Vector3" then
+            v2 = tonumber(a3) or 20
+            slam(a2, v2, tonumber(a4) or 2)
+
+            return
+        end
+
+        if a1 ~= "Call" and a1 ~= "Phase" then
+            if a1 == "HiveDown" and typeof(a2) == "Vector3" then
+                success_2, err_2 = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+                if success_2 then
+                    v1 = err_2.PlayAtPosition("Explosion", a2, 2.5, 0.08)
+
+                    if v1 then
+                        v1.PlaybackSpeed = v1.PlaybackSpeed * 0.45
+                    end
+                end
+
+                success_3, err_3 = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+                if not success_3 then
+                    return
+                end
+
+                v1 = err_3.PlayAtPosition("ZombieGrowl3", a2, 4, 0.08)
+
+                if v1 then
+                    v1.PlaybackSpeed = v1.PlaybackSpeed * 0.3
+                end
+            end
+
+            return
+        end
+
+        if typeof(a2) == "Vector3" then
+            local v4 = 0.34 - (tonumber(a3) or 1) * 0.03
+            local success, err = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+            if not success then
+                return
+            end
+
+            v2 = err.PlayAtPosition("ZombieGrowl1", a2, if a1 ~= "Phase" then 2.6 else 4, 0.08)
+
+            if not v2 then
+                return
+            end
+
+            v2.PlaybackSpeed = v2.PlaybackSpeed * v4
+
+            return
+        end
+
+        if a1 == "HiveDown" and typeof(a2) == "Vector3" then
+            success_2, err_2 = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+            if success_2 then
+                v1 = err_2.PlayAtPosition("Explosion", a2, 2.5, 0.08)
+
+                if v1 then
+                    v1.PlaybackSpeed = v1.PlaybackSpeed * 0.45
+                end
+            end
+
+            success_3, err_3 = pcall(require, (script.Parent:WaitForChild("SoundController")))
+
+            if not success_3 then
+                return
+            end
+
+            v1 = err_3.PlayAtPosition("ZombieGrowl3", a2, 4, 0.08)
+
+            if v1 then
+                v1.PlaybackSpeed = v1.PlaybackSpeed * 0.3
+            end
+        end
+    end)
+end
+
+return v1

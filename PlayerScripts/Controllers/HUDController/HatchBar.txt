@@ -1,0 +1,100 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.HatchBar
+-- Decompile time: 2.77 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+return {
+    Init = function(a1, a2)
+        -- Line: 11
+        -- upvalues: ReplicatedStorage (val), Players (val), RunService (val)
+        -- types: a2: userdata
+        local Parent = script.Parent.Parent
+        local u5 = nil
+        local u6 = nil
+        local u7 = nil
+        local u8 = nil
+
+        task.spawn(function()
+            -- Line: 14
+            -- upvalues: u8 (ref), Parent (val), u5 (ref), u6 (ref), u7 (ref), ReplicatedStorage (upval)
+            u8 = require(Parent:WaitForChild("AmmoAlertIcons"))
+            u5 = require(Parent:WaitForChild("SelectionController"))
+            u6 = require(Parent:WaitForChild("CameraController"))
+            u7 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("TankHatchRequest", 30)
+        end)
+
+        local u29 = a1.MakePanel(a2, "HatchBar", UDim2.fromOffset(300, 46), UDim2.new(0.5, 0, 1, -248), Vector2.new(0.5, 1))
+        u29.Visible = false
+        local u49 = a1.MakeButton(u29, "", UDim2.new(1, -8, 1, -8), UDim2.fromOffset(4, 4), Color3.fromRGB(64, 56, 22))
+        u49.Name = "HatchButton"
+        u49.TextSize = 15
+        local u69 = a1.MakeLabel(a2, "NO 120MM AMMO  -  CALL RESUPPLY", UDim2.fromOffset(300, 16), UDim2.new(0.5, 0, 1, -250), 12, true, a1.Colors.Bad)
+        u69.AnchorPoint = (Vector2.new(0.5, 1))
+        u69.Visible = false
+        u69.TextStrokeTransparency = 0.4
+
+        local function tank() -- Line: 28; upvalues: u5 (ref), u6 (ref), Players (upval)
+            if u5
+                and u6
+                and u6.GetState() == "RTS"
+                and Players.LocalPlayer:GetAttribute("InCinematic") ~= true then
+                local v1 = u5.GetFirst()
+
+                if v1
+                    and v1.Parent
+                    and v1:GetAttribute("HeavyWeapon") == "TankCannon"
+                    and (v1:GetAttribute("OwnerUserId")) == Players.LocalPlayer.UserId then
+                    return v1
+                end
+
+                return nil
+            end
+
+            return nil
+        end
+
+        local u77 = 0
+
+        RunService.Heartbeat:Connect(function(a1)
+            -- Line: 40
+            -- upvalues: u77 (ref), tank (val), u29 (val), u69 (val), u8 (ref), u49 (val)
+            u77 = u77 + a1
+
+            if u77 < 0.2 then
+                return
+            end
+
+            u77 = 0
+            local v1 = tank()
+            u29.Visible = v1 ~= nil
+            local v2 = false
+
+            if v1 ~= nil then
+                v2 = false
+
+                if u8 ~= nil then
+                    v2 = u8.MainDry(v1)
+                end
+            end
+
+            u69.Visible = v2
+
+            if v1 then
+                u49.Text = if v1:GetAttribute("HatchOpen") ~= true then
+                    "[ OPEN TOP HATCH - GUNNER ]"
+                else
+                    "[ CLOSE TOP HATCH ]"
+            end
+        end)
+
+        u49.Activated:Connect(function() -- Line: 51; upvalues: tank (val), u7 (ref)
+            local v1 = tank()
+
+            if v1 and u7 then
+                u7:FireServer(v1)
+            end
+        end)
+    end,
+}

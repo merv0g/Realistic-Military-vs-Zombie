@@ -1,0 +1,83 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.FinishNowButton
+-- Decompile time: 2.43 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local FinishNowConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("FinishNowConfig"))
+local StoreRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("StoreRequest")
+local u32 = Color3.fromRGB(28, 132, 70)
+local v1 = {WIDTH = 104}
+local u34 = 0
+
+function v1.Make(a1) -- Line: 17; upvalues: u32 (val), u34 (ref), StoreRequest (val); types: a1: userdata
+    local TextButton = Instance.new("TextButton")
+    local v1 = UDim2.fromOffset(104, 22)
+    local v2 = UDim2.new(1, -109, 0.5, -11)
+    TextButton.Name = "FinishNow"
+    TextButton.Size = v1
+    TextButton.Position = v2
+    TextButton.BackgroundColor3 = u32
+    TextButton.BorderSizePixel = 0
+    TextButton.AutoButtonColor = true
+    local GothamBlack = Enum.Font.GothamBlack
+    v2 = Color3.new(1, 1, 1)
+    TextButton.Font = GothamBlack
+    TextButton.TextSize = 11
+    TextButton.TextColor3 = v2
+    TextButton.Text = ""
+    v1 = a1.ZIndex + 1
+    TextButton.Visible = false
+    TextButton.ZIndex = v1
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 4)
+    UICorner.Parent = TextButton
+    local UIStroke = Instance.new("UIStroke")
+    local Border = Enum.ApplyStrokeMode.Border
+    v2 = Color3.fromRGB(120, 230, 150)
+    UIStroke.ApplyStrokeMode = Border
+    UIStroke.Color = v2
+    UIStroke.Transparency = 0.35
+    UIStroke.Parent = TextButton
+
+    TextButton:SetAttribute("UISound", "Purchase")
+
+    TextButton.MouseButton1Down:Connect(function()
+        -- Line: 30
+        -- upvalues: TextButton (val), u34 (upval), StoreRequest (upval)
+        local v1 = TextButton:GetAttribute("Item")
+        local Attribute = TextButton:GetAttribute("Start")
+
+        if TextButton.Visible
+            and type(v1) == "string"
+            and type(Attribute) == "number"
+            and not (os.clock() - u34 < 1) then
+            u34 = os.clock()
+            StoreRequest:FireServer("FinishLine", v1, Attribute)
+        end
+    end)
+
+    TextButton.Parent = a1
+
+    return TextButton
+end
+
+function v1.Set(a1, a2) -- Line: 40; upvalues: FinishNowConfig (val); types: a1: userdata
+    local v1
+    local v2 = if not a2 then
+        0
+    else
+        math.max(0, (tonumber(a2.DoneAt) or (1 / 0)) - (workspace:GetServerTimeNow()))
+    a1.Visible = (if not a2 or not (v2 > 0) then
+        0
+    else
+        math.max(0, (math.floor((tonumber(a2.Ops)) or 0))))
+        > 0
+
+    if a2 and not (v1 <= 0) then
+        a1:SetAttribute("Item", a2.Item)
+        a1:SetAttribute("Start", a2.Start)
+
+        a1.Text = ("FINISH NOW  R$ %d"):format((FinishNowConfig.Tier(v1, v2)).Price)
+    end
+end
+
+return v1

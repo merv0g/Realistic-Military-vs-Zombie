@@ -1,0 +1,277 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.JetEnvelope
+-- Decompile time: 6.85 ms
+
+local Players = game:GetService("Players")
+local AirWing = require(script.Parent:WaitForChild("GameConfig")).AirWing
+local u14 = {}
+local u15 = {
+    Name = "DEFAULT",
+    DiveLen = 430,
+    PullLen = 430,
+    OpenFire = 250,
+    Turn = 0.6,
+    YawAcc = 0.45,
+    Low = false,
+    RunIn = 270,
+    BombIn = 240,
+    BombOut = 160,
+    LoiterRadius = AirWing.LoiterRadius,
+    LoiterSpeed = AirWing.LoiterSpeed,
+    LoiterY = AirWing.LoiterY,
+    AttackSpeed = AirWing.AttackSpeed,
+    StrafeY = AirWing.StrafeY,
+    BombY = AirWing.BombY,
+    Reattack = AirWing.AutoCooldown,
+    StrafeLength = AirWing.StrafeLength,
+    DangerClose = AirWing.DangerClose,
+}
+u14.DEFAULT = u15
+
+local function env(a1) -- Line: 31; upvalues: u15 (val); types: a1: table
+    for i, j in u15 do
+        if a1[i] == nil then
+            a1[i] = j
+        end
+    end
+
+    return a1
+end
+
+local v1 = {}
+local v2 = {
+    Name = "FA18E",
+    LoiterRadius = 360,
+    LoiterSpeed = 145,
+    LoiterY = 230,
+    AttackSpeed = 205,
+    DiveLen = 560,
+    PullLen = 760,
+    Turn = 0.5,
+    Reattack = 22,
+}
+
+for i, j in u15 do
+    if v2[i] == nil then
+        v2[i] = j
+    end
+end
+
+v1.FA18E = v2
+v2 = {
+    Name = "F35C",
+    LoiterRadius = 380,
+    LoiterSpeed = 150,
+    LoiterY = 240,
+    AttackSpeed = 215,
+    DiveLen = 580,
+    PullLen = 780,
+    Turn = 0.48,
+    Reattack = 22,
+}
+
+for k, n in u15 do
+    if v2[k] == nil then
+        v2[k] = n
+    end
+end
+
+v1.F35C = v2
+v2 = {
+    Name = "F16CJ",
+    LoiterRadius = 380,
+    LoiterSpeed = 155,
+    LoiterY = 240,
+    AttackSpeed = 220,
+    DiveLen = 580,
+    PullLen = 780,
+    Turn = 0.5,
+    Reattack = 22,
+}
+
+for m, i5 in u15 do
+    if v2[m] == nil then
+        v2[m] = i5
+    end
+end
+
+v1.F16CJ = v2
+v2 = {
+    Name = "F15E",
+    LoiterRadius = 420,
+    LoiterSpeed = 155,
+    LoiterY = 250,
+    AttackSpeed = 215,
+    DiveLen = 600,
+    PullLen = 820,
+    Turn = 0.45,
+    Reattack = 24,
+}
+
+for i6, i7 in u15 do
+    if v2[i6] == nil then
+        v2[i6] = i7
+    end
+end
+
+v1.F15E = v2
+v2 = {
+    Name = "A10C",
+    LoiterRadius = 170,
+    LoiterSpeed = 85,
+    LoiterY = 140,
+    AttackSpeed = 125,
+    DiveLen = 200,
+    PullLen = 170,
+    StrafeY = 38,
+    RunIn = 150,
+    BombIn = 170,
+    BombOut = 110,
+    BombY = 50,
+    OpenFire = 190,
+    Turn = 0.75,
+    YawAcc = 0.6,
+    Reattack = 4,
+    StrafeLength = 200,
+    DangerClose = 16,
+    Low = true,
+}
+
+for i8, i9 in u15 do
+    if v2[i8] == nil then
+        v2[i8] = i9
+    end
+end
+
+v1.A10C = v2
+u14.ByVariant = v1
+
+local function inTutorial(a1) -- Line: 46; upvalues: Players (val)
+    local PlayerByUserId = false
+
+    if type(a1) == "number" then
+        PlayerByUserId = Players:GetPlayerByUserId(a1)
+    end
+
+    if PlayerByUserId and PlayerByUserId:GetAttribute("HasCompletedTutorial") ~= true then
+        local Attribute = PlayerByUserId:GetAttribute("TutorialStage")
+        local v1 = false
+
+        if Attribute ~= nil then
+            v1 = Attribute ~= "Done"
+        end
+
+        return v1
+    end
+
+    return false
+end
+
+function u14.Of(a1, a2)
+    -- Line: 53
+    -- upvalues: u15 (val), u14 (val), Players (val)
+    -- types: a1: userdata?, a2: number?
+    if not a1 then
+        return u15
+    end
+
+    local v1 = u14.ByVariant[a1:GetAttribute("Variant") or "FA18E"]
+
+    if v1 then
+        local v2
+        local Attribute = a2 or a1:GetAttribute("OwnerUserId")
+        local PlayerByUserId = false
+
+        if type(Attribute) == "number" then
+            PlayerByUserId = Players:GetPlayerByUserId(Attribute)
+        end
+
+        if not PlayerByUserId then
+            v2 = false
+        elseif PlayerByUserId:GetAttribute("HasCompletedTutorial") ~= true then
+            local Attribute_2 = PlayerByUserId:GetAttribute("TutorialStage")
+            v2 = false
+
+            if Attribute_2 ~= nil then
+                v2 = Attribute_2 ~= "Done"
+            end
+        else
+            v2 = false
+        end
+
+        if not v2 then
+            return v1
+        end
+    end
+
+    return u15
+end
+
+function u14.Get(a1) -- Line: 60; upvalues: u14 (val), u15 (val)
+    if type(a1) == "table" and a1.LoiterRadius then
+        return a1
+    end
+
+    if typeof(a1) == "Instance" then
+        return u14.Of(a1)
+    end
+
+    return u15
+end
+
+local u103 = RaycastParams.new()
+u103.FilterType = Enum.RaycastFilterType.Include
+local u105 = {}
+
+function u14.OrbitY(a1, a2)
+    -- Line: 70
+    -- upvalues: u105 (val), u103 (val), AirWing (val)
+    -- types: a1: table, a2: vector
+    local v1
+
+    if not a1.Low then
+        return a1.LoiterY
+    end
+
+    local v2 = ("%d:%d:%d"):format(a2.X // 16, a2.Z // 16, a1.LoiterRadius)
+    local v3 = u105[v2]
+
+    if v3 and os.clock() - v3.t < 15 then
+        return v3.y
+    end
+
+    v3 = {}
+    local Map = workspace:FindFirstChild("Map")
+
+    for i, j in if not Map then {} else Map:GetChildren() do
+        if j.Name ~= "Horizon" then
+            table.insert(v3, j)
+        end
+    end
+
+    u103.FilterDescendantsInstances = v3
+    local Y = 0
+    local v4 = {a1.LoiterRadius - 30, a1.LoiterRadius, a1.LoiterRadius + 30}
+    local v5 = nil
+    local v6 = nil
+    local v7, v8 = a1, a2
+
+    for k, n in v4, v5, v6 do
+        for m = 1, 36 do
+            v3 = m / 36 * 2 * 3.141592653589793
+            v1 = workspace:Raycast(Vector3.new(v8.X + math.cos(v3) * n, 420, v8.Z + (math.sin(v3)) * n), Vector3.new(0, -440, 0), u103)
+
+            if v1 and Y < v1.Position.Y then
+                Y = v1.Position.Y
+            end
+        end
+    end
+
+    v4 = math.clamp(Y + 40, math.max(120, v7.LoiterY - 20), AirWing.LoiterY)
+    u105[v2] = {y = v4, t = os.clock()}
+
+    return v4
+end
+
+require(script.Parent:WaitForChild("U1Air")).Patch("Envelope", u14.ByVariant)
+
+return u14

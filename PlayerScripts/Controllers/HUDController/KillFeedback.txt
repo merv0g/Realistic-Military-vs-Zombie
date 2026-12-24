@@ -1,0 +1,286 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.KillFeedback
+-- Decompile time: 7.53 ms
+
+local v1
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local SoundController = require(script.Parent.Parent:WaitForChild("SoundController"))
+local u28 = Color3.new(1, 1, 1)
+local u33 = Color3.fromRGB(255, 96, 70)
+local u38 = Color3.fromRGB(255, 184, 0)
+local v2 = {}
+
+local function tween(a1, a2, a3)
+    -- Line: 28
+    -- upvalues: TweenService (val)
+    -- types: a1: userdata, a2: number, a3: table
+    TweenService:Create(a1, TweenInfo.new(a2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), a3):Play()
+end
+
+function v2.Init(a1)
+    -- Line: 32
+    -- upvalues: u28 (val), u38 (val), Players (val), TweenService (val), SoundController (val), u33 (val)
+    -- upvalues: ReplicatedStorage (val)
+    local Frame_2
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "KillFeedback"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.DisplayOrder = 60
+    ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Hitmarker"
+    Frame.AnchorPoint = Vector2.new(0.5, 0.5)
+    Frame.Position = UDim2.fromScale(0.5, 0.5)
+    Frame.Size = UDim2.fromOffset(34, 34)
+    Frame.BackgroundTransparency = 1
+    Frame.Parent = ScreenGui
+    local u26 = {}
+
+    for i, j in {45, -45} do
+        Frame_2 = Instance.new("Frame")
+        Frame_2.AnchorPoint = Vector2.new(0.5, 0.5)
+        Frame_2.Position = UDim2.fromScale(0.5, 0.5)
+        Frame_2.Size = UDim2.new(0, 3, 1, 0)
+        Frame_2.Rotation = j
+        Frame_2.BorderSizePixel = 0
+        Frame_2.BackgroundColor3 = u28
+        Frame_2.BackgroundTransparency = 1
+        Frame_2.Parent = Frame
+
+        table.insert(u26, Frame_2)
+    end
+
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.Name = "KillBadge"
+    TextLabel.AnchorPoint = Vector2.new(0.5, 0)
+    TextLabel.Position = UDim2.new(0.5, 0, 0.5, 40)
+    TextLabel.Size = UDim2.fromOffset(340, 24)
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = Enum.Font.GothamBold
+    TextLabel.TextSize = 16
+    TextLabel.TextColor3 = u28
+    TextLabel.TextTransparency = 1
+    TextLabel.TextStrokeColor3 = Color3.new(0, 0, 0)
+    TextLabel.TextStrokeTransparency = 1
+    TextLabel.Parent = ScreenGui
+    local u71 = TextLabel:Clone()
+    local v1 = UDim2.new(0.5, 0, 0.2, 0)
+    local v2 = UDim2.fromOffset(460, 34)
+    local v3 = u38
+    u71.Name = "B2KillCount"
+    u71.Position = v1
+    u71.Size = v2
+    u71.TextSize = 26
+    u71.TextColor3 = v3
+    u71.Parent = ScreenGui
+    local u87 = TextLabel:Clone()
+    v2 = UDim2.new(0.5, 0, 0.5, 64)
+    v3 = u38
+    u87.Name = "VehicleKills"
+    u87.Position = v2
+    u87.TextSize = 14
+    u87.TextColor3 = v3
+    u87.Parent = ScreenGui
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+    local u103 = 0
+    local u104 = 0
+
+    local function onB2(a1, a2)
+        -- Line: 83
+        -- upvalues: u71 (val), u103 (ref), u104 (ref), TweenService (upval), SoundController (upval)
+        -- types: a1: number, a2: boolean
+        local u3 = os.clock()
+
+        if 0.99 <= u71.TextTransparency then
+            u103 = 0
+        end
+
+        u103 = u103 + a1
+        u104 = u3
+        local v1 = u71
+        local v2 = if u103 ~= 1 then "S" else ""
+        v1.Text = ("B-2 STRIKE  -  %d KILL%s"):format(u103, v2)
+        local v3 = u71
+        u71.TextTransparency = 0
+        v3.TextStrokeTransparency = 0.35
+
+        if a1 > 0 then
+            u71.TextSize = 32
+            TweenService:Create(
+                u71,
+                TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                {TextSize = 26}
+            ):Play()
+
+            if SoundController.KillConfirm then
+                SoundController.KillConfirm(a1)
+            end
+        end
+
+        task.delay(
+            if not a2 then 8 else 5,
+            function() -- Line: 95; upvalues: u104 (upval), u3 (val), u71 (upval), TweenService (upval)
+                if u104 == u3 then
+                    TweenService:Create(
+                        u71,
+                        TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                        {TextTransparency = 1, TextStrokeTransparency = 1}
+                    ):Play()
+                end
+            end
+        )
+    end
+
+    local function viewing(a1) -- Line: 100
+        local success, err = pcall(function() -- Line: 101; upvalues: a1 (val)
+            local Parent = script.Parent.Parent
+
+            if typeof(a1) == "Instance" and string.sub(a1.Name, 1, 4) == "MQ9_" then
+                return require(Parent:WaitForChild("ReaperView")).IsOpen()
+            end
+
+            local v1 = require(Parent:WaitForChild("NavalAim")).Aiming()
+            local v2 = false
+
+            if v1 ~= nil then
+                v2 = true
+
+                if a1 ~= nil then
+                    v2 = v1 == a1
+                end
+            end
+
+            return v2
+        end)
+        return success and err == true
+    end
+
+    local u107 = 0
+    local u108 = 0
+    local u109 = 0
+
+    local function onKills(a1, a2, a3, a4)
+        -- Line: 111
+        -- upvalues: onB2 (val), u87 (val), u109 (ref), TweenService (upval), u107 (ref), u108 (ref), u26 (val)
+        -- upvalues: u33 (upval), u28 (upval), Frame (val), TextLabel (val), u38 (upval), SoundController (upval)
+        if a2 == "B2" and typeof(a1) == "number" then
+            return onB2(a1, a3 == true)
+        end
+
+        if typeof(a1) == "number" and not (a1 < 1) then
+            local v1, v2, v3, v4
+
+            if a2 == "VIEW" then
+                local success, err = pcall(function() -- Line: 101; upvalues: a3 (val)
+                    local Parent = script.Parent.Parent
+
+                    if typeof(a3) == "Instance" and string.sub(a3.Name, 1, 4) == "MQ9_" then
+                        return require(Parent:WaitForChild("ReaperView")).IsOpen()
+                    end
+
+                    local v1 = require(Parent:WaitForChild("NavalAim")).Aiming()
+                    local v2 = false
+
+                    if v1 ~= nil then
+                        v2 = true
+
+                        if a3 ~= nil then
+                            v2 = v1 == a3
+                        end
+                    end
+
+                    return v2
+                end)
+
+                if not success or not (err == true) then
+                    return
+                end
+            end
+
+            if typeof(a4) == "number" then
+                local v5 = if typeof(a3) ~= "Instance" then nil else a3
+                u87.Text = ("%s KILLS  %d"):format(string.upper(if not v5 then "VEHICLE" else v5:GetAttribute("Callsign") or v5:GetAttribute("ConfigKey") or v5.Name or "VEHICLE"), a4)
+                v4 = u87
+                u87.TextTransparency = 0
+                v4.TextStrokeTransparency = 0.45
+                local u72 = os.clock()
+                u109 = u72
+
+                task.delay(
+                    10,
+                    function() -- Line: 123; upvalues: u109 (upval), u72 (val), u87 (upval), TweenService (upval)
+                        if u109 == u72 then
+                            TweenService:Create(
+                                u87,
+                                TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                                {TextTransparency = 1, TextStrokeTransparency = 1}
+                            ):Play()
+                        end
+                    end
+                )
+            end
+
+            u107 = u107 + a1
+            local u195 = os.clock()
+            u108 = u195
+            local v6 = u107 >= 10
+            v4 = nil
+            local v7 = nil
+
+            for i, j in u26, v4, v7 do
+                v1 = if not (u107 >= 2) then u28 else u33
+                j.BackgroundColor3 = v1
+                j.BackgroundTransparency = 0
+                v2 = TweenService
+                v3 = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
+                v2:Create(
+                    j,
+                    v3,
+                    {BackgroundTransparency = 1}
+                ):Play()
+            end
+
+            Frame.Size = UDim2.fromOffset(24, 24)
+            v4 = {Size = UDim2.fromOffset(38, 38)}
+
+            TweenService:Create(Frame, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v4):Play()
+
+            TextLabel.Text = if v6 then
+                ("MULTI-KILL x%d"):format(u107)
+            else
+                if not (u107 >= 2) then "+1 HOSTILE ELIMINATED" else ("+%d HOSTILES ELIMINATED"):format(u107)
+            TextLabel.TextColor3 = if not v6 then u28 else u38
+            TextLabel.TextTransparency = 0
+            TextLabel.TextStrokeTransparency = 0.45
+
+            if SoundController.KillConfirm then
+                SoundController.KillConfirm(v8)
+            end
+
+            task.delay(
+                2.5,
+                function()
+                    -- Line: 147
+                    -- upvalues: u108 (upval), u195 (val), u107 (upval), TextLabel (upval), TweenService (upval)
+                    if u108 == u195 then
+                        u107 = 0
+                        TweenService:Create(
+                            TextLabel,
+                            TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                            {TextTransparency = 1, TextStrokeTransparency = 1}
+                        ):Play()
+                    end
+                end
+            )
+        end
+    end
+
+    task.spawn(function() -- Line: 155; upvalues: ReplicatedStorage (upval), onKills (val)
+        (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("KillConfirmEvent").OnClientEvent:Connect(onKills)
+    end)
+end
+
+return v2

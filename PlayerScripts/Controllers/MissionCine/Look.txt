@@ -1,0 +1,197 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionCine.Look
+-- Decompile time: 6.07 ms
+
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local SoundService = game:GetService("SoundService")
+local TextService = game:GetService("TextService")
+local u20 = {}
+u20.__index = u20
+u20.THEME = {
+    City = {sat = -0.08, con = 0.16, bri = -0.02, tint = Color3.fromRGB(214, 228, 244)},
+    Suburb = {sat = 0.06, con = 0.1, bri = 0.02, tint = Color3.fromRGB(255, 240, 214)},
+    Port = {sat = -0.14, con = 0.18, bri = -0.03, tint = Color3.fromRGB(206, 232, 232)},
+    Village = {sat = 0.1, con = 0.08, bri = 0.02, tint = Color3.fromRGB(240, 246, 210)},
+    Desert = {sat = 0.04, con = 0.16, bri = 0.03, tint = Color3.fromRGB(255, 226, 186)},
+    Victory = {sat = 0.12, con = 0.12, bri = 0.04, tint = Color3.fromRGB(255, 236, 200)},
+    Defeat = {sat = -0.55, con = 0.22, bri = -0.06, tint = Color3.fromRGB(196, 206, 222)},
+    Withdrawn = {sat = -0.3, con = 0.14, bri = -0.03, tint = Color3.fromRGB(210, 218, 226)},
+}
+local u70 = {sat = 0, con = 0, bri = 0}
+u70.tint = Color3.new(1, 1, 1)
+
+local function label(a1, a2, a3, a4) -- Line: 26; types: a1: userdata, a3: number, a4: userdata
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = a2
+    TextLabel.TextSize = a3
+    TextLabel.TextColor3 = a4
+    TextLabel.TextStrokeColor3 = (Color3.new(0, 0, 0))
+    TextLabel.TextStrokeTransparency = 1
+    TextLabel.TextTransparency = 1
+    local v1 = Vector2.new(0.5, 0.5)
+    local v2 = UDim2.fromOffset(a3 * 1.1, a3 * 1.3)
+    TextLabel.AnchorPoint = v1
+    TextLabel.Size = v2
+    TextLabel.Text = ""
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+function u20.Start() -- Line: 35; upvalues: u20 (val), Lighting (val), Players (val), label (val)
+    local v1 = setmetatable(
+        {big = "", inst = {}},
+        u20
+    )
+    local ColorCorrectionEffect = Instance.new("ColorCorrectionEffect")
+    ColorCorrectionEffect.Name = "MissionGrade"
+    ColorCorrectionEffect.Parent = Lighting
+    v1.cc = ColorCorrectionEffect
+
+    table.insert(v1.inst, ColorCorrectionEffect)
+
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "MissionCineGui"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.DisplayOrder = 49
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+    v1.gui = ScreenGui
+
+    table.insert(v1.inst, ScreenGui)
+
+    v1.size = math.floor((math.clamp((workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y or 900) * 0.062, 30, 80)))
+    local v2 = label(ScreenGui, Enum.Font.Code, 18, Color3.fromRGB(226, 232, 220))
+    local v3 = Vector2.new(0, 0)
+    local Left = Enum.TextXAlignment.Left
+    v2.AnchorPoint = v3
+    v2.TextXAlignment = Left
+    v3 = UDim2.new(0, 36, 0.105, 18)
+    local v4 = UDim2.fromOffset(760, 24)
+    v2.Position = v3
+    v2.Size = v4
+    v1.stamp = v2
+    v2 = label(ScreenGui, Enum.Font.GothamBold, math.floor(v1.size * 0.3), Color3.fromRGB(205, 210, 196))
+    v2.Size = UDim2.fromOffset(v1.size * 14, v1.size * 0.45)
+    v1.sub = v2
+
+    return v1
+end
+
+function u20.Grade(a1, a2, a3) -- Line: 59; upvalues: u20 (val), u70 (val); types: a1: table, a2: string, a3: number
+    local v1 = u20.THEME[a2] or u70
+    local v2 = math.clamp(a3, 0, 1)
+    a1.cc.TintColor = u70.tint:Lerp(v1.tint, v2)
+    local cc_2 = a1.cc
+    local cc_3 = a1.cc
+    local cc_4 = a1.cc
+    local v3 = v1.sat * v2
+    local v4 = v1.con * v2
+    local v5 = v1.bri * v2
+    cc_2.Saturation = v3
+    cc_3.Contrast = v4
+    cc_4.Brightness = v5
+end
+
+function u20.Stamp(a1, a2, a3, a4) -- Line: 66; types: a1: table, a2: string, a3: number, a4: number
+    a1.stamp.Text = string.sub(a2, 1, (math.floor(#a2 * (math.clamp(a3, 0, 1)))))
+    a1.stamp.TextTransparency = 1 - a4
+    a1.stamp.TextStrokeTransparency = 1 - a4 * 0.5
+end
+
+function u20.Title(a1, a2, a3, a4, a5, a6)
+    -- Line: 72
+    -- upvalues: TextService (val), label (val)
+    -- types: a1: table, a2: string, a3: string, a4: number, a5: number, a6: userdata?
+    local l_2, l_3, v1, v2, v3
+
+    if a2 ~= a1.big then
+        local X
+
+        for i, j in a1.letters or {} do
+            j.l:Destroy()
+        end
+
+        a1.letters = {}
+        a1.big = a2
+
+        for k, n in utf8.codes(a2) do
+            v1 = utf8.char(n)
+            X = TextService:GetTextSize(v1, a1.size, Enum.Font.GothamBlack, (Vector2.new(1000, 1000))).X
+
+            table.insert(
+                a1.letters,
+                {
+                    l = label(a1.gui, Enum.Font.GothamBlack, a1.size, a6 or Color3.fromRGB(236, 238, 230)),
+                    w = if v1 ~= " " then X else a1.size * 0.32,
+                }
+            )
+
+            a1.letters[#a1.letters].l.Text = v1
+        end
+    end
+
+    local v4 = 0
+
+    for m, i5 in a1.letters do
+        v4 = v4 + (i5.w + a5)
+    end
+
+    local v5 = -v4 / 2
+
+    for i6, i7 in a1.letters do
+        i7.l.Position = UDim2.new(0.5, v5 + i7.w / 2, 0.42, 0)
+        l_2 = i7.l
+        l_3 = i7.l
+        v2 = 1 - a4
+        v3 = 1 - a4 * 0.35
+        l_2.TextTransparency = v2
+        l_3.TextStrokeTransparency = v3
+        v5 = v5 + (i7.w + a5)
+    end
+
+    a1.sub.Text = a3
+    a1.sub.Position = UDim2.new(0.5, 0, 0.42, a1.size * 0.85)
+    local sub = a1.sub
+    local sub_2 = a1.sub
+    local v6 = 1 - a4 * 0.9
+    v1 = 1 - a4 * 0.3
+    sub.TextTransparency = v6
+    sub_2.TextStrokeTransparency = v1
+end
+
+function u20.Sound(a1, a2, a3, a4, a5, a6)
+    -- Line: 96
+    -- upvalues: SoundService (val)
+    -- types: a1: table, a2: string, a3: number, a4: number, a5: userdata?, a6: boolean?
+    local Sounds = SoundService:FindFirstChild("Sounds")
+    local v1 = Sounds and Sounds:FindFirstChild(a2, true)
+
+    if v1 and v1:IsA("Sound") then
+        local v2 = v1:Clone()
+        v2.Looped = a6 == true
+        v2.PlaybackSpeed = a3
+        v2.Volume = a4
+        local SFX = SoundService:FindFirstChild("SFX")
+        v2.SoundGroup = if not SFX then nil else if not SFX:IsA("SoundGroup") then nil else SFX
+        v2.Parent = a5 or SoundService
+
+        v2:Play()
+        table.insert(a1.inst, v2)
+
+        return v2
+    end
+
+    return nil
+end
+
+function u20.Stop(a1) -- Line: 110
+    for i, j in a1.inst do
+        j:Destroy()
+    end
+
+    table.clear(a1.inst)
+end
+
+return u20

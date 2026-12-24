@@ -1,0 +1,216 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.CampConfirm
+-- Decompile time: 5.79 ms
+
+local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local Art = require(script.Parent:WaitForChild("Art"))
+local Icons = require((script.Parent:WaitForChild("Landing")):WaitForChild("Icons"))
+local C = UI.C
+local LocalPlayer = Players.LocalPlayer
+local v1 = {}
+
+local function label(a1, a2, a3, a4, a5, a6)
+    -- Line: 21
+    -- upvalues: UI (val)
+    -- types: a1: userdata, a2: string, a3: number, a4: userdata, a6: number
+    local v1 = UI.Label(a1, a2, UDim2.new(1, 0, 0, 0), UDim2.new(), a3, a4, Enum.TextXAlignment.Left, a5)
+    v1.AutomaticSize = Enum.AutomaticSize.Y
+    v1.TextWrapped = true
+    v1.LayoutOrder = a6
+
+    return v1
+end
+
+local function stack(a1, a2, a3) -- Line: 27; types: a1: userdata, a2: number, a3: number
+    local UIPadding = Instance.new("UIPadding")
+    local v1 = UDim.new(0, a2)
+    local v2 = UDim.new(0, a2)
+    UIPadding.PaddingTop = v1
+    UIPadding.PaddingBottom = v2
+    v1 = UDim.new(0, a2 + 4)
+    v2 = UDim.new(0, a2 + 4)
+    UIPadding.PaddingLeft = v1
+    UIPadding.PaddingRight = v2
+    UIPadding.Parent = a1
+    local UIListLayout = Instance.new("UIListLayout")
+    local LayoutOrder = Enum.SortOrder.LayoutOrder
+    v2 = UDim.new(0, a3)
+    UIListLayout.SortOrder = LayoutOrder
+    UIListLayout.Padding = v2
+    UIListLayout.Parent = a1
+end
+
+function v1.Build(a1, a2)
+    -- Line: 37
+    -- upvalues: UI (val), C (val), stack (val), label (val), Icons (val), Art (val), GuiService (val)
+    -- upvalues: LocalPlayer (val), HttpService (val), UserInputService (val)
+    -- types: a1: userdata, a2: function
+    local TextButton = Instance.new("TextButton")
+    TextButton.Name = "CampConfirm"
+    TextButton.Text = ""
+    TextButton.AutoButtonColor = false
+    TextButton.Modal = true
+    TextButton.Selectable = false
+    local v1 = UDim2.fromScale(1, 1)
+    local v2 = Color3.new(0, 0, 0)
+    TextButton.Size = v1
+    TextButton.BackgroundColor3 = v2
+    TextButton.BackgroundTransparency = 0.3
+    TextButton.BorderSizePixel = 0
+    TextButton.Visible = false
+    TextButton.ZIndex = 50
+    TextButton.Parent = a1
+    v1 = UI.Frame(TextButton, "Box", UDim2.fromOffset(640, 0), UDim2.fromScale(0.5, 0.5), C.Panel, 0)
+    v2 = Vector2.new(0.5, 0.5)
+    local Y = Enum.AutomaticSize.Y
+    v1.AnchorPoint = v2
+    v1.AutomaticSize = Y
+
+    UI.Corner(v1, 8)
+    UI.Stroke(v1, C.Bad, 2, 0)
+    stack(v1, 22, 10)
+
+    v2 = label(v1, "START A NEW CAMPAIGN?", 32, C.Text, nil, 1)
+    v2.FontFace = Icons.POSTER
+    v2.Name = "Title"
+
+    label(v1, "THIS RESETS YOUR CURRENT RUN. YOU WILL LOSE:", 13, C.Bad, Enum.Font.GothamBold, 2)
+
+    local u98 = UI.Frame(v1, "Lost", UDim2.new(1, 0, 0, 0), UDim2.new(), C.Card, 0)
+    u98.AutomaticSize = Enum.AutomaticSize.Y
+    u98.LayoutOrder = 3
+
+    UI.Corner(u98, 6)
+    stack(u98, 12, 6)
+
+    local u119 = label(v1, "", 12, C.Muted, Enum.Font.GothamMedium, 4)
+    u119.Name = "Kept"
+    local v3 = UI.Frame(v1, "Buttons", UDim2.new(1, 0, 0, 62), UDim2.new(), C.Panel, 1)
+    v3.LayoutOrder = 5
+    local u152 = Art.Btn(v3, "CANCEL", UDim2.fromOffset(220, 50), UDim2.fromOffset(0, 12), true)
+    local v4 = Art.Btn(v3, "START NEW CAMPAIGN", UDim2.fromOffset(300, 50), UDim2.new(1, -300, 0, 12), false)
+    local Bad = C.Bad
+    u152.Name = "Cancel"
+    v4.Name = "Confirm"
+    v4.TextColor3 = Bad
+    v3 = v4:FindFirstChildOfClass("UIStroke")
+
+    if v3 then
+        v3.Color = C.Bad
+    end
+
+    local u180 = nil
+    local u181 = 0
+
+    local function hide() -- Line: 66; upvalues: TextButton (val), u180 (ref), GuiService (upval)
+        TextButton.Visible = false
+        u180 = nil
+        local SelectedObject = GuiService.SelectedObject
+
+        if SelectedObject and SelectedObject:IsDescendantOf(TextButton) then
+            GuiService.SelectedObject = nil
+        end
+    end
+
+    u152.Activated:Connect(hide)
+
+    v4.Activated:Connect(function()
+        -- Line: 89
+        -- upvalues: u180 (ref), u181 (ref), TextButton (val), GuiService (upval), a2 (val)
+        if u180 and not (os.clock() < u181) then
+            local v1 = u180
+            TextButton.Visible = false
+            u180 = nil
+            local SelectedObject = GuiService.SelectedObject
+
+            if SelectedObject and SelectedObject:IsDescendantOf(TextButton) then
+                GuiService.SelectedObject = nil
+            end
+
+            a2(v1.Token, v1.Diff, v1.Cmd)
+        end
+    end)
+
+    UserInputService.InputBegan:Connect(function(a1)
+        -- Line: 95
+        -- upvalues: TextButton (val), u180 (ref), GuiService (upval)
+        -- types: a1: userdata
+        if TextButton.Visible then
+            if a1.KeyCode == Enum.KeyCode.Escape
+                or a1.KeyCode == Enum.KeyCode.ButtonB then
+                TextButton.Visible = false
+                u180 = nil
+                local SelectedObject = GuiService.SelectedObject
+
+                if SelectedObject and SelectedObject:IsDescendantOf(TextButton) then
+                    GuiService.SelectedObject = nil
+                end
+            end
+        end
+    end)
+
+    return {
+        Show = function()
+            -- Line: 71
+            -- upvalues: LocalPlayer (upval), HttpService (upval), u98 (val), label (upval), C (upval), u119 (val)
+            -- upvalues: u180 (ref), u181 (ref), TextButton (val), UserInputService (upval), GuiService (upval)
+            -- upvalues: u152 (val)
+            local Attribute = LocalPlayer:GetAttribute("CampaignConfirm")
+            local v1 = os.clock()
+
+            while type(Attribute) ~= "string" do
+                if not (os.clock() - v1 < 1) then
+                    break
+                end
+
+                task.wait(0.05)
+
+                Attribute = LocalPlayer:GetAttribute("CampaignConfirm")
+            end
+
+            local v2 = HttpService
+            local success, err = pcall(HttpService.JSONDecode, v2, Attribute or "")
+
+            if success
+                and type(err) == "table"
+                and type(err.Token) == "string"
+                and type(err.Lost) == "table" then
+                local v3
+
+                for i, j in u98:GetChildren() do
+                    if j:IsA("TextLabel") then
+                        j:Destroy()
+                    end
+                end
+
+                for k, n in err.Lost do
+                    v3 = label(u98, "•  " .. tostring(n), 15, C.Text, Enum.Font.GothamMedium, k)
+                    v3.Name = "Line" .. k
+                end
+
+                u119.Text = tostring(err.Kept or "")
+                v2 = (os.clock()) + 0.6
+                u180 = err
+                u181 = v2
+                TextButton.Visible = true
+
+                if UserInputService.GamepadEnabled then
+                    GuiService.SelectedObject = u152
+                end
+
+                return true
+            end
+
+            return false
+        end,
+        Hide = hide,
+        Visible = function() -- Line: 98; upvalues: TextButton (val)
+            return TextButton.Visible
+        end,
+    }
+end
+
+return v1

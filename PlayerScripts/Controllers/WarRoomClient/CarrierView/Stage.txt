@@ -1,0 +1,425 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView.Stage
+-- Decompile time: 12.93 ms
+
+local v1
+game:GetService("CollectionService")
+
+local Units = require(script.Parent:WaitForChild("Units"))
+local Depot = require(script.Parent:WaitForChild("Depot"))
+local Airfield = require(script.Parent:WaitForChild("Airfield"))
+local Hull = require(script.Parent:WaitForChild("Hull"))
+local Rig = require((script.Parent:WaitForChild("Armament")):WaitForChild("Rig"))
+local u49 = {}
+local u54 = CFrame.new(0, 400, 14000)
+local u55 = {
+    Hull = true,
+    Gallery = true,
+    Sponson = true,
+    Bow = true,
+    Waterline = true,
+    HangarOpening = true,
+}
+local u56 = {
+    {-12, -98, 0},
+    {12, -98, 0},
+    {30, -66, 45},
+    {30, -36, 45},
+    {30, -6, 45},
+    {18, 92, 0, true},
+    {18, 137, 0, true},
+    {-14, 137, 0, true, true},
+}
+local u93 = {DeckShooter = true}
+local u99 = Color3.fromRGB(104, 110, 116)
+local u105 = Color3.fromRGB(48, 52, 56)
+local u111 = Color3.fromRGB(70, 74, 78)
+local u116 = Color3.fromRGB(232, 190, 70)
+
+function u49.Slab(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 35
+    -- types: a1: userdata, a2: Vector2, a3: string, a4: vector, a5: vector, a6: Ray
+    local Part = Instance.new("Part")
+    local v1 = a2 * CFrame.new(a5)
+    local Metal = a7 or Enum.Material.Metal
+    Part.Name = a3
+    Part.Size = a4
+    Part.CFrame = v1
+    Part.Color = a6
+    Part.Material = Metal
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+    Part.Parent = a1
+
+    return Part
+end
+
+local Slab = u49.Slab
+
+local function interior(a1)
+    -- Line: 45
+    -- upvalues: Slab (val), u99 (val), u105 (val), u111 (val), Hull (val), u116 (val)
+    local PointLight, v1, v2, v3, v4, v5, v6
+    local Model = Instance.new("Model")
+    Model.Name = "Cutaway"
+    local origin = a1.origin
+
+    Slab(Model, origin, "FarHull", Vector3.new(1, 43.5, 360), Vector3.new(31.5, -22.25, 12), u99)
+    Slab(Model, origin, "Keel", Vector3.new(32, 1, 360), Vector3.new(16, -43.5, 12), u105)
+    Slab(Model, origin, "TroopDeck", Vector3.new(32, 1, 360), Vector3.new(16, -30.5, 12), u111, Enum.Material.DiamondPlate)
+    Slab(Model, origin, "HangarDeck", Vector3.new(32, 1, 360), Vector3.new(16, -16.5, 12), u111, Enum.Material.DiamondPlate)
+    Hull.Build(Model, origin, Slab)
+
+    for i, j in {-168, 192} do
+        v2 = Vector3.new(16, -22.25, j)
+        Slab(Model, origin, "EndBulkhead", Vector3.new(32, 43.5, 1), v2, u99)
+    end
+
+    for k = -123, 150, 45 do
+        v1 = Vector3.new(30.4, -22, k)
+        Slab(Model, origin, "Frame", Vector3.new(1.399999976158142, 43, 1.399999976158142), v1, u105)
+
+        for n, m in {-1.2, -17.7} do
+            v6 = k + 22
+            v4 = Vector3.new(16, m, v6)
+            v5 = Color3.fromRGB(255, 236, 200)
+            v1 = Slab(Model, origin, "Lamp", Vector3.new(6, 0.30000001192092896, 1.2000000476837158), v4, v5, Enum.Material.Neon)
+            PointLight = Instance.new("PointLight")
+            v3 = Color3.fromRGB(255, 232, 200)
+            PointLight.Range = 44
+            PointLight.Brightness = 1.6
+            PointLight.Color = v3
+            PointLight.Shadows = false
+            PointLight.Parent = v1
+        end
+    end
+
+    for i5, i6 in {-16, -30, -43} do
+        v2 = Vector3.new(0.1, i6 - 0.5, 12)
+        Slab(Model, origin, "CutEdge", Vector3.new(0.30000001192092896, 1.100000023841858, 360), v2, u116, Enum.Material.SmoothPlastic)
+    end
+
+    Model.Parent = v7.model
+
+    return Model
+end
+
+local Carriers = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Carriers"))
+
+function u49.Build()
+    -- Line: 72
+    -- upvalues: Carriers (val), u93 (val), u56 (val), u55 (val), u54 (val), Slab (val), interior (val), Depot (val)
+    -- upvalues: Airfield (val), u49 (val)
+    local A = Carriers.Get("A")
+
+    if A and A:IsA("Model") then
+        local Model = Instance.new("Model")
+        Model.Name = "CarrierViewStage"
+        local v1 = A:Clone()
+        v1.Name = "Ship"
+
+        for i, j in v1:GetTags() do
+            v1:RemoveTag(j)
+        end
+
+        local Pivot = A:GetPivot()
+
+        for k, n in v1:GetChildren() do
+            if u93[n.Name]
+                or n.Name == "TowTractor"
+                    and n:IsA("BasePart") and 60 < Pivot:PointToObjectSpace(n.Position).Z then
+                n:Destroy()
+            end
+        end
+
+        local v2 = v1:FindFirstChild("ViperPad")
+
+        if v2 and v2:IsA("BasePart") then
+            local v3 = v2:Clone()
+            v3.Name = "HeloPad"
+            v3.CFrame = Pivot
+                * CFrame.new(u56[6][1] - u56[7][1], 0, u56[6][2] - u56[7][2])
+                * Pivot:ToObjectSpace(v2.CFrame)
+            v3.Parent = v1
+        end
+
+        v2 = {}
+
+        for m, i5 in v1:GetDescendants() do
+            for i6, i7 in i5:GetTags() do
+                i5:RemoveTag(i7)
+            end
+
+            if i5:IsA("LuaSourceContainer") or i5:IsA("Sound") or i5:IsA("ProximityPrompt") then
+                i5:Destroy()
+            elseif i5:IsA("BasePart") then
+                i5.Anchored = true
+                i5.CanCollide = false
+                i5.CanQuery = false
+                i5.CanTouch = false
+
+                if u55[i5.Name] or Pivot:PointToObjectSpace(i5.Position).Y < -1.2 then
+                    table.insert(v2, i5)
+                end
+            end
+        end
+
+        v1:PivotTo(u54)
+
+        v1.Parent = Model
+        local v4 = {
+            mode = "Air",
+            model = Model,
+            origin = u54,
+            hull = v2,
+            units = Instance.new("Folder"),
+            hits = Instance.new("Folder"),
+        }
+        local units = v4.units
+        local hits = v4.hits
+        units.Name = "Units"
+        hits.Name = "Hits"
+        local units_2 = v4.units
+        local hits_2 = v4.hits
+        units_2.Parent = Model
+        hits_2.Parent = Model
+        local v5 = Color3.fromRGB(14, 34, 48)
+        v4.sea = Slab(Model, u54, "SeaBed", Vector3.new(2048, 1, 2048), Vector3.new(0, -46, 0), v5, Enum.Material.SmoothPlastic)
+        v4.cut = interior(v4)
+        v4.depot = Depot.Build(v4, Slab)
+        v4.airfield = Airfield.Build(v4, Slab)
+
+        u49.SetMode(v4, "Air")
+
+        return v4
+    end
+
+    return nil
+end
+
+function u49.SetMode(a1, a2) -- Line: 114; types: a2: string
+    a1.mode = a2
+    local v1 = a2 == "Ground"
+    local hull = a1.hull
+    local v2 = nil
+    local v3 = nil
+    local v4, v5 = a1, a2
+
+    for i, j in hull, v2, v3 do
+        j.LocalTransparencyModifier = if not v1 then 0 else 1
+    end
+
+    for k, n in v4.cut:GetDescendants() do
+        if n:IsA("BasePart") then
+            n.LocalTransparencyModifier = if not v1 then 1 else 0
+        end
+
+        if n:IsA("PointLight") then
+            n.Enabled = v1
+        end
+    end
+
+    v4.sea.LocalTransparencyModifier = if v5 ~= "Air" then 1 else 0
+end
+
+function u49.Spot(a1, a2, a3, a4, a5, a6)
+    -- Line: 126
+    -- upvalues: Slab (val), u116 (val)
+    -- types: a3: Vector2, a4: vector, a5: vector, a6: number?
+    local v1 = a3 * CFrame.new(a4) * CFrame.Angles(0, a6 or 0, 0)
+    local Part = Instance.new("Part")
+    Part.Name = "Hit"
+    Part.Size = a5
+    Part.Transparency = 1
+    Part.CFrame = v1 * CFrame.new(0, a5.Y / 2, 0)
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanTouch = false
+    Part.CanQuery = true
+    Part.Parent = a1.hits
+    a2.hit = Part
+    a2.at = a4
+
+    if a2.empty then
+        local v2 = Slab(a1.units, v1, "EmptySpot", Vector3.new(a5.X * 0.8, 0.12, a5.Z * 0.8), Vector3.new(0, 0.10000000149011612, 0), u116, Enum.Material.SmoothPlastic)
+        v2.Transparency = 0.72
+        a2.group = v2
+    end
+end
+
+function u49.Populate(a1, a2, a3)
+    -- Line: 141
+    -- upvalues: u56 (val), Units (val), Rig (val), u49 (val), Depot (val), Airfield (val)
+    -- types: a3: table
+    local ExtentsSize, v1, v2, v3, v4, v5, v6, v7, v8
+    a1.units:ClearAllChildren()
+    a1.hits:ClearAllChildren()
+
+    local v9 = {}
+    local origin = a1.origin
+    local v10 = nil
+    local v11 = nil
+    local v12, v13, v14 = a2, a1, a3
+
+    for i, j in u56, v10, v11 do
+        if not j[5] then
+            v1 = v12.Air[i]
+            v2 = {class = "Air", kind = "Item", slot = i, empty = not v1}
+            v2.id = v1 and v1.id
+            v2.name = v1 and v1.name
+            v2.helo = j[4] == true
+            v3 = Vector3.new(j[1], 0.55, j[2])
+            v4 = v1 and Units.Vehicle(v1.id)
+            v5 = Vector3.new(30, 10, 30)
+
+            if v4 then
+                Units.Place(v4, origin * CFrame.new(v3) * CFrame.Angles(0, math.rad(j[3]), 0))
+
+                v4.Parent = v13.units
+
+                if Rig.POINTS[v1.id] then
+                    Rig.Dress(v4, v1.id, Rig.Load(v1.id, i))
+                    v4:AddTag("ArmJet")
+                end
+
+                ExtentsSize = v4:GetExtentsSize()
+                v6 = math.max(ExtentsSize.X, ExtentsSize.Z) * 1.15 + 6
+                v5 = Vector3.new(v6, ExtentsSize.Y + 6, v6)
+                v2.group = v4
+            end
+
+            u49.Spot(v13, v2, origin, v3, v5, (math.rad(j[3])))
+            table.insert(v9, v2)
+        end
+    end
+
+    local v15 = #v12.Ground
+
+    for k = 1, v15 do
+        v7 = v12.Ground[k]
+        v8 = {
+            class = "Ground",
+            kind = "Item",
+            slot = k,
+            empty = not v7,
+            id = v7 and v7.id,
+            name = v7 and v7.name,
+        }
+        v1 = Vector3.new(14, -16, (k - 1) * 40 + -88)
+        v2 = v7 and Units.Vehicle(v7.id)
+
+        if v2 then
+            Units.Place(v2, origin * CFrame.new(v1))
+
+            v2.Parent = v13.units
+            v8.group = v2
+        end
+
+        u49.Spot(v13, v8, origin, v1, (Vector3.new(26, 14, 34)))
+        table.insert(v9, v8)
+    end
+
+    v15 = #v12.Squad
+
+    for n = 1, v15 do
+        v7 = v12.Squad[n]
+        v8 = {
+            class = "Squad",
+            kind = "Squad",
+            slot = n,
+            empty = not v7,
+            id = v7 and v7.id,
+            name = v7 and v7.name,
+        }
+        v1 = Vector3.new(12, -30, (n - 1) * 40 + -108)
+
+        if v7 then
+            v8.group = Units.Formation(v7, origin * CFrame.new(v1 + Vector3.new(-1, 0, 0)) * CFrame.Angles(0, 1.5707963267948966, 0), n)
+            v8.group.Parent = v13.units
+        end
+
+        u49.Spot(v13, v8, origin, v1, (Vector3.new(26, 9, 22)))
+        table.insert(v9, v8)
+    end
+
+    Depot.Populate(v13, v14, v9)
+    Airfield.Populate(v13, v12, v9)
+
+    return v9
+end
+
+local function through(a1, a2, a3) -- Line: 192; types: a1: userdata, a2: vector, a3: vector
+    local v1, v2, v3, v4, v5, v6
+    local v7 = a1.CFrame:PointToObjectSpace(a2)
+    local v8 = a1.CFrame:VectorToObjectSpace(a3)
+    local v9 = a1.Size / 2
+    local v10 = (-1 / 0)
+    local v11 = (1 / 0)
+    local v12 = {"X", "Y", "Z"}
+    local v13 = nil
+    local v14 = nil
+
+    for i, j in v12, v13, v14 do
+        v1 = v7[j]
+        v2 = v8[j]
+        v3 = v9[j]
+        v4 = math.abs(v2)
+
+        if not (v4 < 1e-06) then
+            v4 = (-v3 - v1) / v2
+            v5 = (v3 - v1) / v2
+
+            if v5 < v4 then
+                v6 = v5
+                v5 = v4
+                v4 = v6
+            end
+
+            v10 = math.max(v10, v4)
+            v11 = math.min(v11, v5)
+
+            if v11 < v10 then
+                return false
+            end
+        elseif v3 < math.abs(v1) then
+            return false
+        end
+    end
+
+    return v11 > 0
+end
+
+function u49.Pick(a1, a2, a3, a4)
+    -- Line: 211
+    -- upvalues: through (val)
+    -- types: a1: table, a2: CFrame, a3: userdata, a4: function
+    local Magnitude, v1
+    local CurrentCamera = workspace.CurrentCamera
+    local v2 = nil
+    local v3 = (1 / 0)
+
+    for i, j in a1 do
+        if j.hit and a4(j) and through(j.hit, a2.Origin, a2.Direction) then
+            v1 = CurrentCamera:WorldToViewportPoint(j.hit.Position)
+            Magnitude = (Vector2.new(v1.X, v1.Y) - a3).Magnitude
+
+            if Magnitude < v3 then
+                v2 = j
+                v3 = Magnitude
+            end
+        end
+    end
+
+    return v2
+end
+
+function u49:Destroy() -- Line: 223
+    self.model:Destroy()
+end
+
+return u49

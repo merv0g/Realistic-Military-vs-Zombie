@@ -1,0 +1,148 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ExplosionFX.ThermalBloom
+-- Decompile time: 5.26 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Lighting = game:GetService("Lighting")
+
+game:GetService("TweenService")
+
+local u29 = CFrame.Angles(0, 0, 1.5707963267948966)
+local v1 = {
+    On = function() -- Line: 15; upvalues: Lighting (val)
+        local v1
+
+        for i, j in {"ReaperThermal", "ThermalCC"} do
+            v1 = Lighting:FindFirstChild(j)
+
+            if v1 and v1:IsA("ColorCorrectionEffect") and v1.Enabled then
+                return true
+            end
+        end
+
+        return false
+    end,
+}
+
+local function part(a1, a2, a3, a4, a5) -- Line: 23; types: a1: userdata, a3: vector, a4: userdata, a5: number
+    local Part = Instance.new("Part")
+    local v1 = Color3.new(1, 1, 1)
+    local Neon = Enum.Material.Neon
+    Part.Shape = a2
+    Part.Size = a3
+    Part.CFrame = a4
+    Part.Color = v1
+    Part.Material = Neon
+    Part.Transparency = a5
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Parent = a1
+
+    return Part
+end
+
+local function tween(a1, a2, a3, a4)
+    -- Line: 31
+    -- upvalues: GamePause (val)
+    -- types: a1: userdata, a2: number, a3: table
+    local Tween = GamePause.Tween
+    local new = TweenInfo.new
+
+    Tween(a1, new(a2, a4 or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), a3):Play()
+end
+
+function v1.Play(a1, a2, a3)
+    -- Line: 35
+    -- upvalues: part (val), GamePause (val), u29 (val)
+    -- types: a1: userdata, a2: vector, a3: number
+    local Sine_3, Tween_7, new_7, v1, v2, v3
+    local v4 = math.clamp(a3, 4, 60)
+    local u8 = {}
+    local v5 = part(a1, Enum.PartType.Ball, Vector3.new(1, 1, 1) * v4 * 0.5, CFrame.new(a2 + Vector3.new(0, v4 * 0.2, 0)), 0)
+    local v6 = {Size = Vector3.new(1, 1, 1) * v4 * 2.2}
+
+    GamePause.Tween(v5, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v6):Play()
+
+    local Sine = Enum.EasingStyle.Sine
+    local Tween_2 = GamePause.Tween
+    local new_2 = TweenInfo.new
+
+    Tween_2(
+        v5,
+        new_2(1.4, Sine or Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Transparency = 1}
+    ):Play()
+
+    local PointLight = Instance.new("PointLight")
+    local v7 = Color3.new(1, 1, 1)
+    local v8 = math.min(v4 * 4, 60)
+    PointLight.Color = v7
+    PointLight.Range = v8
+    PointLight.Brightness = 10
+    PointLight.Shadows = false
+    PointLight.Parent = v5
+
+    GamePause.Tween(
+        PointLight,
+        TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Brightness = 0}
+    ):Play()
+
+    v6 = part(a1, Enum.PartType.Ball, Vector3.new(1, 1, 1) * v4, CFrame.new(a2 + Vector3.new(0, v4 * 0.3, 0)), 0.35)
+    v7 = {
+        Transparency = 1,
+        Size = Vector3.new(1, 1, 1) * v4 * 2.6,
+        CFrame = CFrame.new(a2 + Vector3.new(0, v4 * 1.4, 0)),
+    }
+
+    GamePause.Tween(v6, TweenInfo.new(3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v7):Play()
+
+    v7 = part(a1, Enum.PartType.Cylinder, Vector3.new(0.4, v4 * 1.8, v4 * 1.8), (CFrame.new(a2 + Vector3.new(0, 0.25, 0))) * u29, 0.15)
+    v8 = {Transparency = 1, Size = Vector3.new(0.4, v4 * 1.3, v4 * 1.3)}
+    local Sine_2 = Enum.EasingStyle.Sine
+    local Tween_5 = GamePause.Tween
+    local new_5 = TweenInfo.new
+
+    Tween_5(v7, new_5(7, Sine_2 or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v8):Play()
+    table.insert(u8, v5)
+    table.insert(u8, v6)
+    table.insert(u8, v7)
+
+    local v9, v10 = a1, a2
+
+    for i = 1, (math.clamp(math.floor(v4 / 2), 4, 14)) do
+        v1 = math.random() * 3.141592653589793 * 2
+        v2 = v4 * (0.3 + math.random() * 0.9)
+        v7 = part(v9, Enum.PartType.Ball, Vector3.new(1, 1, 1) * (0.8 + math.random() * 1.2), CFrame.new(v10 + Vector3.new(0, 1, 0)), 0)
+        v3 = {
+            CFrame = CFrame.new(v10 + Vector3.new(math.cos(v1) * v2, 0.4 + math.random() * v4 * 0.3, (math.sin(v1)) * v2)),
+        }
+
+        GamePause.Tween(v7, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v3):Play()
+
+        Sine_3 = Enum.EasingStyle.Sine
+        Tween_7 = GamePause.Tween
+        new_7 = TweenInfo.new
+
+        Tween_7(
+            v7,
+            new_7(4.2, Sine_3 or Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+            {Transparency = 1}
+        ):Play()
+
+        table.insert(u8, v7)
+    end
+
+    GamePause.Delay(
+        7.5,
+        function() -- Line: 57; upvalues: u8 (val)
+            for i, j in u8 do
+                j:Destroy()
+            end
+        end
+    )
+end
+
+return v1

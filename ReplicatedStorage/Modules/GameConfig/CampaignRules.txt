@@ -1,0 +1,230 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.CampaignRules
+-- Decompile time: 1.82 ms
+
+return {
+    Theater = "USA",
+    StartFunds = 2000,
+    InfestNear = {30, 45},
+    InfestFar = {45, 80},
+    InfestGZ = 100,
+    PressurePer = 7,
+    PressureGZ = 10,
+    PressureCut = 1.5,
+    MaxAttacks = {{Day = 1, N = 1}, {Day = 14, N = 2}},
+    FallInfest = 60,
+    PartialShare = 0.3333333333333333,
+    PartialDrop = 30,
+    FailRise = 10,
+    ConvoyDays = 5,
+    CollapseWindow = 4,
+    Requisition = {Funds = 600, Items = {M1151 = 1}, Squad = {"USMC_Rifle", "CONSCRIPTS"}},
+    Intel = {
+        Need = 4,
+        Chance = 0.3,
+        MinStars = 4,
+        Ids = {"I01", "I02", "I03", "I04", "I05", "I06", "I07", "I08"},
+    },
+    GroundZero = {
+        Op = "Metro",
+        Look = "Coastal",
+        Stars = 5,
+        Threat = 4,
+        Name = "GROUND ZERO",
+        Goal = "DESTROY THE OUTBREAK SOURCE",
+        Desc = "The source of the outbreak: a fortified full city, maximum horde and mutation. Win it and America is liberated.",
+    },
+    MaxOffers = 8,
+    MaxLiberation = 2,
+    MaxLiberationFront = 1,
+    MaxMajor = 1,
+    OptionalOffers = 2,
+    HoldFailRise = 20,
+    ConvoyMinWins = 2,
+    EarlyHoldMult = 0.8,
+    StarsFrom = {Infest = 34, Day = 10},
+    ModeOps = {
+        Liberation = {Coastal = "Liberation", Inland = "Inland", Fallback = "Liberation"},
+        Defense = {Coastal = "Breakwater", Inland = "Crossroads", Fallback = "Breakwater"},
+        Convoy = {Coastal = "Convoy", Inland = "Convoy", Fallback = "Convoy"},
+        Major = {Coastal = "FullCity", Inland = "FullCity", Fallback = "FullCity"},
+        Hold = {Coastal = "Breakwater", Inland = "Crossroads", Fallback = "Breakwater"},
+        Resupply = {Coastal = "Convoy", Inland = "Convoy", Fallback = "Convoy"},
+    },
+    CanyonOn = false,
+    CanyonOps = {
+        Defense = "CanyonGates",
+        Hold = "CanyonGates",
+        Convoy = "CanyonConvoy",
+        Resupply = "CanyonConvoy",
+        Liberation = "CanyonDemo",
+    },
+    AirThreatDays = {8, 16},
+    EventChance = 0.3,
+    Events = {
+        {Id = "Refugees", Weight = 3, Text = "REFUGEE CONVOY REACHED THE LINES: +$%d", Funds = 250},
+        {Id = "Cache", Weight = 2, Text = "SUPPLY CACHE RECOVERED: +%d RESEARCH SAMPLES", Samples = 4},
+        {Id = "Outbreak", Weight = 3, Text = "NEW OUTBREAK IN %s: INFESTATION +%d", Infest = 15},
+        {
+            Id = "Breakthrough",
+            Weight = 2,
+            Text = "HORDE BREAKTHROUGH AT %s: PRESSURE +%d",
+            Pressure = 35,
+        },
+        {Id = "Airdrop", Weight = 2, Text = "AIRDROP: +1 %s IN THE MOTOR POOL", Item = "M1278"},
+    },
+    Medals = {
+        PerRegion = 2,
+        PerDay = 0.5,
+        Won = 40,
+        WinTotal = 10,
+        PerWin = 1,
+        PerWin3Star = 1,
+        Win3Stars = 3,
+    },
+    Secure = {Base = 2, PerRegions = 4, Max = 8},
+    Cadre = {Max = 3, MaxRank = 5},
+    HallMax = 20,
+    ScriptFixedPay = false,
+    ScriptAltOn = false,
+    ScriptAlt = {
+        [2] = {
+            Id = "Bridgehead",
+            Op = "Bridgehead",
+            Mode = "Liberation",
+            Front = "West",
+            TwoFront = true,
+            Always = true,
+            OpensFront = "West",
+            Title = "OP. GOLDEN GATE - BRIDGEHEAD",
+            WinText = "BRIDGEHEAD: THE WEST COAST IS OPEN",
+            LossText = "THE WEST LANDING FAILED - THE BRIDGEHEAD GOES AGAIN",
+            Reward = {Funds = 1800, Samples = 65},
+        },
+    },
+    Script = {
+        {
+            Id = "FirstLight",
+            Op = "RailYard",
+            Mode = "Liberation",
+            Forced = true,
+            Front = "East",
+            TwoFront = true,
+            Title = "OP. FIRST LIGHT",
+            Desc = "The first landing of the war. Clear the three sectors of the rail yard - where the streets narrow, the horde will come at you.",
+            WinText = "FIRST LIGHT: THE RAIL YARD IS OURS",
+            LossText = "THE RAIL YARD IS STILL THEIRS - FIRST LIGHT GOES AGAIN",
+            Reward = {Funds = 1600, Samples = 60},
+            Radio = {
+                Start = {
+                    {
+                        3,
+                        "First Light, this is Command. The rail yard is yours to take - clear all three sectors, and watch the narrow streets.",
+                    },
+                },
+            },
+        },
+        {
+            Id = "GoldenGate",
+            Op = "RailYard",
+            Mode = "Liberation",
+            Forced = true,
+            Front = "West",
+            TwoFront = true,
+            Title = "OP. GOLDEN GATE",
+            WinText = "GOLDEN GATE: THE WEST FRONT IS OPEN",
+            LossText = "THE WEST LANDING FAILED - GOLDEN GATE GOES AGAIN",
+            Reward = {Funds = 1800, Samples = 65},
+            Radio = {
+                Start = {
+                    {
+                        3,
+                        "Golden Gate, Command. This is the second front - the Pacific fleet puts you ashore on the west coast. Take the district.",
+                    },
+                },
+            },
+        },
+        [4] = {
+            Id = "Gates",
+            Shelved = true,
+            Op = "CanyonGates",
+            Type = "CanyonGates",
+            Mode = "Hold",
+            Base = "Hold",
+            Forced = true,
+            Front = "West",
+            TwoFront = true,
+            WinText = "THE GATES HELD - COMBAT ENGINEERS RESEARCHED",
+            LossText = "THE PASSES ARE STILL OPEN - THE GATES MUST HOLD",
+            Lend = {Engineer = 1},
+            Gift = {Research = {"USMC_ENGINEERS"}},
+            Reward = {Samples = 50},
+            Radio = {
+                Start = {
+                    {
+                        3,
+                        "Division has attached one combat engineer squad to your task force. They go back after this operation.",
+                    },
+                    {
+                        12,
+                        "The horde masses in the east bowl. Blow the cliffs over two pass mouths - every wave has to come through the one you leave open.",
+                    },
+                },
+                Win = {
+                    {
+                        0,
+                        "The gates held. Division signs the combat engineers over to you - train your own squads in the Barracks.",
+                    },
+                },
+            },
+        },
+        {
+            Id = "Story3",
+            Op = "Siege",
+            Mode = "Story3",
+            Story = true,
+            Forced = true,
+            NoCarrier = false,
+            Flag = "Story3Done",
+            Front = "East",
+        },
+        [5] = {
+            Id = "Spooky",
+            Op = "Convoy",
+            Type = "Convoy",
+            Mode = "Resupply",
+            Base = "Resupply",
+            Front = "East",
+            TwoFront = true,
+            LossText = "THE COLUMN NEVER MADE IT - THE LINE NEEDS THAT CONVOY",
+            Lend = if not require(script.Parent:WaitForChild("Release")).AC130Enabled then
+                nil
+            else
+                {AC130U = 1},
+            Reward = {Samples = 80},
+            WinText = if not require(script.Parent:WaitForChild("Release")).AC130Enabled then
+                "LIFELINE DELIVERED - THE LINE HOLDS"
+            else
+                "LIFELINE DELIVERED - SPOOKY 41 RETURNS TO THE AIR FORCE",
+            Radio = {
+                Start = {
+                    {
+                        4,
+                        if not require(script.Parent:WaitForChild("Release")).AC130Enabled then
+                            "The column rolls out. Keep that road open - the line needs every truck."
+                        else
+                            "The Air Force lends us SPOOKY 41 for one orbit. Call it from AIR SUPPORT when the column needs it - it is free, and you only get one.",
+                    },
+                },
+                Win = {
+                    {
+                        0,
+                        if not require(script.Parent:WaitForChild("Release")).AC130Enabled then
+                            "Column's through. Good work, Commander."
+                        else
+                            "Column's through. Spooky is heading home - research the AC-130U if you want a gunship of your own.",
+                    },
+                },
+            },
+        },
+    },
+}

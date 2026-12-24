@@ -1,0 +1,233 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MortarCrewFX.Blast
+-- Decompile time: 6.94 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("Debris")
+
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+game:GetService("TweenService")
+
+local Parent = script.Parent.Parent
+local GFXBudget = require(Parent:WaitForChild("GFXBudget"))
+local GameFeel = require(Parent:WaitForChild("GameFeel"))
+local SoundController = require(Parent:WaitForChild("SoundController"))
+local u61 = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("BombBallistics"))
+local v1 = {}
+local u63 = {}
+local u64 = {}
+
+local function holder() -- Line: 31
+    return workspace:FindFirstChild("ClientFX") or workspace
+end
+
+local function puff(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 35
+    -- upvalues: GFXBudget (val), GamePause (val)
+    -- types: a1: vector, a2: number, a3: number, a4: userdata, a5: number, a6: number, a7: vector?, a8: number
+    if not GFXBudget.Take(a2, a8) then
+        return
+    end
+
+    local Attachment = Instance.new("Attachment")
+    local v1 = if not a7 then
+        CFrame.new(a1)
+    else
+        (CFrame.lookAt(a1, a1 + a7)) * CFrame.Angles(-1.5707963267948966, 0, 0)
+    Attachment.WorldCFrame = v1
+    Attachment.Parent = workspace.Terrain
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.LightInfluence = 1
+    ParticleEmitter.Color = ColorSequence.new(a4)
+    ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, a3), (NumberSequenceKeypoint.new(1, a3 * 3.2))})
+    ParticleEmitter.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.45), (NumberSequenceKeypoint.new(1, 1))})
+    ParticleEmitter.Lifetime = NumberRange.new(a8 * 0.6, a8)
+    ParticleEmitter.Speed = NumberRange.new(a5 * 0.5, a5)
+    ParticleEmitter.SpreadAngle = Vector2.new(a6, a6)
+    ParticleEmitter.Drag = 2.5
+    ParticleEmitter.Acceleration = Vector3.new(0, 1.2000000476837158, 0)
+    ParticleEmitter.RotSpeed = NumberRange.new(-40, 40)
+    ParticleEmitter.Parent = Attachment
+
+    ParticleEmitter:Emit((math.max(1, (math.floor(a2 * (GFXBudget.Scale()))))))
+    GamePause.AddItem(Attachment, a8 + 0.5)
+end
+
+function v1.Launch(a1) -- Line: 55; upvalues: puff (val), GameFeel (val)
+    local muzzleW = a1.muzzleW
+    local boreW = a1.boreW
+    local baseW = a1.baseW
+
+    if muzzleW and boreW and baseW then
+        puff(muzzleW + boreW * 0.3, 8, 0.9, Color3.fromRGB(205, 200, 188), 9, 14, boreW, 2.4)
+        puff(baseW, 14, 1.2, Color3.fromRGB(150, 136, 112), 11, 80, Vector3.new(0, 1, 0), 1.6)
+
+        local CurrentCamera = workspace.CurrentCamera
+
+        if CurrentCamera and (CurrentCamera.CFrame.Position - baseW).Magnitude < 45 then
+            GameFeel.Kick(0.18)
+        end
+    end
+end
+
+local function toss(a1, a2, a3)
+    -- Line: 66
+    -- upvalues: u63 (val), GamePause (val)
+    -- types: a1: userdata, a2: vector, a3: vector
+    a1.Anchored = false
+    a1.CanCollide = true
+    a1.CanQuery = false
+    a1.CanTouch = false
+    a1.Massless = false
+    a1.CustomPhysicalProperties = PhysicalProperties.new(0.4, 0.6, 0.1)
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    a1.Parent = ClientFX
+    a1.AssemblyLinearVelocity = a2
+    a1.AssemblyAngularVelocity = a3
+
+    table.insert(u63, a1)
+
+    while true do
+        if not (#u63 > 36) then
+            break
+        end
+
+        table.remove(u63, 1):Destroy()
+    end
+
+    GamePause.Delay(
+        22,
+        function() -- Line: 76; upvalues: a1 (val), GamePause (upval), u63 (upval)
+            if a1.Parent then
+                a1.Anchored = true
+                GamePause.Tween(
+                    a1,
+                    TweenInfo.new(1.5),
+                    {Transparency = 1}
+                ):Play()
+
+                GamePause.AddItem(a1, 1.6)
+            end
+
+            local v1 = table.find(u63, a1)
+
+            if v1 then
+                table.remove(u63, v1)
+            end
+        end
+    )
+end
+
+function v1.Increments(a1) -- Line: 87; upvalues: GFXBudget (val), toss (val); types: a1: vector
+    local Fabric, Part
+
+    if GFXBudget.Low() then
+        return
+    end
+
+    for i = 1, 2 do
+        Part = Instance.new("Part")
+        Fabric = Enum.Material.Fabric
+        Part.Name = "ChargeIncrement"
+        Part.Size = Vector3.new(0.30000001192092896, 0.10000000149011612, 0.4000000059604645)
+        Part.Material = Fabric
+        Part.Color = Color3.fromRGB(176, 156, 108)
+        Part.CFrame = (CFrame.new(a1 + Vector3.new(0, i * 0.1, 0)))
+            * CFrame.Angles(math.random() * 6, math.random() * 6, 0)
+
+        toss(Part, Vector3.new(math.random() * 4 - 2, 3 + math.random() * 2, (math.random()) * 4 - 2), (Vector3.new(math.random() * 8 - 4, math.random() * 8 - 4, (math.random()) * 8 - 4)))
+    end
+end
+
+function v1.Canister(a1, a2) -- Line: 99; upvalues: toss (val); types: a1: vector, a2: vector
+    local Part = Instance.new("Part")
+    local Cylinder = Enum.PartType.Cylinder
+    Part.Name = "EmptyCanister"
+    Part.Shape = Cylinder
+    Part.Size = Vector3.new(1.2999999523162842, 0.3799999952316284, 0.3799999952316284)
+    local v1 = Color3.fromRGB(30, 31, 30)
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    Part.Color = v1
+    Part.Material = SmoothPlastic
+    Part.CFrame = (CFrame.new(a1))
+        * CFrame.Angles(0, math.random() * 6, 1.5707963267948966)
+    v1 = Vector3.new(a2.X, 0, a2.Z)
+
+    toss(Part, (if not (0.01 < v1.Magnitude) then Vector3.new(1, 0, 0) else v1.Unit) * (5 + math.random() * 3) + Vector3.new(0, 6, 0), (Vector3.new(math.random() * 10 - 5, 0, (math.random()) * 10 - 5)))
+end
+
+function v1.Illum(a1, a2, a3, a4, a5)
+    -- Line: 109
+    -- upvalues: u64 (val)
+    -- types: a1: vector, a2: vector, a3: vector, a4: number, a5: number
+    local Part = Instance.new("Part")
+    local Cylinder = Enum.PartType.Cylinder
+    Part.Name = "IllumRound"
+    Part.Shape = Cylinder
+    Part.Size = Vector3.new(1.5, 0.3400000035762787, 0.3400000035762787)
+    local v1 = Color3.fromRGB(236, 236, 228)
+    local Metal = Enum.Material.Metal
+    Part.Color = v1
+    Part.Material = Metal
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    v1 = Instance.new("Attachment")
+    local Attachment = Instance.new("Attachment")
+    v1.Position = Vector3.new(-0.699999988079071, 0.20000000298023224, 0)
+    Attachment.Position = Vector3.new(-0.699999988079071, -0.20000000298023224, 0)
+    v1.Parent = Part
+    Attachment.Parent = Part
+    local Trail = Instance.new("Trail")
+    Trail.Attachment0 = v1
+    Trail.Attachment1 = Attachment
+    Trail.FaceCamera = true
+    Trail.Lifetime = 1.2
+    local v2 = ColorSequence.new(Color3.fromRGB(235, 232, 222))
+    local v3 = NumberSequence.new(0.45, 1)
+    Trail.Color = v2
+    Trail.Transparency = v3
+    Trail.WidthScale = NumberSequence.new(1, 3)
+    Trail.Parent = Part
+    Part.CFrame = CFrame.new(a1)
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    Part.Parent = ClientFX
+
+    table.insert(
+        u64,
+        {
+            part = Part,
+            origin = a1,
+            v0 = a3,
+            t0 = a4,
+            pop = math.max(a5, 0.1) * 0.78,
+        }
+    )
+end
+
+function v1.Step() -- Line: 127; upvalues: GamePause (val), u64 (val), u61 (val), puff (val), SoundController (val)
+    local v1, v2, v3, v4
+    local v5 = GamePause.ServerNow()
+
+    for i = #u64, 1, -1 do
+        v1 = u64[i]
+        v2 = v5 - v1.t0
+        v3 = u61.Position(v1.origin, v1.v0, (math.max(v2, 0)))
+
+        if not (v1.pop <= v2) then
+            v4 = u61.Velocity(v1.v0, v2)
+            v1.part.CFrame = (CFrame.lookAt(v3, v3 + v4))
+                * CFrame.Angles(0, 1.5707963267948966, 0)
+        else
+            table.remove(u64, i)
+            puff(v3, 6, 1.4, Color3.fromRGB(240, 238, 230), 6, 180, nil, 1.6)
+            SoundController.PlayAtPosition("MortarLaunch", v3, 0.35, 0.1)
+            v1.part:Destroy()
+        end
+    end
+end
+
+return v1

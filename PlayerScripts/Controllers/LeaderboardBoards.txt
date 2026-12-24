@@ -1,0 +1,459 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.LeaderboardBoards
+-- Decompile time: 14.74 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+local v1 = (ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")
+local LeaderboardConfig = require(v1:WaitForChild("LeaderboardConfig"))
+local CoopConfig = require(v1:WaitForChild("CoopConfig"))
+v1 = {}
+local u49 = LeaderboardConfig.PPS or 40
+local u55 = Color3.fromRGB(14, 18, 16)
+local u61 = Color3.fromRGB(24, 30, 27)
+local u67 = Color3.fromRGB(232, 190, 80)
+local u73 = Color3.fromRGB(225, 230, 220)
+local u79 = Color3.fromRGB(130, 140, 130)
+local u84 = Color3.fromRGB(40, 70, 50)
+
+local function label(a1, a2, a3, a4, a5, a6, a7, a8, a9)
+    -- Line: 23
+    -- upvalues: u73 (val)
+    -- types: a1: userdata, a2: string, a3: number, a4: number, a5: number, a6: number, a7: number, a8: userdata?
+    local TextLabel = Instance.new("TextLabel")
+    local GothamBold = Enum.Font.GothamBold
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Text = a2
+    TextLabel.Font = GothamBold
+    TextLabel.TextSize = a7
+    local Left = a9 or Enum.TextXAlignment.Left
+    local AtEnd = Enum.TextTruncate.AtEnd
+    TextLabel.TextColor3 = a8 or u73
+    TextLabel.TextXAlignment = Left
+    TextLabel.TextTruncate = AtEnd
+    local v1 = UDim2.fromOffset(a3, a4)
+    local v2 = UDim2.fromOffset(a5, a6)
+    TextLabel.Position = v1
+    TextLabel.Size = v2
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+local function panel(a1, a2, a3)
+    -- Line: 31
+    -- upvalues: u55 (val), LeaderboardConfig (val), u49 (val), LocalPlayer (val), u67 (val)
+    -- types: a1: string, a2: Vector2, a3: userdata
+    local LeaderboardBoards = workspace:FindFirstChild("LeaderboardBoards") or Instance.new("Folder")
+    local _workspace = workspace
+    LeaderboardBoards.Name = "LeaderboardBoards"
+    LeaderboardBoards.Parent = _workspace
+    local Part = Instance.new("Part")
+    Part.Name = a1
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CastShadow = false
+    local v1 = Vector3.new(a3.X, a3.Y, 0.4)
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    Part.Size = v1
+    Part.CFrame = a2
+    Part.Color = u55
+    Part.Material = SmoothPlastic
+    Part.Parent = LeaderboardBoards
+
+    if LeaderboardConfig.HangTo then
+        local Metal, Part_2, v2, v3, v4, v5, v6
+
+        for i, j in {-0.35, 0.35} do
+            v2 = a2 * CFrame.new(j * a3.X, a3.Y / 2, 0)
+            v3 = LeaderboardConfig.HangTo + workspace.CommandBaseLobby.Origin.Position.Y
+                - v2.Position.Y
+
+            if v3 > 0 then
+                Part_2 = Instance.new("Part")
+                Part_2.Name = "Rod"
+                Part_2.Anchored = true
+                Part_2.CanCollide = false
+                Part_2.CanQuery = false
+                Part_2.CastShadow = false
+                v4 = Vector3.new(0.25, v3, 0.25)
+                v5 = CFrame.new(v2.Position + Vector3.new(0, v3 / 2, 0))
+                v6 = Color3.fromRGB(60, 64, 62)
+                Metal = Enum.Material.Metal
+                Part_2.Size = v4
+                Part_2.CFrame = v5
+                Part_2.Color = v6
+                Part_2.Material = Metal
+                Part_2.Parent = LeaderboardBoards
+            end
+        end
+    end
+
+    local v7 = Instance.new("SurfaceGui")
+    v1 = "LB_" .. a1
+    local Front = Enum.NormalId.Front
+    v7.Name = v1
+    v7.Adornee = Part
+    v7.Face = Front
+    v7.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+    v7.PixelsPerStud = u49
+    v7.LightInfluence = 0
+    v7.ResetOnSpawn = false
+    v7.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    local Frame = Instance.new("Frame")
+    Frame.Size = (UDim2.fromScale(1, 1))
+    Frame.BackgroundColor3 = u55
+    Frame.BorderSizePixel = 0
+    Frame.Parent = v7
+    v7 = Instance.new("UIStroke")
+    v7.Color = u67
+    v7.Thickness = 6
+    v7.Parent = Frame
+
+    return Frame
+end
+
+local function list(a1) -- Line: 61; upvalues: HttpService (val), ReplicatedStorage (val); types: a1: string
+    local success, err = pcall(HttpService.JSONDecode, HttpService, ReplicatedStorage:FindFirstChild("Leaderboards") and ReplicatedStorage.Leaderboards:GetAttribute(a1) or "[]")
+
+    if success and type(err) == "table" then
+        return err
+    end
+
+    return {}
+end
+
+local function fmt(a1) -- Line: 66; types: a1: number
+    local v1, v2
+    local v3 = tostring((math.floor(a1)))
+
+    repeat
+        v1, v2 = v3:gsub("^(%d+)(%d%d%d)", "%1,%2")
+        v3 = v1
+    until v2 == 0
+
+    return v3
+end
+
+local function supporters() -- Line: 72; upvalues: list (val), LeaderboardConfig (val), LocalPlayer (val)
+    local v1 = {}
+
+    for i, j in list("Donors") do
+        if LeaderboardConfig.SupporterMin <= (j.S or 0) then
+            v1[j.U] = true
+        end
+    end
+
+    if LeaderboardConfig.SupporterMin <= (LocalPlayer:GetAttribute("LB_Donors") or 0) then
+        v1[LocalPlayer.UserId] = true
+    end
+
+    return v1
+end
+
+local u90 = {}
+local u91 = nil
+
+local function drawBoard(a1)
+    -- Line: 82
+    -- upvalues: list (val), supporters (val), CoopConfig (val), fmt (val), LocalPlayer (val), u67 (val), u73 (val)
+    -- upvalues: ReplicatedStorage (val), LeaderboardConfig (val)
+    local Key, v1, v2, v3, v4, v5, v6
+    local v7 = list(a1.b.Key)
+    local v8 = supporters()
+    local v9 = nil
+    local v10 = nil
+
+    for i, j in a1.rows, v9, v10 do
+        v6 = v7[i]
+
+        if not v6 then
+            v1 = if i ~= 1 then "" else "No entries yet"
+            j.Text = v1
+        else
+            v1 = if a1.b.Key ~= "Rank" then
+                ""
+            else
+                "  [" .. (CoopConfig.RankOf(v6.S)) .. "]"
+            v3 = fmt(v6.S or 0)
+            v4 = v6.N or "?"
+            v5 = if not v8[v6.U] then "" else "  SUPPORTER"
+            j.Text = ("#%d   %s   %s%s%s"):format(i, v3, v4, v5, v1)
+            v2 = if v6.U ~= LocalPlayer.UserId then
+                if not (i <= 3) then u73 else Color3.fromRGB(255, 225, 140)
+            else
+                u67
+            j.TextColor3 = v2
+        end
+    end
+
+    local v11 = LocalPlayer:GetAttribute("LB_" .. Key) or 0
+    v9 = "100+"
+
+    for k, n in v7 do
+        if n.U == LocalPlayer.UserId then
+            v9 = "#" .. k
+            break
+        end
+    end
+
+    if v11 <= 0 then
+        v9 = "-"
+    end
+
+    v7 = if Key ~= "Rank" then "" else "  [" .. (CoopConfig.RankOf(v11)) .. "]"
+    v12.own.Text = ("YOU  %s   %s %s   %s%s%s"):format(v9, fmt(v11), v12.b.Unit, LocalPlayer.Name, if not v8[LocalPlayer.UserId] then "" else "  SUPPORTER", v7)
+    local Leaderboards = ReplicatedStorage:FindFirstChild("Leaderboards")
+        and ReplicatedStorage.Leaderboards:GetAttribute("At")
+    v12.stamp.Text = if not Leaderboards then
+        "Loading the global board..."
+    else
+        "Global top " .. LeaderboardConfig.Show .. " - refreshed every 5 min"
+end
+
+local function drawDonate()
+    -- Line: 104
+    -- upvalues: u91 (ref), list (val), fmt (val), LocalPlayer (val), u67 (val), u73 (val), LeaderboardConfig (val)
+    local v1, v2, v3, v4
+
+    if not u91 then
+        return
+    end
+
+    local Donors = list("Donors")
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in u91.rows, v5, v6 do
+        v3 = Donors[i]
+
+        if not v3 then
+            v4 = if i ~= 1 then "" else "Be the first supporter!"
+        else
+            v1 = v3.N or "?"
+            v2 = fmt(v3.S or 0)
+            v4 = ("#%d  %s   %s R$"):format(i, v1, v2)
+        end
+
+        j.Text = v4
+        v4 = if not v3 then u73 else if v3.U ~= LocalPlayer.UserId then u73 else u67
+        j.TextColor3 = v4
+    end
+
+    local v7 = LocalPlayer:GetAttribute("LB_Donors") or 0
+    local own = u91.own
+    v5 = if not (v7 > 0) then
+        ("Donate %d R$ or more in total for the SUPPORTER tag"):format(LeaderboardConfig.SupporterMin)
+    else
+        ("You donated %s R$ in total%s - thank you!"):format(fmt(v7), if not (LeaderboardConfig.SupporterMin <= v7) then "" else " (SUPPORTER)")
+    own.Text = v5
+end
+
+local function redraw() -- Line: 116; upvalues: u90 (val), drawBoard (val), drawDonate (val)
+    for i, j in u90 do
+        drawBoard(j)
+    end
+
+    drawDonate()
+end
+
+local function build(a1)
+    -- Line: 121
+    -- upvalues: LeaderboardConfig (val), u49 (val), panel (val), label (val), u67 (val), u79 (val), u84 (val)
+    -- upvalues: u90 (val), u73 (val), u61 (val), MarketplaceService (val), LocalPlayer (val), u91 (ref)
+    -- types: a1: Vector2
+    local Frame, GothamBlack, Position_2, Show, TextButton, v1, v2, v3, v4, v5, v6, v7, v8
+    local BoardSize = LeaderboardConfig.BoardSize
+    local v9 = BoardSize.X * u49
+    local v10 = BoardSize.Y * u49
+    local v11 = nil
+    local v12 = nil
+    local v13 = a1
+
+    for i, j in LeaderboardConfig.Boards, v11, v12 do
+        Position_2 = (v13 * CFrame.new(j.Offset)).Position
+        v1 = panel(j.Key, CFrame.lookAt(Position_2, Position_2 + (j.Facing or LeaderboardConfig.BoardFacing)), BoardSize)
+
+        label(v1, j.Title, 0, 18, v9, 56, 46, u67, Enum.TextXAlignment.Center)
+
+        v8 = label(v1, "", 0, 76, v9, 26, 20, u79, Enum.TextXAlignment.Center)
+        v2 = {}
+        v3 = LeaderboardConfig.Show // 2
+        Show = LeaderboardConfig.Show
+
+        for k = 1, Show do
+            v6 = (k - 1) // v3
+            v7 = (k - 1) % v3
+
+            table.insert(v2, (label(v1, "", 24 + v6 * (v9 / 2), 110 + v7 * 24, v9 / 2 - 36, 24, 21)))
+        end
+
+        Frame = Instance.new("Frame")
+        Frame.BackgroundColor3 = u84
+        Frame.BorderSizePixel = 0
+        v4 = UDim2.fromOffset(16, v10 - 84)
+        v5 = UDim2.fromOffset(v9 - 32, 64)
+        Frame.Position = v4
+        Frame.Size = v5
+        Frame.Parent = v1
+        v4 = label(Frame, "", 16, 0, v9 - 64, 64, 26, u67)
+
+        table.insert(
+            u90,
+            {b = j, rows = v2, own = v4, stamp = v8}
+        )
+    end
+
+    local Donate = LeaderboardConfig.Donate
+
+    if Donate.Enabled == false then
+        return
+    end
+
+    local Position = (v13 * CFrame.new(Donate.Offset)).Position
+    local v14 = panel("Donate", CFrame.lookAt(Position, Position + Donate.Facing), Donate.Size)
+    v9 = Donate.Size.X * u49
+
+    label(v14, "SUPPORT THE GAME", 0, 18, v9, 56, 46, u67, Enum.TextXAlignment.Center)
+    label(v14, "A pure donation - no in-game reward. Thank you, Commander!", 0, 76, v9, 26, 20, u79, Enum.TextXAlignment.Center)
+
+    local v15 = (v9 - 48 - 48) / 5
+    v12 = nil
+    local v16 = nil
+
+    for n, m in LeaderboardConfig.Donations, v12, v16 do
+        TextButton = Instance.new("TextButton")
+        v2 = UDim2.fromOffset(24 + (n - 1) * (v15 + 12), 118)
+        v3 = UDim2.fromOffset(v15, 76)
+        TextButton.Position = v2
+        TextButton.Size = v3
+        GothamBlack = Enum.Font.GothamBlack
+        v4 = 0 < m.Id
+        TextButton.Font = GothamBlack
+        TextButton.TextSize = 28
+        TextButton.TextColor3 = u73
+        TextButton.AutoButtonColor = v4
+        TextButton.BackgroundColor3 = if not (0 < m.Id) then u61 else Color3.fromRGB(28, 132, 70)
+        v2 = if not (0 < m.Id) then
+            ("%d R$\nSOON"):format(m.Amount)
+        else
+            ("%d R$"):format(m.Amount)
+        TextButton.Text = v2
+        TextButton.Parent = v14
+        Instance.new("UICorner").Parent = TextButton
+
+        TextButton.Activated:Connect(function()
+            -- Line: 157
+            -- upvalues: m (val), MarketplaceService (upval), LocalPlayer (upval)
+            if 0 < m.Id then
+                pcall(MarketplaceService.PromptProductPurchase, MarketplaceService, LocalPlayer, m.Id)
+            end
+        end)
+    end
+
+    label(v14, "TOP SUPPORTERS", 24, 214, v9 - 48, 40, 32, u67)
+
+    v15 = {}
+    local TopSupporters = LeaderboardConfig.TopSupporters
+
+    for i5 = 1, TopSupporters do
+        table.insert(v15, (label(v14, "", 24, (i5 - 1) * 26 + 256, v9 - 48, 26, 21)))
+    end
+
+    u91 = {
+        rows = v15,
+        own = label(v14, "", 24, Donate.Size.Y * u49 - 70, v9 - 48, 50, 22, u67),
+    }
+end
+
+local function banner(a1, a2)
+    -- Line: 168
+    -- upvalues: label (val), u67 (val), u55 (val), LocalPlayer (val), TweenService (val), LeaderboardConfig (val)
+    -- types: a1: string, a2: number
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "DonationBanner"
+    ScreenGui.DisplayOrder = 80
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.IgnoreGuiInset = true
+    local v1 = label(ScreenGui, ("%s donated %d R$!"):format(a1, a2), 0, 0, 0, 0, 30, u67, Enum.TextXAlignment.Center)
+    local v2 = Vector2.new(0.5, 0)
+    local v3 = UDim2.new(0.5, 0, 0, -70)
+    local v4 = UDim2.fromOffset(640, 60)
+    v1.AnchorPoint = v2
+    v1.Position = v3
+    v1.Size = v4
+    v1.BackgroundTransparency = 0.15
+    v1.BackgroundColor3 = u55
+    Instance.new("UICorner").Parent = v1
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+    TweenService:Create(
+        v1,
+        TweenInfo.new(0.4, Enum.EasingStyle.Back),
+        {Position = UDim2.new(0.5, 0, 0, 70)}
+    ):Play()
+
+    task.delay(
+        LeaderboardConfig.BannerTime,
+        function() -- Line: 177; upvalues: ScreenGui (val)
+            ScreenGui:Destroy()
+        end
+    )
+end
+
+local function init()
+    -- Line: 180
+    -- upvalues: build (val), u90 (val), drawBoard (val), drawDonate (val), ReplicatedStorage (val), redraw (val)
+    -- upvalues: LocalPlayer (val), banner (val)
+    local CommandBaseLobby = workspace:WaitForChild("CommandBaseLobby", 30)
+    local Origin = CommandBaseLobby and CommandBaseLobby:WaitForChild("Origin", 10)
+
+    if Origin and Origin:IsA("BasePart") then
+        build(Origin.CFrame)
+
+        for i, j in u90 do
+            drawBoard(j)
+        end
+
+        drawDonate()
+    end
+
+    local Leaderboards = ReplicatedStorage:WaitForChild("Leaderboards", 60)
+
+    if Leaderboards then
+        Leaderboards.AttributeChanged:Connect(redraw)
+    end
+
+    LocalPlayer.AttributeChanged:Connect(function(a1)
+        -- Line: 189
+        -- upvalues: u90 (upval), drawBoard (upval), drawDonate (upval)
+        -- types: a1: string
+        if a1:sub(1, 3) == "LB_" then
+            for i, j in u90 do
+                drawBoard(j)
+            end
+
+            drawDonate()
+        end
+    end)
+
+    local DonationEvent = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("DonationEvent", 60)
+
+    if DonationEvent then
+        DonationEvent.OnClientEvent:Connect(function(a1, a2, a3) -- Line: 191; upvalues: banner (upval)
+            if a1 == "Banner" then
+                banner(tostring(a2), tonumber(a3) or 0)
+            end
+        end)
+    end
+end
+
+function v1.Init() -- Line: 194; upvalues: init (val)
+    task.spawn(init)
+end
+
+return v1

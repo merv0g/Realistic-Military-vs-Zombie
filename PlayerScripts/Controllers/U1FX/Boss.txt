@@ -1,0 +1,196 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.U1FX.Boss
+-- Decompile time: 5.60 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("RunService")
+
+local GameState = game:GetService("ReplicatedStorage"):WaitForChild("GameState")
+local v1 = {}
+local u30 = nil
+local u31 = {}
+local u32 = nil
+local u33 = nil
+local u34 = nil
+local u35 = nil
+
+local function make(a1)
+    -- Line: 16
+    -- upvalues: u30 (ref), u31 (val), u34 (ref), u33 (ref), u32 (ref)
+    -- types: a1: userdata
+    local Part_2
+    local Part = Instance.new("Part")
+    Part.Name = "BossAnchor"
+    Part.Size = Vector3.new(1, 1, 1)
+    Part.Transparency = 1
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Parent = a1
+    u30 = Part
+
+    for i = 1, 6 do
+        Part_2 = Instance.new("Part")
+        Part_2.Shape = Enum.PartType.Ball
+        Part_2.Name = "WeakPoint"
+        Part_2.Size = Vector3.new(2.4000000953674316, 2.4000000953674316, 2.4000000953674316)
+        Part_2.Anchored = true
+        Part_2.CanCollide = false
+        Part_2.CanQuery = false
+        Part_2.CanTouch = false
+        Part_2.CastShadow = false
+        Part_2.Parent = a1
+        u31[i] = Part_2
+    end
+
+    u34 = Instance.new("BillboardGui")
+    local v1 = u34
+    local v2 = u34
+    local v3 = u34
+    u34.Size = (UDim2.fromOffset(280, 46))
+    v1.StudsOffset = Vector3.new(0, 30, 0)
+    v2.AlwaysOnTop = true
+    v3.MaxDistance = 2500
+    v1 = u34
+    u34.Adornee = Part
+    v1.Parent = Part
+    u33 = Instance.new("TextLabel")
+    v1 = u33
+    u33.Size = (UDim2.new(1, 0, 0, 22))
+    v1.BackgroundTransparency = 1
+    local v4 = u33
+    v1 = u33
+    v2 = u33
+    v3 = u33
+    local GothamBlack = Enum.Font.GothamBlack
+    local v5 = Color3.fromRGB(235, 200, 255)
+    v4.Font = GothamBlack
+    v1.TextSize = 16
+    v2.TextColor3 = v5
+    v3.TextStrokeTransparency = 0.3
+    u33.Parent = u34
+    local Frame = Instance.new("Frame")
+    v4 = UDim2.fromOffset(0, 26)
+    v1 = UDim2.new(1, 0, 0, 12)
+    Frame.Position = v4
+    Frame.Size = v1
+    Frame.BackgroundColor3 = (Color3.fromRGB(20, 10, 24))
+    Frame.BorderSizePixel = 0
+    Frame.Parent = u34
+    u32 = Instance.new("Frame")
+    v4 = u32
+    v1 = u32
+    v2 = u32
+    v3 = UDim2.fromScale(1, 1)
+    local v6 = Color3.fromRGB(170, 60, 200)
+    v4.Size = v3
+    v1.BackgroundColor3 = v6
+    v2.BorderSizePixel = 0
+    u32.Parent = Frame
+end
+
+local function show(a1) -- Line: 45; upvalues: u30 (ref), u34 (ref), u31 (val); types: a1: boolean
+    if not u30 then
+        return
+    end
+
+    u34.Enabled = a1
+    local v1 = nil
+    local v2 = nil
+
+    for i, j in u31, v1, v2 do
+        j.Transparency = if not a1 then 1 else 0
+    end
+end
+
+function v1.Init(a1)
+    -- Line: 51
+    -- upvalues: make (val), u30 (ref), u34 (ref), u31 (val), GamePause (val), GameState (val), u35 (ref), u32 (ref)
+    -- upvalues: u33 (ref)
+    -- types: a1: userdata
+    make(a1)
+
+    if u30 then
+        u34.Enabled = false
+
+        for i, j in u31 do
+            j.Transparency = 1
+        end
+    end
+
+    GamePause.Heartbeat:Connect(function(a1)
+        -- Line: 54
+        -- upvalues: GameState (upval), u35 (upval), u30 (upval), u34 (upval), u31 (upval), GamePause (upval)
+        -- upvalues: u32 (upval), u33 (upval)
+        local Neon, new, v1, v2, v3, v4
+        local Attribute = GameState:GetAttribute("BossPos")
+
+        if typeof(Attribute) ~= "Vector3" then
+            if u35 then
+                u35 = nil
+
+                if not u30 then
+                    return
+                end
+
+                u34.Enabled = false
+
+                for m, i5 in u31 do
+                    i5.Transparency = 1
+                end
+            end
+
+            return
+        end
+
+        if not u35 then
+            u35 = Attribute
+
+            if u30 then
+                u34.Enabled = true
+
+                for i, j in u31 do
+                    j.Transparency = 0
+                end
+            end
+        end
+
+        u35 = u35:Lerp(Attribute, (math.min(1, a1 * 3)))
+        local v5 = u35
+        local v6 = tonumber((GameState:GetAttribute("BossHP"))) or 0
+        local v7 = tonumber((GameState:GetAttribute("BossPhase"))) or 1
+        local v8 = GameState:GetAttribute("BossSacs") == true
+        local v9 = GamePause.Now()
+        u30.CFrame = CFrame.new(v5.X, 12, v5.Z)
+        u32.Size = UDim2.fromScale(math.clamp(v6, 0, 1), 1)
+        local v10 = u32
+        local v11 = if not v8 then Color3.fromRGB(170, 60, 200) else Color3.fromRGB(150, 255, 60)
+        v10.BackgroundColor3 = v11
+        u33.Text = if not (v6 <= 0) then
+            if not v8 then ("BROOD MOTHER  -  PHASE %d"):format(v7) else "WEAK POINTS EXPOSED - FIRE!"
+        else
+            "BROOD MOTHER DOWN"
+        v11 = nil
+        local v12 = nil
+
+        for k, n in u31, v11, v12 do
+            v7 = k / 6 * 2 * 3.141592653589793 + v9 * 0.15
+            v1 = if not v8 then 0.75 else math.sin(v9 * 9 + k) * 0.25 + 1
+            n.Size = Vector3.new(2.4000000953674316, 2.4000000953674316, 2.4000000953674316) * v1
+            v2 = if not v8 then Color3.fromRGB(90, 40, 100) else Color3.fromRGB(150, 255, 60)
+            n.Color = v2
+            Neon = if not v8 then Enum.Material.Pebble else Enum.Material.Neon
+            n.Material = Neon
+            new = CFrame.new
+            v3 = v5.X + math.cos(v7) * 5.5
+            v4 = (k % 3 - 1) * 2.2 + 12
+            n.CFrame = new(v3, v4, v5.Z + math.sin(v7) * 5.5)
+
+            if v6 <= 0 then
+                n.Transparency = 1
+            end
+        end
+    end)
+end
+
+return v1

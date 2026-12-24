@@ -1,0 +1,314 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroAirAssault.Air.Strikes.Finale
+-- Decompile time: 11.69 ms
+
+local Parent = script.Parent.Parent.Parent.Parent
+local Craft = require((Parent:WaitForChild("IntroBarrage")):WaitForChild("Craft"))
+local ExplosionFX = require(Parent:WaitForChild("ExplosionFX"))
+local Flight = require(script.Parent.Parent.Parent:WaitForChild("Flight"))
+local v1 = {}
+local new = Vector3.new
+local new_2 = CFrame.new
+local u39 = Color3.fromRGB(236, 243, 246)
+local u44 = Color3.fromRGB(186, 206, 210)
+local u45 = {}
+local v2 = {26.9, Vector3.new(-884, 0, -128), Vector3.new(-856, 0, -133), 12}
+local v3 = {27.9, Vector3.new(-806, 0, -60), Vector3.new(-798, 0, -10), 14}
+local v4 = {29, Vector3.new(-802, 0, 10), Vector3.new(-796, 0, 70), 14}
+u45[1] = v2
+u45[2] = v3
+u45[3] = v4
+local u65 = Color3.fromRGB(190, 172, 134)
+local GoreFX = Parent:FindFirstChild("GoreFX")
+local u73 = if not GoreFX then nil else require(GoreFX)
+
+function v1.Add(a1)
+    -- Line: 27
+    -- upvalues: u39 (val), u44 (val), new (val), u65 (val), u73 (val), Parent (val), Flight (val), u45 (val)
+    -- upvalues: new_2 (val), Craft (val), ExplosionFX (val)
+    local v1, v2, v3
+    pcall((require((script.Parent:WaitForChild("Backdrop")))).Add, a1)
+    pcall((require((script.Parent:WaitForChild("DoorGun")))).Add, a1)
+
+    local at = a1.at
+    local sfx = a1.sfx
+    local shake = a1.shake
+    local launch = a1.launch
+    local boom = a1.boom
+    local horde = a1.horde
+    local groundY = a1.groundY
+    local AK = a1.AK
+    local run = a1.run
+
+    local function splash(a1)
+        -- Line: 31
+        -- upvalues: boom (val), u39 (upval), u44 (upval), new (upval)
+        -- types: a1: vector
+        local v1, v2, v3, v4, v5, v6, v7
+        boom:grow(a1 + Vector3.new(0, 0.6000000238418579, 0), 1.2, 5.5, u39, u44, 0.05, 1, 0.75, 10, Enum.Material.SmoothPlastic)
+        boom:grow(a1 + Vector3.new(0, 0.20000000298023224, 0), 1, 8, u44, u44, 0.25, 1, 1.1, 0, Enum.Material.SmoothPlastic, true)
+
+        for i = 1, 10 do
+            v4 = i * 0.63
+            v5 = a1 + Vector3.new(0, 0.4000000059604645, 0)
+            v6 = i % 3 * 0.12 + 0.3
+            v7 = u39
+            v1 = math.cos(v4) * 6
+            v2 = i % 4 * 6 + 16
+            v3 = (math.sin(v4)) * 6
+
+            boom:chunk(v5, v6, v7, (new(v1, v2, v3)))
+        end
+    end
+
+    at(
+        26.4,
+        function(a1) -- Line: 39; upvalues: horde (val), splash (val)
+            horde.Faller(2, a1, splash)
+        end
+    )
+
+    local function he(a1, a2, a3, a4)
+        -- Line: 40
+        -- upvalues: boom (val), u65 (upval), new (upval), u73 (upval), horde (val), groundY (val)
+        -- types: a1: vector, a2: number, a3: number, a4: table
+        local Position, live, v1, v2, v3, v4, v5, v6, v7, v8
+        boom:Flash(a1 + Vector3.new(0, 1.2000000476837158, 0), 1.5)
+        boom:Puff(a1)
+        boom:grow(a1 + Vector3.new(0, 0.4000000059604645, 0), 0.8, 10, u65, u65, 0.35, 1, 0.32, 0, Enum.Material.SmoothPlastic, true)
+
+        if a3 % 2 == 0 then
+            boom:grow(a1 + Vector3.new(0, 1.600000023841858, 0), 1, 6.5, u65, u65, 0.15, 1, 1.3, 4, Enum.Material.SmoothPlastic)
+        end
+
+        local v9 = a3 * 1.7 + 3.1
+        local v10 = a1 + Vector3.new(0, 0.5, 0)
+        local v11 = u65
+        local v12 = math.cos(v9) * 12
+        local v13 = (math.sin(v9)) * 12
+
+        boom:chunk(v10, 0.47, v11, (new(v12, 35, v13)))
+
+        v9 = a3 * 1.7 + 6.2
+        v10 = a1 + Vector3.new(0, 0.5, 0)
+        v11 = u65
+        v12 = math.cos(v9) * 12
+        v13 = (math.sin(v9)) * 12
+
+        boom:chunk(v10, 0.59, v11, (new(v12, 44, v13)))
+
+        v9 = {}
+
+        if 0 < a4.n then
+            if not u73 then
+                for i, j in horde.list do
+                    v1 = #v9
+
+                    if math.min(2, a4.n) <= v1 then
+                        break
+                    end
+
+                    if j.rig
+                        and not j.f
+                        and not j.stag
+                        and not j.float
+                        and not j.done then
+                        v12 = j.pos.X - a1.X
+                        v13 = j.pos.Z - a1.Z
+
+                        if new(v12, 0, v13).Magnitude < 5 then
+                            table.insert(v9, j)
+                        end
+                    end
+                end
+            elseif u73.IsOn() then
+                for k, n2 in horde.list do
+                    v1 = #v9
+
+                    if math.min(2, a4.n) <= v1 then
+                        break
+                    end
+
+                    if n2.rig
+                        and not n2.f
+                        and not n2.stag
+                        and not n2.float
+                        and not n2.done then
+                        v12 = n2.pos.X - a1.X
+                        v13 = n2.pos.Z - a1.Z
+
+                        if new(v12, 0, v13).Magnitude < 5 then
+                            table.insert(v9, n2)
+                        end
+                    end
+                end
+            end
+        end
+
+        horde.Hit(a1, 5, "throw", nil, a2, a3 % 3 * 6 + 24)
+
+        local v14 = nil
+        v10 = nil
+        local v15, v16, v17, v18 = a4, a3, a1, a2
+
+        for m, i5 in v9, v14, v10 do
+            v15.n = v15.n - 1
+            v13 = {4, 5, 6}
+            v1 = i5.rig.parts[v13[(v16 + v15.n) % 3 + 1]]
+
+            if v1 and not (1 <= v1.LocalTransparencyModifier) then
+                Position = v1.Position
+                v1.LocalTransparencyModifier = 1
+                v13 = Position.X - v17.X
+                v4 = Position.Z - v17.Z
+                v2 = new(v13, 0, v4)
+                v3 = (if not (0.1 < v2.Magnitude) then Vector3.new(1, 0, 0) else v2.Unit)
+                    * (v16 % 4 * 4 + 14)
+                v6 = v15.n % 3 * 8 + 30
+                v13 = v3 + new(0, v6, 0)
+                v2 = Position + v13 * 1
+                live = boom.live
+                v5 = {
+                    kind = "chunk",
+                    life = 5,
+                    p = boom:part(v1.Size, v1.Color, v1.Material),
+                    s0 = v18,
+                    pos = Position,
+                    vel = v13,
+                    floor = (groundY(v2.X, v2.Z)) + v1.Size.Y * 0.3,
+                }
+                v7 = 9 - v16 % 7 * 3
+                v8 = v16 % 5 * 3 + -8
+                v5.spin = new(v7, 7, v8)
+
+                table.insert(live, v5)
+            end
+        end
+    end
+
+    at(
+        15.3,
+        function(a1) -- Line: 71; upvalues: Parent (upval), horde (val), at (val)
+            pcall((require((Parent.IntroAirAssault.Horde:WaitForChild("Lens")))).Runners, horde, a1, at)
+        end
+    )
+
+    at(
+        15.5,
+        function() -- Line: 72; upvalues: Parent (upval), horde (val), at (val)
+            pcall((require((Parent.IntroAirAssault.Horde:WaitForChild("Lens")))).Panic, horde, at)
+        end
+    )
+
+    local function burst(a1, a2, a3, a4)
+        -- Line: 74
+        -- upvalues: run (val), groundY (val), new (upval), at (val), Flight (upval), AK (val), boom (val), sfx (val)
+        -- upvalues: he (val), shake (val)
+        -- types: a1: number, a2: vector, a3: vector, a4: number
+        local v1, v2
+        local u4 = {n = 10}
+        local turret = run.turret
+        local v3 = a1 + (a4 - 1) * 0.09
+        local X = a2.X
+        local v4 = groundY(a2.X, a2.Z)
+        local Z = a2.Z
+        local v5 = new(X, v4, Z)
+        local X_2 = a3.X
+        local v6 = groundY(a3.X, a3.Z)
+
+        turret:Window(a1, v3, v5, (new(X_2, v6, a3.Z)))
+
+        local v7 = a4 - 1
+
+        for i = 0, v7 do
+            v1 = a4 - 1
+            v3 = i / math.max(v1, 1)
+            v5 = a2.X + (a3.X - a2.X) * v3 + math.sin(i * 1.9) * 1.8
+            v1 = a2.Z + (a3.Z - a2.Z) * v3 + math.cos(i * 1.3) * 1.8
+            v2 = groundY(v5, v1)
+            local u74 = new(v5, v2, v1)
+            v1 = a1 + i * 0.09
+
+            at(
+                v1,
+                function(a1)
+                    -- Line: 82
+                    -- upvalues: run (upval), Flight (upval), AK (upval), i (val), boom (upval), u74 (val), sfx (upval)
+                    local v1 = run.turret:Muzzle(Flight.Heli(AK, a1), a1)
+
+                    if i % 2 == 0 then
+                        boom:Tracer(v1, u74, 0.22)
+                    end
+
+                    boom:Flash(v1, 1.1)
+
+                    if i % 3 == 0 then
+                        sfx("Cannon", v1, 0.55, 2.1)
+                    end
+                end
+            )
+
+            at(
+                v1 + 0.22,
+                function(a1) -- Line: 88; upvalues: he (upval), u74 (val), i (val), u4 (val), shake (upval)
+                    he(u74, a1, i, u4)
+
+                    if i % 5 == 0 then
+                        shake(u74, 0.3, 140)
+                    end
+                end
+            )
+        end
+    end
+
+    for i, j in u45 do
+        burst(j[1], j[2], j[3], j[4])
+    end
+
+    for k = 0, 7 do
+        v1 = (k * 3 % 5 - 2) * 7 + -750
+        v2 = (k * 5 % 7 - 3) * 6 + 145
+        v3 = groundY(v1, v2)
+        local u84 = new(v1, v3, v2)
+
+        at(
+            k * 0.12 + 28.4,
+            function(a1)
+                -- Line: 99
+                -- upvalues: Flight (upval), AK (val), new_2 (upval), k (val), boom (val), sfx (val), launch (val)
+                -- upvalues: Craft (upval), u84 (val), ExplosionFX (upval), horde (val), shake (val), run (val)
+                local v1 = new_2
+                local Position = ((Flight.Heli(AK, a1)) * v1(if k % 2 ~= 0 then 5.2 else -5.3, 0.6, if k % 2 ~= 0 then -3.1 else -2.3)).Position
+
+                boom:Flash(Position, 2.2)
+                sfx("Cannon", Position, 0.6, 1.5)
+
+                launch(
+                    Craft.Rocket(),
+                    Position,
+                    (Position:Lerp(u84, 0.5)) + Vector3.new(0, 3, 0),
+                    u84,
+                    a1,
+                    0.6,
+                    function(a1)
+                        -- Line: 103
+                        -- upvalues: boom (upval), u84 (upval), k (upval), ExplosionFX (upval), horde (upval)
+                        -- upvalues: shake (upval), run (upval)
+                        boom:Blast(u84, 9, 6, false)
+
+                        if k % 3 == 0 then
+                            local v1 = u84
+                            pcall(ExplosionFX.Local, v1, 9)
+                        end
+
+                        horde.Hit(u84, 9, "throw", nil, a1, 18)
+                        shake(u84, 0.5, 220)
+
+                        run.flash = math.max(run.flash, 0.25)
+                    end
+                )
+            end
+        )
+    end
+end
+
+return v1

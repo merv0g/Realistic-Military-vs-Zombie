@@ -1,0 +1,99 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GunshipWeapons
+-- Decompile time: 0.54 ms
+
+local v1 = {}
+local v2 = {
+    Id = "105",
+    Name = "105mm M102 HOWITZER",
+    Short = "105mm M102",
+    Rof = 10,
+    Ammo = 10,
+    Radius = 20,
+    Damage = 510,
+    Spread = 1.5,
+    Tof = 1.4,
+    Kind = "gun",
+}
+v1.LOADOUT = {
+    AC130U = {
+        Item = "AC130U",
+        Name = "AC-130U SPOOKY",
+        Time = 40,
+        Slots = {
+            {
+                Id = "25",
+                Name = "25mm GAU-12/U GATLING",
+                Short = "25mm GAU-12",
+                Rof = 1800,
+                Ammo = 1200,
+                Radius = 4.5,
+                Damage = 42,
+                Spread = 6,
+                Tof = 0.9,
+                Kind = "gun",
+            },
+            {
+                Id = "40",
+                Name = "40mm L/60 BOFORS",
+                Short = "40mm BOFORS",
+                Rof = 120,
+                Ammo = 96,
+                Mag = 4,
+                Reload = 1.2,
+                Radius = 7,
+                Damage = 143,
+                Spread = 2,
+                Tof = 1.1,
+                Kind = "gun",
+            },
+            v2,
+        },
+    },
+    AC130 = {
+        Item = "AC130J",
+        Name = "AC-130J GHOSTRIDER",
+        Time = 45,
+        Laser = true,
+        Slots = {
+            {
+                Id = "30",
+                Name = "30mm GAU-23/A BUSHMASTER",
+                Short = "30mm GAU-23",
+                Rof = 200,
+                Ammo = 180,
+                Radius = 6.75,
+                Damage = 378,
+                Spread = 0.8,
+                Tof = 0.8,
+                Kind = "gun",
+            },
+            v2,
+            {
+                Id = "GRIFFIN",
+                Name = "AGM-176 GRIFFIN",
+                Short = "AGM-176 GRIFFIN",
+                Rof = 30,
+                Ammo = 6,
+                Radius = 6,
+                Damage = 480,
+                Spread = 0,
+                Speed = 240,
+                Kind = "missile",
+            },
+            {
+                Id = "SDB",
+                Name = "GBU-39 SMALL DIAMETER BOMB",
+                Short = "GBU-39 SDB",
+                Rof = 12,
+                Ammo = 3,
+                Radius = 24,
+                Damage = 560,
+                Spread = 0,
+                Tof = 5,
+                Kind = "glide",
+            },
+        },
+    },
+}
+
+return v1

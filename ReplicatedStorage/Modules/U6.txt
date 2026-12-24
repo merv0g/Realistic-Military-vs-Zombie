@@ -1,0 +1,31 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.U6
+-- Decompile time: 0.93 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+return {
+    On = function(a1) -- Line: 11; upvalues: ReplicatedStorage (val); types: a1: string
+        if workspace:GetAttribute("ForceU6" .. a1) == true then
+            return true
+        end
+
+        local LiveOps = ReplicatedStorage:FindFirstChild("LiveOps")
+        local v1 = false
+
+        if LiveOps ~= nil then
+            v1 = LiveOps:GetAttribute("Flags_U6" .. a1) == true
+        end
+
+        return v1
+    end,
+    Changed = function(a1, a2) -- Line: 17; upvalues: ReplicatedStorage (val); types: a1: string, a2: function
+        (workspace:GetAttributeChangedSignal("ForceU6" .. a1)):Connect(a2)
+
+        task.spawn(function() -- Line: 19; upvalues: ReplicatedStorage (upval), a1 (val), a2 (val)
+            local LiveOps = ReplicatedStorage:WaitForChild("LiveOps", 30)
+
+            if LiveOps then
+                (LiveOps:GetAttributeChangedSignal("Flags_U6" .. a1)):Connect(a2)
+            end
+        end)
+    end,
+}

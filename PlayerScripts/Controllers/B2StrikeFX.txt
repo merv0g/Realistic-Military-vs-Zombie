@@ -1,0 +1,451 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.B2StrikeFX
+-- Decompile time: 11.20 ms
+
+local v1
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+game:GetService("RunService")
+game:GetService("SoundService")
+
+local B2CarpetSpec = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("B2CarpetSpec"))
+local Soundscape = require(script:WaitForChild("Soundscape"))
+local v2 = {}
+local u53 = {}
+local u54 = {}
+local u55 = nil
+local u57 = RaycastParams.new()
+u57.FilterType = Enum.RaycastFilterType.Include
+
+local function part(a1, a2, a3, a4) -- Line: 25; upvalues: u55 (ref); types: a1: vector, a2: CFrame, a3: boolean
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    local Neon = if not a3 then Enum.Material.SmoothPlastic else Enum.Material.Neon
+    Part.Size = a1
+    Part.Color = a2
+    Part.Material = Neon
+
+    if a4 then
+        Part.Shape = a4
+    end
+
+    Part.Parent = u55
+
+    return Part
+end
+
+local u64 = Color3.fromRGB(78, 84, 66)
+
+local function canister() -- Line: 37; upvalues: u55 (ref), u64 (val)
+    local Metal_2, SmoothPlastic_7, v1, v2
+    local Model = Instance.new("Model")
+    Model.Name = "CBU87"
+    local v3 = CFrame.Angles(0, 1.5707963267948966, 0)
+
+    local function add(a1, a2, a3, a4, a5)
+        -- Line: 41
+        -- upvalues: u55 (upval), Model (val)
+        -- types: a1: vector, a2: userdata, a3: CFrame
+        local Part = Instance.new("Part")
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        local SmoothPlastic = Enum.Material.SmoothPlastic
+        Part.Size = a1
+        Part.Color = a3
+        Part.Material = SmoothPlastic
+
+        if a4 then
+            Part.Shape = a4
+        end
+
+        Part.Parent = u55
+        Part.Material = a5 or Enum.Material.SmoothPlastic
+        Part.CFrame = a2
+        Part.Parent = Model
+    end
+
+    local Cylinder = Enum.PartType.Cylinder
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    Part.Size = Vector3.new(3.4000000953674316, 1.2000000476837158, 1.2000000476837158)
+    Part.Color = u64
+    Part.Material = SmoothPlastic
+
+    if Cylinder then
+        Part.Shape = Cylinder
+    end
+
+    Part.Parent = u55
+    Part.Material = Enum.Material.SmoothPlastic
+    Part.CFrame = v3
+    Part.Parent = Model
+    local v4 = CFrame.new(0, 0, -1.7)
+    local Ball = Enum.PartType.Ball
+    local Part_2 = Instance.new("Part")
+    Part_2.Anchored = true
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CanTouch = false
+    Part_2.CastShadow = false
+    local SmoothPlastic_2 = Enum.Material.SmoothPlastic
+    Part_2.Size = Vector3.new(1.2000000476837158, 1.2000000476837158, 1.399999976158142)
+    Part_2.Color = u64
+    Part_2.Material = SmoothPlastic_2
+
+    if Ball then
+        Part_2.Shape = Ball
+    end
+
+    Part_2.Parent = u55
+    Part_2.Material = Enum.Material.SmoothPlastic
+    Part_2.CFrame = v4
+    Part_2.Parent = Model
+    v4 = CFrame.new(0, 0, -1.05) * v3
+    local v5 = Color3.fromRGB(230, 190, 40)
+    local Cylinder_2 = Enum.PartType.Cylinder
+    local Part_3 = Instance.new("Part")
+    Part_3.Anchored = true
+    Part_3.CanCollide = false
+    Part_3.CanQuery = false
+    Part_3.CanTouch = false
+    Part_3.CastShadow = false
+    local SmoothPlastic_3 = Enum.Material.SmoothPlastic
+    Part_3.Size = Vector3.new(0.18000000715255737, 1.2400000095367432, 1.2400000095367432)
+    Part_3.Color = v5
+    Part_3.Material = SmoothPlastic_3
+
+    if Cylinder_2 then
+        Part_3.Shape = Cylinder_2
+    end
+
+    Part_3.Parent = u55
+    Part_3.Material = Enum.Material.SmoothPlastic
+    Part_3.CFrame = v4
+    Part_3.Parent = Model
+    v4 = CFrame.new(0, 0, 2.05) * v3
+    v5 = Color3.fromRGB(66, 70, 58)
+    local Cylinder_3 = Enum.PartType.Cylinder
+    local Part_4 = Instance.new("Part")
+    Part_4.Anchored = true
+    Part_4.CanCollide = false
+    Part_4.CanQuery = false
+    Part_4.CanTouch = false
+    Part_4.CastShadow = false
+    local SmoothPlastic_4 = Enum.Material.SmoothPlastic
+    Part_4.Size = Vector3.new(0.8999999761581421, 0.949999988079071, 0.949999988079071)
+    Part_4.Color = v5
+    Part_4.Material = SmoothPlastic_4
+
+    if Cylinder_3 then
+        Part_4.Shape = Cylinder_3
+    end
+
+    Part_4.Parent = u55
+    Part_4.Material = Enum.Material.SmoothPlastic
+    Part_4.CFrame = v4
+    Part_4.Parent = Model
+    v4 = CFrame.new(0, 0, 2.6) * v3
+    v5 = Color3.fromRGB(40, 42, 38)
+    local Cylinder_4 = Enum.PartType.Cylinder
+    local Metal = Enum.Material.Metal
+    local Part_5 = Instance.new("Part")
+    Part_5.Anchored = true
+    Part_5.CanCollide = false
+    Part_5.CanQuery = false
+    Part_5.CanTouch = false
+    Part_5.CastShadow = false
+    local SmoothPlastic_5 = Enum.Material.SmoothPlastic
+    Part_5.Size = Vector3.new(0.4000000059604645, 0.699999988079071, 0.699999988079071)
+    Part_5.Color = v5
+    Part_5.Material = SmoothPlastic_5
+
+    if Cylinder_4 then
+        Part_5.Shape = Cylinder_4
+    end
+
+    Part_5.Parent = u55
+    Part_5.Material = Metal or Enum.Material.SmoothPlastic
+    Part_5.CFrame = v4
+    Part_5.Parent = Model
+
+    for i = 0, 3 do
+        v1 = (CFrame.new(0, 0, 2.2)) * CFrame.Angles(0, 0, (math.rad(i * 90 + 45)))
+            * CFrame.new(0, 0.75, 0)
+        v2 = Color3.fromRGB(70, 74, 62)
+        Metal_2 = Enum.Material.Metal
+        v3 = Instance.new("Part")
+        v3.Anchored = true
+        v3.CanCollide = false
+        v3.CanQuery = false
+        v3.CanTouch = false
+        v3.CastShadow = false
+        SmoothPlastic_7 = Enum.Material.SmoothPlastic
+        v3.Size = Vector3.new(0.07999999821186066, 1.100000023841858, 0.8999999761581421)
+        v3.Color = v2
+        v3.Material = SmoothPlastic_7
+        v3.Parent = u55
+        v3.Material = Metal_2 or Enum.Material.SmoothPlastic
+        v3.CFrame = v1
+        v3.Parent = Model
+    end
+
+    Model.WorldPivot = CFrame.new()
+    Model.Parent = u55
+
+    return Model
+end
+
+local function ball(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 60
+    -- upvalues: u55 (ref), u54 (val)
+    -- types: a1: string, a2: vector, a3: number, a4: number, a5: number, a6: CFrame, a7: boolean, a8: number
+    local v1 = Vector3.new(1, 1, 1) * a3
+    local Ball = Enum.PartType.Ball
+    local v2 = Instance.new("Part")
+    v2.Anchored = true
+    v2.CanCollide = false
+    v2.CanQuery = false
+    v2.CanTouch = false
+    v2.CastShadow = false
+    local Neon = if not a7 then Enum.Material.SmoothPlastic else Enum.Material.Neon
+    v2.Size = v1
+    v2.Color = a6
+    v2.Material = Neon
+
+    if Ball then
+        v2.Shape = Ball
+    end
+
+    v2.Parent = u55
+    v2.CFrame = CFrame.new(a2)
+
+    table.insert(
+        u54,
+        {
+            part = v2,
+            t0 = a8,
+            t1 = a8 + a5,
+            a = a2,
+            b = a2,
+            kind = a1,
+            s0 = a3,
+            s1 = a4,
+        }
+    )
+end
+
+local function groundAt(a1) -- Line: 66; upvalues: u57 (val); types: a1: vector
+    local v1 = workspace:Raycast(Vector3.new(a1.X, 220, a1.Z), Vector3.new(0, -400, 0), u57)
+
+    if v1 then
+        return v1.Position
+    end
+
+    return (Vector3.new(a1.X, 0, a1.Z))
+end
+
+local function stepCan(a1, a2)
+    -- Line: 71
+    -- upvalues: canister (val), B2CarpetSpec (val), ball (val), u57 (val), u55 (ref), u54 (val), Soundscape (val)
+    -- types: a1: table, a2: number
+    local Neon, Position, v1, v2, v3
+    local bomb = a1.bomb
+
+    if a1.stage == 0 and a1.rel <= a2 then
+        a1.stage = 1
+        a1.part = canister()
+    end
+
+    if a1.stage ~= 1 then
+        if a1.stage == 2 and a1.land <= a2 then
+            if not a1.boom then
+                a1.boom = true
+                local Impact = Soundscape.Impact
+                local center = bomb.center
+                local v4 = workspace:Raycast(Vector3.new(center.X, 220, center.Z), Vector3.new(0, -400, 0), u57)
+
+                Impact(if not v4 then Vector3.new(center.X, 0, center.Z) else v4.Position)
+            end
+
+            if a1.land + 0.3 <= a2 then
+                a1.stage = 3
+            end
+        end
+
+        return
+    end
+
+    local v5 = (math.min(a2, a1.open)) - a1.rel
+    local v6 = B2CarpetSpec.Pos(bomb.p0, bomb.v0, v5)
+
+    a1.part:PivotTo((CFrame.lookAt(v6, v6 + (bomb.v0 - Vector3.new(0, B2CarpetSpec.G * v5, 0)))) * (CFrame.Angles(0, 0, v5 * 2.5)))
+
+    if not (a1.open <= a2) then
+        return
+    end
+
+    a1.stage = 2
+    a1.part:Destroy()
+    ball("flash", v6, 3, 16, 0.3, Color3.fromRGB(255, 214, 150), true, a2)
+    ball("smoke", v6, 6, 20, 1.8, Color3.fromRGB(120, 116, 108), false, a2)
+
+    local v7 = nil
+    local v8 = nil
+
+    for i, j in bomb.subs, v7, v8 do
+        v5 = workspace:Raycast(Vector3.new(j.X, 220, j.Z), Vector3.new(0, -400, 0), u57)
+        Position = if not v5 then Vector3.new(j.X, 0, j.Z) else v5.Position
+        v1.ground[i] = Position
+        v3 = Color3.fromRGB(255, 226, 160)
+        v2 = Instance.new("Part")
+        v2.Anchored = true
+        v2.CanCollide = false
+        v2.CanQuery = false
+        v2.CanTouch = false
+        v2.CastShadow = false
+        Neon = Enum.Material.Neon
+        v2.Size = Vector3.new(0.3499999940395355, 0.3499999940395355, 3.200000047683716)
+        v2.Color = v3
+        v2.Material = Neon
+        v2.Parent = u55
+
+        table.insert(
+            u54,
+            {
+                kind = "streak",
+                s0 = 0,
+                s1 = 0,
+                part = v2,
+                t0 = v9,
+                t1 = v1.land + math.random() * 0.25,
+                a = v6,
+                b = Position,
+            }
+        )
+    end
+end
+
+local function stepFx(a1, a2) -- Line: 100; upvalues: ball (val); types: a1: table, a2: number
+    local v1 = math.clamp((a2 - a1.t0) / (a1.t1 - a1.t0), 0, 1)
+
+    if a1.kind ~= "streak" then
+        local part = a1.part
+        local s0 = a1.s0
+        local v2 = a1.s1 - a1.s0
+        part.Size = Vector3.new(1, 1, 1) * (s0 + v2 * math.sqrt(v1))
+        a1.part.Transparency = if a1.kind ~= "flash" then v1 * 0.65 + 0.35 else v1
+    else
+        local v3 = a1.a:Lerp(a1.b, v1 * v1)
+        a1.part.CFrame = CFrame.lookAt(v3, a1.b)
+
+        if v1 >= 1 then
+            ball("flash", a1.b + Vector3.new(0, 2, 0), 2, 13, 0.35, Color3.fromRGB(255, 170, 70), true, a2)
+
+            if math.random() < 0.5 then
+                ball("smoke", a1.b + Vector3.new(0, 4, 0), 6, 19, 2.2, Color3.fromRGB(70, 66, 62), false, a2)
+            end
+        end
+    end
+
+    return v1 >= 1
+end
+
+local function onPlan(a1) -- Line: 116; upvalues: u55 (ref), u57 (val), B2CarpetSpec (val), u53 (val), Players (val)
+    if typeof(a1) == "table" and typeof(a1.bombs) == "table" then
+        local v1
+        u55 = workspace:FindFirstChild("ClientFX") or workspace
+        local Map = workspace:FindFirstChild("Map")
+        u57.FilterDescendantsInstances = if not Map then
+            {workspace.Terrain}
+        else
+            {Map, workspace.Terrain}
+        local v2 = B2CarpetSpec.FallTime()
+
+        for i, j in a1.bombs do
+            v1 = a1.t0 + j.tr
+            table.insert(
+                u53,
+                {
+                    stage = 0,
+                    bomb = j,
+                    rel = v1,
+                    open = v1 + v2,
+                    land = v1 + v2 + B2CarpetSpec.BOMBLET_FALL,
+                    ground = {},
+                }
+            )
+        end
+
+        local LocalPlayer = Players.LocalPlayer
+
+        if a1.owner == LocalPlayer.UserId or LocalPlayer:GetAttribute("HubState") == "Deployed" then
+            task.spawn(require(script:WaitForChild("Cinematic")).Play, a1, a1.owner ~= LocalPlayer.UserId)
+        end
+    end
+end
+
+function v2.Init()
+    -- Line: 130
+    -- upvalues: u55 (ref), ReplicatedStorage (val), onPlan (val), GamePause (val), u53 (val), u54 (val), stepCan (val)
+    -- upvalues: Soundscape (val), u57 (val), stepFx (val)
+    u55 = workspace
+    task.spawn(function() -- Line: 132; upvalues: ReplicatedStorage (upval), onPlan (upval)
+        ((ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("B2StrikeEvent")).OnClientEvent:Connect(onPlan)
+    end)
+
+    GamePause.RenderStepped:Connect(function()
+        -- Line: 135
+        -- upvalues: u53 (upval), u54 (upval), GamePause (upval), stepCan (upval), Soundscape (upval), u57 (upval)
+        -- upvalues: stepFx (upval)
+        local Finish, _workspace, center, v1, v2, v3, v4
+
+        if #u53 == 0 and #u54 == 0 then
+            return
+        end
+
+        local v5 = GamePause.ServerNow()
+
+        for i = #u53, 1, -1 do
+            stepCan(u53[i], v5)
+
+            if u53[i].stage == 3 then
+                v3 = table.remove(u53, i)
+
+                if #u53 == 0 then
+                    Finish = Soundscape.Finish
+                    center = v3.bomb.center
+                    _workspace = workspace
+                    v1 = Vector3.new(center.X, 220, center.Z)
+                    v2 = u57
+                    v4 = _workspace:Raycast(v1, Vector3.new(0, -400, 0), v2)
+
+                    Finish(if not v4 then Vector3.new(center.X, 0, center.Z) else v4.Position)
+                end
+            end
+        end
+
+        for j = #u54, 1, -1 do
+            if stepFx(u54[j], v5) then
+                u54[j].part:Destroy()
+
+                u54[j] = u54[#u54]
+                u54[#u54] = nil
+            end
+        end
+    end)
+end
+
+return v2

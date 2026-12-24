@@ -1,0 +1,339 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SwarmRenderer.SwarmRigs.Skins
+-- Decompile time: 9.38 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u25 = {}
+local u26 = {"ZombieLegL", "ZombieLegR", "ZombieTorso", "ZombieHead", "ZombieArmL", "ZombieArmR"}
+local u33 = {Walker = true, Runner = true, Brute = true}
+local LocalPlayer = Players.LocalPlayer
+local u35 = nil
+local u36 = nil
+local u37 = {}
+local u38 = nil
+local u39 = true
+local u43 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local u44 = 1
+local fromRGB = Color3.fromRGB
+local u46 = {}
+u46.rotter = {fromRGB(126, 140, 104), fromRGB(100, 104, 92), (fromRGB(56, 72, 102))}
+u46.office = {fromRGB(152, 158, 152), fromRGB(212, 210, 202), (fromRGB(48, 50, 56))}
+u46.marine = {fromRGB(136, 128, 104), fromRGB(88, 92, 62), (fromRGB(88, 92, 62))}
+u46.hazmat = {fromRGB(214, 184, 42), fromRGB(214, 184, 42), (fromRGB(214, 184, 42))}
+u46.medic = {fromRGB(160, 140, 128), fromRGB(52, 118, 116), (fromRGB(52, 118, 116))}
+u46.crew = {fromRGB(130, 136, 108), fromRGB(128, 34, 30), (fromRGB(104, 90, 66))}
+u46.inmate = {fromRGB(104, 118, 90), fromRGB(198, 96, 38), (fromRGB(198, 96, 38))}
+
+local function goreOn() -- Line: 34; upvalues: LocalPlayer (val)
+    local v1 = true
+
+    if LocalPlayer ~= nil then
+        v1 = LocalPlayer:GetAttribute("BloodGore") ~= false
+    end
+
+    return v1
+end
+
+local function look(a1) -- Line: 38; upvalues: u35 (ref), u36 (ref), u39 (ref); types: a1: number
+    local v1 = u35 and u35.Outfits[a1]
+    local Cinematic = u36 and u36:FindFirstChild("Cinematic")
+    local v2 = v1 and Cinematic and Cinematic:FindFirstChild(v1.Id)
+    local v3 = v2 and v2:FindFirstChild(if not u39 then "Clean" else "Gore")
+
+    if v3 and v3:IsA("SurfaceAppearance") then
+        return v3
+    end
+
+    return nil
+end
+
+local function apply() -- Line: 46; upvalues: LocalPlayer (val), u39 (ref), u43 (val), u35 (ref), look (val)
+    local Gore, SurfaceAppearance, v1
+    local v2 = true
+
+    if LocalPlayer ~= nil then
+        v2 = LocalPlayer:GetAttribute("BloodGore") ~= false
+    end
+
+    if v2 == u39 then
+        return
+    end
+
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in u43, v3, v4 do
+        v2 = u35.Outfits[j]
+
+        if v2 and i.Parent then
+            Gore = if not v2 then v2.Clean else v2.Gore
+            i.TextureID = "rbxassetid://" .. tostring(Gore)
+            SurfaceAppearance = i:FindFirstChildOfClass("SurfaceAppearance")
+            v1 = SurfaceAppearance and look(j)
+
+            if SurfaceAppearance then
+                SurfaceAppearance:Destroy()
+            end
+
+            if v1 then
+                v1:Clone().Parent = i
+            end
+        end
+    end
+end
+
+local function check()
+    -- Line: 63
+    -- upvalues: u38 (ref), ReplicatedStorage (val), u26 (val), u37 (val), u35 (ref), u36 (ref), u39 (ref)
+    -- upvalues: LocalPlayer (val), apply (val)
+    if u38 ~= nil then
+        return u38
+    end
+
+    u38 = false
+    local Modules = ReplicatedStorage:FindFirstChild("Modules")
+        and ReplicatedStorage.Modules:FindFirstChild("GameConfig")
+    local ZombieSkinConfig = Modules and Modules:FindFirstChild("ZombieSkinConfig")
+
+    if ZombieSkinConfig and ZombieSkinConfig:IsA("ModuleScript") then
+        local success, err = pcall(require, ZombieSkinConfig)
+
+        if success
+            and type(err) == "table"
+            and err.Enabled ~= false
+            and type(err.Outfits) == "table"
+            and #err.Outfits ~= 0 then
+            for i, j in err.Outfits do
+                if not ((tonumber(j.Gore) or 0) <= 0) and not ((tonumber(j.Clean) or 0) <= 0) then
+                    continue
+                end
+
+                return false
+            end
+
+            if err.Outfits[err.Brute or 0]
+                and type(err.Common) == "table"
+                and #err.Common ~= 0 then
+                local v1 = ReplicatedStorage:FindFirstChild("Assets")
+                local v2 = v1 and v1:FindFirstChild(err.TemplateFolder or "ZombieSkins")
+
+                if not v2 then
+                    return false
+                end
+
+                for k, n in u26 do
+                    v1 = v2:FindFirstChild(n)
+
+                    if v1 and v1:IsA("MeshPart") then
+                        u37[k] = v1
+                        continue
+                    end
+
+                    return false
+                end
+
+                local v3 = true
+
+                if LocalPlayer ~= nil then
+                    v3 = LocalPlayer:GetAttribute("BloodGore") ~= false
+                end
+
+                u35 = err
+                u36 = v2
+                u39 = v3
+                u38 = true
+
+                if LocalPlayer then
+                    (LocalPlayer:GetAttributeChangedSignal("BloodGore")):Connect(apply)
+                end
+
+                return true
+            end
+
+            return false
+        end
+
+        return false
+    end
+
+    return false
+end
+
+function u25.On() -- Line: 88; upvalues: check (val)
+    local v1 = false
+
+    if workspace:GetAttribute("ZombieSkins") ~= "off" then
+        v1 = check()
+    end
+
+    return v1
+end
+
+function u25.New(a1, a2)
+    -- Line: 93
+    -- upvalues: u33 (val), u25 (val), u44 (ref), u35 (ref), u37 (val), u39 (ref), u46 (val), u43 (val)
+    -- types: a1: number, a2: string
+    if u33[a2] and u25.On() then
+        if a1 == 1 then
+            u44 = if a2 ~= "Brute" then
+                u35.Common[math.random(#u35.Common)]
+            else
+                u35.Brute
+        end
+
+        local v1 = u35.Outfits[u44]
+        local v2 = u37[a1]
+
+        if v1 and v2 then
+            local v3 = v2:Clone()
+            local Gore = if not u39 then v1.Clean else v1.Gore
+            v3.TextureID = "rbxassetid://" .. tostring(Gore)
+            v2 = u46[v1.Id]
+
+            if v2 then
+                local v4 = if not (a1 <= 2) then if a1 ~= 3 then v2[1] else v2[2] else v2[3]
+                v3.Color = v4
+            end
+
+            u43[v3] = u44
+
+            return v3
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u25.Outfit(a1) -- Line: 110; upvalues: u43 (val)
+    local parts = a1 and a1.parts and a1.parts[1]
+
+    if parts and parts:IsA("MeshPart") then
+        return u43[parts]
+    end
+
+    return nil
+end
+
+local u166 = {}
+
+local function warm(a1) -- Line: 118; upvalues: u166 (val); types: a1: userdata
+    if u166[a1] ~= nil then
+        return
+    end
+
+    u166[a1] = false
+    task.spawn(function() -- Line: 121; upvalues: a1 (val), u166 (upval)
+        pcall(function() -- Line: 122; upvalues: a1 (upval)
+            ContentProvider:PreloadAsync({a1.ColorMap, a1.NormalMap, a1.RoughnessMap})
+        end)
+
+        u166[a1] = true
+    end)
+end
+
+function u25.Preload() -- Line: 128; upvalues: u25 (val), u35 (ref), look (val), u166 (val)
+    if not u25.On() then
+        return
+    end
+
+    for i in u35.Outfits do
+        local u15 = look(i)
+
+        if u15 and u166[u15] == nil then
+            u166[u15] = false
+            task.spawn(function() -- Line: 121; upvalues: u15 (val), u166 (upval)
+                pcall(function() -- Line: 122; upvalues: u15 (upval)
+                    ContentProvider:PreloadAsync({u15.ColorMap, u15.NormalMap, u15.RoughnessMap})
+                end)
+
+                u166[u15] = true
+            end)
+        end
+    end
+end
+
+function u25.Detail(a1) -- Line: 138; upvalues: u25 (val), look (val), u166 (val), GamePause (val)
+    local v1 = u25.Outfit(a1)
+    local u8 = v1
+
+    if u8 then
+        u8 = look(v1)
+    end
+
+    if not u8 then
+        return false
+    end
+
+    a1.dgen = (a1.dgen or 0) + 1
+    local dgen = a1.dgen
+
+    local function put() -- Line: 144; upvalues: a1 (val), dgen (val), u8 (val)
+        if a1.dgen ~= dgen then
+            return
+        end
+
+        for i, j in a1.parts do
+            if j:IsA("MeshPart") and j.Parent and not j:FindFirstChildOfClass("SurfaceAppearance") then
+                u8:Clone().Parent = j
+            end
+        end
+    end
+
+    if u166[u8] then
+        put()
+        return true
+    end
+
+    if u166[u8] == nil then
+        u166[u8] = false
+        task.spawn(function() -- Line: 121; upvalues: u8 (val), u166 (upval)
+            pcall(function() -- Line: 122; upvalues: u8 (upval)
+                ContentProvider:PreloadAsync({u8.ColorMap, u8.NormalMap, u8.RoughnessMap})
+            end)
+
+            u166[u8] = true
+        end)
+    end
+
+    task.spawn(function() -- Line: 152; upvalues: GamePause (upval), u166 (upval), u8 (val), put (val)
+        local v1 = GamePause.Now()
+
+        while not u166[u8] do
+            if not (GamePause.Now() - v1 < 10) then
+                break
+            end
+
+            GamePause.Wait()
+        end
+
+        if u166[u8] then
+            put()
+        end
+    end)
+
+    return true
+end
+
+function u25.Undetail(a1) -- Line: 160
+    local SurfaceAppearance
+
+    if a1 then
+        a1.dgen = (a1.dgen or 0) + 1
+    end
+
+    for i, j in a1 and a1.parts or {} do
+        SurfaceAppearance = j:FindFirstChildOfClass("SurfaceAppearance")
+
+        if SurfaceAppearance then
+            SurfaceAppearance:Destroy()
+        end
+    end
+end
+
+return u25

@@ -1,0 +1,58 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.TurretSlew
+-- Decompile time: 2.00 ms
+
+local u0 = {
+    SPECS = {
+        Bradley = {
+            Yaw = 1.0471975511965976,
+            YawAcc = 2.0943951023931953,
+            Pitch = 0.5235987755982988,
+            PitchAcc = 1.0471975511965976,
+            PitchMin = -0.17453292519943295,
+            PitchMax = 1.0471975511965976,
+        },
+        Dragoon = {
+            Yaw = 1.0471975511965976,
+            YawAcc = 2.0943951023931953,
+            Pitch = 0.5235987755982988,
+            PitchAcc = 1.0471975511965976,
+            PitchMin = -0.17453292519943295,
+            PitchMax = 1.0471975511965976,
+        },
+    },
+}
+
+function u0.Wrap(a1) -- Line: 18; types: a1: number
+    return (a1 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+end
+
+function u0.Axis(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 22
+    -- upvalues: u0 (val)
+    -- types: a1: number, a2: number, a3: number, a4: number, a5: number, a6: number, a7: boolean
+    local v1
+
+    if (math.abs(if not a7 then a3 - a1 else u0.Wrap(a3 - a1))) < 0.001
+        and (math.abs(a2)) <= a5 * a6 then
+        return a3, 0
+    end
+
+    local v2 = a2
+        + math.clamp((math.sign(v1)) * (math.min(a4, (math.sqrt(a5 * 2 * (math.abs(v1)))))) - a2, -a5 * a6, a5 * a6)
+    local v3 = v2 * a6
+    local v4 = math.sign(v3)
+
+    if v4 == math.sign(v1) then
+        v4 = math.abs(v3)
+
+        if math.abs(v1) <= v4 then
+            return a3, 0
+        end
+    end
+
+    local v5 = a1 + v3
+
+    return if not a7 then v5 else u0.Wrap(v5), v2
+end
+
+return u0

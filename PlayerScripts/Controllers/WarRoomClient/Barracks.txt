@@ -1,0 +1,68 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.Barracks
+-- Decompile time: 2.07 ms
+
+return {
+    Build = function(a1, a2) -- Line: 13; types: a1: userdata
+        local v1
+        local v2 = require(script:WaitForChild("View")).New(a1)
+        local u23 = require(script:WaitForChild("Recruit")).Build(a1, a2, v2)
+        local u35 = require(script:WaitForChild("Inspect")).Build(a1, a2, v2)
+        v2 = require(script.Parent:WaitForChild("UI"))
+
+        for i, j in {u23, u35} do
+            v1 = v2.Button(j.window, "X", UDim2.fromOffset(40, 40), UDim2.new(1, -60, 0, 50), v2.C.Btn, 18)
+            v1.Name = "Close"
+            v1.ZIndex = 20
+
+            v1.Activated:Connect(function() -- Line: 21; upvalues: a2 (val)
+                a2.close()
+            end)
+        end
+
+        ;(game:GetService("UserInputService")).InputBegan:Connect(function(a1)
+            -- Line: 23
+            -- upvalues: u23 (val), u35 (val), a2 (val)
+            -- types: a1: userdata
+            if a1.KeyCode == Enum.KeyCode.Escape then
+                if u23.window.Visible or u35.window.Visible then
+                    a2.close()
+                end
+            end
+        end)
+
+        local function cover() -- Line: 26; upvalues: u23 (val), u35 (val), a1 (val)
+            local Visible = u23.window.Visible or u35.window.Visible
+            local OrdersPanel = a1:FindFirstChild("OrdersPanel")
+
+            if OrdersPanel and Visible then
+                OrdersPanel.Visible = false
+                return
+            end
+
+            if OrdersPanel then
+                OrdersPanel.Visible = game:GetService("Players").LocalPlayer:GetAttribute("Orders") ~= nil
+            end
+        end
+
+        ;(u23.window:GetPropertyChangedSignal("Visible")):Connect(cover)
+        ;(u35.window:GetPropertyChangedSignal("Visible")):Connect(cover)
+
+        task.defer(function() -- Line: 33; upvalues: a1 (val), u23 (val), u35 (val)
+            local OrdersPanel = a1:WaitForChild("OrdersPanel", 30)
+
+            if OrdersPanel then
+                (OrdersPanel:GetPropertyChangedSignal("Visible")):Connect(function()
+                    -- Line: 33
+                    -- upvalues: OrdersPanel (val), u23 (upval), u35 (upval)
+                    if OrdersPanel.Visible then
+                        if u23.window.Visible or u35.window.Visible then
+                            OrdersPanel.Visible = false
+                        end
+                    end
+                end)
+            end
+        end)
+
+        return u23, u35
+    end,
+}

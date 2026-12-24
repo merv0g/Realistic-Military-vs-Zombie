@@ -1,0 +1,269 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView.Scene
+-- Decompile time: 6.01 ms
+
+local v1
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local u10 = {}
+local u11 = {}
+local u12 = {}
+local u13 = nil
+local u14 = nil
+local u15 = false
+local u16 = {}
+local u17 = nil
+
+local function set(a1, a2) -- Line: 24; upvalues: u16 (val); types: a1: userdata?, a2: table
+    local err, success
+
+    if not a1 then
+        return
+    end
+
+    for i, j in a2 do
+        success, err = pcall(function() -- Line: 27; upvalues: a1 (val), i (val)
+            return a1[i]
+        end)
+
+        if success
+            and pcall(function() -- Line: 28; upvalues: a1 (val), i (val), j (val)
+                a1[i] = j
+            end) then
+            table.insert(
+                u16,
+                {a1, i, err}
+            )
+        end
+    end
+end
+
+local function light(a1) -- Line: 32; upvalues: u16 (val), u17 (ref), set (val), Lighting (val); types: a1: boolean
+    if not a1 then
+        for i = #u16, 1, -1 do
+            pcall(function() -- Line: 34; upvalues: u16 (upval), i (val)
+                local v1 = u16[i][1]
+                local v2 = u16[i][2]
+                v1[v2] = u16[i][3]
+            end)
+        end
+
+        table.clear(u16)
+
+        if u17 then
+            u17.Parent = nil
+        end
+
+        return
+    end
+
+    set(
+        Lighting,
+        {
+            ClockTime = 15.4,
+            GeographicLatitude = 38,
+            Brightness = 3,
+            ExposureCompensation = 0.14,
+            ShadowSoftness = 0.12,
+            EnvironmentDiffuseScale = 1,
+            EnvironmentSpecularScale = 1,
+            Ambient = Color3.fromRGB(98, 104, 114),
+            OutdoorAmbient = Color3.fromRGB(150, 156, 166),
+            ColorShift_Top = Color3.fromRGB(255, 232, 196),
+        }
+    )
+
+    set(
+        Lighting:FindFirstChild("WarRoomGrade"),
+        {Enabled = false}
+    )
+
+    set(
+        Lighting:FindFirstChild("QuarantineGrade"),
+        {Enabled = false}
+    )
+
+    set(
+        workspace.Terrain:FindFirstChildOfClass("Clouds"),
+        {Cover = 0.42, Density = 0.55}
+    )
+
+    set(
+        workspace.Terrain,
+        {
+            WaterTransparency = 0.1,
+            WaterReflectance = 0.3,
+            WaterWaveSize = 0.22,
+            WaterWaveSpeed = 12,
+            WaterColor = Color3.fromRGB(10, 44, 78),
+        }
+    )
+
+    u17 = u17 or Instance.new("ColorCorrectionEffect")
+    local v1 = u17
+    local v2 = u17
+    local v3 = u17
+    local v4 = u17
+    local v5 = u17
+    local v6 = Color3.fromRGB(255, 248, 238)
+    v1.Name = "CarrierViewGrade"
+    v2.Contrast = 0.14
+    v3.Saturation = 0.06
+    v4.Brightness = 0
+    v5.TintColor = v6
+    u17.Parent = Lighting
+end
+
+function u10.Water(a1, a2) -- Line: 50; upvalues: u15 (ref); types: a2: boolean
+    if a2 == u15 then
+        return
+    end
+
+    u15 = a2
+    task.spawn(function() -- Line: 53; upvalues: a1 (val), a2 (val)
+        local Terrain, Water, new, origin
+        local v1 = {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in v1, v2, v3 do
+            Terrain = workspace.Terrain
+            origin = a1.origin
+            new = CFrame.new
+            Water = if not a2 then Enum.Material.Air else Enum.Material.Water
+
+            Terrain:FillBlock(origin * new(j[1] * 1500 / 2, -30, j[2] * 1500 / 2), Vector3.new(1500, 16, 1500), Water)
+            task.wait()
+        end
+    end)
+end
+
+function u10.Enter(a1)
+    -- Line: 61
+    -- upvalues: Players (val), u11 (val), Lighting (val), u13 (ref), u12 (val), u14 (ref), light (val)
+    local model
+    local v1 = {workspace, Players.LocalPlayer:FindFirstChild("PlayerGui")}
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in v1, v2, v3 do
+        for k, n in j:GetDescendants() do
+            if n:IsA("BillboardGui") and n.Enabled then
+                model = v4.model
+
+                if not n:IsDescendantOf(model) then
+                    n.Enabled = false
+                    table.insert(u11, n)
+                end
+            end
+        end
+    end
+
+    for m, i5 in Lighting:GetChildren() do
+        if i5:IsA("Sky") and i5 ~= u13 then
+            table.insert(u12, i5)
+
+            i5.Parent = nil
+        end
+    end
+
+    u13 = u13 or Instance.new("Sky")
+    v2 = u13
+    u13.Name = "CarrierViewSky"
+    v2.Parent = Lighting
+    local Atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+
+    if not Atmosphere then
+        u14 = {
+            FogEnd = Lighting.FogEnd,
+            FogStart = Lighting.FogStart,
+            FogColor = Lighting.FogColor,
+        }
+        local v5 = Color3.fromRGB(176, 190, 204)
+        Lighting.FogStart = 500
+        Lighting.FogEnd = 1900
+        Lighting.FogColor = v5
+    else
+        u14 = {
+            a = Atmosphere,
+            Density = Atmosphere.Density,
+            Haze = Atmosphere.Haze,
+            Offset = Atmosphere.Offset,
+        }
+        Atmosphere.Density = 0.3
+        Atmosphere.Haze = 0.9
+        Atmosphere.Offset = 0.2
+    end
+
+    light(true)
+end
+
+function u10.Leave(a1)
+    -- Line: 89
+    -- upvalues: u10 (val), u16 (val), u17 (ref), u11 (val), u13 (ref), u12 (val), Lighting (val), u14 (ref)
+    local FogColor, FogEnd, FogStart
+    u10.Water(a1, false)
+
+    for i = #u16, 1, -1 do
+        pcall(function() -- Line: 34; upvalues: u16 (upval), i (val)
+            local v1 = u16[i][1]
+            local v2 = u16[i][2]
+            v1[v2] = u16[i][3]
+        end)
+    end
+
+    table.clear(u16)
+
+    if u17 then
+        u17.Parent = nil
+    end
+
+    for j, k in u11 do
+        if k.Parent then
+            k.Enabled = true
+        end
+    end
+
+    table.clear(u11)
+
+    if u13 then
+        u13.Parent = nil
+    end
+
+    for n, m in u12 do
+        m.Parent = Lighting
+    end
+
+    table.clear(u12)
+
+    if not u14 then
+        if u14 then
+            FogStart = u14.FogStart
+            FogEnd = u14.FogEnd
+            FogColor = u14.FogColor
+            Lighting.FogStart = FogStart
+            Lighting.FogEnd = FogEnd
+            Lighting.FogColor = FogColor
+        end
+    elseif u14.a then
+        local a = u14.a
+        local a_2 = u14.a
+        local a_3 = u14.a
+        local Density = u14.Density
+        local Haze = u14.Haze
+        local Offset = u14.Offset
+        a.Density = Density
+        a_2.Haze = Haze
+        a_3.Offset = Offset
+    elseif u14 then
+        FogStart = u14.FogStart
+        FogEnd = u14.FogEnd
+        FogColor = u14.FogColor
+        Lighting.FogStart = FogStart
+        Lighting.FogEnd = FogEnd
+        Lighting.FogColor = FogColor
+    end
+
+    u14 = nil
+end
+
+return u10

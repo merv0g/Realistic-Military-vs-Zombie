@@ -1,0 +1,138 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.FiftyCalFX
+-- Decompile time: 3.44 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+
+game:GetService("RunService")
+
+local GFXMuzzle = require(script.Parent:WaitForChild("GFXMuzzle"))
+local HeavyGunFX = require(script.Parent:WaitForChild("HeavyGunFX"))
+local GameFeel = require(script.Parent:WaitForChild("GameFeel"))
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local HitFX = require((script.Parent:WaitForChild("VFXController")):WaitForChild("HitFX"))
+local u73 = Color3.fromRGB(255, 72, 38)
+local u78 = CFrame.new(0, -10000, 0)
+local v1 = {}
+local u80 = {}
+local u81 = {}
+local u82 = nil
+
+local function part() -- Line: 30; upvalues: u80 (val), u81 (val), u82 (ref), u73 (val), u78 (val)
+    local v1 = table.remove(u80)
+
+    if v1 then
+        return v1
+    end
+
+    if #u81 >= 40 then
+        return nil
+    end
+
+    u82 = u82 or workspace:FindFirstChild("ClientFX")
+
+    if not u82 then
+        return nil
+    end
+
+    v1 = Instance.new("Part")
+    v1.Anchored = true
+    v1.CanCollide = false
+    v1.CanQuery = false
+    v1.CanTouch = false
+    v1.CastShadow = false
+    v1.Material = Enum.Material.Neon
+    v1.Color = u73
+    v1.Size = Vector3.new(0.25999999046325684, 0.25999999046325684, 9)
+    v1.CFrame = u78
+    v1.Name = "M2Tracer"
+    v1.Parent = u82
+
+    return v1
+end
+
+function v1.Round(a1, a2, a3, a4, a5)
+    -- Line: 44
+    -- upvalues: GFXMuzzle (val), HeavyGunFX (val), SoundController (val), part (val), u81 (val), GamePause (val)
+    -- upvalues: HitFX (val), Players (val), GameFeel (val)
+    -- types: a1: vector, a2: vector, a4: boolean, a5: vector
+    local v1 = a2 - a1
+    local Magnitude = v1.Magnitude
+
+    if Magnitude < 0.5 then
+        return
+    end
+
+    local v2 = v1 / Magnitude
+    local Magnitude_2 = (a1 - a5).Magnitude
+
+    if Magnitude_2 <= 300 then
+        GFXMuzzle.Flash(a1, v2, 2)
+    end
+
+    if not HeavyGunFX.Shot(a3) then
+        SoundController.PlayAtPosition("HeavyMG", a1, 1, 0.08)
+    end
+
+    if a4 then
+        if Magnitude_2 <= 520 or (a2 - a5).Magnitude <= 520 then
+            local v3 = part()
+
+            if v3 then
+                v3.Transparency = 0
+                table.insert(
+                    u81,
+                    {
+                        part = v3,
+                        from = a1,
+                        dir = v2,
+                        dist = Magnitude,
+                        born = GamePause.Now(),
+                        rot = CFrame.lookAt(Vector3.new(0, 0, 0), v2),
+                    }
+                )
+            end
+        end
+    end
+
+    HitFX.Hit(a2, a1, true)
+
+    if typeof(a3) == "Instance"
+        and (a3:GetAttribute("PossessedBy")) == Players.LocalPlayer.UserId then
+        GameFeel.Kick(0.08)
+    end
+end
+
+GamePause.RenderStepped:Connect(function() -- Line: 63; upvalues: u81 (val), GamePause (val), u78 (val), u80 (val)
+    local part, part_2, v1, v2, v3
+
+    if #u81 == 0 then
+        return
+    end
+
+    local v4 = GamePause.Now()
+    local v5 = 1
+
+    while v5 <= #u81 do
+        v1 = u81[v5]
+        v2 = (v4 - v1.born) * 700
+
+        if not (v1.dist + 4.5 <= v2) then
+            v3 = math.clamp(v2 - 4.5, 0, (math.max(v1.dist - 4.5, 0)))
+            v1.part.CFrame = (CFrame.new(v1.from + v1.dir * v3)) * v1.rot
+            v5 = v5 + 1
+        else
+            part = v1.part
+            part_2 = v1.part
+            part.Transparency = 1
+            part_2.CFrame = u78
+
+            table.insert(u80, v1.part)
+
+            u81[v5] = u81[#u81]
+            u81[#u81] = nil
+        end
+    end
+end)
+
+return v1

@@ -1,0 +1,138 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ArtilleryAim.GunPanel.Look
+-- Decompile time: 4.20 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local u20 = Color3.fromRGB(255, 190, 60)
+local u26 = Color3.fromRGB(34, 30, 20)
+local u31 = Color3.fromRGB(20, 16, 8)
+local u37 = Color3.fromRGB(235, 231, 220)
+local v1 = Color3.fromRGB(158, 163, 148)
+local u49 = Color3.fromRGB(125, 130, 119)
+local u54 = Color3.fromRGB(235, 95, 75)
+local u55 = {HIMARS = 6, MARS = 6}
+local u56 = {M777 = true}
+
+return {
+    text = function(a1, a2, a3, a4, a5, a6, a7)
+        -- Line: 10
+        -- types: a1: userdata, a2: string, a3: number, a4: userdata, a5: userdata, a6: userdata, a7: boolean?
+        local TextLabel = Instance.new("TextLabel")
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.Position = a4
+        TextLabel.Size = a5
+        TextLabel.Text = a2
+        TextLabel.TextSize = a3
+        TextLabel.TextColor3 = a6
+        local GothamBold = Enum.Font.GothamBold
+        local AtEnd = Enum.TextTruncate.AtEnd
+        TextLabel.Font = GothamBold
+        TextLabel.TextTruncate = AtEnd
+        TextLabel.TextXAlignment = if not a7 then
+            Enum.TextXAlignment.Left
+        else
+            Enum.TextXAlignment.Right
+        TextLabel.Parent = a1
+
+        return TextLabel
+    end,
+    button = function(a1, a2, a3)
+        -- Line: 19
+        -- upvalues: u26 (val), u37 (val), u20 (val)
+        -- types: a1: userdata, a2: string, a3: userdata
+        local TextButton = Instance.new("TextButton")
+        TextButton.Name = a2
+        TextButton.Size = a3
+        TextButton.BackgroundColor3 = u26
+        TextButton.AutoButtonColor = true
+        TextButton.Font = Enum.Font.GothamBold
+        TextButton.TextSize = 12
+        TextButton.TextColor3 = u37
+        TextButton.Text = ""
+        local UICorner = Instance.new("UICorner")
+        UICorner.CornerRadius = UDim.new(0, 3)
+        UICorner.Parent = TextButton
+        local UIStroke = Instance.new("UIStroke")
+        local Border = Enum.ApplyStrokeMode.Border
+        UIStroke.Color = u20
+        UIStroke.ApplyStrokeMode = Border
+        UIStroke.Transparency = 0.6
+        UIStroke.Parent = TextButton
+        TextButton.Parent = a1
+
+        return TextButton
+    end,
+    paint = function(a1, a2, a3)
+        -- Line: 29
+        -- upvalues: u20 (val), u26 (val), u31 (val), u49 (val), u37 (val)
+        -- types: a1: userdata, a2: string, a3: string
+        a1.Text = a2
+        a1.BackgroundColor3 = if a3 ~= "fill" then u26 else u20
+        a1.TextColor3 = if a3 ~= "fill" then
+            if a3 ~= "on" then if a3 ~= "dim" then u37 else u49 else u20
+        else
+            u31
+        local UIStroke = a1:FindFirstChildOfClass("UIStroke")
+        UIStroke.Transparency = if a3 ~= "off" then if a3 ~= "dim" then 0 else 0.85 else 0.6
+    end,
+    num = function(a1, a2) -- Line: 36; types: a1: userdata, a2: string
+        return a1:GetAttribute(a2) or 0
+    end,
+    stateOf = function(a1)
+        -- Line: 38
+        -- upvalues: u56 (val), u49 (val), GamePause (val), u54 (val), u20 (val), u37 (val)
+        -- types: a1: userdata
+        local v1 = a1:GetAttribute("UnitType")
+        local Attribute = a1:GetAttribute("ArtyState")
+
+        if u56[v1] and Attribute and Attribute ~= "Deployed" then
+            if Attribute == "Stowed" then
+                return if a1:GetAttribute("Moving") ~= true then "STOWED" else "STOWED · MOVING", u49
+            end
+
+            return (("%s %ds"):format(Attribute:upper(), (math.ceil((math.max(0, (a1:GetAttribute("ArtyStateAt") or 0) + (a1:GetAttribute("ArtyStateDur") or 0) - (GamePause.ServerNow()))))))),
+                u49
+        end
+
+        if a1:GetAttribute("Moving") == true then
+            return "RELOCATING", u49
+        end
+
+        if a1:GetAttribute("Winchester") == true then
+            return "NO AMMO", u54
+        end
+
+        if 0 < (a1:GetAttribute("QueueN") or 0) then
+            return (("FIRING · %d"):format((a1:GetAttribute("QueueN")) or 0)), u20
+        end
+
+        if a1:GetAttribute("PlotAt") ~= nil then
+            return "AIMED", u20
+        end
+
+        if a1:GetAttribute("RepeatEvery") ~= nil then
+            return "REPEAT", u20
+        end
+
+        if a1:GetAttribute("Reloading") == true then
+            return "RELOADING", u37
+        end
+
+        return "READY", u37
+    end,
+    rounds = function(a1) -- Line: 53; upvalues: u55 (val); types: a1: userdata
+        local Attribute = a1:GetAttribute("UnitType")
+
+        if u55[Attribute] then
+            return ("%d / %d  ·  %d PODS"):format(a1:GetAttribute("Mag") or 0, a1:GetAttribute("MagSize") or 0, (a1:GetAttribute("Reserve") or 0) // u55[Attribute])
+        end
+
+        return ("%d / %d  +%d"):format(a1:GetAttribute("Mag") or 0, a1:GetAttribute("MagSize") or 0, (a1:GetAttribute("Reserve")) or 0)
+    end,
+    AMBER = u20,
+    DARK = u26,
+    INK = u31,
+    TEXT = u37,
+    MUTED = v1,
+    GREY = u49,
+    RED = u54,
+}

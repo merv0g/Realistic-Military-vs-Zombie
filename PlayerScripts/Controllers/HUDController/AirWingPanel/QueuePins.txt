@@ -1,0 +1,141 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.AirWingPanel.QueuePins
+-- Decompile time: 5.01 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local LZRules = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("LZRules"))
+local LocalPlayer = Players.LocalPlayer
+local u31 = Color3.fromRGB(255, 184, 0)
+local u36 = CFrame.new(0, -10000, 0)
+local u41 = CFrame.Angles(0, 0, 1.5707963267948966)
+local v1 = {}
+local u43 = {}
+local u44 = ""
+
+local function ground(a1, a2) -- Line: 18; upvalues: LZRules (val); types: a1: number, a2: number
+    local v1 = RaycastParams.new()
+    v1.FilterType = Enum.RaycastFilterType.Exclude
+    v1.FilterDescendantsInstances = LZRules.RuntimeExclude()
+    local v2 = workspace:Raycast(Vector3.new(a1, 400, a2), Vector3.new(0, -800, 0), v1)
+
+    if v2 then
+        return v2.Position.Y
+    end
+
+    return 0
+end
+
+local function pin(a1) -- Line: 26; upvalues: u43 (val), u31 (val), u36 (val); types: a1: number
+    if u43[a1] then
+        return u43[a1]
+    end
+
+    local ClientFX = workspace:FindFirstChild("ClientFX") or Instance.new("Folder")
+    ClientFX.Name = "ClientFX"
+    ClientFX.Parent = workspace
+    local Part = Instance.new("Part")
+    Part.Name = "QueuePin" .. a1
+    Part.Shape = Enum.PartType.Cylinder
+    Part.Size = Vector3.new(0.25, 16, 16)
+    Part.Material = Enum.Material.Neon
+    Part.Color = u31
+    Part.Transparency = 0.55
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.CFrame = u36
+    local BillboardGui = Instance.new("BillboardGui")
+    BillboardGui.Size = (UDim2.fromOffset(150, 30))
+    BillboardGui.StudsOffsetWorldSpace = Vector3.new(0, 9, 0)
+    BillboardGui.AlwaysOnTop = true
+    BillboardGui.LightInfluence = 0
+    BillboardGui.MaxDistance = 3000
+    BillboardGui.Adornee = Part
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.Size = (UDim2.fromScale(1, 1))
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = Enum.Font.GothamBlack
+    TextLabel.TextSize = 16
+    TextLabel.TextColor3 = u31
+    TextLabel.TextStrokeTransparency = 0.3
+    TextLabel.Parent = BillboardGui
+    BillboardGui.Parent = Part
+    Part.Parent = ClientFX
+    u43[a1] = {ring = Part, label = TextLabel}
+
+    return u43[a1]
+end
+
+function v1.Update(a1)
+    -- Line: 52
+    -- upvalues: LocalPlayer (val), u44 (ref), HttpService (val), pin (val), LZRules (val), u41 (val), u43 (val)
+    -- upvalues: u36 (val)
+    -- types: a1: table
+    local Attribute, err, label, new, ring, success, v1, v2, v3, v4, v5, v6, v7, x, x_3, z
+    local v8 = {}
+
+    for i, j in a1 do
+        Attribute = j:GetAttribute("QueuedOrders")
+
+        if (j:GetAttribute("OwnerUserId")) == LocalPlayer.UserId
+            and j:GetAttribute("JetState") == "Wing"
+            and j:GetAttribute("QueuedOrder") ~= nil
+            and type(Attribute) == "string" then
+            table.insert(v8, Attribute)
+        end
+    end
+
+    local v9 = table.concat(v8, "|")
+
+    if v9 == u44 then
+        return
+    end
+
+    u44 = v9
+    v9 = 0
+    local v10 = nil
+    local v11 = nil
+
+    for k, n in v8, v10, v11 do
+        success, err = pcall(function() -- Line: 65; upvalues: HttpService (upval), n (val)
+            return HttpService:JSONDecode(n)
+        end)
+        v1 = if not success then {} else if type(err) ~= "table" then {} else err
+        v2 = nil
+        v3 = nil
+
+        for m, i5 in v1, v2, v3 do
+            if type(i5) == "table"
+                and type(i5.x) == "number"
+                and type(i5.z) == "number" then
+                v9 = v9 + 1
+                v4 = pin(v9)
+                ring = v4.ring
+                new = CFrame.new
+                x_3 = i5.x
+                x = i5.x
+                z = i5.z
+                v6 = RaycastParams.new()
+                v6.FilterType = Enum.RaycastFilterType.Exclude
+                v6.FilterDescendantsInstances = LZRules.RuntimeExclude()
+                v7 = workspace:Raycast(Vector3.new(x, 400, z), Vector3.new(0, -800, 0), v6)
+                ring.CFrame = (new(x_3, (if not v7 then 0 else v7.Position.Y) + 0.35, i5.z))
+                    * u41
+                label = v4.label
+                v5 = tostring(i5.s)
+                label.Text = ("%d  %s"):format(m, v5)
+            end
+        end
+    end
+
+    v11 = v9 + 1
+    local v12 = #u43
+
+    for i6 = v11, v12 do
+        u43[i6].ring.CFrame = u36
+    end
+end
+
+return v1

@@ -1,0 +1,314 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.EngineerCard.Demo
+-- Decompile time: 8.48 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local v1 = {}
+local u21 = Color3.fromRGB(255, 128, 60)
+local u26 = Color3.fromRGB(200, 40, 30)
+
+local function snap(a1) -- Line: 17; types: a1: vector
+    local v1 = Vector3.new(a1.X, 0, a1.Z)
+
+    if v1.Magnitude < 4 then
+        return nil
+    end
+
+    local v2 = math.floor((math.atan2(v1.X, v1.Z)) / 0.7853981633974483 + 0.5)
+        * 0.7853981633974483
+
+    return (Vector3.new(math.sin(v2), 0, (math.cos(v2))))
+end
+
+local function mouseOn(a1) -- Line: 24; upvalues: UserInputService (val); types: a1: number
+    local CurrentCamera = workspace.CurrentCamera
+
+    if not CurrentCamera then
+        return nil
+    end
+
+    local MouseLocation = UserInputService:GetMouseLocation()
+    local v1 = CurrentCamera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y)
+
+    if (math.abs(v1.Direction.Y)) < 0.001 then
+        return nil
+    end
+
+    local v2 = (a1 - v1.Origin.Y) / v1.Direction.Y
+
+    if v2 > 0 then
+        return v1.Origin + v1.Direction * v2
+    end
+
+    return nil
+end
+
+local function arrowParts() -- Line: 34; upvalues: u21 (val)
+    local Part
+    local v1 = {}
+
+    for i = 1, 3 do
+        Part = Instance.new("Part")
+        Part.Name = "FallArrow"
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.Material = Enum.Material.Neon
+        Part.Color = u21
+        Part.Transparency = 1
+        Part.Size = if i ~= 1 then
+            Vector3.new(2.4000000953674316, 0.30000001192092896, 11)
+        else
+            Vector3.new(2.4000000953674316, 0.30000001192092896, 30)
+        Part.Parent = workspace.CurrentCamera
+
+        table.insert(v1, Part)
+    end
+
+    return v1
+end
+
+function v1.Pick(a1, a2)
+    -- Line: 47
+    -- upvalues: arrowParts (val), RunService (val), mouseOn (val), u21 (val)
+    -- types: a1: vector, a2: function
+    local LZTargeting = require(script.Parent.Parent.Parent:WaitForChild("LZTargeting"))
+    local u13 = arrowParts()
+    local u15 = a1.Y + 0.6
+    local u16 = false
+    local u17 = nil
+    local u23 = RunService.RenderStepped:Connect(function()
+        -- Line: 52
+        -- upvalues: u16 (ref), LZTargeting (val), u17 (ref), mouseOn (upval), a1 (val), u13 (val), u15 (val)
+        local v1, v2, v3, v4
+
+        if u16 and LZTargeting.GetMode() ~= "EngFall" then
+            u17(nil, true)
+            return
+        end
+
+        local v5 = mouseOn(a1.Y)
+        local v6 = v5
+
+        if v6 then
+            v1 = v5 - a1
+            v2 = Vector3.new(v1.X, 0, v1.Z)
+
+            if not (v2.Magnitude < 4) then
+                v3 = math.floor((math.atan2(v2.X, v2.Z)) / 0.7853981633974483 + 0.5)
+                    * 0.7853981633974483
+                v6 = Vector3.new(math.sin(v3), 0, (math.cos(v3)))
+            else
+                v6 = nil
+            end
+        end
+
+        v2 = nil
+        v3 = nil
+
+        for i, j in u13, v2, v3 do
+            j.Transparency = if not v6 then 1 else 0.25
+        end
+
+        if not v6 then
+            return
+        end
+
+        v5 = Vector3.new(a1.X, u15, a1.Z)
+        v1 = v5 + v6 * 42
+        u13[1].CFrame = CFrame.lookAt(v5 + v6 * 22, v1)
+
+        for k, n in {-1, 1} do
+            v5 = (CFrame.Angles(0, n * 0.6108652381980153, 0)):VectorToWorldSpace(-v6)
+            v4 = u13[k + 1]
+            v4.CFrame = CFrame.lookAt(v1 + v5 * 5, v1 + v5 * 10)
+        end
+    end)
+    local u24 = false
+
+    function u17(a1_2, a2_2)
+        -- Line: 67
+        -- upvalues: u24 (ref), u23 (val), u13 (val), a1 (val), a2 (val)
+        -- types: a1_2: vector?, a2_2: boolean?
+        if u24 then
+            return
+        end
+
+        u24 = true
+        u23:Disconnect()
+
+        local v1 = nil
+        local v2 = nil
+
+        for i, j in u13, v1, v2 do
+            j:Destroy()
+        end
+
+        if a2_2 then
+            return
+        end
+
+        local v3 = a1_2
+
+        if v3 then
+            v1 = a1_2 - a1
+            v2 = Vector3.new(v1.X, 0, v1.Z)
+
+            if not (v2.Magnitude < 4) then
+                local v4 = math.floor((math.atan2(v2.X, v2.Z)) / 0.7853981633974483 + 0.5)
+                    * 0.7853981633974483
+                v3 = Vector3.new(math.sin(v4), 0, (math.cos(v4)))
+            else
+                v3 = nil
+            end
+        end
+
+        a2(if not v3 then nil else a1 + v3 * 100)
+    end
+
+    task.defer(function() -- Line: 76; upvalues: LZTargeting (val), u17 (ref), u21 (upval), u16 (ref)
+        if pcall(function() -- Line: 77; upvalues: LZTargeting (upval), u17 (upval), u21 (upval)
+            local Begin = LZTargeting.Begin
+            local v1 = {
+                mode = "EngFall",
+                label = "FALL DIRECTION",
+                diameter = 10,
+                color = u21,
+                validate = function(a1) -- Line: 79
+                    return true, a1
+                end,
+            }
+
+            Begin(
+                function(a1) -- Line: 78; upvalues: u17 (upval); types: a1: vector
+                    u17(a1)
+                end,
+                v1
+            )
+        end) then
+            u16 = true
+            return
+        end
+
+        u17(nil)
+    end)
+end
+
+local function icon(a1, a2, a3)
+    -- Line: 85
+    -- upvalues: u26 (val), Players (val)
+    -- types: a1: userdata, a2: vector, a3: function
+    local BasePart = a1:FindFirstChildWhichIsA("BasePart", true)
+
+    if not BasePart then
+        return nil
+    end
+
+    local BillboardGui = Instance.new("BillboardGui")
+    BillboardGui.Name = "DetonateIcon"
+    BillboardGui.Adornee = BasePart
+    BillboardGui.AlwaysOnTop = true
+    BillboardGui.Active = true
+    BillboardGui.ResetOnSpawn = false
+    local v1 = UDim2.fromOffset(112, 112)
+    local v2 = a2 - BasePart.Position
+    BillboardGui.Size = v1
+    BillboardGui.StudsOffsetWorldSpace = v2
+    BillboardGui.MaxDistance = 4000
+    local v3 = Instance.new("TextButton")
+    v1 = UDim2.fromOffset(84, 84)
+    v2 = UDim2.fromOffset(14, 0)
+    v3.Size = v1
+    v3.Position = v2
+    v3.BackgroundColor3 = u26
+    v3.BackgroundTransparency = 0.1
+    local GothamBold = Enum.Font.GothamBold
+    v3.Text = "💥"
+    v3.TextSize = 46
+    v3.Font = GothamBold
+    v3.AutoButtonColor = true
+    v3.Parent = BillboardGui
+    v1 = Instance.new("UICorner", v3)
+    v1.CornerRadius = UDim.new(0.5, 0)
+    v1 = Instance.new("UIStroke", v3)
+    v2 = Color3.fromRGB(255, 220, 120)
+    local Border = Enum.ApplyStrokeMode.Border
+    v1.Color = v2
+    v1.Thickness = 3
+    v1.ApplyStrokeMode = Border
+    local TextLabel = Instance.new("TextLabel")
+    local v4 = UDim2.fromOffset(112, 24)
+    local v5 = UDim2.fromOffset(0, 86)
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Size = v4
+    TextLabel.Position = v5
+    local GothamBlack = Enum.Font.GothamBlack
+    local v6 = Color3.new(1, 1, 1)
+    TextLabel.Text = "DETONATE"
+    TextLabel.TextSize = 18
+    TextLabel.Font = GothamBlack
+    TextLabel.TextColor3 = v6
+    TextLabel.TextStrokeTransparency = 0.2
+    TextLabel.Parent = BillboardGui
+
+    v3.Activated:Connect(a3)
+
+    BillboardGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+    return BillboardGui
+end
+
+function v1.Init(a1) -- Line: 107; upvalues: Players (val), icon (val); types: a1: function
+    local Attribute, EngineerWorks, v1, v2
+    local v3 = {}
+
+    while true do
+        task.wait(0.5)
+
+        EngineerWorks = workspace:FindFirstChild("EngineerWorks")
+        v2 = {}
+
+        for i, j in if not EngineerWorks then {} else EngineerWorks:GetChildren() do
+            Attribute = j:GetAttribute("DetonateAt")
+
+            if j:IsA("Model")
+                and typeof(Attribute) == "Vector3"
+                and (j:GetAttribute("DetonateOwner")) == Players.LocalPlayer.UserId then
+                v2[j] = Attribute
+            end
+        end
+
+        for k, n in v3 do
+            if not v2[k] then
+                n:Destroy()
+
+                v3[k] = nil
+            end
+        end
+
+        for m, i5 in v2 do
+            if not v3[m] then
+                v1 = icon(
+                    m,
+                    i5,
+                    function() -- Line: 123; upvalues: a1 (val), m (val)
+                        local v1 = a1()
+
+                        if v1 then
+                            v1:FireServer("Detonate", nil, m)
+                        end
+                    end
+                )
+
+                if v1 then
+                    v3[m] = v1
+                end
+            end
+        end
+    end
+end
+
+return v1

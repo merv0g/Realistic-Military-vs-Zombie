@@ -1,0 +1,643 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CallInController.AirSupportMenu
+-- Decompile time: 18.83 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Keybinds = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("Keybinds"))
+local Parent = script.Parent.Parent
+local SupportGate = require(Parent:WaitForChild("SupportGate"))
+local Rail = require(script:WaitForChild("Rail"))
+local HttpService = game:GetService("HttpService")
+local KindItem = require(((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("DivisionConfig")).AirBase.KindItem
+local LocalPlayer = Players.LocalPlayer
+local v1 = {
+    {"A10", "A-10C THUNDERBOLT II", "CAS jet - attacks hostiles in its orbit, 8 min", 0, 360},
+    {"F15E", "F-15E STRIKE EAGLE", "Heavy strike jet - 4x GBU-31, 6 min", 0, 480},
+    {
+        "F16CJ",
+        if game:GetService("Players").LocalPlayer:GetAttribute("ADRevealed") ~= true then
+            "CLASSIFIED"
+        else
+            "F-16CJ WILD WEASEL",
+        if game:GetService("Players").LocalPlayer:GetAttribute("ADRevealed") ~= true then
+            "Classified"
+        else
+            "SEAD - silences SAMs, 4 HARMs",
+        0,
+        420,
+    },
+    {"E2D", "E-2D ADVANCED HAWKEYE", "Carrier radar plane - auto sweeps, 8 min", 0, 210},
+    {"MQ9", "MQ-9 REAPER", "ISR drone - thermal view, 8 Hellfires", 0, 90},
+    {"AC130U", "AC-130U SPOOKY", "Gunship orbit - 25mm Gatling / 40mm / 105mm", 1000, 150},
+    {"AC130", "AC-130J GHOSTRIDER", "Gunship orbit - 30mm / 105mm / Griffin / SDB", 1200, 180},
+    {"B2Carpet", "B-2 SPIRIT // CARPET", "36 CBU-87 cluster canisters", 1800, 150},
+    {"B1B", "B-1B LANCER", "Low pass - 24 GBU-38 down a street", 1500, 120},
+    {"B52", "B-52H STRATOFORTRESS", "On-call JDAMs - 12 GBU-31 on a kill box", 2600, 300},
+    {"B2Moab", "B-2 CLUSTER STRIKE", "36 CBU-87 cluster canisters - one bought strike", 1800, 30},
+    {"Disco", "DISCOMBOBULATOR", "Hovers ~30 s, dazing every zombie in 170 studs", 0, 150},
+}
+
+for i, j in require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("U1Air")).Cards() do
+    table.insert(v1, j)
+end
+
+local u232 = require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Release")).Strip(v1)
+local u238 = Color3.fromRGB(140, 225, 120)
+local u244 = Color3.fromRGB(255, 190, 60)
+local u249 = Color3.fromRGB(120, 210, 255)
+local u255 = Color3.fromRGB(255, 110, 90)
+local u261 = Color3.fromRGB(150, 160, 145)
+local u266 = Color3.fromRGB(232, 236, 224)
+local u267 = {CARDS = u232}
+local u268 = nil
+
+local function num(a1) -- Line: 50; upvalues: LocalPlayer (val); types: a1: string
+    local Attribute = LocalPlayer:GetAttribute(a1)
+
+    if type(Attribute) == "number" then
+        return Attribute
+    end
+
+    return 0
+end
+
+local function mmss(a1) -- Line: 55; types: a1: number
+    local v1 = math.max(0, (math.ceil(a1)))
+    return ("%d:%02d"):format(v1 // 60, v1 % 60)
+end
+
+local function cash() -- Line: 60; upvalues: LocalPlayer (val)
+    local leaderstats = LocalPlayer:FindFirstChild("leaderstats")
+    local Cash = LocalPlayer:FindFirstChild("Cash") or leaderstats and leaderstats:FindFirstChild("Cash")
+
+    if not Cash then
+        return 0
+    end
+
+    if not Cash:IsA("IntValue") and not Cash:IsA("NumberValue") then
+        return 0
+    end
+
+    return Cash.Value
+end
+
+local function price(a1) -- Line: 67; upvalues: LocalPlayer (val); types: a1: table
+    if a1[1] == "B2Moab" then
+        return 0
+    end
+
+    local v1 = if a1[1] ~= "AC130" then
+        if a1[1] ~= "AC130U" then
+            if a1[1] ~= "B2Carpet" then
+                if a1[1] == "B1B" then
+                    "\"" .. a1[1] .. "\""
+                else
+                    if a1[1] ~= "B52" then nil else "\"" .. a1[1] .. "\""
+            else
+                "\"B2\""
+        else
+            "\"AC130U\""
+    else
+        "\"AC130J\""
+
+    if a1[1] == "B2Carpet" and LocalPlayer:GetAttribute("TutorialB2") == true then
+        return 0
+    end
+
+    if 0 < (tonumber((LocalPlayer:GetAttribute("Loan_" .. a1[1]))) or 0) then
+        return 0
+    end
+
+    local Attribute_2 = LocalPlayer:GetAttribute("Contingent")
+
+    if v1 and typeof(Attribute_2) == "string" and string.find(Attribute_2, v1, 1, true) then
+        return 0
+    end
+
+    return a1[4]
+end
+
+local u274 = nil
+local u275 = {}
+
+local function sorties(a1)
+    -- Line: 78
+    -- upvalues: LocalPlayer (val), u274 (ref), HttpService (val), u275 (ref), KindItem (val)
+    -- types: a1: string
+    local Attribute = LocalPlayer:GetAttribute("AirBaseSorties")
+
+    if Attribute ~= u274 then
+        u274 = Attribute
+        local success, err = pcall(function() -- Line: 82; upvalues: HttpService (upval), Attribute (val)
+            return HttpService:JSONDecode(Attribute)
+        end)
+        u275 = if not success then {} else if type(err) ~= "table" then {} else err
+    end
+
+    return KindItem[a1] and u275[KindItem[a1]]
+end
+
+local function status(a1, a2)
+    -- Line: 89
+    -- upvalues: price (val), LocalPlayer (val), u249 (val), u261 (val), u238 (val), sorties (val), u244 (val)
+    -- upvalues: cash (val), u255 (val)
+    -- types: a1: table, a2: number
+    local Attribute, Attribute_2, Attribute_3, Attribute_4, Attribute_5, v1, v2, v3, v4, v5, v6
+    local v7 = a1[1]
+    local v8 = price(a1)
+    local v9 = a1[5]
+
+    if v7 ~= "A10" and v7 ~= "F15E" and v7 ~= "F16CJ" and v7 ~= "E2D" then
+        if v7 == "MQ9" and LocalPlayer:GetAttribute("ReaperUntil") ~= nil then
+            Attribute = LocalPlayer:GetAttribute("ReaperUntil")
+            v6 = math.max(0, (math.ceil((if type(Attribute) ~= "number" then 0 else Attribute) - a2)))
+
+            return "SENSOR VIEW " .. ("%d:%02d"):format(v6 // 60, v6 % 60), u249, true, 0
+        end
+
+        if v7 ~= "AC130" and v7 ~= "AC130U" then
+            if LocalPlayer:GetAttribute("Loan_" .. v7) == 0 and 0 < (price(a1)) then
+                return "LOAN FLOWN", u261, false, 0
+            end
+
+            if v7 == "Disco" and LocalPlayer:GetAttribute("DiscoActive") == true then
+                return "ON STATION", u249, false, 0
+            end
+
+            if v7 == "B52" and LocalPlayer:GetAttribute("B52Until") ~= nil then
+                Attribute_2 = LocalPlayer:GetAttribute("B52Until")
+                v6 = math.max(0, (math.ceil((if type(Attribute_2) ~= "number" then 0 else Attribute_2) - a2)))
+
+                return "MOVE BOX " .. ("%d:%02d"):format(v6 // 60, v6 % 60), u249, true, 0
+            end
+
+            Attribute_3 = if v7 ~= "B2Carpet" then nil else LocalPlayer:GetAttribute("DevB2Strikes")
+
+            if typeof(Attribute_3) == "number" and Attribute_3 > 0 then
+                return (("READY  (DEV x%d)"):format(Attribute_3)), u238, true, 0
+            end
+
+            v2 = sorties(v7)
+
+            if v2 and v2 <= 0 then
+                return "NO SORTIES LEFT", u261, false, 0
+            end
+
+            Attribute_4 = LocalPlayer:GetAttribute(if v7 ~= "A10" then if v7 ~= "MQ9" then v7 .. "ReadyAt" else "ReaperReadyAt" else "A10ReadyAt")
+            v3 = (if type(Attribute_4) ~= "number" then 0 else Attribute_4) - a2
+
+            if not (0 < a1[4]) then
+                v4 = 0
+            else
+                Attribute_5 = LocalPlayer:GetAttribute("CallInReadyAt")
+                v4 = (if type(Attribute_5) ~= "number" then 0 else Attribute_5) - a2
+            end
+
+            v5 = math.max(v3, v4)
+
+            if v5 > 0 then
+                v1 = math.max(0, (math.ceil(v5)))
+                v6 = "REARMING " .. ("%d:%02d"):format(v1 // 60, v1 % 60)
+
+                return v6, u244, false, (math.clamp(v5 / (if not (v4 <= v3) then 30 else v9), 0, 1))
+            end
+
+            if v7 == "B2Moab" then
+                v5 = LocalPlayer:GetAttribute("MoabCredits")
+
+                if (if type(v5) ~= "number" then 0 else v5) <= 0 then
+                    return "NONE LEFT", u261, false, 0
+                end
+            end
+
+            if v8 > 0 and cash() < v8 then
+                return (("NEED $%d"):format(v8)), u255, false, 0
+            end
+
+            return (if not (v8 > 0) then "READY" else ("READY  $%d"):format(v8))
+                .. (if not v2 then "" else ("  (%d LEFT)"):format(v2)), u238, true, 0
+        end
+
+        if LocalPlayer:GetAttribute("AC130Until") ~= nil then
+            return if LocalPlayer:GetAttribute("GunshipKind") ~= v7 then "GUNSHIP BUSY" else "ON STATION", u249, false,
+                0
+        end
+
+        if LocalPlayer:GetAttribute("Loan_" .. v7) == 0 and 0 < (price(a1)) then
+            return "LOAN FLOWN", u261, false, 0
+        end
+
+        if v7 == "Disco" and LocalPlayer:GetAttribute("DiscoActive") == true then
+            return "ON STATION", u249, false, 0
+        end
+
+        if v7 == "B52" and LocalPlayer:GetAttribute("B52Until") ~= nil then
+            Attribute_2 = LocalPlayer:GetAttribute("B52Until")
+            v6 = math.max(0, (math.ceil((if type(Attribute_2) ~= "number" then 0 else Attribute_2) - a2)))
+
+            return "MOVE BOX " .. ("%d:%02d"):format(v6 // 60, v6 % 60), u249, true, 0
+        end
+
+        Attribute_3 = if v7 ~= "B2Carpet" then nil else LocalPlayer:GetAttribute("DevB2Strikes")
+
+        if typeof(Attribute_3) == "number" and Attribute_3 > 0 then
+            return (("READY  (DEV x%d)"):format(Attribute_3)), u238, true, 0
+        end
+
+        v2 = sorties(v7)
+
+        if v2 and v2 <= 0 then
+            return "NO SORTIES LEFT", u261, false, 0
+        end
+
+        Attribute_4 = LocalPlayer:GetAttribute(if v7 ~= "A10" then if v7 ~= "MQ9" then v7 .. "ReadyAt" else "ReaperReadyAt" else "A10ReadyAt")
+        v3 = (if type(Attribute_4) ~= "number" then 0 else Attribute_4) - a2
+
+        if not (0 < a1[4]) then
+            v4 = 0
+        else
+            Attribute_5 = LocalPlayer:GetAttribute("CallInReadyAt")
+            v4 = (if type(Attribute_5) ~= "number" then 0 else Attribute_5) - a2
+        end
+
+        v5 = math.max(v3, v4)
+
+        if v5 > 0 then
+            v1 = math.max(0, (math.ceil(v5)))
+            v6 = "REARMING " .. ("%d:%02d"):format(v1 // 60, v1 % 60)
+
+            return v6, u244, false, (math.clamp(v5 / (if not (v4 <= v3) then 30 else v9), 0, 1))
+        end
+
+        if v7 == "B2Moab" then
+            v5 = LocalPlayer:GetAttribute("MoabCredits")
+
+            if (if type(v5) ~= "number" then 0 else v5) <= 0 then
+                return "NONE LEFT", u261, false, 0
+            end
+        end
+
+        if v8 > 0 and cash() < v8 then
+            return (("NEED $%d"):format(v8)), u255, false, 0
+        end
+
+        return (if not (v8 > 0) then "READY" else ("READY  $%d"):format(v8))
+            .. (if not v2 then "" else ("  (%d LEFT)"):format(v2)), u238, true, 0
+    end
+
+    if LocalPlayer:GetAttribute(v7 .. "Active") == true then
+        return "ON STATION", u249, false, 0
+    end
+
+    if v7 == "MQ9" and LocalPlayer:GetAttribute("ReaperUntil") ~= nil then
+        Attribute = LocalPlayer:GetAttribute("ReaperUntil")
+        v6 = math.max(0, (math.ceil((if type(Attribute) ~= "number" then 0 else Attribute) - a2)))
+
+        return "SENSOR VIEW " .. ("%d:%02d"):format(v6 // 60, v6 % 60), u249, true, 0
+    end
+
+    if v7 ~= "AC130" and v7 ~= "AC130U" then
+        if LocalPlayer:GetAttribute("Loan_" .. v7) == 0 and 0 < (price(a1)) then
+            return "LOAN FLOWN", u261, false, 0
+        end
+
+        if v7 == "Disco" and LocalPlayer:GetAttribute("DiscoActive") == true then
+            return "ON STATION", u249, false, 0
+        end
+
+        if v7 == "B52" and LocalPlayer:GetAttribute("B52Until") ~= nil then
+            Attribute_2 = LocalPlayer:GetAttribute("B52Until")
+            v6 = math.max(0, (math.ceil((if type(Attribute_2) ~= "number" then 0 else Attribute_2) - a2)))
+
+            return "MOVE BOX " .. ("%d:%02d"):format(v6 // 60, v6 % 60), u249, true, 0
+        end
+
+        Attribute_3 = if v7 ~= "B2Carpet" then nil else LocalPlayer:GetAttribute("DevB2Strikes")
+
+        if typeof(Attribute_3) == "number" and Attribute_3 > 0 then
+            return (("READY  (DEV x%d)"):format(Attribute_3)), u238, true, 0
+        end
+
+        v2 = sorties(v7)
+
+        if v2 and v2 <= 0 then
+            return "NO SORTIES LEFT", u261, false, 0
+        end
+
+        Attribute_4 = LocalPlayer:GetAttribute(if v7 ~= "A10" then if v7 ~= "MQ9" then v7 .. "ReadyAt" else "ReaperReadyAt" else "A10ReadyAt")
+        v3 = (if type(Attribute_4) ~= "number" then 0 else Attribute_4) - a2
+
+        if not (0 < a1[4]) then
+            v4 = 0
+        else
+            Attribute_5 = LocalPlayer:GetAttribute("CallInReadyAt")
+            v4 = (if type(Attribute_5) ~= "number" then 0 else Attribute_5) - a2
+        end
+
+        v5 = math.max(v3, v4)
+
+        if v5 > 0 then
+            v1 = math.max(0, (math.ceil(v5)))
+            v6 = "REARMING " .. ("%d:%02d"):format(v1 // 60, v1 % 60)
+
+            return v6, u244, false, (math.clamp(v5 / (if not (v4 <= v3) then 30 else v9), 0, 1))
+        end
+
+        if v7 == "B2Moab" then
+            v5 = LocalPlayer:GetAttribute("MoabCredits")
+
+            if (if type(v5) ~= "number" then 0 else v5) <= 0 then
+                return "NONE LEFT", u261, false, 0
+            end
+        end
+
+        if v8 > 0 and cash() < v8 then
+            return (("NEED $%d"):format(v8)), u255, false, 0
+        end
+
+        return (if not (v8 > 0) then "READY" else ("READY  $%d"):format(v8))
+            .. (if not v2 then "" else ("  (%d LEFT)"):format(v2)), u238, true, 0
+    end
+
+    if LocalPlayer:GetAttribute("AC130Until") ~= nil then
+        return if LocalPlayer:GetAttribute("GunshipKind") ~= v7 then "GUNSHIP BUSY" else "ON STATION", u249, false, 0
+    end
+
+    if LocalPlayer:GetAttribute("Loan_" .. v7) == 0 and 0 < (price(a1)) then
+        return "LOAN FLOWN", u261, false, 0
+    end
+
+    if v7 == "Disco" and LocalPlayer:GetAttribute("DiscoActive") == true then
+        return "ON STATION", u249, false, 0
+    end
+
+    if v7 == "B52" and LocalPlayer:GetAttribute("B52Until") ~= nil then
+        Attribute_2 = LocalPlayer:GetAttribute("B52Until")
+        v6 = math.max(0, (math.ceil((if type(Attribute_2) ~= "number" then 0 else Attribute_2) - a2)))
+
+        return "MOVE BOX " .. ("%d:%02d"):format(v6 // 60, v6 % 60), u249, true, 0
+    end
+
+    Attribute_3 = if v7 ~= "B2Carpet" then nil else LocalPlayer:GetAttribute("DevB2Strikes")
+
+    if typeof(Attribute_3) == "number" and Attribute_3 > 0 then
+        return (("READY  (DEV x%d)"):format(Attribute_3)), u238, true, 0
+    end
+
+    v2 = sorties(v7)
+
+    if v2 and v2 <= 0 then
+        return "NO SORTIES LEFT", u261, false, 0
+    end
+
+    Attribute_4 = LocalPlayer:GetAttribute(if v7 ~= "A10" then if v7 ~= "MQ9" then v7 .. "ReadyAt" else "ReaperReadyAt" else "A10ReadyAt")
+    v3 = (if type(Attribute_4) ~= "number" then 0 else Attribute_4) - a2
+
+    if not (0 < a1[4]) then
+        v4 = 0
+    else
+        Attribute_5 = LocalPlayer:GetAttribute("CallInReadyAt")
+        v4 = (if type(Attribute_5) ~= "number" then 0 else Attribute_5) - a2
+    end
+
+    v5 = math.max(v3, v4)
+
+    if v5 > 0 then
+        v1 = math.max(0, (math.ceil(v5)))
+        v6 = "REARMING " .. ("%d:%02d"):format(v1 // 60, v1 % 60)
+
+        return v6, u244, false, (math.clamp(v5 / (if not (v4 <= v3) then 30 else v9), 0, 1))
+    end
+
+    if v7 == "B2Moab" then
+        v5 = LocalPlayer:GetAttribute("MoabCredits")
+
+        if (if type(v5) ~= "number" then 0 else v5) <= 0 then
+            return "NONE LEFT", u261, false, 0
+        end
+    end
+
+    if v8 > 0 and cash() < v8 then
+        return (("NEED $%d"):format(v8)), u255, false, 0
+    end
+
+    return (if not (v8 > 0) then "READY" else ("READY  $%d"):format(v8))
+        .. (if not v2 then "" else ("  (%d LEFT)"):format(v2)), u238, true, 0
+end
+
+u267.Status = status
+
+function u267.Use(a1)
+    -- Line: 113
+    -- upvalues: u232 (ref), u268 (ref), status (val), GamePause (val), LocalPlayer (val), Parent (val)
+    -- types: a1: string
+    local v1 = nil
+    local v2 = nil
+
+    for i, j in u232, nil, v2 do
+        if j[1] == a1 then
+            v1 = j
+        end
+    end
+
+    if v1 and u268 then
+        _, _, v2 = status(v1, GamePause.ServerNow())
+
+        if not v2 then
+            return
+        end
+
+        if a1 == "MQ9" and LocalPlayer:GetAttribute("ReaperUntil") ~= nil then
+            return require(Parent:WaitForChild("ReaperView")).Open()
+        end
+
+        u268(a1)
+    end
+end
+
+local function text(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 125
+    -- types: a1: userdata, a2: string, a3: number, a4: userdata, a5: userdata, a6: boolean, a7: userdata, a8: boolean
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Position = a4
+    TextLabel.Size = a5
+    TextLabel.Text = a2
+    TextLabel.TextSize = a3
+    TextLabel.TextColor3 = a7
+    TextLabel.Font = if not a8 then Enum.Font.Gotham else Enum.Font.GothamBold
+    TextLabel.TextXAlignment = if not a6 then
+        Enum.TextXAlignment.Left
+    else
+        Enum.TextXAlignment.Right
+    TextLabel.TextTruncate = Enum.TextTruncate.AtEnd
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+function u267.Build(a1, a2)
+    -- Line: 135
+    -- upvalues: u268 (ref), u266 (val), u244 (val), LocalPlayer (val), Rail (val), u232 (ref), u267 (val)
+    -- upvalues: GamePause (val), SupportGate (val), status (val), u261 (val), u238 (val), Keybinds (val)
+    -- upvalues: UserInputService (val)
+    -- types: a1: userdata, a2: function
+    u268 = a2
+    local u2 = false
+    local TextButton = Instance.new("TextButton")
+    local v1 = UDim2.fromOffset(12, 532)
+    local v2 = UDim2.fromOffset(236, 28)
+    TextButton.Name = "AirSupportTab"
+    TextButton.Position = v1
+    TextButton.Size = v2
+    TextButton.Text = ""
+    TextButton.BackgroundColor3 = (Color3.fromRGB(20, 22, 24))
+    TextButton.BackgroundTransparency = 0.15
+    TextButton.BorderSizePixel = 0
+    local GothamBold = Enum.Font.GothamBold
+    v2 = u266
+    TextButton.Font = GothamBold
+    TextButton.TextSize = 12
+    TextButton.TextColor3 = v2
+    TextButton.LayoutOrder = 3
+    TextButton.Parent = a1
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 6)
+    UICorner.Parent = TextButton
+    local UIStroke = Instance.new("UIStroke")
+    local Border = Enum.ApplyStrokeMode.Border
+    v2 = u244
+    UIStroke.ApplyStrokeMode = Border
+    UIStroke.Color = v2
+    UIStroke.Thickness = 1
+    UIStroke.Parent = TextButton
+    local u40 = nil
+
+    task.spawn(function() -- Line: 151; upvalues: LocalPlayer (upval), u40 (ref), TextButton (val)
+        local MilitaryHUD = (LocalPlayer:WaitForChild("PlayerGui")):WaitForChild("MilitaryHUD", 30)
+        local AirSupportBox = MilitaryHUD and MilitaryHUD:WaitForChild("AirSupportBox", 30)
+
+        if AirSupportBox and AirSupportBox:IsA("GuiObject") then
+            u40 = AirSupportBox
+            local v1 = UDim2.new(1, 0, 0, 28)
+            local v2 = UDim2.new()
+            TextButton.Size = v1
+            TextButton.Position = v2
+            TextButton.Parent = AirSupportBox
+        end
+    end)
+
+    local u47 = Rail.Build(a1)
+    local u48 = {}
+
+    for i, j in u232 do
+        table.insert(
+            u48,
+            (Rail.Row(
+                u47,
+                j,
+                i,
+                function() -- Line: 162; upvalues: u267 (upval), j (val)
+                    u267.Use(j[1])
+                end
+            ))
+        )
+    end
+
+    local function refresh()
+        -- Line: 165
+        -- upvalues: GamePause (upval), u48 (val), SupportGate (upval), LocalPlayer (upval), status (upval)
+        -- upvalues: Rail (upval), u266 (upval), u261 (upval), u238 (upval), TextButton (val), u40 (ref), u47 (val)
+        -- upvalues: Keybinds (upval), UIStroke (val), u244 (upval)
+        local v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12
+        local v13 = GamePause.ServerNow()
+        local v14 = 0
+        local v15 = 0
+        local v16 = nil
+        local v17 = nil
+
+        for i, j in u48, v16, v17 do
+            v11 = j[1]
+            v12 = j[2]
+            v1 = j[3]
+            v2 = j[4]
+            v3 = j[5]
+            v4 = SupportGate.Allows(LocalPlayer, v2[1])
+            v11.Visible = v4
+
+            if v4 then
+                v14 = v14 + 1
+                v5, v6, v7, v8 = status(v2, v13)
+                v12.Text = Rail.Short(v5)
+                v12.TextColor3 = v6
+                v9 = UDim2.new(v8, 0, 0, 3)
+                v10 = v8 > 0
+                v1.Size = v9
+                v1.Visible = v10
+                v9 = if not v7 then Color3.fromRGB(22, 26, 23) else Color3.fromRGB(30, 44, 31)
+                v11.BackgroundColor3 = v9
+                v10 = if not v7 then i + 100 else i
+                v3.TextColor3 = if not v7 then u261 else u266
+                v11.LayoutOrder = v10
+
+                if v7 and v6 == u238 then
+                    v15 = v15 + 1
+                end
+            end
+        end
+
+        TextButton.Visible = false
+        v13 = u40 and u40:FindFirstChild("ResupplyButton")
+
+        if u40 then
+            local Visible = false
+
+            if v13 ~= nil then
+                Visible = v13.Visible
+            end
+
+            if u40.Visible ~= Visible then
+                u40.Visible = Visible
+            end
+        end
+
+        Rail.Fit(u47, v14, v15, Keybinds.Short("AirSupport"))
+
+        UIStroke.Color = if not (v15 > 0) then u261 else u244
+    end
+
+    TextButton.Activated:Connect(function() -- Line: 191; upvalues: u2 (ref), Rail (upval), refresh (val)
+        u2 = not u2
+        Rail.Toggle()
+        refresh()
+    end)
+
+    UserInputService.InputBegan:Connect(function(a1_2, a2)
+        -- Line: 193
+        -- upvalues: a1 (val), TextButton (val), UserInputService (upval), Keybinds (upval), u2 (ref), Rail (upval)
+        -- upvalues: refresh (val)
+        if not a2
+            and a1.Enabled
+            and TextButton.Visible
+            and not UserInputService:GetFocusedTextBox() then
+            if Keybinds.Is(a1_2, "AirSupport") then
+                u2 = not u2
+                Rail.Toggle()
+                refresh()
+            end
+        end
+    end)
+
+    return refresh
+end
+
+local Highlight = Rail.Highlight
+local Clear = Rail.Clear
+local Card = Rail.Card
+u267.Highlight = Highlight
+u267.Clear = Clear
+u267.Card = Card
+
+return u267

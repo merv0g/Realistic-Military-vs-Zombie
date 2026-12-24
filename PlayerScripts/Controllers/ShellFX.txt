@@ -1,0 +1,354 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ShellFX
+-- Decompile time: 8.99 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("Debris")
+
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+game:GetService("RunService")
+game:GetService("TweenService")
+
+local Modules_2 = ReplicatedStorage_2:WaitForChild("Modules")
+local BombBallistics = require(Modules_2:WaitForChild("BombBallistics"))
+local LZRules = require(Modules_2:WaitForChild("LZRules"))
+local u59 = require(script.Parent:WaitForChild("SoundController"))
+local ShotEcho = require(script.Parent:WaitForChild("ShotEcho"))
+local TankFX = require(script.Parent:WaitForChild("TankFX"))
+local ShellFiredEvent = (ReplicatedStorage_2:WaitForChild("Remotes")):WaitForChild("ShellFiredEvent")
+local v1 = {}
+local u85 = nil
+local u86 = {}
+local u87 = {}
+local GroundMark = require(script.Parent:WaitForChild("GroundMark"))
+local GFXMuzzle = require(script.Parent:WaitForChild("GFXMuzzle"))
+
+local function newPart(a1, a2, a3, a4, a5)
+    -- Line: 39
+    -- upvalues: u85 (ref)
+    -- types: a1: string, a2: vector, a3: userdata
+    local Part = Instance.new("Part")
+    Part.Name = a1
+
+    if a5 then
+        Part.Shape = a5
+    end
+
+    Part.Size = a2
+    Part.Color = a3
+    Part.Material = a4
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Parent = u85
+
+    return Part
+end
+
+local function flash(a1, a2, a3, a4, a5)
+    -- Line: 57
+    -- upvalues: GFXMuzzle (val)
+    -- types: a1: vector, a2: number, a3: userdata, a4: number, a5: vector?
+    GFXMuzzle.Flash(a1, a5 or Vector3.new(0, 1, 0), 4)
+end
+
+local function smoke(a1, a2, a3, a4)
+    -- Line: 61
+    -- upvalues: GamePause (val)
+    -- types: a1: vector, a2: number, a3: number, a4: userdata
+    local Attachment = Instance.new("Attachment")
+    Attachment.WorldPosition = a1
+    Attachment.Parent = workspace.Terrain
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    ParticleEmitter.Color = ColorSequence.new(a4)
+    ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, a3), (NumberSequenceKeypoint.new(1, a3 * 3))})
+    ParticleEmitter.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.35), (NumberSequenceKeypoint.new(1, 1))})
+    ParticleEmitter.Lifetime = NumberRange.new(1.5, 2.6)
+    ParticleEmitter.Speed = NumberRange.new(3, 9)
+    ParticleEmitter.SpreadAngle = Vector2.new(180, 180)
+    ParticleEmitter.Drag = 3
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.Parent = Attachment
+
+    ParticleEmitter:Emit(a2)
+    GamePause.AddItem(Attachment, 3.5)
+end
+
+local function crater(a1, a2)
+    -- Line: 81
+    -- upvalues: GroundMark (val), LZRules (val), u85 (ref), GamePause (val), u87 (val)
+    -- types: a1: vector, a2: number
+    local v1, v2, v3 = GroundMark.Fit(a1, a2 * 0.45, LZRules.RuntimeExclude())
+
+    if not v1 then
+        return
+    end
+
+    local u12 = {}
+    local v4 = GroundMark.Mark(u85, v1, v2, v3, true)
+
+    for i, j in v4:GetChildren() do
+        table.insert(u12, j)
+    end
+
+    GamePause.AddItem(v4, 244)
+    table.insert(u87, u12)
+
+    if #u87 > 80 then
+        for k, n in (table.remove(u87, 1)) do
+            n:Destroy()
+        end
+    end
+
+    GamePause.Delay(
+        240,
+        function() -- Line: 96; upvalues: u12 (val), GamePause (upval)
+            local Tween, v1
+
+            for i, j in u12 do
+                if j.Parent then
+                    Tween = GamePause.Tween
+                    v1 = TweenInfo.new(3)
+
+                    Tween(
+                        j,
+                        v1,
+                        {Transparency = 1}
+                    ):Play()
+
+                    GamePause.AddItem(j, 3.2)
+                end
+            end
+        end
+    )
+end
+
+local function onFired(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 106
+    -- upvalues: GFXMuzzle (val), ShotEcho (val), u59 (val), TankFX (val), u85 (ref), smoke (val), u86 (val)
+    local v1
+
+    if a1 == "Rocket" and typeof(a2) == "Instance" and typeof(a8) == "string" then
+        v1 = a2:FindFirstChild(a8, true)
+
+        if v1 and v1:IsA("Attachment") and (v1.WorldPosition - a3).Magnitude < 30 then
+            a3 = v1.WorldPosition
+        end
+    end
+
+    if typeof(a3) == "Vector3"
+        and typeof(a4) == "Vector3"
+        and typeof(a5) == "Vector3"
+        and typeof(a6) == "number"
+        and typeof(a7) == "number" then
+        local v2
+
+        if a1 == "TankCannon" then
+            GFXMuzzle.Cannon(a3, a4 - a3)
+
+            if typeof(a2) ~= "Instance" or not ShotEcho.Skip(a2) then
+                u59.PlayAtPosition("TankCannon", a3, 1, 0.08)
+                u59.PlayAtPosition("TankCannonBoom", a3, 1, 0.05)
+            end
+
+            if typeof(a2) == "Instance" then
+                TankFX.Kick(a2)
+            end
+
+            v2 = Color3.fromRGB(255, 170, 70)
+            local Neon = Enum.Material.Neon
+            v1 = Instance.new("Part")
+            v1.Name = "TankRound"
+            v1.Size = Vector3.new(0.44999998807907104, 0.44999998807907104, 5)
+            v1.Color = v2
+            v1.Material = Neon
+            v1.Anchored = true
+            v1.CanCollide = false
+            v1.CanQuery = false
+            v1.CanTouch = false
+            v1.CastShadow = false
+            v1.Parent = u85
+            local PointLight = Instance.new("PointLight")
+            PointLight.Color = v1.Color
+            PointLight.Range = 10
+            PointLight.Parent = v1
+            v1.CFrame = CFrame.new(a3)
+
+            table.insert(
+                u86,
+                {
+                    kind = a1,
+                    part = v1,
+                    origin = a3,
+                    impact = a4,
+                    v0 = a5,
+                    t0 = a6,
+                    flight = math.max(a7, 0.01),
+                }
+            )
+
+            return
+        end
+
+        if a1 == "Mortar" then
+            Color3.fromRGB(255, 200, 120)
+            GFXMuzzle.Flash(a3, a5 or Vector3.new(0, 1, 0), 4)
+            smoke(a3, 10, 1.6, Color3.fromRGB(190, 185, 170))
+            u59.PlayAtPosition("MortarLaunch", a3, 1, 0.1)
+
+            v2 = Color3.fromRGB(70, 76, 56)
+            local Metal = Enum.Material.Metal
+            v1 = Instance.new("Part")
+            v1.Name = "MortarRound"
+            v1.Size = Vector3.new(0.5, 0.5, 1.5)
+            v1.Color = v2
+            v1.Material = Metal
+            v1.Anchored = true
+            v1.CanCollide = false
+            v1.CanQuery = false
+            v1.CanTouch = false
+            v1.CastShadow = false
+            v1.Parent = u85
+            v2 = Instance.new("Attachment")
+            local Attachment = Instance.new("Attachment")
+            v2.Position = Vector3.new(0, 0.25, 0.6000000238418579)
+            Attachment.Position = Vector3.new(0, -0.25, 0.6000000238418579)
+            v2.Parent = v1
+            Attachment.Parent = v1
+            local Trail = Instance.new("Trail")
+            Trail.Attachment0 = v2
+            Trail.Attachment1 = Attachment
+            Trail.FaceCamera = true
+            Trail.Lifetime = 1.4
+            Trail.WidthScale = NumberSequence.new(1, 4)
+            Trail.Color = ColorSequence.new(Color3.fromRGB(225, 222, 210))
+            Trail.Transparency = NumberSequence.new(0.35, 1)
+            Trail.Parent = v1
+            v1.CFrame = CFrame.new(a3)
+
+            table.insert(
+                u86,
+                {
+                    kind = a1,
+                    part = v1,
+                    origin = a3,
+                    impact = a4,
+                    v0 = a5,
+                    t0 = a6,
+                    flight = math.max(a7, 0.01),
+                }
+            )
+
+            return
+        end
+
+        if a1 ~= "Rocket" then
+            return
+        end
+
+        Color3.fromRGB(255, 210, 140)
+        GFXMuzzle.Flash(a3, a4 - a3 or Vector3.new(0, 1, 0), 4)
+        smoke(a3, 8, 2.2, Color3.fromRGB(235, 232, 225))
+        u59.PlayAtPosition("MortarLaunch", a3, 1, 0.15)
+
+        v2 = Color3.fromRGB(255, 200, 120)
+        local Neon_2 = Enum.Material.Neon
+        v1 = Instance.new("Part")
+        v1.Name = "HydraRocket"
+        v1.Size = Vector3.new(0.5, 0.5, 3.4000000953674316)
+        v1.Color = v2
+        v1.Material = Neon_2
+        v1.Anchored = true
+        v1.CanCollide = false
+        v1.CanQuery = false
+        v1.CanTouch = false
+        v1.CastShadow = false
+        v1.Parent = u85
+        local PointLight_2 = Instance.new("PointLight")
+        PointLight_2.Color = (Color3.fromRGB(255, 170, 80))
+        PointLight_2.Range = 16
+        PointLight_2.Brightness = 4
+        PointLight_2.Parent = v1
+        local v3 = Instance.new("Attachment")
+        local Attachment_2 = Instance.new("Attachment")
+        v3.Position = Vector3.new(0, 0.25, 1.7000000476837158)
+        Attachment_2.Position = Vector3.new(0, -0.25, 1.7000000476837158)
+        v3.Parent = v1
+        Attachment_2.Parent = v1
+        v2 = Instance.new("Trail")
+        v2.Attachment0 = v3
+        v2.Attachment1 = Attachment_2
+        v2.FaceCamera = true
+        v2.Lifetime = 2
+        v2.WidthScale = NumberSequence.new(2.2, 14)
+        v2.Color = ColorSequence.new(Color3.fromRGB(240, 238, 230))
+        v2.Transparency = NumberSequence.new(0.2, 1)
+        v2.Parent = v1
+        v1.CFrame = CFrame.new(a3)
+
+        table.insert(
+            u86,
+            {
+                kind = a1,
+                part = v1,
+                origin = a3,
+                impact = a4,
+                v0 = a5,
+                t0 = a6,
+                flight = math.max(a7, 0.01),
+            }
+        )
+    end
+end
+
+local function step()
+    -- Line: 171
+    -- upvalues: GamePause (val), u86 (val), crater (val), GFXMuzzle (val), smoke (val), BombBallistics (val)
+    local v1, v2, v3, v4
+    local v5 = GamePause.ServerNow()
+
+    for i = #u86, 1, -1 do
+        v1 = u86[i]
+        v2 = v5 - v1.t0
+
+        if v1.flight <= v2 then
+            table.remove(u86, i)
+            v1.part:Destroy()
+            crater(v1.impact, if v1.kind ~= "Mortar" then if v1.kind ~= "Rocket" then 14 else 18 else 22)
+
+            if v1.kind == "Rocket" then
+                v3 = v1.impact + Vector3.new(0, 2, 0)
+                Color3.fromRGB(255, 170, 80)
+                GFXMuzzle.Flash(v3, Vector3.new(0, 1, 0), 4)
+                smoke(v1.impact, 34, 7, Color3.fromRGB(120, 112, 100))
+            end
+        elseif v1.kind ~= "Mortar" then
+            v3 = v1.origin:Lerp(v1.impact, (math.max(v2, 0)) / v1.flight)
+            v1.part.CFrame = CFrame.lookAt(v3, v1.impact)
+        else
+            v3 = BombBallistics.Position(v1.origin, v1.v0, v2)
+            v4 = BombBallistics.Velocity(v1.v0, v2)
+            v1.part.CFrame = CFrame.lookAt(v3, v3 + v4)
+        end
+    end
+end
+
+function v1.Init()
+    -- Line: 195
+    -- upvalues: u85 (ref), ShellFiredEvent (val), onFired (val), GamePause (val), step (val)
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = Instance.new("Folder")
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = workspace
+    end
+
+    u85 = ClientFX
+    ShellFiredEvent.OnClientEvent:Connect(onFired)
+    GamePause.RenderStepped:Connect(step)
+end
+
+return v1

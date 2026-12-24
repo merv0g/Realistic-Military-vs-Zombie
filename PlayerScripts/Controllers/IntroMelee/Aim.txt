@@ -1,0 +1,283 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroMelee.Aim
+-- Decompile time: 9.33 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Cast = require(script.Parent:WaitForChild("Cast"))
+local Actors = require(script.Parent:WaitForChild("Actors"))
+local v1 = {}
+local u27 = {}
+
+local function smooth(a1) -- Line: 27; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function wrap(a1) -- Line: 28; types: a1: number
+    return (a1 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+end
+
+function v1.Window(a1, a2, a3) -- Line: 31; upvalues: Cast (val); types: a1: string, a2: number, a3: table
+    local v1, v2, v3
+    local v4 = nil
+    local v5 = nil
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in Cast.SHOTS, v6, v7 do
+        if j[2] == a1 then
+            if j[1] + 0.12 < a2 then
+                v4 = i
+            elseif not v5 then
+                v5 = i
+            end
+        end
+    end
+
+    if not v4 then
+        v3 = 0
+    else
+        v7 = math.clamp((a2 - (Cast.SHOTS[v4][1] + 0.12)) / 0.25, 0, 1)
+        v3 = 1 - v7 * v7 * (3 - v7 * 2)
+    end
+
+    if not v5 then
+        v6 = 0
+    else
+        v7 = math.clamp((a2 - (Cast.SHOTS[v5][1] - 0.45)) / 0.22, 0, 1)
+        v6 = v7 * v7 * (3 - v7 * 2)
+    end
+
+    v7 = math.max(v3, v6)
+
+    if v7 <= 0 then
+        return nil, nil, 0, 0
+    end
+
+    local v8 = a3
+    local v9 = nil
+
+    for k, n in v8, v9 do
+        v1 = (a2 - n[1]) / n[3]
+
+        if n[2] ~= "brace" and v1 >= 0 and v1 < 1 then
+            v2 = math.clamp((v1 - 0.72) / 0.18, 0, 1)
+            v7 = v7 * (v2 * v2 * (3 - v2 * 2))
+        end
+    end
+
+    if v3 > 0 and v6 > 0 and v4 and v5 then
+        v8 = Cast.SHOTS[v4][1] + 0.12
+        v9 = math.max(0.05, (math.min(0.25, Cast.SHOTS[v5][1] - 0.03 - v8)))
+        v1 = math.clamp((a2 - v8) / v9, 0, 1)
+
+        return v4, v5, v1 * v1 * (3 - v1 * 2), v7
+    end
+
+    v8 = if not (v3 <= v6) then v4 else v5
+
+    return v8, v8, 0, v7
+end
+
+function v1.Solve(a1, a2, a3) -- Line: 55; upvalues: Actors (val); types: a2: vector, a3: number
+    local r = a1.r
+    local rs = r.rs
+    local ls = r.ls
+    local grip = r.grip
+    local gunPts = r.gunPts
+
+    if not (a3 <= 0.001) and rs and ls and grip and gunPts and grip.Part1 then
+        local Unit, v1, v2, v3, v4, v5
+        local root = a1.root
+        local LookVector = root.CFrame.LookVector
+        local v6 = a2 - root.Position
+        local v7 = ((math.atan2(-v6.X, -v6.Z))
+            - math.atan2(-LookVector.X, -LookVector.Z)
+            + 3.141592653589793)
+            % 6.283185307179586
+            - 3.141592653589793
+        v6 = (math.sign(v7)) * math.max(0, (math.abs(v7)) - 0.22) * a3
+
+        if v6 ~= 0 then
+            root.CFrame = (CFrame.new(root.Position)) * CFrame.Angles(0, v6, 0)
+                * root.CFrame.Rotation
+        end
+
+        local root6 = r.root6
+
+        if root6 and not r.leanDone then
+            r.leanDone = true
+            v6 = root.CFrame * root6.C0 * root6.Transform * root6.C1:Inverse()
+            local v8 = a2 - v6.Position
+            v1 = math.clamp((math.atan2(v8.Y, (Vector3.new(v8.X, 0, v8.Z)).Magnitude) - 0.2) * 0.6, 0, 0.42)
+                * a3
+
+            if v1 > 0.01 then
+                local Transform = root6.Transform
+                root6.Transform = Transform * CFrame.Angles(v1, 0, 0)
+
+                if (root.CFrame * root6.C0 * root6.Transform * root6.C1:Inverse()).LookVector.Y
+                    < v6.LookVector.Y then
+                    root6.Transform = Transform * CFrame.Angles(-v1, 0, 0)
+                end
+            end
+        end
+
+        local CFrame_2 = root.CFrame
+        v1 = CFrame_2
+            * (if not root6 then
+                CFrame.identity
+            else
+                root6.C0 * root6.Transform * root6.C1:Inverse())
+        v7 = rs.C0 * rs.Transform * rs.C1:Inverse() * grip.C0
+            * grip.Transform
+            * grip.C1:Inverse()
+        local Position = if not a1.muzzle then
+            Vector3.new(0, 0.03999999910593033, -2.5799999237060547)
+        else
+            if a1.muzzle.Parent ~= grip.Part1 then
+                Vector3.new(0, 0.03999999910593033, -2.5799999237060547)
+            else
+                a1.muzzle.Position
+        local v9 = v1:PointToObjectSpace(a2)
+        local v10 = v7 * gunPts.butt
+        local v11 = v7
+        local v12 = 0
+        local v13, v14 = a3, a1
+
+        for i = 1, 4 do
+            v2 = v11 * Position
+            v3 = v11:VectorToWorldSpace((Vector3.new(0, 0, -1)))
+            v4 = v9 - v2
+
+            if v4.Magnitude < 1 then
+                break
+            end
+
+            Unit = v4.Unit
+            v2 = math.acos((math.clamp(v3:Dot(Unit), -1, 1)))
+
+            if i == 1 then
+                v12 = v2
+            end
+
+            v5 = v3:Cross(Unit)
+
+            if v5.Magnitude < 1e-06 or v2 < 0.0001 then
+                break
+            end
+
+            v11 = (CFrame.new(v10)) * CFrame.fromAxisAngle(v5.Unit, v2)
+                * CFrame.new(-v10)
+                * v11
+        end
+
+        v11 = v7:Lerp(v11, v13)
+        v10 = r.recoil or 0
+
+        if v10 > 0.01 then
+            v11 = v11 * CFrame.new(gunPts.butt) * CFrame.Angles(v10 * 0.14, 0, 0)
+                * CFrame.new(-gunPts.butt)
+        end
+
+        local v15 = v11 * gunPts.grip
+        local v16 = v11 * gunPts.fore
+        local v17 = Actors.PointArm(rs, v15)
+        grip.Transform = (grip.C0:Inverse()) * v17:Inverse() * v11 * grip.C1
+        v10 = ((ls.C1:Inverse()) * Vector3.new(0, -1, 0)).Magnitude + 0.7
+        v9 = v15:Lerp(v16, 0.35)
+
+        for j = 1, 0.35, -0.13 do
+            v7 = v15:Lerp(v16, j)
+
+            if (v7 - ls.C0.Position).Magnitude <= v10 then
+                v9 = v7
+                break
+            end
+        end
+
+        Actors.PointArm(ls, v9)
+
+        v14.shot = {
+            from = v1 * (v11 * Position),
+            axis = v1:VectorToWorldSpace((v11:VectorToWorldSpace((Vector3.new(0, 0, -1))))),
+            pre = v12,
+            mz = Position,
+        }
+    end
+end
+
+function v1.Shot(a1, a2) -- Line: 112; types: a2: vector
+    local shot = a1.shot
+
+    if not shot then
+        return nil, nil
+    end
+
+    return shot.from, shot.from + shot.axis * (a2 - shot.from).Magnitude
+end
+
+function v1.Record(a1, a2, a3) -- Line: 119; upvalues: RunService (val), u27 (val); types: a2: vector, a3: vector
+    if not RunService:IsStudio() then
+        return
+    end
+
+    local shot = a1.shot
+    local grip = a1.r.grip
+
+    if grip then
+        grip = a1.r.grip.Part1
+    end
+
+    if shot and grip then
+        local u15 = {}
+        u15.pre = math.deg(shot.pre)
+
+        table.insert(u27, u15)
+
+        RunService.Heartbeat:Once(function()
+            -- Line: 126
+            -- upvalues: grip (val), u15 (val), a3 (val), a2 (val), shot (val)
+            if not grip.Parent then
+                return
+            end
+
+            u15.ang = math.deg((math.acos((math.clamp(grip.CFrame.LookVector:Dot((a3 - a2).Unit), -1, 1)))))
+            u15.off = (grip.CFrame * shot.mz - a2).Magnitude
+        end)
+
+        return
+    end
+
+    table.insert(
+        u27,
+        {pre = -1}
+    )
+end
+
+function v1.Report() -- Line: 133; upvalues: RunService (val), u27 (val), Players (val)
+    if RunService:IsStudio() and #u27 ~= 0 then
+        local v1 = 0
+        local v2 = 0
+        local v3 = 0
+        local v4 = 0
+        local v5 = nil
+        local v6 = nil
+
+        for i, j in u27, v5, v6 do
+            if not (j.pre < 0) then
+                v1 = math.max(v1, j.pre)
+            else
+                v4 = v4 + 1
+            end
+
+            v2 = math.max(v2, j.ang or 0)
+            v3 = math.max(v3, j.off or 0)
+        end
+
+        Players.LocalPlayer:SetAttribute("IntroMeleeAimProbe", (("rounds %d (unsolved %d) | before max %.1f deg | barrel vs tracer max %.2f deg | muzzle off %.2f"):format(#u27, v4, v1, v2, v3)))
+        table.clear(u27)
+    end
+end
+
+return v1

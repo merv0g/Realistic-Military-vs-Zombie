@@ -1,0 +1,428 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.HangarLoadoutUI
+-- Decompile time: 18.24 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UI = require(script.Parent:WaitForChild("UI"))
+local Silhouettes = require(script.Parent:WaitForChild("Silhouettes"))
+local WarData = require(script.Parent:WaitForChild("WarData"))
+local FinishNowButton = require(script.Parent:WaitForChild("FinishNowButton"))
+local CampaignConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("CampaignConfig"))
+local Div = WarData.Div
+local C = UI.C
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local u61 = Remotes:WaitForChild("DivisionRequest")
+
+Remotes:WaitForChild("StoreRequest")
+
+local u119 = (require(((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Release")))).Strip({
+    "M1151",
+    "M1278",
+    "M1083",
+    "M977",
+    "M1126",
+    "M1296",
+    "M2A3",
+    "M1A2",
+    "M777",
+    "PALADIN",
+    "HIMARS",
+    "MARS",
+    "CH47F",
+    "UH1Y",
+    "MV22",
+    "MH6",
+    "AH6",
+    "DAP",
+    "AH64E",
+    "FA18E",
+    "F35C",
+    "A10C",
+    "F15E",
+    "F16CJ",
+    "E2D",
+    "MQ9",
+    "AC130U",
+    "AC130J",
+    "B2",
+    "B1B",
+    "B52",
+    "DELTA",
+})
+local v1 = {}
+
+local function header(a1, a2, a3, a4)
+    -- Line: 24
+    -- upvalues: UI (val), C (val)
+    -- types: a1: userdata, a2: string, a3: number, a4: userdata?
+    UI.Label(a1, a2, UDim2.new(0.31, 0, 0, 20), UDim2.new(a3, 0, 0, 0), 15, a4 or C.Amber, nil, Enum.Font.GothamBlack)
+end
+
+local function card(a1, a2, a3, a4)
+    -- Line: 28
+    -- upvalues: UI (val), C (val)
+    -- types: a1: userdata, a2: number, a3: number, a4: userdata
+    local v1 = UI.Frame(a1, "Row" .. a3, UDim2.new(1, -8, 0, a2), UDim2.new(), C.Card)
+    v1.LayoutOrder = a3
+
+    UI.Corner(v1, 5)
+    UI.Glass(v1, a4, 0.55)
+
+    return v1
+end
+
+local function art(a1, a2, a3)
+    -- Line: 36
+    -- upvalues: UI (val), C (val), Silhouettes (val)
+    -- types: a1: userdata, a2: string, a3: userdata
+    Silhouettes.Draw(UI.Frame(a1, "Art", UDim2.fromOffset(58, 36), UDim2.fromOffset(8, 8), C.BG, 1), a2, a3)
+end
+
+function v1.Build(a1, a2)
+    -- Line: 41
+    -- upvalues: UI (val), C (val), header (val), Div (val), FinishNowButton (val), u119 (val), CampaignConfig (val)
+    -- upvalues: card (val), art (val), u61 (val), Silhouettes (val), WarData (val)
+    -- types: a1: userdata
+    local u352, v1, v2, v3, v4, v5, v6, v7, v8, v9
+    local loadout = a2.loadout
+    local u11, v10 = UI.Window(
+        a1,
+        "HangarWindow",
+        "FACTORY & HANGAR  //  MOTOR POOL",
+        C.Amber,
+        function() -- Line: 43; upvalues: a2 (val)
+            a2.close()
+        end
+    )
+
+    header(v10, "VEHICLE & AIRCRAFT FACTORY", 0)
+    header(v10, "HANGAR / MOTOR POOL", 0.375)
+    header(v10, "ACTIVE DEPLOYMENT SLOTS", 0.69, C.Line)
+
+    local u47 = UI.Label(v10, "", UDim2.new(0.36, 0, 0, 16), UDim2.fromOffset(0, 24), 12, C.Muted)
+    local u48 = {}
+    local MaxLines = Div.MaxLines
+
+    for i = 1, MaxLines do
+        v1 = UI.Frame(v10, "Line" .. i, UDim2.new(0.36, 0, 0, 34), UDim2.fromOffset(0, (i - 1) * 38 + 44), C.Panel)
+        UI.Corner(v1, 4)
+        UI.Glass(v1, C.Amber, 0.6)
+
+        v2 = UI.Label(v1, "", UDim2.new(1, -(FinishNowButton.WIDTH + 138), 0, 14), UDim2.fromOffset(8, 3), 12, C.Text)
+        v2.TextTruncate = Enum.TextTruncate.AtEnd
+        v3 = UI.Label(v1, "", UDim2.fromOffset(120, 14), UDim2.new(1, -(FinishNowButton.WIDTH + 130), 0, 3), 12, C.Amber, Enum.TextXAlignment.Right)
+        _, v4 = UI.Bar(v1, "Bar", UDim2.new(1, -(FinishNowButton.WIDTH + 22), 0, 6), UDim2.fromOffset(8, 22), C.Amber)
+        v5 = {
+            f = v1,
+            name = v2,
+            t = v3,
+            fill = v4,
+            fin = FinishNowButton.Make(v1),
+        }
+        u48[i] = v5
+    end
+
+    local v11 = 44 + Div.MaxLines * 38
+    local u188 = UI.Button(v10, "FINISH ALL LINES  -  R$ 79", UDim2.new(0.36, 0, 0, 28), UDim2.fromOffset(0, v11), C.Btn, 12)
+    u188.TextColor3 = C.Amber
+
+    UI.Stroke(u188, C.Amber, 1.5, 0.3)
+
+    u188.Visible = false
+    local v12 = UI.Scroll(v10, UDim2.new(0.36, 0, 1, -v11), UDim2.fromOffset(0, v11))
+    local u214 = {}
+
+    for j, k in u119 do
+        v5 = Div.Items[k]
+        v6 = CampaignConfig.Contingent.Items[k]
+
+        if not v5.NoFactory then
+            v7 = card(v12, 52, j, C.Line)
+            art(v7, v5.Icon, C.Line)
+            UI.Label(v7, v6.Name, UDim2.new(1, -170, 0, 16), UDim2.fromOffset(72, 7), 13, C.Text)
+
+            v6 = UI.Label(v7, "", UDim2.new(1, -170, 0, 26), UDim2.fromOffset(72, 24), 11, C.Muted)
+            v5 = UI.Button(v7, "BUILD", UDim2.fromOffset(84, 30), UDim2.new(1, -92, 0, 11), C.BtnHot, 13)
+
+            v5.Activated:Connect(function() -- Line: 76; upvalues: u61 (upval), k (val)
+                u61:FireServer("Build", k)
+            end)
+
+            u214[k] = {btn = v5, info = v6, f = v7}
+        end
+    end
+
+    v12 = UI.Scroll(v10, UDim2.new(0.3, 0, 1, -26), UDim2.new(0.375, 0, 0, 26))
+    local u242 = {}
+
+    for n, m in u119 do
+        v6 = Div.Items[m]
+        v7 = CampaignConfig.Contingent.Items[m]
+        v8 = card(v12, 58, n, C.Amber)
+
+        art(v8, v6.Icon, C.Amber)
+        UI.Label(v8, v7.Name, UDim2.new(1, -150, 0, 16), UDim2.fromOffset(72, 6), 13, C.Text)
+
+        v7 = UI.Label(v8, "", UDim2.new(1, -150, 0, 30), UDim2.fromOffset(72, 24), 11, C.Muted)
+        v6 = UI.Button(v8, "ASSIGN", UDim2.fromOffset(70, 24), UDim2.new(1, -78, 0, 6), C.BtnHot, 11)
+        v9 = UI.Button(v8, "REMOVE", UDim2.fromOffset(70, 22), UDim2.new(1, -78, 0, 32), C.Btn, 10)
+
+        v6.Activated:Connect(function() -- Line: 91; upvalues: a2 (val), m (val)
+            a2.addPick(m)
+        end)
+
+        v9.Activated:Connect(function() -- Line: 92; upvalues: a2 (val), m (val)
+            a2.removePick(m)
+        end)
+
+        u242[m] = {f = v8, info = v7, add = v6, sub = v9}
+    end
+
+    local u273 = UI.Frame(v10, "Slots", UDim2.new(0.31, 0, 1, -26), UDim2.new(0.69, 0, 0, 26), C.Panel)
+    UI.Corner(u273, 6)
+    UI.Glass(u273, C.Line, 0.3)
+
+    local u304 = UI.Label(u273, "", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 8), 12, C.Muted)
+
+    local function slotRow(a1, a2)
+        -- Line: 101
+        -- upvalues: UI (upval), u273 (val), C (upval)
+        -- types: a1: number, a2: string
+        local v1 = UI.Label(u273, a2, UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, a1), 13, C.Line)
+        local v2 = UI.Frame(u273, a2, UDim2.new(1, -20, 0, 50), UDim2.fromOffset(10, a1 + 20), C.BG, 1)
+        local UIGridLayout = Instance.new("UIGridLayout")
+        local v3 = UDim2.fromOffset(58, 48)
+        local v4 = UDim2.fromOffset(5, 4)
+        UIGridLayout.CellSize = v3
+        UIGridLayout.CellPadding = v4
+        UIGridLayout.SortOrder = Enum.SortOrder.LayoutOrder
+        UIGridLayout.Parent = v2
+
+        return v1, v2
+    end
+
+    local u309, u310 = slotRow(34, "AIRCRAFT SLOTS")
+    local u314, u315 = slotRow(112, "GROUND VEHICLE SLOTS")
+    local u334 = UI.Label(u273, "", UDim2.new(1, -20, 0, 16), UDim2.fromOffset(10, 192), 12, C.Text)
+    _, u352 = UI.Bar(u273, "Budget", UDim2.new(1, -20, 0, 8), UDim2.fromOffset(10, 212), C.Amber)
+
+    UI.Label(u273, "Lost vehicles leave the Hangar for good; evacuated ones come home. Build replacements in the factory.", UDim2.new(1, -20, 0, 60), UDim2.fromOffset(10, 230), 11, C.Muted, nil, Enum.Font.Gotham)
+
+    ;(UI.Button(u273, "TASK FORCE ARMORY", UDim2.new(1, -20, 0, 34), UDim2.new(0, 10, 1, -86), C.Btn, 13)).Activated:Connect(function()
+        -- Line: 117
+        -- upvalues: a2 (val)
+        a2.open("Armory")
+    end)
+
+    ;(UI.Button(u273, "TO STRATEGY TABLE  >", UDim2.new(1, -20, 0, 40), UDim2.new(0, 10, 1, -46), C.BtnHot, 15)).Activated:Connect(function()
+        -- Line: 119
+        -- upvalues: a2 (val)
+        a2.open("Operations")
+    end)
+
+    local function fillSlots(a1, a2_2, a3, a4)
+        -- Line: 121
+        -- upvalues: UI (upval), C (upval), Silhouettes (upval), Div (upval), a2 (val)
+        -- types: a1: userdata, a2_2: number, a3: table, a4: userdata
+        local v1, v2, v3
+
+        for i, j in a1:GetChildren() do
+            if j:IsA("GuiObject") then
+                j:Destroy()
+            end
+        end
+
+        local v4, v5, v6 = a3, a1, a4
+
+        for k = 1, a2_2 do
+            local u24 = v4[k]
+            v2 = UI.Button(v5, "", UDim2.fromOffset(58, 48), UDim2.new(), C.Card, 9)
+            v2.LayoutOrder = k
+            v1 = if not u24 then 0.6 else 0.1
+
+            UI.Glass(v2, if not u24 then C.Grey else v6, v1)
+
+            if not u24 then
+                UI.Label(v2, "EMPTY", UDim2.fromScale(1, 1), UDim2.fromOffset(0, 17), 9, C.Grey, Enum.TextXAlignment.Center)
+            else
+                v3 = UI.Frame(v2, "Art", UDim2.new(1, -8, 0, 26), UDim2.fromOffset(4, 3), C.BG, 1)
+                Silhouettes.Draw(v3, Div.Items[u24].Icon, v6)
+                UI.Label(v2, Div.Items[u24].Short, UDim2.new(1, 0, 0, 12), UDim2.fromOffset(0, 32), 9, C.Text, Enum.TextXAlignment.Center)
+
+                v2.Activated:Connect(function() -- Line: 132; upvalues: a2 (upval), u24 (val)
+                    a2.removePick(u24)
+                end)
+            end
+        end
+    end
+
+    local function refresh()
+        -- Line: 139
+        -- upvalues: WarData (upval), u47 (val), Div (upval), u48 (val), CampaignConfig (upval), u188 (val), u214 (val)
+        -- upvalues: C (upval), loadout (val), u242 (val), u309 (val), u314 (val), fillSlots (val), u310 (val)
+        -- upvalues: u315 (val), a2 (val), u334 (val), u352 (val), u304 (val)
+        local BtnHot, Name, add, btn, btn_2, f, name, name_2, sub, t_2, v1, v2, v3, v4, v5, v6, v7, v8
+        local v9 = WarData.Tech()
+        local v10 = WarData.Hangar()
+        local v11 = WarData.Production()
+        local v12 = WarData.Funds()
+        u47.Text = ("PRODUCTION LINES  %d / %d   //   $%s WAR FUNDS"):format(#v11, Div.MaxLines, (WarData.Money(v12)))
+        local v13 = nil
+        local v14 = nil
+
+        for i, j in u48, v13, v14 do
+            v8 = v11[i]
+
+            if not v8 then
+                name_2 = j.name
+                t_2 = j.t
+                name_2.Text = "LINE " .. i .. "  -  IDLE"
+                t_2.Text = ""
+                j.fill.Size = UDim2.fromScale(0, 1)
+            else
+                v1 = WarData.Left(v8)
+                v2 = CampaignConfig.Contingent.Items[v8.Item]
+                name = j.name
+                Name = if not v2 then
+                    if not Div.Items[v8.Item] then
+                        v8.Item
+                    else
+                        Div.Items[v8.Item].Short
+                else
+                    v2.Name
+                name.Text = Name
+                j.t.Text = if not (v1 <= 0) then WarData.LineText(v8) else "ROLLING OUT"
+                j.fill.Size = UDim2.fromScale(WarData.Frac(v8), 1)
+            end
+        end
+
+        u188.AutoButtonColor = #v11 > 0
+        u188.TextTransparency = if not (#v11 > 0) then 0.5 else 0
+        v13 = nil
+        v14 = nil
+
+        for k, n in u214, v13, v14 do
+            v8 = Div.Items[k]
+            v1 = Div.ItemNode[k]
+            v2 = true
+
+            if v1 ~= nil then
+                v2 = v9[v1] == true
+            end
+
+            n.info.Text = (("<font color=\"#FFB800\">$%s</font>  -  %s  -  owned %d"):format(WarData.Money(v8.Funds), WarData.BuildText(k), v10[k] or 0))
+                .. (if not v2 then
+                    "\n<font color=\"#ff8a5c\">RESEARCH " .. Div.Nodes[v1].Name .. " FIRST</font>"
+                else
+                    "")
+            v1 = v2
+
+            if v1 then
+                v1 = false
+
+                if v8.Funds <= v12 then
+                    v1 = #v11 < Div.MaxLines
+                end
+            end
+
+            btn = n.btn
+
+            if v2 then
+                v5 = #v11
+                v4 = if not (Div.MaxLines <= v5) then
+                    if not (v12 < v8.Funds) then "BUILD" else "NO FUNDS"
+                else
+                    "BUSY"
+            else
+                v4 = "LOCKED"
+            end
+
+            btn.Text = v4
+            btn_2 = n.btn
+            BtnHot = if not v1 then C.Locked else C.BtnHot
+            btn_2.BackgroundColor3 = BtnHot
+            n.btn.AutoButtonColor = v1
+        end
+
+        local v15 = {}
+        v13 = {}
+        local v16 = nil
+        local v17 = nil
+
+        for m, i5 in loadout.picks, v16, v17 do
+            v12 = Div.Items[i5.Id]
+
+            if v12 then
+                table.insert(if v12.Hangar ~= "Air" then v13 else v15, i5.Id)
+            end
+        end
+
+        v16 = nil
+        v17 = nil
+
+        for i6, i7 in u242, v16, v17 do
+            v2 = WarData.Available(i6)
+            v3 = WarData.Assigned(loadout, i6)
+            f = i7.f
+            v5 = true
+
+            if not (v2 > 0) then
+                v5 = v3 > 0
+            end
+
+            f.Visible = v5
+            i7.info.Text = ("%s  -  OWNED %d  -  ASSIGNED %d"):format(if Div.Items[i6].Hangar ~= "Air" then "GROUND" else "AIRCRAFT", v2, v3)
+            add = i7.add
+            sub = i7.sub
+            v6 = false
+
+            if v3 < v2 then
+                v6 = CampaignConfig.Contingent.Items[i6].Kind ~= "Support"
+            end
+
+            v7 = v3 > 0
+            add.Visible = v6
+            sub.Visible = v7
+        end
+
+        v14, v16 = WarData.Caps()
+        u309.Text = ("AIRCRAFT SLOTS  %d / %d"):format(#v15, v14)
+        u314.Text = ("GROUND VEHICLE SLOTS  %d / %d"):format(#v13, v16)
+
+        fillSlots(u310, v14, v15, C.Line)
+        fillSlots(u315, v16, v13, C.Amber)
+
+        v17 = a2.used()
+        v8 = a2.slots()
+        u334.Text = ("CONTINGENT BUDGET  %d / %d SLOTS"):format(v17, v8)
+        u352.Size = UDim2.fromScale(math.clamp(v17 / math.max(v8, 1), 0, 1), 1)
+        v4 = CampaignConfig.Detachments[loadout.detachment] or {}
+        u304.Text = "TASK FORCE: " .. v4.Name
+    end
+
+    WarData.OnChange(function() -- Line: 190; upvalues: u11 (val), refresh (val)
+        if u11.Visible then
+            refresh()
+        end
+    end)
+
+    return {
+        window = u11,
+        Refresh = refresh,
+        Open = function() -- Line: 195; upvalues: UI (upval), u11 (val), refresh (val)
+            UI.Pop(u11)
+            refresh()
+
+            task.spawn(function() -- Line: 198; upvalues: u11 (upval), refresh (upval)
+                while u11.Visible do
+                    task.wait(1)
+
+                    if u11.Visible then
+                        refresh()
+                    end
+                end
+            end)
+        end,
+    }
+end
+
+return v1

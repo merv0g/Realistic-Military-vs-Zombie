@@ -1,0 +1,66 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GoreFX.Palette
+-- Decompile time: 1.75 ms
+
+local Players = game:GetService("Players")
+local fromRGB = Color3.fromRGB
+local new = ColorSequence.new
+local u7 = {}
+local LocalPlayer = Players.LocalPlayer
+local v1 = {
+    pool = 1,
+    streaks = 3,
+    refl = 0.06,
+    mist = new(fromRGB(128, 10, 10), fromRGB(66, 4, 4)),
+    drops = new(fromRGB(140, 8, 8), fromRGB(84, 0, 0)),
+    trail = new(fromRGB(120, 6, 6), fromRGB(70, 0, 0)),
+    sever = {4, 4, 5, 6},
+}
+local u51 = {pool = 0.8, streaks = 2, refl = 0.16}
+u51.mist = new(fromRGB(58, 82, 24), fromRGB(22, 32, 10))
+u51.drops = new(fromRGB(74, 108, 26), fromRGB(28, 42, 12))
+u51.trail = new(fromRGB(56, 82, 22), fromRGB(20, 30, 10))
+u51.sever = {5, 6}
+local u91 = u51
+local u97 = fromRGB(30, 44, 14)
+
+function u7.Stylized() -- Line: 28
+    return true
+end
+
+function u7.Get() -- Line: 32; upvalues: u7 (val), u51 (val), u91 (ref)
+    if u7.Stylized() then
+        return u51
+    end
+
+    return u91
+end
+
+function u7.Splat(a1) -- Line: 36; upvalues: u7 (val), fromRGB (val); types: a1: number
+    if u7.Stylized() then
+        return fromRGB(a1 * 18 + 40, a1 * 24 + 66, a1 * 8 + 14)
+    end
+
+    return fromRGB(a1 * 40 + 82, a1 * 6 + 4, a1 * 4 + 6)
+end
+
+function u7.Chunk(a1) -- Line: 41; upvalues: u7 (val), fromRGB (val); types: a1: number
+    if u7.Stylized() then
+        return fromRGB(a1 * 14 + 46, a1 * 16 + 66, 20)
+    end
+
+    return fromRGB(a1 * 30 + 96, 14, 14)
+end
+
+function u7.Limb(a1) -- Line: 46; upvalues: u7 (val), u97 (val); types: a1: userdata
+    if u7.Stylized() then
+        return (a1:Lerp(u97, 0.4))
+    end
+
+    return a1
+end
+
+function u7.Changed(a1) -- Line: 50; upvalues: LocalPlayer (val); types: a1: function
+    return (LocalPlayer:GetAttributeChangedSignal("BloodStyle")):Connect(a1)
+end
+
+return u7

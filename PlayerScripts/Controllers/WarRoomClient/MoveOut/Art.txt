@@ -1,0 +1,84 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.Art
+-- Decompile time: 1.81 ms
+
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local u9 = {
+    Maps = {
+        World = "rbxassetid://130015745380949",
+        US = "rbxassetid://138471080681995",
+        EU = "rbxassetid://108067472508348",
+        AS = "rbxassetid://92548499609049",
+        RU = "rbxassetid://102748893933838",
+        Coast = "rbxassetid://115764534134128",
+    },
+    Icons = {
+        M1A2 = "rbxassetid://88055620068271",
+        M1151 = "rbxassetid://103954063300887",
+        M777 = "rbxassetid://88444956203207",
+        HIMARS = "rbxassetid://87613551344030",
+        FA18E = "rbxassetid://107155631576608",
+        F35C = "rbxassetid://107155631576608",
+        A10C = "rbxassetid://84339609324297",
+        AC130U = "rbxassetid://73946088822606",
+        AC130J = "rbxassetid://73946088822606",
+        B2 = "rbxassetid://117164334626818",
+    },
+}
+u9.C = {
+    BG = Color3.fromRGB(15, 17, 19),
+    Panel = Color3.fromRGB(25, 28, 31),
+    Card = Color3.fromRGB(33, 37, 41),
+    Line = Color3.fromRGB(62, 68, 74),
+    Blue = Color3.fromRGB(232, 160, 44),
+    BlueDark = Color3.fromRGB(112, 74, 18),
+    Text = Color3.fromRGB(236, 238, 240),
+    Muted = Color3.fromRGB(150, 158, 166),
+    Dim = Color3.fromRGB(108, 115, 123),
+    Hot = Color3.fromRGB(245, 204, 128),
+    Ink = Color3.fromRGB(24, 17, 6),
+}
+
+function u9.Image(a1, a2, a3, a4) -- Line: 22; types: a1: userdata, a2: string, a3: userdata, a4: userdata
+    local ImageLabel = Instance.new("ImageLabel")
+    ImageLabel.BackgroundTransparency = 1
+    ImageLabel.Image = a2
+    ImageLabel.Size = a3
+    ImageLabel.Position = a4
+    ImageLabel.ScaleType = Enum.ScaleType.Fit
+    ImageLabel.Parent = a1
+
+    return ImageLabel
+end
+
+function u9.Btn(a1, a2, a3, a4, a5)
+    -- Line: 31
+    -- upvalues: UI (val), u9 (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: boolean?
+    local v1 = UI.Button(a1, a2, a3, a4, if not a5 then u9.C.Panel else u9.C.Blue, 16)
+    v1.BackgroundTransparency = 0
+    local Ink = if not a5 then u9.C.Muted else u9.C.Ink
+    v1.TextColor3 = Ink
+    v1.Font = Enum.Font.GothamBlack
+
+    if not a5 then
+        UI.Stroke(v1, u9.C.Line, 1, 0)
+    end
+
+    return v1
+end
+
+function u9.Head(a1, a2, a3) -- Line: 40; upvalues: UI (val), u9 (val); types: a1: userdata, a2: string, a3: string
+    UI.Label(a1, a2, UDim2.new(1, -80, 0, 18), UDim2.fromOffset(40, 26), 13, u9.C.Muted, nil, Enum.Font.Code)
+    UI.Label(a1, a3, UDim2.new(1, -80, 0, 44), UDim2.fromOffset(40, 46), 34, Color3.new(1, 1, 1), nil, Enum.Font.GothamBlack)
+end
+
+function u9.Footer(a1, a2, a3) -- Line: 46; upvalues: u9 (val); types: a1: userdata, a2: string, a3: string
+    local v1 = u9.Btn(a1, a2, UDim2.fromOffset(190, 50), UDim2.new(0, 40, 1, -76), false)
+    local v2 = u9.Btn(a1, a3, UDim2.fromOffset(420, 54), UDim2.new(1, -460, 1, -78), true)
+    v1.Name = "FooterLeft"
+    v2.Name = "FooterRight"
+
+    return v1, v2
+end
+
+return u9

@@ -1,0 +1,409 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.ArmoryShopUI.Glyphs
+-- Decompile time: 10.24 ms
+
+local v1 = {}
+
+local function H(a1) -- Line: 9; types: a1: number
+    return a1 / 1.6
+end
+
+function v1.Draw(a1, a2, a3) -- Line: 11; types: a1: userdata, a2: string, a3: userdata
+    local v1, v2
+    local v3 = Color3.fromRGB(30, 27, 22)
+    local Frame = Instance.new("Frame")
+    local v4 = UDim2.fromScale(1, 1)
+    local v5 = Vector2.new(0.5, 0.5)
+    local v6 = UDim2.fromScale(0.5, 0.5)
+    Frame.Name = "Glyph"
+    Frame.BackgroundTransparency = 1
+    Frame.Size = v4
+    Frame.AnchorPoint = v5
+    Frame.Position = v6
+    local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint")
+    UIAspectRatioConstraint.AspectRatio = 1.6
+    UIAspectRatioConstraint.Parent = Frame
+
+    local function r(a1, a2, a3_2, a4, a5, a6, a7)
+        -- Line: 17
+        -- upvalues: a3 (val), Frame (val)
+        -- types: a1: number, a2: number, a3_2: number, a4: number, a5: userdata?, a6: number?, a7: number?
+        local Frame_2 = Instance.new("Frame")
+        local v1 = Vector2.new(0.5, 0.5)
+        Frame_2.BorderSizePixel = 0
+        Frame_2.BackgroundColor3 = a5 or a3
+        Frame_2.AnchorPoint = v1
+        local v2 = UDim2.fromScale(a1, a2)
+        local v3 = UDim2.fromScale(a3_2, a4)
+        Frame_2.Position = v2
+        Frame_2.Size = v3
+        Frame_2.Rotation = a7 or 0
+
+        if a6 then
+            local UICorner = Instance.new("UICorner")
+            UICorner.CornerRadius = UDim.new(a6, 0)
+            UICorner.Parent = Frame_2
+        end
+
+        Frame_2.Parent = Frame
+
+        return Frame_2
+    end
+
+    local function dot(a1, a2, a3, a4)
+        -- Line: 25
+        -- upvalues: r (val)
+        -- types: a1: number, a2: number, a3: number, a4: userdata?
+        return (r(a1, a2, a3 / 1.6, a3, a4, 0.5))
+    end
+
+    if a2 == "SCAV" then
+        local Frame_2 = Instance.new("Frame")
+        v2 = Vector2.new(0.5, 0.5)
+        Frame_2.BorderSizePixel = 0
+        Frame_2.BackgroundColor3 = a3
+        Frame_2.AnchorPoint = v2
+        v6 = UDim2.fromScale(0.22, 0.44)
+        v1 = UDim2.fromScale(0.08125, 0.5)
+        Frame_2.Position = v6
+        Frame_2.Size = v1
+        Frame_2.Rotation = 0
+        Frame_2.Parent = Frame
+        local Frame_3 = Instance.new("Frame")
+        v2 = Vector2.new(0.5, 0.5)
+        Frame_3.BorderSizePixel = 0
+        Frame_3.BackgroundColor3 = a3
+        Frame_3.AnchorPoint = v2
+        v6 = UDim2.fromScale(0.4, 0.44)
+        v1 = UDim2.fromScale(0.08125, 0.5)
+        Frame_3.Position = v6
+        Frame_3.Size = v1
+        Frame_3.Rotation = 0
+        Frame_3.Parent = Frame
+
+        r(0.31, 0.68, 0.26249999999999996, 0.13, nil, 0.4)
+
+        local Frame_4 = Instance.new("Frame")
+        v2 = Vector2.new(0.5, 0.5)
+        Frame_4.BorderSizePixel = 0
+        Frame_4.BackgroundColor3 = v3 or a3
+        Frame_4.AnchorPoint = v2
+        v6 = UDim2.fromScale(0.22, 0.22)
+        v1 = UDim2.fromScale(0.08125, 0.08)
+        Frame_4.Position = v6
+        Frame_4.Size = v1
+        Frame_4.Rotation = 0
+        Frame_4.Parent = Frame
+        local Frame_5 = Instance.new("Frame")
+        v2 = Vector2.new(0.5, 0.5)
+        Frame_5.BorderSizePixel = 0
+        Frame_5.BackgroundColor3 = v3 or a3
+        Frame_5.AnchorPoint = v2
+        v6 = UDim2.fromScale(0.4, 0.22)
+        v1 = UDim2.fromScale(0.08125, 0.08)
+        Frame_5.Position = v6
+        Frame_5.Size = v1
+        Frame_5.Rotation = 0
+        Frame_5.Parent = Frame
+
+        r(0.52, 0.32, 0.049999999999999996, 0.08, nil, 0.5)
+        r(0.57, 0.46, 0.0375, 0.06, nil, 0.5)
+        r(0.53, 0.58, 0.03125, 0.05, nil, 0.5)
+        r(0.74, 0.58, 0.1625, 0.56, nil, 0.25)
+
+        local Frame_6 = Instance.new("Frame")
+        v2 = Vector2.new(0.5, 0.5)
+        Frame_6.BorderSizePixel = 0
+        Frame_6.BackgroundColor3 = a3
+        Frame_6.AnchorPoint = v2
+        v6 = UDim2.fromScale(0.74, 0.27)
+        v1 = UDim2.fromScale(0.11249999999999999, 0.08)
+        Frame_6.Position = v6
+        Frame_6.Size = v1
+        Frame_6.Rotation = 0
+        Frame_6.Parent = Frame
+        local Frame_7 = Instance.new("Frame")
+        v2 = Vector2.new(0.5, 0.5)
+        Frame_7.BorderSizePixel = 0
+        Frame_7.BackgroundColor3 = v3 or a3
+        Frame_7.AnchorPoint = v2
+        v6 = UDim2.fromScale(0.74, 0.62)
+        v1 = UDim2.fromScale(0.1625, 0.05)
+        Frame_7.Position = v6
+        Frame_7.Size = v1
+        Frame_7.Rotation = 0
+        Frame_7.Parent = Frame
+        Frame.Parent = a1
+
+        return true
+    end
+
+    if a2 == "MOON" then
+        r(0.42, 0.5, 0.4875, 0.78, nil, 0.5)
+        r(0.52, 0.4, 0.43749999999999994, 0.7, v3, 0.5)
+
+        local Frame_8 = Instance.new("Frame")
+        v2 = Vector2.new(0.5, 0.5)
+        Frame_8.BorderSizePixel = 0
+        Frame_8.BackgroundColor3 = a3
+        Frame_8.AnchorPoint = v2
+        v6 = UDim2.fromScale(0.7, 0.26)
+        v1 = UDim2.fromScale(0.056249999999999994, 0.09)
+        Frame_8.Position = v6
+        Frame_8.Size = v1
+        Frame_8.Rotation = 45
+        Frame_8.Parent = Frame
+        local Frame_9 = Instance.new("Frame")
+        v2 = Vector2.new(0.5, 0.5)
+        Frame_9.BorderSizePixel = 0
+        Frame_9.BackgroundColor3 = a3
+        Frame_9.AnchorPoint = v2
+        v6 = UDim2.fromScale(0.8, 0.52)
+        v1 = UDim2.fromScale(0.043750000000000004, 0.07)
+        Frame_9.Position = v6
+        Frame_9.Size = v1
+        Frame_9.Rotation = 45
+        Frame_9.Parent = Frame
+        local Frame_10 = Instance.new("Frame")
+        v2 = Vector2.new(0.5, 0.5)
+        Frame_10.BorderSizePixel = 0
+        Frame_10.BackgroundColor3 = a3
+        Frame_10.AnchorPoint = v2
+        v6 = UDim2.fromScale(0.66, 0.74)
+        v1 = UDim2.fromScale(0.0375, 0.06)
+        Frame_10.Position = v6
+        Frame_10.Size = v1
+        Frame_10.Rotation = 45
+        Frame_10.Parent = Frame
+        Frame.Parent = a1
+
+        return true
+    end
+
+    if a2 == "OPERATOR" then
+        r(0.44, 0.22, 0.125, 0.2, nil, 0.5)
+        r(0.44, 0.14, 0.1625, 0.07, nil, 0.4)
+
+        local Frame_11 = Instance.new("Frame")
+        v2 = Vector2.new(0.5, 0.5)
+        Frame_11.BorderSizePixel = 0
+        Frame_11.BackgroundColor3 = v3 or a3
+        Frame_11.AnchorPoint = v2
+        v6 = UDim2.fromScale(0.48, 0.13)
+        v1 = UDim2.fromScale(0.043750000000000004, 0.09)
+        Frame_11.Position = v6
+        Frame_11.Size = v1
+        Frame_11.Rotation = 0
+        Frame_11.Parent = Frame
+
+        r(0.44, 0.47, 0.15, 0.34, nil, 0.2)
+        r(0.4, 0.8, 0.056249999999999994, 0.32, nil, 0.3)
+        r(0.48, 0.8, 0.056249999999999994, 0.32, nil, 0.3)
+        r(0.55, 0.42, 0.46, 0.06, nil, 0.4, -18)
+
+        local Frame_12 = Instance.new("Frame")
+        v2 = Vector2.new(0.5, 0.5)
+        Frame_12.BorderSizePixel = 0
+        Frame_12.BackgroundColor3 = a3
+        Frame_12.AnchorPoint = v2
+        v6 = UDim2.fromScale(0.73, 0.34)
+        v1 = UDim2.fromScale(0.03125, 0.12)
+        Frame_12.Position = v6
+        Frame_12.Size = v1
+        Frame_12.Rotation = -18
+        Frame_12.Parent = Frame
+        Frame.Parent = a1
+
+        return true
+    end
+
+    if a2 == "SAT" then
+        local Frame_15, Frame_16, v7, v8, v9, v10, v11, v12, v13
+        local Frame_13 = Instance.new("Frame")
+        v1 = Vector2.new(0.5, 0.5)
+        Frame_13.BorderSizePixel = 0
+        Frame_13.BackgroundColor3 = a3
+        Frame_13.AnchorPoint = v1
+        v5 = UDim2.fromScale(0.5, 0.52)
+        v6 = UDim2.fromScale(0.62, 0.03)
+        Frame_13.Position = v5
+        Frame_13.Size = v6
+        Frame_13.Rotation = 0
+        Frame_13.Parent = Frame
+
+        r(0.5, 0.52, 0.1625, 0.34, nil, 0.15)
+
+        v4 = {0.2, 0.8}
+        v5 = nil
+        v6 = nil
+
+        for i, j in v4, v5, v6 do
+            Frame_15 = Instance.new("Frame")
+            v9 = Vector2.new(0.5, 0.5)
+            Frame_15.BorderSizePixel = 0
+            Frame_15.BackgroundColor3 = a3
+            Frame_15.AnchorPoint = v9
+            v7 = UDim2.fromScale(j, 0.52)
+            v8 = UDim2.fromScale(0.24, 0.26)
+            Frame_15.Position = v7
+            Frame_15.Size = v8
+            Frame_15.Rotation = 0
+            Frame_15.Parent = Frame
+
+            for k, n in {-0.06, 0, 0.06} do
+                v10 = j + n
+                Frame_16 = Instance.new("Frame")
+                v13 = Vector2.new(0.5, 0.5)
+                Frame_16.BorderSizePixel = 0
+                Frame_16.BackgroundColor3 = v3 or a3
+                Frame_16.AnchorPoint = v13
+                v11 = UDim2.fromScale(v10, 0.52)
+                v12 = UDim2.fromScale(0.008, 0.26)
+                Frame_16.Position = v11
+                Frame_16.Size = v12
+                Frame_16.Rotation = 0
+                Frame_16.Parent = Frame
+            end
+        end
+
+        r(0.5, 0.25, 0.11249999999999999, 0.18, nil, 0.5)
+        r(0.5, 0.25, 0.0625, 0.1, v3, 0.5)
+
+        local Frame_14 = Instance.new("Frame")
+        v1 = Vector2.new(0.5, 0.5)
+        Frame_14.BorderSizePixel = 0
+        Frame_14.BackgroundColor3 = a3
+        Frame_14.AnchorPoint = v1
+        v5 = UDim2.fromScale(0.5, 0.12)
+        v6 = UDim2.fromScale(0.008, 0.12)
+        Frame_14.Position = v5
+        Frame_14.Size = v6
+        Frame_14.Rotation = 0
+        Frame_14.Parent = Frame
+        Frame.Parent = a1
+
+        return true
+    end
+
+    if a2 == "REFUEL" then
+        r(0.38, 0.32, 0.5, 0.09, nil, 0.4)
+        r(0.42, 0.32, 0.056249999999999994, 0.62, nil, 0.3)
+        r(0.16, 0.32, 0.043750000000000004, 0.26, nil, 0.3)
+
+        local Frame_17 = Instance.new("Frame")
+        v1 = Vector2.new(0.5, 0.5)
+        Frame_17.BorderSizePixel = 0
+        Frame_17.BackgroundColor3 = a3
+        Frame_17.AnchorPoint = v1
+        v5 = UDim2.fromScale(0.6, 0.5)
+        v6 = UDim2.fromScale(0.012, 0.3)
+        Frame_17.Position = v5
+        Frame_17.Size = v6
+        Frame_17.Rotation = -40
+        Frame_17.Parent = Frame
+
+        r(0.76, 0.72, 0.26, 0.07, nil, 0.4)
+        r(0.78, 0.72, 0.043750000000000004, 0.32, nil, 0.3, 20)
+        r(0.65, 0.72, 0.03125, 0.16, nil, 0.3)
+
+        Frame.Parent = a1
+
+        return true
+    end
+
+    if a2 == "B2" then
+        r(0.31, 0.57, 0.47, 0.2, nil, 0.3, -32)
+        r(0.69, 0.57, 0.47, 0.2, nil, 0.3, 32)
+        r(0.5, 0.44, 0.15, 0.32, nil, 0.5)
+
+        local Frame_18 = Instance.new("Frame")
+        v2 = Vector2.new(0.5, 0.5)
+        Frame_18.BorderSizePixel = 0
+        Frame_18.BackgroundColor3 = v3 or a3
+        Frame_18.AnchorPoint = v2
+        v6 = UDim2.fromScale(0.4, 0.74)
+        v1 = UDim2.fromScale(0.08750000000000001, 0.14)
+        Frame_18.Position = v6
+        Frame_18.Size = v1
+        Frame_18.Rotation = 45
+        Frame_18.Parent = Frame
+        local Frame_19 = Instance.new("Frame")
+        v2 = Vector2.new(0.5, 0.5)
+        Frame_19.BorderSizePixel = 0
+        Frame_19.BackgroundColor3 = v3 or a3
+        Frame_19.AnchorPoint = v2
+        v6 = UDim2.fromScale(0.6, 0.74)
+        v1 = UDim2.fromScale(0.08750000000000001, 0.14)
+        Frame_19.Position = v6
+        Frame_19.Size = v1
+        Frame_19.Rotation = 45
+        Frame_19.Parent = Frame
+        local Frame_20 = Instance.new("Frame")
+        v2 = Vector2.new(0.5, 0.5)
+        Frame_20.BorderSizePixel = 0
+        Frame_20.BackgroundColor3 = v3 or a3
+        Frame_20.AnchorPoint = v2
+        v6 = UDim2.fromScale(0.5, 0.66)
+        v1 = UDim2.fromScale(0.08750000000000001, 0.14)
+        Frame_20.Position = v6
+        Frame_20.Size = v1
+        Frame_20.Rotation = 45
+        Frame_20.Parent = Frame
+        Frame.Parent = a1
+
+        return true
+    end
+
+    if a2 ~= "LOCK" then
+        Frame:Destroy()
+        return false
+    end
+
+    r(0.5, 0.66, 0.3125, 0.44, nil, 0.15)
+
+    v4 = 0.39375
+    local Frame_21 = Instance.new("Frame")
+    local v14 = Vector2.new(0.5, 0.5)
+    Frame_21.BorderSizePixel = 0
+    Frame_21.BackgroundColor3 = a3
+    Frame_21.AnchorPoint = v14
+    v1 = UDim2.fromScale(v4, 0.36)
+    v2 = UDim2.fromScale(0.049999999999999996, 0.3)
+    Frame_21.Position = v1
+    Frame_21.Size = v2
+    Frame_21.Rotation = 0
+    Frame_21.Parent = Frame
+
+    r(0.5, 0.2, 0.26249999999999996, 0.08, nil, 0.4)
+
+    v4 = 0.60625
+    local Frame_22 = Instance.new("Frame")
+    v14 = Vector2.new(0.5, 0.5)
+    Frame_22.BorderSizePixel = 0
+    Frame_22.BackgroundColor3 = a3
+    Frame_22.AnchorPoint = v14
+    v1 = UDim2.fromScale(v4, 0.27)
+    v2 = UDim2.fromScale(0.049999999999999996, 0.13)
+    Frame_22.Position = v1
+    Frame_22.Size = v2
+    Frame_22.Rotation = 0
+    Frame_22.Parent = Frame
+
+    r(0.5, 0.61, 0.06874999999999999, 0.11, v3, 0.5)
+
+    local Frame_23 = Instance.new("Frame")
+    v2 = Vector2.new(0.5, 0.5)
+    Frame_23.BorderSizePixel = 0
+    Frame_23.BackgroundColor3 = v3 or a3
+    Frame_23.AnchorPoint = v2
+    v6 = UDim2.fromScale(0.5, 0.71)
+    v1 = UDim2.fromScale(0.03125, 0.13)
+    Frame_23.Position = v6
+    Frame_23.Size = v1
+    Frame_23.Rotation = 0
+    Frame_23.Parent = Frame
+    Frame.Parent = a1
+
+    return true
+end
+
+return v1

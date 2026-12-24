@@ -1,0 +1,161 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.TestOpConfig
+-- Decompile time: 3.02 ms
+
+local Name, Units_3, v1, v2
+local Parent = script.Parent
+local MissionBoardConfig = require(Parent:WaitForChild("MissionBoardConfig"))
+local CampaignConfig = require(Parent:WaitForChild("CampaignConfig"))
+local DivisionConfig = require(Parent:WaitForChild("DivisionConfig"))
+local RosterConfig = require(Parent:WaitForChild("RosterConfig"))
+local u150 = {Missions = {}}
+local v3 = nil
+local v4 = nil
+
+for i, j in MissionBoardConfig.Types, v3, v4 do
+    table.insert(
+        u150.Missions,
+        {
+            Key = i,
+            Op = j.Op,
+            Name = j.Name,
+            Looks = j.Looks,
+            Defense = j.Defense == true,
+        }
+    )
+end
+
+table.insert(
+    u150.Missions,
+    {
+        Key = "Holdout",
+        Op = "Holdout",
+        Name = "HOLDOUT (Coastal City defense)",
+        Defense = true,
+        Looks = {"Coastal"},
+    }
+)
+
+table.insert(
+    u150.Missions,
+    {
+        Key = "Encircled",
+        Op = "Encircled",
+        Name = "ENCIRCLED (ring defense)",
+        Defense = true,
+        Looks = {"City", "Suburb", "Port", "Village"},
+    }
+)
+
+table.sort(
+    u150.Missions,
+    function(a1, a2) -- Line: 21
+        return a1.Key < a2.Key
+    end
+)
+
+u150.Looks = MissionBoardConfig.Looks
+u150.WeatherNames = MissionBoardConfig.Weather
+u150.Weather = {"Default", "Clear", "Rain", "Storm", "Fog", "Snow", "Sandstorm", "Night"}
+u150.Tiers = 3
+u150.Presets = {"Full", "Focus", "AB", "Custom"}
+u150.PresetNames = {Full = "FULL ARSENAL", Focus = "FOCUS TEST", AB = "A / B COMPARISON", Custom = "MY PRESETS"}
+u150.Full = {
+    Ground = 3,
+    Artillery = 2,
+    Air = 2,
+    CallIn = 1,
+    Support = 2,
+    Sea = 1,
+    Hangar = 2,
+}
+u150.FullSquads = {USMC_Rifle = 2, Heavy_Weapons = 1, Mortar_Team = 1, Delta_Force = 1}
+u150.Base = {Hangar = {M1151 = 1, M977 = 1}, Squads = {USMC_Rifle = 2, Heavy_Weapons = 1}}
+u150.FocusCount = {
+    Ground = 3,
+    Artillery = 2,
+    Air = 2,
+    CallIn = 1,
+    Support = 2,
+    Sea = 1,
+    Hangar = 2,
+    Squad = 3,
+}
+u150.MaxCustom = 8
+u150.Units = {}
+v3 = nil
+v4 = nil
+
+for k, n in DivisionConfig.Items, v3, v4 do
+    v1 = CampaignConfig.Contingent.Items[k]
+
+    if not v1 or v1.Kind ~= "Squad" then
+        Units_3 = u150.Units
+        v2 = {Id = k}
+        Name = if not v1 then n.Short else v1.Name
+        v2.Name = Name
+        v2.Kind = if not v1 then "Hangar" else v1.Kind
+
+        table.insert(Units_3, v2)
+    end
+end
+
+for m, i5 in RosterConfig.Types do
+    table.insert(
+        u150.Units,
+        {Kind = "Squad", Id = "SQ:" .. m, Name = i5.Name}
+    )
+end
+
+local u107 = {
+    Squad = 1,
+    Ground = 2,
+    Artillery = 3,
+    Support = 4,
+    Hangar = 5,
+    Air = 6,
+    CallIn = 7,
+    Sea = 8,
+}
+table.sort(
+    u150.Units,
+    function(a1, a2) -- Line: 49; upvalues: u107 (val)
+        if a1.Kind ~= a2.Kind then
+            return (u107[a1.Kind] or 9) < (u107[a2.Kind] or 9)
+        end
+
+        return a1.Name < a2.Name
+    end
+)
+
+u150.KindNames = {
+    Squad = "SQUADS",
+    Ground = "VEHICLES",
+    Artillery = "GUNS",
+    Support = "HELICOPTERS",
+    Hangar = "HELICOPTERS",
+    Air = "CARRIER JETS",
+    CallIn = "CALL-IN AIRCRAFT",
+    Sea = "ESCORT SHIPS",
+}
+
+function u150.Unit(a1) -- Line: 55; upvalues: u150 (val)
+    for i, j in u150.Units do
+        if j.Id == a1 then
+            return j
+        end
+    end
+
+    return nil
+end
+
+function u150.Mission(a1) -- Line: 62; upvalues: u150 (val)
+    for i, j in u150.Missions do
+        if j.Op == a1 then
+            return j
+        end
+    end
+
+    return nil
+end
+
+return u150

@@ -1,0 +1,88 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.ForcesMenu.Airborne
+-- Decompile time: 2.60 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Modules_2 = ReplicatedStorage:WaitForChild("Modules")
+local GameConfig = require(Modules_2:WaitForChild("GameConfig"))
+local RosterConfig = require(Modules_2.GameConfig:WaitForChild("RosterConfig"))
+local LZRules = require(Modules_2:WaitForChild("LZRules"))
+local ReconRules = require(Modules_2:WaitForChild("ReconRules"))
+local AirborneVariant = require(Modules_2.GameConfig:WaitForChild("AirborneVariant"))
+local u71 = Color3.fromRGB(196, 170, 255)
+local v1 = {}
+
+local function squadType(a1) -- Line: 22; upvalues: Players (val), HttpService (val); types: a1: string
+    local Attribute = Players.LocalPlayer:GetAttribute("ContingentSquads")
+    local success, err = pcall(function() -- Line: 24; upvalues: HttpService (upval), Attribute (val)
+        return HttpService:JSONDecode(if type(Attribute) ~= "string" then "[]" else Attribute)
+    end)
+
+    for i, j in if not success then {} else if type(err) ~= "table" then {} else err do
+        if tostring(j.Id) == a1 then
+            return j.Type
+        end
+    end
+
+    return nil
+end
+
+function v1.Row(a1)
+    -- Line: 31
+    -- upvalues: squadType (val), RosterConfig (val), AirborneVariant (val), Players (val), GamePause (val)
+    -- upvalues: GameConfig (val), u71 (val)
+    -- types: a1: string?
+    local v1 = a1 and squadType(a1)
+    local v2 = v1 and RosterConfig.Types[v1]
+
+    if v2 and v2.Variant == AirborneVariant.ID then
+        local LocalPlayer = Players.LocalPlayer
+        local v3 = GamePause.ServerNow()
+        v2 = LocalPlayer:GetAttribute("C17ReadyAt")
+        v1 = if LocalPlayer:GetAttribute(GameConfig.C17.Grant) ~= true then
+            "research C-17 Strategic Airdrop"
+        else
+            if type(v2) ~= "number" or not (v3 < v2) then
+                nil
+            else
+                ("C-17 ready in %ds"):format((math.ceil(v2 - v3)))
+
+        return {
+            "C17Jump",
+            "C-17 PARACHUTE JUMP",
+            v1,
+            v1 or "jump anywhere revealed  -  even behind the horde",
+            u71,
+        }
+    end
+
+    return nil
+end
+
+function v1.Validate(a1) -- Line: 42; upvalues: LZRules (val), ReconRules (val)
+    local v1, v2 = LZRules.Validate(a1)
+
+    if not v1 then
+        return false, v2
+    end
+
+    v1 = ReconRules.DistrictAt(v2)
+
+    if v1 and ReconRules.State(v1) == "Fogged" then
+        return false, "UNDER FOG"
+    end
+
+    return true, v2
+end
+
+function v1.Send(a1, a2) -- Line: 50; upvalues: ReplicatedStorage (val); types: a1: string, a2: vector
+    local AirborneJumpRequest = (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("AirborneJumpRequest")
+
+    if AirborneJumpRequest then
+        AirborneJumpRequest:FireServer(a1, a2)
+    end
+end
+
+return v1

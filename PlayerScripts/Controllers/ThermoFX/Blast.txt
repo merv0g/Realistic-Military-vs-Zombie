@@ -1,0 +1,465 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ThermoFX.Blast
+-- Decompile time: 11.01 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("Debris")
+game:GetService("TweenService")
+
+local Parent = script.Parent.Parent
+local GFXBudget = require(Parent:WaitForChild("GFXBudget"))
+local GameFeel = require(Parent:WaitForChild("GameFeel"))
+local SoundController = require(Parent:WaitForChild("SoundController"))
+local fromRGB = Color3.fromRGB
+local new = NumberSequence.new
+local new_2 = NumberRange.new
+local v1 = {}
+
+local function part(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 26
+    -- types: a1: userdata, a2: string, a3: vector, a4: userdata, a5: CFrame
+    local Part = Instance.new("Part")
+    Part.Name = a2
+
+    if a7 then
+        Part.Shape = a7
+    end
+
+    Part.Size = a3
+    Part.CFrame = a4
+    Part.Color = a5
+    Part.Material = a6
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Parent = a1
+
+    return Part
+end
+
+local function emitter(a1, a2) -- Line: 36; types: a1: userdata, a2: table
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.Enabled = true
+
+    for i, j in a2 do
+        ParticleEmitter[i] = j
+    end
+
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+local function tween(a1, a2, a3, a4)
+    -- Line: 44
+    -- upvalues: GamePause (val)
+    -- types: a1: userdata, a2: number, a3: table
+    local Tween = GamePause.Tween
+    local new = TweenInfo.new
+
+    Tween(a1, new(a2, a4 or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), a3):Play()
+end
+
+function v1.Launch(a1, a2, a3)
+    -- Line: 48
+    -- upvalues: SoundController (val), fromRGB (val), GamePause (val), GFXBudget (val), new_2 (val), new (val)
+    -- types: a1: userdata, a2: vector, a3: vector
+    local v1 = a3 - a2
+    local Unit = if not (0.1 < v1.Magnitude) then Vector3.new(0, 0, -1) else v1.Unit
+    local v2 = SoundController.PlayAtPosition("TankCannon", a2, 0.75, 0.1)
+
+    if v2 then
+        v2.PlaybackSpeed = v2.PlaybackSpeed * 1.3
+    end
+
+    local v3 = CFrame.new(a2)
+    local v4 = fromRGB(255, 226, 170)
+    local Neon = Enum.Material.Neon
+    local Ball = Enum.PartType.Ball
+    v2 = Instance.new("Part")
+    v2.Name = "SMAWFlash"
+
+    if Ball then
+        v2.Shape = Ball
+    end
+
+    v2.Size = Vector3.new(1.399999976158142, 1.399999976158142, 1.399999976158142)
+    v2.CFrame = v3
+    v2.Color = v4
+    v2.Material = Neon
+    v2.Anchored = true
+    v2.CanCollide = false
+    v2.CanQuery = false
+    v2.CanTouch = false
+    v2.CastShadow = false
+    v2.Parent = a1
+    v3 = {
+        Transparency = 1,
+        Size = Vector3.new(2.4000000953674316, 2.4000000953674316, 2.4000000953674316),
+    }
+
+    GamePause.Tween(v2, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v3):Play()
+    GamePause.AddItem(v2, 0.15)
+
+    v2 = (GFXBudget.Grant(30, 1.5)) * GFXBudget.Scale()
+
+    if v2 <= 0 then
+        return
+    end
+
+    v3 = a2 - Unit * 3.4
+    local v5 = CFrame.lookAt(v3, v3 - Unit)
+    local v6 = fromRGB(0, 0, 0)
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    v4 = Instance.new("Part")
+    v4.Name = "Backblast"
+    v4.Size = Vector3.new(0.5, 0.5, 0.5)
+    v4.CFrame = v5
+    v4.Color = v6
+    v4.Material = SmoothPlastic
+    v4.Anchored = true
+    v4.CanCollide = false
+    v4.CanQuery = false
+    v4.CanTouch = false
+    v4.CastShadow = false
+    v4.Parent = a1
+    v4.Transparency = 1
+    v5 = CFrame.new(v3)
+    v6 = fromRGB(255, 170, 80)
+    local Neon_2 = Enum.Material.Neon
+    local Ball_2 = Enum.PartType.Ball
+    v1 = Instance.new("Part")
+    v1.Name = "BackFlash"
+
+    if Ball_2 then
+        v1.Shape = Ball_2
+    end
+
+    v1.Size = Vector3.new(1.600000023841858, 1.600000023841858, 1.600000023841858)
+    v1.CFrame = v5
+    v1.Color = v6
+    v1.Material = Neon_2
+    v1.Anchored = true
+    v1.CanCollide = false
+    v1.CanQuery = false
+    v1.CanTouch = false
+    v1.CastShadow = false
+    v1.Parent = a1
+    v5 = {
+        Transparency = 1,
+        Size = Vector3.new(3.200000047683716, 3.200000047683716, 3.200000047683716),
+    }
+
+    GamePause.Tween(v1, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v5):Play()
+
+    v5 = {
+        Texture = "rbxasset://textures/particles/smoke_main.dds",
+        Drag = 5,
+        EmissionDirection = Enum.NormalId.Front,
+        SpreadAngle = Vector2.new(16, 16),
+        Speed = new_2(28, 52),
+        Lifetime = new_2(0.5, 1.1),
+        Size = new(1.6, 7),
+        Transparency = new(0.25, 1),
+        Color = ColorSequence.new(fromRGB(214, 204, 186), fromRGB(150, 142, 130)),
+        RotSpeed = new_2(-60, 60),
+    }
+    v3 = Instance.new("ParticleEmitter")
+    v3.Rate = 0
+    v3.Enabled = true
+
+    for i, j in v5 do
+        v3[i] = j
+    end
+
+    v3.Parent = v4
+    v3:Emit((math.max(1, (math.floor(24 * v2)))))
+    GamePause.AddItem(v4, 1.4)
+    GamePause.AddItem(v1, 0.2)
+end
+
+local function fireball(a1, a2, a3, a4)
+    -- Line: 71
+    -- upvalues: fromRGB (val), GamePause (val)
+    -- types: a1: userdata, a2: vector, a3: number, a4: boolean
+    local v1 = Vector3.new(1, 1, 1) * a3 * 0.5
+    local v2 = CFrame.new(a2)
+    local v3 = fromRGB(255, 244, 210)
+    local Neon = Enum.Material.Neon
+    local Ball = Enum.PartType.Ball
+    local v4 = Instance.new("Part")
+    v4.Name = "ThermoCore"
+
+    if Ball then
+        v4.Shape = Ball
+    end
+
+    v4.Size = v1
+    v4.CFrame = v2
+    v4.Color = v3
+    v4.Material = Neon
+    v4.Anchored = true
+    v4.CanCollide = false
+    v4.CanQuery = false
+    v4.CanTouch = false
+    v4.CastShadow = false
+    v4.Parent = a1
+    v1 = {Transparency = 1, Size = Vector3.new(1, 1, 1) * a3}
+
+    GamePause.Tween(v4, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v1):Play()
+
+    v2 = CFrame.new(a2)
+    v3 = fromRGB(255, 150, 46)
+    local Neon_2 = Enum.Material.Neon
+    local Ball_2 = Enum.PartType.Ball
+    local u64 = Instance.new("Part")
+    u64.Name = "ThermoFireball"
+
+    if Ball_2 then
+        u64.Shape = Ball_2
+    end
+
+    u64.Size = Vector3.new(3, 3, 3)
+    u64.CFrame = v2
+    u64.Color = v3
+    u64.Material = Neon_2
+    u64.Anchored = true
+    u64.CanCollide = false
+    u64.CanQuery = false
+    u64.CanTouch = false
+    u64.CastShadow = false
+    u64.Parent = a1
+    u64.Transparency = 0.05
+    v2 = {Size = Vector3.new(1, 1, 1) * a3 * 1.6}
+
+    GamePause.Tween(u64, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v2):Play()
+
+    GamePause.Delay(
+        0.22,
+        function() -- Line: 77; upvalues: u64 (val), fromRGB (upval), GamePause (upval)
+            local v1 = {Transparency = 1, Color = fromRGB(130, 34, 10)}
+            local Sine = Enum.EasingStyle.Sine
+            local Tween = GamePause.Tween
+            local new = TweenInfo.new
+
+            Tween(u64, new(0.75, Sine or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v1):Play()
+        end
+    )
+
+    if not a4 then
+        local PointLight = Instance.new("PointLight")
+        v3 = fromRGB(255, 150, 70)
+        local v5 = math.min(a3 * 2.6, 60)
+        PointLight.Color = v3
+        PointLight.Range = v5
+        PointLight.Brightness = 9
+        PointLight.Shadows = false
+        PointLight.Parent = u64
+
+        GamePause.Tween(
+            PointLight,
+            TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+            {Brightness = 0}
+        ):Play()
+    end
+
+    GamePause.AddItem(v4, 0.25)
+    GamePause.AddItem(u64, 1.1)
+end
+
+function v1.Impact(a1, a2, a3, a4)
+    -- Line: 90
+    -- upvalues: GFXBudget (val), fireball (val), SoundController (val), GamePause (val), GameFeel (val), fromRGB (val)
+    -- upvalues: new_2 (val), new (val)
+    -- types: a1: userdata, a2: vector, a3: number, a4: number
+    local Magnitude = (workspace.CurrentCamera.CFrame.Position - a2).Magnitude
+    local v1 = GFXBudget.Low()
+    local v2 = (GFXBudget.Grant(if not v1 then 140 else 60, 3.5)) * GFXBudget.Scale()
+    local v3 = v2 <= 0
+
+    fireball(a1, a2 + Vector3.new(0, 2, 0), a3, v3)
+
+    local v4 = SoundController.PlayAtPosition("TankCannonBoom", a2, 1.25, 0.05)
+
+    if v4 then
+        v4.PlaybackSpeed = v4.PlaybackSpeed * 0.62
+    end
+
+    GamePause.Delay(
+        0.14,
+        function() -- Line: 98; upvalues: Magnitude (val), GameFeel (upval), a4 (val)
+            if Magnitude < 260 then
+                GameFeel.Kick((1 - Magnitude / 260) * (a4 * 0.6 + 1.1))
+            end
+
+            if Magnitude < 150 then
+                GameFeel.Punch(3 * (1 - Magnitude / 150))
+            end
+        end
+    )
+
+    if v2 <= 0 then
+        return
+    end
+
+    local v5 = Vector3.new(a3, 1, a3)
+    local v6 = CFrame.new(a2 + Vector3.new(0, 0.6000000238418579, 0))
+    local v7 = fromRGB(0, 0, 0)
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    v4 = Instance.new("Part")
+    v4.Name = "ThermoGround"
+    v4.Size = v5
+    v4.CFrame = v6
+    v4.Color = v7
+    v4.Material = SmoothPlastic
+    v4.Anchored = true
+    v4.CanCollide = false
+    v4.CanQuery = false
+    v4.CanTouch = false
+    v4.CastShadow = false
+    v4.Parent = a1
+    v4.Transparency = 1
+    local Attachment = Instance.new("Attachment")
+    Attachment.Position = Vector3.new(0, 1.5, 0)
+    Attachment.Parent = v4
+    v7 = {
+        Texture = "rbxasset://textures/particles/fire_main.dds",
+        Drag = 4.5,
+        LightEmission = 0.85,
+        SpreadAngle = Vector2.new(180, 180),
+        Speed = new_2(a3 * 0.7, a3 * 1.3),
+        Lifetime = new_2(0.55, 1.05),
+        Size = new({NumberSequenceKeypoint.new(0, 5), (NumberSequenceKeypoint.new(1, 13))}),
+        Transparency = new(0.1, 1),
+        RotSpeed = new_2(-90, 90),
+        Rotation = new_2(0, 360),
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, fromRGB(255, 226, 150)),
+            ColorSequenceKeypoint.new(0.35, fromRGB(255, 120, 34)),
+            (ColorSequenceKeypoint.new(1, fromRGB(70, 24, 10))),
+        }),
+    }
+    v6 = Instance.new("ParticleEmitter")
+    v6.Rate = 0
+    v6.Enabled = true
+
+    for i, j in v7 do
+        v6[i] = j
+    end
+
+    v6.Parent = Attachment
+    v6:Emit((math.max(4, (math.floor(42 * v2)))))
+
+    v7 = {
+        Texture = "rbxasset://textures/particles/smoke_main.dds",
+        Drag = 3.2,
+        Shape = Enum.ParticleEmitterShape.Disc,
+        ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward,
+        ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
+        Speed = new_2(a3 * 1.6, a3 * 2.4),
+        Lifetime = new_2(0.7, 1.4),
+        Size = new(3, 12),
+        Transparency = new(0.3, 1),
+        Color = ColorSequence.new(fromRGB(176, 164, 142), fromRGB(120, 112, 100)),
+        RotSpeed = new_2(-40, 40),
+    }
+    v6 = Instance.new("ParticleEmitter")
+    v6.Rate = 0
+    v6.Enabled = true
+    v3 = v7
+
+    for k, n in v3 do
+        v6[k] = n
+    end
+
+    v6.Parent = v4
+    v6:Emit((math.max(4, (math.floor(40 * v2)))))
+
+    if not v1 then
+        v7 = Vector3.new(0.35, a3, a3)
+        v3 = (CFrame.new(a2 + Vector3.new(0, 0.699999988079071, 0)))
+            * CFrame.Angles(0, 0, 1.5707963267948966)
+        local v8 = fromRGB(255, 236, 210)
+        local ForceField = Enum.Material.ForceField
+        local Cylinder = Enum.PartType.Cylinder
+        v6 = Instance.new("Part")
+        v6.Name = "ThermoWave"
+
+        if Cylinder then
+            v6.Shape = Cylinder
+        end
+
+        v6.Size = v7
+        v6.CFrame = v3
+        v6.Color = v8
+        v6.Material = ForceField
+        v6.Anchored = true
+        v6.CanCollide = false
+        v6.CanQuery = false
+        v6.CanTouch = false
+        v6.CastShadow = false
+        v6.Parent = a1
+        v6.Transparency = 0.15
+        v7 = {Transparency = 1, Size = Vector3.new(0.35, a3 * 1.75 * 2, a3 * 1.75 * 2)}
+
+        GamePause.Tween(v6, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v7):Play()
+        GamePause.AddItem(v6, 0.55)
+
+        v7 = {
+            Texture = "rbxasset://textures/particles/fire_main.dds",
+            LightEmission = 0.9,
+            Shape = Enum.ParticleEmitterShape.Disc,
+            EmissionDirection = Enum.NormalId.Top,
+            Speed = new_2(2, 6),
+            Lifetime = new_2(0.5, 0.9),
+            Size = new(2.5, 0.5),
+            Transparency = new(0.2, 1),
+            Color = ColorSequence.new(fromRGB(255, 170, 70), fromRGB(200, 60, 20)),
+            Rate = math.floor(26 * v2),
+        }
+        local u369 = Instance.new("ParticleEmitter")
+        u369.Rate = 0
+        u369.Enabled = true
+
+        for m, i5 in v7 do
+            u369[m] = i5
+        end
+
+        u369.Parent = v4
+        GamePause.Delay(
+            a4 + 1.6,
+            function() -- Line: 126; upvalues: u369 (val)
+                u369.Enabled = false
+            end
+        )
+
+        v3 = {
+            Texture = "rbxasset://textures/particles/smoke_main.dds",
+            Acceleration = Vector3.new(1.5, 2, 0),
+            EmissionDirection = Enum.NormalId.Top,
+            SpreadAngle = Vector2.new(22, 22),
+            Speed = new_2(7, 13),
+            Lifetime = new_2(3, 4.5),
+            Size = new(7, 22),
+            Transparency = new(0.35, 1),
+            Color = ColorSequence.new(fromRGB(70, 62, 56), fromRGB(44, 40, 38)),
+            RotSpeed = new_2(-20, 20),
+        }
+        v7 = Instance.new("ParticleEmitter")
+        v7.Rate = 0
+        v7.Enabled = true
+
+        for i6, i7 in v3 do
+            v7[i6] = i7
+        end
+
+        v7.Parent = Attachment
+        v7:Emit((math.max(2, (math.floor(16 * v2)))))
+    end
+
+    GamePause.AddItem(v4, 5)
+end
+
+return v1

@@ -1,0 +1,82 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.ProgressionConfig
+-- Decompile time: 2.81 ms
+
+local u0 = {
+    MaxLevel = 40,
+    Result = {Victory = 400, PerTier = 150, Training = 200},
+    PartialShare = 0.5,
+    PerKillXP = 1,
+    KillXPCap = 400,
+}
+local EconomyConfig = require(script.Parent:WaitForChild("EconomyConfig"))
+local PerKill = EconomyConfig.Kills.PerKill
+local Cap = EconomyConfig.Kills.Cap
+u0.PerKillFunds = PerKill
+u0.KillFundsCap = Cap
+u0.RankFundsPct = EconomyConfig.RankFundsPct
+
+function u0.CostToNext(a1) -- Line: 17; types: a1: number
+    return (a1 - 1) * 100 + 250
+end
+
+function u0.TotalFor(a1) -- Line: 21; upvalues: u0 (val); types: a1: number
+    local v1 = 0
+    local v2 = a1 - 1
+
+    for i = 1, v2 do
+        v1 = v1 + u0.CostToNext(i)
+    end
+
+    return v1
+end
+
+function u0.LevelOf(a1) -- Line: 27; upvalues: u0 (val); types: a1: number
+    local v1 = 1
+
+    while v1 < u0.MaxLevel do
+        if not (u0.TotalFor(v1 + 1) <= a1) then
+            break
+        end
+
+        v1 = v1 + 1
+    end
+
+    return v1
+end
+
+function u0.LevelFunds(a1) -- Line: 34; upvalues: EconomyConfig (val); types: a1: number
+    return EconomyConfig.LevelFunds(a1)
+end
+
+function u0.LevelSamples(a1) -- Line: 35; types: a1: number
+    if a1 % 5 == 0 then
+        return 5
+    end
+
+    return 0
+end
+
+u0.Ranks = {
+    {1, "RECRUIT COMMANDER"},
+    {3, "LIEUTENANT"},
+    {6, "CAPTAIN"},
+    {10, "MAJOR"},
+    {15, "LIEUTENANT COLONEL"},
+    {20, "COLONEL"},
+    {28, "BRIGADIER GENERAL"},
+    {35, "GENERAL"},
+}
+
+function u0.RankOf(a1) -- Line: 41; upvalues: u0 (val); types: a1: number
+    local v1 = u0.Ranks[1][2]
+
+    for i, j in u0.Ranks do
+        if j[1] <= a1 then
+            v1 = j[2]
+        end
+    end
+
+    return v1
+end
+
+return u0

@@ -1,0 +1,375 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialOverlayUI
+-- Decompile time: 9.24 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local u19 = Color3.fromRGB(255, 208, 84)
+local u23 = TweenInfo.new(0.5, Enum.EasingStyle.Quad)
+local u24 = {}
+local TutorialGate = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("TutorialGate"))
+local TutorialPointer = require(script.Parent:WaitForChild("TutorialPointer"))
+
+local function off() -- Line: 21; upvalues: TutorialGate (val), Players (val)
+    return not TutorialGate.Active(Players.LocalPlayer)
+end
+
+local function muted() -- Line: 24; upvalues: TutorialGate (val), Players (val)
+    return not TutorialGate.Active(Players.LocalPlayer)
+        or Players.LocalPlayer:GetAttribute("TutorialHintsOff") == true
+end
+
+local u50 = nil
+local u51 = nil
+local u52 = nil
+local u53 = nil
+local u54 = nil
+local u55 = nil
+local u56 = nil
+local u57 = nil
+
+local function label(a1, a2, a3, a4) -- Line: 35; types: a1: userdata, a2: number, a4: userdata
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = a3
+    TextLabel.TextSize = a2
+    TextLabel.TextColor3 = a4
+    TextLabel.TextStrokeTransparency = 0.45
+    TextLabel.TextWrapped = true
+    TextLabel.Text = ""
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+local function corner(a1, a2) -- Line: 48; types: a1: userdata, a2: number
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, a2)
+    UICorner.Parent = a1
+end
+
+function u24.Objective(a1)
+    -- Line: 54
+    -- upvalues: TutorialGate (val), Players (val), u51 (ref), u52 (ref), u53 (ref)
+    -- types: a1: string?
+    local v1 = if TutorialGate.Active(Players.LocalPlayer)
+        and not (Players.LocalPlayer:GetAttribute("TutorialHintsOff") == true) then
+        a1
+    else
+        nil
+    u51.Visible = v1 ~= nil
+    u52.Text = v1 or ""
+    u53.Visible = Players.LocalPlayer:GetAttribute("TutorialStage") ~= "Done"
+end
+
+function u24.Point(a1, a2)
+    -- Line: 61
+    -- upvalues: TutorialGate (val), Players (val), TutorialPointer (val)
+    -- types: a1: userdata?, a2: string?
+    TutorialPointer.Set("Overlay", a2, if TutorialGate.Active(Players.LocalPlayer) and not (Players.LocalPlayer:GetAttribute("TutorialHintsOff") == true) then a1 else nil)
+end
+
+function u24.Guide(a1) -- Line: 66; upvalues: TutorialGate (val), Players (val), u54 (ref); types: a1: string?
+    local v1 = if TutorialGate.Active(Players.LocalPlayer)
+        and not (Players.LocalPlayer:GetAttribute("TutorialHintsOff") == true) then
+        a1
+    else
+        nil
+    u54.Visible = v1 ~= nil
+    u54.Text = v1 or ""
+end
+
+function u24.Marker(a1, a2, a3, a4)
+    -- Line: 72
+    -- upvalues: u57 (ref), TutorialGate (val), Players (val), u19 (val)
+    -- types: a1: vector?, a2: string?, a3: number?, a4: userdata?
+    if u57 then
+        u57:Destroy()
+
+        u57 = nil
+    end
+
+    if a1
+        and TutorialGate.Active(Players.LocalPlayer)
+        and not (Players.LocalPlayer:GetAttribute("TutorialHintsOff") == true) then
+        local Model = Instance.new("Model")
+        Model.Name = "TutorialMarker"
+        local v1 = a3 or 30
+        local Part = Instance.new("Part")
+        Part.Shape = Enum.PartType.Cylinder
+        Part.Material = Enum.Material.SmoothPlastic
+        Part.Color = a4 or u19
+        Part.Transparency = 0.72
+        Part.Size = Vector3.new(0.2, v1 * 2, v1 * 2)
+        Part.CFrame = (CFrame.new(a1.X, 0.75, a1.Z))
+            * CFrame.Angles(0, 0, 1.5707963267948966)
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.Parent = Model
+        v1 = Instance.new("BillboardGui")
+        v1.Size = UDim2.fromOffset(360, 56)
+        v1.StudsOffsetWorldSpace = Vector3.new(0, 18, 0)
+        v1.AlwaysOnTop = true
+        v1.LightInfluence = 0
+        v1.MaxDistance = 2000
+        v1.Adornee = Part
+        v1.Parent = Part
+        local GothamBlack = Enum.Font.GothamBlack
+        local v2 = Instance.new("TextLabel")
+        v2.BackgroundTransparency = 1
+        v2.Font = GothamBlack
+        v2.TextSize = 20
+        v2.TextColor3 = a4 or u19
+        v2.TextStrokeTransparency = 0.45
+        v2.TextWrapped = true
+        v2.Text = ""
+        v2.Parent = v1
+        v2.Size = UDim2.fromScale(1, 1)
+        v2.Text = (a2 or "") .. "\n▼"
+        local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+        Model.Parent = ClientFX
+        u57 = Model
+    end
+end
+
+function u24.Freeze(a1)
+    -- Line: 103
+    -- upvalues: TutorialGate (val), Players (val), u56 (ref), TweenService (val), u23 (val), u55 (ref)
+    -- types: a1: boolean
+    local u35
+    local v1 = a1 and not not TutorialGate.Active(Players.LocalPlayer)
+    local CurrentCamera = workspace.CurrentCamera
+
+    if not v1 then
+        if not v1 and u56 then
+            u35 = u56
+            u56 = nil
+
+            TweenService:Create(
+                u35,
+                u23,
+                {Saturation = 0, Contrast = 0, Brightness = 0, TintColor = Color3.new(1, 1, 1)}
+            ):Play()
+
+            task.delay(
+                0.6,
+                function() -- Line: 116; upvalues: u35 (val)
+                    u35:Destroy()
+                end
+            )
+        end
+    elseif not u56 then
+        local ColorCorrectionEffect = Instance.new("ColorCorrectionEffect")
+        ColorCorrectionEffect.Name = "TutorialTimeFreeze"
+        ColorCorrectionEffect.Parent = CurrentCamera
+        u56 = ColorCorrectionEffect
+
+        TweenService:Create(
+            ColorCorrectionEffect,
+            u23,
+            {
+                Saturation = -0.22,
+                Contrast = 0.06,
+                Brightness = 0.03,
+                TintColor = Color3.fromRGB(240, 244, 252),
+            }
+        ):Play()
+    elseif not v1 and u56 then
+        u35 = u56
+        u56 = nil
+
+        TweenService:Create(
+            u35,
+            u23,
+            {Saturation = 0, Contrast = 0, Brightness = 0, TintColor = Color3.new(1, 1, 1)}
+        ):Play()
+
+        task.delay(
+            0.6,
+            function() -- Line: 116; upvalues: u35 (val)
+                u35:Destroy()
+            end
+        )
+    end
+
+    u55.Visible = v1
+end
+
+function u24.Init(a1)
+    -- Line: 121
+    -- upvalues: u50 (ref), u51 (ref), u19 (val), u52 (ref), u53 (ref), u54 (ref), u55 (ref), Players (val)
+    -- upvalues: TutorialGate (val), u24 (val), TutorialPointer (val), RunService (val), u57 (ref)
+    -- types: a1: function
+    u50 = Instance.new("ScreenGui")
+    u50.Name = "TutorialOverlay"
+    u50.ResetOnSpawn = false
+    u50.DisplayOrder = 40
+    u50.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    u51 = Instance.new("Frame")
+    u51.Name = "Objective"
+    u51.Size = UDim2.fromOffset(310, 60)
+    local v1 = u51
+    local v2 = u51
+    local v3 = Vector2.new(1, 1)
+    local v4 = UDim2.new(1, -262, 1, -118)
+    v1.AnchorPoint = v3
+    v2.Position = v4
+    u51.AutomaticSize = Enum.AutomaticSize.Y
+    local UIPadding = Instance.new("UIPadding")
+    UIPadding.PaddingBottom = UDim.new(0, 10)
+    UIPadding.Parent = u51
+    u51.BackgroundColor3 = Color3.fromRGB(16, 20, 16)
+    u51.BackgroundTransparency = 0.25
+    u51.Visible = false
+    v2 = u51
+    v1 = Instance.new("UICorner")
+    v1.CornerRadius = UDim.new(0, 6)
+    v1.Parent = v2
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u19
+    UIStroke.Thickness = 1.5
+    UIStroke.Parent = u51
+    u51.Parent = u50
+    v3 = u51
+    local GothamBlack = Enum.Font.GothamBlack
+    v2 = Instance.new("TextLabel")
+    v2.BackgroundTransparency = 1
+    v2.Font = GothamBlack
+    v2.TextSize = 12
+    v2.TextColor3 = u19
+    v2.TextStrokeTransparency = 0.45
+    v2.TextWrapped = true
+    v2.Text = ""
+    v2.Parent = v3
+    local Left = Enum.TextXAlignment.Left
+    v2.Text = "OBJECTIVE  //  TUTORIAL"
+    v2.TextXAlignment = Left
+    v3 = UDim2.new(1, -120, 0, 18)
+    v4 = UDim2.fromOffset(12, 6)
+    v2.Size = v3
+    v2.Position = v4
+    v4 = u51
+    local GothamBold = Enum.Font.GothamBold
+    local v5 = Color3.fromRGB(230, 236, 220)
+    v3 = Instance.new("TextLabel")
+    v3.BackgroundTransparency = 1
+    v3.Font = GothamBold
+    v3.TextSize = 14
+    v3.TextColor3 = v5
+    v3.TextStrokeTransparency = 0.45
+    v3.TextWrapped = true
+    v3.Text = ""
+    v3.Parent = v4
+    u52 = v3
+    v3 = u52
+    v4 = u52
+    local Left_2 = Enum.TextXAlignment.Left
+    local Top = Enum.TextYAlignment.Top
+    v3.TextXAlignment = Left_2
+    v4.TextYAlignment = Top
+    v3 = u52
+    v4 = u52
+    local v6 = UDim2.new(1, -24, 0, 0)
+    v5 = UDim2.fromOffset(12, 26)
+    v3.Size = v6
+    v4.Position = v5
+    u52.AutomaticSize = Enum.AutomaticSize.Y
+    local TextButton = Instance.new("TextButton")
+    TextButton.Name = "SkipTutorial"
+    TextButton.Text = "[Skip Tutorial]"
+    TextButton.Font = Enum.Font.GothamBold
+    TextButton.TextSize = 11
+    TextButton.TextColor3 = Color3.fromRGB(190, 196, 180)
+    TextButton.BackgroundColor3 = Color3.fromRGB(30, 34, 28)
+    TextButton.BackgroundTransparency = 0.4
+    v3 = UDim2.fromOffset(104, 20)
+    v4 = UDim2.new(1, -112, 0, 5)
+    TextButton.Size = v3
+    TextButton.Position = v4
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 4)
+    UICorner.Parent = TextButton
+
+    TextButton.Activated:Connect(a1)
+
+    TextButton.Parent = u51
+    u53 = TextButton
+    v4 = u50
+    local GothamBlack_2 = Enum.Font.GothamBlack
+    v5 = Color3.fromRGB(255, 236, 170)
+    v3 = Instance.new("TextLabel")
+    v3.BackgroundTransparency = 1
+    v3.Font = GothamBlack_2
+    v3.TextSize = 22
+    v3.TextColor3 = v5
+    v3.TextStrokeTransparency = 0.45
+    v3.TextWrapped = true
+    v3.Text = ""
+    v3.Parent = v4
+    u54 = v3
+    v3 = u54
+    v4 = u54
+    v6 = u54
+    v5 = Vector2.new(0.5, 0)
+    local v7 = UDim2.new(0.5, 0, 0, 204)
+    local v8 = UDim2.fromOffset(760, 60)
+    v3.AnchorPoint = v5
+    v4.Position = v7
+    v6.Size = v8
+    v4 = u54
+    u54.TextStrokeTransparency = 0.2
+    v4.Visible = false
+    v4 = u50
+    local GothamBlack_3 = Enum.Font.GothamBlack
+    v5 = Color3.fromRGB(150, 205, 255)
+    v3 = Instance.new("TextLabel")
+    v3.BackgroundTransparency = 1
+    v3.Font = GothamBlack_3
+    v3.TextSize = 30
+    v3.TextColor3 = v5
+    v3.TextStrokeTransparency = 0.45
+    v3.TextWrapped = true
+    v3.Text = ""
+    v3.Parent = v4
+    u55 = v3
+    u55.Text = "❄  TACTICAL TIME FREEZE  ❄"
+    v3 = u55
+    v4 = u55
+    v6 = u55
+    v5 = Vector2.new(0.5, 0)
+    v7 = UDim2.new(0.5, 0, 0, 164)
+    v8 = UDim2.fromOffset(700, 36)
+    v3.AnchorPoint = v5
+    v4.Position = v7
+    v6.Size = v8
+    u55.Visible = false
+    u50.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+    TutorialGate.Changed(
+        Players.LocalPlayer,
+        function(a1) -- Line: 175; upvalues: u24 (upval), TutorialPointer (upval); types: a1: boolean
+            if not a1 then
+                u24.Objective(nil)
+                u24.Marker(nil)
+                u24.Guide(nil)
+                TutorialPointer.Clear("Overlay", "Cleanup", "Sweep")
+                u24.Freeze(false)
+            end
+        end
+    )
+
+    RunService.RenderStepped:Connect(function() -- Line: 185; upvalues: u57 (upval)
+        if u57 and u57.PrimaryPart == nil then
+            local Part = u57:FindFirstChildOfClass("Part")
+
+            if Part then
+                Part.Transparency = math.sin((os.clock()) * 4) * 0.18 + 0.62
+            end
+        end
+    end)
+end
+
+return u24

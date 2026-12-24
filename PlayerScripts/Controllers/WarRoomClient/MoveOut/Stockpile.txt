@@ -1,0 +1,302 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.Stockpile
+-- Decompile time: 14.72 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local WarData = require(script.Parent.Parent:WaitForChild("WarData"))
+local Art = require(script.Parent:WaitForChild("Art"))
+local FinishNowButton = require(script.Parent.Parent:WaitForChild("FinishNowButton"))
+local C = Art.C
+local CampaignConfig = require(ReplicatedStorage.Modules.GameConfig.CampaignConfig)
+local Div = WarData.Div
+local Items = CampaignConfig.Contingent.Items
+local u49 = {}
+local v1 = {
+    "VEHICLES",
+    ((require(((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Release")))).Strip({
+        "M1151",
+        "M1278",
+        "M1083",
+        "M977",
+        "M1126",
+        "M1296",
+        "M2A3",
+        "M1A2",
+        "M777",
+        "PALADIN",
+        "HIMARS",
+        "MARS",
+    })),
+}
+local v2 = {
+    "AIRCRAFT",
+    ((require(((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Release")))).Strip({
+        "FA18E",
+        "F35C",
+        "A10C",
+        "F15E",
+        "F16CJ",
+        "E2D",
+        "MQ9",
+        "AC130U",
+        "AC130J",
+        "B2",
+        "B1B",
+        "B52",
+        "CH47F",
+        "UH1Y",
+        "MV22",
+        "MH6",
+        "AH6",
+        "DAP",
+        "AH64E",
+    })),
+}
+u49[1] = v1
+u49[2] = {"TROOPS", {}}
+u49[3] = v2
+
+return {
+    Build = function(a1, a2, a3, a4)
+        -- Line: 20
+        -- upvalues: UI (val), C (val), Art (val), u49 (val), Items (val), Div (val), WarData (val)
+        -- upvalues: FinishNowButton (val), CampaignConfig (val)
+        -- types: a1: userdata
+        local v1, v2
+        local u17 = UI.Frame(a1, "Stockpile", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+
+        Art.Head(u17, "MOVE OUT // STOCKPILE", "Your stockpile")
+
+        local u43 = UI.Label(u17, "", UDim2.fromOffset(360, 20), UDim2.new(1, -400, 0, 30), 15, C.Hot, Enum.TextXAlignment.Right, Enum.Font.Code)
+        local u44 = 1
+        local u45 = {}
+
+        for i, j in u49 do
+            v2 = Art.Btn(u17, j[1], UDim2.fromOffset(150, 38), UDim2.fromOffset(40 + (i - 1) * 158, 98), false)
+            v2.TextSize = 14
+            u45[i] = v2
+
+            v2.Activated:Connect(function() -- Line: 31; upvalues: u44 (ref), i (val), u17 (val)
+                u44 = i
+                u17:SetAttribute("Refresh", (os.clock()))
+            end)
+        end
+
+        local ScrollingFrame = Instance.new("ScrollingFrame")
+        ScrollingFrame.Name = "Grid"
+        ScrollingFrame.BackgroundTransparency = 1
+        ScrollingFrame.BorderSizePixel = 0
+        local v3 = UDim2.fromOffset(40, 148)
+        local v4 = UDim2.new(0.62, 0, 1, -260)
+        ScrollingFrame.Position = v3
+        ScrollingFrame.Size = v4
+        local Y = Enum.AutomaticSize.Y
+        v4 = UDim2.new()
+        ScrollingFrame.AutomaticCanvasSize = Y
+        ScrollingFrame.CanvasSize = v4
+        ScrollingFrame.ScrollBarThickness = 5
+        ScrollingFrame.Parent = u17
+        local UIGridLayout = Instance.new("UIGridLayout")
+        v4 = UDim2.fromOffset(210, 224)
+        local v5 = UDim2.fromOffset(12, 12)
+        UIGridLayout.CellSize = v4
+        UIGridLayout.CellPadding = v5
+        UIGridLayout.SortOrder = Enum.SortOrder.LayoutOrder
+        UIGridLayout.Parent = ScrollingFrame
+        v3 = UI.Frame(u17, "Factory", UDim2.new(0.38, -80, 1, -260), UDim2.new(0.62, 60, 0, 148), C.BG, 1)
+
+        UI.Label(v3, "FACTORY", UDim2.new(1, 0, 0, 16), UDim2.new(), 12, C.Muted, nil, Enum.Font.Code)
+
+        local u144 = UI.Frame(v3, "Lines", UDim2.new(1, 0, 0, 120), UDim2.fromOffset(0, 22), C.BG, 1)
+        local UIListLayout = Instance.new("UIListLayout")
+        UIListLayout.Padding = UDim.new(0, 6)
+        UIListLayout.Parent = u144
+
+        UI.Label(v3, "Build more vehicles and aircraft at the LOGISTICS station on the bridge (PRODUCTION > FACTORY).", UDim2.new(1, 0, 0, 40), UDim2.fromOffset(0, 150), 12, C.Muted, nil, Enum.Font.Gotham)
+
+        local u191 = UI.Label(u17, "", UDim2.fromOffset(520, 20), UDim2.new(0, 40, 1, -112), 14, C.Hot, nil, Enum.Font.Code)
+        v1, v2 = Art.Footer(u17, "BACK TO DIVISION", "DEPLOY TO THE FIELD")
+
+        v1.Activated:Connect(function() -- Line: 55; upvalues: a3 (val)
+            a3.go("Landing")
+        end)
+
+        v2.Activated:Connect(a3.deploy)
+
+        local function card(a1, a2)
+            -- Line: 58
+            -- upvalues: Items (upval), Div (upval), WarData (upval), a4 (val), UI (upval), ScrollingFrame (val)
+            -- upvalues: C (upval), Art (upval)
+            -- types: a1: string, a2: number
+            local v1 = Items[a1]
+            local v2 = Div.Items[a1]
+
+            if v1 and v2 then
+                local v3 = WarData.Available(a1)
+                local v4 = WarData.Assigned(a4.loadout, a1)
+                local v5 = UI.Frame(ScrollingFrame, a1, UDim2.new(), UDim2.new(), if not (v4 > 0) then C.Panel else C.BlueDark, 0)
+                v5.LayoutOrder = a2
+
+                UI.Stroke(v5, if not (v4 > 0) then C.Line else C.Blue, if not (v4 > 0) then 1 else 2, 0)
+
+                local v6 = UI.Frame(v5, "Pic", UDim2.new(1, -20, 0, 84), UDim2.fromOffset(10, 10), Color3.fromRGB(8, 24, 48), 0)
+                Art.Image(v6, Art.Icons[a1] or "", UDim2.fromScale(1, 1), UDim2.new())
+                UI.Label(v5, v1.Name, UDim2.new(1, -20, 0, 20), UDim2.fromOffset(10, 100), 15, Color3.new(1, 1, 1), nil, Enum.Font.GothamBlack)
+                UI.Label(v5, ("%s - %d slot%s"):format(v2.Hangar, v1.Slots, if not (1 < v1.Slots) then "" else "s"), UDim2.new(1, -20, 0, 16), UDim2.fromOffset(10, 122), 12, C.Muted, nil, Enum.Font.Gotham)
+                UI.Label(v5, ("IN STOCK %d   ASSIGNED %d"):format(v3, v4), UDim2.new(1, -20, 0, 16), UDim2.fromOffset(10, 142), 12, if not (v3 > 0) then C.Dim else C.Hot, nil, Enum.Font.Code)
+
+                if v1.Kind == "Support" then
+                    UI.Label(v5, "ON CALL - NO SLOT NEEDED", UDim2.new(1, -20, 0, 30), UDim2.new(0, 10, 1, -42), 12, C.Muted, nil, Enum.Font.Code)
+                    return
+                end
+
+                v6 = Art.Btn(v5, "ASSIGN", UDim2.new(0.5, -14, 0, 30), UDim2.new(0, 10, 1, -42), true)
+                v6.TextSize = 13
+                v4 = Art.Btn(v5, "REMOVE", UDim2.new(0.5, -14, 0, 30), UDim2.new(0.5, 4, 1, -42), false)
+                v4.TextSize = 13
+
+                v6.Activated:Connect(function() -- Line: 78; upvalues: a4 (upval), a1 (val)
+                    a4.addPick(a1)
+                end)
+
+                v4.Activated:Connect(function() -- Line: 79; upvalues: a4 (upval), a1 (val)
+                    a4.removePick(a1)
+                end)
+            end
+        end
+
+        local function troopsCard()
+            -- Line: 82
+            -- upvalues: UI (upval), ScrollingFrame (val), C (upval), Art (upval), a4 (val)
+            local v1 = UI.Frame(ScrollingFrame, "Troops", UDim2.new(), UDim2.new(), C.Panel, 0)
+            UI.Stroke(v1, C.Line, 1, 0)
+            UI.Label(v1, "TRAINING GROUND", UDim2.new(1, -20, 0, 20), UDim2.fromOffset(10, 12), 18, Color3.new(1, 1, 1), nil, Enum.Font.GothamBlack)
+            UI.Label(v1, "Train and name infantry squads on the Training Ground (PRODUCTION), then assign them to this task force there.", UDim2.new(1, -20, 0, 100), UDim2.fromOffset(10, 44), 13, C.Muted, nil, Enum.Font.Gotham)
+
+            local v2 = Art.Btn(v1, "OPEN TRAINING GROUND", UDim2.new(1, -20, 0, 34), UDim2.new(0, 10, 1, -46), true)
+            v2.TextSize = 13
+
+            v2.Activated:Connect(function() -- Line: 89; upvalues: a4 (upval)
+                local Roster = a4.panels.Roster
+                Roster.window.ZIndex = 60
+
+                Roster.Open()
+            end)
+        end
+
+        local function lines()
+            -- Line: 96
+            -- upvalues: u144 (val), WarData (upval), UI (upval), C (upval), Div (upval), Items (upval)
+            -- upvalues: FinishNowButton (upval)
+            local v1, v2, v3, v4
+
+            for i, j in u144:GetChildren() do
+                if j:IsA("GuiObject") then
+                    j:Destroy()
+                end
+            end
+
+            local v5 = WarData.Production()
+
+            if #v5 == 0 then
+                local v6 = UI.Label(u144, "No builds running.", UDim2.new(1, 0, 0, 18), UDim2.new(), 13, C.Dim, nil, Enum.Font.Gotham)
+                v6.Name = "Idle"
+            end
+
+            local v7 = nil
+            local v8 = nil
+
+            for k, n in v5, v7, v8 do
+                v1 = Div.Items[n.Item]
+
+                if v1 then
+                    v2 = UI.Frame(u144, "Line", UDim2.new(1, 0, 0, 34), UDim2.new(), C.Panel, 0)
+                    v3 = UI.Label(v2, if not Items[n.Item] then v1.Short or n.Item else Items[n.Item].Name, UDim2.new(1, -(FinishNowButton.WIDTH + 138), 0, 16), UDim2.fromOffset(8, 3), 13, Color3.new(1, 1, 1), nil, Enum.Font.GothamBold)
+                    v3.TextTruncate = Enum.TextTruncate.AtEnd
+
+                    UI.Label(v2, WarData.LineText(n), UDim2.fromOffset(120, 16), UDim2.new(1, -(FinishNowButton.WIDTH + 130), 0, 3), 12, C.Hot, Enum.TextXAlignment.Right, Enum.Font.Code)
+
+                    _, v4 = UI.Bar(v2, "Bar", UDim2.new(1, -(FinishNowButton.WIDTH + 22), 0, 5), UDim2.new(0, 8, 1, -9), C.Blue)
+                    v4.Size = UDim2.fromScale(WarData.Frac(n), 1)
+                end
+            end
+        end
+
+        local function refresh()
+            -- Line: 115
+            -- upvalues: u43 (val), WarData (upval), u45 (val), u44 (ref), C (upval), ScrollingFrame (val)
+            -- upvalues: troopsCard (val), u49 (upval), card (val), lines (val), a4 (val), u191 (val)
+            -- upvalues: CampaignConfig (upval)
+            local BlueDark, Muted, v1, v2
+            u43.Text = ("WAR FUNDS $%s   -   SAMPLES %s"):format(WarData.Money(WarData.Funds()), (WarData.Money((WarData.Samples()))))
+            local v3 = nil
+            local v4 = nil
+
+            for i, j in u45, v3, v4 do
+                BlueDark = if i ~= u44 then C.Panel else C.BlueDark
+                j.BackgroundColor3 = BlueDark
+                Muted = if i ~= u44 then C.Muted else Color3.new(1, 1, 1)
+                j.TextColor3 = Muted
+            end
+
+            for k, n in ScrollingFrame:GetChildren() do
+                if n:IsA("Frame") then
+                    n:Destroy()
+                end
+            end
+
+            if u44 ~= 2 then
+                for m, i5 in u49[u44][2] do
+                    card(i5, m)
+                end
+            else
+                troopsCard()
+            end
+
+            lines()
+
+            v1, v3 = WarData.Counts(a4.loadout)
+            v4, v2 = WarData.Caps()
+            u191.Text = ("FIELD SLOTS   GROUND %d / %d   AIR %d / %d   (%s)"):format(v3, v2, v1, v4, CampaignConfig.Detachments[a4.loadout.detachment].Name)
+        end
+
+        ;(u17:GetAttributeChangedSignal("Refresh")):Connect(refresh)
+
+        local u226 = false
+        WarData.OnChange(function() -- Line: 140; upvalues: u17 (val), refresh (val)
+            if u17.Visible then
+                refresh()
+            end
+        end)
+
+        function a4.stockpileChanged() -- Line: 141; upvalues: u17 (val), refresh (val)
+            if u17.Visible then
+                refresh()
+            end
+        end
+
+        return {
+            frame = u17,
+            Open = function() -- Line: 131; upvalues: refresh (val), u226 (ref), u17 (val), lines (val)
+                refresh()
+
+                if u226 then
+                    return
+                end
+
+                u226 = true
+                task.spawn(function() -- Line: 135; upvalues: u17 (upval), lines (upval), u226 (upval)
+                    while u17.Visible do
+                        task.wait(1)
+
+                        if u17.Visible then
+                            lines()
+                        end
+                    end
+
+                    u226 = false
+                end)
+            end,
+        }
+    end,
+}

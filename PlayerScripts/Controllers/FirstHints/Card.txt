@@ -1,0 +1,412 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.FirstHints.Card
+-- Decompile time: 10.04 ms
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local u14 = Color3.fromRGB(255, 208, 84)
+local u19 = Color3.fromRGB(16, 20, 26)
+local u24 = Color3.fromRGB(232, 236, 240)
+local u29 = Color3.fromRGB(150, 158, 170)
+local u34 = TweenInfo.new(0.35, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+local v1 = {}
+
+local function corner(a1, a2) -- Line: 19; types: a1: userdata, a2: number
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, a2)
+    UICorner.Parent = a1
+end
+
+local function label(a1, a2, a3, a4) -- Line: 25; types: a1: userdata, a2: number, a4: userdata
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = a3
+    TextLabel.TextSize = a2
+    TextLabel.TextColor3 = a4
+    local Left = Enum.TextXAlignment.Left
+    local Top = Enum.TextYAlignment.Top
+    TextLabel.TextXAlignment = Left
+    TextLabel.TextYAlignment = Top
+    TextLabel.TextWrapped = true
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+local function button(a1, a2, a3, a4, a5)
+    -- Line: 33
+    -- upvalues: u14 (val), u19 (val), u29 (val)
+    -- types: a1: userdata, a2: string, a3: number, a4: number, a5: boolean
+    local TextButton = Instance.new("TextButton")
+    local v1 = UDim2.fromOffset(a4, 24)
+    local v2 = UDim2.new(0, a3, 1, -32)
+    TextButton.Size = v1
+    TextButton.Position = v2
+    TextButton.BackgroundColor3 = if not a5 then Color3.fromRGB(40, 46, 56) else u14
+    TextButton.TextColor3 = if not a5 then u29 else u19
+    TextButton.Font = Enum.Font.GothamBold
+    TextButton.TextSize = 12
+    TextButton.Text = a2
+    TextButton.AutoButtonColor = true
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 4)
+    UICorner.Parent = TextButton
+    TextButton.Parent = a1
+
+    return TextButton
+end
+
+function v1.Build(a1, a2)
+    -- Line: 44
+    -- upvalues: Players (val), u19 (val), u14 (val), u24 (val), button (val), TweenService (val), u34 (val)
+    -- types: a1: function, a2: function
+    local place, u240
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "FirstHints"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 38
+    ScreenGui.IgnoreGuiInset = false
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+    local Frame = Instance.new("Frame")
+    Frame.Name = "HintCard"
+    Frame.AnchorPoint = Vector2.new(1, 0)
+    Frame.Size = UDim2.fromOffset(330, 138)
+    Frame.BackgroundColor3 = u19
+    Frame.BackgroundTransparency = 0.08
+    Frame.Visible = false
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 8)
+    UICorner.Parent = Frame
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u14
+    UIStroke.Thickness = 1.5
+    UIStroke.Transparency = 0.35
+    UIStroke.Parent = Frame
+    local Frame_2 = Instance.new("Frame")
+    Frame_2.Size = (UDim2.new(0, 4, 1, -16))
+    Frame_2.BackgroundColor3 = u14
+    Frame_2.BorderSizePixel = 0
+    Frame_2.Position = UDim2.fromOffset(8, 8)
+    Frame_2.Parent = Frame
+    local GothamBold = Enum.Font.GothamBold
+    local v1 = Instance.new("TextLabel")
+    v1.BackgroundTransparency = 1
+    v1.Font = GothamBold
+    v1.TextSize = 11
+    v1.TextColor3 = u14
+    local Left = Enum.TextXAlignment.Left
+    local Top = Enum.TextYAlignment.Top
+    v1.TextXAlignment = Left
+    v1.TextYAlignment = Top
+    v1.TextWrapped = true
+    v1.Parent = Frame
+    local v2 = UDim2.new(1, -30, 0, 14)
+    local v3 = UDim2.fromOffset(20, 9)
+    v1.Size = v2
+    v1.Position = v3
+    v1.Text = "FIRST TIME TIP"
+    local GothamBlack = Enum.Font.GothamBlack
+    local u85 = Instance.new("TextLabel")
+    u85.BackgroundTransparency = 1
+    u85.Font = GothamBlack
+    u85.TextSize = 17
+    u85.TextColor3 = u24
+    local Left_2 = Enum.TextXAlignment.Left
+    local Top_2 = Enum.TextYAlignment.Top
+    u85.TextXAlignment = Left_2
+    u85.TextYAlignment = Top_2
+    u85.TextWrapped = true
+    u85.Parent = Frame
+    v3 = UDim2.new(1, -30, 0, 20)
+    local v4 = UDim2.fromOffset(20, 24)
+    u85.Name = "Title"
+    u85.Size = v3
+    u85.Position = v4
+    local Gotham = Enum.Font.Gotham
+    local u107 = Instance.new("TextLabel")
+    u107.BackgroundTransparency = 1
+    u107.Font = Gotham
+    u107.TextSize = 14
+    u107.TextColor3 = u24
+    local Left_3 = Enum.TextXAlignment.Left
+    local Top_3 = Enum.TextYAlignment.Top
+    u107.TextXAlignment = Left_3
+    u107.TextYAlignment = Top_3
+    u107.TextWrapped = true
+    u107.Parent = Frame
+    v4 = UDim2.new(1, -32, 0, 56)
+    local v5 = UDim2.fromOffset(20, 46)
+    u107.Name = "Body"
+    u107.Size = v4
+    u107.Position = v5
+    v3 = button(Frame, "GOT IT", 20, 90, true)
+    v3.Name = "GotIt"
+    v4 = button(Frame, "HIDE TIPS", 118, 96, false)
+    v4.Name = "HideTips"
+    Frame.Parent = ScreenGui
+
+    v3.Activated:Connect(a1)
+    v4.Activated:Connect(a2)
+
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.Name = "NextStep"
+    v5 = Vector2.new(0.5, 0)
+    local v6 = UDim2.new(0.5, 0, 0, 74)
+    TextLabel.AnchorPoint = v5
+    TextLabel.Position = v6
+    local X = Enum.AutomaticSize.X
+    v6 = UDim2.fromOffset(0, 26)
+    TextLabel.AutomaticSize = X
+    TextLabel.Size = v6
+    TextLabel.BackgroundColor3 = u19
+    TextLabel.BackgroundTransparency = 0.25
+    TextLabel.Font = Enum.Font.GothamMedium
+    TextLabel.TextSize = 14
+    TextLabel.TextColor3 = u24
+    TextLabel.RichText = true
+    TextLabel.Visible = false
+    v3 = Instance.new("UICorner")
+    v3.CornerRadius = UDim.new(0, 6)
+    v3.Parent = TextLabel
+    local UIPadding = Instance.new("UIPadding")
+    v6 = UDim.new(0, 12)
+    local v7 = UDim.new(0, 12)
+    UIPadding.PaddingLeft = v6
+    UIPadding.PaddingRight = v7
+    UIPadding.Parent = TextLabel
+    TextLabel.Parent = ScreenGui
+    v5 = {}
+    local u196 = false
+    local u203 = UDim2.new(1, 350, 0.3, 0)
+    local u209 = UDim2.new(1, -16, 0.3, 0)
+
+    local function spot() -- Line: 92; upvalues: u203 (ref), u209 (ref), Players (upval), ScreenGui (val), Frame (val)
+        local v1 = UDim2.new(1, 350, 0.3, 0)
+        local v2 = UDim2.new(1, -16, 0.3, 0)
+        u203 = v1
+        u209 = v2
+        local LocalPlayer = Players.LocalPlayer
+        local WarRoomHUD = if LocalPlayer:GetAttribute("HubState") ~= "WarRoom" then
+            nil
+        else
+            LocalPlayer.PlayerGui:FindFirstChild("WarRoomHUD")
+        v1 = if not WarRoomHUD then nil else WarRoomHUD:FindFirstChild("Nav_Carrier", true)
+        local Nav_Community = if not WarRoomHUD then
+            nil
+        else
+            WarRoomHUD:FindFirstChild("Nav_Community", true)
+                or WarRoomHUD:FindFirstChild("Nav_Production", true)
+
+        if v1 and Nav_Community and v1:IsA("GuiObject") and Nav_Community:IsA("GuiObject") then
+            local AbsolutePosition = ScreenGui.AbsolutePosition
+            local AbsoluteSize = ScreenGui.AbsoluteSize
+            v2 = Nav_Community.AbsolutePosition.Y + Nav_Community.AbsoluteSize.Y
+                - AbsolutePosition.Y
+                + 14
+
+            if not (v2 + Frame.Size.Y.Offset <= AbsoluteSize.Y - 10) then
+                v2 = math.max(8, v1.AbsolutePosition.Y - AbsolutePosition.Y)
+                u209 = UDim2.fromOffset(v1.AbsolutePosition.X - AbsolutePosition.X - 14, v2)
+            else
+                u209 = UDim2.fromOffset(v1.AbsolutePosition.X + v1.AbsoluteSize.X - AbsolutePosition.X, v2)
+            end
+
+            u203 = UDim2.fromOffset(AbsoluteSize.X + 330 + 20, v2)
+        end
+    end
+
+    function v5.Show(a1, a2)
+        -- Line: 110
+        -- upvalues: u85 (val), u107 (val), spot (val), Frame (val), u196 (ref), u203 (ref), TweenService (upval)
+        -- upvalues: u34 (upval), u209 (ref)
+        -- types: a1: string, a2: string
+        u85.Text = a1
+        u107.Text = a2
+
+        spot()
+
+        Frame.Position = u203
+        Frame.Visible = true
+        u196 = true
+
+        TweenService:Create(
+            Frame,
+            u34,
+            {Position = u209}
+        ):Play()
+    end
+
+    function v5.Hide() -- Line: 117; upvalues: u196 (ref), TweenService (upval), Frame (val), u34 (upval), u203 (ref)
+        if not u196 then
+            return
+        end
+
+        u196 = false
+        local v1 = TweenService:Create(
+            Frame,
+            u34,
+            {Position = u203}
+        )
+
+        v1.Completed:Once(function() -- Line: 121; upvalues: u196 (upval), Frame (upval)
+            if not u196 then
+                Frame.Visible = false
+            end
+        end)
+
+        v1:Play()
+    end
+
+    function v5.Shown() -- Line: 125; upvalues: u196 (ref)
+        return u196
+    end
+
+    local function relocate() -- Line: 126; upvalues: u196 (ref), spot (val), Frame (val), u209 (ref)
+        if u196 then
+            spot()
+
+            Frame.Position = u209
+        end
+    end
+
+    ;(Players.LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(relocate)
+    ;(ScreenGui:GetPropertyChangedSignal("AbsoluteSize")):Connect(relocate)
+
+    local u233 = nil
+
+    local function below() -- Line: 131; upvalues: Players (upval), ScreenGui (val)
+        local MilitaryHUD = Players.LocalPlayer.PlayerGui:FindFirstChild("MilitaryHUD")
+
+        if MilitaryHUD and MilitaryHUD:IsA("ScreenGui") and MilitaryHUD.Enabled then
+            local v1, v2
+            local Y = game:GetService("GuiService"):GetGuiInset().Y
+            local v3 = if MilitaryHUD.IgnoreGuiInset ~= ScreenGui.IgnoreGuiInset then
+                if not MilitaryHUD.IgnoreGuiInset then Y else -Y
+            else
+                0
+            local v4 = ScreenGui.AbsoluteSize.X / 2
+            local v5 = 0
+
+            for i, j in MilitaryHUD:GetChildren() do
+                if j:IsA("GuiObject") and j.Visible and j.AbsoluteSize.Y < 260 then
+                    v1 = j.AbsolutePosition.Y + v3
+                    v2 = j.AbsolutePosition.Y + j.AbsoluteSize.Y + v3
+
+                    if v1 < 200
+                        and v2 > 60
+                        and j.AbsolutePosition.X < v4
+                        and v4 < j.AbsolutePosition.X + j.AbsoluteSize.X then
+                        v5 = math.max(v5, v2)
+                    end
+                end
+            end
+
+            if v5 > 0 then
+                return v5 + 6
+            end
+
+            return 0
+        end
+
+        return 0
+    end
+
+    local function dhLow(a1) -- Line: 146; types: a1: userdata
+        local Frame = a1:FindFirstChildWhichIsA("Frame")
+
+        if Frame then
+            return Frame.Position.Y.Offset + Frame.AbsoluteSize.Y + 6
+        end
+
+        return 128
+    end
+
+    function place() -- Line: 150; upvalues: Players (upval), TextLabel (val), below (val), u233 (ref), place (val)
+        local v1
+        local DefenseHUD = Players.LocalPlayer.PlayerGui:FindFirstChild("DefenseHUD")
+        local new = UDim2.new
+
+        if Players.LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+            v1 = 98
+        elseif not DefenseHUD or not DefenseHUD:IsA("ScreenGui") or not DefenseHUD.Enabled then
+            v1 = math.max(74, (below()))
+        else
+            local v2 = below()
+            local Frame = DefenseHUD:FindFirstChildWhichIsA("Frame")
+            v1 = math.max(74, v2, if not Frame then 128 else Frame.Position.Y.Offset + Frame.AbsoluteSize.Y + 6)
+        end
+
+        TextLabel.Position = new(0.5, 0, 0, v1)
+
+        if DefenseHUD and not u233 then
+            u233 = (DefenseHUD:GetPropertyChangedSignal("Enabled")):Connect(place)
+        end
+    end
+
+    local u237 = false
+    local u238 = nil
+
+    function u240() -- Line: 160; upvalues: u238 (ref), Players (upval), TextLabel (val), u237 (ref), u240 (ref)
+        if not u238 then
+            local WarRoomHUD = Players.LocalPlayer.PlayerGui:FindFirstChild("WarRoomHUD")
+
+            for i, j in if not WarRoomHUD then {} else WarRoomHUD:GetChildren() do
+                if j:IsA("TextLabel")
+                    and j.ZIndex == 20
+                    and j.Size.Y.Offset == 24
+                    and j.Position.Y.Offset == 100 then
+                    u238 = j
+                    ;(j:GetPropertyChangedSignal("Text")):Connect(function()
+                        -- Line: 166
+                        -- upvalues: TextLabel (upval), u237 (upval), u240 (upval)
+                        TextLabel.Visible = u237 and not u240()
+                    end)
+                    break
+                end
+            end
+        end
+
+        local v1 = u238
+        local Parent = v1 and v1.Parent
+        local Visible = false
+
+        if v1 ~= nil then
+            Visible = false
+
+            if v1.Text ~= "" then
+                Visible = v1.Visible
+
+                if Visible then
+                    Visible = false
+
+                    if Parent ~= nil then
+                        Visible = Parent:IsA("ScreenGui") and Parent.Enabled
+                    end
+                end
+            end
+        end
+
+        return Visible
+    end
+
+    function v5.Next(a1)
+        -- Line: 176
+        -- upvalues: u237 (ref), TextLabel (val), u240 (ref), place (val)
+        -- types: a1: string?
+        u237 = a1 ~= nil
+        TextLabel.Visible = u237 and not u240()
+
+        place()
+
+        if a1 then
+            TextLabel.Text = "<font color=\"#FFD054\"><b>NEXT</b></font>   " .. a1
+        end
+    end
+
+    function v5.Gui() -- Line: 183; upvalues: ScreenGui (val)
+        return ScreenGui
+    end
+
+    return v5
+end
+
+return v1

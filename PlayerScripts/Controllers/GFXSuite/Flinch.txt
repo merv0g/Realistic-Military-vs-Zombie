@@ -1,0 +1,200 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXSuite.Flinch
+-- Decompile time: 6.74 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Parent = script.Parent.Parent
+local SwarmRenderer = require(Parent:WaitForChild("SwarmRenderer"))
+local SwarmRigs = require((Parent:WaitForChild("SwarmRenderer")):WaitForChild("SwarmRigs"))
+local u44 = {OnOwnHit = nil, Hits = 0}
+local u47 = nil
+local u48 = {}
+local u49 = -1
+local LocalPlayer = Players.LocalPlayer
+
+local function key(a1, a2) -- Line: 26; types: a1: number, a2: number
+    return (a1 // 6 + 4096) * 8192 + (a2 // 6 + 4096)
+end
+
+local function rebuild(a1, a2)
+    -- Line: 30
+    -- upvalues: u49 (ref), u48 (val), SwarmRenderer (val)
+    -- types: a1: number, a2: boolean?
+    if not a2 and a1 - u49 < 0.1 then
+        return
+    end
+
+    u49 = a1
+    table.clear(u48)
+
+    local CurrentCamera = workspace.CurrentCamera
+    local List = SwarmRenderer.List
+
+    if CurrentCamera and List then
+        local tx, tz, v1, v2, v3, v4
+        local Position = CurrentCamera.CFrame.Position
+        local v5 = nil
+        local v6 = nil
+
+        for i, j in List, v5, v6 do
+            v1 = j.tx - Position.X
+            v2 = j.tz - Position.Z
+            v3 = v1 * v1 + v2 * v2
+
+            if v3 < 67600 then
+                tx = j.tx
+                tz = j.tz
+                v4 = (tx // 6 + 4096) * 8192 + (tz // 6 + 4096)
+                v3 = u48[v4]
+
+                if not v3 then
+                    u48[v4] = {}
+                end
+
+                table.insert(v3, j)
+            end
+        end
+    end
+end
+
+local function nearest(a1, a2) -- Line: 52; upvalues: u48 (val); types: a1: vector, a2: number
+    local v1, v2, v3, v4, v5, v6
+    local v7 = nil
+    local v8 = a2 * a2
+    local v9 = a1
+
+    for i = -1, 1 do
+        for j = -1, 1 do
+            v2 = v9.X + i * 6
+            v3 = v9.Z + j * 6
+            v1 = u48[(v2 // 6 + 4096) * 8192 + (v3 // 6 + 4096)]
+
+            if v1 then
+                for k, n in v1 do
+                    v4 = n.tx - v9.X
+                    v5 = n.tz - v9.Z
+                    v6 = v4 * v4 + v5 * v5
+
+                    if v6 < v8 then
+                        v7 = n
+                        v8 = v6
+                    end
+                end
+            end
+        end
+    end
+
+    return v7
+end
+
+local function onTracers(a1)
+    -- Line: 69
+    -- upvalues: u47 (ref), GamePause (val), rebuild (val), nearest (val), u44 (val), LocalPlayer (val)
+    if typeof(a1) == "table" and not u47.Off() then
+        local Unit, rig, v1, v2, v3, v4, v5
+        local v6 = GamePause.Now()
+
+        rebuild(v6)
+
+        local v7 = nil
+        local v8 = nil
+
+        for i, j in a1, v7, v8 do
+            if typeof(j) == "table" then
+                v3 = j[1]
+                v4 = j[2]
+
+                if typeof(v3) == "Vector3" and typeof(v4) == "Vector3" then
+                    v5 = nearest(v4, 3)
+
+                    if v5 then
+                        v1 = Vector3.new(v4.X - v3.X, 0, v4.Z - v3.Z)
+
+                        if not (v1.Magnitude < 0.1) then
+                            rig = v5.rig
+                            Unit = v1.Unit
+                            v2 = if j[4] == nil then 1 else 1.5
+                            rig.hitT = v6
+                            rig.hitDir = Unit
+                            rig.hitPow = v2
+                            u44.Hits = u44.Hits + 1
+                            v1 = j[3]
+
+                            if u44.OnOwnHit
+                                and typeof(v1) == "Instance"
+                                and (v1:GetAttribute("PossessedBy")) == LocalPlayer.UserId then
+                                u44.OnOwnHit(v4)
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+local function onBlast(a1, a2) -- Line: 91; upvalues: u47 (ref), GamePause (val), rebuild (val), u48 (val)
+    if typeof(a1) == "Vector3" and typeof(a2) == "number" and not u47.Off() then
+        local Magnitude, rig, v1, v2, v3, v4, v5, v6, v7
+        local v8 = GamePause.Now()
+
+        rebuild(v8, true)
+
+        local v9 = math.clamp(a2, 2, 60) * 1.6
+        local v10 = math.ceil(v9 / 6)
+        local v11 = a1
+
+        for i = -v10, v10 do
+            for j = -v10, v10 do
+                v3 = v11.X + i * 6
+                v4 = v11.Z + j * 6
+                v1 = u48[(v3 // 6 + 4096) * 8192 + (v4 // 6 + 4096)]
+
+                if v1 then
+                    v2 = nil
+                    v3 = nil
+
+                    for k, n in v1, v2, v3 do
+                        v5 = Vector3.new(n.tx - v11.X, 0, n.tz - v11.Z)
+                        Magnitude = v5.Magnitude
+
+                        if Magnitude < v9 then
+                            rig = n.rig
+                            v6 = if not (Magnitude > 0.1) then
+                                Vector3.new(1, 0, 0)
+                            else
+                                v5 / Magnitude
+                            v7 = 1 - Magnitude / v9
+                            rig.blastT = v8
+                            rig.blastDir = v6
+                            rig.blastPow = v7
+                            rig.hitT = v8
+                            rig.hitDir = v6
+                            rig.hitPow = 2.2
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+function u44.Init(a1)
+    -- Line: 115
+    -- upvalues: u47 (ref), SwarmRigs (val), ReplicatedStorage (val), onTracers (val), onBlast (val)
+    u47 = a1
+    SwarmRigs.Classic = a1.Off()
+
+    ;(workspace:GetAttributeChangedSignal("GFX2Off")):Connect(function()
+        -- Line: 118
+        -- upvalues: SwarmRigs (upval), a1 (val)
+        SwarmRigs.Classic = a1.Off()
+    end)
+
+    local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+    Remotes:WaitForChild("BulletTracerEvent").OnClientEvent:Connect(onTracers)
+    Remotes:WaitForChild("ExplosionFX").OnClientEvent:Connect(onBlast)
+end
+
+return u44

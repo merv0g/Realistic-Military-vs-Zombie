@@ -1,0 +1,75 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ScenarioSelect
+-- Decompile time: 2.15 ms
+
+local Players = game:GetService("Players")
+game:GetService("ReplicatedStorage")
+game:GetService("TweenService")
+Color3.fromRGB(10, 14, 11)
+Color3.fromRGB(104, 128, 78)
+Color3.fromRGB(232, 190, 70)
+Color3.fromRGB(205, 214, 196)
+Color3.fromRGB(150, 160, 144)
+
+local v1 = {}
+
+local function make(a1, a2, a3) -- Line: 25; types: a1: string, a2: table, a3: userdata?
+    local v1 = Instance.new(a1)
+
+    for i, j in a2 do
+        v1[i] = j
+    end
+
+    v1.Parent = a3
+
+    return v1
+end
+
+local function text(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 32
+    -- types: a1: userdata, a2: string, a3: number, a4: userdata, a5: userdata, a6: UDim2
+    local v1 = {
+        BackgroundTransparency = 1,
+        TextWrapped = true,
+        Text = a2,
+        TextSize = a3,
+        Position = a4,
+        Size = a5,
+        TextColor3 = a6,
+        Font = a7,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = Enum.TextYAlignment.Top,
+    }
+    local v2 = Instance.new("TextLabel")
+
+    for i, j in v1 do
+        v2[i] = j
+    end
+
+    v2.Parent = a1
+
+    return v2
+end
+
+local function brief() -- Line: 37; upvalues: Players (val)
+    local LoadingScreen = (Players.LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("LoadingScreen")
+    local v1 = if not LoadingScreen then {} else LoadingScreen:GetDescendants()
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in v1, v2, v3 do
+        if not j:IsA("TextLabel") then
+            if j:IsA("TextLabel") and j.Text:sub(1, 12) == "Marines land" then
+                j.Text = "Two Abrams and two rifle squads hold the landing zone. Sector 1 is overrun - break out and clear it."
+            end
+        elseif j.Text:sub(1, 10) == "OPERATION:" then
+            j.Text = "OPERATION: SUBURB BREAKOUT  |  THEATER: PACIFIC SUBURBS"
+        elseif j:IsA("TextLabel") and j.Text:sub(1, 12) == "Marines land" then
+            j.Text = "Two Abrams and two rifle squads hold the landing zone. Sector 1 is overrun - break out and clear it."
+        end
+    end
+end
+
+function v1.Init(a1) -- Line: 48
+end
+
+return v1

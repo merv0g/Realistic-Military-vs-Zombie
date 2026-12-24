@@ -1,0 +1,4 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.AnnouncementConfig
+-- Decompile time: 0.10 ms
+
+return {MPAlpha = true}

@@ -1,0 +1,5 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.DevConfig
+-- Decompile time: 0.25 ms
+
+local IsDev = require(script.Parent.Parent:WaitForChild("IsDev"))
+return {DevForAll = IsDev, PartyGlobal = IsDev}

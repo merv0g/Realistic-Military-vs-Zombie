@@ -1,0 +1,276 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.AirWingPath
+-- Decompile time: 10.38 ms
+
+local HttpService = game:GetService("HttpService")
+local u5 = {}
+
+local function bez(a1, a2) -- Line: 26; types: a1: table, a2: number
+    local v1 = 1 - a2
+    return a1.p0 * (v1 * v1 * v1) + a1.c1 * (v1 * 3 * v1 * a2)
+        + a1.c2 * (v1 * 3 * a2 * a2)
+        + a1.p3 * (a2 * a2 * a2)
+end
+
+function u5.Leg(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 31
+    -- types: a1: string, a2: vector, a3: vector, a4: vector, a5: vector, a6: number, a7: number
+    local v1, v2, v3
+    local v4 = {
+        total = 0,
+        dur = 0,
+        t0 = 0,
+        tag = a1,
+        p0 = a2,
+        c1 = a3,
+        c2 = a4,
+        p3 = a5,
+        v0 = a6,
+        v1 = a7,
+    }
+    v4.lens = {0}
+    local v5 = a2
+
+    for i = 1, 40 do
+        v2 = i / 40
+        v3 = 1 - v2
+        v1 = v4.p0 * (v3 * v3 * v3) + v4.c1 * (v3 * 3 * v3 * v2)
+            + v4.c2 * (v3 * 3 * v2 * v2)
+            + v4.p3 * (v2 * v2 * v2)
+        v4.total = v4.total + (v1 - v5).Magnitude
+        v4.lens[i + 1] = v4.total
+        v5 = v1
+    end
+
+    v4.dur = v4.total * 2 / math.max(a6 + a7, 1)
+
+    return v4
+end
+
+function u5.Line(a1, a2, a3, a4, a5)
+    -- Line: 44
+    -- upvalues: u5 (val)
+    -- types: a1: string, a2: vector, a3: vector, a4: number, a5: number
+    return u5.Leg(a1, a2, a2:Lerp(a3, 0.3333333333333333), a2:Lerp(a3, 0.6666666666666666), a3, a4, a5)
+end
+
+function u5.OrbitPoint(a1, a2, a3) -- Line: 49; types: a1: vector, a2: number, a3: number
+    return a1 + Vector3.new(math.cos(a3) * a2, 0, (math.sin(a3)) * a2),
+        (Vector3.new(-math.sin(a3), 0, (math.cos(a3))))
+end
+
+function u5.New(a1, a2, a3) -- Line: 53; types: a1: number, a2: table, a3: table?
+    local v1 = 0
+
+    for i, j in a2 do
+        j.t0 = v1
+        v1 = v1 + j.dur
+    end
+
+    if a3 then
+        a3.t0 = v1
+    end
+
+    return {start = a1, legs = a2, orbit = a3, total = v1}
+end
+
+local function atLength(a1, a2) -- Line: 65; types: a1: table, a2: number
+    local v1
+    local v2 = math.clamp(a2, 0, a1.total)
+    local v3 = 1
+    local v4 = #a1.lens
+    local v5 = a1
+
+    while 1 < v4 - v3 do
+        v1 = (v3 + v4) // 2
+
+        if not (v5.lens[v1] <= v2) then
+            v4 = v1
+        else
+            v3 = v1
+        end
+    end
+
+    v1 = v5.lens[v3]
+    local v6 = v5.lens[v4]
+    v4 = if not (v1 < v6) then 0 else (v2 - v1) / (v6 - v1)
+    local v7 = (v3 - 1 + v4) / 40
+    v6 = 1 - v7
+
+    return v5.p0 * (v6 * v6 * v6) + v5.c1 * (v6 * 3 * v6 * v7)
+        + v5.c2 * (v6 * 3 * v7 * v7)
+        + v5.p3 * (v7 * v7 * v7)
+end
+
+function u5.Position(a1, a2) -- Line: 78; upvalues: atLength (val), u5 (val); types: a1: table, a2: number
+    local v1, v2, v3
+
+    for i, j in a1.legs do
+        if a2 < j.t0 + j.dur then
+            v3 = math.max(a2 - j.t0, 0)
+            v1 = j.v0 * v3
+            v2 = (j.v1 - j.v0) * v3 * v3
+
+            return (atLength(j, v1 + v2 / (j.dur * 2))), j.tag
+        end
+    end
+
+    local orbit = a1.orbit
+
+    if orbit then
+        return (u5.OrbitPoint(orbit.c, orbit.r, orbit.a0 + orbit.w * (a2 - orbit.t0))), "Orbit"
+    end
+
+    local v4 = a1.legs[#a1.legs]
+
+    return if not v4 then Vector3.new(0, 0, 0) else v4.p3, "Done"
+end
+
+local function yawOf(a1) -- Line: 93; types: a1: vector
+    return (math.atan2(-a1.X, -a1.Z))
+end
+
+function u5.Pose(a1, a2) -- Line: 98; upvalues: u5 (val); types: a1: table, a2: number
+    local v1, v2 = u5.Position(a1, a2)
+    local v3 = u5.Position(a1, a2 + 0.05) - v1
+
+    if v3.Magnitude < 0.001 then
+        local v4 = a1.legs[1]
+        v3 = if not v4 then Vector3.new(-0, -0, -1) else v4.c1 - v4.p0
+
+        if v3.Magnitude < 0.001 then
+            v3 = Vector3.new(-0, -0, -1)
+        end
+    end
+
+    if v2 == "Catapult" then
+        return (CFrame.lookAt(v1, v1 + Vector3.new(v3.X, 0, v3.Z).Unit)), v2
+    end
+
+    local v5 = math.max(a2 - 0.15, 0)
+    local v6 = u5.Position(a1, v5)
+    local v7 = u5.Position(a1, v5 + 0.05)
+    local v8 = u5.Position(a1, v5 + 0.3)
+    local v9 = u5.Position(a1, v5 + 0.3 + 0.05)
+    v5 = Vector3.new(v7.X - v6.X, 0, v7.Z - v6.Z)
+    v7 = Vector3.new(v9.X - v8.X, 0, v9.Z - v8.Z)
+    v9 = 0
+
+    if 0.001 < v5.Magnitude and 0.001 < v7.Magnitude then
+        v9 = math.clamp((((math.atan2(-v7.X, -v7.Z)) - math.atan2(-v5.X, -v5.Z) + 3.141592653589793) % 6.283185307179586 - 3.141592653589793) / 0.3 * 0.55, -1.1344640137963142, 1.1344640137963142)
+    end
+
+    local rr = a1.rr
+
+    if rr and a2 < rr[2] then
+        v6 = (math.max(a2, 0)) / rr[2]
+        v9 = v9 + rr[1] * (1 - v6 * v6 * (3 - 2 * v6))
+    end
+
+    return (CFrame.lookAt(v1, v1 + v3.Unit)) * CFrame.Angles(0, 0, v9), v2
+end
+
+function u5.Find(a1, a2) -- Line: 133; types: a1: table, a2: string
+    for i, j in a1.legs do
+        if j.tag == a2 then
+            return j
+        end
+    end
+
+    return nil
+end
+
+local function r2(a1) -- Line: 142; types: a1: number
+    return math.floor(a1 * 100 + 0.5) / 100
+end
+
+function u5.Encode(a1) -- Line: 147; upvalues: HttpService (val); types: a1: table
+    local v1
+    local v2 = {}
+    local v3 = nil
+    local v4 = nil
+    local v5 = a1
+
+    for i, j in a1.legs, v3, v4 do
+        v1 = {
+            j.tag,
+            math.floor(j.v0 * 100 + 0.5) / 100,
+            math.floor(j.v1 * 100 + 0.5) / 100,
+        }
+
+        for k, n in {j.p0, j.c1, j.c2, j.p3} do
+            table.insert(v1, (math.floor(n.X * 100 + 0.5)) / 100)
+            table.insert(v1, (math.floor(n.Y * 100 + 0.5)) / 100)
+            table.insert(v1, (math.floor(n.Z * 100 + 0.5)) / 100)
+        end
+
+        table.insert(v2, v1)
+    end
+
+    local orbit = v5.orbit
+
+    if not orbit then
+        v3 = nil
+    else
+        v3 = {
+            math.floor(orbit.c.X * 100 + 0.5) / 100,
+            math.floor(orbit.c.Y * 100 + 0.5) / 100,
+            math.floor(orbit.c.Z * 100 + 0.5) / 100,
+            math.floor(orbit.r * 100 + 0.5) / 100,
+            orbit.a0,
+            orbit.w,
+        }
+    end
+
+    return HttpService:JSONEncode({s = v5.start, L = v2, O = v3, R = v5.rr})
+end
+
+function u5.Decode(a1) -- Line: 163; upvalues: HttpService (val), u5 (val)
+    if typeof(a1) ~= "string" then
+        return nil
+    end
+
+    local success, err = pcall(HttpService.JSONDecode, HttpService, a1)
+
+    if success
+        and typeof(err) == "table"
+        and typeof(err.s) == "number"
+        and typeof(err.L) == "table" then
+        local v
+        local v1 = {}
+
+        for i, j in err.L do
+            function v(a1) -- Line: 173; upvalues: j (val); types: a1: number
+                return (Vector3.new(j[a1], j[a1 + 1], j[a1 + 2]))
+            end
+
+            table.insert(v1, (u5.Leg(j[1], Vector3.new(j[4], j[5], j[6]), Vector3.new(j[7], j[8], j[9]), Vector3.new(j[10], j[11], j[12]), Vector3.new(j[13], j[14], j[15]), j[2], j[3])))
+        end
+
+        local O = err.O
+        local v2 = u5.New(
+            err.s,
+            v1,
+            if typeof(O) ~= "table" then
+                nil
+            else
+                {
+                    t0 = 0,
+                    c = Vector3.new(O[1], O[2], O[3]),
+                    r = O[4],
+                    a0 = O[5],
+                    w = O[6],
+                }
+        )
+        local R = err.R
+
+        if typeof(R) == "table" and type(R[1]) == "number" and type(R[2]) == "number" then
+            v2.rr = {R[1], R[2]}
+        end
+
+        return v2
+    end
+
+    return nil
+end
+
+return u5

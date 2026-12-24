@@ -1,0 +1,676 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialController.FinaleActs
+-- Decompile time: 17.74 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local GameConfig = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig"))
+local Parent = script.Parent.Parent
+local HUDController = require(Parent:WaitForChild("HUDController"))
+local TutorialOverlayUI = require(Parent:WaitForChild("TutorialOverlayUI"))
+local SoftHighlight = require(Parent:WaitForChild("SoftHighlight"))
+local TutorialPointer = require(Parent:WaitForChild("TutorialPointer"))
+local CinematicController = require(Parent:WaitForChild("CinematicController"))
+local AirWingPanel = require((Parent:WaitForChild("HUDController")):WaitForChild("AirWingPanel"))
+local JetInfo = require(((Parent:WaitForChild("HUDController")):WaitForChild("AirWingPanel")):WaitForChild("JetInfo"))
+local FailedScreen = require(script.Parent:WaitForChild("FailedScreen"))
+local RadioBanner = require((Parent:WaitForChild("HUDController")):WaitForChild("RadioBanner"))
+local IntroRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("IntroRequest")
+local u123 = {16, 17, 18, 19}
+local u128 = {21, 22, 23}
+
+Color3.fromRGB(70, 255, 120)
+
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u139 = nil
+local u140 = 0
+local u141 = nil
+local u142 = ""
+
+local function gui(a1) -- Line: 45; upvalues: LocalPlayer (val); types: a1: string
+    local v1 = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild(a1, true)
+
+    if v1 and v1:IsA("GuiObject") then
+        return v1
+    end
+
+    return nil
+end
+
+local function button(a1, a2) -- Line: 50; upvalues: LocalPlayer (val); types: a1: string, a2: string
+    local v1 = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild(a1, true)
+    local v2 = if not v1 then nil else if not v1:IsA("GuiObject") then nil else v1
+    v1 = v2 and v2:FindFirstChild(a2, true)
+
+    if v1 and v1:IsA("GuiObject") then
+        return v1
+    end
+
+    return nil
+end
+
+local function reset()
+    -- Line: 56
+    -- upvalues: u140 (ref), u141 (ref), u142 (ref), SoftHighlight (val), TutorialPointer (val), FailedScreen (val)
+    -- upvalues: HUDController (val), TutorialOverlayUI (val)
+    u140 = u140 + 1
+    u141 = nil
+    u142 = ""
+
+    SoftHighlight.Set()
+    TutorialPointer.Set("Cleanup")
+    FailedScreen.Hide()
+    HUDController.SetTutorialLockedElements({})
+    TutorialOverlayUI.Freeze(false)
+    TutorialOverlayUI.Guide(nil)
+    TutorialOverlayUI.Point(nil)
+    TutorialOverlayUI.Marker(nil)
+end
+
+local function sequence(a1)
+    -- Line: 70
+    -- upvalues: u140 (ref), u139 (ref), GameConfig (val), RadioBanner (val)
+    -- types: a1: table
+    local u1 = u140
+    task.spawn(function()
+        -- Line: 72
+        -- upvalues: a1 (val), u140 (upval), u1 (val), u139 (upval), GameConfig (upval), RadioBanner (upval)
+        local v1, v2, v3
+        local v4 = nil
+        local v5 = nil
+
+        for i, j in a1, v4, v5 do
+            if u140 ~= u1 then
+                return
+            end
+
+            u139.radio(j)
+
+            v1 = GameConfig.RadioScriptConfig[j]
+
+            if not v1 then
+                v2 = 4
+            else
+                v3 = utf8.len(v1.Text) or #v1.Text
+                v2 = v3 / 90 + 2.5
+            end
+
+            if i < #a1 then
+                RadioBanner.HoldStory(math.max(4.5, v2) + 1.6 + 1.5)
+                task.wait(math.max(4.5, v2) + 1.6)
+            end
+        end
+    end)
+end
+
+local function hostiles() -- Line: 86; upvalues: LocalPlayer (val)
+    local Attribute = LocalPlayer:GetAttribute("SectorHostiles")
+
+    if typeof(Attribute) == "number" then
+        return (tostring(Attribute))
+    end
+
+    return "?"
+end
+
+local function objective(a1) -- Line: 91; upvalues: u142 (ref), TutorialOverlayUI (val); types: a1: string
+    if a1 ~= u142 then
+        u142 = a1
+        TutorialOverlayUI.Objective(a1)
+    end
+end
+
+local u149 = {}
+
+function u149.Cleanup(a1, a2)
+    -- Line: 100
+    -- upvalues: u139 (ref), u123 (val), u140 (ref), GameConfig (val), RadioBanner (val), JetInfo (val)
+    -- upvalues: AirWingPanel (val), u141 (ref), LocalPlayer (val), TutorialOverlayUI (val), SoftHighlight (val)
+    -- upvalues: TutorialPointer (val), u142 (ref)
+    -- types: a1: userdata?, a2: number?
+    u139.afterCinematic(function()
+        -- Line: 101
+        -- upvalues: u123 (upval), u140 (upval), u139 (upval), GameConfig (upval), RadioBanner (upval)
+        local u0 = u123
+        local u1 = u140
+
+        task.spawn(function()
+            -- Line: 72
+            -- upvalues: u0 (val), u140 (upval), u1 (val), u139 (upval), GameConfig (upval), RadioBanner (upval)
+            local v1, v2, v3
+            local v4 = nil
+            local v5 = nil
+
+            for i, j in u0, v4, v5 do
+                if u140 ~= u1 then
+                    return
+                end
+
+                u139.radio(j)
+
+                v1 = GameConfig.RadioScriptConfig[j]
+
+                if not v1 then
+                    v2 = 4
+                else
+                    v3 = utf8.len(v1.Text) or #v1.Text
+                    v2 = v3 / 90 + 2.5
+                end
+
+                if i < #u0 then
+                    RadioBanner.HoldStory(math.max(4.5, v2) + 1.6 + 1.5)
+                    task.wait(math.max(4.5, v2) + 1.6)
+                end
+            end
+        end)
+    end)
+
+    local u6 = a2 or 1
+
+    local function up() -- Line: 103; upvalues: JetInfo (upval), u6 (val)
+        local v1 = JetInfo.JetAt(u6)
+        local v2 = false
+
+        if v1 ~= nil then
+            v2 = not v1:GetAttribute("LostBy") and not v1:GetAttribute("ShotDown")
+        end
+
+        return v2
+    end
+
+    local v1 = JetInfo.JetAt(u6)
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = not v1:GetAttribute("LostBy") and not v1:GetAttribute("ShotDown")
+    end
+
+    if v2 then
+        AirWingPanel.Open(u6)
+    end
+
+    local u29 = nil
+
+    function u141()
+        -- Line: 109
+        -- upvalues: JetInfo (upval), u6 (val), LocalPlayer (upval), u29 (ref), TutorialOverlayUI (upval)
+        -- upvalues: SoftHighlight (upval), TutorialPointer (upval), AirWingPanel (upval), u142 (upval)
+        local v1, v2
+        local v3 = JetInfo.JetAt(u6)
+        local v4 = false
+
+        if v3 ~= nil then
+            v4 = not v3:GetAttribute("LostBy") and not v3:GetAttribute("ShotDown")
+        end
+
+        v3 = LocalPlayer:GetAttribute("TutorialGroupAt")
+        local Attribute = LocalPlayer:GetAttribute("TutorialCleanLeft")
+
+        if typeof(v3) ~= "Vector3" then
+            v3 = nil
+        end
+
+        if v3 ~= u29 then
+            u29 = v3
+            TutorialOverlayUI.Marker(v3, "HOSTILE GROUP", 26, Color3.fromRGB(255, 80, 60))
+        end
+
+        v3 = if typeof(Attribute) ~= "number" or not (Attribute > 0) then
+            ""
+        else
+            ("CLEAR THE HARBOR - %d zombie group%s left (marked on the map). "):format(Attribute, if Attribute ~= 1 then "s" else "")
+        local Set = SoftHighlight.Set
+
+        if not v4 then
+            v1 = nil
+        else
+            v2 = "JET-" .. u6
+            local v5 = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild(v2, true)
+            v1 = if not v5 then nil else if not v5:IsA("GuiObject") then nil else v5
+        end
+
+        Set(v1)
+
+        local Set_2 = TutorialPointer.Set
+        v2 = nil
+        local AreaSweep = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("AreaSweep", true)
+        local v6 = if not AreaSweep then
+            nil
+        else
+            if not AreaSweep:IsA("GuiObject") then nil else AreaSweep
+
+        Set_2("Cleanup", v2, if not v4 then nil else AirWingPanel.Button("Discretion"), v6)
+
+        if not v4 then
+            local Attribute_3 = LocalPlayer:GetAttribute("SectorHostiles")
+            v2 = ("LANDING ZONE CLEAN-UP - %s hostiles left in the Harbor District. FALCON %d is down - your call, Commander: select your Marines and AREA SWEEP, or take control [V] and do it yourself."):format(if typeof(Attribute_3) ~= "number" then "?" else tostring(Attribute_3), u6)
+        else
+            local Attribute_2 = LocalPlayer:GetAttribute("SectorHostiles")
+            v2 = ("LANDING ZONE CLEAN-UP - %s hostiles left in the Harbor District. Your call, Commander: let FALCON %d ENGAGE IN LOITER AREA (or click a target for a direct strike), select your Marines and AREA SWEEP, or take control [V] and do it yourself."):format(if typeof(Attribute_2) ~= "number" then "?" else tostring(Attribute_2), u6)
+        end
+
+        local v7 = v3 .. v2
+
+        if v7 ~= u142 then
+            u142 = v7
+            TutorialOverlayUI.Objective(v7)
+        end
+    end
+end
+
+function u149.Siege(a1, a2, a3)
+    -- Line: 122
+    -- upvalues: u140 (ref), LocalPlayer (val), AirWingPanel (val), u139 (ref), u128 (val), GameConfig (val)
+    -- upvalues: RadioBanner (val), CinematicController (val), Parent (val), ReplicatedStorage (val), GamePause (val)
+    -- upvalues: u141 (ref), SoftHighlight (val), u142 (ref), TutorialOverlayUI (val)
+    -- types: a1: vector?, a2: vector?, a3: number?
+    local u3 = u140
+    LocalPlayer:SetAttribute("TutorialReinforce", nil)
+    AirWingPanel.Open(nil)
+
+    u139.afterCinematic(function()
+        -- Line: 126
+        -- upvalues: u128 (upval), u140 (upval), u139 (upval), GameConfig (upval), RadioBanner (upval)
+        local u0 = u128
+        local u1 = u140
+
+        task.spawn(function()
+            -- Line: 72
+            -- upvalues: u0 (val), u140 (upval), u1 (val), u139 (upval), GameConfig (upval), RadioBanner (upval)
+            local v1, v2, v3
+            local v4 = nil
+            local v5 = nil
+
+            for i, j in u0, v4, v5 do
+                if u140 ~= u1 then
+                    return
+                end
+
+                u139.radio(j)
+
+                v1 = GameConfig.RadioScriptConfig[j]
+
+                if not v1 then
+                    v2 = 4
+                else
+                    v3 = utf8.len(v1.Text) or #v1.Text
+                    v2 = v3 / 90 + 2.5
+                end
+
+                if i < #u0 then
+                    RadioBanner.HoldStory(math.max(4.5, v2) + 1.6 + 1.5)
+                    task.wait(math.max(4.5, v2) + 1.6)
+                end
+            end
+        end)
+    end)
+
+    if typeof(a1) == "Vector3" then
+        task.delay(
+            5.4,
+            function()
+                -- Line: 128
+                -- upvalues: CinematicController (upval), Parent (upval), ReplicatedStorage (upval), u140 (upval)
+                -- upvalues: u3 (val), a2 (val), a1 (val), u139 (upval)
+                local v1 = 0
+
+                while CinematicController.IsPlaying() do
+                    if not (v1 < 3) then
+                        break
+                    end
+
+                    v1 = v1 + task.wait(0.25)
+                end
+
+                local CameraController = require(Parent:WaitForChild("CameraController"))
+
+                if CameraController.GetState() ~= "RTS" then
+                    (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("UnpossessUnitRequest"):FireServer()
+
+                    local v2 = os.clock()
+
+                    while CameraController.GetState() ~= "RTS" do
+                        if not (os.clock() - v2 < 2) then
+                            break
+                        end
+
+                        task.wait(0.05)
+                    end
+
+                    v1 = v1 + (os.clock() - v2)
+                end
+
+                if u140 == u3 and not CinematicController.IsPlaying() then
+                    local v3 = if typeof(a2) ~= "Vector3" then
+                        a1
+                    else
+                        a1:Lerp(Vector3.new(a2.X, a1.Y, a2.Z), 0.22)
+                    u139.play(
+                        CinematicController.OrbitShot({
+                            name = "SiegeHorde",
+                            radius = 125,
+                            height = 62,
+                            turns = 0.16,
+                            center = v3,
+                            duration = 9 - v1,
+                            focus = a2,
+                        })
+                    )
+                end
+            end
+        )
+    end
+
+    task.spawn(function()
+        -- Line: 143
+        -- upvalues: a3 (val), GamePause (upval), u140 (upval), u3 (val), CinematicController (upval)
+        -- upvalues: RadioBanner (upval), LocalPlayer (upval), u139 (upval)
+        task.wait(math.max(if typeof(a3) ~= "number" then 0 else a3 - GamePause.ServerNow(), 0) + 9)
+
+        while u140 == u3 do
+            if not CinematicController.IsPlaying()
+                and (not RadioBanner.HasPlayed(30) or RadioBanner.HasFinished(30)) then
+                break
+            end
+
+            task.wait(0.3)
+        end
+
+        if RadioBanner.HasPlayed(30) then
+            task.wait(1.6)
+        end
+
+        if u140 == u3 then
+            LocalPlayer:SetAttribute("TutorialReinforce", true)
+            u139.radio(29)
+        end
+    end)
+
+    function u141()
+        -- Line: 153
+        -- upvalues: LocalPlayer (upval), a3 (val), GamePause (upval), SoftHighlight (upval), AirWingPanel (upval)
+        -- upvalues: u142 (upval), TutorialOverlayUI (upval)
+        local v1, v2, v3
+        local Attribute = LocalPlayer:GetAttribute("SectorHostiles")
+        local v4 = if typeof(a3) ~= "number" then -1 else a3 - GamePause.ServerNow()
+        local v5 = if not (v4 > 0) then
+            "The M1A2 Abrams is ashore - select it and drive it into the horde (or take control [V]) to crush them."
+        else
+            ("Heavy armor (M1A2 Abrams) hits the beach in %ds."):format((math.ceil(v4)))
+        local v6 = LocalPlayer:GetAttribute("TroopDropLeft")
+        local v7 = LocalPlayer:GetAttribute("TutorialReinforce") == true
+        local Set = SoftHighlight.Set
+
+        if not v7 or typeof(v6) ~= "number" or not (v6 > 0) then
+            v1 = nil
+        else
+            v4 = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("TroopDrop", true)
+            v1 = if not v4 then nil else if not v4:IsA("GuiObject") then nil else v4
+        end
+
+        if not v7 then
+            v2 = nil
+        else
+            local SquadBoat = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("SquadBoat", true)
+            v2 = if not SquadBoat then nil else if not SquadBoat:IsA("GuiObject") then nil else SquadBoat
+        end
+
+        if not v7 then
+            v3 = nil
+        else
+            local Deploy_M1151 = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("Deploy_M1151", true)
+            v3 = if not Deploy_M1151 then
+                nil
+            else
+                if not Deploy_M1151:IsA("GuiObject") then nil else Deploy_M1151
+        end
+
+        Set(v1, v2, v3, AirWingPanel.Button("Discretion"))
+
+        v6 = if not v7 then
+            "Hit them with airstrikes - reinforcements are cleared once the Abrams is ashore."
+        else
+            "Call in reinforcements from the panel at the bottom: squads by landing craft, the Black Hawk, Humvees, a second Abrams."
+        local v8 = if typeof(Attribute) ~= "number" then
+            ("HOLD THE LINE - the Financial District is stirring. Get your Marines between it and the Forward HQ. %s"):format(v5)
+        else
+            ("HOLD THE LINE - %d hostiles pouring out of the Financial District toward your Forward HQ. %s %s"):format(Attribute, v6, v5)
+
+        if v8 ~= u142 then
+            u142 = v8
+            TutorialOverlayUI.Objective(v8)
+        end
+    end
+end
+
+function u149.Financial(a1, a2)
+    -- Line: 167
+    -- upvalues: CinematicController (val), u141 (ref), LocalPlayer (val), TutorialOverlayUI (val), SoftHighlight (val)
+    -- upvalues: u142 (ref)
+    -- types: a1: vector?, a2: boolean?
+    if a2 then
+        CinematicController.Stop(true)
+    end
+
+    local u6 = false
+    local u8 = os.clock()
+
+    function u141()
+        -- Line: 172
+        -- upvalues: LocalPlayer (upval), u6 (ref), a1 (val), TutorialOverlayUI (upval), CinematicController (upval)
+        -- upvalues: u8 (ref), SoftHighlight (upval), a2 (val), u142 (upval)
+        local v1, v2, v3
+        local v4 = LocalPlayer:GetAttribute("SectorHostiles") ~= nil
+
+        if v4 or u6 then
+            if v4 and u6 then
+                u6 = false
+                TutorialOverlayUI.Marker(nil)
+            end
+        elseif typeof(a1) == "Vector3" then
+            u6 = true
+            TutorialOverlayUI.Marker(a1, "SECTOR 2 - FINANCIAL DISTRICT", 60)
+        elseif v4 and u6 then
+            u6 = false
+            TutorialOverlayUI.Marker(nil)
+        end
+
+        if CinematicController.IsPlaying() then
+            u8 = os.clock()
+        end
+
+        local v5 = os.clock() - u8 < 15
+        local Set = SoftHighlight.Set
+
+        if v4 or LocalPlayer:GetAttribute("TutorialScan") ~= true then
+            v1 = nil
+        else
+            local ReconScan = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("ReconScan", true)
+            v1 = if not ReconScan then nil else if not ReconScan:IsA("GuiObject") then nil else ReconScan
+        end
+
+        if not v5 or a2 then
+            v2 = nil
+        else
+            local ViperPanel = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("ViperPanel", true)
+            v2 = if not ViperPanel then
+                nil
+            else
+                if not ViperPanel:IsA("GuiObject") then nil else ViperPanel
+        end
+
+        Set(v1, v2)
+
+        v2 = if not a2 then "" else if not v5 then "" else "CHECKPOINT RESTORED - Forward HQ rebuilt. "
+
+        if not v4 then
+            v3 = "PROBE THE FINANCIAL DISTRICT (Sector 2): AH-1Z Viper close air support is yours, and what is left of your reserves is still on call in the bottom panel. Move the Radioman up or use the free [DISTRICT RADAR SCAN] - and do NOT let the Forward HQ fall."
+        else
+            v5 = LocalPlayer:GetAttribute("SectorHostiles")
+            v3 = ("FINANCIAL DISTRICT - %s hostiles left. You're on your own now: clear Sector 2 with the AH-1Z Viper and what is left of your force - and do NOT let the Forward HQ fall."):format(if typeof(v5) ~= "number" then "?" else tostring(v5))
+        end
+
+        v1 = v2 .. v3
+
+        if v1 ~= u142 then
+            u142 = v1
+            TutorialOverlayUI.Objective(v1)
+        end
+    end
+end
+
+function u149.Failed(a1)
+    -- Line: 191
+    -- upvalues: CinematicController (val), u139 (ref), u142 (ref), TutorialOverlayUI (val), FailedScreen (val)
+    -- upvalues: IntroRequest (val)
+    -- types: a1: vector?
+    if typeof(a1) == "Vector3" and not CinematicController.IsPlaying() then
+        u139.play(
+            CinematicController.OrbitShot({
+                name = "HQOverrun",
+                radius = 70,
+                height = 45,
+                duration = 9,
+                turns = 0.25,
+                center = a1,
+            })
+        )
+    end
+
+    if u142 ~= "OPERATION FAILED - the Forward HQ has been overrun." then
+        u142 = "OPERATION FAILED - the Forward HQ has been overrun."
+        TutorialOverlayUI.Objective("OPERATION FAILED - the Forward HQ has been overrun.")
+    end
+
+    FailedScreen.Show(function() -- Line: 196; upvalues: IntroRequest (upval)
+        IntroRequest:FireServer("Retry")
+    end)
+end
+
+function u149.Evacuate(a1)
+    -- Line: 199
+    -- upvalues: u139 (ref), u141 (ref), LocalPlayer (val), Parent (val), TutorialOverlayUI (val), SoftHighlight (val)
+    -- upvalues: u142 (ref)
+    -- types: a1: boolean?
+    if a1 ~= true then
+        u139.afterCinematic(function() -- Line: 200; upvalues: u139 (upval)
+            u139.radio(25)
+        end)
+    end
+
+    local u5 = false
+
+    function u141()
+        -- Line: 202
+        -- upvalues: LocalPlayer (upval), u5 (ref), Parent (upval), TutorialOverlayUI (upval), SoftHighlight (upval)
+        -- upvalues: u142 (upval), a1 (val)
+        local v1, v2
+
+        if LocalPlayer:GetAttribute("RetreatActive") ~= true then
+            local RetreatBar = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("RetreatBar", true)
+            v2 = if not RetreatBar then
+                nil
+            else
+                if not RetreatBar:IsA("GuiObject") then nil else RetreatBar
+            local Retreat = v2 and v2:FindFirstChild("Retreat", true)
+            v1 = if not Retreat then nil else if not Retreat:IsA("GuiObject") then nil else Retreat
+
+            SoftHighlight.Set(v1)
+
+            if LocalPlayer:GetAttribute("IntroEvacAll") ~= true then
+                TutorialOverlayUI.Point(v1, "RETREAT")
+            end
+
+            v2 = if a1 ~= true then
+                "FINANCIAL DISTRICT LIBERATED - proof of concept complete. Click [RETREAT] (right edge), then click it again to confirm: every unit falls back to the beach."
+            else
+                "HQ OVERRUN - click [RETREAT] to fall back to the beach."
+
+            if v2 ~= u142 then
+                u142 = v2
+                TutorialOverlayUI.Objective(v2)
+            end
+
+            return
+        end
+
+        local Attribute = LocalPlayer:GetAttribute("EvacZone")
+
+        if not u5 and typeof(Attribute) == "Vector3" then
+            u5 = true
+            require(Parent:WaitForChild("CameraController")).SetFocus(Attribute)
+        end
+
+        TutorialOverlayUI.Point(nil)
+
+        local Set = SoftHighlight.Set
+        local DepartBar = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("DepartBar", true)
+        v1 = if not DepartBar then nil else if not DepartBar:IsA("GuiObject") then nil else DepartBar
+        local Depart = v1 and v1:FindFirstChild("Depart", true)
+        local DepartConfirm = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("DepartConfirm", true)
+        local v3 = if not DepartConfirm then
+            nil
+        else
+            if not DepartConfirm:IsA("GuiObject") then nil else DepartConfirm
+        local Yes = v3 and v3:FindFirstChild("Yes", true)
+        local v4 = if not Yes then nil else if not Yes:IsA("GuiObject") then nil else Yes
+
+        Set(if not Depart then nil else if not Depart:IsA("GuiObject") then nil else Depart, v4)
+
+        local Attribute_2 = LocalPlayer:GetAttribute("EvacTotal")
+        v2 = ("EVACUATE - %d / %d units inside the green EVACUATION ZONE on the beach. Bring everyone home, then click [DEPART]: anyone left outside the zone is Missing In Action."):format(LocalPlayer:GetAttribute("EvacInZone") or 0, Attribute_2 or 0)
+
+        if v2 == u142 then
+            return
+        end
+
+        u142 = v2
+        TutorialOverlayUI.Objective(v2)
+    end
+end
+
+function v1.Clear() -- Line: 218; upvalues: reset (val), HUDController (val)
+    reset()
+    HUDController.SetTutorialLockedElements(nil)
+end
+
+function v1.Register(a1, a2, a3)
+    -- Line: 223
+    -- upvalues: u139 (ref), u149 (val), reset (val), RunService (val), u141 (ref)
+    -- types: a1: table, a3: function
+    u139 = a2
+
+    for i, j in u149 do
+        a1[i] = function(...) -- Line: 226; upvalues: a3 (val), reset (upval), j (val)
+            a3()
+            reset()
+            j(...)
+        end
+    end
+
+    local u13 = 0
+    RunService.Heartbeat:Connect(function(a1) -- Line: 233; upvalues: u13 (ref), u141 (upval)
+        u13 = u13 + a1
+
+        if u13 < 0.25 then
+            return
+        end
+
+        u13 = 0
+        local v1 = u141
+
+        if v1 then
+            local success, err = pcall(v1)
+
+            if not success then
+                warn("[FinaleActs] " .. tostring(err))
+
+                u141 = nil
+            end
+        end
+    end)
+end
+
+return v1

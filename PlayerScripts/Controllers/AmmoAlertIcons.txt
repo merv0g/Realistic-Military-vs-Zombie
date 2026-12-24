@@ -1,0 +1,331 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.AmmoAlertIcons
+-- Decompile time: 7.84 ms
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local u14 = Color3.fromRGB(235, 45, 40)
+local u19 = Color3.fromRGB(20, 8, 8)
+local u23 = UDim2.fromOffset(46, 46)
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u26 = nil
+local u27 = {}
+
+local function corner(a1, a2) -- Line: 21; types: a1: userdata, a2: userdata
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = a2
+    UICorner.Parent = a1
+end
+
+local function build(a1, a2)
+    -- Line: 27
+    -- upvalues: u23 (val), u19 (val), u14 (val), TweenService (val), LocalPlayer (val), u26 (ref)
+    -- types: a1: userdata, a2: string
+    local Frame_2, Frame_3, Frame_4, UICorner, v1, v2, v3, v4
+    local PrimaryPart = a1.PrimaryPart
+    local BoundingBox, BoundingBox_2 = a1:GetBoundingBox()
+    local v5 = BoundingBox.Position.Y + BoundingBox_2.Y / 2
+        - PrimaryPart.Position.Y
+    local v6 = Instance.new("BillboardGui")
+    v6.Name = "NoAmmo_" .. a1.Name
+    v6.Size = u23
+    v6.AlwaysOnTop = true
+    v6.LightInfluence = 0
+    v6.MaxDistance = 900
+    v6.StudsOffsetWorldSpace = Vector3.new(0, v5 + 2.5, 0)
+    v6.Adornee = PrimaryPart
+    v6.ResetOnSpawn = false
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Badge"
+    local v7 = UDim2.fromOffset(34, 30)
+    local v8 = UDim2.fromOffset(6, 0)
+    Frame.Size = v7
+    Frame.Position = v8
+    Frame.BackgroundColor3 = u19
+    Frame.BackgroundTransparency = 0.15
+    Frame.Parent = v6
+    v7 = UDim.new(0, 6)
+    local v9 = Instance.new("UICorner")
+    v9.CornerRadius = v7
+    v9.Parent = Frame
+    local v10 = Instance.new("UIStroke")
+    v10.Color = u14
+    v10.Thickness = 2
+    v10.Parent = Frame
+
+    for i = -1, 1 do
+        v4 = i * 8 + 17
+        Frame_2 = Instance.new("Frame")
+        v1 = UDim2.fromOffset(6, 11)
+        v2 = UDim2.fromOffset(v4, 25)
+        v3 = Vector2.new(0.5, 1)
+        Frame_2.Size = v1
+        Frame_2.Position = v2
+        Frame_2.AnchorPoint = v3
+        Frame_2.BackgroundColor3 = u14
+        Frame_2.BorderSizePixel = 0
+        Frame_2.Parent = Frame
+        Frame_3 = Instance.new("Frame")
+        v1 = UDim2.fromOffset(6, 9)
+        v2 = UDim2.fromOffset(v4, 15)
+        v3 = Vector2.new(0.5, 1)
+        Frame_3.Size = v1
+        Frame_3.Position = v2
+        Frame_3.AnchorPoint = v3
+        Frame_3.BackgroundColor3 = u14
+        Frame_3.BorderSizePixel = 0
+        Frame_3.Parent = Frame
+        v1 = UDim.new(0.5, 0)
+        UICorner = Instance.new("UICorner")
+        UICorner.CornerRadius = v1
+        UICorner.Parent = Frame_3
+        Frame_4 = Instance.new("Frame")
+        v1 = UDim2.fromOffset(8, 2)
+        v2 = UDim2.fromOffset(v4, 26)
+        v3 = Vector2.new(0.5, 1)
+        Frame_4.Size = v1
+        Frame_4.Position = v2
+        Frame_4.AnchorPoint = v3
+        Frame_4.BackgroundColor3 = u14
+        Frame_4.BorderSizePixel = 0
+        Frame_4.Parent = Frame
+    end
+
+    local Frame_5 = Instance.new("Frame")
+    v8 = UDim2.fromOffset(38, 2)
+    local v11 = UDim2.fromScale(0.5, 0.5)
+    v4 = Vector2.new(0.5, 0.5)
+    Frame_5.Size = v8
+    Frame_5.Position = v11
+    Frame_5.AnchorPoint = v4
+    Frame_5.Rotation = -35
+    Frame_5.BackgroundColor3 = (Color3.new(1, 1, 1))
+    Frame_5.BorderSizePixel = 0
+    Frame_5.Parent = Frame
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.Name = "Label"
+    v8 = UDim2.new(1, 24, 0, 13)
+    v11 = UDim2.fromOffset(-12, 32)
+    TextLabel.Size = v8
+    TextLabel.Position = v11
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = Enum.Font.GothamBlack
+    TextLabel.TextSize = 10
+    TextLabel.Text = a2
+    TextLabel.TextColor3 = u14
+    TextLabel.TextStrokeTransparency = 0.3
+    TextLabel.TextStrokeColor3 = u19
+    TextLabel.Parent = v6
+
+    TweenService:Create(
+        v10,
+        TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {Transparency = 0.75}
+    ):Play()
+
+    v6.Enabled = LocalPlayer:GetAttribute("InCinematic") ~= true
+    v6.Parent = u26
+
+    return v6
+end
+
+local function dry(a1) -- Line: 80; types: a1: userdata
+    local v1 = a1:GetAttribute("Mag")
+    local Attribute = a1:GetAttribute("MagSize")
+
+    if typeof(v1) == "number" and typeof(Attribute) == "number" then
+        local v2 = false
+
+        if v1 <= 0 then
+            v2 = false
+
+            if (a1:GetAttribute("Reserve") or 0) <= 0 then
+                v2 = false
+
+                if a1:GetAttribute("Reloading") ~= true then
+                    v2 = false
+
+                    if (a1:GetAttribute("CoaxMag") or 0) <= 0 then
+                        v2 = (a1:GetAttribute("CoaxReserve") or 0) <= 0
+                    end
+                end
+            end
+        end
+
+        return v2
+    end
+
+    return false
+end
+
+local function mainDry(a1) -- Line: 88; types: a1: userdata
+    if a1:GetAttribute("Winchester") == true then
+        return true
+    end
+
+    local Attribute = a1:GetAttribute("Mag")
+    local v1 = false
+
+    if typeof(Attribute) == "number" then
+        v1 = false
+
+        if Attribute <= 0 then
+            v1 = false
+
+            if (a1:GetAttribute("Reserve") or 0) <= 0 then
+                v1 = a1:GetAttribute("Reloading") ~= true
+            end
+        end
+    end
+
+    return v1
+end
+
+v1.MainDry = mainDry
+
+local function refresh(a1)
+    -- Line: 95
+    -- upvalues: dry (val), mainDry (val), u27 (val), build (val)
+    -- types: a1: userdata
+    local v1 = true
+
+    if a1:GetAttribute("OutOfAmmo") ~= true then
+        v1 = dry(a1)
+    end
+
+    local v2 = not v1
+
+    if v2 then
+        v2 = false
+
+        if a1:GetAttribute("CoaxMag") ~= nil then
+            v2 = mainDry(a1)
+        end
+    end
+
+    local v3 = false
+
+    if a1.Parent ~= nil then
+        if v1 then
+            v3 = false
+
+            if a1.PrimaryPart ~= nil then
+                v3 = a1:GetAttribute("Team") == "Military"
+            end
+        else
+            v3 = v2
+
+            if v3 then
+                v3 = false
+
+                if a1.PrimaryPart ~= nil then
+                    v3 = a1:GetAttribute("Team") == "Military"
+                end
+            end
+        end
+    end
+
+    if not v2 then
+        v1 = "NO AMMO"
+    else
+        local Attribute = a1:GetAttribute("ConfigKey") or a1.Name
+        v1 = if Attribute ~= "ThermoGunner" then "NO 120MM" else "NO RIFLE"
+    end
+
+    v2 = u27[a1]
+
+    if v3 and v2 then
+        local Label = v2:FindFirstChild("Label")
+
+        if Label and Label.Text ~= v1 then
+            Label.Text = v1
+            return
+        end
+
+        return
+    end
+
+    if v3 and not v2 then
+        u27[a1] = (build(a1, v1))
+        return
+    end
+
+    if not v3 and v2 then
+        v2:Destroy()
+
+        u27[a1] = nil
+    end
+end
+
+local function watch(a1) -- Line: 113; upvalues: refresh (val), u27 (val); types: a1: userdata
+    local function add(a1) -- Line: 114; upvalues: refresh (upval), u27 (upval); types: a1: userdata
+        if a1:IsA("Model") then
+            for i, j in {"OutOfAmmo", "Mag", "Reserve", "Reloading", "Winchester", "CoaxMag", "CoaxReserve"} do
+                (a1:GetAttributeChangedSignal(j)):Connect(function() -- Line: 117; upvalues: refresh (upval), a1 (val)
+                    refresh(a1)
+                end)
+            end
+
+            ;(a1:GetAttributeChangedSignal("Team")):Connect(function()
+                -- Line: 119
+                -- upvalues: refresh (upval), a1 (val)
+                refresh(a1)
+            end)
+
+            ;(a1:GetPropertyChangedSignal("PrimaryPart")):Connect(function()
+                -- Line: 120
+                -- upvalues: u27 (upval), a1 (val), refresh (upval)
+                if u27[a1] then
+                    u27[a1]:Destroy()
+
+                    u27[a1] = nil
+                end
+
+                refresh(a1)
+            end)
+
+            refresh(a1)
+        end
+    end
+
+    for i, j in a1:GetChildren() do
+        add(j)
+    end
+
+    a1.ChildAdded:Connect(add)
+
+    a1.ChildRemoved:Connect(function(a1) -- Line: 131; upvalues: u27 (upval)
+        if u27[a1] then
+            u27[a1]:Destroy()
+
+            u27[a1] = nil
+        end
+    end)
+end
+
+function v1.Init() -- Line: 139; upvalues: LocalPlayer (val), u26 (ref), u27 (val), watch (val)
+    local Folder = Instance.new("Folder")
+    Folder.Name = "AmmoAlertIcons"
+    Folder.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    u26 = Folder
+
+    ;(LocalPlayer:GetAttributeChangedSignal("InCinematic")):Connect(function()
+        -- Line: 144
+        -- upvalues: LocalPlayer (upval), u27 (upval)
+        local v1 = LocalPlayer:GetAttribute("InCinematic") ~= true
+
+        for i, j in u27 do
+            j.Enabled = v1
+        end
+    end)
+
+    task.spawn(function() -- Line: 150; upvalues: watch (upval)
+        watch(workspace:WaitForChild("Units"))
+    end)
+
+    task.spawn(function() -- Line: 153; upvalues: watch (upval)
+        watch(workspace:WaitForChild("Artillery", 30) or Instance.new("Folder"))
+    end)
+end
+
+return v1

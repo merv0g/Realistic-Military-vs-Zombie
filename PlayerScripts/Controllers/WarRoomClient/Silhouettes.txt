@@ -1,0 +1,231 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.Silhouettes
+-- Decompile time: 6.03 ms
+
+local v1 = {}
+
+local function rect(a1, a2, a3, a4, a5, a6)
+    -- Line: 9
+    -- types: a1: userdata, a2: number, a3: number, a4: number, a5: number, a6: number?
+    local Frame = Instance.new("Frame")
+    local BackgroundColor3 = a1.BackgroundColor3
+    Frame.BorderSizePixel = 0
+    Frame.BackgroundColor3 = BackgroundColor3
+    local v1 = UDim2.fromScale(a2, a3)
+    local v2 = UDim2.fromScale(a4, a5)
+    Frame.Position = v1
+    Frame.Size = v2
+
+    if a6 then
+        local UICorner = Instance.new("UICorner")
+        UICorner.CornerRadius = UDim.new(a6, 0)
+        UICorner.Parent = Frame
+    end
+
+    Frame.Parent = a1
+
+    return Frame
+end
+
+local function bar(a1, a2, a3, a4, a5, a6)
+    -- Line: 23
+    -- upvalues: rect (val)
+    -- types: a1: userdata, a2: number, a3: number, a4: number, a5: number, a6: number
+    local v1 = (a4 - a2) * 5
+    local v2 = (a5 - a3) * 3
+    local v3 = math.sqrt(v1 * v1 + v2 * v2)
+    local v4 = rect(a1, (a2 + a4) / 2, (a3 + a5) / 2, v3 / 5, a6, 0.5)
+    v4.AnchorPoint = Vector2.new(0.5, 0.5)
+    v4.Rotation = math.deg((math.atan2(v2, v1)))
+end
+
+local function soldier(a1, a2, a3) -- Line: 31; upvalues: rect (val); types: a1: userdata, a2: number, a3: number
+    rect(a1, a2 - a3 * 0.045, (1 - a3) * 0.3 + 0.12, a3 * 0.09, a3 * 0.15, 1)
+    rect(a1, a2 - a3 * 0.07, (1 - a3) * 0.3 + 0.3, a3 * 0.14, a3 * 0.38, 0.25)
+
+    local v1 = a2 - a3 * 0.04
+    local v2 = a2 - a3 * 0.06
+    local v3 = a3 * 0.1
+    local v4 = (v2 - v1) * 5
+    local v5 = math.sqrt(v4 * v4 + 0.6084)
+    local v6 = rect(a1, (v1 + v2) / 2, 0.79, v5 / 5, v3, 0.5)
+    v6.AnchorPoint = Vector2.new(0.5, 0.5)
+    v6.Rotation = math.deg((math.atan2(0.78, v4)))
+    v1 = a2 + a3 * 0.04
+    v2 = a2 + a3 * 0.06
+    v3 = a3 * 0.1
+    v4 = (v2 - v1) * 5
+    v5 = math.sqrt(v4 * v4 + 0.6084)
+    v6 = rect(a1, (v1 + v2) / 2, 0.79, v5 / 5, v3, 0.5)
+    v6.AnchorPoint = Vector2.new(0.5, 0.5)
+    v6.Rotation = math.deg((math.atan2(0.78, v4)))
+end
+
+local u4 = {}
+
+function u4.TANK(a1) -- Line: 39; upvalues: rect (val)
+    rect(a1, 0.06, 0.62, 0.88, 0.2, 0.4)
+    rect(a1, 0.1, 0.46, 0.8, 0.2, 0.15)
+    rect(a1, 0.3, 0.3, 0.36, 0.2, 0.3)
+
+    local v1 = rect(a1, 0.8, 0.37, 0.3601999444752872, 0.07, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = -1.9091524329963783
+end
+
+function u4.TRUCK(a1) -- Line: 45; upvalues: rect (val)
+    rect(a1, 0.06, 0.4, 0.62, 0.3, 0.1)
+    rect(a1, 0.6, 0.28, 0.32, 0.42, 0.15)
+    rect(a1, 0.28, 0.22, 0.1, 0.2, 0.2)
+
+    for i, j in {0.12, 0.42, 0.72} do
+        rect(a1, j, 0.6, 0.15, 0.25, 1)
+    end
+end
+
+function u4.JET(a1) -- Line: 51; upvalues: rect (val)
+    local v1 = rect(a1, 0.5, 0.5, 0.9199999999999999, 0.13, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = 0
+    v1 = rect(a1, 0.47, 0.28, 0.3436509857398928, 0.11, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = -129.8055710922652
+    v1 = rect(a1, 0.47, 0.72, 0.3436509857398927, 0.11, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = 129.8055710922652
+    v1 = rect(a1, 0.12, 0.37, 0.19681463360228071, 0.09, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = -127.56859202882748
+    v1 = rect(a1, 0.12, 0.63, 0.19681463360228071, 0.09, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = 127.56859202882748
+end
+
+function u4.PLANE(a1) -- Line: 58; upvalues: rect (val)
+    local v1 = rect(a1, 0.5, 0.5, 0.8799999999999999, 0.17, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = 0
+    v1 = rect(a1, 0.56, 0.5, 0.564, 0.12, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = 90
+
+    for i, j in {0.2, 0.34, 0.66, 0.8} do
+        rect(a1, 0.6, j - 0.04, 0.08, 0.08, 0.3)
+    end
+
+    v1 = rect(a1, 0.12, 0.5, 0.312, 0.08, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = 90
+end
+
+function u4.BOMBER(a1) -- Line: 64; upvalues: rect (val)
+    local v1 = rect(a1, 0.51, 0.28, 0.748128331237362, 0.18, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = -159.33639086514452
+    v1 = rect(a1, 0.51, 0.72, 0.748128331237362, 0.18, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = 159.33639086514452
+
+    rect(a1, 0.62, 0.38, 0.28, 0.24, 0.5)
+end
+
+function u4.HELO(a1) -- Line: 69; upvalues: rect (val)
+    rect(a1, 0.42, 0.36, 0.4, 0.3, 0.5)
+
+    local v1 = rect(a1, 0.26, 0.47, 0.4016167327191436, 0.08, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = -174.85723544211578
+    v1 = rect(a1, 0.08, 0.4, 0.1442220510185596, 0.06, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = 56.30993247402023
+    v1 = rect(a1, 0.54, 0.24, 0.8800000000000001, 0.045, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = 0
+    v1 = rect(a1, 0.62, 0.3, 0.072, 0.06, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = 90
+    v1 = rect(a1, 0.65, 0.78, 0.42000000000000004, 0.05, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = 0
+end
+
+function u4.GUN(a1) -- Line: 77; upvalues: rect (val)
+    local v1 = rect(a1, 0.63, 0.38, 0.7108417545417545, 0.08, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = -21.801409486351808
+
+    rect(a1, 0.16, 0.54, 0.38, 0.14, 0.2)
+    rect(a1, 0.26, 0.56, 0.16, 0.3, 1)
+
+    v1 = rect(a1, 0.13, 0.77, 0.2565618833731932, 0.07, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = 149.03624346792648
+    v1 = rect(a1, 0.53, 0.77, 0.2915887514977215, 0.07, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = 26.91655461695134
+end
+
+function u4.SQUAD(a1) -- Line: 84; upvalues: soldier (val)
+    soldier(a1, 0.28, 0.82)
+    soldier(a1, 0.72, 0.82)
+    soldier(a1, 0.5, 1)
+end
+
+function u4.SHIP(a1) -- Line: 89; upvalues: rect (val)
+    rect(a1, 0.04, 0.6, 0.86, 0.17, 0.3)
+
+    local v1 = rect(a1, 0.9199999999999999, 0.5800000000000001, 0.12237646832622684, 0.1, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = -11.309932474020194
+
+    rect(a1, 0.3, 0.44, 0.36, 0.18, 0.1)
+    rect(a1, 0.42, 0.28, 0.14, 0.18, 0.1)
+
+    v1 = rect(a1, 0.49, 0.18, 0.144, 0.04, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = 90
+    v1 = rect(a1, 0.79, 0.48, 0.14800000000000002, 0.05, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = -18.924644416051237
+end
+
+function u4.RADIO(a1) -- Line: 97; upvalues: soldier (val), rect (val)
+    soldier(a1, 0.45, 1)
+    rect(a1, 0.5, 0.36, 0.12, 0.24, 0.2)
+
+    local v1 = rect(a1, 0.6599999999999999, 0.21, 0.25926048676958086, 0.03, 0.5)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Rotation = -51.892423122485134
+end
+
+function v1.Draw(a1, a2, a3) -- Line: 104; upvalues: u4 (val); types: a1: userdata, a2: string, a3: userdata
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Silhouette"
+    Frame.BackgroundTransparency = 1
+    Frame.BackgroundColor3 = a3
+    Frame.BorderSizePixel = 0
+    local v1 = Vector2.new(0.5, 0.5)
+    local v2 = UDim2.fromScale(0.5, 0.5)
+    local v3 = UDim2.fromScale(1, 1)
+    Frame.AnchorPoint = v1
+    Frame.Position = v2
+    Frame.Size = v3
+    local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint")
+    UIAspectRatioConstraint.AspectRatio = 1.6666666666666667
+    UIAspectRatioConstraint.Parent = Frame
+
+    ;(u4[a2] or u4.SQUAD)(Frame)
+
+    Frame.Parent = a1
+
+    return Frame
+end
+
+function v1.Tint(a1, a2) -- Line: 118; types: a1: userdata, a2: userdata
+    for i, j in a1:GetChildren() do
+        if j:IsA("Frame") then
+            j.BackgroundColor3 = a2
+        end
+    end
+end
+
+return v1

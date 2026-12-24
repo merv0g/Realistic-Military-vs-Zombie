@@ -1,0 +1,947 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.CampStart.Rig
+-- Decompile time: 64.30 ms
+
+local fromRGB = Color3.fromRGB
+local new = Vector3.new
+local u2 = {}
+local u8 = fromRGB(214, 219, 225)
+local u14 = fromRGB(201, 161, 74)
+local v1 = fromRGB(106, 85, 49)
+local u25 = fromRGB(16, 16, 18)
+u2.KIT = {
+    Harlan = {
+        rank = "stars",
+        hat = "cap",
+        badge = "marks",
+        plate = false,
+        belt = true,
+        coat = fromRGB(84, 88, 56),
+        dark = fromRGB(70, 74, 46),
+        pants = fromRGB(84, 88, 56),
+        shoe = u25,
+        shirt = fromRGB(201, 185, 143),
+        tie = fromRGB(168, 153, 108),
+        skin = fromRGB(224, 176, 140),
+        hair = fromRGB(74, 51, 36),
+        button = v1,
+        capColor = fromRGB(79, 83, 53),
+        capBadge = v1,
+        braid = u14,
+    },
+    Reyes = {
+        rank = "sleeve",
+        hat = "cap",
+        badge = "trident",
+        double = true,
+        plate = false,
+        belt = false,
+        coat = fromRGB(20, 28, 46),
+        dark = fromRGB(15, 21, 36),
+        pants = fromRGB(20, 28, 46),
+        shoe = u25,
+        shirt = fromRGB(244, 244, 242),
+        tie = fromRGB(11, 11, 15),
+        skin = fromRGB(185, 130, 96),
+        hair = fromRGB(90, 76, 66),
+        button = u14,
+        capColor = fromRGB(247, 247, 245),
+        band = fromRGB(13, 13, 16),
+        capBadge = u14,
+        braid = u14,
+    },
+    Moreno = {
+        rank = "stars",
+        hat = "cap",
+        badge = "wings",
+        plate = false,
+        belt = false,
+        coat = fromRGB(47, 62, 104),
+        dark = fromRGB(37, 50, 90),
+        pants = fromRGB(47, 62, 104),
+        shoe = u25,
+        shirt = fromRGB(169, 198, 230),
+        tie = fromRGB(27, 37, 70),
+        skin = fromRGB(160, 106, 74),
+        hair = fromRGB(64, 58, 54),
+        button = u8,
+        capColor = fromRGB(44, 58, 98),
+        capBadge = u8,
+        braid = u8,
+        cuff = fromRGB(27, 37, 70),
+    },
+}
+
+local function part(a1, a2, a3, a4, a5, a6)
+    -- Line: 28
+    -- types: a1: userdata, a2: string, a3: vector, a4: userdata, a5: CFrame
+    local Part = Instance.new("Part")
+    Part.Name = a2
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CastShadow = false
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    Part.Size = a3
+    Part.CFrame = a4
+    Part.Color = a5
+    Part.Material = SmoothPlastic
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+
+    if a6 then
+        Part.Shape = a6
+    end
+
+    Part.Parent = a1
+
+    return Part
+end
+
+local function at(a1, a2, a3) -- Line: 38; types: a1: number, a2: number, a3: number
+    return CFrame.new(a1, a2, a3)
+end
+
+local function rank(a1, a2, a3) -- Line: 42; upvalues: u8 (val); types: a1: userdata, a3: number
+    if a2.rank == "stars" then
+        local Part, Part_2, Smooth, SmoothPlastic, SmoothPlastic_2, Smooth_2, Smooth_3, Smooth_4, v1
+
+        for i = 0, 3 do
+            v1 = (CFrame.new(a3 - 0.3 + i * 0.2, 3.98, -0.52))
+                * CFrame.Angles(0, 0, 0.7853981633974483)
+            Part = Instance.new("Part")
+            Part.Name = "Star"
+            Part.Anchored = true
+            Part.CanCollide = false
+            Part.CanQuery = false
+            Part.CastShadow = false
+            SmoothPlastic = Enum.Material.SmoothPlastic
+            Part.Size = Vector3.new(0.12999999523162842, 0.12999999523162842, 0.03999999910593033)
+            Part.CFrame = v1
+            Part.Color = u8
+            Part.Material = SmoothPlastic
+            Smooth = Enum.SurfaceType.Smooth
+            Smooth_2 = Enum.SurfaceType.Smooth
+            Part.TopSurface = Smooth
+            Part.BottomSurface = Smooth_2
+            Part.Parent = a1
+            v1 = (CFrame.new(a3 - 0.3 + i * 0.2, 4.07, -0.2))
+                * CFrame.Angles(0, 0.7853981633974483, 0)
+            Part_2 = Instance.new("Part")
+            Part_2.Name = "StarTop"
+            Part_2.Anchored = true
+            Part_2.CanCollide = false
+            Part_2.CanQuery = false
+            Part_2.CastShadow = false
+            SmoothPlastic_2 = Enum.Material.SmoothPlastic
+            Part_2.Size = Vector3.new(0.11999999731779099, 0.029999999329447746, 0.11999999731779099)
+            Part_2.CFrame = v1
+            Part_2.Color = u8
+            Part_2.Material = SmoothPlastic_2
+            Smooth_3 = Enum.SurfaceType.Smooth
+            Smooth_4 = Enum.SurfaceType.Smooth
+            Part_2.TopSurface = Smooth_3
+            Part_2.BottomSurface = Smooth_4
+            Part_2.Parent = a1
+        end
+
+        return
+    end
+
+    local v2 = CFrame.new(a3, 3.96, -0.52)
+    local Part_3 = Instance.new("Part")
+    Part_3.Name = "Eagle"
+    Part_3.Anchored = true
+    Part_3.CanCollide = false
+    Part_3.CanQuery = false
+    Part_3.CastShadow = false
+    local SmoothPlastic_3 = Enum.Material.SmoothPlastic
+    Part_3.Size = Vector3.new(0.11999999731779099, 0.1599999964237213, 0.03999999910593033)
+    Part_3.CFrame = v2
+    Part_3.Color = u8
+    Part_3.Material = SmoothPlastic_3
+    local Smooth_5 = Enum.SurfaceType.Smooth
+    local Smooth_6 = Enum.SurfaceType.Smooth
+    Part_3.TopSurface = Smooth_5
+    Part_3.BottomSurface = Smooth_6
+    Part_3.Parent = a1
+    v2 = (CFrame.new(a3 - 0.14, 4, -0.52)) * CFrame.Angles(0, 0, 0.3141592653589793)
+    local Part_4 = Instance.new("Part")
+    Part_4.Name = "EagleW"
+    Part_4.Anchored = true
+    Part_4.CanCollide = false
+    Part_4.CanQuery = false
+    Part_4.CastShadow = false
+    local SmoothPlastic_4 = Enum.Material.SmoothPlastic
+    Part_4.Size = Vector3.new(0.2199999988079071, 0.05999999865889549, 0.03999999910593033)
+    Part_4.CFrame = v2
+    Part_4.Color = u8
+    Part_4.Material = SmoothPlastic_4
+    local Smooth_7 = Enum.SurfaceType.Smooth
+    local Smooth_8 = Enum.SurfaceType.Smooth
+    Part_4.TopSurface = Smooth_7
+    Part_4.BottomSurface = Smooth_8
+    Part_4.Parent = a1
+    v2 = (CFrame.new(a3 + 0.14, 4, -0.52)) * CFrame.Angles(0, 0, -0.3141592653589793)
+    local Part_5 = Instance.new("Part")
+    Part_5.Name = "EagleW"
+    Part_5.Anchored = true
+    Part_5.CanCollide = false
+    Part_5.CanQuery = false
+    Part_5.CastShadow = false
+    local SmoothPlastic_5 = Enum.Material.SmoothPlastic
+    Part_5.Size = Vector3.new(0.2199999988079071, 0.05999999865889549, 0.03999999910593033)
+    Part_5.CFrame = v2
+    Part_5.Color = u8
+    Part_5.Material = SmoothPlastic_5
+    local Smooth_9 = Enum.SurfaceType.Smooth
+    local Smooth_10 = Enum.SurfaceType.Smooth
+    Part_5.TopSurface = Smooth_9
+    Part_5.BottomSurface = Smooth_10
+    Part_5.Parent = a1
+end
+
+local function headgear(a1, a2)
+    -- Line: 55
+    -- upvalues: u25 (val), part (val), fromRGB (val), u8 (val)
+    -- types: a1: userdata
+    local v1, v2, v3
+
+    if a2.hat == "beret" then
+        local Part_2, SmoothPlastic_2, Smooth_3, Smooth_4
+        v1 = (CFrame.new(0.06, 5.36, 0.02)) * CFrame.Angles(0, 0, -0.12217304763960307)
+        local Part = Instance.new("Part")
+        Part.Name = "Beret"
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CastShadow = false
+        local SmoothPlastic = Enum.Material.SmoothPlastic
+        Part.Size = Vector3.new(1.3600000143051147, 0.3400000035762787, 1.340000033378601)
+        Part.CFrame = v1
+        Part.Color = u25
+        Part.Material = SmoothPlastic
+        local Smooth = Enum.SurfaceType.Smooth
+        local Smooth_2 = Enum.SurfaceType.Smooth
+        Part.TopSurface = Smooth
+        Part.BottomSurface = Smooth_2
+        Part.Parent = a1
+        v3 = CFrame.new(0, 5.22, 0)
+
+        part(a1, "BeretBand", Vector3.new(1.2999999523162842, 0.10000000149011612, 1.2999999523162842), v3, fromRGB(36, 36, 36))
+
+        v3 = CFrame.new(-0.3, 5.36, -0.68)
+        part(a1, "Flash", Vector3.new(0.30000001192092896, 0.3400000035762787, 0.05000000074505806), v3, fromRGB(30, 30, 30))
+
+        for j = 0, 3 do
+            v2 = CFrame.new(j * 0.06 + -0.39, 5.38, -0.71)
+            Part_2 = Instance.new("Part")
+            Part_2.Name = "FlashStar"
+            Part_2.Anchored = true
+            Part_2.CanCollide = false
+            Part_2.CanQuery = false
+            Part_2.CastShadow = false
+            SmoothPlastic_2 = Enum.Material.SmoothPlastic
+            Part_2.Size = Vector3.new(0.05999999865889549, 0.05999999865889549, 0.019999999552965164)
+            Part_2.CFrame = v2
+            Part_2.Color = u8
+            Part_2.Material = SmoothPlastic_2
+            Smooth_3 = Enum.SurfaceType.Smooth
+            Smooth_4 = Enum.SurfaceType.Smooth
+            Part_2.TopSurface = Smooth_3
+            Part_2.BottomSurface = Smooth_4
+            Part_2.Parent = a1
+        end
+
+        return
+    end
+
+    v3 = (CFrame.new(0, 5.55, 0.02)) * CFrame.Angles(0, 0, 1.5707963267948966)
+    part(a1, "Crown", Vector3.new(0.2199999988079071, 1.559999942779541, 1.559999942779541), v3, a2.capColor, Enum.PartType.Cylinder)
+
+    v1 = CFrame.new(0, 5.32, 0)
+    local band = a2.band or a2.capColor:Lerp(u25, 0.18)
+    local Part_3 = Instance.new("Part")
+    Part_3.Name = "Band"
+    Part_3.Anchored = true
+    Part_3.CanCollide = false
+    Part_3.CanQuery = false
+    Part_3.CastShadow = false
+    local SmoothPlastic_3 = Enum.Material.SmoothPlastic
+    Part_3.Size = Vector3.new(1.2599999904632568, 0.3199999928474426, 1.2599999904632568)
+    Part_3.CFrame = v1
+    Part_3.Color = band
+    Part_3.Material = SmoothPlastic_3
+    local Smooth_5 = Enum.SurfaceType.Smooth
+    local Smooth_6 = Enum.SurfaceType.Smooth
+    Part_3.TopSurface = Smooth_5
+    Part_3.BottomSurface = Smooth_6
+    Part_3.Parent = a1
+    v1 = (CFrame.new(0, 5.13, -0.76)) * CFrame.Angles(-0.24434609527920614, 0, 0)
+    local Part_4 = Instance.new("Part")
+    Part_4.Name = "Visor"
+    Part_4.Anchored = true
+    Part_4.CanCollide = false
+    Part_4.CanQuery = false
+    Part_4.CastShadow = false
+    local SmoothPlastic_4 = Enum.Material.SmoothPlastic
+    Part_4.Size = Vector3.new(1.2400000095367432, 0.07000000029802322, 0.46000000834465027)
+    Part_4.CFrame = v1
+    Part_4.Color = u25
+    Part_4.Material = SmoothPlastic_4
+    local Smooth_7 = Enum.SurfaceType.Smooth
+    local Smooth_8 = Enum.SurfaceType.Smooth
+    Part_4.TopSurface = Smooth_7
+    Part_4.BottomSurface = Smooth_8
+    Part_4.Parent = a1
+    v1 = CFrame.new(0, 5.36, -0.65)
+    local capBadge = a2.capBadge
+    local Part_5 = Instance.new("Part")
+    Part_5.Name = "CapBadge"
+    Part_5.Anchored = true
+    Part_5.CanCollide = false
+    Part_5.CanQuery = false
+    Part_5.CastShadow = false
+    local SmoothPlastic_5 = Enum.Material.SmoothPlastic
+    Part_5.Size = Vector3.new(0.23999999463558197, 0.23999999463558197, 0.03999999910593033)
+    Part_5.CFrame = v1
+    Part_5.Color = capBadge
+    Part_5.Material = SmoothPlastic_5
+    local Smooth_9 = Enum.SurfaceType.Smooth
+    local Smooth_10 = Enum.SurfaceType.Smooth
+    Part_5.TopSurface = Smooth_9
+    Part_5.BottomSurface = Smooth_10
+    Part_5.Parent = a1
+
+    if a2.braid then
+        local Angles, Part_6, SmoothPlastic_6, Smooth_11, Smooth_12, braid
+
+        for i = -2, 2 do
+            v3 = CFrame.new(i * 0.21, 5.12, -0.97)
+            Angles = CFrame.Angles
+            v2 = v3 * Angles(-0.24434609527920614, 0, (math.rad(if i % 2 ~= 0 then -25 else 25)))
+            braid = v4.braid
+            Part_6 = Instance.new("Part")
+            Part_6.Name = "Braid"
+            Part_6.Anchored = true
+            Part_6.CanCollide = false
+            Part_6.CanQuery = false
+            Part_6.CastShadow = false
+            SmoothPlastic_6 = Enum.Material.SmoothPlastic
+            Part_6.Size = Vector3.new(0.1599999964237213, 0.03999999910593033, 0.029999999329447746)
+            Part_6.CFrame = v2
+            Part_6.Color = braid
+            Part_6.Material = SmoothPlastic_6
+            Smooth_11 = Enum.SurfaceType.Smooth
+            Smooth_12 = Enum.SurfaceType.Smooth
+            Part_6.TopSurface = Smooth_11
+            Part_6.BottomSurface = Smooth_12
+            Part_6.Parent = v5
+        end
+    end
+end
+
+local function face(a1, a2) -- Line: 73; upvalues: u25 (val), part (val), fromRGB (val); types: a1: userdata
+    local v1 = a2.skin:Lerp(u25, 0.5)
+    local v2 = CFrame.new(0, 4.55, -0.62)
+
+    part(a1, "FaceShadow", Vector3.new(1.159999966621399, 1.0199999809265137, 0.019999999552965164), v2, fromRGB(13, 14, 17))
+
+    local v3 = CFrame.new(-0.625, 4.5, -0.28)
+    local Part = Instance.new("Part")
+    Part.Name = "Rim"
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CastShadow = false
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    Part.Size = Vector3.new(0.029999999329447746, 0.800000011920929, 0.6000000238418579)
+    Part.CFrame = v3
+    Part.Color = v1
+    Part.Material = SmoothPlastic
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+    Part.Parent = a1
+    v2 = CFrame.new(0.625, 4.5, -0.28)
+
+    part(a1, "Rim", Vector3.new(0.029999999329447746, 0.800000011920929, 0.6000000238418579), v2, a2.skin:Lerp(u25, 0.7))
+
+    v3 = CFrame.new(0, 4.04, -0.625)
+    local Part_2 = Instance.new("Part")
+    Part_2.Name = "Rim"
+    Part_2.Anchored = true
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CastShadow = false
+    local SmoothPlastic_2 = Enum.Material.SmoothPlastic
+    Part_2.Size = Vector3.new(0.800000011920929, 0.029999999329447746, 0.019999999552965164)
+    Part_2.CFrame = v3
+    Part_2.Color = v1
+    Part_2.Material = SmoothPlastic_2
+    local Smooth_3 = Enum.SurfaceType.Smooth
+    local Smooth_4 = Enum.SurfaceType.Smooth
+    Part_2.TopSurface = Smooth_3
+    Part_2.BottomSurface = Smooth_4
+    Part_2.Parent = a1
+    v2 = CFrame.new(0.62, 4.92, 0.05)
+
+    part(a1, "Hair", Vector3.new(0.10000000149011612, 0.4000000059604645, 0.8999999761581421), v2, a2.hair:Lerp(u25, 0.5))
+
+    v2 = CFrame.new(-0.62, 4.92, 0.05)
+    part(a1, "Hair", Vector3.new(0.10000000149011612, 0.4000000059604645, 0.8999999761581421), v2, a2.hair:Lerp(u25, 0.5))
+end
+
+function u2.Build(a1, a2)
+    -- Line: 83
+    -- upvalues: u2 (val), u14 (val), rank (val), part (val), u25 (val), face (val), headgear (val), fromRGB (val)
+    -- upvalues: u8 (val)
+    -- types: a1: userdata, a2: string
+    local Part_17, Part_18, Part_19, Part_20, Part_21, Part_22, Part_23, Part_24, Part_25, Part_8, SmoothPlastic_18,
+        SmoothPlastic_19, SmoothPlastic_20, SmoothPlastic_21, SmoothPlastic_22, SmoothPlastic_23, SmoothPlastic_24,
+        SmoothPlastic_25, SmoothPlastic_26, SmoothPlastic_8, Smooth_15, Smooth_16, Smooth_35, Smooth_36, Smooth_37,
+        Smooth_38, Smooth_39, Smooth_40, Smooth_41, Smooth_42, Smooth_43, Smooth_44, Smooth_45, Smooth_46, Smooth_47,
+        Smooth_48, Smooth_49, Smooth_50, Smooth_51, Smooth_52, coat_2, cuff, dark_3, pants, shoe, skin, v1, v2, v3,
+        v4, v5, v6
+    local Harlan = u2.KIT[a2] or u2.KIT.Harlan
+    local Model = Instance.new("Model")
+    Model.Name = "Commander_" .. a2
+
+    for i, j in {-0.5, 0.5} do
+        v6 = CFrame.new(j, 1.175, 0)
+        pants = Harlan.pants
+        Part_24 = Instance.new("Part")
+        Part_24.Name = "Leg"
+        Part_24.Anchored = true
+        Part_24.CanCollide = false
+        Part_24.CanQuery = false
+        Part_24.CastShadow = false
+        SmoothPlastic_25 = Enum.Material.SmoothPlastic
+        Part_24.Size = Vector3.new(1, 1.75, 1)
+        Part_24.CFrame = v6
+        Part_24.Color = pants
+        Part_24.Material = SmoothPlastic_25
+        Smooth_49 = Enum.SurfaceType.Smooth
+        Smooth_50 = Enum.SurfaceType.Smooth
+        Part_24.TopSurface = Smooth_49
+        Part_24.BottomSurface = Smooth_50
+        Part_24.Parent = Model
+        v6 = CFrame.new(j, 0.15, -0.04)
+        shoe = Harlan.shoe
+        Part_25 = Instance.new("Part")
+        Part_25.Name = "Shoe"
+        Part_25.Anchored = true
+        Part_25.CanCollide = false
+        Part_25.CanQuery = false
+        Part_25.CastShadow = false
+        SmoothPlastic_26 = Enum.Material.SmoothPlastic
+        Part_25.Size = Vector3.new(1, 0.30000001192092896, 1.1200000047683716)
+        Part_25.CFrame = v6
+        Part_25.Color = shoe
+        Part_25.Material = SmoothPlastic_26
+        Smooth_51 = Enum.SurfaceType.Smooth
+        Smooth_52 = Enum.SurfaceType.Smooth
+        Part_25.TopSurface = Smooth_51
+        Part_25.BottomSurface = Smooth_52
+        Part_25.Parent = Model
+    end
+
+    local v7 = CFrame.new(0, 2.8, 0)
+    local coat = Harlan.coat
+    local Part = Instance.new("Part")
+    Part.Name = "Torso"
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CastShadow = false
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    Part.Size = Vector3.new(2, 2.4000000953674316, 1)
+    Part.CFrame = v7
+    Part.Color = coat
+    Part.Material = SmoothPlastic
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+    Part.Parent = Model
+    v7 = {-1.5, 1.5}
+    local v8 = nil
+    local v9 = nil
+
+    for k, n in v7, v8, v9 do
+        v6 = CFrame.new(n, 3.1, 0)
+        coat_2 = Harlan.coat
+        Part_17 = Instance.new("Part")
+        Part_17.Name = "Arm"
+        Part_17.Anchored = true
+        Part_17.CanCollide = false
+        Part_17.CanQuery = false
+        Part_17.CastShadow = false
+        SmoothPlastic_18 = Enum.Material.SmoothPlastic
+        Part_17.Size = Vector3.new(1, 1.7999999523162842, 1)
+        Part_17.CFrame = v6
+        Part_17.Color = coat_2
+        Part_17.Material = SmoothPlastic_18
+        Smooth_35 = Enum.SurfaceType.Smooth
+        Smooth_36 = Enum.SurfaceType.Smooth
+        Part_17.TopSurface = Smooth_35
+        Part_17.BottomSurface = Smooth_36
+        Part_17.Parent = Model
+        v6 = CFrame.new(n, 1.93, 0)
+        skin = Harlan.skin
+        Part_18 = Instance.new("Part")
+        Part_18.Name = "Hand"
+        Part_18.Anchored = true
+        Part_18.CanCollide = false
+        Part_18.CanQuery = false
+        Part_18.CastShadow = false
+        SmoothPlastic_19 = Enum.Material.SmoothPlastic
+        Part_18.Size = Vector3.new(1, 0.550000011920929, 1)
+        Part_18.CFrame = v6
+        Part_18.Color = skin
+        Part_18.Material = SmoothPlastic_19
+        Smooth_37 = Enum.SurfaceType.Smooth
+        Smooth_38 = Enum.SurfaceType.Smooth
+        Part_18.TopSurface = Smooth_37
+        Part_18.BottomSurface = Smooth_38
+        Part_18.Parent = Model
+
+        if Harlan.rank ~= "sleeve" then
+            v6 = CFrame.new(n, 4, 0)
+            dark_3 = Harlan.dark
+            Part_22 = Instance.new("Part")
+            Part_22.Name = "Strap"
+            Part_22.Anchored = true
+            Part_22.CanCollide = false
+            Part_22.CanQuery = false
+            Part_22.CastShadow = false
+            SmoothPlastic_23 = Enum.Material.SmoothPlastic
+            Part_22.Size = Vector3.new(1.0199999809265137, 0.10000000149011612, 1.0199999809265137)
+            Part_22.CFrame = v6
+            Part_22.Color = dark_3
+            Part_22.Material = SmoothPlastic_23
+            Smooth_45 = Enum.SurfaceType.Smooth
+            Smooth_46 = Enum.SurfaceType.Smooth
+            Part_22.TopSurface = Smooth_45
+            Part_22.BottomSurface = Smooth_46
+            Part_22.Parent = Model
+
+            if Harlan.cuff then
+                v6 = CFrame.new(n, 2.4, 0)
+                cuff = Harlan.cuff
+                Part_23 = Instance.new("Part")
+                Part_23.Name = "Cuff"
+                Part_23.Anchored = true
+                Part_23.CanCollide = false
+                Part_23.CanQuery = false
+                Part_23.CastShadow = false
+                SmoothPlastic_24 = Enum.Material.SmoothPlastic
+                Part_23.Size = Vector3.new(1.0199999809265137, 0.18000000715255737, 1.0199999809265137)
+                Part_23.CFrame = v6
+                Part_23.Color = cuff
+                Part_23.Material = SmoothPlastic_24
+                Smooth_47 = Enum.SurfaceType.Smooth
+                Smooth_48 = Enum.SurfaceType.Smooth
+                Part_23.TopSurface = Smooth_47
+                Part_23.BottomSurface = Smooth_48
+                Part_23.Parent = Model
+            end
+
+            rank(Model, Harlan, n)
+        else
+            v6 = CFrame.new(n, 2.4, 0)
+            Part_19 = Instance.new("Part")
+            Part_19.Name = "Stripe"
+            Part_19.Anchored = true
+            Part_19.CanCollide = false
+            Part_19.CanQuery = false
+            Part_19.CastShadow = false
+            SmoothPlastic_20 = Enum.Material.SmoothPlastic
+            Part_19.Size = Vector3.new(1.0299999713897705, 0.1599999964237213, 1.0299999713897705)
+            Part_19.CFrame = v6
+            Part_19.Color = u14
+            Part_19.Material = SmoothPlastic_20
+            Smooth_39 = Enum.SurfaceType.Smooth
+            Smooth_40 = Enum.SurfaceType.Smooth
+            Part_19.TopSurface = Smooth_39
+            Part_19.BottomSurface = Smooth_40
+            Part_19.Parent = Model
+
+            for m = 1, 3 do
+                v3 = m * 0.1 + 2.44
+                v2 = CFrame.new(n, v3, 0)
+                Part_20 = Instance.new("Part")
+                Part_20.Name = "Stripe"
+                Part_20.Anchored = true
+                Part_20.CanCollide = false
+                Part_20.CanQuery = false
+                Part_20.CastShadow = false
+                SmoothPlastic_21 = Enum.Material.SmoothPlastic
+                Part_20.Size = Vector3.new(1.0299999713897705, 0.05000000074505806, 1.0299999713897705)
+                Part_20.CFrame = v2
+                Part_20.Color = u14
+                Part_20.Material = SmoothPlastic_21
+                Smooth_41 = Enum.SurfaceType.Smooth
+                Smooth_42 = Enum.SurfaceType.Smooth
+                Part_20.TopSurface = Smooth_41
+                Part_20.BottomSurface = Smooth_42
+                Part_20.Parent = Model
+            end
+
+            v6 = (CFrame.new(n, 2.98, -0.52)) * CFrame.Angles(0, 0, 0.7853981633974483)
+            Part_21 = Instance.new("Part")
+            Part_21.Name = "SleeveStar"
+            Part_21.Anchored = true
+            Part_21.CanCollide = false
+            Part_21.CanQuery = false
+            Part_21.CastShadow = false
+            SmoothPlastic_22 = Enum.Material.SmoothPlastic
+            Part_21.Size = Vector3.new(0.1599999964237213, 0.1599999964237213, 0.03999999910593033)
+            Part_21.CFrame = v6
+            Part_21.Color = u14
+            Part_21.Material = SmoothPlastic_22
+            Smooth_43 = Enum.SurfaceType.Smooth
+            Smooth_44 = Enum.SurfaceType.Smooth
+            Part_21.TopSurface = Smooth_43
+            Part_21.BottomSurface = Smooth_44
+            Part_21.Parent = Model
+        end
+    end
+
+    local v10 = CFrame.new(0, 4.62, 0)
+    part(Model, "Head", Vector3.new(1.2200000286102295, 1.2200000286102295, 1.2200000286102295), v10, Harlan.skin:Lerp(u25, 0.85))
+    face(Model, Harlan)
+    headgear(Model, Harlan)
+
+    v7 = CFrame.new(0, 3.68, -0.51)
+    local shirt = Harlan.shirt
+    local Part_2 = Instance.new("Part")
+    Part_2.Name = "Shirt"
+    Part_2.Anchored = true
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CastShadow = false
+    local SmoothPlastic_2 = Enum.Material.SmoothPlastic
+    Part_2.Size = Vector3.new(0.5, 0.6200000047683716, 0.03999999910593033)
+    Part_2.CFrame = v7
+    Part_2.Color = shirt
+    Part_2.Material = SmoothPlastic_2
+    local Smooth_3 = Enum.SurfaceType.Smooth
+    local Smooth_4 = Enum.SurfaceType.Smooth
+    Part_2.TopSurface = Smooth_3
+    Part_2.BottomSurface = Smooth_4
+    Part_2.Parent = Model
+    v7 = CFrame.new(0, 3.62, -0.53)
+    local tie = Harlan.tie
+    local Part_3 = Instance.new("Part")
+    Part_3.Name = "Tie"
+    Part_3.Anchored = true
+    Part_3.CanCollide = false
+    Part_3.CanQuery = false
+    Part_3.CastShadow = false
+    local SmoothPlastic_3 = Enum.Material.SmoothPlastic
+    Part_3.Size = Vector3.new(0.14000000059604645, 0.6000000238418579, 0.03999999910593033)
+    Part_3.CFrame = v7
+    Part_3.Color = tie
+    Part_3.Material = SmoothPlastic_3
+    local Smooth_5 = Enum.SurfaceType.Smooth
+    local Smooth_6 = Enum.SurfaceType.Smooth
+    Part_3.TopSurface = Smooth_5
+    Part_3.BottomSurface = Smooth_6
+    Part_3.Parent = Model
+    v7 = (CFrame.new(0.32, 3.5, -0.52)) * CFrame.Angles(0, 0, 0.3839724354387525)
+    local dark = Harlan.dark
+    local Part_4 = Instance.new("Part")
+    Part_4.Name = "Lapel"
+    Part_4.Anchored = true
+    Part_4.CanCollide = false
+    Part_4.CanQuery = false
+    Part_4.CastShadow = false
+    local SmoothPlastic_4 = Enum.Material.SmoothPlastic
+    Part_4.Size = Vector3.new(0.20000000298023224, 0.949999988079071, 0.03999999910593033)
+    Part_4.CFrame = v7
+    Part_4.Color = dark
+    Part_4.Material = SmoothPlastic_4
+    local Smooth_7 = Enum.SurfaceType.Smooth
+    local Smooth_8 = Enum.SurfaceType.Smooth
+    Part_4.TopSurface = Smooth_7
+    Part_4.BottomSurface = Smooth_8
+    Part_4.Parent = Model
+    v7 = (CFrame.new(-0.32, 3.5, -0.52)) * CFrame.Angles(0, 0, -0.3839724354387525)
+    local dark_2 = Harlan.dark
+    local Part_5 = Instance.new("Part")
+    Part_5.Name = "Lapel"
+    Part_5.Anchored = true
+    Part_5.CanCollide = false
+    Part_5.CanQuery = false
+    Part_5.CastShadow = false
+    local SmoothPlastic_5 = Enum.Material.SmoothPlastic
+    Part_5.Size = Vector3.new(0.20000000298023224, 0.949999988079071, 0.03999999910593033)
+    Part_5.CFrame = v7
+    Part_5.Color = dark_2
+    Part_5.Material = SmoothPlastic_5
+    local Smooth_9 = Enum.SurfaceType.Smooth
+    local Smooth_10 = Enum.SurfaceType.Smooth
+    Part_5.TopSurface = Smooth_9
+    Part_5.BottomSurface = Smooth_10
+    Part_5.Parent = Model
+    v7 = CFrame.new(0.62, 3.72, -0.52)
+    local button = Harlan.button
+    local Part_6 = Instance.new("Part")
+    Part_6.Name = "Collar"
+    Part_6.Anchored = true
+    Part_6.CanCollide = false
+    Part_6.CanQuery = false
+    Part_6.CastShadow = false
+    local SmoothPlastic_6 = Enum.Material.SmoothPlastic
+    Part_6.Size = Vector3.new(0.11999999731779099, 0.11999999731779099, 0.03999999910593033)
+    Part_6.CFrame = v7
+    Part_6.Color = button
+    Part_6.Material = SmoothPlastic_6
+    local Smooth_11 = Enum.SurfaceType.Smooth
+    local Smooth_12 = Enum.SurfaceType.Smooth
+    Part_6.TopSurface = Smooth_11
+    Part_6.BottomSurface = Smooth_12
+    Part_6.Parent = Model
+    v7 = CFrame.new(-0.62, 3.72, -0.52)
+    local button_2 = Harlan.button
+    local Part_7 = Instance.new("Part")
+    Part_7.Name = "Collar"
+    Part_7.Anchored = true
+    Part_7.CanCollide = false
+    Part_7.CanQuery = false
+    Part_7.CastShadow = false
+    local SmoothPlastic_7 = Enum.Material.SmoothPlastic
+    Part_7.Size = Vector3.new(0.11999999731779099, 0.11999999731779099, 0.03999999910593033)
+    Part_7.CFrame = v7
+    Part_7.Color = button_2
+    Part_7.Material = SmoothPlastic_7
+    local Smooth_13 = Enum.SurfaceType.Smooth
+    local Smooth_14 = Enum.SurfaceType.Smooth
+    Part_7.TopSurface = Smooth_13
+    Part_7.BottomSurface = Smooth_14
+    Part_7.Parent = Model
+    v7 = if not Harlan.double then {0} else {-0.3, 0.3}
+    v8 = nil
+    v9 = nil
+
+    for i5, i6 in v7, v8, v9 do
+        for i7 = 0, 2 do
+            v5 = 3.05 - i7 * 0.38
+            v4 = CFrame.new(i6, v5, -0.52)
+
+            part(Model, "Button", Vector3.new(0.12999999523162842, 0.12999999523162842, 0.05000000074505806), v4, Harlan.button, Enum.PartType.Ball)
+        end
+    end
+
+    v7 = {
+        fromRGB(178, 34, 52),
+        fromRGB(31, 58, 147),
+        fromRGB(224, 177, 58),
+        fromRGB(46, 125, 50),
+        fromRGB(242, 242, 242),
+        fromRGB(123, 31, 42),
+        fromRGB(21, 101, 192),
+        fromRGB(255, 213, 79),
+        (fromRGB(0, 137, 123)),
+    }
+
+    for i8 = 0, 2 do
+        for i9 = 0, 2 do
+            v1 = CFrame.new(-0.38 - i9 * 0.15, 3.3 - i8 * 0.08, -0.52)
+            v2 = v7[i8 * 3 + i9 + 1]
+            Part_8 = Instance.new("Part")
+            Part_8.Name = "Ribbon"
+            Part_8.Anchored = true
+            Part_8.CanCollide = false
+            Part_8.CanQuery = false
+            Part_8.CastShadow = false
+            SmoothPlastic_8 = Enum.Material.SmoothPlastic
+            Part_8.Size = Vector3.new(0.15000000596046448, 0.07999999821186066, 0.029999999329447746)
+            Part_8.CFrame = v1
+            Part_8.Color = v2
+            Part_8.Material = SmoothPlastic_8
+            Smooth_15 = Enum.SurfaceType.Smooth
+            Smooth_16 = Enum.SurfaceType.Smooth
+            Part_8.TopSurface = Smooth_15
+            Part_8.BottomSurface = Smooth_16
+            Part_8.Parent = Model
+        end
+    end
+
+    if Harlan.badge == "wings" then
+        v8 = CFrame.new(-0.53, 3.48, -0.52)
+        v7 = Instance.new("Part")
+        v7.Name = "Wings"
+        v7.Anchored = true
+        v7.CanCollide = false
+        v7.CanQuery = false
+        v7.CastShadow = false
+        local SmoothPlastic_9 = Enum.Material.SmoothPlastic
+        v7.Size = Vector3.new(0.5600000023841858, 0.07000000029802322, 0.029999999329447746)
+        v7.CFrame = v8
+        v7.Color = u8
+        v7.Material = SmoothPlastic_9
+        local Smooth_17 = Enum.SurfaceType.Smooth
+        local Smooth_18 = Enum.SurfaceType.Smooth
+        v7.TopSurface = Smooth_17
+        v7.BottomSurface = Smooth_18
+        v7.Parent = Model
+        v8 = CFrame.new(-0.53, 3.5, -0.53)
+        local Part_9 = Instance.new("Part")
+        Part_9.Name = "WingsShield"
+        Part_9.Anchored = true
+        Part_9.CanCollide = false
+        Part_9.CanQuery = false
+        Part_9.CastShadow = false
+        local SmoothPlastic_10 = Enum.Material.SmoothPlastic
+        Part_9.Size = Vector3.new(0.10000000149011612, 0.11999999731779099, 0.029999999329447746)
+        Part_9.CFrame = v8
+        Part_9.Color = u8
+        Part_9.Material = SmoothPlastic_10
+        local Smooth_19 = Enum.SurfaceType.Smooth
+        local Smooth_20 = Enum.SurfaceType.Smooth
+        Part_9.TopSurface = Smooth_19
+        Part_9.BottomSurface = Smooth_20
+        Part_9.Parent = Model
+    elseif Harlan.badge == "trident" then
+        v8 = CFrame.new(-0.53, 3.45, -0.52)
+        local Part_10 = Instance.new("Part")
+        Part_10.Name = "Trident"
+        Part_10.Anchored = true
+        Part_10.CanCollide = false
+        Part_10.CanQuery = false
+        Part_10.CastShadow = false
+        local SmoothPlastic_11 = Enum.Material.SmoothPlastic
+        Part_10.Size = Vector3.new(0.5400000214576721, 0.05999999865889549, 0.029999999329447746)
+        Part_10.CFrame = v8
+        Part_10.Color = u14
+        Part_10.Material = SmoothPlastic_11
+        local Smooth_21 = Enum.SurfaceType.Smooth
+        local Smooth_22 = Enum.SurfaceType.Smooth
+        Part_10.TopSurface = Smooth_21
+        Part_10.BottomSurface = Smooth_22
+        Part_10.Parent = Model
+        v8 = CFrame.new(-0.53, 3.5, -0.53)
+        local Part_11 = Instance.new("Part")
+        Part_11.Name = "Trident"
+        Part_11.Anchored = true
+        Part_11.CanCollide = false
+        Part_11.CanQuery = false
+        Part_11.CastShadow = false
+        local SmoothPlastic_12 = Enum.Material.SmoothPlastic
+        Part_11.Size = Vector3.new(0.05000000074505806, 0.25999999046325684, 0.029999999329447746)
+        Part_11.CFrame = v8
+        Part_11.Color = u14
+        Part_11.Material = SmoothPlastic_12
+        local Smooth_23 = Enum.SurfaceType.Smooth
+        local Smooth_24 = Enum.SurfaceType.Smooth
+        Part_11.TopSurface = Smooth_23
+        Part_11.BottomSurface = Smooth_24
+        Part_11.Parent = Model
+        v8 = CFrame.new(-0.53, 3.58, -0.53)
+        local Part_12 = Instance.new("Part")
+        Part_12.Name = "Trident"
+        Part_12.Anchored = true
+        Part_12.CanCollide = false
+        Part_12.CanQuery = false
+        Part_12.CastShadow = false
+        local SmoothPlastic_13 = Enum.Material.SmoothPlastic
+        Part_12.Size = Vector3.new(0.20000000298023224, 0.05000000074505806, 0.029999999329447746)
+        Part_12.CFrame = v8
+        Part_12.Color = u14
+        Part_12.Material = SmoothPlastic_13
+        local Smooth_25 = Enum.SurfaceType.Smooth
+        local Smooth_26 = Enum.SurfaceType.Smooth
+        Part_12.TopSurface = Smooth_25
+        Part_12.BottomSurface = Smooth_26
+        Part_12.Parent = Model
+    elseif Harlan.badge == "marks" then
+        v8 = CFrame.new(-0.45, 2.98, -0.52)
+        local Part_13 = Instance.new("Part")
+        Part_13.Name = "Marks"
+        Part_13.Anchored = true
+        Part_13.CanCollide = false
+        Part_13.CanQuery = false
+        Part_13.CastShadow = false
+        local SmoothPlastic_14 = Enum.Material.SmoothPlastic
+        Part_13.Size = Vector3.new(0.11999999731779099, 0.1599999964237213, 0.029999999329447746)
+        Part_13.CFrame = v8
+        Part_13.Color = u8
+        Part_13.Material = SmoothPlastic_14
+        local Smooth_27 = Enum.SurfaceType.Smooth
+        local Smooth_28 = Enum.SurfaceType.Smooth
+        Part_13.TopSurface = Smooth_27
+        Part_13.BottomSurface = Smooth_28
+        Part_13.Parent = Model
+        v8 = CFrame.new(-0.62, 2.98, -0.52)
+        local Part_14 = Instance.new("Part")
+        Part_14.Name = "Marks"
+        Part_14.Anchored = true
+        Part_14.CanCollide = false
+        Part_14.CanQuery = false
+        Part_14.CastShadow = false
+        local SmoothPlastic_15 = Enum.Material.SmoothPlastic
+        Part_14.Size = Vector3.new(0.11999999731779099, 0.1599999964237213, 0.029999999329447746)
+        Part_14.CFrame = v8
+        Part_14.Color = u8
+        Part_14.Material = SmoothPlastic_15
+        local Smooth_29 = Enum.SurfaceType.Smooth
+        local Smooth_30 = Enum.SurfaceType.Smooth
+        Part_14.TopSurface = Smooth_29
+        Part_14.BottomSurface = Smooth_30
+        Part_14.Parent = Model
+    end
+
+    if Harlan.plate then
+        v8 = CFrame.new(0.52, 3.24, -0.52)
+        local Part_15 = Instance.new("Part")
+        Part_15.Name = "NamePlate"
+        Part_15.Anchored = true
+        Part_15.CanCollide = false
+        Part_15.CanQuery = false
+        Part_15.CastShadow = false
+        local SmoothPlastic_16 = Enum.Material.SmoothPlastic
+        Part_15.Size = Vector3.new(0.4000000059604645, 0.10000000149011612, 0.029999999329447746)
+        Part_15.CFrame = v8
+        Part_15.Color = u25
+        Part_15.Material = SmoothPlastic_16
+        local Smooth_31 = Enum.SurfaceType.Smooth
+        local Smooth_32 = Enum.SurfaceType.Smooth
+        Part_15.TopSurface = Smooth_31
+        Part_15.BottomSurface = Smooth_32
+        Part_15.Parent = Model
+    end
+
+    if Harlan.belt then
+        v6 = CFrame.new(0, 2.18, 0)
+        part(Model, "Belt", Vector3.new(2.0399999618530273, 0.18000000715255737, 1.0399999618530273), v6, fromRGB(74, 44, 26))
+
+        v8 = CFrame.new(0, 2.18, -0.54)
+        local Part_16 = Instance.new("Part")
+        Part_16.Name = "Buckle"
+        Part_16.Anchored = true
+        Part_16.CanCollide = false
+        Part_16.CanQuery = false
+        Part_16.CastShadow = false
+        local SmoothPlastic_17 = Enum.Material.SmoothPlastic
+        Part_16.Size = Vector3.new(0.2199999988079071, 0.20000000298023224, 0.05000000074505806)
+        Part_16.CFrame = v8
+        Part_16.Color = u14
+        Part_16.Material = SmoothPlastic_17
+        local Smooth_33 = Enum.SurfaceType.Smooth
+        local Smooth_34 = Enum.SurfaceType.Smooth
+        Part_16.TopSurface = Smooth_33
+        Part_16.BottomSurface = Smooth_34
+        Part_16.Parent = Model
+    end
+
+    Model.PrimaryPart = Model:FindFirstChild("Torso")
+    Model.Parent = a1
+
+    return Model
+end
+
+return u2

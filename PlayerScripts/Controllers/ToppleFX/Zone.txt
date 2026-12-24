@@ -1,0 +1,317 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ToppleFX.Zone
+-- Decompile time: 10.10 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("RunService")
+
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local ToppleSpec = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("ToppleSpec"))
+local u44 = require(script.Parent.Parent:WaitForChild("GFXBudget"))
+local u47 = {6, 11}
+local u55 = Color3.fromRGB(255, 168, 40)
+local u60 = Color3.fromRGB(220, 50, 35)
+local v1 = {}
+local u62 = {}
+local u63 = nil
+local u65 = RaycastParams.new()
+u65.FilterType = Enum.RaycastFilterType.Include
+
+local function piece(a1, a2, a3, a4, a5)
+    -- Line: 24
+    -- types: a1: userdata, a2: vector, a3: userdata, a4: userdata, a5: number
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    Part.Size = a2
+    Part.CFrame = a3
+    Part.Color = a4
+    Part.Transparency = a5
+    Part.Material = SmoothPlastic
+    Part.Parent = a1
+
+    return Part
+end
+
+local function draw(a1)
+    -- Line: 32
+    -- upvalues: u65 (val), u44 (val), GamePause (val), u55 (val), u60 (val), u62 (val)
+    -- types: a1: userdata
+    local v1 = a1:GetAttribute("ToppleDir")
+    local v2 = a1:GetAttribute("ToppleFrom")
+    local v3 = a1:GetAttribute("ToppleLen")
+    local Attribute = a1:GetAttribute("ToppleWidth")
+
+    if typeof(v1) == "Vector3"
+        and typeof(v2) == "Vector3"
+        and type(v3) == "number"
+        and type(Attribute) == "number" then
+        local Part, SmoothPlastic, SmoothPlastic_2, SmoothPlastic_3, SmoothPlastic_4, TextLabel, Y, band, v4, v5, v6,
+            v7, v8, v9, v10, v11, v12
+        local ClientFX = workspace:FindFirstChild("ClientFX") or Instance.new("Folder")
+        local _workspace = workspace
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = _workspace
+        local Folder = Instance.new("Folder")
+        Folder.Name = "ToppleZone_" .. a1.Name
+        Folder.Parent = ClientFX
+        local v13 = workspace:FindFirstChild("Map")
+        u65.FilterDescendantsInstances = {
+            workspace.Terrain,
+            v13 and v13:FindFirstChild("Ground") or workspace.Terrain,
+        }
+        v13 = u44.Low()
+        local v14 = {model = a1, folder = Folder}
+        v14.band = {}
+        v14.mid = v2 + v1 * v3 / 2
+        v14.nextCreak = GamePause.Now() + 2
+        local v15 = math.ceil(v3 / 22)
+        local v16 = v15 - 1
+
+        for i = 0, v16 do
+            v6 = v2 + v1 * ((i + 0.5) * v3 / v15)
+            v5 = workspace:Raycast(Vector3.new(v6.X, v2.Y + 60, v6.Z), Vector3.new(0, -120, 0), u65)
+            Y = if not v5 then v2.Y else v5.Position.Y
+            v7 = Y + 0.25
+            v5 = CFrame.lookAt(Vector3.new(v6.X, v7, v6.Z), Vector3.new(v6.X, v7, v6.Z) + v1)
+            band = v14.band
+            v11 = Vector3.new(Attribute, 0.2, v3 / v15 + 0.2)
+            v10 = Instance.new("Part")
+            v10.Anchored = true
+            v10.CanCollide = false
+            v10.CanQuery = false
+            v10.CanTouch = false
+            v10.CastShadow = false
+            SmoothPlastic = Enum.Material.SmoothPlastic
+            v10.Size = v11
+            v10.CFrame = v5
+            v10.Color = u55
+            v10.Transparency = 0.72
+            v10.Material = SmoothPlastic
+            v10.Parent = Folder
+
+            table.insert(band, v10)
+
+            v8 = Vector3.new(1.2, 0.25, v3 / v15 + 0.2)
+            v9 = v5 * CFrame.new(-Attribute / 2, 0.02, 0)
+            v7 = Instance.new("Part")
+            v7.Anchored = true
+            v7.CanCollide = false
+            v7.CanQuery = false
+            v7.CanTouch = false
+            v7.CastShadow = false
+            SmoothPlastic_2 = Enum.Material.SmoothPlastic
+            v7.Size = v8
+            v7.CFrame = v9
+            v7.Color = u60
+            v7.Transparency = 0.25
+            v7.Material = SmoothPlastic_2
+            v7.Parent = Folder
+            v8 = Vector3.new(1.2, 0.25, v3 / v15 + 0.2)
+            v9 = v5 * CFrame.new(Attribute / 2, 0.02, 0)
+            v6 = Instance.new("Part")
+            v6.Anchored = true
+            v6.CanCollide = false
+            v6.CanQuery = false
+            v6.CanTouch = false
+            v6.CastShadow = false
+            SmoothPlastic_3 = Enum.Material.SmoothPlastic
+            v6.Size = v8
+            v6.CFrame = v9
+            v6.Color = u60
+            v6.Transparency = 0.25
+            v6.Material = SmoothPlastic_3
+            v6.Parent = Folder
+
+            if not v13 then
+                for j = -1, 1, 2 do
+                    v11 = Vector3.new(1.4, 0.25, Attribute * 0.42)
+                    v12 = v5 * CFrame.new(j * Attribute * 0.16, 0.03, 0)
+                        * CFrame.Angles(0, j * -0.8726646259971648, 0)
+                    Part = Instance.new("Part")
+                    Part.Anchored = true
+                    Part.CanCollide = false
+                    Part.CanQuery = false
+                    Part.CanTouch = false
+                    Part.CastShadow = false
+                    SmoothPlastic_4 = Enum.Material.SmoothPlastic
+                    Part.Size = v11
+                    Part.CFrame = v12
+                    Part.Color = u60
+                    Part.Transparency = 0.35
+                    Part.Material = SmoothPlastic_4
+                    Part.Parent = Folder
+                end
+            end
+
+            if i == v15 - 1 then
+                v5 = Instance.new("BillboardGui")
+                v5.Size = (UDim2.fromOffset(240, 46))
+                v5.StudsOffsetWorldSpace = Vector3.new(0, 14, 0)
+                v5.MaxDistance = 1100
+                v5.LightInfluence = 0
+                v5.AlwaysOnTop = true
+                TextLabel = Instance.new("TextLabel")
+                v9 = UDim2.fromScale(1, 1)
+                v10 = Color3.fromRGB(20, 16, 10)
+                TextLabel.Size = v9
+                TextLabel.BackgroundColor3 = v10
+                TextLabel.BackgroundTransparency = 0.35
+                TextLabel.Font = Enum.Font.GothamBlack
+                TextLabel.TextScaled = true
+                TextLabel.TextColor3 = u55
+                TextLabel.Text = "UNSTABLE TOWER\nCOLLAPSE ZONE"
+                TextLabel.Parent = v5
+                v5.Adornee = v14.band[#v14.band]
+                v5.Parent = Folder
+            end
+        end
+
+        local Highlight = Instance.new("Highlight")
+        Highlight.Adornee = v4
+        Highlight.FillColor = u55
+        Highlight.FillTransparency = 0.85
+        Highlight.OutlineColor = u55
+        Highlight.OutlineTransparency = 0.15
+        Highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+        Highlight.Parent = Folder
+        u62[v4] = v14
+    end
+end
+
+local function clear(a1) -- Line: 79; upvalues: u62 (val); types: a1: userdata
+    local v1 = u62[a1]
+
+    if v1 then
+        v1.folder:Destroy()
+
+        u62[a1] = nil
+    end
+end
+
+local function tick() -- Line: 87; upvalues: GamePause (val), u62 (val), u47 (val), u63 (ref), ToppleSpec (val)
+    local v1, v2, v3, v4
+    local CurrentCamera = workspace.CurrentCamera
+    local v5 = GamePause.Now()
+    local v6 = math.sin(v5 * 4) * 0.14 + 0.62
+    local v7 = nil
+    local v8 = nil
+
+    for i, j in u62, v7, v8 do
+        if i.Parent then
+            v4 = nil
+
+            for k, n in j.band, v4 do
+                n.Transparency = v6
+            end
+
+            if CurrentCamera and j.nextCreak <= v5 then
+                v4 = v5 + u47[1]
+                v1 = math.random()
+                v2 = u47[2]
+                j.nextCreak = v4 + v1 * (v2 - u47[1])
+
+                if (CurrentCamera.CFrame.Position - j.mid).Magnitude < 700 then
+                    u63(ToppleSpec.SOUND.Creak, j.mid + Vector3.new(0, 60, 0), 1.6, 0.45 + math.random() * 0.15, 10)
+                end
+            end
+        else
+            v3 = u62[i]
+
+            if v3 then
+                v3.folder:Destroy()
+
+                u62[i] = nil
+            end
+        end
+    end
+end
+
+local function watch(a1) -- Line: 106; upvalues: u62 (val), draw (val); types: a1: userdata
+    (a1:GetAttributeChangedSignal("ToppleDir")):Connect(function()
+        -- Line: 107
+        -- upvalues: a1 (val), u62 (upval), draw (upval)
+        local v1 = u62[a1]
+
+        if v1 then
+            v1.folder:Destroy()
+
+            u62[a1] = nil
+        end
+
+        if a1:GetAttribute("ToppleDir") ~= nil then
+            draw(a1)
+        end
+    end)
+
+    if a1:GetAttribute("ToppleDir") ~= nil then
+        draw(a1)
+    end
+end
+
+function v1.Clear() -- Line: 114; upvalues: u62 (val)
+    local v1
+    local v2 = 0
+    local v3 = nil
+    local v4 = nil
+
+    for i in u62, v3, v4 do
+        v1 = u62[i]
+
+        if v1 then
+            v1.folder:Destroy()
+
+            u62[i] = nil
+        end
+
+        v2 = v2 + 1
+    end
+
+    return v2
+end
+
+function v1.Init(a1) -- Line: 120; upvalues: u63 (ref), watch (val), GamePause (val), u62 (val), tick (val)
+    u63 = a1
+    task.spawn(function() -- Line: 122; upvalues: watch (upval)
+        local Environment = workspace:WaitForChild("Map"):WaitForChild("Environment")
+
+        local function hook(a1) -- Line: 125; upvalues: watch (upval); types: a1: userdata
+            for i, j in a1:GetChildren() do
+                watch(j)
+            end
+
+            a1.ChildAdded:Connect(watch)
+        end
+
+        local Buildings = Environment:FindFirstChild("Buildings")
+
+        if Buildings then
+            for i, j in Buildings:GetChildren() do
+                watch(j)
+            end
+
+            Buildings.ChildAdded:Connect(watch)
+        end
+
+        Environment.ChildAdded:Connect(function(a1) -- Line: 131; upvalues: watch (upval)
+            if a1.Name == "Buildings" then
+                for i, j in a1:GetChildren() do
+                    watch(j)
+                end
+
+                a1.ChildAdded:Connect(watch)
+            end
+        end)
+    end)
+
+    GamePause.Heartbeat:Connect(function() -- Line: 133; upvalues: u62 (upval), tick (upval)
+        if next(u62) then
+            tick()
+        end
+    end)
+end
+
+return v1

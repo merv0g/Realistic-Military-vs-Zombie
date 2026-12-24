@@ -1,0 +1,333 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.FirstHints
+-- Decompile time: 8.24 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Parent = script.Parent
+local HintConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("HintConfig"))
+local TutorialGate = require(ReplicatedStorage.Modules:WaitForChild("TutorialGate"))
+local CinematicGate = require((Parent:WaitForChild("CinematicController")):WaitForChild("CinematicGate"))
+local u70 = require(script:WaitForChild("Card"))
+local Context = require(script:WaitForChild("Context"))
+local Rules = require(script:WaitForChild("Rules"))
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u87 = nil
+local u88 = nil
+local u89 = {}
+local u90 = nil
+local u91 = (-1 / 0)
+local u92 = (1 / 0)
+
+local function seen() -- Line: 36; upvalues: u89 (val), LocalPlayer (val)
+    local v1 = table.clone(u89)
+
+    for i in string.gmatch(LocalPlayer:GetAttribute("SeenHints") or "", "[^,]+") do
+        v1[i] = true
+    end
+
+    return v1
+end
+
+local function send(a1, a2) -- Line: 42; upvalues: u88 (ref); types: a1: string
+    if u88 then
+        u88:FireServer(a1, a2)
+    end
+end
+
+local function log(a1)
+    -- Line: 46
+    -- upvalues: RunService (val), LocalPlayer (val), GamePause (val)
+    -- types: a1: string
+    if RunService:IsStudio() then
+        LocalPlayer:SetAttribute("HintsLog", (LocalPlayer:GetAttribute("HintsLog") or "") .. (("%s@%.1f,"):format(a1, (GamePause.ServerNow()) % 10000)))
+    end
+end
+
+local function blocked() -- Line: 52; upvalues: LocalPlayer (val), CinematicGate (val), TutorialGate (val)
+    if LocalPlayer:GetAttribute("OfferModal") == true or LocalPlayer:GetAttribute("TourActive") == true then
+        return true
+    end
+
+    if LocalPlayer:GetAttribute("SeenHints") ~= nil and LocalPlayer:GetAttribute("DataLoaded") == true then
+        if CinematicGate.Active() then
+            return true
+        end
+
+        if TutorialGate.Active(LocalPlayer) and LocalPlayer:GetAttribute("TutorialStage") ~= "Done" then
+            return true
+        end
+
+        local LoadingScreen = LocalPlayer.PlayerGui:FindFirstChild("LoadingScreen")
+
+        if LoadingScreen and LoadingScreen.Enabled then
+            return true
+        end
+
+        local Attribute = LocalPlayer:GetAttribute("HubState")
+        local v1 = false
+
+        if Attribute ~= "Deployed" then
+            v1 = Attribute ~= "WarRoom"
+        end
+
+        return v1
+    end
+
+    return true
+end
+
+local function finish() -- Line: 64; upvalues: u90 (ref), u87 (ref), u91 (ref)
+    if u90 and not u90.marked then
+        u90 = nil
+        u87.Hide()
+
+        return
+    end
+
+    u90 = nil
+    u91 = os.clock()
+
+    u87.Hide()
+end
+
+local function step()
+    -- Line: 75
+    -- upvalues: u89 (val), LocalPlayer (val), HintConfig (val), blocked (val), u92 (ref), u90 (ref), u87 (ref)
+    -- upvalues: u91 (ref), Context (val), Rules (val), u88 (ref), RunService (val), GamePause (val)
+    local v1 = table.clone(u89)
+
+    for i in string.gmatch(LocalPlayer:GetAttribute("SeenHints") or "", "[^,]+") do
+        v1[i] = true
+    end
+
+    if not v1[HintConfig.OFF] and not blocked() then
+        local v2 = os.clock()
+        u92 = math.min(u92, v2)
+        local v3 = Context.Get()
+
+        u87.Next(Rules.Next(v3))
+
+        if u90 and Rules.HubOnly[u90.id] and not v3.hub then
+            if u90 and not u90.marked then
+                u90 = nil
+                u87.Hide()
+
+                return
+            end
+
+            u90 = nil
+            u91 = os.clock()
+
+            u87.Hide()
+
+            return
+        end
+
+        if not u90 then
+            if not (v2 - u91 < 18) and not (v2 - u92 < 4) then
+                local v4, v5
+
+                for j, k in HintConfig.Order do
+                    if not v1[k] and Rules.Fits(k, v3, v1) then
+                        v5 = HintConfig.Hints[k]
+                        u90 = {marked = false, id = k, at = v2}
+
+                        u87.Show(v5.Title, Rules.Keys(v5.Text))
+
+                        if RunService:IsStudio() then
+                            v4 = (GamePause.ServerNow()) % 10000
+                            LocalPlayer:SetAttribute("HintsLog", (LocalPlayer:GetAttribute("HintsLog") or "") .. (("%s@%.1f,"):format(k, v4)))
+                        end
+
+                        return
+                    end
+                end
+
+                return
+            end
+
+            return
+        end
+
+        if not u90.marked then
+            local v6 = v2 - u90.at
+
+            if v6 >= 3 then
+                v6 = u90
+                local id = u90.id
+                v6.marked = true
+                u89[id] = true
+                local id_2 = u90.id
+
+                if u88 then
+                    u88:FireServer("Seen", id_2)
+                end
+            end
+        end
+
+        if 14 <= v2 - u90.at then
+            if u90 and not u90.marked then
+                u90 = nil
+                u87.Hide()
+
+                return
+            end
+
+            u90 = nil
+            u91 = os.clock()
+
+            u87.Hide()
+        end
+
+        return
+    end
+
+    u92 = (1 / 0)
+
+    if u90 then
+        if not u90 or u90.marked then
+            u90 = nil
+            u91 = os.clock()
+        else
+            u90 = nil
+        end
+
+        u87.Hide()
+    end
+
+    u87.Next(nil)
+end
+
+local u99 = 0
+
+function v1.Flash(a1, a2)
+    -- Line: 109
+    -- upvalues: HintConfig (val), u87 (ref), u89 (val), LocalPlayer (val), u90 (ref), u91 (ref), u99 (ref), Rules (val)
+    -- types: a1: string, a2: number?
+    local v1 = HintConfig.Hints[a1]
+
+    if v1 and u87 then
+        local v2 = table.clone(u89)
+
+        for i in string.gmatch(LocalPlayer:GetAttribute("SeenHints") or "", "[^,]+") do
+            v2[i] = true
+        end
+
+        if not v2[HintConfig.OFF] then
+            if u90 then
+                if not u90 or u90.marked then
+                    u90 = nil
+                    u91 = os.clock()
+                else
+                    u90 = nil
+                end
+
+                u87.Hide()
+            end
+
+            u99 = u99 + 1
+            local u46 = u99
+
+            u87.Show(v1.Title, Rules.Keys(v1.Text))
+
+            task.delay(
+                a2 or 14,
+                function() -- Line: 116; upvalues: u99 (upval), u46 (val), u90 (upval), u87 (upval)
+                    if u99 == u46 and not u90 then
+                        u87.Hide()
+                    end
+                end
+            )
+        end
+    end
+end
+
+function v1.Init(a1, a2)
+    -- Line: 119
+    -- upvalues: Context (val), u87 (ref), u70 (val), u90 (ref), u89 (val), u88 (ref), u91 (ref), HintConfig (val)
+    -- upvalues: ReplicatedStorage (val), LocalPlayer (val), step (val)
+    Context.Init(a1, a2)
+
+    u87 = u70.Build(
+        function() -- Line: 121; upvalues: u90 (upval), u89 (upval), u88 (upval), u87 (upval), u91 (upval)
+            if u90 and not u90.marked then
+                local v1 = u90
+                local v2 = u89
+                local id = u90.id
+                v1.marked = true
+                v2[id] = true
+                local id_2 = u90.id
+
+                if u88 then
+                    u88:FireServer("Seen", id_2)
+                end
+            end
+
+            if u90 and not u90.marked then
+                u90 = nil
+                u87.Hide()
+
+                return
+            end
+
+            u90 = nil
+            u91 = os.clock()
+
+            u87.Hide()
+        end,
+        function()
+            -- Line: 124
+            -- upvalues: u89 (upval), HintConfig (upval), u88 (upval), u90 (upval), u87 (upval), u91 (upval)
+            u89[HintConfig.OFF] = true
+
+            if u88 then
+                u88:FireServer("Tips", false)
+            end
+
+            if u90 then
+                u90.marked = true
+            end
+
+            if not u90 or u90.marked then
+                u90 = nil
+                u91 = os.clock()
+            else
+                u90 = nil
+            end
+
+            u87.Hide()
+            u87.Next(nil)
+        end
+    )
+    task.spawn(function() -- Line: 131; upvalues: u88 (upval), ReplicatedStorage (upval)
+        u88 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("HintRequest")
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("SeenHints")):Connect(function()
+        -- Line: 134
+        -- upvalues: LocalPlayer (upval), HintConfig (upval), u89 (upval)
+        if not string.find(LocalPlayer:GetAttribute("SeenHints") or "", HintConfig.OFF, 1, true) then
+            u89[HintConfig.OFF] = nil
+        end
+    end)
+
+    task.spawn(function() -- Line: 137; upvalues: step (upval)
+        local err, success
+
+        while true do
+            task.wait(0.5)
+
+            success, err = pcall(step)
+
+            if not success then
+                warn("[FirstHints] " .. tostring(err))
+                task.wait(5)
+            end
+        end
+    end)
+end
+
+return v1

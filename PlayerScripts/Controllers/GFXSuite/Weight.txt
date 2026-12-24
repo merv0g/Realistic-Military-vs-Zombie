@@ -1,0 +1,157 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXSuite.Weight
+-- Decompile time: 5.03 ms
+
+local register
+local RunService = game:GetService("RunService")
+local u5 = {JLTV = true, AbramsTank = true}
+local v1 = {}
+local u7 = {}
+local u8 = nil
+
+function register(a1, a2)
+    -- Line: 21
+    -- upvalues: u7 (val), u5 (val), register (val)
+    -- types: a1: userdata, a2: number?
+    if a1:IsA("Model") and not u7[a1] and not u5[a1:GetAttribute("ConfigKey")] then
+        local HumanoidRootPart = a1:FindFirstChild("HumanoidRootPart")
+        local RootWeld = HumanoidRootPart and HumanoidRootPart:FindFirstChild("RootWeld")
+
+        if HumanoidRootPart and RootWeld then
+            u7[a1] = {
+                vel = Vector3.new(0, 0, 0),
+                lastV = Vector3.new(0, 0, 0),
+                acc = Vector3.new(0, 0, 0),
+                p = 0,
+                vp = 0,
+                r = 0,
+                vr = 0,
+                rest = true,
+                root = HumanoidRootPart,
+                weld = RootWeld,
+                c0 = RootWeld.C0,
+                lastP = HumanoidRootPart.Position,
+                seed = math.random() * 50,
+            }
+            return
+        end
+
+        if (a2 or 0) < 6 and a1:FindFirstChild("Chassis") then
+            task.delay(0.5, register, a1, (a2 or 0) + 1)
+        end
+    end
+end
+
+local function step(a1) -- Line: 32; upvalues: u8 (ref), u7 (val); types: a1: number
+    local CFrame_2, acc, v1, v2, v3, v4, v5, v6, vel, vel_2, vel_3, vp, vr
+
+    if a1 <= 0 then
+        return
+    end
+
+    local v7 = math.min(a1, 0.05)
+    local CurrentCamera = workspace.CurrentCamera
+    local Position = if not CurrentCamera then
+        Vector3.new(0, 0, 0)
+    else
+        CurrentCamera.CFrame.Position
+    local v8 = u8.Off()
+    local v9 = os.clock()
+    local v10 = nil
+    local v11 = nil
+
+    for i, j in u7, v10, v11 do
+        if not i.Parent then
+            u7[i] = nil
+        elseif j.weld.Parent then
+            CFrame_2 = j.root.CFrame
+
+            if v8 then
+                if not j.rest then
+                    j.weld.C0 = j.c0
+                    j.rest = true
+                    j.p = 0
+                    j.vp = 0
+                    j.r = 0
+                    j.vr = 0
+                end
+
+                j.lastP = CFrame_2.Position
+                j.vel = Vector3.new(0, 0, 0)
+                j.lastV = Vector3.new(0, 0, 0)
+            elseif not (220 < (CFrame_2.Position - Position).Magnitude) then
+                j.rest = false
+                vel = (CFrame_2.Position - j.lastP) / v7
+                j.lastP = CFrame_2.Position
+
+                if 120 < vel.Magnitude then
+                    vel = j.vel
+                end
+
+                vel_2 = j.vel
+                v3 = vel - j.vel
+                v5 = v7 * 9
+                j.vel = vel_2 + v3 * math.min(1, v5)
+                vel_3 = j.vel
+                v1 = (vel_3 - j.lastV) / v7
+                j.lastV = vel_3
+                acc = j.acc
+                v4 = v1 - j.acc
+                v6 = v7 * 7
+                j.acc = acc + v4 * math.min(1, v6)
+                v2 = j.acc:Dot(CFrame_2.LookVector)
+                v3 = j.acc:Dot(CFrame_2.RightVector)
+                v1 = math.clamp(v2 * 0.0045, -0.06, 0.06)
+                v2 = math.clamp(v3 * 0.0035, -0.06, 0.06)
+                vp = j.vp
+                v6 = (v1 - j.p) * 70
+                j.vp = vp + (v6 - j.vp * 8.5) * v7
+                j.p = j.p + j.vp * v7
+                vr = j.vr
+                v6 = (v2 - j.r) * 70
+                j.vr = vr + (v6 - j.vr * 8.5) * v7
+                j.r = j.r + j.vr * v7
+                v2 = math.min(1, (Vector3.new(vel_3.X, 0, vel_3.Z)).Magnitude / 25)
+                v3 = math.noise(v9 * 3.1, j.seed) * 0.07 * v2
+                v1 = math.noise(v9 * 4.3, j.seed + 9) * 0.008 * v2
+                j.weld.C0 = j.c0 * CFrame.new(0, v3, 0)
+                    * CFrame.Angles(j.p + v1, 0, j.r - v1 * 0.6)
+            else
+                if not j.rest then
+                    j.weld.C0 = j.c0
+                    j.rest = true
+                    j.p = 0
+                    j.vp = 0
+                    j.r = 0
+                    j.vr = 0
+                end
+
+                j.lastP = CFrame_2.Position
+                j.vel = Vector3.new(0, 0, 0)
+                j.lastV = Vector3.new(0, 0, 0)
+            end
+        else
+            u7[i] = nil
+        end
+    end
+end
+
+function v1.Init(a1) -- Line: 77; upvalues: u8 (ref), register (val), u7 (val), RunService (val), step (val)
+    u8 = a1
+    local Units = workspace:WaitForChild("Units")
+
+    for i, j in Units:GetChildren() do
+        register(j)
+    end
+
+    Units.ChildAdded:Connect(function(a1) -- Line: 81; upvalues: register (upval)
+        register(a1)
+    end)
+
+    Units.ChildRemoved:Connect(function(a1) -- Line: 82; upvalues: u7 (upval)
+        u7[a1] = nil
+    end)
+
+    RunService.PreSimulation:Connect(step)
+end
+
+return v1

@@ -1,0 +1,360 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.Barracks.Inspect
+-- Decompile time: 14.72 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Parent = script.Parent.Parent
+local UI = require(Parent:WaitForChild("UI"))
+local WarData = require(Parent:WaitForChild("WarData"))
+local Units = require((Parent:WaitForChild("CarrierView")):WaitForChild("Units"))
+local Stats = require(script.Parent:WaitForChild("Stats"))
+local RosterConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("RosterConfig"))
+local RosterRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("RosterRequest")
+local C = UI.C
+local LocalPlayer = Players.LocalPlayer
+local v1 = {}
+
+local function roster() -- Line: 25; upvalues: HttpService (val), LocalPlayer (val)
+    local success, err = pcall(function() -- Line: 26; upvalues: HttpService (upval), LocalPlayer (upval)
+        return HttpService:JSONDecode((LocalPlayer:GetAttribute("Roster")) or "[]")
+    end)
+
+    if success and type(err) == "table" then
+        return err
+    end
+
+    return {}
+end
+
+local function pct(a1) -- Line: 30; types: a1: number
+    return ("+%d%%"):format((math.floor((a1 - 1) * 100 + 0.5)))
+end
+
+function v1.Build(a1, a2, a3)
+    -- Line: 34
+    -- upvalues: UI (val), C (val), Parent (val), Stats (val), Units (val), roster (val), RosterConfig (val)
+    -- upvalues: WarData (val), RosterRequest (val), LocalPlayer (val)
+    -- types: a1: userdata
+    local u283
+    local u16 = UI.Frame(a1, "SquadsWindow", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+    u16.Visible = false
+    local v1 = {window = u16}
+    local u19 = 1
+    local u20 = false
+    local u21 = ""
+    local u23 = {}
+    local u46 = UI.Label(u16, "", UDim2.new(1, -40, 0, 24), UDim2.new(0, 20, 0, 54), 17, C.Text, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+    u46.TextStrokeTransparency = 0.45
+    local u69 = UI.Label(u16, "", UDim2.new(1, -40, 0, 18), UDim2.new(0, 20, 0, 80), 13, C.Amber, Enum.TextXAlignment.Center, Enum.Font.GothamBold)
+    u69.TextStrokeTransparency = 0.5
+    local u88 = UI.Button(u16, "<", UDim2.fromOffset(64, 64), UDim2.new(0, 30, 0.42, -32), C.Panel, 30)
+    local u106 = UI.Button(u16, ">", UDim2.fromOffset(64, 64), UDim2.new(1, -94, 0.42, -32), C.Panel, 30)
+    u88.Name = "Prev"
+    u106.Name = "Next"
+
+    for i, j in {u88, u106} do
+        UI.Corner(j, 32)
+    end
+
+    local u141 = UI.Frame(u16, "SquadStrip", UDim2.new(1, -40, 0, 160), UDim2.new(0, 20, 1, -212), C.Panel, 0.12)
+    UI.Corner(u141, 8)
+    UI.Glass(u141, C.Line, 0.6)
+    UI.Label(u141, "WEAPONS & STATS", UDim2.new(0.44, 0, 0, 16), UDim2.fromOffset(16, 10), 11, C.Muted, nil, Enum.Font.GothamBold)
+
+    local u193 = UI.Label(u141, "", UDim2.new(0.44, -16, 1, -36), UDim2.fromOffset(16, 30), 12, C.Text, nil, Enum.Font.Gotham)
+    local Top = Enum.TextYAlignment.Top
+    u193.RichText = true
+    u193.TextWrapped = true
+    u193.TextYAlignment = Top
+
+    UI.Label(u141, "SQUAD LEVEL", UDim2.new(0.26, 0, 0, 16), UDim2.new(0.46, 0, 0, 10), 11, C.Muted, nil, Enum.Font.GothamBold)
+
+    local u240 = UI.Label(u141, "", UDim2.new(0.26, 0, 0, 22), UDim2.new(0.46, 0, 0, 30), 16, C.Amber, nil, Enum.Font.GothamBlack)
+    local u262 = UI.Label(u141, "", UDim2.new(0.26, 0, 0, 36), UDim2.new(0.46, 0, 0, 56), 12, C.Text, nil, Enum.Font.Gotham)
+    u262.TextWrapped = true
+    _, u283 = UI.Bar(u141, "XP", UDim2.new(0.25, 0, 0, 8), UDim2.new(0.46, 0, 0, 100), C.Amber)
+    local u306 = UI.Label(u141, "", UDim2.new(0.26, 0, 0, 30), UDim2.new(0.46, 0, 0, 114), 11, C.Muted, nil, Enum.Font.Gotham)
+    u306.TextWrapped = true
+    local TextBox = Instance.new("TextBox")
+    TextBox.Name = "Designation"
+    local v2 = UDim2.new(0.26, -16, 0, 32)
+    local v3 = UDim2.new(0.74, 0, 0, 12)
+    TextBox.Size = v2
+    TextBox.Position = v3
+    TextBox.BackgroundColor3 = C.BG
+    TextBox.BackgroundTransparency = 0.3
+    TextBox.BorderSizePixel = 0
+    local GothamBold = Enum.Font.GothamBold
+    local Text = C.Text
+    TextBox.Font = GothamBold
+    TextBox.TextSize = 15
+    TextBox.TextColor3 = Text
+    TextBox.ClearTextOnFocus = false
+    TextBox.PlaceholderText = "Squad designation"
+    TextBox.Parent = u141
+
+    UI.Corner(TextBox, 4)
+
+    local u358 = UI.Button(u141, "", UDim2.new(0.26, -16, 0, 36), UDim2.new(0.74, 0, 0, 52), C.BtnHot, 13)
+    u358.Name = "Reinforce"
+    local SellUnit = require(Parent:WaitForChild("SellUnit"))
+    local u381 = SellUnit.Button(u141, UDim2.new(0.13, -6, 0, 32), UDim2.new(0.74, 0, 0, 96))
+
+    u381.Activated:Connect(function() -- Line: 75; upvalues: u23 (ref), u19 (ref), SellUnit (val)
+        local v1 = u23[u19]
+
+        if v1 then
+            SellUnit.Ask("Squad", v1.Id, v1.Designation)
+        end
+    end)
+
+    local v4 = UI.Button(u141, "RECRUIT  >", UDim2.new(0.13, -16, 0, 32), UDim2.new(0.87, 0, 0, 96), C.Btn, 12)
+    v4.Name = "Recruit"
+    local u431 = UI.Label(u141, "", UDim2.new(0.26, -16, 0, 20), UDim2.new(0.74, 0, 0, 136), 12, C.Good, nil, Enum.Font.GothamBold)
+    local u449 = UI.Frame(u16, "NoSquads", UDim2.fromOffset(420, 130), UDim2.new(0.5, -210, 0.5, -65), C.Panel, 0.12)
+
+    UI.Corner(u449, 8)
+    UI.Glass(u449, C.Line, 0.6)
+    UI.Label(u449, "Start your first squad", UDim2.new(1, -24, 0, 24), UDim2.fromOffset(12, 14), 18, C.Text, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+    UI.Label(u449, "Your barracks is empty. Recruit a squad in the training hall.", UDim2.new(1, -24, 0, 18), UDim2.fromOffset(12, 44), 13, C.Muted, Enum.TextXAlignment.Center, Enum.Font.Gotham)
+
+    local v5 = UI.Button(u449, "RECRUIT A SQUAD", UDim2.fromOffset(220, 38), UDim2.new(0.5, -110, 0, 78), C.BtnHot, 14)
+    v4.Activated:Connect(function() -- Line: 86; upvalues: a2 (val)
+        a2.open("Roster")
+    end)
+
+    v5.Activated:Connect(function() -- Line: 87; upvalues: a2 (val)
+        a2.open("Roster")
+    end)
+
+    local function camGoal() -- Line: 89; upvalues: a3 (val)
+        local Position = a3.Hall().stage.Position
+        return CFrame.lookAt(Position + Vector3.new(0, 4.599999904632568, 26), Position + Vector3.new(0, 1.2000000476837158, -1))
+    end
+
+    local function show(a1) -- Line: 94; upvalues: a3 (val), u21 (ref), Stats (upval), Units (upval)
+        local v1, v2, v3, v4, v5
+        local v6 = a3.Hall()
+
+        if (if not a1 then "" else ("%s:%s:%d"):format(a1.Id, a1.UnitType, a1.CurrentMembers))
+            == u21 then
+            return
+        end
+
+        u21 = v3
+        v6.squads:ClearAllChildren()
+
+        if not a1 then
+            return
+        end
+
+        local Model = Instance.new("Model")
+        Model.Name = "Squad_" .. a1.Id
+
+        for i, j in Stats.Members(a1.UnitType, (math.min(a1.CurrentMembers, 9))) do
+            v4 = Units.Soldier(j)
+
+            if v4 then
+                v5 = 0
+                v1 = -4.5
+
+                if i > 1 then
+                    v2 = i - 2
+                    v5 = (v2 % 4 - 1.5) * 3.6
+                    v1 = v2 // 4 * 4.2
+                end
+
+                Units.Stand(v4, v6.stage * CFrame.new(v5, 0, v1), i == 1, i * 3)
+
+                v4.model.Parent = Model
+            end
+        end
+
+        Model.Parent = v6.squads
+    end
+
+    local function refresh()
+        -- Line: 118
+        -- upvalues: u23 (ref), roster (upval), u449 (val), u141 (val), u88 (val), u106 (val), u46 (val), u69 (val)
+        -- upvalues: u20 (ref), a3 (val), u21 (ref), u19 (ref), RosterConfig (upval), u193 (val), Stats (upval)
+        -- upvalues: u240 (val), u262 (val), u283 (val), u306 (val), TextBox (val), u358 (val), WarData (upval)
+        -- upvalues: C (upval), u431 (val), SellUnit (val), u381 (val), show (val)
+        local v1
+        u23 = roster()
+        local v2 = #u23
+        local v3 = v2 == 0
+        local v4 = v2 > 0
+        local v5 = v2 > 1
+        local v6 = v2 > 1
+        u449.Visible = v3
+        u141.Visible = v4
+        u88.Visible = v5
+        u106.Visible = v6
+
+        if v2 == 0 then
+            u46.Text = "TRAINING GROUND  //  YOUR SQUADS"
+            u69.Text = ""
+
+            if u20 then
+                v1 = a3.Hall()
+
+                if u21 == "" then
+                    return
+                end
+
+                u21 = ""
+                v1.squads:ClearAllChildren()
+            end
+
+            return
+        end
+
+        u19 = math.clamp(u19, 1, v2)
+        v1 = u23[u19]
+        local v7 = RosterConfig.Types[v1.UnitType] or {}
+        local v8, v9 = RosterConfig.LevelOf(v1.Kills or 0)
+        v3 = RosterConfig.Levels[v8 + 1]
+        u46.Text = ("%s  //  %s  //  LV %d %s  //  %d OF %d"):format(string.upper(v1.Designation), v7.Name or v1.UnitType, v8, string.upper(v9.Title), v1.CurrentMembers, v1.MaxMembers)
+        u69.Text = ("SQUAD %d / %d"):format(u19, v2)
+        u193.Text = Stats.Roles(v1.UnitType, v1.CurrentMembers, v9)
+        u240.Text = ("LV %d  %s"):format(v8, (string.upper(v9.Title)))
+        u262.Text = ("Fire rate + accuracy %s   ·   health %s\n%s"):format(("+%d%%"):format((math.floor((v9.Fire - 1) * 100 + 0.5))), ("+%d%%"):format((math.floor((v9.HP - 1) * 100 + 0.5))), (Stats.Mods(v1.UnitType)))
+        u283.Size = UDim2.fromScale(if not v3 then 1 else math.clamp(((v1.Kills or 0) - v9.XP) / (v3.XP - v9.XP), 0, 1), 1)
+        v5 = if not v3 then
+            ("XP %d  -  max level"):format(v1.Kills or 0)
+        else
+            ("XP %d / %d  ->  LV %d %s"):format(v1.Kills or 0, v3.XP, v8 + 1, (string.upper(v3.Title)))
+        u306.Text = v5
+
+        if not TextBox:IsFocused() then
+            TextBox.Text = v1.Designation
+        end
+
+        u358.Text = if not (v1.MaxMembers <= v1.CurrentMembers) then
+            ("REINFORCE %d  -  $%s"):format(v1.MaxMembers - v1.CurrentMembers, (WarData.Money((v1.MaxMembers - v1.CurrentMembers) * (v7.Reinforce or 0))))
+        else
+            "FULL STRENGTH"
+        local Locked = if not v3 then C.BtnHot else C.Locked
+        u358.BackgroundColor3 = Locked
+        u358.AutoButtonColor = not v3
+        v6 = if not v1.Stored then "ABOARD  -  DEPLOYS" else "IN STORAGE DEPOT"
+        local Muted = if not v1.Stored then C.Good else C.Muted
+        u431.Text = v6
+        u431.TextColor3 = Muted
+        v3 = SellUnit.Price("Squad", v1.Id)
+        u381.Visible = v3 ~= nil
+
+        if v3 then
+            u381.Text = SellUnit.Label(v3)
+        end
+
+        local hall = a3.hall
+
+        if hall and hall.title then
+            hall.title.Text = string.upper(v1.Designation)
+            hall.sub.Text = ("LV %d  %s   ·   %d / %d"):format(v8, string.upper(v9.Title), v1.CurrentMembers, v1.MaxMembers)
+        end
+
+        if u20 then
+            show(v1)
+        end
+    end
+
+    local function page(a1) -- Line: 153; upvalues: u23 (ref), u19 (ref), refresh (val); types: a1: number
+        local v1 = #u23
+
+        if v1 == 0 then
+            return
+        end
+
+        u19 = (u19 - 1 + a1) % v1 + 1
+        refresh()
+    end
+
+    u88.Activated:Connect(function() -- Line: 159; upvalues: u23 (ref), u19 (ref), refresh (val)
+        local v1 = #u23
+
+        if v1 == 0 then
+            return
+        end
+
+        u19 = (u19 - 1 + -1) % v1 + 1
+        refresh()
+    end)
+
+    u106.Activated:Connect(function() -- Line: 160; upvalues: u23 (ref), u19 (ref), refresh (val)
+        local v1 = #u23
+
+        if v1 == 0 then
+            return
+        end
+
+        u19 = (u19 - 1 + 1) % v1 + 1
+        refresh()
+    end)
+
+    TextBox.FocusLost:Connect(function()
+        -- Line: 161
+        -- upvalues: u23 (ref), u19 (ref), TextBox (val), RosterRequest (upval), RosterConfig (upval)
+        local v1 = u23[u19]
+
+        if v1 and TextBox.Text ~= v1.Designation and #TextBox.Text >= 2 then
+            RosterRequest:FireServer("Rename", v1.Id, (TextBox.Text:sub(1, RosterConfig.NameMax)))
+            return
+        end
+
+        if v1 then
+            TextBox.Text = v1.Designation
+        end
+    end)
+
+    u358.Activated:Connect(function() -- Line: 165; upvalues: u23 (ref), u19 (ref), u358 (val), RosterRequest (upval)
+        local v1 = u23[u19]
+
+        if v1 and u358.AutoButtonColor then
+            RosterRequest:FireServer("Reinforce", v1.Id)
+        end
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("Roster")):Connect(function()
+        -- Line: 169
+        -- upvalues: u20 (ref), refresh (val)
+        if u20 then
+            refresh()
+        end
+    end)
+
+    WarData.OnChange(function() -- Line: 170; upvalues: u20 (ref), refresh (val)
+        if u20 then
+            refresh()
+        end
+    end)
+
+    function v1.Open() -- Line: 172; upvalues: u20 (ref), u16 (val), a3 (val), u21 (ref), refresh (val)
+        u20 = true
+        u16.Visible = true
+        local Enter = a3.Enter
+        local Position = a3.Hall().stage.Position
+
+        Enter(CFrame.lookAt(Position + Vector3.new(0, 4.599999904632568, 26), Position + Vector3.new(0, 1.2000000476837158, -1)), 44)
+
+        u21 = "?"
+        refresh()
+    end
+
+    function v1.Close() -- Line: 179; upvalues: u20 (ref), a3 (val)
+        if not u20 then
+            return
+        end
+
+        u20 = false
+        a3.Leave()
+    end
+
+    v1.Refresh = refresh
+
+    return v1
+end
+
+return v1

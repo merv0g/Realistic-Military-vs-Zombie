@@ -1,0 +1,474 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.DivisionSelect
+-- Decompile time: 16.29 ms
+
+local TweenService = game:GetService("TweenService")
+local UI = require(script.Parent:WaitForChild("UI"))
+local WarData = require(script.Parent:WaitForChild("WarData"))
+local Posters = require(script:WaitForChild("Posters"))
+local Div = WarData.Div
+local C = UI.C
+local u33 = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+local u34 = {}
+
+function u34.Summary(a1, a2, a3) -- Line: 23; upvalues: Div (val); types: a1: string, a2: table, a3: number
+    local Requires, v1, v2, v3, v4, v5, v6, v7
+    local v8 = {
+        done = 0,
+        total = 0,
+        planned = 0,
+        classes = {},
+        missing = {},
+    }
+    local v9 = {}
+
+    local function has(a1) -- Line: 26; upvalues: Div (upval), a2 (val); types: a1: string
+        local v1 = Div.Nodes[a1]
+        local v2 = true
+
+        if a2[a1] ~= true then
+            v2 = false
+
+            if v1 ~= nil then
+                v2 = v1.Root == true
+            end
+        end
+
+        return v2
+    end
+
+    local v10 = {}
+
+    for i, j in Div.Nodes do
+        if j.Branch == a1 then
+            table.insert(v10, i)
+        end
+    end
+
+    table.sort(
+        v10,
+        function(a1, a2) -- Line: 34; upvalues: Div (upval)
+            local v1 = Div.Nodes[a1]
+            local v2 = Div.Nodes[a2]
+
+            if v1.Col ~= v2.Col then
+                return v1.Col < v2.Col
+            end
+
+            if v1.Row ~= v2.Row then
+                return v1.Row < v2.Row
+            end
+
+            return a1 < a2
+        end
+    )
+
+    local v11 = nil
+    local v12 = nil
+    local v13, v14 = a3, a1
+
+    for k, n in v10, v11, v12 do
+        v1 = Div.Nodes[n]
+
+        if not v1.Planned then
+            v8.total = v8.total + 1
+
+            if v1.Class and not v9[v1.Class] then
+                v9[v1.Class] = true
+                table.insert(v8.classes, v1.Class)
+            end
+
+            v3 = Div.Nodes[n]
+            v2 = true
+
+            if a2[n] ~= true then
+                v2 = false
+
+                if v3 ~= nil then
+                    v2 = v3.Root == true
+                end
+            end
+
+            if not v2 then
+                v2 = true
+                Requires = v1.Requires or {}
+                v4 = nil
+                v5 = nil
+
+                for m, i5 in Requires, v4, v5 do
+                    v7 = Div.Nodes[i5]
+                    v6 = true
+
+                    if a2[i5] ~= true then
+                        v6 = false
+
+                        if v7 ~= nil then
+                            v6 = v7.Root == true
+                        end
+                    end
+
+                    if not v6 then
+                        v2 = false
+
+                        if Div.Nodes[i5] and Div.Nodes[i5].Branch ~= v14 then
+                            table.insert(v8.missing, Div.Nodes[i5].Name)
+                        end
+                    end
+                end
+
+                if v2 then
+                    if not v8.next or v1.Sa < v8.next.Sa then
+                        v8.next = v1
+                    end
+                end
+            else
+                v8.done = v8.done + 1
+            end
+        else
+            v3 = Div.Nodes[n]
+            v2 = true
+
+            if a2[n] ~= true then
+                v2 = false
+
+                if v3 ~= nil then
+                    v2 = v3.Root == true
+                end
+            end
+
+            if v2 then
+                v8.total = v8.total + 1
+
+                if v1.Class and not v9[v1.Class] then
+                    v9[v1.Class] = true
+                    table.insert(v8.classes, v1.Class)
+                end
+
+                v3 = Div.Nodes[n]
+                v2 = true
+
+                if a2[n] ~= true then
+                    v2 = false
+
+                    if v3 ~= nil then
+                        v2 = v3.Root == true
+                    end
+                end
+
+                if not v2 then
+                    v2 = true
+                    Requires = v1.Requires or {}
+                    v4 = nil
+                    v5 = nil
+
+                    for i6, i7 in Requires, v4, v5 do
+                        v7 = Div.Nodes[i7]
+                        v6 = true
+
+                        if a2[i7] ~= true then
+                            v6 = false
+
+                            if v7 ~= nil then
+                                v6 = v7.Root == true
+                            end
+                        end
+
+                        if not v6 then
+                            v2 = false
+
+                            if Div.Nodes[i7] and Div.Nodes[i7].Branch ~= v14 then
+                                table.insert(v8.missing, Div.Nodes[i7].Name)
+                            end
+                        end
+                    end
+
+                    if v2 then
+                        if not v8.next or v1.Sa < v8.next.Sa then
+                            v8.next = v1
+                        end
+                    end
+                else
+                    v8.done = v8.done + 1
+                end
+            else
+                v8.planned = v8.planned + 1
+            end
+        end
+    end
+
+    v8.state = if not (0 < v8.total) then
+        if not v8.next then
+            if not v8.next then "locked" else "progress"
+        else
+            if not (v8.next.Sa <= v13) then
+                if not v8.next then "locked" else "progress"
+            else
+                "ready"
+    else
+        if v8.done ~= v8.total then
+            if not v8.next then
+                if not v8.next then "locked" else "progress"
+            else
+                if not (v8.next.Sa <= v13) then
+                    if not v8.next then "locked" else "progress"
+                else
+                    "ready"
+        else
+            "complete"
+
+    return v8
+end
+
+function u34.Build(a1, a2)
+    -- Line: 68
+    -- upvalues: UI (val), C (val), u33 (val), TweenService (val), Posters (val), WarData (val), u34 (val), Div (val)
+    -- types: a1: userdata
+    local u15 = UI.Frame(a1, "DivisionSelect", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 0)
+    u15.Visible = false
+    u15.Active = true
+    u15.ZIndex = 30
+
+    UI.Frame(u15, "TopFill", UDim2.new(1, 0, 0, 102), UDim2.fromOffset(0, -100), C.BG, 0)
+
+    local v1 = UI.Label(u15, "DIVISION RESEARCH", UDim2.fromOffset(420, 34), UDim2.fromOffset(28, 6), 30, C.Text)
+    v1.FontFace = u33
+
+    UI.Label(u15, "Choose a division. Each one is its own tech tree.", UDim2.fromOffset(460, 18), UDim2.fromOffset(28, 44), 14, C.Muted, nil, Enum.Font.GothamMedium)
+
+    local u90 = UI.Label(u15, "", UDim2.fromOffset(360, 22), UDim2.new(1, -560, 0, 14), 17, C.Text, Enum.TextXAlignment.Right)
+    local u110 = UI.Label(u15, "", UDim2.fromOffset(360, 16), UDim2.new(1, -560, 0, 40), 12, C.Muted, Enum.TextXAlignment.Right, Enum.Font.GothamMedium)
+    local v2 = UI.Button(u15, "<  BACK", UDim2.fromOffset(130, 36), UDim2.new(0, 28, 1, -46), C.Btn, 14)
+
+    v2.Activated:Connect(function() -- Line: 78; upvalues: a2 (val)
+        a2.close()
+    end)
+
+    v2.Visible = false
+    local u152 = UI.Frame(u15, "Columns", UDim2.new(1, -46, 1, -128), UDim2.fromOffset(23, 72), C.BG, 1)
+    local u153 = {}
+
+    local function layout(a1, a2)
+        -- Line: 82
+        -- upvalues: u153 (val), TweenService (upval), C (upval)
+        -- types: a1: number?, a2: boolean?
+        local Position, Size, color, frame, frame_2, stroke, stroke_2, stroke_3, v1, v2, v3, v4
+        local v5 = 0
+        local v6 = nil
+        local v7 = nil
+        local v8, v9 = a1, a2
+
+        for i in u153, v6, v7 do
+            v5 = v5 + (if i ~= v8 then 1 else 1.6)
+        end
+
+        local v10 = 0
+        v7 = nil
+        local v11 = nil
+
+        for j, k in u153, v7, v11 do
+            v4 = (if j ~= v8 then 1 else 1.6) / v5
+            v1 = {Size = UDim2.new(v4, -10, 1, 0), Position = UDim2.new(v10, 5, 0, 0)}
+
+            if not v9 then
+                TweenService:Create(k.frame, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v1):Play()
+            else
+                frame = k.frame
+                frame_2 = k.frame
+                Size = v1.Size
+                Position = v1.Position
+                frame.Size = Size
+                frame_2.Position = Position
+            end
+
+            stroke = k.stroke
+            stroke_2 = k.stroke
+            stroke_3 = k.stroke
+            color = if j ~= v8 then C.Line else k.poster.def.color
+            v2 = if j ~= v8 then 1 else 2
+            v3 = if j ~= v8 then 0.7 else 0
+            stroke.Color = color
+            stroke_2.Thickness = v2
+            stroke_3.Transparency = v3
+            k.cta.Visible = j == v8
+            v10 = v10 + v4
+        end
+    end
+
+    local function column(a1, a2_2)
+        -- Line: 97
+        -- upvalues: UI (upval), u152 (val), C (upval), Posters (upval), u33 (upval), layout (val), a2 (val), u153 (val)
+        -- types: a1: number
+        local v1
+        local v2 = UI.Frame(u152, a2_2.Id, UDim2.fromScale(0.25, 1), UDim2.new(), C.Panel, 0)
+
+        UI.Corner(v2, 8)
+
+        local v3 = UI.Stroke(v2, C.Line, 1, 0.7)
+        local v4 = UI.Frame(v2, "Poster", UDim2.fromScale(1, 1), UDim2.new(), C.Panel, 0)
+
+        UI.Corner(v4, 8)
+
+        local v5 = Posters.Build(v4, a2_2.Id)
+        local color = v5.def.color
+        local v6 = UI.Frame(v2, "Text", UDim2.new(1, -32, 1, -32), UDim2.fromOffset(16, 16), C.BG, 1)
+        v6.ZIndex = 8
+        local v7 = UI.Label(v6, "", UDim2.fromOffset(170, 22), UDim2.new(), 11, color, Enum.TextXAlignment.Center)
+        local BG = C.BG
+        local Center = Enum.TextYAlignment.Center
+        v7.BackgroundColor3 = BG
+        v7.BackgroundTransparency = 0.15
+        v7.TextYAlignment = Center
+
+        UI.Corner(v7, 4)
+
+        local v8 = UI.Label(v6, ("DIVISION %02d"):format(a1), UDim2.fromOffset(120, 14), UDim2.new(1, -120, 0, 5), 11, C.Text, Enum.TextXAlignment.Right, Enum.Font.GothamMedium)
+        v8.TextTransparency = 0.35
+        v8 = UI.Label(v6, a2_2.Name, UDim2.new(1, 0, 0, 44), UDim2.new(0, 0, 1, -196), 40, C.Text)
+        local v9 = u33
+        local Bottom = Enum.TextYAlignment.Bottom
+        v8.FontFace = v9
+        v8.TextWrapped = false
+        v8.TextYAlignment = Bottom
+        v8 = UI.Label(v6, v5.def.motto, UDim2.new(1, 0, 0, 16), UDim2.new(0, 0, 1, -148), 13, color)
+        v8.TextWrapped = false
+        v8 = UI.Label(v6, "", UDim2.fromOffset(160, 14), UDim2.new(1, -160, 1, -147), 11, C.Muted, Enum.TextXAlignment.Right, Enum.Font.GothamMedium)
+
+        UI.Frame(v6, "Rule", UDim2.new(0, 46, 0, 3), UDim2.new(0, 0, 1, -124), color)
+
+        v9 = UI.Label(v6, "", UDim2.new(1, 0, 0, 30), UDim2.new(0, 0, 1, -112), 11, C.Muted, nil, Enum.Font.GothamMedium)
+        v9.TextTruncate = Enum.TextTruncate.AtEnd
+        local v10 = UI.Label(v6, "", UDim2.new(1, -50, 0, 16), UDim2.new(0, 0, 1, -72), 13, C.Text)
+        local v11 = UI.Label(v6, "", UDim2.fromOffset(50, 16), UDim2.new(1, -50, 1, -72), 13, color, Enum.TextXAlignment.Right)
+        _, v1 = UI.Bar(v6, "Progress", UDim2.new(1, 0, 0, 6), UDim2.new(0, 0, 1, -50), color)
+        local v12 = UI.Label(v6, "", UDim2.new(1, 0, 0, 30), UDim2.new(0, 0, 1, -36), 12, C.Muted, nil, Enum.Font.GothamMedium)
+        v12.TextTruncate = Enum.TextTruncate.AtEnd
+        local v13 = UI.Label(v6, "OPEN TECH TREE  >", UDim2.fromOffset(170, 16), UDim2.new(0, 0, 1, -224), 12, color)
+        v13.Visible = false
+        v6 = Instance.new("TextButton")
+        local v14 = UDim2.fromScale(1, 1)
+        v6.Name = "Hit"
+        v6.Text = ""
+        v6.BackgroundTransparency = 1
+        v6.Size = v14
+        v6.ZIndex = 9
+        v6.Parent = v2
+
+        v6.MouseEnter:Connect(function() -- Line: 129; upvalues: layout (upval), a1 (val)
+            layout(a1)
+        end)
+
+        v6.MouseLeave:Connect(function() -- Line: 130; upvalues: layout (upval)
+            layout(nil)
+        end)
+
+        v6.Activated:Connect(function() -- Line: 131; upvalues: a2 (upval), a2_2 (val)
+            a2.pick(a2_2.Id)
+        end)
+
+        u153[a1] = {
+            id = a2_2.Id,
+            planned = v8,
+            frame = v2,
+            stroke = v3,
+            poster = v5,
+            chip = v7,
+            classes = v9,
+            count = v10,
+            pct = v11,
+            fill = v1,
+            next = v12,
+            cta = v13,
+        }
+    end
+
+    local function refresh()
+        -- Line: 135
+        -- upvalues: WarData (upval), u153 (val), u34 (upval), C (upval), u90 (val), u110 (val)
+        local Amber, chip_2, next, v1, v2, v3
+        local v4 = WarData.Tech()
+        local v5 = WarData.Samples()
+        local v6 = 0
+        local v7 = 0
+        local v8 = nil
+        local v9 = nil
+
+        for i, j in u153, v8, v9 do
+            v3 = u34.Summary(j.id, v4, v5)
+            v6 = v6 + v3.done
+            v7 = v7 + v3.total
+            v1 = if not (0 < v3.total) then 0 else v3.done / v3.total
+            j.count.Text = ("%d OF %d RESEARCHED"):format(v3.done, v3.total)
+            j.planned.Text = if not (0 < v3.planned) then
+                ""
+            else
+                ("+%d COMING IN UPDATE"):format(v3.planned)
+            j.pct.Text = ("%d%%"):format((math.floor(v1 * 100 + 0.5)))
+            j.fill.Size = UDim2.fromScale(v1, 1)
+            j.classes.Text = table.concat(v3.classes, "  ·  ")
+            j.chip.Text = if v3.state ~= "complete" then
+                if v3.state ~= "ready" then
+                    if v3.state ~= "progress" then
+                        "LOCKED"
+                    else
+                        if not (0 < v3.done) then "NOT STARTED" else "IN PROGRESS"
+                else
+                    "RESEARCH AVAILABLE"
+            else
+                "COMPLETE"
+            chip_2 = j.chip
+            Amber = if v3.state ~= "ready" then
+                if v3.state ~= "locked" then j.poster.def.color else C.Muted
+            else
+                C.Amber
+            chip_2.TextColor3 = Amber
+            next = j.next
+
+            if v3.state == "complete" then
+                v2 = "Every project in this division is researched."
+            elseif not v3.next then
+                v2 = "Needs  " .. table.concat(v3.missing, ",  ")
+            else
+                v2 = ("<font color=\"#ECEEF0\">NEXT  %s</font>\n%d samples%s"):format(v3.next.Name, v3.next.Sa, if not (v3.next.Sa <= v5) then ("  -  %d more to go"):format(v3.next.Sa - v5) else "  -  you have enough")
+            end
+
+            next.Text = v2
+            j.poster.SetLocked(v3.state == "locked")
+        end
+
+        u90.Text = ("%d RESEARCH SAMPLES"):format(v5)
+        u110.Text = ("%d of %d projects researched across %d divisions"):format(v6, v7, #u153)
+    end
+
+    local u157 = false
+    local v3 = {
+        frame = u15,
+        Show = function()
+            -- Line: 161
+            -- upvalues: u157 (ref), Div (upval), column (val), layout (val), refresh (val), u15 (val)
+            if not u157 then
+                u157 = true
+
+                for i, j in Div.Branches do
+                    column(i, j)
+                end
+            end
+
+            layout(nil, true)
+            refresh()
+
+            u15.Visible = true
+        end,
+        Hide = function() -- Line: 170; upvalues: u15 (val)
+            u15.Visible = false
+        end,
+    }
+
+    WarData.OnChange(function() -- Line: 173; upvalues: u15 (val), refresh (val)
+        if u15.Visible then
+            refresh()
+        end
+    end)
+
+    return v3
+end
+
+return u34

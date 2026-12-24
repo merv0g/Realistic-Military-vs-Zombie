@@ -1,0 +1,337 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ShellTypesFX
+-- Decompile time: 9.15 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+game:GetService("Debris")
+
+local GFXBudget = require(script.Parent:WaitForChild("GFXBudget"))
+local GameFeel = require(script.Parent:WaitForChild("GameFeel"))
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local Flare = require(script:WaitForChild("Flare"))
+local v1 = {}
+
+local function folder() -- Line: 26
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = Instance.new("Folder")
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = workspace
+    end
+
+    return ClientFX
+end
+
+local u59 = RaycastParams.new()
+u59.FilterType = Enum.RaycastFilterType.Exclude
+
+local function ground(a1) -- Line: 34; upvalues: u59 (val); types: a1: vector
+    local v1 = {}
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = Instance.new("Folder")
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = workspace
+    end
+
+    v1[1] = ClientFX
+    u59.FilterDescendantsInstances = v1
+    local v2 = workspace:Raycast(Vector3.new(a1.X, a1.Y + 300, a1.Z), Vector3.new(0, -700, 0), u59)
+
+    if v2 then
+        return v2.Position.Y
+    end
+
+    return a1.Y
+end
+
+local function seq(a1, a2) -- Line: 40; types: a1: number, a2: number
+    return NumberSequence.new(a1, a2)
+end
+
+local function emitter(a1, a2) -- Line: 42; types: a1: userdata, a2: table
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    local v1 = a2.tex or "rbxasset://textures/particles/smoke_main.dds"
+    local li = a2.li
+    ParticleEmitter.Enabled = false
+    ParticleEmitter.Texture = v1
+    ParticleEmitter.LightInfluence = li or 0
+    local life = a2.life
+    local speed = a2.speed or NumberRange.new(0)
+    local spread = a2.spread or Vector2.new(180, 180)
+    ParticleEmitter.Lifetime = life
+    ParticleEmitter.Speed = speed
+    ParticleEmitter.SpreadAngle = spread
+    local size = a2.size
+    local tr = a2.tr or NumberSequence.new(0, 1)
+    local v2 = ColorSequence.new(a2.c1, a2.c2 or a2.c1)
+    ParticleEmitter.Size = size
+    ParticleEmitter.Transparency = tr
+    ParticleEmitter.Color = v2
+    local v3 = a2.le or 0
+    v1 = a2.drag or 0
+    local acc = a2.acc
+    ParticleEmitter.LightEmission = v3
+    ParticleEmitter.Drag = v1
+    ParticleEmitter.Acceleration = acc or Vector3.new(0, 0, 0)
+    v3 = NumberRange.new(0, 360)
+    v1 = NumberRange.new(-40, 40)
+    ParticleEmitter.Rotation = v3
+    ParticleEmitter.RotSpeed = v1
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+local function flash(a1, a2, a3, a4)
+    -- Line: 53
+    -- upvalues: GamePause (val)
+    -- types: a1: userdata, a2: number, a3: number, a4: number
+    local PointLight = Instance.new("PointLight")
+    local v1 = Color3.fromRGB(255, 196, 120)
+    PointLight.Brightness = a2
+    PointLight.Range = a3
+    PointLight.Color = v1
+    PointLight.Shadows = false
+    PointLight.Parent = a1
+
+    GamePause.Delay(
+        a4,
+        function() -- Line: 57; upvalues: PointLight (val)
+            PointLight:Destroy()
+        end
+    )
+end
+
+local function pop(a1, a2, a3, a4, a5)
+    -- Line: 60
+    -- upvalues: emitter (val), flash (val), SoundController (val)
+    -- types: a1: userdata, a2: vector, a3: number, a4: number, a5: vector
+    local Attachment = Instance.new("Attachment")
+    Attachment.WorldPosition = a2 + Vector3.new(0, 0.6000000238418579, 0)
+    Attachment.Parent = a1
+
+    ;(emitter(
+        Attachment,
+        {
+            tex = "rbxasset://textures/particles/sparkles_main.dds",
+            le = 1,
+            life = NumberRange.new(0.08, 0.14),
+            size = NumberSequence.new(4.5, 1.5),
+            c1 = Color3.fromRGB(255, 226, 160),
+            tr = NumberSequence.new(0, 1),
+        }
+    )):Emit(1)
+
+    local v1 = emitter(
+        Attachment,
+        {
+            tex = "rbxasset://textures/particles/sparkles_main.dds",
+            le = 1,
+            acc = Vector3.new(0, -60, 0),
+            life = NumberRange.new(0.25, 0.45),
+            speed = NumberRange.new(18, 38),
+            spread = Vector2.new(70, 70),
+            size = NumberSequence.new(0.35, 0),
+            c1 = Color3.fromRGB(255, 205, 120),
+            c2 = Color3.fromRGB(255, 120, 40),
+            tr = NumberSequence.new(0, 0.6),
+        }
+    )
+    v1.EmissionDirection = Enum.NormalId.Top
+
+    v1:Emit((math.max(1, (math.floor(a3 * 6)))))
+
+    ;(emitter(
+        Attachment,
+        {
+            li = 1,
+            drag = 2,
+            acc = Vector3.new(0, 1.5, 0),
+            life = NumberRange.new(1.6, 2.6),
+            speed = NumberRange.new(2, 5),
+            spread = Vector2.new(40, 40),
+            size = NumberSequence.new({NumberSequenceKeypoint.new(0, 2.5), (NumberSequenceKeypoint.new(1, 7.5))}),
+            c1 = Color3.fromRGB(92, 86, 78),
+            c2 = Color3.fromRGB(150, 144, 134),
+            tr = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.35), (NumberSequenceKeypoint.new(1, 1))}),
+        }
+    )):Emit((math.max(1, (math.floor(a3 * 2)))))
+
+    if a3 > 0.5 then
+        v1 = emitter(
+            Attachment,
+            {
+                li = 1,
+                drag = 4,
+                life = NumberRange.new(0.8, 1.3),
+                speed = NumberRange.new(10, 16),
+                spread = Vector2.new(85, 5),
+                size = NumberSequence.new(1.5, 4),
+                c1 = Color3.fromRGB(132, 116, 92),
+                tr = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.5), (NumberSequenceKeypoint.new(1, 1))}),
+            }
+        )
+        v1.EmissionDirection = Enum.NormalId.Top
+
+        v1:Emit(2)
+    end
+
+    if a4 % 3 == 1 then
+        flash(Attachment, 5, 16, 0.09)
+        SoundController.PlayAtPosition("Explosion", a2, 0.22, 0.45)
+    end
+end
+
+local function dpicm(a1, a2, a3)
+    -- Line: 84
+    -- upvalues: GFXBudget (val), ground (val), GamePause (val), emitter (val), flash (val), SoundController (val)
+    -- upvalues: pop (val), GameFeel (val)
+    -- types: a1: vector, a2: table, a3: table
+    local CurrentCamera = workspace.CurrentCamera
+
+    if CurrentCamera and typeof(a1) == "Vector3" and type(a2) == "table" then
+        local Position = CurrentCamera.CFrame.Position
+
+        if 1600 < (Position - a1).Magnitude then
+            return
+        end
+
+        local u26 = (GFXBudget.Grant(#a2 * 10 + 40, 3)) * GFXBudget.Scale()
+
+        if u26 <= 0 then
+            return
+        end
+
+        local v1 = ground(a1)
+        local Part = Instance.new("Part")
+        Part.Name = "DPICMCarpet"
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        local v2 = CFrame.new(a1.X, v1, a1.Z)
+        Part.Transparency = 1
+        Part.Size = Vector3.new(1, 1, 1)
+        Part.CFrame = v2
+        local ClientFX = workspace:FindFirstChild("ClientFX")
+
+        if not ClientFX then
+            ClientFX = Instance.new("Folder")
+            ClientFX.Name = "ClientFX"
+            ClientFX.Parent = workspace
+        end
+
+        Part.Parent = ClientFX
+        GamePause.AddItem(Part, 6)
+
+        local Attachment = Instance.new("Attachment")
+        Attachment.WorldPosition = Vector3.new(a1.X, v1 + 55, a1.Z)
+        Attachment.Parent = Part
+
+        ;(emitter(
+            Attachment,
+            {
+                tex = "rbxasset://textures/particles/sparkles_main.dds",
+                le = 1,
+                life = NumberRange.new(0.1, 0.16),
+                size = NumberSequence.new(7, 2),
+                c1 = Color3.fromRGB(255, 236, 190),
+            }
+        )):Emit(1)
+
+        ;(emitter(
+            Attachment,
+            {
+                li = 1,
+                drag = 1.5,
+                life = NumberRange.new(2.5, 3.5),
+                speed = NumberRange.new(4, 9),
+                size = NumberSequence.new(5, 13),
+                c1 = Color3.fromRGB(176, 170, 160),
+                tr = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0, 0.25),
+                    (NumberSequenceKeypoint.new(1, 1)),
+                }),
+            }
+        )):Emit((math.max(2, (math.floor(5 * u26)))))
+
+        v1 = emitter(
+            Attachment,
+            {
+                tex = "rbxasset://textures/particles/sparkles_main.dds",
+                life = NumberRange.new(0.45, 0.75),
+                speed = NumberRange.new(55, 85),
+                spread = Vector2.new(32, 32),
+                size = NumberSequence.new(0.45, 0.45),
+                c1 = Color3.fromRGB(40, 40, 36),
+                tr = NumberSequence.new(0, 0),
+            }
+        )
+        v1.EmissionDirection = Enum.NormalId.Bottom
+
+        v1:Emit((math.max(8, (math.floor(#a2 * u26)))))
+        flash(Attachment, 3, 24, 0.1)
+        SoundController.PlayAtPosition("MortarLaunch", Attachment.WorldPosition, 0.35, 0.2)
+
+        local v3 = (1 / 0)
+        v2 = nil
+        local v4 = nil
+        local v5 = a3
+
+        for i, j in a2, v2, v4 do
+            v1 = not (type(v5) ~= "table") and v5[i] or 0.5
+            v3 = math.min(v3, v1)
+            local u233 = Vector3.new(j.X, ground(j), j.Z)
+
+            GamePause.Delay(
+                v1,
+                function()
+                    -- Line: 115
+                    -- upvalues: Part (val), pop (upval), u233 (val), u26 (val), i (val), Position (val)
+                    if Part.Parent then
+                        pop(Part, u233, u26, i, Position)
+                    end
+                end
+            )
+        end
+
+        GamePause.Delay(
+            v3,
+            function() -- Line: 117; upvalues: a1 (val), GameFeel (upval)
+                local Magnitude = (workspace.CurrentCamera.CFrame.Position - a1).Magnitude
+                GameFeel.Kick(math.clamp(1 - Magnitude / 380, 0, 1) * 0.7)
+            end
+        )
+    end
+end
+
+function v1.Init() -- Line: 123; upvalues: ReplicatedStorage (val), dpicm (val), Flare (val), ground (val)
+    ((ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("ShellTypeEvent")).OnClientEvent:Connect(function(a1, a2, a3, a4)
+        -- Line: 125
+        -- upvalues: dpicm (upval), Flare (upval), ground (upval)
+        -- types: a1: string
+        if a1 == "DPICM" then
+            dpicm(a2, a3, a4)
+            return
+        end
+
+        if a1 == "ILLUM" then
+            local Start = Flare.Start
+            local ClientFX = workspace:FindFirstChild("ClientFX")
+
+            if not ClientFX then
+                ClientFX = Instance.new("Folder")
+                ClientFX.Name = "ClientFX"
+                ClientFX.Parent = workspace
+            end
+
+            Start(a2, a3, a4, ClientFX, ground)
+        end
+    end)
+end
+
+return v1

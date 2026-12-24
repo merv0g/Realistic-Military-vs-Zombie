@@ -1,0 +1,555 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionCine.Insertion
+-- Decompile time: 20.19 ms
+
+local RunService = game:GetService("RunService")
+local Kit = require(script.Parent:WaitForChild("Kit"))
+local Look = require(script.Parent:WaitForChild("Look"))
+local Pathfinders = require(script.Parent:WaitForChild("Pathfinders"))
+local u29 = {
+    LEN = 8.4,
+    THEMES = {
+        City = true,
+        Suburb = true,
+        Port = true,
+        Village = true,
+        Desert = true,
+    },
+}
+local u32 = nil
+
+local function ease(a1) -- Line: 26; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function flat(a1) -- Line: 27; types: a1: vector
+    local v1 = Vector3.new(a1.X, 0, a1.Z)
+
+    if 0.01 < v1.Magnitude then
+        return v1.Unit
+    end
+
+    return (Vector3.new(-1, -0, -0))
+end
+
+local function stop(a1) -- Line: 29; upvalues: u32 (ref), RunService (val), Pathfinders (val)
+    if u32 == a1 then
+        u32 = nil
+    end
+
+    if a1.dead then
+        return
+    end
+
+    a1.dead = true
+    RunService:UnbindFromRenderStep("MissionCineProps")
+
+    if a1.look then
+        a1.look:Stop()
+    end
+
+    pcall(Pathfinders.Stop, a1)
+    a1.folder:Destroy()
+end
+
+local function heliCF(a1, a2, a3) -- Line: 39; upvalues: Kit (val); types: a2: number, a3: number
+    local v1, v2, v3
+    local v4 = a1.A[a2]
+    local v5 = a1.H[a2]
+
+    if a3 < 5.6 then
+        v1 = math.clamp(a3 / 5.6, 0, 1)
+        v2 = v4:Lerp(v5, 1 - (1 - v1) ^ 1.8)
+        v3 = math.clamp((v1 - 0.72) / 0.2, 0, 1) * 0.36 + -0.14
+            - math.clamp((v1 - 0.92) / 0.08, 0, 1) * 0.22
+
+        return (CFrame.lookAt(v2, v2 - a1.b))
+            * CFrame.Angles(v3, 0, math.sin(a3 * 0.9 + a2) * 0.05)
+    end
+
+    local v6 = a3 * 2.2 + a2
+    v4 = v5 + Vector3.new(0, 0.4000000059604645, 0) * math.sin(v6)
+
+    if a3 < 12.4 then
+        return (CFrame.lookAt(v4, v4 - a1.b))
+            * CFrame.Angles(0, 0, math.sin(a3 * 1.3 + a2) * 0.02)
+    end
+
+    v1 = Vector3.new(v5.X, a1.HG[a2] + Kit.SKID, v5.Z)
+
+    if a3 < 15.8 then
+        v2 = math.clamp((a3 - 12.4) / 1.4, 0, 1)
+        v5 = v2 * v2 * (3 - v2 * 2)
+        v2 = v4:Lerp(v1, v5)
+
+        return (CFrame.lookAt(v2, v2 - a1.b))
+            * CFrame.Angles(math.sin(3.141592653589793 * v5) * -0.06, 0, (1 - v5) * 0.02 * math.sin(a3 * 1.3 + a2))
+    end
+
+    v4 = a3 - 15.8
+    local side = a1.side
+    local Unit = (side * (if a2 ~= 1 then -1 else 1) * 0.7 + a1.b).Unit
+    v3, v6 = Kit.Climb(v4, 14)
+    local v7 = v1 + Vector3.new(0, 1, 0) * v3 + Unit * v6
+    v6 = (-a1.b):Lerp(Unit, (math.clamp(v4 / 1.5, 0, 1)))
+    local lookAt = CFrame.lookAt
+    v3 = Vector3.new(v6.X, 0, v6.Z)
+
+    return (lookAt(v7, v7 + (if not (0.01 < v3.Magnitude) then Vector3.new(-1, -0, -0) else v3.Unit)))
+        * CFrame.Angles(math.clamp(v4, 0, 1) * -0.2, 0, 0)
+end
+
+local function build(a1, a2, a3) -- Line: 63; upvalues: Kit (val), heliCF (val), Pathfinders (val)
+    local body, look_2, v1, v2
+    local rts = a2.rts
+    local LookVector = rts.LookVector
+    local focus = a2.focus
+
+    if not focus then
+        if not (LookVector.Y < -0.05) then
+            local Position_2 = rts.Position
+            v2 = Vector3.new(LookVector.X, 0, LookVector.Z)
+            focus = Position_2
+                + (if not (0.01 < v2.Magnitude) then Vector3.new(-1, -0, -0) else v2.Unit) * 120
+        else
+            focus = rts.Position
+                + LookVector * ((a1.gy0 - rts.Position.Y) / LookVector.Y)
+        end
+    end
+
+    local v3 = -LookVector
+    local v4 = Vector3.new(v3.X, 0, v3.Z)
+    a1.b = if not (0.01 < v4.Magnitude) then Vector3.new(-1, -0, -0) else v4.Unit
+    a1.side = a1.b:Cross((Vector3.new(0, 1, 0)))
+    local u304 = {}
+    local folder = a1.folder
+    local Units = workspace:FindFirstChild("Units")
+    u304[1] = folder
+    u304[2] = Units
+    u304[3] = workspace:FindFirstChild("Zombies")
+    a1.F = Vector3.new(focus.X, Kit.Ground(focus, u304), focus.Z)
+    local v5 = if a2.theme ~= "Village" then 80 else 60
+    v3 = {}
+    local v6 = a1.F + a1.b * 430
+    local v7 = (Vector3.new(v6.X, Kit.Ground(v6, u304), v6.Z))
+        + Vector3.new(0, 1, 0) * v5
+    local v8 = a1.F + a1.b * 448 - a1.side * 26
+    v6 = Vector3.new(v8.X, Kit.Ground(v8, u304), v8.Z)
+    v3[1] = v7
+    v3[2] = v6 + Vector3.new(0, 1, 0) * (v5 + 4)
+    a1.A = v3
+    a1.H = {
+        a1.F + a1.side * 9 + Vector3.new(0, 20, 0),
+        a1.F - a1.side * 22 + a1.b * 12 + Vector3.new(0, 22, 0),
+    }
+    a1.HG = {Kit.Ground(a1.H[1], u304), (Kit.Ground(a1.H[2], u304))}
+
+    function a1.G(a1) -- Line: 70; upvalues: Kit (upval), u304 (val); types: a1: vector
+        return (Vector3.new(a1.X, Kit.Ground(a1, u304), a1.Z))
+    end
+
+    function a1.heli(a1_2, a2) -- Line: 76; upvalues: heliCF (upval), a1 (val); types: a1_2: number, a2: number
+        return (heliCF(a1, a1_2, a2))
+    end
+
+    v3 = a1.F + a1.b * 300 + a1.side * 36
+    v7 = (-1 / 0)
+    v2 = {}
+    local v9 = a1.side * 10
+    local v10 = -a1.side * 10
+    local v11 = a1.b * 10
+    local v12 = -a1.b * 10
+    local v13 = -a1.b * 18
+    local v14 = -a1.b * 18 + a1.side * 10
+    local v15 = -a1.b * 18
+    v2[1] = (Vector3.new(0, 0, 0))
+    v2[2] = v9
+    v2[3] = v10
+    v2[4] = v11
+    v2[5] = v12
+    v2[6] = v13
+    v2[7] = v14
+    v2[8] = v15 - a1.side * 10
+
+    for i, j in v2 do
+        v7 = math.max(v7, (Kit.Ground(v3 + j, u304)))
+    end
+
+    v5 = math.max(Kit.Ground(v3, u304) + 14, v7 + 8)
+    local u281 = RaycastParams.new()
+    u281.FilterType = Enum.RaycastFilterType.Exclude
+    u281.FilterDescendantsInstances = u304
+
+    local function sees(a1_2) -- Line: 82; upvalues: a1 (val), u281 (val); types: a1_2: vector
+        return workspace:Raycast(a1_2, (a1.F + Vector3.new(0, 10, 0) - a1_2) * 0.88, u281)
+            == nil
+    end
+
+    v6 = v5
+
+    while v6 < v5 + 140 do
+        v1 = Vector3.new(v3.X, v6, v3.Z)
+
+        if workspace:Raycast(v1, (a1.F + Vector3.new(0, 10, 0) - v1) * 0.88, u281) == nil then
+            v1 = (Vector3.new(v3.X, v6, v3.Z)) - a1.b * 17
+
+            if workspace:Raycast(v1, (a1.F + Vector3.new(0, 10, 0) - v1) * 0.88, u281)
+                == nil then
+                break
+            end
+        end
+
+        v6 = v6 + 8
+    end
+
+    a1.eye1 = Vector3.new(v3.X, v6, v3.Z)
+    v9 = a1.F - a1.b * 26 + a1.side * 30
+    a1.eye3 = Vector3.new(v9.X, Kit.Ground(v9, u304), v9.Z)
+        + Vector3.new(0, 2.5999999046325684, 0)
+    a1.helis = {Kit.Heli(a1.folder), (Kit.Heli(a1.folder))}
+    a1.ropes = {}
+    a1.figs = {}
+    a1.ropes[1] = (Kit.Rope(a1.folder))
+    a1.ropes[2] = (Kit.Rope(a1.folder))
+    a1.ropes[3] = (Kit.Rope(a1.folder))
+    a1.ropes[4] = (Kit.Rope(a1.folder))
+
+    Pathfinders.Make(a1)
+
+    a1.jets = {
+        a3.Jet(
+            a1.folder,
+            {contrail = false}
+        ),
+        a3.Jet(
+            a1.folder,
+            {contrail = false}
+        ),
+    }
+    v9 = a1.F + a1.b * 1000 + a1.side * 50
+    v8 = Vector3.new(v9.X, Kit.Ground(v9, u304), v9.Z)
+        + Vector3.new(0, 150, 0)
+    v10 = a1.F - a1.b * 1000 + a1.side * 50
+    v1 = (Vector3.new(v10.X, Kit.Ground(v10, u304), v10.Z))
+        + Vector3.new(0, 130, 0)
+    a1.J0 = v8
+    a1.J1 = v1
+    v1 = nil
+    v9 = nil
+
+    for k, n in a1.helis, v1, v9 do
+        look_2 = a1.look
+        body = n.body
+        v6 = look_2:Sound("HeliRotor", 1, if k ~= 1 then 0.9 else 1.5, body, true)
+
+        if v6 then
+            v6.RollOffMinDistance = 40
+            v6.RollOffMaxDistance = 900
+        end
+    end
+
+    if a2.theme == "Desert" or a2.theme == "Village" then
+        v2 = Instance.new("Attachment")
+        v2.WorldPosition = a1.F
+        v2.Parent = workspace.Terrain
+
+        table.insert(a1.look.inst, v2)
+
+        v3 = Instance.new("ParticleEmitter")
+        v9 = NumberRange.new(1.6, 2.6)
+        v3.Rate = 0
+        v3.Enabled = true
+        v3.Lifetime = v9
+        v3.LightEmission = 0
+        v3.Color = ColorSequence.new(if a2.theme ~= "Desert" then Color3.fromRGB(150, 136, 104) else Color3.fromRGB(196, 168, 120))
+        v3.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 6), (NumberSequenceKeypoint.new(1, 22))})
+        v3.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.5), (NumberSequenceKeypoint.new(1, 1))})
+        v8 = NumberRange.new(14, 26)
+        v1 = Vector2.new(180, 8)
+        local Disc = Enum.ParticleEmitterShape.Disc
+        v3.Speed = v8
+        v3.SpreadAngle = v1
+        v3.Shape = Disc
+        v3.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+        v3.Parent = v2
+        a1.dust = v3
+    end
+end
+
+local function pose(a1, a2) -- Line: 113; upvalues: Kit (val), heliCF (val), Pathfinders (val); types: a2: number
+    local PoseHeli, Position, new, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10
+    local v11 = a2 - (a1.lastT or a2)
+    a1.lastT = a2
+    local v12 = {}
+    local v13 = {}
+
+    for i, j in a1.helis do
+        if a2 < 34 then
+            PoseHeli = Kit.PoseHeli
+            v5 = heliCF(a1, i, a2)
+
+            PoseHeli(j, v5, a2, v12, v13)
+        end
+    end
+
+    for k = 1, 4 do
+        v9 = math.ceil(k / 2)
+        v10 = if k % 2 ~= 1 then -1 else 1
+        Position = ((heliCF(v1, v9, v2)) * Kit.ROPE(v10)).Position
+        v10 = math.clamp((v2 - 5.8) / 0.5, 0, 1)
+        v4 = (Position.Y - v1.HG[v9]) * v10
+        v9 = v1.ropes[k]
+        v5 = if not (v2 > 8) then 0 else (v2 - 8) ^ 2 * 30
+
+        if not (v10 > 0) or not (v2 < 8.8) or not (v4 > 0.5) then
+            table.insert(v12, v9)
+            table.insert(v13, Kit.HIDDEN)
+        else
+            v9.Size = Vector3.new(0.14, v4, 0.14)
+            table.insert(v12, v9)
+
+            new = CFrame.new
+            v8 = v4 / 2 + (math.min(v5, v4 - 0.3))
+
+            table.insert(v13, (new(Position - Vector3.new(0, 1, 0) * v8)))
+        end
+    end
+
+    Pathfinders.Step(v1, v2, v11)
+
+    local v14 = nil
+    local v15 = nil
+
+    for n, m in v1.jets, v14, v15 do
+        v11 = (v2 - 0.25) / 5
+        v3 = false
+
+        if v11 > -0.05 then
+            v3 = v11 < 1.05
+        end
+
+        v5 = CFrame.lookAt(v1.J0:Lerp(v1.J1, v11), v1.J1)
+        v6 = if n ~= 2 then CFrame.new() else CFrame.new(16, 3, 14)
+        v4 = v5 * v6
+        v6 = nil
+        v7 = nil
+
+        for i5, i6 in m.parts, v6, v7 do
+            table.insert(v12, i6)
+            table.insert(v13, if not v3 then Kit.HIDDEN else v4 * m.offs[i5])
+        end
+
+        if v3 and not m.live then
+            m.live = true
+
+            for i7, i8 in m.trails do
+                i8:Clear()
+
+                i8.Enabled = true
+            end
+        end
+    end
+
+    workspace:BulkMoveTo(v12, v13, Enum.BulkMoveMode.FireCFrameChanged)
+
+    if v1.dust then
+        v1.dust.Rate = if not (v2 > 5.3) then
+            if not (v2 > 12.4) then 0 else if not (v2 < 17.3) then 0 else 70
+        else
+            if v2 < 8.4 then 70 else if not (v2 > 12.4) then 0 else if not (v2 < 17.3) then 0 else 70
+    end
+
+    if v2 > 0.25 and not v1.roar then
+        v1.roar = v1.look:Sound("JetEngine", 1.15, 2.2, v1.jets[1].parts[1], true)
+    end
+
+    if v1.roar and v2 > 4.6 then
+        v1.roar:Destroy()
+    end
+end
+
+local function shot(a1, a2, a3) -- Line: 149; upvalues: heliCF (val); types: a2: number, a3: userdata
+    local v1, v2
+
+    local function noise(a1, a2_2) -- Line: 150; upvalues: a2 (val); types: a1: number, a2_2: number
+        return Vector3.new(math.noise(a2 * 30, a1), math.noise(a2 * 30, a1 + 9), 0)
+            * a2_2
+    end
+
+    if a2 < 2.8 then
+        v2 = a1.eye1 - a1.b * (a2 * 6)
+        local v3 = if not (a2 > 0.7) then 0 else if not (a2 < 1.6) then 0 else 0.25
+        v1 = v2
+            + Vector3.new(math.noise(a2 * 30, 1), math.noise(a2 * 30, 10), 0)
+                * v3
+        v2 = a1.F + Vector3.new(0, 28, 0)
+        local Position = (heliCF(a1, 1, a2)).Position
+        local v4 = math.clamp((a2 - 0.8) / 0.8, 0, 1)
+        v2 = v2:Lerp(Position, v4 * v4 * (3 - v4 * 2) * 0.45)
+
+        return (CFrame.lookAt(v1, v2)), 58
+    end
+
+    if a2 < 5.2 then
+        v1 = heliCF(a1, 1, a2)
+        return (CFrame.lookAt((v1 * (CFrame.new(-3.95, 0.9, -0.8))).Position + Vector3.new(math.noise(a2 * 30, 3), math.noise(a2 * 30, 12), 0) * 0.05, (v1 * CFrame.new(-18, -10, -24)).Position)),
+            64
+    end
+
+    local v5 = CFrame.lookAt(a1.eye3, heliCF(a1, 1, a2).Position - Vector3.new(0, 6, 0))
+
+    if a2 < 6.8 then
+        return v5, 50
+    end
+
+    v2 = math.clamp((a2 - 6.8) / 1.6, 0, 1)
+    v1 = v2 * v2 * (3 - v2 * 2)
+
+    return (v5:Lerp(a3, v1)), v1 * 20 + 50
+end
+
+local function far(a1) -- Line: 166; upvalues: heliCF (val)
+    local Position = workspace.CurrentCamera.CFrame.Position
+
+    for i in a1.helis do
+        if (heliCF(a1, i, a1.t).Position - Position).Magnitude < 1300 then
+            return false
+        end
+    end
+
+    return true
+end
+
+function u29.Play(a1, a2, a3)
+    -- Line: 168
+    -- upvalues: u32 (ref), stop (val), Look (val), build (val), RunService (val), far (val), pose (val), u29 (val)
+    -- upvalues: shot (val)
+    if u32 then
+        stop(u32)
+    end
+
+    local Folder = Instance.new("Folder")
+    Folder.Name = "MissionInsertion"
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    Folder.Parent = ClientFX
+    local u19 = {t = 0, gy0 = 0, folder = Folder}
+    u19.look = Look.Start()
+    u19.t0 = os.clock()
+    u32 = u19
+    local v1 = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("HQ")
+    u19.gy0 = if not v1 then
+        0
+    else
+        if not v1:IsA("BasePart") then 0 else v1.Position.Y - v1.Size.Y / 2
+    local success, err = pcall(build, u19, a1, a3)
+
+    if not success then
+        warn("[MissionCine] insertion build: " .. tostring(err))
+        stop(u19)
+
+        return false
+    end
+
+    local u89 = ("H+00  //  %s  //  %s SECTOR"):format(a1.opName, (string.upper(a1.theme)))
+    RunService:BindToRenderStep(
+        "MissionCineProps",
+        Enum.RenderPriority.Camera.Value + 1,
+        function() -- Line: 180; upvalues: u19 (val), far (upval), stop (upval), pose (upval), a1 (val), u89 (val)
+            if u19.dead then
+                return
+            end
+
+            u19.t = os.clock() - u19.t0
+
+            if 34 < u19.t then
+                return stop(u19)
+            end
+
+            if 19.8 < u19.t and far(u19) then
+                return stop(u19)
+            end
+
+            local success, err = pcall(pose, u19, u19.t)
+
+            if not success and not u19.warned then
+                u19.warned = true
+                warn("[MissionCine] insertion pose: " .. tostring(err))
+            end
+
+            local t_2 = u19.t
+            local look = u19.look
+            local theme = a1.theme
+            local v1 = math.clamp(t_2 / 0.4, 0, 1)
+            local v2 = v1 * v1 * (3 - v1 * 2)
+            local v3 = math.clamp((t_2 - 7.4) / 1, 0, 1)
+
+            look:Grade(theme, v2 * (1 - v3 * v3 * (3 - v3 * 2)))
+
+            local look_2 = u19.look
+            local v4 = (t_2 - 0.3) / 1.5
+            local v5 = math.clamp((t_2 - 4.4) / 0.6, 0, 1)
+
+            look_2:Stamp(u89, v4, 1 - v5 * v5 * (3 - v5 * 2))
+
+            local look_3 = u19.look
+            local opName = a1.opName
+            v4 = (string.upper(a1.theme)) .. " SECTOR  -  INSERTION"
+            v5 = math.clamp((t_2 - 1) / 0.4, 0, 1)
+            v1 = v5 * v5 * (3 - v5 * 2)
+            local v6 = math.clamp((t_2 - 2.4) / 0.4, 0, 1)
+            v2 = v1 * (1 - v6 * v6 * (3 - v6 * 2))
+            v6 = math.clamp((t_2 - 1) / 1.8, 0, 1)
+
+            look_3:Title(opName, v4, v2, v6 * v6 * (3 - v6 * 2) * 8 + 2)
+        end
+    )
+
+    u19.look:Sound("RadioBeep", 1, 0.6)
+
+    local v2 = a2.Play({
+        name = "MissionInsertion",
+        always = true,
+        blendIn = 0,
+        blendOut = 0.4,
+        focus = a1.focus,
+        maxTime = u29.LEN + 1,
+        update = function() -- Line: 194; upvalues: u19 (val), u29 (upval), shot (upval)
+            if not u19.dead then
+                local t = u19.t
+
+                if not (u29.LEN <= t) then
+                    return shot(u19, u19.t, workspace.CurrentCamera.CFrame)
+                end
+            end
+
+            return nil
+        end,
+        onStop = function(a1) -- Line: 198; upvalues: stop (upval), u19 (val); types: a1: boolean
+            if a1 then
+                stop(u19)
+            end
+        end,
+        onDone = function() -- Line: 199; upvalues: u19 (val), a1 (val)
+            if not u19.dead then
+                u19.look:Grade(a1.theme, 0)
+            end
+        end,
+    })
+
+    if v2 then
+        u19.look.gui.Enabled = true
+        return v2
+    end
+
+    stop(u19)
+
+    return v2
+end
+
+function u29.Stop() -- Line: 205; upvalues: u32 (ref), stop (val)
+    if u32 then
+        stop(u32)
+    end
+end
+
+return u29

@@ -1,0 +1,61 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroBarrage.Reaction
+-- Decompile time: 2.02 ms
+
+local v1 = {}
+local u1 = {0.58, 0.82}
+
+local function ease(a1) -- Line: 10; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function necks(a1) -- Line: 12; types: a1: userdata
+    local Neck, Torso
+    local v1 = {}
+
+    for i, j in a1:GetChildren() do
+        if j.Name == "Passenger" then
+            Torso = j:FindFirstChild("Torso")
+            Neck = Torso and Torso:FindFirstChild("Neck")
+
+            if Neck and Neck:IsA("Motor6D") then
+                table.insert(v1, Neck)
+            end
+        end
+    end
+
+    return v1
+end
+
+function v1.Step(a1, a2) -- Line: 24; upvalues: necks (val), u1 (val); types: a1: userdata?, a2: number
+    local Angles, v1, v2, v3, v4, v5
+
+    if not a1 then
+        return
+    end
+
+    for i, j in necks(a1) do
+        v3 = i % 4 * 0.04
+        v1 = math.clamp((a2 - u1[1] - v3) / (u1[2] - u1[1]), 0, 1)
+        v5 = v1 * v1 * (3 - v1 * 2)
+        v2 = math.clamp((a2 - 1.95 - v3) / 0.6500000000000001, 0, 1)
+        v4 = v5 * (1 - v2 * v2 * (3 - v2 * 2))
+        v1 = math.clamp((a2 - 0.9) / 0.8, 0, 1)
+        v3 = v1 * v1 * (3 - v1 * 2) * 0.18
+        Angles = CFrame.Angles
+        v1 = (0.62 - v3) * v4
+        j.Transform = Angles(v1, 0, (i % 3 - 1) * 0.14 * v4)
+    end
+end
+
+function v1.Restore(a1) -- Line: 34; upvalues: necks (val); types: a1: userdata?
+    if not a1 then
+        return
+    end
+
+    for i, j in necks(a1) do
+        j.Transform = CFrame.identity
+    end
+end
+
+return v1

@@ -1,0 +1,234 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GamePauseClient
+-- Decompile time: 5.06 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+game:GetService("RunService")
+game:GetService("SoundService")
+game:GetService("ContextActionService")
+
+local GamePause = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GamePause"))
+;(ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("PauseRequest")
+
+local v1 = {}
+local u48 = Color3.fromRGB(255, 200, 70)
+local v2 = {__mode = "k"}
+local u53 = setmetatable(
+    {},
+    v2
+)
+local u57 = setmetatable(
+    {},
+    v2
+)
+local u58 = {}
+local u59 = {}
+local u60 = {}
+local u61 = nil
+local u62 = nil
+
+local function inCinematic() -- Line: 30; upvalues: Players (val)
+    return Players.LocalPlayer:GetAttribute("InCinematic") == true
+end
+
+local function track(a1)
+    -- Line: 34
+    -- upvalues: u53 (val), u57 (val), GamePause (val), u59 (val)
+    -- types: a1: userdata
+    if a1:IsA("Sound") then
+        u53[a1] = true
+        return
+    end
+
+    if a1:IsA("Animator") then
+        u57[a1] = true
+        return
+    end
+
+    if a1:IsA("ParticleEmitter") and GamePause.IsPaused() and u59[a1] == nil then
+        u59[a1] = a1.TimeScale
+        a1.TimeScale = 0
+    end
+end
+
+local function sweep() -- Line: 45; upvalues: u53 (val), u58 (val), u57 (val), u60 (val)
+    for i in u53 do
+        if i.Parent and i.IsPlaying then
+            i:Pause()
+
+            u58[i] = true
+        end
+    end
+
+    local v1 = nil
+    local v2 = nil
+
+    for j in u57, v1, v2 do
+        if j.Parent then
+            for k, n in j:GetPlayingAnimationTracks() do
+                if u60[n] == nil then
+                    u60[n] = n.Speed
+                    n:AdjustSpeed(0)
+                end
+            end
+        end
+    end
+end
+
+local function apply(a1)
+    -- Line: 64
+    -- upvalues: u61 (ref), track (val), sweep (val), u58 (val), u59 (val), u60 (val)
+    -- types: a1: boolean
+    u61.Visible = a1
+
+    if a1 then
+        for i5, i6 in workspace:GetDescendants() do
+            track(i6)
+        end
+
+        sweep()
+
+        return
+    end
+
+    for i in u58 do
+        if i.Parent then
+            i:Resume()
+        end
+    end
+
+    table.clear(u58)
+
+    for j, k in u59 do
+        if j.Parent then
+            j.TimeScale = k
+        end
+    end
+
+    table.clear(u59)
+
+    for n, m in u60 do
+        if n.IsPlaying then
+            n:AdjustSpeed(m)
+        end
+    end
+
+    table.clear(u60)
+end
+
+local function edge(a1, a2, a3) -- Line: 87; upvalues: u48 (val); types: a1: userdata, a2: userdata, a3: userdata
+    local Frame = Instance.new("Frame")
+    Frame.BorderSizePixel = 0
+    Frame.BackgroundColor3 = u48
+    Frame.BackgroundTransparency = 0.15
+    Frame.Size = a2
+    Frame.Position = a3
+    Frame.Parent = a1
+end
+
+local function build(a1) -- Line: 93; upvalues: u61 (ref), u48 (val), u62 (ref); types: a1: userdata
+    u61 = Instance.new("Frame")
+    local v1 = u61
+    local v2 = u61
+    local v3 = u61
+    local v4 = u61
+    local v5 = UDim2.fromScale(1, 1)
+    v1.Name = "TacticalPause"
+    v2.BackgroundTransparency = 1
+    v3.Size = v5
+    v4.Visible = false
+    u61.Parent = a1
+    v1 = u61
+    v2 = UDim2.new(1, 0, 0, 4)
+    v3 = UDim2.fromScale(0, 0)
+    local Frame = Instance.new("Frame")
+    Frame.BorderSizePixel = 0
+    Frame.BackgroundColor3 = u48
+    Frame.BackgroundTransparency = 0.15
+    Frame.Size = v2
+    Frame.Position = v3
+    Frame.Parent = v1
+    v1 = u61
+    v2 = UDim2.new(1, 0, 0, 4)
+    v3 = UDim2.new(0, 0, 1, -4)
+    local Frame_2 = Instance.new("Frame")
+    Frame_2.BorderSizePixel = 0
+    Frame_2.BackgroundColor3 = u48
+    Frame_2.BackgroundTransparency = 0.15
+    Frame_2.Size = v2
+    Frame_2.Position = v3
+    Frame_2.Parent = v1
+    v1 = u61
+    v2 = UDim2.new(0, 4, 1, 0)
+    v3 = UDim2.fromScale(0, 0)
+    local Frame_3 = Instance.new("Frame")
+    Frame_3.BorderSizePixel = 0
+    Frame_3.BackgroundColor3 = u48
+    Frame_3.BackgroundTransparency = 0.15
+    Frame_3.Size = v2
+    Frame_3.Position = v3
+    Frame_3.Parent = v1
+    v1 = u61
+    v2 = UDim2.new(0, 4, 1, 0)
+    v3 = UDim2.new(1, -4, 0, 0)
+    local Frame_4 = Instance.new("Frame")
+    Frame_4.BorderSizePixel = 0
+    Frame_4.BackgroundColor3 = u48
+    Frame_4.BackgroundTransparency = 0.15
+    Frame_4.Size = v2
+    Frame_4.Position = v3
+    Frame_4.Parent = v1
+    local Frame_5 = Instance.new("Frame")
+    v2 = Vector2.new(0.5, 0)
+    v3 = UDim2.new(0.5, 0, 0, 44)
+    v4 = UDim2.fromOffset(360, 58)
+    Frame_5.AnchorPoint = v2
+    Frame_5.Position = v3
+    Frame_5.Size = v4
+    Frame_5.BackgroundColor3 = (Color3.fromRGB(16, 16, 16))
+    Frame_5.BackgroundTransparency = 0.2
+    Frame_5.Parent = u61
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 8)
+    UICorner.Parent = Frame_5
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u48
+    UIStroke.Thickness = 2
+    UIStroke.Parent = Frame_5
+    local TextLabel = Instance.new("TextLabel")
+    v4 = UDim2.new(1, 0, 0, 32)
+    local v6 = UDim2.fromOffset(0, 4)
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Size = v4
+    TextLabel.Position = v6
+    TextLabel.Font = Enum.Font.GothamBlack
+    TextLabel.TextSize = 26
+    TextLabel.TextColor3 = u48
+    TextLabel.Text = "❚❚  TACTICAL PAUSE"
+    TextLabel.Parent = Frame_5
+    u62 = Instance.new("TextLabel")
+    v3 = u62
+    v4 = u62
+    v6 = u62
+    v5 = UDim2.new(1, 0, 0, 18)
+    local v7 = UDim2.fromOffset(0, 35)
+    v3.BackgroundTransparency = 1
+    v4.Size = v5
+    v6.Position = v7
+    v3 = u62
+    v4 = u62
+    v6 = u62
+    local GothamMedium = Enum.Font.GothamMedium
+    v7 = Color3.fromRGB(235, 225, 200)
+    v3.Font = GothamMedium
+    v4.TextSize = 13
+    v6.TextColor3 = v7
+    u62.Text = "SPACE resume  ·  orders are queued"
+    u62.Parent = Frame_5
+end
+
+function v1.Init() -- Line: 122
+end
+
+return v1

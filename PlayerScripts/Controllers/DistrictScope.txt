@@ -1,0 +1,264 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.DistrictScope
+-- Decompile time: 6.44 ms
+
+local LocalPlayer = game:GetService("Players").LocalPlayer
+local u15 = (game:GetService("ReplicatedStorage")):WaitForChild("GameState")
+local u16 = {}
+local u17 = {}
+local u18 = false
+local u19 = {"Units", "Aircraft", "AirSupport"}
+
+local function isPiloting() -- Line: 24; upvalues: u19 (val), LocalPlayer (val)
+    local v1
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in u19, v2, v3 do
+        v1 = workspace:FindFirstChild(j)
+
+        for k, n in if not v1 then {} else v1:GetChildren() do
+            if (n:GetAttribute("PossessedBy")) == LocalPlayer.UserId then
+                return true
+            end
+        end
+    end
+
+    return false
+end
+
+function u16.OutOfScope(a1) -- Line: 34; upvalues: u15 (val), LocalPlayer (val)
+    local v1
+    local v2 = tonumber(a1) or 0
+    local Attribute = u15:GetAttribute("ScopeMaxOrder")
+
+    if LocalPlayer:GetAttribute("Mission") ~= "Replay" then
+        v1 = false
+
+        if type(Attribute) == "number" then
+            v1 = Attribute < v2
+        end
+    else
+        v1 = true
+
+        if not (v2 > 2) then
+            v1 = false
+
+            if type(Attribute) == "number" then
+                v1 = Attribute < v2
+            end
+        end
+    end
+
+    return v1
+end
+
+local function targets(a1) -- Line: 40; types: a1: userdata
+    local v1
+    local v2 = {}
+
+    for i, j in a1:GetDescendants() do
+        if j:IsA("BillboardGui") or j:IsA("SurfaceGui") then
+            table.insert(v2, j)
+        end
+    end
+
+    local v3 = {"Beacon", "Perimeter"}
+    local v4 = nil
+    local v5 = nil
+
+    for k, n in v3, v4, v5 do
+        v1 = a1:FindFirstChild(n)
+
+        if v1 then
+            for m, i5 in v1:GetDescendants() do
+                if i5:IsA("BasePart") then
+                    table.insert(v2, i5)
+                end
+            end
+        end
+    end
+
+    return v2
+end
+
+local function setHidden(a1, a2) -- Line: 60; upvalues: u17 (val); types: a1: userdata, a2: boolean
+    local v1 = a1:IsA("BasePart")
+    local v2 = if not v1 then "Enabled" else "LocalTransparencyModifier"
+
+    if a2 then
+        if u17[a1] == nil then
+            u17[a1] = a1[v2]
+        end
+
+        a1[v2] = if not v1 then false else 1
+
+        return
+    end
+
+    if u17[a1] ~= nil then
+        a1[v2] = u17[a1]
+        u17[a1] = nil
+    end
+end
+
+local function refreshMarker(a1) -- Line: 75; upvalues: u18 (ref), u17 (val); types: a1: boolean
+    local v1
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+    local TutorialMarker = ClientFX and ClientFX:FindFirstChild("TutorialMarker")
+
+    if not TutorialMarker then
+        return
+    end
+
+    local v2 = TutorialMarker:FindFirstChildWhichIsA("TextLabel", true)
+    local v3 = a1
+
+    if not v3 then
+        v3 = u18
+
+        if v3 then
+            v3 = false
+
+            if v2 ~= nil then
+                v3 = string.find(string.upper(v2.Text), "DISTRICT", 1, true) ~= nil
+            end
+        end
+    end
+
+    for i, j in TutorialMarker:GetDescendants() do
+        if j:IsA("BasePart") or j:IsA("BillboardGui") or j:IsA("SurfaceGui") then
+            v2 = j:IsA("BasePart")
+            v1 = if not v2 then "Enabled" else "LocalTransparencyModifier"
+
+            if v3 then
+                if u17[j] == nil then
+                    u17[j] = j[v1]
+                end
+
+                j[v1] = if not v2 then false else 1
+            elseif u17[j] ~= nil then
+                j[v1] = u17[j]
+                u17[j] = nil
+            end
+        end
+    end
+
+    if TutorialMarker:IsA("BasePart") then
+        local v4 = TutorialMarker:IsA("BasePart")
+        local v5 = if not v4 then "Enabled" else "LocalTransparencyModifier"
+
+        if v3 then
+            if u17[TutorialMarker] == nil then
+                u17[TutorialMarker] = TutorialMarker[v5]
+            end
+
+            TutorialMarker[v5] = if not v4 then false else 1
+
+            return
+        end
+
+        if u17[TutorialMarker] ~= nil then
+            TutorialMarker[v5] = u17[TutorialMarker]
+            u17[TutorialMarker] = nil
+        end
+    end
+end
+
+local function refresh(a1)
+    -- Line: 87
+    -- upvalues: LocalPlayer (val), refreshMarker (val), u18 (ref), u16 (val), targets (val), u17 (val)
+    -- types: a1: userdata
+    local v1, v2, v3, v4
+    refreshMarker(LocalPlayer:GetAttribute("InCinematic") == true)
+
+    for i, j in a1:GetChildren() do
+        v4 = v1 or u18 or u16.OutOfScope(j:GetAttribute("Order"))
+
+        for k, n in targets(j) do
+            v2 = n:IsA("BasePart")
+            v3 = if not v2 then "Enabled" else "LocalTransparencyModifier"
+
+            if v4 then
+                if u17[n] == nil then
+                    u17[n] = n[v3]
+                end
+
+                n[v3] = if not v2 then false else 1
+            elseif u17[n] ~= nil then
+                n[v3] = u17[n]
+                u17[n] = nil
+            end
+        end
+    end
+end
+
+task.spawn(function()
+    -- Line: 98
+    -- upvalues: LocalPlayer (val), refresh (val), u15 (val), u17 (val), isPiloting (val), u18 (ref)
+    local v1
+    local Districts = (workspace:WaitForChild("Map")):WaitForChild("Districts")
+
+    ;(LocalPlayer:GetAttributeChangedSignal("Mission")):Connect(function()
+        -- Line: 100
+        -- upvalues: refresh (upval), Districts (val)
+        refresh(Districts)
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("InCinematic")):Connect(function()
+        -- Line: 103
+        -- upvalues: refresh (upval), Districts (val)
+        refresh(Districts)
+    end)
+
+    ;(u15:GetAttributeChangedSignal("ScopeMaxOrder")):Connect(function()
+        -- Line: 106
+        -- upvalues: refresh (upval), Districts (val)
+        refresh(Districts)
+    end)
+
+    local u36 = false
+    Districts.DescendantAdded:Connect(function() -- Line: 111; upvalues: u36 (ref), refresh (upval), Districts (val)
+        if not u36 then
+            u36 = true
+            task.defer(function() -- Line: 114; upvalues: u36 (upval), refresh (upval), Districts (upval)
+                u36 = false
+                refresh(Districts)
+            end)
+        end
+    end)
+
+    local ClientFX = workspace:WaitForChild("ClientFX", 30)
+
+    if ClientFX then
+        ClientFX.ChildRemoved:Connect(function(a1) -- Line: 122; upvalues: u17 (upval)
+            if a1.Name == "TutorialMarker" then
+                for i in u17 do
+                    if not i:IsDescendantOf(game) then
+                        u17[i] = nil
+                    end
+                end
+            end
+        end)
+
+        ClientFX.ChildAdded:Connect(function(a1) -- Line: 127; upvalues: refresh (upval), Districts (val)
+            if a1.Name == "TutorialMarker" then
+                task.defer(refresh, Districts)
+            end
+        end)
+    end
+
+    refresh(Districts)
+
+    while true do
+        task.wait(0.25)
+
+        v1 = isPiloting()
+
+        if v1 ~= u18 then
+            u18 = v1
+            refresh(Districts)
+        end
+    end
+end)
+
+return u16

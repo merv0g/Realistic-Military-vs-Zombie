@@ -1,0 +1,155 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.VeteranCrews.Card
+-- Decompile time: 6.14 ms
+
+local WarRoomClient = script.Parent.Parent:WaitForChild("WarRoomClient")
+local UI = require(WarRoomClient:WaitForChild("UI"))
+local C = UI.C
+local v1 = {}
+
+local function n(a1) -- Line: 12; types: a1: number
+    local v1, v2
+    local v3 = tostring((math.floor(a1)))
+
+    repeat
+        v1, v2 = v3:gsub("^(-?%d+)(%d%d%d)", "%1,%2")
+        v3 = v1
+    until v2 == 0
+
+    return v3
+end
+
+v1.Num = n
+
+function v1.Build(a1, a2, a3, a4)
+    -- Line: 22
+    -- upvalues: UI (val), C (val), n (val)
+    -- types: a1: userdata, a2: number, a3: function, a4: function
+    local Label_6, Label_7, u220, v1, v2, v3, v4
+    local v5 = UI.Frame(a1, "Crew" .. a2, UDim2.new(1, -8, 0, 196), UDim2.new(), C.Card, 0.05)
+    v5.LayoutOrder = a2
+
+    UI.Corner(v5, 6)
+    UI.Stroke(v5, C.Line, 1, 0.75)
+
+    local v6 = UI.Frame(v5, "Tile", UDim2.fromOffset(86, 72), UDim2.fromOffset(10, 10), Color3.fromRGB(20, 23, 26))
+    UI.Corner(v6, 4)
+
+    local u73 = UI.Label(v6, "", UDim2.fromScale(1, 1), UDim2.new(), 20, C.Muted, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+    u73.TextYAlignment = Enum.TextYAlignment.Center
+    local u95 = UI.Label(v6, "", UDim2.new(1, 0, 0, 14), UDim2.new(0, 0, 1, -16), 10, C.Good, Enum.TextXAlignment.Center)
+    local u114 = UI.Label(v5, "", UDim2.new(1, -112, 0, 14), UDim2.fromOffset(106, 10), 11, C.Muted)
+    local u134 = UI.Label(v5, "", UDim2.new(1, -112, 0, 22), UDim2.fromOffset(106, 25), 19, C.Text, nil, Enum.Font.GothamBlack)
+    local u135 = {}
+
+    for i = 1, 5 do
+        v1 = UI.Frame(v5, "Chevron" .. i, UDim2.fromOffset(9, 9), UDim2.fromOffset((i - 1) * 14 + 110, 57), C.Amber)
+        v1.Rotation = 45
+        u135[i] = v1
+    end
+
+    local u186 = UI.Label(v5, "", UDim2.fromOffset(120, 16), UDim2.fromOffset(184, 53), 13, C.Amber, nil, Enum.Font.GothamBlack)
+    local u187 = {}
+
+    for j, k in {"Kills", "Operations", "Bonus", "Next rank"} do
+        v2 = 84 + (j - 1) * 17
+        Label_6 = UI.Label
+        v3 = UDim2.fromOffset(110, 16)
+        v4 = UDim2.fromOffset(12, v2)
+
+        Label_6(v5, k, v3, v4, 12, C.Muted)
+
+        Label_7 = UI.Label
+        v3 = UDim2.new(1, -140, 0, 16)
+        v4 = UDim2.fromOffset(128, v2)
+        u187[j] = (Label_7(v5, "", v3, v4, 12, C.Text, Enum.TextXAlignment.Right))
+    end
+
+    _, u220 = UI.Bar(v5, "Progress", UDim2.new(1, -24, 0, 5), UDim2.fromOffset(12, 154), C.Amber)
+    local v7 = UI.Button(v5, "RENAME", UDim2.fromOffset(74, 22), UDim2.fromOffset(12, 166), C.Btn, 11)
+    local u253 = UI.Button(v5, "LEAD", UDim2.fromOffset(84, 22), UDim2.fromOffset(92, 166), C.Btn, 11)
+    local TextBox = Instance.new("TextBox")
+    local v8 = UDim2.new(1, -112, 0, 24)
+    v2 = UDim2.fromOffset(106, 24)
+    TextBox.Size = v8
+    TextBox.Position = v2
+    TextBox.BackgroundColor3 = C.BG
+    TextBox.BackgroundTransparency = 0.1
+    TextBox.BorderSizePixel = 0
+    local GothamBlack = Enum.Font.GothamBlack
+    local Text = C.Text
+    TextBox.Font = GothamBlack
+    TextBox.TextSize = 16
+    TextBox.TextColor3 = Text
+    TextBox.TextXAlignment = Enum.TextXAlignment.Left
+    TextBox.ClearTextOnFocus = false
+    TextBox.Visible = false
+    TextBox.PlaceholderText = "NEW CREW NAME"
+    TextBox.Parent = v5
+
+    UI.Stroke(TextBox, C.Amber, 1, 0.3)
+
+    v8 = {Frame = v5}
+    local u288 = ""
+
+    function v8.Set(a1)
+        -- Line: 62
+        -- upvalues: u288 (ref), u73 (val), u95 (val), u114 (val), u134 (val), u135 (val), C (upval), u186 (val)
+        -- upvalues: u187 (val), n (upval), u220 (val), u253 (val)
+        local Amber, v1
+        u288 = a1.Id
+        u73.Text = a1.Item
+        u95.Text = if not a1.Out then "" else "IN THE FIELD"
+        u114.Text = a1.Type .. " · CREW"
+        u134.Text = a1.Name
+        local v2 = nil
+        local v3 = nil
+        local v4 = a1
+
+        for i, j in u135, v2, v3 do
+            Amber = if not (i <= v4.Rank) then C.Grey else C.Amber
+            j.BackgroundColor3 = Amber
+            v1 = if not (i <= v4.Rank) then 0.6 else 0
+            j.BackgroundTransparency = v1
+        end
+
+        u186.Text = v4.Title
+        u187[1].Text = n(v4.Kills)
+        u187[2].Text = n(v4.Ops)
+        local v5 = math.floor(v4.Bonus * 100 + 0.5)
+        u187[3].Text = if not (v5 > 0) then "none yet" else ("+%d%% damage · +%d%% armor"):format(v5, v5)
+        v2 = u187[3]
+        local Good = if not (v5 > 0) then C.Muted else C.Good
+        v2.TextColor3 = Good
+        u187[4].Text = if not v4.Next then
+            "MAX RANK"
+        else
+            ("%s kills · %s"):format(n(v4.Next), v4.NextTitle)
+        u220.Size = UDim2.fromScale(if not v4.Next then 1 else math.clamp((v4.Kills - v4.From) / math.max(1, v4.Next - v4.From), 0, 1), 1)
+        u253.Text = if not v4.Lead then "SET LEAD" else "LEAD: ON"
+        local BtnHot = if not v4.Lead then C.Btn else C.BtnHot
+        u253.BackgroundColor3 = BtnHot
+    end
+
+    v7.Activated:Connect(function() -- Line: 81; upvalues: TextBox (val), u134 (val)
+        TextBox.Text = u134.Text
+        TextBox.Visible = true
+
+        TextBox:CaptureFocus()
+    end)
+
+    TextBox.FocusLost:Connect(function(a1) -- Line: 86; upvalues: TextBox (val), u134 (val), a3 (val), u288 (ref)
+        TextBox.Visible = false
+
+        if a1 and #TextBox.Text >= 2 and TextBox.Text ~= u134.Text then
+            a3(u288, TextBox.Text)
+        end
+    end)
+
+    u253.Activated:Connect(function() -- Line: 90; upvalues: a4 (val), u288 (ref)
+        a4(u288)
+    end)
+
+    return v8
+end
+
+return v1
