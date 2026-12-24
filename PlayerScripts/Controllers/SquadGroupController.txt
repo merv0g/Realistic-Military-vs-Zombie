@@ -1,0 +1,445 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SquadGroupController
+-- Decompile time: 10.86 ms
+
+local Keybinds = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Keybinds"))
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local u36 = Vector2.new(132, 36)
+local u37 = {
+    Enum.KeyCode.One,
+    Enum.KeyCode.Two,
+    Enum.KeyCode.Three,
+    Enum.KeyCode.Four,
+    Enum.KeyCode.Five,
+    Enum.KeyCode.Six,
+    Enum.KeyCode.Seven,
+    Enum.KeyCode.Eight,
+    Enum.KeyCode.Nine,
+}
+local u47 = {
+    AbramsTank = "Armor",
+    MortarTeam = "Mortar",
+    Humvee = "Humvee",
+    JLTV = "Humvee",
+    Stryker = "Stryker",
+    Dragoon = "Stryker",
+    Bradley = "Armor",
+    SupplyTruck = "Supply",
+    HEMTT = "Supply",
+}
+local u48 = {}
+local u49 = {}
+u48.ControlGroups = u49
+
+for i = 1, 9 do
+    u49[i] = {}
+end
+
+local u62 = nil
+local u63 = nil
+local u64 = nil
+local u65 = nil
+local u66 = {}
+local u67 = {}
+local u68 = {slot = 0, t = 0}
+local u69 = true
+local CollectionService = game:GetService("CollectionService")
+
+local function isShip(a1) -- Line: 47; upvalues: CollectionService (val); types: a1: userdata
+    return CollectionService:HasTag(a1, "Destroyer")
+end
+
+local function naval() -- Line: 48
+    return require(script.Parent:WaitForChild("NavalAim"))
+end
+
+local function living(a1) -- Line: 50; upvalues: CollectionService (val), u65 (ref); types: a1: userdata
+    if CollectionService:HasTag(a1, "Destroyer") then
+        local v1 = false
+
+        if a1.Parent ~= nil then
+            v1 = a1.PrimaryPart ~= nil
+        end
+
+        return v1
+    end
+
+    local Humanoid = a1:FindFirstChildOfClass("Humanoid")
+    local v2 = false
+
+    if a1.Parent == u65 then
+        v2 = false
+
+        if Humanoid ~= nil then
+            v2 = false
+
+            if 0 < Humanoid.Health then
+                v2 = a1.PrimaryPart ~= nil
+            end
+        end
+    end
+
+    return v2
+end
+
+local function prune() -- Line: 56; upvalues: u49 (val), CollectionService (val), u65 (ref), u69 (ref)
+    local Humanoid, v1, v2
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in u49, v3, v4 do
+        for k = #j, 1, -1 do
+            v2 = j[k]
+
+            if not CollectionService:HasTag(v2, "Destroyer") then
+                Humanoid = v2:FindFirstChildOfClass("Humanoid")
+                v1 = false
+
+                if v2.Parent == u65 then
+                    v1 = false
+
+                    if Humanoid ~= nil then
+                        v1 = false
+
+                        if 0 < Humanoid.Health then
+                            v1 = v2.PrimaryPart ~= nil
+                        end
+                    end
+                end
+            else
+                v1 = false
+
+                if v2.Parent ~= nil then
+                    v1 = v2.PrimaryPart ~= nil
+                end
+            end
+
+            if not v1 then
+                table.remove(j, k)
+
+                u69 = true
+            end
+        end
+    end
+end
+
+local function watch(a1) -- Line: 68; upvalues: u67 (val), prune (val), u65 (ref); types: a1: userdata
+    if u67[a1] then
+        return
+    end
+
+    u67[a1] = true
+    local Humanoid = a1:FindFirstChildOfClass("Humanoid")
+
+    if Humanoid then
+        Humanoid.Died:Connect(prune)
+    end
+
+    a1.AncestryChanged:Connect(function() -- Line: 77; upvalues: a1 (val), u65 (upval), u67 (upval), prune (upval)
+        if a1.Parent ~= u65 then
+            u67[a1] = nil
+            prune()
+        end
+    end)
+end
+
+function u48.Assign(a1, a2)
+    -- Line: 85
+    -- upvalues: CollectionService (val), u65 (ref), watch (val), u49 (val), u69 (ref), SoundController (val)
+    -- types: a1: number, a2: table
+    local Humanoid, v1
+    local v2 = {}
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in a2, v3, v4 do
+        if not CollectionService:HasTag(j, "Destroyer") then
+            Humanoid = j:FindFirstChildOfClass("Humanoid")
+            v1 = false
+
+            if j.Parent == u65 then
+                v1 = false
+
+                if Humanoid ~= nil then
+                    v1 = false
+
+                    if 0 < Humanoid.Health then
+                        v1 = j.PrimaryPart ~= nil
+                    end
+                end
+            end
+        else
+            v1 = false
+
+            if j.Parent ~= nil then
+                v1 = j.PrimaryPart ~= nil
+            end
+        end
+
+        if v1 and not table.find(v2, j) then
+            table.insert(v2, j)
+            watch(j)
+        end
+    end
+
+    if #v2 == 0 then
+        return
+    end
+
+    u49[a1] = v2
+    u69 = true
+
+    SoundController.PlayUI("Click")
+end
+
+function u48.Select(a1)
+    -- Line: 102
+    -- upvalues: SoundController (val), prune (val), u49 (val), CollectionService (val), u63 (ref)
+    -- types: a1: number
+    SoundController.PlayUI("Hover")
+    prune()
+
+    local v1 = u49[a1]
+
+    if #v1 == 0 then
+        return nil
+    end
+
+    if CollectionService:HasTag(v1[1], "Destroyer") then
+        require(script.Parent:WaitForChild("NavalAim")).Pick(v1[1])
+        return v1[1].PrimaryPart.Position
+    end
+
+    u63.Set(v1)
+
+    local v2 = Vector3.new(0, 0, 0)
+
+    for i, j in v1 do
+        v2 = v2 + j.PrimaryPart.Position
+    end
+
+    return v2 / #v1
+end
+
+local function describe(a1) -- Line: 121; upvalues: CollectionService (val), u47 (val); types: a1: table
+    local Attribute, v1
+    local v2 = nil
+
+    if a1[1] and CollectionService:HasTag(a1[1], "Destroyer") then
+        if a1[1]:GetAttribute("ShipItem") == "CG" then
+            return "Cruiser"
+        end
+
+        return "Destroyer"
+    end
+
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in a1, v3, v4 do
+        Attribute = j:GetAttribute("ConfigKey") or j.Name
+        v1 = u47[Attribute] or "Infantry"
+
+        if v2 and v2 ~= v1 then
+            return "Mixed"
+        end
+
+        v2 = v1
+    end
+
+    return v2 or ""
+end
+
+local function buildTab(a1, a2)
+    -- Line: 134
+    -- upvalues: u36 (val), u64 (ref), u62 (ref), u48 (val)
+    -- types: a1: userdata, a2: number
+    local TextButton = Instance.new("TextButton")
+    local v1 = "Squad" .. a2
+    local v2 = UDim2.fromOffset(u36.X, u36.Y)
+    TextButton.Name = v1
+    TextButton.Text = ""
+    TextButton.LayoutOrder = a2
+    TextButton.Size = v2
+    TextButton.BackgroundColor3 = u64.Panel
+    TextButton.BackgroundTransparency = 0.2
+    TextButton.BorderSizePixel = 0
+    TextButton.Visible = false
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 5)
+    UICorner.Parent = TextButton
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u64.Stroke
+    UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    UIStroke.Parent = TextButton
+    local TextLabel = Instance.new("TextLabel")
+    v2 = UDim2.fromOffset(6, 3)
+    local v3 = UDim2.new(1, -12, 0, 20)
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Position = v2
+    TextLabel.Size = v3
+    local GothamBold = Enum.Font.GothamBold
+    local Left = Enum.TextXAlignment.Left
+    local Text = u64.Text
+    TextLabel.Font = GothamBold
+    TextLabel.TextSize = 13
+    TextLabel.TextXAlignment = Left
+    TextLabel.TextColor3 = Text
+    TextLabel.Parent = TextButton
+    local Frame = Instance.new("Frame")
+    Frame.Position = UDim2.new(0, 6, 1, -9)
+    Frame.Size = UDim2.new(1, -12, 0, 4)
+    Frame.BackgroundColor3 = Color3.fromRGB(8, 10, 8)
+    Frame.BorderSizePixel = 0
+    Frame.Parent = TextButton
+    local Frame_2 = Instance.new("Frame")
+    Frame_2.Size = UDim2.fromScale(1, 1)
+    Frame_2.BackgroundColor3 = u64.Good
+    Frame_2.BorderSizePixel = 0
+    Frame_2.Parent = Frame
+    TextButton.Parent = a1
+
+    TextButton.Activated:Connect(function() -- Line: 161; upvalues: u62 (upval), u48 (upval), a2 (val)
+        if u62.GetState() == "RTS" then
+            u48.Select(a2)
+        end
+    end)
+
+    return {button = TextButton, label = TextLabel, fill = Frame_2}
+end
+
+local function refresh() -- Line: 169; upvalues: u66 (val), u49 (val), describe (val), u64 (ref), u69 (ref)
+    local Good, Humanoid, fill, label, v1, v2, v3, v4, v5, v6, v7
+    local v8 = nil
+    local v9 = nil
+
+    for i, j in u66, v8, v9 do
+        v4 = u49[i]
+        j.button.Visible = #v4 > 0
+
+        if #v4 > 0 then
+            v5 = 0
+            v6 = nil
+            v7 = nil
+
+            for k, n in v4, v6, v7 do
+                Humanoid = n:FindFirstChildOfClass("Humanoid")
+                v3 = if not Humanoid then
+                    math.clamp((n:GetAttribute("Mag") or 1) / math.max(n:GetAttribute("MagSize") or 1, 1), 0, 1)
+                else
+                    math.clamp(Humanoid.Health / math.max(Humanoid.MaxHealth, 1), 0, 1)
+                v5 = v5 + v3
+            end
+
+            v5 = v5 / #v4
+            label = j.label
+            v1 = #v4
+            v2 = describe(v4)
+            label.Text = ("[%d] %dx %s"):format(i, v1, v2)
+            j.fill.Size = UDim2.fromScale(v5, 1)
+            fill = j.fill
+            Good = if not (v5 > 0.35) then u64.Bad else u64.Good
+            fill.BackgroundColor3 = Good
+        end
+    end
+
+    u69 = false
+end
+
+local function onInput(a1, a2)
+    -- Line: 189
+    -- upvalues: UserInputService (val), u62 (ref), u37 (val), Keybinds (val), u63 (ref), u48 (val), u68 (val)
+    -- types: a1: userdata, a2: boolean
+    if not a2
+        and not UserInputService:GetFocusedTextBox()
+        and u62.GetState() == "RTS"
+        and not u62.Suspended then
+        local v1
+        local v2 = table.find(u37, a1.KeyCode)
+
+        if not v2 then
+            return
+        end
+
+        local Modifier = UserInputService:IsKeyDown(Enum.KeyCode.LeftControl)
+            or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)
+                or Keybinds.Down("Modifier")
+
+        if Modifier then
+            v1 = u63.GetSelected()
+            local v3 = if #v1 ~= 0 then
+                nil
+            else
+                require(script.Parent:WaitForChild("NavalAim")).Picked()
+
+            u48.Assign(
+                v2,
+                if not v3 then v1 else {v3}
+            )
+
+            return
+        end
+
+        local v4 = u48.Select(v2)
+        v1 = os.clock()
+
+        if v4 and u68.slot == v2 and v1 - u68.t <= 0.35 then
+            u62.SetFocus(v4)
+
+            u68.slot = 0
+
+            return
+        end
+
+        u68.slot = v2
+        u68.t = v1
+    end
+end
+
+function u48.Init(a1, a2, a3)
+    -- Line: 215
+    -- upvalues: u62 (ref), u63 (ref), u64 (ref), u65 (ref), u36 (val), u66 (val), buildTab (val)
+    -- upvalues: UserInputService (val), onInput (val), u48 (val), RunService (val), u69 (ref), prune (val)
+    -- upvalues: refresh (val)
+    local Colors = a1.Colors
+    u62 = a2
+    u63 = a3
+    u64 = Colors
+    u65 = workspace:WaitForChild("Units")
+    local Frame = Instance.new("Frame")
+    Frame.Name = "SquadBar"
+    Frame.AnchorPoint = Vector2.new(0.5, 1)
+    Frame.Position = UDim2.new(0.5, 0, 1, -86)
+    Frame.Size = UDim2.fromOffset(0, u36.Y)
+    Frame.AutomaticSize = Enum.AutomaticSize.X
+    Frame.BackgroundTransparency = 1
+    Frame.Parent = a1.Gui
+    local UIListLayout = Instance.new("UIListLayout")
+    UIListLayout.FillDirection = Enum.FillDirection.Horizontal
+    UIListLayout.Padding = UDim.new(0, 6)
+    UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    UIListLayout.Parent = Frame
+
+    for i = 1, 9 do
+        u66[i] = (buildTab(Frame, i))
+    end
+
+    UserInputService.InputBegan:Connect(onInput)
+    require(script:WaitForChild("SquadAutoGroup")).Init(u48, u65)
+
+    local u73 = 0
+    RunService.Heartbeat:Connect(function(a1)
+        -- Line: 237
+        -- upvalues: u73 (ref), u69 (upval), prune (upval), refresh (upval)
+        u73 = u73 + a1
+
+        if u69 or u73 >= 0.25 then
+            u73 = 0
+            prune()
+            refresh()
+        end
+    end)
+end
+
+return u48

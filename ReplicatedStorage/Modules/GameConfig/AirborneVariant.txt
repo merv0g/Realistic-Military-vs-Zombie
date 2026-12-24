@@ -1,0 +1,4 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.AirborneVariant
+-- Decompile time: 0.16 ms
+
+return {ID = "AIRBORNE", TYPE = "Airborne_82nd", GRANT = "Squad_AIRBORNE"}

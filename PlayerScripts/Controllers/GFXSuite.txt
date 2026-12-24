@@ -1,0 +1,50 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXSuite
+-- Decompile time: 1.03 ms
+
+local u0 = {}
+local u1 = {
+    "Flinch",
+    "HitFeel",
+    "Weight",
+    "Ruin",
+    "WeatherFX",
+    "Juice",
+    "Focus",
+    "Streets",
+    "Roofs",
+    "MapMood",
+    "HubAir",
+    "Shore",
+    "WarScreens",
+    "InfantryMark",
+    "NavLights",
+    "Facades",
+}
+
+function u0.Off() -- Line: 15
+    return workspace:GetAttribute("GFX2Off") == true
+end
+
+function u0.Low() -- Line: 19
+    return game:GetService("Players").LocalPlayer:GetAttribute("GraphicsQuality") == "LOW"
+end
+
+function u0.Init() -- Line: 23; upvalues: u1 (val), u0 (val)
+    for i, j in u1 do
+        local u14 = script:FindFirstChild(j)
+
+        if u14 then
+            task.spawn(function() -- Line: 27; upvalues: u14 (val), u0 (upval), j (val)
+                local success, err = pcall(function() -- Line: 28; upvalues: u14 (upval), u0 (upval)
+                    require(u14).Init(u0)
+                end)
+
+                if not success then
+                    warn("[GFXSuite] " .. j .. ": " .. tostring(err))
+                end
+            end)
+        end
+    end
+end
+
+return u0

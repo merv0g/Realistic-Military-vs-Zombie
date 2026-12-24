@@ -1,0 +1,226 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.JetStrikePath
+-- Decompile time: 9.96 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameConfig = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig"))
+local u23 = require(script.Parent:WaitForChild("BombBallistics"))
+local u24 = {STRIKE_Y = 60, RELEASE_SPEED = 60}
+local StrikeSpeed = GameConfig.Jets.StrikeSpeed
+
+local function bez(a1, a2) -- Line: 34; types: a1: table, a2: number
+    local v1 = 1 - a2
+    return a1.p0 * (v1 * v1 * v1) + a1.c1 * (v1 * 3 * v1 * a2)
+        + a1.c2 * (v1 * 3 * a2 * a2)
+        + a1.p3 * (a2 * a2 * a2)
+end
+
+local function curve(a1, a2, a3, a4) -- Line: 39; types: a1: vector, a2: vector, a3: vector, a4: vector
+    local v1, v2, v3
+    local v4 = {
+        total = 0,
+        p0 = a1,
+        c1 = a2,
+        c2 = a3,
+        p3 = a4,
+    }
+    v4.lens = {0}
+    local v5 = a1
+
+    for i = 1, 48 do
+        v1 = i / 48
+        v2 = 1 - v1
+        v3 = v4.p0 * (v2 * v2 * v2) + v4.c1 * (v2 * 3 * v2 * v1)
+            + v4.c2 * (v2 * 3 * v1 * v1)
+            + v4.p3 * (v1 * v1 * v1)
+        v4.total = v4.total + (v3 - v5).Magnitude
+        v4.lens[i + 1] = v4.total
+        v5 = v3
+    end
+
+    return v4
+end
+
+local function atLength(a1, a2) -- Line: 52; types: a1: table, a2: number
+    local v1, v2, v3, v4
+    local v5 = math.clamp(a2, 0, a1.total)
+    local v6 = #a1.lens
+
+    for i = 2, v6 do
+        if v5 <= a1.lens[i] then
+            v1 = a1.lens[i - 1]
+            v2 = a1.lens[i]
+            v3 = if not (v1 < v2) then 0 else (v5 - v1) / (v2 - v1)
+            v4 = (i - 2 + v3) / 48
+            v2 = 1 - v4
+
+            return a1.p0 * (v2 * v2 * v2) + a1.c1 * (v2 * 3 * v2 * v4)
+                + a1.c2 * (v2 * 3 * v4 * v4)
+                + a1.p3 * (v4 * v4 * v4)
+        end
+    end
+
+    return a1.p3
+end
+
+function u24.ChooseHeading(a1, a2) -- Line: 66; types: a1: vector, a2: table
+    local u3 = RaycastParams.new()
+    u3.FilterType = Enum.RaycastFilterType.Exclude
+    u3.FilterDescendantsInstances = a2
+
+    local function openCount(a1_2) -- Line: 70; upvalues: a1 (val), u3 (val); types: a1_2: vector
+        local v1, v2
+        local v3 = 0
+
+        for i = -100, 100, 10 do
+            v1 = a1 + a1_2 * i
+            v2 = workspace:Raycast(Vector3.new(v1.X, 150, v1.Z), Vector3.new(0, -170, 0), u3)
+
+            if v2 and v2.Position.Y < 1.5 then
+                v3 = v3 + 1
+            end
+        end
+
+        return v3
+    end
+
+    local v1 = openCount((Vector3.new(0, 0, 1)))
+
+    if not (openCount((Vector3.new(1, 0, 0))) < v1) then
+        return (Vector3.new(1, 0, 0))
+    end
+
+    if 0 <= a1.Z then
+        return (Vector3.new(-0, -0, -1))
+    end
+
+    return (Vector3.new(0, 0, 1))
+end
+
+function u24.Build(a1, a2, a3, a4)
+    -- Line: 87
+    -- upvalues: u24 (val), curve (val), StrikeSpeed (val)
+    -- types: a1: vector, a2: vector, a3: vector, a4: vector
+    local v1 = a1 + a2 * 110
+    local v2 = Vector3.new(0, a3.Y + u24.STRIKE_Y, 0)
+    local v3 = Vector3.new(a3.X, 0, a3.Z) + v2 - a4 * 220
+    local v4 = Vector3.new(a3.X, 0, a3.Z) + v2 + a4 * 140
+    v2 = math.clamp((v3 - v1).Magnitude * 0.35, 80, 400)
+    local v5 = curve(v1, v1 + a2 * v2 + Vector3.new(0, 25, 0), v3 - a4 * v2 + Vector3.new(0, 45, 0), v3)
+    v2 = v5.total * 2 / (99.99999999999999 + StrikeSpeed)
+    v1 = Vector3.new(-1700, 170, a3.Z * 0.3)
+    local v6 = math.clamp((v1 - v4).Magnitude * 0.35, 120, 450)
+    local v7 = curve(v4, v4 + a4 * v6 + Vector3.new(0, 50, 0), v1 + Vector3.new(1, 0, 0) * v6, v1)
+    v6 = 2.2 + v2
+    v4 = v6 + 360 / StrikeSpeed
+
+    return {
+        catAccel = 45.454545454545446,
+        catSpeed = 99.99999999999999,
+        tCat = 2.2,
+        launch = a1,
+        dir = a2,
+        heading = a4,
+        target = a3,
+        climb = v5,
+        climbAccel = (StrikeSpeed - 99.99999999999999) / v2,
+        runStart = v3,
+        egress = v7,
+        tClimb = v6,
+        tRun = v4,
+        total = v4 + v7.total / StrikeSpeed,
+    }
+end
+
+local function position(a1, a2)
+    -- Line: 114
+    -- upvalues: atLength (val), StrikeSpeed (val)
+    -- types: a1: table, a2: number
+    local v1
+
+    if a2 < a1.tCat then
+        v1 = math.max(a2, 0)
+        return a1.launch + a1.dir * (a1.catAccel * 0.5 * v1 * v1), "Catapult"
+    end
+
+    if a2 < a1.tClimb then
+        v1 = a2 - a1.tCat
+        return (atLength(a1.climb, a1.catSpeed * v1 + a1.climbAccel * 0.5 * v1 * v1)), "Climb"
+    end
+
+    if a2 < a1.tRun then
+        return a1.runStart + a1.heading * ((a2 - a1.tClimb) * StrikeSpeed), "Run"
+    end
+
+    if a2 < a1.total then
+        return (atLength(a1.egress, (a2 - a1.tRun) * StrikeSpeed)), "Egress"
+    end
+
+    return a1.egress.p3, "Done"
+end
+
+local function yawOf(a1) -- Line: 132; types: a1: vector
+    return (math.atan2(-a1.X, -a1.Z))
+end
+
+function u24.Pose(a1, a2) -- Line: 137; upvalues: position (val); types: a1: table, a2: number
+    local v1, v2 = position(a1, a2)
+
+    if v2 == "Catapult" then
+        return (CFrame.lookAt(v1, v1 + a1.dir)), v2
+    end
+
+    local v3 = position(a1, a2 + 0.05)
+    local heading = v3 - v1
+
+    if heading.Magnitude < 0.001 then
+        heading = a1.heading
+    end
+
+    local v4 = position(a1, a2 + 0.1)
+    local v5 = Vector3.new(heading.X, 0, heading.Z)
+    local v6 = Vector3.new(v4.X - v3.X, 0, v4.Z - v3.Z)
+    v4 = 0
+
+    if 0.001 < v5.Magnitude and 0.001 < v6.Magnitude then
+        v4 = math.clamp((((math.atan2(-v6.X, -v6.Z)) - math.atan2(-v5.X, -v5.Z) + 3.141592653589793) % 6.283185307179586 - 3.141592653589793) / 0.05 * 0.55, -1.2217304763960306, 1.2217304763960306)
+    end
+
+    return (CFrame.lookAt(v1, v1 + heading.Unit)) * CFrame.Angles(0, 0, v4), v2
+end
+
+function u24.Releases(a1, a2)
+    -- Line: 159
+    -- upvalues: u24 (val), u23 (val), StrikeSpeed (val)
+    -- types: a1: table, a2: table
+    local v1 = u24.RELEASE_SPEED * u23.FallTime(u24.STRIKE_Y - 1.5)
+    local v2 = {}
+
+    for i, j in a2 do
+        table.insert(
+            v2,
+            {
+                t = a1.tClimb + (j + 220 - v1) / StrikeSpeed,
+                impact = a1.target + a1.heading * j,
+            }
+        )
+    end
+
+    return v2
+end
+
+function u24.FromModel(a1) -- Line: 170; upvalues: u24 (val); types: a1: userdata
+    local Attributes = a1:GetAttributes()
+
+    if typeof(Attributes.LaunchPos) == "Vector3"
+        and typeof(Attributes.LaunchDir) == "Vector3"
+        and typeof(Attributes.StrikeTarget) == "Vector3"
+        and typeof(Attributes.StrikeHeading) == "Vector3"
+        and typeof(Attributes.StrikeStart) == "number" then
+        return (u24.Build(Attributes.LaunchPos, Attributes.LaunchDir, Attributes.StrikeTarget, Attributes.StrikeHeading)),
+            Attributes.StrikeStart
+    end
+
+    return nil, nil
+end
+
+return u24

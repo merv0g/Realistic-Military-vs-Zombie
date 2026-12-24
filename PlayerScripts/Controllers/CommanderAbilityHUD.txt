@@ -1,0 +1,358 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CommanderAbilityHUD
+-- Decompile time: 10.41 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local GuiService = game:GetService("GuiService")
+local LocalPlayer = Players.LocalPlayer
+local u46 = Color3.fromRGB(242, 178, 51)
+local u52 = Color3.fromRGB(236, 238, 240)
+local u58 = Color3.fromRGB(120, 126, 132)
+local u63 = Color3.fromRGB(140, 225, 120)
+local v1 = {}
+
+local function label(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 20
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: number, a6: UDim, a7: boolean
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Size = a3
+    TextLabel.Position = a4
+    TextLabel.Text = a2
+    TextLabel.TextSize = a5
+    TextLabel.TextColor3 = a6
+    local GothamBold = if not a7 then Enum.Font.Gotham else Enum.Font.GothamBold
+    local Left = a8 or Enum.TextXAlignment.Left
+    local AtEnd = Enum.TextTruncate.AtEnd
+    TextLabel.Font = GothamBold
+    TextLabel.TextXAlignment = Left
+    TextLabel.TextTruncate = AtEnd
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+local function corner(a1, a2) -- Line: 28; types: a1: userdata, a2: UDim2
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = a2
+    UICorner.Parent = a1
+end
+
+function v1.Init()
+    -- Line: 30
+    -- upvalues: LocalPlayer (val), u46 (val), label (val), u52 (val), u58 (val), ReplicatedStorage (val), u63 (val)
+    -- upvalues: GamePause (val), UserInputService (val), RunService (val), GuiService (val)
+    local Frame_2, v1, v2, v3
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "CommanderAbilityUI"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 4
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    local TextButton = Instance.new("TextButton")
+    local v4 = Vector2.new(0, 1)
+    TextButton.Name = "CommanderAbility"
+    TextButton.Text = ""
+    TextButton.AutoButtonColor = true
+    TextButton.AnchorPoint = v4
+    local v5 = UDim2.new(0.5, 292, 1, -10)
+    local v6 = UDim2.fromOffset(196, 70)
+    TextButton.Position = v5
+    TextButton.Size = v6
+    TextButton.Visible = false
+    TextButton.BackgroundColor3 = (Color3.fromRGB(16, 19, 22))
+    TextButton.BackgroundTransparency = 0.08
+    TextButton.BorderSizePixel = 0
+    TextButton.Parent = ScreenGui
+    v5 = UDim.new(0, 8)
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = v5
+    UICorner.Parent = TextButton
+    local UIStroke = Instance.new("UIStroke")
+    local Border = Enum.ApplyStrokeMode.Border
+    v4 = u46
+    UIStroke.ApplyStrokeMode = Border
+    UIStroke.Thickness = 2
+    UIStroke.Color = v4
+    UIStroke.Parent = TextButton
+    local Frame = Instance.new("Frame")
+    local v7 = UDim2.fromOffset(60, 60)
+    local v8 = UDim2.fromOffset(5, 5)
+    Frame.Name = "Ring"
+    Frame.BackgroundTransparency = 1
+    Frame.Size = v7
+    Frame.Position = v8
+    Frame.Parent = TextButton
+    local u66 = {}
+
+    for i = 1, 24 do
+        v3 = math.rad((i - 1) / 24 * 360 - 90)
+        Frame_2 = Instance.new("Frame")
+        v1 = Vector2.new(0.5, 0.5)
+        v2 = UDim2.fromOffset(5, 5)
+        Frame_2.AnchorPoint = v1
+        Frame_2.Size = v2
+        Frame_2.BorderSizePixel = 0
+        Frame_2.Position = UDim2.fromOffset(math.cos(v3) * 25 + 30, math.sin(v3) * 25 + 30)
+        Frame_2.Parent = Frame
+        v1 = UDim.new(1, 0)
+        v3 = Instance.new("UICorner")
+        v3.CornerRadius = v1
+        v3.Parent = Frame_2
+        u66[i] = Frame_2
+    end
+
+    local u131 = label(Frame, "", UDim2.fromScale(1, 1), UDim2.new(), 13, u52, true, Enum.TextXAlignment.Center)
+    label(TextButton, "COMMANDER", UDim2.fromOffset(120, 12), UDim2.fromOffset(70, 10), 10, u46, true)
+
+    local u164 = label(TextButton, "", UDim2.fromOffset(120, 18), UDim2.fromOffset(70, 24), 15, u52, true)
+    local u179 = label(TextButton, "", UDim2.fromOffset(120, 12), UDim2.fromOffset(70, 46), 10, u58, false)
+    local TextButton_2 = Instance.new("TextButton")
+    v2 = UDim2.fromScale(1, 1)
+    TextButton_2.Name = "Catcher"
+    TextButton_2.Text = ""
+    TextButton_2.BackgroundTransparency = 1
+    TextButton_2.Size = v2
+    TextButton_2.Visible = false
+    TextButton_2.ZIndex = 0
+    TextButton_2.Parent = ScreenGui
+    local u211 = label(ScreenGui, "", UDim2.fromOffset(420, 30), UDim2.new(0.5, -210, 0, 132), 16, u46, true, Enum.TextXAlignment.Center)
+    v1 = Color3.fromRGB(16, 19, 22)
+    u211.BackgroundTransparency = 0.2
+    u211.BackgroundColor3 = v1
+    u211.Visible = false
+    local v9 = UDim.new(0, 6)
+    local UICorner_2 = Instance.new("UICorner")
+    UICorner_2.CornerRadius = v9
+    UICorner_2.Parent = u211
+    local u226 = 0
+
+    local function rf() -- Line: 69; upvalues: ReplicatedStorage (upval)
+        return ((ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("CommanderAbility"))
+    end
+
+    local function say(a1, a2) -- Line: 70; upvalues: u211 (val), u226 (ref); types: a1: string, a2: UDim
+        local v1 = (os.clock()) + 3
+        u211.Text = a1
+        u211.TextColor3 = a2
+        u211.Visible = true
+        u226 = v1
+    end
+
+    local function fire(a1)
+        -- Line: 72
+        -- upvalues: TextButton_2 (val), u211 (val), ReplicatedStorage (upval), LocalPlayer (upval), u63 (upval)
+        -- upvalues: u226 (ref)
+        -- types: a1: vector?
+        TextButton_2.Visible = false
+        u211.Visible = false
+        local CommanderAbility = (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("CommanderAbility")
+
+        if not CommanderAbility then
+            return
+        end
+
+        local Attribute = LocalPlayer:GetAttribute("CmdAbility")
+        task.spawn(function()
+            -- Line: 77
+            -- upvalues: CommanderAbility (val), Attribute (val), a1 (val), u63 (upval), u211 (upval), u226 (upval)
+            local success, err, v1 = pcall(function()
+                -- Line: 78
+                -- upvalues: CommanderAbility (upval), Attribute (upval), a1 (upval)
+                return CommanderAbility:InvokeServer(Attribute, a1)
+            end)
+            local v2 = if not success then "No answer from command" else tostring(v1)
+            local v3 = if not success then
+                Color3.fromRGB(255, 138, 120)
+            else
+                if not err then Color3.fromRGB(255, 138, 120) else u63
+            local v4 = u211
+            local v5 = u211
+            local v6 = u211
+            local v7 = (os.clock()) + 3
+            v4.Text = v2
+            v5.TextColor3 = v3
+            v6.Visible = true
+            u226 = v7
+        end)
+    end
+
+    local function ready() -- Line: 82; upvalues: LocalPlayer (upval), GamePause (upval)
+        local Attribute = LocalPlayer:GetAttribute("CmdAbilityReadyAt")
+        local v1 = false
+
+        if type(Attribute) == "number" then
+            v1 = GamePause.ServerNow() < Attribute
+        end
+
+        return not v1
+    end
+
+    TextButton.Activated:Connect(function()
+        -- Line: 86
+        -- upvalues: LocalPlayer (upval), GamePause (upval), say (val), u58 (upval), TextButton_2 (val), u211 (val)
+        -- upvalues: u226 (ref), u46 (upval), fire (val)
+        local Attribute = LocalPlayer:GetAttribute("CmdAbilityReadyAt")
+        local v1 = false
+
+        if type(Attribute) == "number" then
+            v1 = GamePause.ServerNow() < Attribute
+        end
+
+        if v1 then
+            return say("Still on cooldown", u58)
+        end
+
+        local Attribute_2 = LocalPlayer:GetAttribute("CmdAbilityTarget")
+
+        if Attribute_2 ~= "district" and Attribute_2 ~= "point" then
+            fire(nil)
+            return
+        end
+
+        local v2 = u46
+        TextButton_2.Visible = true
+        u211.TextColor3 = v2
+        u211.Visible = true
+        u226 = (1 / 0)
+        u211.Text = (if Attribute_2 ~= "district" then "CLICK THE TARGET" else "CLICK A DISTRICT")
+            .. "  ·  RIGHT CLICK / ESC = CANCEL"
+    end)
+
+    TextButton_2.Activated:Connect(function()
+        -- Line: 96
+        -- upvalues: UserInputService (upval), LocalPlayer (upval), fire (val), u58 (upval), u211 (val), u226 (ref)
+        local CurrentCamera = workspace.CurrentCamera
+        local MouseLocation = UserInputService:GetMouseLocation()
+        local v1 = CurrentCamera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y)
+        local v2 = RaycastParams.new()
+        v2.FilterType = Enum.RaycastFilterType.Exclude
+        v2.FilterDescendantsInstances = {LocalPlayer.Character}
+        local v3 = workspace:Raycast(v1.Origin, v1.Direction * 4000, v2)
+
+        if v3 then
+            fire(v3.Position)
+            return
+        end
+
+        local v4 = u58
+        local v5 = (os.clock()) + 3
+        u211.Text = "Click on the map"
+        u211.TextColor3 = v4
+        u211.Visible = true
+        u226 = v5
+    end)
+
+    TextButton_2.MouseButton2Click:Connect(function() -- Line: 71; upvalues: TextButton_2 (val), u211 (val)
+        TextButton_2.Visible = false
+        u211.Visible = false
+    end)
+
+    UserInputService.InputBegan:Connect(function(a1) -- Line: 107; upvalues: TextButton_2 (val), u211 (val)
+        if a1.KeyCode == Enum.KeyCode.Escape and TextButton_2.Visible then
+            TextButton_2.Visible = false
+            u211.Visible = false
+        end
+    end)
+
+    RunService.Heartbeat:Connect(function()
+        -- Line: 111
+        -- upvalues: LocalPlayer (upval), TextButton (val), TextButton_2 (val), u211 (val), u226 (ref)
+        -- upvalues: GuiService (upval), ScreenGui (val), GamePause (upval), u66 (val), u46 (upval), u63 (upval)
+        -- upvalues: u131 (val), u164 (val), u179 (val), UIStroke (val), u58 (upval)
+        local v1, v2, v3
+        local Attribute = LocalPlayer:GetAttribute("CmdAbility")
+        local MilitaryHUD = LocalPlayer.PlayerGui:FindFirstChild("MilitaryHUD")
+        local Enabled = false
+
+        if type(Attribute) == "string" then
+            Enabled = true
+
+            if MilitaryHUD ~= nil then
+                Enabled = MilitaryHUD.Enabled
+            end
+        end
+
+        if TextButton.Visible ~= Enabled then
+            TextButton.Visible = Enabled
+
+            if not Enabled then
+                TextButton_2.Visible = false
+                u211.Visible = false
+            end
+        end
+
+        local v4 = os.clock()
+
+        if u226 < v4 and not TextButton_2.Visible then
+            u211.Visible = false
+        end
+
+        if not Enabled then
+            return
+        end
+
+        local RecruitDock = MilitaryHUD and MilitaryHUD:FindFirstChild("RecruitDock")
+
+        if RecruitDock and 0 < RecruitDock.AbsoluteSize.X then
+            local v5
+            local zero = if not MilitaryHUD.IgnoreGuiInset then
+                GuiService:GetGuiInset()
+            else
+                Vector2.zero
+            v4 = RecruitDock.AbsolutePosition.X + RecruitDock.AbsoluteSize.X + zero.X
+            v2 = RecruitDock.AbsolutePosition.Y + zero.Y
+
+            if not (v4 + 10 + TextButton.AbsoluteSize.X <= ScreenGui.AbsoluteSize.X - 8) then
+                v3 = Vector2.new(1, 1)
+                v5 = UDim2.fromOffset(v4, v2 - 8)
+            else
+                v3 = Vector2.new(0, 1)
+                v5 = UDim2.fromOffset(v4 + 10, v2 + RecruitDock.AbsoluteSize.Y)
+            end
+
+            TextButton.AnchorPoint = v3
+            TextButton.Position = v5
+        end
+
+        local v6 = GamePause.ServerNow()
+        v4 = LocalPlayer:GetAttribute("CmdAbilityReadyAt")
+        local Attribute_2 = LocalPlayer:GetAttribute("CmdAbilityCd")
+        local v7 = if type(v4) ~= "number" then 0 else math.max(0, v4 - v6)
+        v2 = math.floor((1 - (if type(Attribute_2) ~= "number" or not (Attribute_2 > 0) then 0 else math.clamp(v7 / Attribute_2, 0, 1))) * 24 + 0.5)
+        local v8 = nil
+        v3 = nil
+
+        for i, j in u66, v8, v3 do
+            v1 = if not (i <= v2) then
+                Color3.fromRGB(50, 55, 60)
+            else
+                if not (v7 > 0) then u63 else u46
+            j.BackgroundColor3 = v1
+        end
+
+        local Attribute_3 = LocalPlayer:GetAttribute("CmdAbilityActiveUntil")
+        u131.Text = if type(Attribute_3) ~= "number" then
+            if not (v7 > 0) then "GO" else ("%d"):format((math.ceil(v7)))
+        else
+            if v6 < Attribute_3 then
+                ("%d"):format((math.ceil(Attribute_3 - v6)))
+            else
+                if not (v7 > 0) then "GO" else ("%d"):format((math.ceil(v7)))
+        u164.Text = tostring((LocalPlayer:GetAttribute("CmdAbilityName")) or "")
+        local Attribute_5 = LocalPlayer:GetAttribute("CmdAbilityTarget")
+        u179.Text = if not (v7 > 0) then
+            if Attribute_5 ~= "district" then
+                if Attribute_5 ~= "point" then "READY" else "READY · PICK A SPOT"
+            else
+                "READY · PICK A DISTRICT"
+        else
+            "REARMING"
+        UIStroke.Color = if not (v7 > 0) then u46 else u58
+    end)
+end
+
+return v1

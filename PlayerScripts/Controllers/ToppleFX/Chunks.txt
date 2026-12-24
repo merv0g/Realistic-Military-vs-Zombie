@@ -1,0 +1,229 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ToppleFX.Chunks
+-- Decompile time: 9.37 ms
+
+local v1
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+
+game:GetService("RunService")
+
+local GFXBudget = require(script.Parent.Parent:WaitForChild("GFXBudget"))
+local u29 = {}
+local v2 = Color3.fromRGB(110, 106, 98)
+local v3 = Color3.fromRGB(84, 80, 74)
+u29[1] = v2
+u29[2] = v3
+u29[3] = Color3.fromRGB(140, 134, 124)
+local u49 = Color3.fromRGB(30, 27, 24)
+v3 = {}
+local u51 = {}
+local u52 = nil
+
+local function folder() -- Line: 20
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = Instance.new("Folder")
+        local _workspace = workspace
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = _workspace
+    end
+
+    return ClientFX
+end
+
+local u55 = RaycastParams.new()
+u55.FilterType = Enum.RaycastFilterType.Exclude
+
+local function groundAt(a1, a2) -- Line: 31; upvalues: u55 (val); types: a1: vector, a2: number
+    local Map = workspace:FindFirstChild("Map")
+    local v1 = {}
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = Instance.new("Folder")
+        local _workspace = workspace
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = _workspace
+    end
+
+    v1[1] = ClientFX
+    local BuildingDebris = Map and Map:FindFirstChild("BuildingDebris")
+
+    if BuildingDebris then
+        table.insert(v1, BuildingDebris)
+    end
+
+    local Units = workspace:FindFirstChild("Units")
+
+    if Units then
+        table.insert(v1, Units)
+    end
+
+    u55.FilterDescendantsInstances = v1
+    local v2 = workspace:Raycast(a1 + Vector3.new(0, 40, 0), Vector3.new(0, -120, 0), u55)
+
+    if v2 then
+        return v2.Position.Y
+    end
+
+    return a2
+end
+
+local function step(a1) -- Line: 43; upvalues: GamePause (val), u51 (val), u52 (ref); types: a1: number
+    local fromAxisAngle, v1, v2, v3, v4, v5
+    local v6 = GamePause.Now()
+    local v7 = {}
+    local v8 = {}
+    local v9 = a1
+
+    for i = #u51, 1, -1 do
+        v3 = u51[i]
+        v4 = v6 - v3.born
+
+        if v3.life < v4 then
+            v3.p:Destroy()
+            table.remove(u51, i)
+        elseif v3.p.Parent then
+            v5 = v3.p.Size.Y * 0.5
+
+            if not (v4 < v3.settle) then
+                v3.cf = v3.cf
+                    + Vector3.new(0, v9 * -3 * (v3.p.Size.Y / 10 + 0.3), 0)
+                v3.p.Transparency = math.min(1, (v4 - v3.settle) / (v3.life - v3.settle))
+            else
+                v3.v = v3.v - Vector3.new(0, v9 * 130, 0)
+                v1 = v3.cf.Position + v3.v * v9
+
+                if v1.Y - v5 < v3.ground then
+                    v1 = Vector3.new(v1.X, v3.ground + v5, v1.Z)
+                    v3.v = Vector3.new(v3.v.X * 0.55, math.abs(v3.v.Y) * 0.28, v3.v.Z * 0.55)
+                    v3.w = v3.w * 0.5
+                end
+
+                v2 = CFrame.new(v1)
+                fromAxisAngle = CFrame.fromAxisAngle
+                v3.cf = v2
+                    * fromAxisAngle(if not (0.001 < v3.w.Magnitude) then Vector3.new(0, 1, 0) else v3.w.Unit, v3.w.Magnitude * v9)
+                    * v3.cf.Rotation
+            end
+
+            table.insert(v7, v3.p)
+            table.insert(v8, v3.cf)
+        else
+            v3.p:Destroy()
+            table.remove(u51, i)
+        end
+    end
+
+    if #v7 > 0 then
+        workspace:BulkMoveTo(v7, v8, Enum.BulkMoveMode.FireCFrameChanged)
+    end
+
+    if #u51 == 0 and u52 then
+        u52:Disconnect()
+
+        u52 = nil
+    end
+end
+
+local function spawn(a1, a2, a3, a4, a5, a6, a7, a8, a9)
+    -- Line: 78
+    -- upvalues: u51 (val), GamePause (val), u52 (ref), step (val)
+    -- types: a1: vector, a2: userdata, a3: vector, a4: vector, a5: number, a6: CFrame, a8: number, a9: number
+    local Part = Instance.new("Part")
+    local v1 = 20 < a1.Magnitude
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = v1
+    Part.Size = a1
+    Part.CFrame = a2
+    Part.Color = a6
+    Part.Material = a7
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = Instance.new("Folder")
+        local _workspace = workspace
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = _workspace
+    end
+
+    Part.Parent = ClientFX
+    table.insert(
+        u51,
+        {
+            p = Part,
+            v = a3,
+            w = a4,
+            cf = a2,
+            ground = a5,
+            born = GamePause.Now(),
+            life = a8,
+            settle = a9,
+        }
+    )
+
+    if not u52 then
+        u52 = GamePause.Heartbeat:Connect(step)
+    end
+end
+
+function v3.Shed(a1)
+    -- Line: 87
+    -- upvalues: GFXBudget (val), spawn (val), groundAt (val), u29 (val)
+    -- types: a1: userdata
+    if not GFXBudget.Take(2, 4) then
+        return
+    end
+
+    spawn(Vector3.new(2 + math.random() * 5, 1 + math.random() * 3, 2 + (math.random()) * 5), a1, Vector3.new((math.random() - 0.5) * 20, -5, ((math.random()) - 0.5) * 20), Vector3.new(math.random(), math.random(), (math.random())) * 4, groundAt(a1.Position, a1.Position.Y - 150), u29[math.random(1, #u29)], Enum.Material.Slate, 4, 3.4)
+end
+
+function v3.Impact(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 94
+    -- upvalues: GFXBudget (val), groundAt (val), u29 (val), u49 (val), spawn (val)
+    -- types: a1: userdata, a2: number, a3: number, a4: number, a5: table, a6: number, a7: boolean
+    local v1, v2, v3, v4, v5, v6, v7
+    local u227 = Random.new(a6)
+    local v8 = GFXBudget.Grant((if not a7 then 12 else 6) + (if not a7 then 40 else 14), 8)
+    v6 = math.max(3, (math.floor(v6 * v8)))
+    v7 = math.floor(v7 * v8)
+    v8 = groundAt(a1 * Vector3.new(0, 0, -2), a1.Position.Y - 7)
+    local v9 = a2 / v6
+
+    local function tint() -- Line: 102; upvalues: a5 (val), u227 (val), u29 (upval), u49 (upval)
+        return (if not (#a5 > 0) or not ((u227:NextNumber()) < 0.7) then u29[u227:NextInteger(1, #u29)] else a5[u227:NextInteger(1, #a5)]):Lerp(u49, (u227:NextNumber()) * 0.45)
+    end
+
+    local v10 = v6 - 1
+
+    for i = 0, v10 do
+        v1 = (i + 0.5) * v9
+        v2 = a4 * (0.45 + u227:NextNumber() * 0.3)
+        v3 = a1 * Vector3.new((u227:NextNumber() * 2 - 1) * 3, 0, -v1)
+        v4 = (CFrame.lookAt(Vector3.new(v3.X, v8 + v2 / 2 + 4, v3.Z), (Vector3.new(v3.X, v8 + v2 / 2 + 4, v3.Z)) + a1.LookVector))
+            * CFrame.Angles((u227:NextNumber() * 2 - 1) * 0.12, (u227:NextNumber() * 2 - 1) * 0.15, (u227:NextNumber() * 2 - 1) * 0.12)
+        v3 = a1.LookVector * (v1 / a2 * 22 + 6)
+            + Vector3.new(0, -30 + u227:NextNumber() * 10, 0)
+        v1 = Vector3.new(u227:NextNumber() * 2 - 1, u227:NextNumber() * 2 - 1, (u227:NextNumber()) * 2 - 1)
+            * 0.5
+
+        spawn(Vector3.new(a3 * (0.85 + u227:NextNumber() * 0.2), v2, v9 * (0.8 + (u227:NextNumber()) * 0.15)), v4, v3, v1, v8, tint(), Enum.Material.Concrete, 8, 5)
+    end
+
+    for j = 1, v7 do
+        v9 = u227:NextNumber() * a2
+        v3 = (if not ((u227:NextNumber()) < 0.5) then 1 else -1) * v11 * 0.4
+        v5 = -v9
+        v1 = v12 * Vector3.new(v3, 0, v5)
+        v9 = Vector3.new(2 + u227:NextNumber() * 7, 1.5 + u227:NextNumber() * 4, 2 + (u227:NextNumber()) * 7)
+        v4 = Vector3.new(v6 * (25 + u227:NextNumber() * 45), 0, -((u227:NextNumber()) * 30))
+        v2 = v12:VectorToWorldSpace(v4)
+
+        spawn(v9, CFrame.new(v1.X, v8 + 6, v1.Z), v2 + Vector3.new(0, 25 + u227:NextNumber() * 45, 0), Vector3.new(u227:NextNumber() * 2 - 1, u227:NextNumber() * 2 - 1, (u227:NextNumber()) * 2 - 1) * 6, v8, tint(), Enum.Material.Slate, 7, 5)
+    end
+end
+
+return v3

@@ -1,0 +1,112 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.UnlockNowConfig
+-- Decompile time: 2.25 ms
+
+local DivisionConfig = require(script.Parent:WaitForChild("DivisionConfig"))
+local u8 = {
+    SA_RATE = 0.6,
+    STEP_RATE = 50,
+    Tiers = {
+        {Key = "Unlock1", Id = 3743286861, Price = 49, Name = "RESEARCH NOW - TIER 1"},
+        {Key = "Unlock2", Id = 3743287041, Price = 99, Name = "RESEARCH NOW - TIER 2"},
+        {Key = "Unlock3", Id = 3743287143, Price = 149, Name = "RESEARCH NOW - TIER 3"},
+        {Key = "Unlock4", Id = 3743287243, Price = 199, Name = "RESEARCH NOW - TIER 4"},
+        {Key = "Unlock5", Id = 3743287378, Price = 299, Name = "RESEARCH NOW - TIER 5"},
+        {Key = "Unlock6", Id = 3743287506, Price = 399, Name = "RESEARCH NOW - TIER 6"},
+        {Key = "Unlock7", Id = 3743287623, Price = 499, Name = "RESEARCH NOW - TIER 7"},
+    },
+}
+
+function u8.IsUnit(a1) -- Line: 24; upvalues: DivisionConfig (val); types: a1: string
+    local v1 = DivisionConfig.Nodes[a1]
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = not v1.Root
+
+        if v2 then
+            v2 = not v1.Planned
+
+            if v2 then
+                v2 = not v1.Mod
+
+                if v2 then
+                    v2 = false
+
+                    if 0 < (tonumber(v1.Sa) or 0) then
+                        v2 = true
+
+                        if v1.Item == nil then
+                            v2 = true
+
+                            if v1.Grant == nil then
+                                v2 = v1.Gift ~= nil
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    return v2
+end
+
+function u8.Gap(a1, a2) -- Line: 29; upvalues: DivisionConfig (val), u8 (val); types: a1: string, a2: table?
+    local walk
+    local u2 = {}
+    local u3 = 0
+
+    function walk(a1)
+        -- Line: 31
+        -- upvalues: DivisionConfig (upval), u2 (val), a2 (val), u8 (upval), u3 (ref), walk (val)
+        -- types: a1: string
+        local v1 = DivisionConfig.Nodes[a1]
+        local Requires_2 = if not v1 then
+            {}
+        else
+            if type(v1.Requires) ~= "table" then {} else v1.Requires
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in Requires_2, v2, v3 do
+            if not u2[j] then
+                if not a2 or not a2[j] then
+                    u2[j] = true
+
+                    if u8.IsUnit(j) then
+                        u3 = u3 + 1
+                    end
+
+                    walk(j)
+                end
+            end
+        end
+    end
+
+    walk(a1)
+
+    return u3
+end
+
+function u8.Price(a1, a2) -- Line: 45; upvalues: u8 (val), DivisionConfig (val); types: a1: string, a2: table?
+    if not u8.IsUnit(a1) then
+        return nil
+    end
+
+    if a2 and a2[a1] then
+        return nil
+    end
+
+    local v1 = u8.SA_RATE * (tonumber(DivisionConfig.Nodes[a1].Sa) or 0)
+        + u8.STEP_RATE * u8.Gap(a1, a2)
+
+    for i, j in u8.Tiers do
+        if v1 <= j.Price then
+            return j
+        end
+    end
+
+    return u8.Tiers[#u8.Tiers]
+end
+
+return u8

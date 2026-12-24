@@ -1,0 +1,286 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialController.StrikeActs
+-- Decompile time: 7.65 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Parent = script.Parent.Parent
+local HUDController = require(Parent:WaitForChild("HUDController"))
+local TutorialOverlayUI = require(Parent:WaitForChild("TutorialOverlayUI"))
+local IntroShotsJet = require(Parent:WaitForChild("IntroShotsJet"))
+local AirWingPanel = require((Parent:WaitForChild("HUDController")):WaitForChild("AirWingPanel"))
+local u49 = require(script.Parent:WaitForChild("FinaleActs"))
+local u54 = Color3.fromRGB(255, 80, 60)
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u57 = nil
+local u58 = nil
+local u59 = nil
+
+local function lock(a1) -- Line: 31; upvalues: HUDController (val); types: a1: string?
+    HUDController.SetTutorialLockedElements(
+        if not a1 then {} else {[a1] = true}
+    )
+end
+
+local function point(a1, a2)
+    -- Line: 35
+    -- upvalues: u59 (ref), TutorialOverlayUI (val)
+    -- types: a1: userdata?, a2: string?
+    if a1 ~= u59 then
+        u59 = a1
+        TutorialOverlayUI.Point(a1, a2)
+    end
+end
+
+local function gui(a1) -- Line: 42; upvalues: LocalPlayer (val); types: a1: string
+    local v1 = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild(a1, true)
+
+    if v1 and v1:IsA("GuiObject") then
+        return v1
+    end
+
+    return nil
+end
+
+local function reset() -- Line: 47; upvalues: u58 (ref), TutorialOverlayUI (val), u59 (ref)
+    u58 = nil
+    TutorialOverlayUI.Freeze(false)
+
+    if u59 ~= nil then
+        u59 = nil
+        TutorialOverlayUI.Point(nil, nil)
+    end
+
+    TutorialOverlayUI.Guide(nil)
+    TutorialOverlayUI.Marker(nil)
+end
+
+local function shot(a1, a2, a3, a4)
+    -- Line: 56
+    -- upvalues: u57 (ref)
+    -- types: a1: function, a2: userdata?, a3: number, a4: function
+    if a2 and a2.Parent and a2.PrimaryPart then
+        local v1 = a1(a2)
+        v1.onDone = a4
+
+        u57.play(
+            v1,
+            {
+                {
+                    0.3,
+                    function() -- Line: 60; upvalues: u57 (upval), a3 (val)
+                        u57.radio(a3)
+                    end,
+                },
+            }
+        )
+
+        return
+    end
+
+    u57.radio(a3)
+    a4()
+end
+
+local u65 = {}
+
+function u65.ReconScan(a1, a2)
+    -- Line: 69
+    -- upvalues: u58 (ref), TutorialOverlayUI (val), u59 (ref), AirWingPanel (val), HUDController (val), shot (val)
+    -- upvalues: IntroShotsJet (val), u57 (ref), LocalPlayer (val)
+    -- types: a1: userdata?, a2: number?
+    u58 = nil
+    TutorialOverlayUI.Freeze(false)
+
+    if u59 ~= nil then
+        u59 = nil
+        TutorialOverlayUI.Point(nil, nil)
+    end
+
+    TutorialOverlayUI.Guide(nil)
+    TutorialOverlayUI.Marker(nil)
+    AirWingPanel.Open(nil)
+    HUDController.SetTutorialLockedElements({})
+
+    shot(
+        IntroShotsJet.High,
+        a1,
+        9,
+        function()
+            -- Line: 73
+            -- upvalues: u57 (upval), TutorialOverlayUI (upval), HUDController (upval), u58 (upval), LocalPlayer (upval)
+            -- upvalues: u59 (upval)
+            if u57.stage() ~= "ReconScan" then
+                return
+            end
+
+            TutorialOverlayUI.Freeze(true)
+            HUDController.SetTutorialLockedElements({Recon = true})
+            TutorialOverlayUI.Guide("Click [DISTRICT RADAR SCAN], then click the Harbor District")
+            TutorialOverlayUI.Objective("TIME FROZEN. Falcon 1 needs targets. Your Radar Scan is upgraded for this mission (free, whole district): click DISTRICT RADAR SCAN, then the Harbor District, to reveal every hidden hostile.")
+
+            function u58() -- Line: 79; upvalues: LocalPlayer (upval), u59 (upval), TutorialOverlayUI (upval)
+                local ReconScan = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("ReconScan", true)
+                local v1 = if not ReconScan then
+                    nil
+                else
+                    if not ReconScan:IsA("GuiObject") then nil else ReconScan
+
+                if v1 ~= u59 then
+                    u59 = v1
+                    TutorialOverlayUI.Point(v1, "DISTRICT RADAR SCAN")
+                end
+            end
+        end
+    )
+end
+
+function u65.PilotJet(a1, a2, a3)
+    -- Line: 83
+    -- upvalues: u58 (ref), TutorialOverlayUI (val), u59 (ref), HUDController (val), AirWingPanel (val), u57 (ref)
+    -- upvalues: LocalPlayer (val)
+    -- types: a1: userdata?, a2: number?, a3: boolean?
+    u58 = nil
+    TutorialOverlayUI.Freeze(false)
+
+    if u59 ~= nil then
+        u59 = nil
+        TutorialOverlayUI.Point(nil, nil)
+    end
+
+    TutorialOverlayUI.Guide(nil)
+    TutorialOverlayUI.Marker(nil)
+    HUDController.SetTutorialLockedElements({Control = true})
+    AirWingPanel.Open(nil)
+    TutorialOverlayUI.Freeze(a3 ~= true)
+    u57.radio(10)
+    TutorialOverlayUI.Guide("CLICK  [ TAKE CONTROL (V) ]  TO FLY FALCON 1")
+
+    local v1 = if not a3 then
+        "Contacts marked. Commander, you can take control of any unit at your own discretion: FALCON 1 is selected - click [TAKE CONTROL (V)] (or press V) to fly it yourself."
+    else
+        "FALCON 1 is still selected - click [TAKE CONTROL (V)] (or press V) to get back in the cockpit and reach 60 jet kills."
+    TutorialOverlayUI.Objective(v1)
+
+    local u66 = a1
+
+    if not u66 then
+        u66 = AirWingPanel.JetAt(a2 or 1)
+    end
+
+    function u58()
+        -- Line: 93
+        -- upvalues: u57 (upval), u66 (val), LocalPlayer (upval), u59 (upval), TutorialOverlayUI (upval)
+        local v1 = u57.selection()
+
+        if u66 and u66.Parent and v1.GetSelected()[1] ~= u66 then
+            v1.Set({u66})
+        end
+
+        v1 = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("TakeControl", true)
+        local v2 = if not v1 then nil else if not v1:IsA("GuiObject") then nil else v1
+
+        if v2 ~= u59 then
+            u59 = v2
+            TutorialOverlayUI.Point(v2, "TAKE CONTROL (V)")
+        end
+    end
+
+    u58()
+end
+
+function u65.Dogfight(a1)
+    -- Line: 103
+    -- upvalues: u58 (ref), TutorialOverlayUI (val), u59 (ref), LocalPlayer (val), u54 (val)
+    -- types: a1: table?
+    u58 = nil
+    TutorialOverlayUI.Freeze(false)
+
+    if u59 ~= nil then
+        u59 = nil
+        TutorialOverlayUI.Point(nil, nil)
+    end
+
+    TutorialOverlayUI.Guide(nil)
+    TutorialOverlayUI.Marker(nil)
+    TutorialOverlayUI.Freeze(false)
+
+    local u25 = ""
+
+    function u58()
+        -- Line: 107
+        -- upvalues: LocalPlayer (upval), a1 (val), u25 (ref), TutorialOverlayUI (upval), u54 (upval)
+        local v1 = LocalPlayer:GetAttribute("TutorialGroups") or 0
+        local Attribute = LocalPlayer:GetAttribute("TutorialGroupAt")
+
+        if typeof(Attribute) ~= "Vector3" then
+            Attribute = if not a1 then nil else if v1 ~= 0 then nil else a1[1]
+        end
+
+        local v2 = (tostring(v1)) .. tostring(Attribute)
+
+        if v2 == u25 then
+            return
+        end
+
+        u25 = v2
+        TutorialOverlayUI.Objective(("WEAPONS FREE - eliminate 60 zombies with the 20mm Vulcan [LMB] or bombs [RMB]:  Jet Kills: %d / 60"):format(v1))
+        TutorialOverlayUI.Marker(Attribute, "HOSTILES", 30, u54)
+    end
+
+    u58()
+end
+
+function v1.Clear()
+    -- Line: 120
+    -- upvalues: u58 (ref), TutorialOverlayUI (val), u59 (ref), u49 (val), HUDController (val)
+    u58 = nil
+    TutorialOverlayUI.Freeze(false)
+
+    if u59 ~= nil then
+        u59 = nil
+        TutorialOverlayUI.Point(nil, nil)
+    end
+
+    TutorialOverlayUI.Guide(nil)
+    TutorialOverlayUI.Marker(nil)
+    u49.Clear()
+    HUDController.SetTutorialLockedElements(nil)
+end
+
+function v1.Register(a1, a2)
+    -- Line: 126
+    -- upvalues: u57 (ref), u65 (val), u49 (val), reset (val), RunService (val), u58 (ref)
+    -- types: a1: table
+    u57 = a2
+
+    for i, j in u65 do
+        a1[i] = j
+    end
+
+    u49.Register(a1, a2, reset)
+
+    local u20 = 0
+    RunService.Heartbeat:Connect(function(a1) -- Line: 133; upvalues: u20 (ref), u58 (upval)
+        u20 = u20 + a1
+
+        if u20 < 0.25 then
+            return
+        end
+
+        u20 = 0
+        local v1 = u58
+
+        if v1 then
+            local success, err = pcall(v1)
+
+            if not success then
+                warn("[StrikeActs] " .. tostring(err))
+
+                u58 = nil
+            end
+        end
+    end)
+end
+
+return v1

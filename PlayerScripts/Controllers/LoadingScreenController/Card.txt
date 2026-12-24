@@ -1,0 +1,476 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.LoadingScreenController.Card
+-- Decompile time: 11.49 ms
+
+local v1 = {}
+local u5 = Color3.fromRGB(10, 14, 11)
+local u10 = Color3.fromRGB(12, 16, 13)
+local u15 = Color3.fromRGB(58, 68, 54)
+local u20 = Color3.fromRGB(232, 190, 70)
+local u25 = Color3.fromRGB(159, 176, 143)
+local u30 = Color3.fromRGB(232, 236, 228)
+local u35 = Color3.fromRGB(143, 207, 106)
+local u40 = Color3.fromRGB(112, 122, 106)
+local u45 = Color3.fromRGB(42, 51, 40)
+local u50 = Color3.fromRGB(79, 122, 58)
+local u55 = Color3.fromRGB(96, 143, 72)
+local u60 = Color3.new(1, 1, 1)
+
+local function make(a1, a2, a3) -- Line: 28; types: a1: string, a2: table, a3: userdata?
+    local v1 = Instance.new(a1)
+
+    for i, j in a2 do
+        v1[i] = j
+    end
+
+    v1.Parent = a3
+
+    return v1
+end
+
+local function spaced(a1) -- Line: 35; types: a1: string
+    local v1 = {}
+
+    for i, j in string.split(a1, " ") do
+        table.insert(v1, (table.concat(string.split(j, ""), " ")))
+    end
+
+    return table.concat(v1, "   ")
+end
+
+local function text(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 41
+    -- types: a1: userdata, a2: number, a3: string, a4: number, a5: number, a6: userdata
+    local v1 = {
+        BackgroundTransparency = 1,
+        LayoutOrder = a2,
+        Size = UDim2.new(1, 0, 0, a5),
+        Text = a3,
+        TextSize = a4,
+        TextColor3 = a6,
+        Font = a7,
+        TextXAlignment = a8 or Enum.TextXAlignment.Center,
+    }
+    local v2 = Instance.new("TextLabel")
+
+    for i, j in v1 do
+        v2[i] = j
+    end
+
+    v2.Parent = a1
+
+    return v2
+end
+
+function v1.Build(a1, a2)
+    -- Line: 48
+    -- upvalues: u5 (val), u10 (val), u15 (val), u20 (val), text (val), u60 (val), spaced (val), u25 (val), u30 (val)
+    -- upvalues: u40 (val), u45 (val), u50 (val), u55 (val), u35 (val)
+    -- types: a1: userdata
+    local v1, v2, v3, v4
+    local v5 = {}
+
+    if type(a2) == "string" and a2 ~= "" then
+        v4 = {
+            BackgroundTransparency = 1,
+            Size = UDim2.fromScale(1, 1),
+            Image = a2,
+            ScaleType = Enum.ScaleType.Crop,
+        }
+        local v6 = Instance.new("ImageLabel")
+
+        for i, j in v4 do
+            v6[i] = j
+        end
+
+        v6.Parent = a1
+        v5.bgImage = v6
+        v6 = {
+            BackgroundTransparency = 0.35,
+            BorderSizePixel = 0,
+            Size = UDim2.fromScale(1, 1),
+            BackgroundColor3 = u5,
+        }
+        local Frame = Instance.new("Frame")
+
+        for k, n in v6 do
+            Frame[k] = n
+        end
+
+        Frame.Parent = a1
+    end
+
+    v4 = {
+        Name = "Card",
+        BorderSizePixel = 0,
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromScale(0.58, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundColor3 = u10,
+    }
+    local u715 = Instance.new("Frame")
+
+    for m, i5 in v4 do
+        u715[m] = i5
+    end
+
+    u715.Parent = a1
+    v4 = {MinSize = Vector2.new(520, 0), MaxSize = Vector2.new(760, (1 / 0))}
+    local UISizeConstraint = Instance.new("UISizeConstraint")
+
+    for i6, i7 in v4 do
+        UISizeConstraint[i6] = i7
+    end
+
+    UISizeConstraint.Parent = u715
+    v4 = {CornerRadius = UDim.new(0, 8)}
+    local UICorner = Instance.new("UICorner")
+
+    for i8, i9 in v4 do
+        UICorner[i8] = i9
+    end
+
+    UICorner.Parent = u715
+    v4 = {Thickness = 1, Color = u15, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}
+    local UIStroke = Instance.new("UIStroke")
+
+    for i10, i11 in v4 do
+        UIStroke[i10] = i11
+    end
+
+    UIStroke.Parent = u715
+    local u717 = Instance.new("UIScale")
+
+    for i12, i13 in {Scale = 1} do
+        u717[i12] = i13
+    end
+
+    u717.Parent = u715
+    local v7 = {
+        Name = "Accent",
+        BorderSizePixel = 0,
+        ZIndex = 2,
+        Position = UDim2.fromOffset(8, 0),
+        Size = UDim2.new(1, -16, 0, 2),
+        BackgroundColor3 = u20,
+    }
+    local Frame_2 = Instance.new("Frame")
+
+    for i14, i15 in v7 do
+        Frame_2[i14] = i15
+    end
+
+    Frame_2.Parent = u715
+    local v8 = {
+        Name = "Content",
+        BackgroundTransparency = 1,
+        Size = UDim2.fromScale(1, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+    }
+    v7 = Instance.new("Frame")
+
+    for i16, i17 in v8 do
+        v7[i16] = i17
+    end
+
+    v7.Parent = u715
+    v8 = {
+        PaddingTop = UDim.new(0, 28),
+        PaddingBottom = UDim.new(0, 28),
+        PaddingLeft = UDim.new(0, 28),
+        PaddingRight = UDim.new(0, 28),
+    }
+    local UIPadding = Instance.new("UIPadding")
+
+    for i18, i19 in v8 do
+        UIPadding[i18] = i19
+    end
+
+    UIPadding.Parent = v7
+    v8 = {
+        SortOrder = Enum.SortOrder.LayoutOrder,
+        Padding = UDim.new(0, 10),
+        HorizontalAlignment = Enum.HorizontalAlignment.Center,
+    }
+    local UIListLayout = Instance.new("UIListLayout")
+
+    for i20, i21 in v8 do
+        UIListLayout[i20] = i21
+    end
+
+    UIListLayout.Parent = v7
+    v5.content = v7
+    v8 = text(v7, 1, "REALISTIC MILITARY VS ZOMBIES", 38, 44, u60, Enum.Font.GothamBlack)
+    v8.TextScaled = true
+    local UITextSizeConstraint = Instance.new("UITextSizeConstraint")
+
+    for i22, i23 in {MaxTextSize = 38, MinTextSize = 20} do
+        UITextSizeConstraint[i22] = i23
+    end
+
+    UITextSizeConstraint.Parent = v8
+    text(v7, 2, spaced("OPERATION BEACHHEAD"), 14, 18, u25, Enum.Font.Code)
+
+    local v9 = {LayoutOrder = 3, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 8)}
+    v8 = Instance.new("Frame")
+
+    for i24, i25 in v9 do
+        v8[i24] = i25
+    end
+
+    v8.Parent = v7
+    local u710 = {}
+    local v10 = {"RADIO TRAFFIC", "FIELD ASSETS"}
+    local v11 = nil
+    local v12 = nil
+
+    for i26, i27 in v10, v11, v12 do
+        v2 = {BackgroundTransparency = 1, LayoutOrder = 3 + i26, Size = UDim2.new(1, 0, 0, 22)}
+        v1 = Instance.new("Frame")
+
+        for i28, i29 in v2 do
+            v1[i28] = i29
+        end
+
+        v1.Parent = v7
+        text(v1, 0, i27, 15, 22, u30, Enum.Font.Code, Enum.TextXAlignment.Left)
+
+        u710[i26] = (text(v1, 0, "PENDING", 15, 22, u40, Enum.Font.Code, Enum.TextXAlignment.Right))
+    end
+
+    v11 = {LayoutOrder = 6, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 6)}
+    v10 = Instance.new("Frame")
+
+    for i30, i31 in v11 do
+        v10[i30] = i31
+    end
+
+    v10.Parent = v7
+    local u361 = {}
+
+    for i32 = 1, 10 do
+        v2 = {
+            BorderSizePixel = 0,
+            Position = UDim2.new((i32 - 1) * 0.1, (i32 - 1) * 3 / 10, 0, 0),
+            Size = UDim2.new(0.1, -2.7, 1, 0),
+            BackgroundColor3 = u45,
+        }
+        v1 = Instance.new("Frame")
+
+        for i33, i34 in v2 do
+            v1[i33] = i34
+        end
+
+        v1.Parent = v10
+        v3 = {BorderSizePixel = 0, Size = UDim2.fromScale(0, 1), BackgroundColor3 = u30}
+        v2 = Instance.new("Frame")
+
+        for i35, i36 in v3 do
+            v2[i35] = i36
+        end
+
+        v2.Parent = v1
+        u361[i32] = v2
+    end
+
+    v12 = {LayoutOrder = 7, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 8)}
+    v10 = Instance.new("Frame")
+
+    for i37, i38 in v12 do
+        v10[i37] = i38
+    end
+
+    v10.Parent = v7
+    local v13 = {
+        Name = "Deploy",
+        LayoutOrder = 8,
+        BorderSizePixel = 0,
+        Text = "DEPLOY",
+        TextSize = 20,
+        AutoButtonColor = false,
+        Visible = false,
+        Size = UDim2.new(1, 0, 0, 46),
+        BackgroundColor3 = u50,
+        TextColor3 = u60,
+        Font = Enum.Font.GothamBlack,
+    }
+    local u474 = Instance.new("TextButton")
+
+    for i39, i40 in v13 do
+        u474[i39] = i40
+    end
+
+    u474.Parent = v7
+    v13 = {CornerRadius = UDim.new(0, 6)}
+    local UICorner_2 = Instance.new("UICorner")
+
+    for i41, i42 in v13 do
+        UICorner_2[i41] = i42
+    end
+
+    UICorner_2.Parent = u474
+    u474.MouseEnter:Connect(function() -- Line: 98; upvalues: u474 (val), u55 (upval)
+        u474.BackgroundColor3 = u55
+    end)
+
+    u474.MouseLeave:Connect(function() -- Line: 99; upvalues: u474 (val), u50 (upval)
+        u474.BackgroundColor3 = u50
+    end)
+
+    v5.button = u474
+    local v14 = {
+        Name = "Graphics",
+        LayoutOrder = 9,
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        Text = "",
+        TextSize = 13,
+        AutoButtonColor = false,
+        Size = UDim2.new(1, 0, 0, 18),
+        TextColor3 = u40,
+        Font = Enum.Font.Code,
+    }
+    local u530 = Instance.new("TextButton")
+
+    for i43, i44 in v14 do
+        u530[i43] = i44
+    end
+
+    u530.Parent = v7
+    u530.MouseEnter:Connect(function() -- Line: 106; upvalues: u530 (val), u25 (upval)
+        u530.TextColor3 = u25
+    end)
+
+    u530.MouseLeave:Connect(function() -- Line: 107; upvalues: u530 (val), u40 (upval)
+        u530.TextColor3 = u40
+    end)
+
+    v5.gfx = u530
+    local u558 = Instance.new("TextLabel")
+
+    for i45, i46 in {Name = "Status", Visible = false, Text = ""} do
+        u558[i45] = i46
+    end
+
+    u558.Parent = u715
+    ;(u558:GetPropertyChangedSignal("Text")):Connect(function() -- Line: 111; upvalues: u558 (val), u474 (val)
+        local Text = u558.Text
+
+        if Text:sub(1, 9) == "DEPLOYING" or Text:sub(1, 10) == "QUICKSTART" then
+            u474.Text = Text
+        end
+    end)
+
+    v5.status = u558
+
+    local function fit() -- Line: 117; upvalues: u717 (val), u715 (val)
+        local CurrentCamera = workspace.CurrentCamera
+
+        if CurrentCamera and not (u717.Scale <= 0) then
+            local ViewportSize = CurrentCamera.ViewportSize
+            local v1 = u715.AbsoluteSize.X / u717.Scale
+            local v2 = u715.AbsoluteSize.Y / u717.Scale
+
+            if not (v1 <= 0) and not (v2 <= 0) then
+                u717.Scale = math.clamp(math.min((ViewportSize.Y - 48) / v2, (ViewportSize.X - 32) / v1), 0.6, 1)
+            end
+        end
+    end
+
+    ;(u715:GetPropertyChangedSignal("AbsoluteSize")):Connect(function() -- Line: 125; upvalues: fit (val)
+        task.defer(fit)
+    end)
+
+    if workspace.CurrentCamera then
+        (workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize")):Connect(fit)
+    end
+
+    task.defer(fit)
+
+    local function row(a1, a2, a3)
+        -- Line: 129
+        -- upvalues: u35 (upval), u40 (upval), u30 (upval)
+        -- types: a1: userdata, a2: string, a3: number
+        local v1
+
+        if a2 == "ready" then
+            v1 = u35
+            a1.Text = "READY"
+            a1.TextColor3 = v1
+
+            return
+        end
+
+        if a2 == "pending" then
+            v1 = u40
+            a1.Text = "PENDING"
+            a1.TextColor3 = v1
+
+            return
+        end
+
+        local v2 = string.format("%d%%", (math.floor((math.clamp(a3, 0, 1)) * 100)))
+        v1 = u30
+        a1.Text = v2
+        a1.TextColor3 = v1
+    end
+
+    function v5.Update(a1, a2, a3, a4, a5)
+        -- Line: 134
+        -- upvalues: u361 (val), u710 (val), u35 (upval), u40 (upval), u30 (upval)
+        -- types: a1: number, a2: number, a3: number, a4: number, a5: boolean
+        local fromScale, v1, v2
+
+        for i, j in u361 do
+            fromScale = UDim2.fromScale
+            v2 = math.clamp(a1 * 10 - (i - 1), 0, 1)
+            j.Size = fromScale(v2, 1)
+        end
+
+        local v3 = a5 or a4 <= a2
+        local v4 = u710[1]
+        local v5 = if not v3 then "load" else "ready"
+        local v6 = if not (a4 > 0) then 1 else a2 / a4
+
+        if v5 == "ready" then
+            v1 = u35
+            v4.Text = "READY"
+        elseif v5 ~= "pending" then
+            local v7 = string.format("%d%%", (math.floor((math.clamp(v6, 0, 1)) * 100)))
+            v1 = u30
+            v4.Text = v7
+        else
+            v1 = u40
+            v4.Text = "PENDING"
+        end
+
+        v4.TextColor3 = v1
+        v4 = a3 - a4
+        v5 = u710[2]
+
+        if (if not a5 then if v3 then "load" else "pending" else "ready") == "ready" then
+            v2 = u35
+            v5.Text = "READY"
+            v5.TextColor3 = v2
+
+            return
+        end
+
+        if v6 == "pending" then
+            v2 = u40
+            v5.Text = "PENDING"
+            v5.TextColor3 = v2
+
+            return
+        end
+
+        v1 = string.format("%d%%", (math.floor((math.clamp(if not (v4 > 0) then 1 else (a2 - a4) / v4, 0, 1)) * 100)))
+        v2 = u30
+        v5.Text = v1
+        v5.TextColor3 = v2
+    end
+
+    return v5
+end
+
+return v1

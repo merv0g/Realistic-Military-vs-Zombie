@@ -1,0 +1,357 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ArtilleryAim.GunPanel.ShellModel
+-- Decompile time: 8.44 ms
+
+local u0 = {}
+u0.HE = {Color3.fromRGB(92, 99, 58), (Color3.fromRGB(231, 200, 74))}
+u0.DPICM = {Color3.fromRGB(92, 99, 58), (Color3.fromRGB(231, 200, 74))}
+u0.ILLUM = {Color3.fromRGB(226, 223, 212), (Color3.fromRGB(35, 38, 34))}
+u0.GMLRS = {Color3.fromRGB(190, 180, 145), (Color3.fromRGB(231, 200, 74))}
+u0.SPLIT = {Color3.fromRGB(190, 180, 145), (Color3.fromRGB(205, 70, 50))}
+local v1 = {}
+
+local function cyl(a1, a2, a3, a4, a5, a6)
+    -- Line: 15
+    -- types: a1: userdata, a2: number, a3: number, a4: number, a5: CFrame
+    local Part = Instance.new("Part")
+    Part.Shape = Enum.PartType.Cylinder
+    Part.Anchored = true
+    Part.CanCollide = false
+    local v1 = Vector3.new(a2, a3, a3)
+    local v2 = CFrame.new(a4, 0, 0)
+    Part.Size = v1
+    Part.CFrame = v2
+    Part.Color = a5
+    Part.Material = a6 or Enum.Material.SmoothPlastic
+    Part.Parent = a1
+end
+
+local function box(a1, a2, a3, a4) -- Line: 23; types: a1: userdata, a2: vector, a3: userdata, a4: CFrame
+    local Part = Instance.new("Part")
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.Size = a2
+    Part.CFrame = a3
+    Part.Color = a4
+    Part.Material = SmoothPlastic
+    Part.Parent = a1
+end
+
+function v1.Make(a1) -- Line: 29; upvalues: u0 (val); types: a1: string
+    local Metal_3, Part_10, Part_11, Part_12, Part_13, Part_14, Part_15, Part_16, Part_17, SmoothPlastic_5, v1, v2, v3
+    local HE = u0[a1] or u0.HE
+    local Model = Instance.new("Model")
+    Model.Name = "Shell_" .. a1
+
+    if a1 == "GMLRS" then
+        v1 = HE[1]
+        Part_10 = Instance.new("Part")
+        Part_10.Shape = Enum.PartType.Cylinder
+        Part_10.Anchored = true
+        Part_10.CanCollide = false
+        v2 = CFrame.new(-0.2, 0, 0)
+        Part_10.Size = Vector3.new(3.5999999046325684, 0.699999988079071, 0.699999988079071)
+        Part_10.CFrame = v2
+        Part_10.Color = v1
+        Part_10.Material = Enum.Material.SmoothPlastic
+        Part_10.Parent = Model
+        v1 = HE[1]
+        Part_11 = Instance.new("Part")
+        Part_11.Shape = Enum.PartType.Cylinder
+        Part_11.Anchored = true
+        Part_11.CanCollide = false
+        v2 = CFrame.new(1.8, 0, 0)
+        Part_11.Size = Vector3.new(0.5, 0.550000011920929, 0.550000011920929)
+        Part_11.CFrame = v2
+        Part_11.Color = v1
+        Part_11.Material = Enum.Material.SmoothPlastic
+        Part_11.Parent = Model
+        v1 = Color3.fromRGB(150, 150, 140)
+        Metal_3 = Enum.Material.Metal
+        Part_12 = Instance.new("Part")
+        Part_12.Shape = Enum.PartType.Cylinder
+        Part_12.Anchored = true
+        Part_12.CanCollide = false
+        v3 = CFrame.new(2.15, 0, 0)
+        Part_12.Size = Vector3.new(0.30000001192092896, 0.3199999928474426, 0.3199999928474426)
+        Part_12.CFrame = v3
+        Part_12.Color = v1
+        Part_12.Material = Metal_3 or Enum.Material.SmoothPlastic
+        Part_12.Parent = Model
+        v1 = HE[2]
+        Part_13 = Instance.new("Part")
+        Part_13.Shape = Enum.PartType.Cylinder
+        Part_13.Anchored = true
+        Part_13.CanCollide = false
+        v2 = CFrame.new(0.8, 0, 0)
+        Part_13.Size = Vector3.new(0.18000000715255737, 0.7200000286102295, 0.7200000286102295)
+        Part_13.CFrame = v2
+        Part_13.Color = v1
+        Part_13.Material = Enum.Material.SmoothPlastic
+        Part_13.Parent = Model
+
+        for i = 0, 3 do
+            v2 = (CFrame.new(-1.75, 0, 0)) * CFrame.Angles(i * 3.141592653589793 / 2, 0, 0)
+                * CFrame.new(0, 0, 0.45)
+            v3 = Color3.fromRGB(120, 112, 90)
+            Part_14 = Instance.new("Part")
+            SmoothPlastic_5 = Enum.Material.SmoothPlastic
+            Part_14.Anchored = true
+            Part_14.CanCollide = false
+            Part_14.Size = Vector3.new(0.5, 0.05999999865889549, 0.550000011920929)
+            Part_14.CFrame = v2
+            Part_14.Color = v3
+            Part_14.Material = SmoothPlastic_5
+            Part_14.Parent = Model
+        end
+
+        if a1 == "SPLIT" then
+            v1 = HE[2]
+            Part_15 = Instance.new("Part")
+            Part_15.Shape = Enum.PartType.Cylinder
+            Part_15.Anchored = true
+            Part_15.CanCollide = false
+            v2 = CFrame.new(-1.1, 0, 0)
+            Part_15.Size = Vector3.new(0.07999999821186066, 0.7400000095367432, 0.7400000095367432)
+            Part_15.CFrame = v2
+            Part_15.Color = v1
+            Part_15.Material = Enum.Material.SmoothPlastic
+            Part_15.Parent = Model
+            v1 = HE[2]
+            Part_16 = Instance.new("Part")
+            Part_16.Shape = Enum.PartType.Cylinder
+            Part_16.Anchored = true
+            Part_16.CanCollide = false
+            v2 = CFrame.new(-0.6500000000000001, 0, 0)
+            Part_16.Size = Vector3.new(0.07999999821186066, 0.7400000095367432, 0.7400000095367432)
+            Part_16.CFrame = v2
+            Part_16.Color = v1
+            Part_16.Material = Enum.Material.SmoothPlastic
+            Part_16.Parent = Model
+            v1 = HE[2]
+            Part_17 = Instance.new("Part")
+            Part_17.Shape = Enum.PartType.Cylinder
+            Part_17.Anchored = true
+            Part_17.CanCollide = false
+            v2 = CFrame.new(-0.20000000000000007, 0, 0)
+            Part_17.Size = Vector3.new(0.07999999821186066, 0.7400000095367432, 0.7400000095367432)
+            Part_17.CFrame = v2
+            Part_17.Color = v1
+            Part_17.Material = Enum.Material.SmoothPlastic
+            Part_17.Parent = Model
+        end
+    elseif a1 ~= "SPLIT" then
+        v1 = HE[1]
+        local Part = Instance.new("Part")
+        Part.Shape = Enum.PartType.Cylinder
+        Part.Anchored = true
+        Part.CanCollide = false
+        v2 = CFrame.new(-0.5, 0, 0)
+        Part.Size = Vector3.new(2.5999999046325684, 0.949999988079071, 0.949999988079071)
+        Part.CFrame = v2
+        Part.Color = v1
+        Part.Material = Enum.Material.SmoothPlastic
+        Part.Parent = Model
+        v1 = HE[1]
+        local Part_2 = Instance.new("Part")
+        Part_2.Shape = Enum.PartType.Cylinder
+        Part_2.Anchored = true
+        Part_2.CanCollide = false
+        v2 = CFrame.new(-1.9, 0, 0)
+        Part_2.Size = Vector3.new(0.25, 0.8500000238418579, 0.8500000238418579)
+        Part_2.CFrame = v2
+        Part_2.Color = v1
+        Part_2.Material = Enum.Material.SmoothPlastic
+        Part_2.Parent = Model
+        v1 = Color3.fromRGB(184, 115, 60)
+        local Metal = Enum.Material.Metal
+        local Part_3 = Instance.new("Part")
+        Part_3.Shape = Enum.PartType.Cylinder
+        Part_3.Anchored = true
+        Part_3.CanCollide = false
+        v3 = CFrame.new(-1.25, 0, 0)
+        Part_3.Size = Vector3.new(0.23999999463558197, 1, 1)
+        Part_3.CFrame = v3
+        Part_3.Color = v1
+        Part_3.Material = Metal or Enum.Material.SmoothPlastic
+        Part_3.Parent = Model
+        v1 = HE[2]
+        local Part_4 = Instance.new("Part")
+        Part_4.Shape = Enum.PartType.Cylinder
+        Part_4.Anchored = true
+        Part_4.CanCollide = false
+        v2 = CFrame.new(0.3, 0, 0)
+        Part_4.Size = Vector3.new(0.20000000298023224, 0.9700000286102295, 0.9700000286102295)
+        Part_4.CFrame = v2
+        Part_4.Color = v1
+        Part_4.Material = Enum.Material.SmoothPlastic
+        Part_4.Parent = Model
+        v1 = HE[1]
+        local Part_5 = Instance.new("Part")
+        Part_5.Shape = Enum.PartType.Cylinder
+        Part_5.Anchored = true
+        Part_5.CanCollide = false
+        v2 = CFrame.new(1, 0, 0)
+        Part_5.Size = Vector3.new(0.44999998807907104, 0.8199999928474426, 0.8199999928474426)
+        Part_5.CFrame = v2
+        Part_5.Color = v1
+        Part_5.Material = Enum.Material.SmoothPlastic
+        Part_5.Parent = Model
+        v1 = HE[1]
+        local Part_6 = Instance.new("Part")
+        Part_6.Shape = Enum.PartType.Cylinder
+        Part_6.Anchored = true
+        Part_6.CanCollide = false
+        v2 = CFrame.new(1.4, 0, 0)
+        Part_6.Size = Vector3.new(0.3499999940395355, 0.6200000047683716, 0.6200000047683716)
+        Part_6.CFrame = v2
+        Part_6.Color = v1
+        Part_6.Material = Enum.Material.SmoothPlastic
+        Part_6.Parent = Model
+        v1 = HE[1]
+        local Part_7 = Instance.new("Part")
+        Part_7.Shape = Enum.PartType.Cylinder
+        Part_7.Anchored = true
+        Part_7.CanCollide = false
+        v2 = CFrame.new(1.72, 0, 0)
+        Part_7.Size = Vector3.new(0.30000001192092896, 0.41999998688697815, 0.41999998688697815)
+        Part_7.CFrame = v2
+        Part_7.Color = v1
+        Part_7.Material = Enum.Material.SmoothPlastic
+        Part_7.Parent = Model
+        v1 = Color3.fromRGB(160, 158, 150)
+        local Metal_2 = Enum.Material.Metal
+        local Part_8 = Instance.new("Part")
+        Part_8.Shape = Enum.PartType.Cylinder
+        Part_8.Anchored = true
+        Part_8.CanCollide = false
+        v3 = CFrame.new(2, 0, 0)
+        Part_8.Size = Vector3.new(0.30000001192092896, 0.23999999463558197, 0.23999999463558197)
+        Part_8.CFrame = v3
+        Part_8.Color = v1
+        Part_8.Material = Metal_2 or Enum.Material.SmoothPlastic
+        Part_8.Parent = Model
+
+        if a1 == "DPICM" then
+            local Part_9, SmoothPlastic_3
+
+            for j = -1, 1 do
+                v2 = (CFrame.new(j * 0.32 + -0.6, 0, 0.47))
+                    * CFrame.Angles(0, 0, 0.7853981633974483)
+                v3 = HE[2]
+                Part_9 = Instance.new("Part")
+                SmoothPlastic_3 = Enum.Material.SmoothPlastic
+                Part_9.Anchored = true
+                Part_9.CanCollide = false
+                Part_9.Size = Vector3.new(0.1599999964237213, 0.1599999964237213, 0.1599999964237213)
+                Part_9.CFrame = v2
+                Part_9.Color = v3
+                Part_9.Material = SmoothPlastic_3
+                Part_9.Parent = Model
+            end
+        end
+    else
+        v1 = HE[1]
+        Part_10 = Instance.new("Part")
+        Part_10.Shape = Enum.PartType.Cylinder
+        Part_10.Anchored = true
+        Part_10.CanCollide = false
+        v2 = CFrame.new(-0.2, 0, 0)
+        Part_10.Size = Vector3.new(3.5999999046325684, 0.699999988079071, 0.699999988079071)
+        Part_10.CFrame = v2
+        Part_10.Color = v1
+        Part_10.Material = Enum.Material.SmoothPlastic
+        Part_10.Parent = Model
+        v1 = HE[1]
+        Part_11 = Instance.new("Part")
+        Part_11.Shape = Enum.PartType.Cylinder
+        Part_11.Anchored = true
+        Part_11.CanCollide = false
+        v2 = CFrame.new(1.8, 0, 0)
+        Part_11.Size = Vector3.new(0.5, 0.550000011920929, 0.550000011920929)
+        Part_11.CFrame = v2
+        Part_11.Color = v1
+        Part_11.Material = Enum.Material.SmoothPlastic
+        Part_11.Parent = Model
+        v1 = Color3.fromRGB(150, 150, 140)
+        Metal_3 = Enum.Material.Metal
+        Part_12 = Instance.new("Part")
+        Part_12.Shape = Enum.PartType.Cylinder
+        Part_12.Anchored = true
+        Part_12.CanCollide = false
+        v3 = CFrame.new(2.15, 0, 0)
+        Part_12.Size = Vector3.new(0.30000001192092896, 0.3199999928474426, 0.3199999928474426)
+        Part_12.CFrame = v3
+        Part_12.Color = v1
+        Part_12.Material = Metal_3 or Enum.Material.SmoothPlastic
+        Part_12.Parent = Model
+        v1 = HE[2]
+        Part_13 = Instance.new("Part")
+        Part_13.Shape = Enum.PartType.Cylinder
+        Part_13.Anchored = true
+        Part_13.CanCollide = false
+        v2 = CFrame.new(0.8, 0, 0)
+        Part_13.Size = Vector3.new(0.18000000715255737, 0.7200000286102295, 0.7200000286102295)
+        Part_13.CFrame = v2
+        Part_13.Color = v1
+        Part_13.Material = Enum.Material.SmoothPlastic
+        Part_13.Parent = Model
+
+        for k = 0, 3 do
+            v2 = (CFrame.new(-1.75, 0, 0)) * CFrame.Angles(k * 3.141592653589793 / 2, 0, 0)
+                * CFrame.new(0, 0, 0.45)
+            v3 = Color3.fromRGB(120, 112, 90)
+            Part_14 = Instance.new("Part")
+            SmoothPlastic_5 = Enum.Material.SmoothPlastic
+            Part_14.Anchored = true
+            Part_14.CanCollide = false
+            Part_14.Size = Vector3.new(0.5, 0.05999999865889549, 0.550000011920929)
+            Part_14.CFrame = v2
+            Part_14.Color = v3
+            Part_14.Material = SmoothPlastic_5
+            Part_14.Parent = Model
+        end
+
+        if a1 == "SPLIT" then
+            v1 = HE[2]
+            Part_15 = Instance.new("Part")
+            Part_15.Shape = Enum.PartType.Cylinder
+            Part_15.Anchored = true
+            Part_15.CanCollide = false
+            v2 = CFrame.new(-1.1, 0, 0)
+            Part_15.Size = Vector3.new(0.07999999821186066, 0.7400000095367432, 0.7400000095367432)
+            Part_15.CFrame = v2
+            Part_15.Color = v1
+            Part_15.Material = Enum.Material.SmoothPlastic
+            Part_15.Parent = Model
+            v1 = HE[2]
+            Part_16 = Instance.new("Part")
+            Part_16.Shape = Enum.PartType.Cylinder
+            Part_16.Anchored = true
+            Part_16.CanCollide = false
+            v2 = CFrame.new(-0.6500000000000001, 0, 0)
+            Part_16.Size = Vector3.new(0.07999999821186066, 0.7400000095367432, 0.7400000095367432)
+            Part_16.CFrame = v2
+            Part_16.Color = v1
+            Part_16.Material = Enum.Material.SmoothPlastic
+            Part_16.Parent = Model
+            v1 = HE[2]
+            Part_17 = Instance.new("Part")
+            Part_17.Shape = Enum.PartType.Cylinder
+            Part_17.Anchored = true
+            Part_17.CanCollide = false
+            v2 = CFrame.new(-0.20000000000000007, 0, 0)
+            Part_17.Size = Vector3.new(0.07999999821186066, 0.7400000095367432, 0.7400000095367432)
+            Part_17.CFrame = v2
+            Part_17.Color = v1
+            Part_17.Material = Enum.Material.SmoothPlastic
+            Part_17.Parent = Model
+        end
+    end
+
+    Model:PivotTo((CFrame.Angles(0, -0.35, 0.18)))
+
+    return Model
+end
+
+return v1

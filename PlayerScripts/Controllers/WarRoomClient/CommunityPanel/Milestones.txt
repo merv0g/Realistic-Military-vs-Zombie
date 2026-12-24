@@ -1,0 +1,185 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CommunityPanel.Milestones
+-- Decompile time: 7.18 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local C = UI.C
+local MonetizationConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("MonetizationConfig"))
+local v1 = {}
+local u35 = {10, 20}
+
+function v1.Build(a1, a2, a3)
+    -- Line: 15
+    -- upvalues: Players (val), UI (val), C (val), MonetizationConfig (val), ReplicatedStorage (val), u35 (val)
+    -- types: a1: userdata, a2: userdata, a3: number
+    local LocalPlayer = Players.LocalPlayer
+    local v1 = UI.Frame(a1, "Card_Milestones", UDim2.new(1, -12, 0, a3), UDim2.fromOffset(6, 0), C.Panel, 0.1)
+
+    UI.Corner(v1, 8)
+
+    local v2 = UI.Label(v1, "INVITE MILESTONES", UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 8), 17, C.Amber, nil, Enum.Font.GothamBlack)
+    v2.TextScaled = true
+    v2 = UI.Label(v1, "Every invited friend who finishes the intro counts. 10 friends: a free game pass of your choice. 20 friends: a second one.", UDim2.new(1, -20, 0, 32), UDim2.fromOffset(10, 32), 12, C.Muted)
+    local Top = Enum.TextYAlignment.Top
+    v2.TextWrapped = true
+    v2.TextYAlignment = Top
+    local v3, u86 = UI.Bar(v1, "Progress", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 74), C.Good)
+    local u103 = UI.Label(v3, "", UDim2.fromScale(1, 1), UDim2.new(), 12, C.Text, Enum.TextXAlignment.Center, Enum.Font.GothamBold)
+    u103.Name = "Count"
+    u103.ZIndex = 5
+    local u124 = UI.Label(v1, "", UDim2.new(1, -20, 0, 30), UDim2.fromOffset(10, 100), 12, C.Muted)
+    local Top_2 = Enum.TextYAlignment.Top
+    u124.TextWrapped = true
+    u124.TextYAlignment = Top_2
+    local u146 = UI.Button(v1, "CHOOSE YOUR FREE GAME PASS", UDim2.new(1, -20, 0, 30), UDim2.new(0, 10, 1, -38), C.BtnHot, 14)
+    u146.Name = "Choose"
+
+    local function open() -- Line: 31; upvalues: MonetizationConfig (upval), LocalPlayer (val)
+        local v1 = {}
+
+        for i, j in MonetizationConfig.Passes do
+            if not j.Hidden and LocalPlayer:GetAttribute("Pass_" .. j.Key) ~= true then
+                table.insert(v1, j)
+            end
+        end
+
+        return v1
+    end
+
+    local u165 = UI.Frame(a2, "PassPicker", UDim2.fromScale(1, 1), UDim2.new(), Color3.fromRGB(8, 11, 16), 0.02)
+    u165.ZIndex = 20
+    u165.Visible = false
+    u165.Active = true
+    local v4 = UI.Label(u165, "CHOOSE YOUR FREE GAME PASS", UDim2.new(1, -60, 0, 26), UDim2.fromOffset(12, 8), 18, C.Amber, nil, Enum.Font.GothamBlack)
+    v4.ZIndex = 21
+    v4 = UI.Button(u165, "X", UDim2.fromOffset(32, 28), UDim2.new(1, -42, 0, 6), C.Btn, 14)
+    v4.ZIndex = 21
+    local u222 = UI.Scroll(u165, UDim2.new(1, -16, 1, -48), UDim2.fromOffset(8, 42))
+    u222.ZIndex = 21
+
+    local function fillList()
+        -- Line: 46
+        -- upvalues: u222 (val), open (val), UI (upval), C (upval), ReplicatedStorage (upval), u165 (val)
+        local Top, v1, v2
+
+        for i, j in u222:GetChildren() do
+            if j:IsA("GuiObject") then
+                j:Destroy()
+            end
+        end
+
+        local v3 = open()
+
+        if #v3 == 0 then
+            local v4 = UI.Label(u222, "You already own every game pass. Your free pass token stays saved for future passes.", UDim2.new(1, -8, 0, 40), UDim2.new(), 13, C.Muted)
+            v4.TextWrapped = true
+            v4.ZIndex = 22
+
+            return
+        end
+
+        for k, n in v3 do
+            v1 = UI.Frame(u222, "Pass_" .. n.Key, UDim2.new(1, -8, 0, 62), UDim2.new(), C.Panel, 0.1)
+            v1.LayoutOrder = k
+            v1.ZIndex = 22
+
+            UI.Corner(v1, 6)
+
+            v2 = UI.Label(v1, ("%s   (R$ %d)"):format(tostring(n.Name), (tonumber(n.Price)) or 0), UDim2.new(1, -120, 0, 20), UDim2.fromOffset(8, 4), 14, C.Text, nil, Enum.Font.GothamBold)
+            v2.ZIndex = 23
+            v2 = UI.Label(v1, tostring(n.Desc or ""), UDim2.new(1, -120, 0, 32), UDim2.fromOffset(8, 25), 11, C.Muted)
+            Top = Enum.TextYAlignment.Top
+            v2.TextWrapped = true
+            v2.TextYAlignment = Top
+            v2.ZIndex = 23
+            v2 = UI.Button(v1, "CHOOSE", UDim2.fromOffset(96, 30), UDim2.new(1, -104, 0.5, -15), C.BtnHot, 13)
+            v2.Name = "Choose"
+            v2.ZIndex = 23
+
+            v2.Activated:Connect(function() -- Line: 64; upvalues: ReplicatedStorage (upval), n (val), u165 (upval)
+                local ReferralPick = (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("ReferralPick")
+
+                if ReferralPick then
+                    ReferralPick:FireServer(n.Key)
+                end
+
+                u165.Visible = false
+            end)
+        end
+    end
+
+    local function refresh()
+        -- Line: 72
+        -- upvalues: LocalPlayer (val), u35 (upval), u86 (val), u103 (val), u146 (val), open (val), u124 (val)
+        -- upvalues: C (upval)
+        local v1, v2
+        local v3 = tonumber((LocalPlayer:GetAttribute("RefQualified"))) or 0
+        local v4 = tonumber((LocalPlayer:GetAttribute("RefTokens"))) or 0
+        u86.Size = UDim2.fromScale(math.clamp(v3 / (if not (v3 < u35[1]) then u35[2] else u35[1]), 0, 1), 1)
+        local v5 = if not (u35[2] <= v3) then
+            ("%d / %d FRIENDS"):format(v3, v1)
+        else
+            ("%d / %d  -  ALL MILESTONES REACHED"):format(math.min(v3, u35[2]), u35[2])
+        u103.Text = v5
+        u146.Visible = v4 > 0
+
+        if v4 > 0 and #open() == 0 then
+            local Good = C.Good
+            u124.Text = "You own every game pass - your free pass token stays saved."
+            u124.TextColor3 = Good
+
+            return
+        end
+
+        if v4 > 0 then
+            v2 = ("%d FREE GAME PASS%s READY TO CHOOSE"):format(v4, if not (v4 > 1) then "" else "ES")
+            local Good_2 = C.Good
+            u124.Text = v2
+            u124.TextColor3 = Good_2
+
+            return
+        end
+
+        v2 = if not (u35[2] <= v3) then
+            ("Next reward at %d friends."):format(v1)
+        else
+            "Both free passes earned."
+        local Muted = C.Muted
+        u124.Text = v2
+        u124.TextColor3 = Muted
+    end
+
+    u146.Activated:Connect(function() -- Line: 87; upvalues: fillList (val), u165 (val)
+        fillList()
+
+        u165.Visible = true
+    end)
+
+    v4.Activated:Connect(function() -- Line: 88; upvalues: u165 (val)
+        u165.Visible = false
+    end)
+
+    for i, j in {"RefQualified", "RefTokens"} do
+        (LocalPlayer:GetAttributeChangedSignal(j)):Connect(refresh)
+    end
+
+    LocalPlayer.AttributeChanged:Connect(function(a1) -- Line: 90; upvalues: refresh (val)
+        if a1:sub(1, 5) == "Pass_" then
+            refresh()
+        end
+    end)
+
+    refresh()
+
+    return {
+        shown = true,
+        card = v1,
+        status = u124,
+        claim = u146,
+        again = u146,
+        refresh = refresh,
+    }
+end
+
+return v1

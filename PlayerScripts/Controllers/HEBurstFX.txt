@@ -1,0 +1,281 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HEBurstFX
+-- Decompile time: 6.80 ms
+
+local v1
+local RunService = game:GetService("RunService")
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local u17 = CFrame.new(0, -10000, 0)
+local v2 = {}
+local u19 = nil
+local u20 = {}
+local u21 = {}
+local u22 = nil
+local u23 = {}
+local u24 = {}
+local u25 = false
+
+local function ns(a1, a2) -- Line: 32; types: a1: number, a2: number
+    return NumberSequence.new({NumberSequenceKeypoint.new(0, a1), (NumberSequenceKeypoint.new(1, a2))})
+end
+
+local u27 = {}
+local v3 = {
+    "Smoke",
+    5,
+    2.6,
+    7,
+    {
+        Texture = "rbxasset://textures/particles/smoke_main.dds",
+        Drag = 3,
+        Acceleration = Vector3.new(0, 3, 0),
+        Color = ColorSequence.new(Color3.fromRGB(120, 112, 98), Color3.fromRGB(82, 78, 72)),
+        Transparency = ns(0.3, 1),
+        Lifetime = NumberRange.new(0.8, 1.4),
+        Speed = NumberRange.new(3, 8),
+        SpreadAngle = Vector2.new(180, 180),
+        RotSpeed = NumberRange.new(-40, 40),
+        Rotation = NumberRange.new(0, 360),
+    },
+}
+local v4 = {
+    "Dirt",
+    10,
+    0.5,
+    0.3,
+    {
+        Texture = "rbxasset://textures/particles/smoke_main.dds",
+        Acceleration = Vector3.new(0, -60, 0),
+        Color = ColorSequence.new(Color3.fromRGB(70, 56, 40)),
+        Transparency = ns(0, 0.4),
+        Lifetime = NumberRange.new(0.6, 1),
+        Speed = NumberRange.new(16, 28),
+        SpreadAngle = Vector2.new(35, 35),
+        EmissionDirection = Enum.NormalId.Top,
+    },
+}
+local v5 = {
+    "Shrapnel",
+    18,
+    0.35,
+    0.1,
+    {
+        Texture = "rbxasset://textures/particles/sparkles_main.dds",
+        LightEmission = 1,
+        Drag = 4,
+        Color = ColorSequence.new(Color3.fromRGB(255, 214, 120), Color3.fromRGB(255, 150, 50)),
+        Transparency = ns(0, 0.6),
+        Lifetime = NumberRange.new(0.15, 0.3),
+        Speed = NumberRange.new(70, 110),
+        SpreadAngle = Vector2.new(90, 90),
+        EmissionDirection = Enum.NormalId.Top,
+        Orientation = Enum.ParticleOrientation.VelocityParallel,
+        Squash = NumberSequence.new(-2.5),
+    },
+}
+local v6 = {
+    "Sparks",
+    10,
+    0.18,
+    0.05,
+    {
+        Texture = "rbxasset://textures/particles/sparkles_main.dds",
+        LightEmission = 1,
+        Acceleration = Vector3.new(0, -90, 0),
+        Color = ColorSequence.new(Color3.fromRGB(255, 240, 200)),
+        Lifetime = NumberRange.new(0.4, 0.8),
+        Speed = NumberRange.new(25, 45),
+        SpreadAngle = Vector2.new(70, 70),
+        EmissionDirection = Enum.NormalId.Top,
+        Orientation = Enum.ParticleOrientation.VelocityParallel,
+        Squash = NumberSequence.new(-1),
+    },
+}
+u27[1] = v3
+u27[2] = v4
+u27[3] = v5
+u27[4] = v6
+
+local function setup() -- Line: 54; upvalues: u19 (ref), u17 (val), u22 (ref), u27 (val), u23 (val), u24 (val)
+    local v1
+
+    if u19 then
+        return
+    end
+
+    local Folder = Instance.new("Folder")
+    Folder.Name = "HEBurstFX"
+    Folder.Parent = workspace
+    u19 = Folder
+    local Part = Instance.new("Part")
+    Part.Name = "EmitterHost"
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Transparency = 1
+    Part.Size = Vector3.new(0.20000000298023224, 0.20000000298023224, 0.20000000298023224)
+    Part.CFrame = u17
+    Part.Parent = Folder
+    local v2 = Instance.new("Attachment")
+    v2.Parent = Part
+    u22 = v2
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in u27, v3, v4 do
+        v1 = Instance.new("ParticleEmitter")
+        v1.Name = j[1]
+        v1.Rate = 0
+        v1.Enabled = false
+        v1.LockedToPart = false
+
+        for k, n in j[5] do
+            v1[k] = n
+        end
+
+        v1.Parent = v2
+        u23[j[1]] = v1
+        u24[j[1]] = {}
+    end
+end
+
+local function newBall() -- Line: 77; upvalues: u17 (val), u19 (ref)
+    local Part = Instance.new("Part")
+    local Ball = Enum.PartType.Ball
+    local Neon = Enum.Material.Neon
+    Part.Name = "HEFlash"
+    Part.Shape = Ball
+    Part.Material = Neon
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Color = (Color3.fromRGB(255, 196, 110))
+    Part.CFrame = u17
+    local PointLight = Instance.new("PointLight")
+    PointLight.Color = (Color3.fromRGB(255, 170, 80))
+    PointLight.Shadows = false
+    PointLight.Enabled = false
+    PointLight.Parent = Part
+    Part.Parent = u19
+
+    return Part
+end
+
+local function step() -- Line: 89; upvalues: u21 (val), u17 (val), u20 (val), u25 (ref)
+    local ball, light, v1, v2, v3
+    local v4 = os.clock()
+
+    for i = #u21, 1, -1 do
+        v1 = u21[i]
+        v2 = (v4 - v1.t) / 0.3
+
+        if not (v2 >= 1) then
+            v3 = (math.min(v2 / 0.35, 1) * 4.8 + 1.2) * v1.s
+            v1.ball.Size = Vector3.new(v3, v3, v3)
+            v1.ball.Transparency = 0.05 + 0.95 * v2 * v2
+            v1.light.Brightness = 5 * (1 - v2)
+        else
+            ball = v1.ball
+            light = v1.light
+            ball.CFrame = u17
+            light.Enabled = false
+
+            table.insert(u20, v1.ball)
+            table.remove(u21, i)
+        end
+    end
+
+    if #u21 == 0 then
+        u25 = false
+    end
+end
+
+local function sizeFor(a1, a2, a3, a4)
+    -- Line: 109
+    -- upvalues: u24 (val), ns (val)
+    -- types: a1: string, a2: number, a3: number, a4: number
+    local v1 = u24[a1]
+    local v2 = math.floor(a2 * 100 + 0.5)
+    local v3 = v1[v2]
+
+    if not v3 then
+        v1[v2] = (ns(a3 * a2, a4 * a2))
+    end
+
+    return v3
+end
+
+function v2.Burst(a1, a2)
+    -- Line: 120
+    -- upvalues: setup (val), SoundController (val), u22 (ref), u27 (val), u23 (val), u24 (val), ns (val), u21 (val)
+    -- upvalues: u20 (val), newBall (val), u25 (ref), RunService (val), step (val)
+    -- types: a1: vector, a2: number?
+    local v1 = math.clamp(a2 or 1, 0.5, 3)
+    local CurrentCamera = workspace.CurrentCamera
+
+    if CurrentCamera and not (700 < (a1 - CurrentCamera.CFrame.Position).Magnitude) then
+        local v2, v3, v4, v5, v6, v7, v8
+        setup()
+        SoundController.PlayAtPosition("HEImpact", a1, if not (v1 > 1.05) then nil else 1.15, 0.08)
+
+        u22.WorldPosition = a1 + Vector3.new(0, 0.4000000059604645, 0)
+        local v9 = nil
+        local v10 = nil
+
+        for i, j in u27, v9, v10 do
+            v7 = u23[j[1]]
+            v2 = j[1]
+            v3 = j[3]
+            v4 = j[4]
+            v5 = u24[v2]
+            v6 = math.floor(v1 * 100 + 0.5)
+            v8 = v5[v6]
+
+            if not v8 then
+                v5[v6] = (ns(v3 * v1, v4 * v1))
+            end
+
+            v7.Size = v8
+            v7:Emit((math.floor(j[2] * v1 + 0.5)))
+        end
+
+        if #u21 >= 24 then
+            return
+        end
+
+        local v11 = table.remove(u20) or newBall()
+        local PointLight = v11:FindFirstChildOfClass("PointLight")
+        v10 = CFrame.new(v12 + Vector3.new(0, 0.6000000238418579, 0))
+        local v13 = Vector3.new(1.2000000476837158, 1.2000000476837158, 1.2000000476837158) * v1
+        v11.CFrame = v10
+        v11.Size = v13
+        v11.Transparency = 0.05
+        PointLight.Range = v1 * 16
+        PointLight.Brightness = 5
+        PointLight.Enabled = true
+
+        table.insert(
+            u21,
+            {ball = v11, light = PointLight, t = os.clock(), s = v1}
+        )
+
+        if not u25 then
+            u25 = true
+            RunService:BindToRenderStep(
+                "HEBurstFX",
+                Enum.RenderPriority.Last.Value,
+                function() -- Line: 141; upvalues: step (upval), u25 (upval), RunService (upval)
+                    step()
+
+                    if not u25 then
+                        RunService:UnbindFromRenderStep("HEBurstFX")
+                    end
+                end
+            )
+        end
+    end
+end
+
+return v2

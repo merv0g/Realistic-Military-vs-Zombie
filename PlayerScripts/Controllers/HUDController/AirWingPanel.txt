@@ -1,0 +1,478 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.AirWingPanel
+-- Decompile time: 13.73 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local GameConfig = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("GameConfig"))
+local AirWingCommand = (ReplicatedStorage_2:WaitForChild("Remotes")):WaitForChild("AirWingCommand")
+local ParkedJets = GameConfig.Jets.ParkedJets
+local u52 = require(script:WaitForChild("JetInfo"))
+local CallInRows = require(script:WaitForChild("CallInRows"))
+local WeaponRack = require(script:WaitForChild("WeaponRack"))
+local QueuePins = require(script:WaitForChild("QueuePins"))
+local LandJets = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("LandJets"))
+local JetEnvelope = require(ReplicatedStorage_2.Modules:WaitForChild("JetEnvelope"))
+local u91 = {}
+u91.PARKED = Color3.fromRGB(150, 160, 140)
+u91.LAUNCHING = Color3.fromRGB(255, 196, 70)
+u91.INBOUND = Color3.fromRGB(255, 196, 70)
+u91.LOITERING = Color3.fromRGB(96, 206, 96)
+u91.ENGAGING = Color3.fromRGB(255, 120, 60)
+u91["RTB REARMING"] = Color3.fromRGB(90, 200, 255)
+u91.EGRESS = Color3.fromRGB(90, 200, 255)
+u91.LOST = Color3.fromRGB(214, 70, 60)
+local u137 = Color3.fromRGB(110, 230, 110)
+local u143 = Color3.fromRGB(255, 150, 120)
+local u148 = Color3.fromRGB(226, 232, 214)
+local v1 = {}
+local u150 = nil
+local u151 = nil
+local u152 = nil
+local u153 = {}
+local u154 = {}
+local u155 = nil
+local u156 = nil
+local u157 = nil
+local u158 = false
+local LocalPlayer = game:GetService("Players").LocalPlayer
+
+local function inland() -- Line: 48; upvalues: LocalPlayer (val)
+    local v1 = false
+
+    if LocalPlayer:GetAttribute("NoCarrier") == true then
+        v1 = false
+
+        if LocalPlayer:GetAttribute("CarrierTransit") ~= true then
+            v1 = LocalPlayer:GetAttribute("HubState") == "Deployed"
+        end
+    end
+
+    return v1
+end
+
+local JetAt = u52.JetAt
+local Designation = u52.Designation
+local Info = u52.Info
+
+local function setEnabled(a1, a2) -- Line: 52; types: a1: userdata, a2: boolean
+    a1.AutoButtonColor = a2
+    a1.Active = a2
+    a1.BackgroundTransparency = if not a2 then 0.65 else 0.2
+    a1.TextTransparency = if not a2 then 0.55 else 0
+end
+
+local function orderButtons(a1)
+    -- Line: 59
+    -- upvalues: Info (val), WeaponRack (val), u137 (val), u148 (val), u143 (val), u52 (val), JetAt (val)
+    -- types: a1: number
+    local v1, v2, v3, v4
+    v1, _, _, v2, v3 = Info(a1)
+    local Buttons = WeaponRack.Buttons
+    local v5 = true
+
+    if v1 ~= "LOITERING" then
+        v5 = true
+
+        if v1 ~= "ENGAGING" then
+            v5 = v1 == "LAUNCHING"
+        end
+    end
+
+    local Launch = Buttons.Launch
+    Launch.AutoButtonColor = v1 == "PARKED"
+    Launch.Active = v4
+    Launch.BackgroundTransparency = if not v4 then 0.65 else 0.2
+    Launch.TextTransparency = if not v4 then 0.55 else 0
+    local Discretion = Buttons.Discretion
+    Discretion.AutoButtonColor = v5
+    Discretion.Active = v5
+    Discretion.BackgroundTransparency = if not v5 then 0.65 else 0.2
+    Discretion.TextTransparency = if not v5 then 0.55 else 0
+    v4 = if not v2 then u148 else u137
+    Buttons.Discretion.TextColor3 = v4
+    local FreeHunt = Buttons.FreeHunt
+    FreeHunt.AutoButtonColor = v5
+    FreeHunt.Active = v5
+    FreeHunt.BackgroundTransparency = if not v5 then 0.65 else 0.2
+    FreeHunt.TextTransparency = if not v5 then 0.55 else 0
+    v4 = if not v3 then u148 else u143
+    Buttons.FreeHunt.TextColor3 = v4
+    local RTB = Buttons.RTB
+    RTB.AutoButtonColor = v5
+    RTB.Active = v5
+    RTB.BackgroundTransparency = if not v5 then 0.65 else 0.2
+    RTB.TextTransparency = if not v5 then 0.55 else 0
+    Buttons.RTB.Text = if not u52.IsHog(a1) then "RTB" else "EGRESS"
+    v3 = JetAt(a1)
+    local TIC = Buttons.TIC
+    TIC.AutoButtonColor = v5
+    TIC.Active = v5
+    TIC.BackgroundTransparency = if not v5 then 0.65 else 0.2
+    TIC.TextTransparency = if not v5 then 0.55 else 0
+    Buttons.TIC.TextColor3 = if not v3 then
+        u148
+    else
+        if v3:GetAttribute("TICResponse") == false then u148 else u137
+    local Anchor = Buttons.Anchor
+    Anchor.AutoButtonColor = JetAt(a1) ~= nil
+    Anchor.Active = v4
+    Anchor.BackgroundTransparency = if not v4 then 0.65 else 0.2
+    Anchor.TextTransparency = if not v4 then 0.55 else 0
+end
+
+local function refresh()
+    -- Line: 74
+    -- upvalues: LocalPlayer (val), WeaponRack (val), u150 (ref), u154 (ref), u153 (val), Info (val), JetAt (val)
+    -- upvalues: u52 (val), u155 (ref), LandJets (val), u91 (val), Designation (val), orderButtons (val)
+    -- upvalues: QueuePins (val), CallInRows (val), u156 (ref), u157 (ref), u158 (ref)
+    local LAUNCHING, button, button_2, load, load_2, status, v1, v2, v3, v4, v5, v6
+    local v7 = 0
+    local v8 = 28
+    local v9 = {}
+    local v10 = false
+
+    if LocalPlayer:GetAttribute("NoCarrier") == true then
+        v10 = false
+
+        if LocalPlayer:GetAttribute("CarrierTransit") ~= true then
+            v10 = LocalPlayer:GetAttribute("HubState") == "Deployed"
+        end
+    end
+
+    if WeaponRack.Armed and not u150.IsActive() then
+        WeaponRack.Armed = nil
+    end
+
+    local v11 = false
+    local v12 = {}
+    local v13 = u154
+    local v14 = nil
+    local v15 = nil
+
+    for i, j in v13, v14, v15 do
+        v1 = u153[j]
+        v2 = Info(j)
+        v3 = JetAt(j)
+
+        if v3 then
+            table.insert(v12, v3)
+        end
+
+        button = v1.button
+        v5 = if not u52.IsHog(j) then
+            if not (u52.EXTRA < j) then not v10 else not v10 and u52.ExtraShown(j)
+        else
+            v3 ~= nil
+        button.Visible = v5
+
+        if v1.button.Visible then
+            v7 = v7 + 1
+            v1.button.Position = UDim2.fromOffset(8, v8)
+            v8 = v8 + 50
+            _, v5 = LandJets.ByIndex(j)
+
+            if v5 then
+                v9[v5.Key] = true
+            end
+
+            v1.status.Text = v2
+            status = v1.status
+            LAUNCHING = u91[v2]
+                or (if string.sub(v2, 1, 5) ~= "SPARE" then
+                    Color3.fromRGB(200, 200, 200)
+                else
+                    u91.LAUNCHING)
+            status.TextColor3 = LAUNCHING
+            v1.name.Text = Designation(j)
+            v5 = false
+
+            if u155 == j then
+                v5 = v3 ~= nil
+            end
+
+            load = v1.load
+            v6 = if not v5 then u52.Load(j) else u52.FuelLine(j)
+            load.Text = v6
+            load_2 = v1.load
+            v6 = if not ((u52.Fuel(j)) < 20) then
+                Color3.fromRGB(150, 160, 140)
+            else
+                Color3.fromRGB(235, 90, 70)
+            load_2.TextColor3 = v6
+            button_2 = v1.button
+            v6 = if not v5 then Color3.fromRGB(16, 20, 16) else Color3.fromRGB(40, 58, 34)
+            button_2.BackgroundColor3 = v6
+
+            if v5 then
+                v4 = true
+
+                if v2 ~= "LOITERING" then
+                    v4 = true
+
+                    if v2 ~= "ENGAGING" then
+                        v4 = true
+
+                        if v2 ~= "LAUNCHING" then
+                            v4 = v2 == "INBOUND"
+                        end
+                    end
+                end
+
+                v1 = WeaponRack.Update(j, v3, v2, v4)
+                WeaponRack.Frame.Position = UDim2.fromOffset(8, v8 - 4)
+
+                orderButtons(j)
+
+                v11 = true
+                v8 = v8 + (v1 + 4)
+            end
+        elseif u155 == j then
+            u155 = nil
+        end
+    end
+
+    WeaponRack.Frame.Visible = v11
+    QueuePins.Update(v12)
+
+    v12 = CallInRows.Layout(v8, v9)
+
+    if v8 < v12 then
+        v7 = v7 + 1
+    end
+
+    if u156 then
+        v13 = u156
+        v14 = u156
+        v15 = UDim2.fromOffset(290, v12 + 4)
+        local v16 = UDim2.fromOffset(12, 182)
+        v13.Size = v15
+        v14.Position = v16
+
+        if u157 then
+            u157.Text = if not v10 then
+                "AIR WING  //  2 CARRIER JETS + CALL-INS"
+            else
+                "AIR SUPPORT  //  LAND-BASED"
+        end
+
+        if not v10 or v7 ~= 0 then
+            if u158 then
+                if v7 > 0 or not v10 then
+                    u156.Visible = true
+                    u158 = false
+                end
+            end
+        elseif u156.Visible then
+            u156.Visible = false
+            u158 = true
+        elseif u158 then
+            if v7 > 0 or not v10 then
+                u156.Visible = true
+                u158 = false
+            end
+        end
+
+        CallInRows.Stack(u156, 182 + v12 + 4)
+    end
+end
+
+local function order(a1)
+    -- Line: 120
+    -- upvalues: u155 (ref), WeaponRack (val), u151 (ref), GamePause (val), AirWingCommand (val), JetAt (val)
+    -- upvalues: Info (val), u150 (ref), JetEnvelope (val), refresh (val)
+    -- types: a1: string
+    local u1 = u155
+    local v1 = WeaponRack.Buttons[a1]
+
+    if u1 and v1 and v1.Active then
+        if a1 == "Launch" then
+            u151.PlayUI("Purchase")
+            u151.PlayUI("RadioConfirm")
+            GamePause.Fire(AirWingCommand, "Launch", u1)
+        elseif a1 == "FreeHunt" then
+            v1 = JetAt(u1)
+            u151.PlayUI("RadioConfirm")
+
+            local Fire = GamePause.Fire
+            local v2 = false
+
+            if v1 ~= nil then
+                v2 = v1:GetAttribute("FreeHunt") == true
+            end
+
+            Fire(AirWingCommand, "FreeHunt", u1, not v2)
+        elseif a1 == "Discretion" then
+            local v3
+            _, _, _, v3 = Info(u1)
+
+            u151.PlayUI("RadioConfirm")
+            GamePause.Fire(AirWingCommand, "Discretion", u1, not v3)
+        elseif a1 == "RTB" then
+            u151.PlayUI("RadioConfirm")
+            GamePause.Fire(AirWingCommand, "RTB", u1)
+        elseif a1 == "Anchor" then
+            u150.Begin(
+                "Anchor",
+                function(a1)
+                    -- Line: 142
+                    -- upvalues: GamePause (upval), AirWingCommand (upval), u1 (val)
+                    -- types: a1: vector
+                    GamePause.Fire(AirWingCommand, "Anchor", u1, a1)
+                end,
+                nil,
+                JetEnvelope.Of(JetAt(u1)).LoiterRadius
+            )
+        elseif a1 == "TIC" then
+            local v4 = JetAt(u1)
+            u151.PlayUI("RadioConfirm")
+
+            local Fire_2 = GamePause.Fire
+            local v5 = false
+
+            if v4 ~= nil then
+                v5 = v4:GetAttribute("TICResponse") ~= false
+            end
+
+            Fire_2(AirWingCommand, "TIC", u1, not v5)
+        end
+
+        refresh()
+    end
+end
+
+local function weapon(a1, a2, a3)
+    -- Line: 154
+    -- upvalues: u155 (ref), WeaponRack (val), u150 (ref), refresh (val), GamePause (val), AirWingCommand (val)
+    -- types: a1: string, a2: string, a3: string
+    local u3 = u155
+
+    if not u3 then
+        return
+    end
+
+    if WeaponRack.Armed == a1 and u150.IsActive() then
+        u150.Cancel()
+
+        WeaponRack.Armed = nil
+
+        return refresh()
+    end
+
+    if u150.IsActive() then
+        u150.Cancel()
+    end
+
+    WeaponRack.Armed = a1
+    u150.Begin(
+        a2,
+        function(a1_2, a2, a3)
+            -- Line: 164
+            -- upvalues: GamePause (upval), AirWingCommand (upval), u3 (val), a1 (val)
+            -- types: a1_2: vector, a2: vector, a3: number
+            GamePause.Fire(AirWingCommand, "Weapon", u3, a1, a1_2, a2, a3)
+        end,
+        a3
+    )
+
+    refresh()
+end
+
+function v1.Open(a1) -- Line: 172; upvalues: u155 (ref), JetAt (val), u152 (ref), refresh (val); types: a1: number?
+    u155 = a1
+    local v1 = a1 and JetAt(a1)
+
+    if v1 then
+        u152.Set({v1})
+    end
+
+    refresh()
+end
+
+function v1.SetLocked(a1) -- Line: 181; upvalues: u156 (ref), u155 (ref), refresh (val); types: a1: boolean
+    if u156 then
+        u156.Visible = not a1
+    end
+
+    if a1 and u155 then
+        u155 = nil
+        refresh()
+    end
+end
+
+function v1.Button(a1) -- Line: 191; upvalues: WeaponRack (val); types: a1: string
+    return WeaponRack.Buttons[a1]
+end
+
+v1.JetAt = JetAt
+
+function v1.Init(a1, a2)
+    -- Line: 197
+    -- upvalues: u151 (ref), u150 (ref), u152 (ref), ParkedJets (val), u156 (ref), u157 (ref), u154 (ref), u52 (val)
+    -- upvalues: LandJets (val), Designation (val), u153 (val), u155 (ref), JetAt (val), refresh (val), WeaponRack (val)
+    -- upvalues: order (val), weapon (val), CallInRows (val), RunService (val)
+    -- types: a2: userdata
+    local v1, v2, v3
+    u151 = require(script.Parent.Parent:WaitForChild("SoundController"))
+    u150 = require(script.Parent.Parent:WaitForChild("AirStrikePreviewUI"))
+    u152 = require(script.Parent.Parent:WaitForChild("SelectionController"))
+
+    require(script.Parent.Parent:WaitForChild("LoiterAnchorFX")).Init()
+
+    local v4 = a1.MakePanel(a2, "AirWingPanel", UDim2.fromOffset(290, 30 + ParkedJets * 50), UDim2.fromOffset(12, 182), Vector2.zero)
+    u156 = v4
+
+    require(script:WaitForChild("AutoLaunchToggle")).Attach(v4, a2)
+    require(script:WaitForChild("AAConfirm")).Attach(a2)
+
+    local v5 = a1.MakeLabel(v4, "AIR WING  //  CVN CARRIER", UDim2.new(1, -16, 0, 22), UDim2.fromOffset(10, 4), 13, true, a1.Colors.Cash)
+    u157 = v5
+    v5.TextXAlignment = Enum.TextXAlignment.Left
+    u154 = u52.RowList(ParkedJets + LandJets.Count)
+
+    for i, j in u154 do
+        v5 = a1.MakeButton(v4, "", UDim2.new(1, -16, 0, 44), UDim2.fromOffset(8, (j - 1) * 50 + 28))
+        v5.Name = "JET-" .. j
+        v3 = a1.MakeLabel(v5, Designation(j), UDim2.fromOffset(160, 22), UDim2.fromOffset(8, 2), 13, true, a1.Colors.Cash)
+        v3.TextXAlignment = Enum.TextXAlignment.Left
+        v1 = a1.MakeLabel(v5, "PARKED", UDim2.new(1, -176, 0, 22), UDim2.fromOffset(168, 2), 11, true)
+        v1.TextXAlignment = Enum.TextXAlignment.Right
+        v2 = a1.MakeLabel(v5, "", UDim2.new(1, -16, 0, 18), UDim2.fromOffset(8, 23), 11, false, a1.Colors.Muted)
+        v2.TextXAlignment = Enum.TextXAlignment.Left
+        u153[j] = {button = v5, name = v3, status = v1, load = v2}
+
+        v5.Activated:Connect(function()
+            -- Line: 219
+            -- upvalues: u155 (upval), j (val), JetAt (upval), u152 (upval), u150 (upval), refresh (upval)
+            u155 = if u155 ~= j then j else nil
+            local v1 = JetAt(j)
+
+            if v1 then
+                u152.Set({v1})
+            end
+
+            if u150.IsActive() then
+                u150.Cancel()
+            end
+
+            refresh()
+        end)
+    end
+
+    WeaponRack.Build(a1, v4, order, weapon)
+    CallInRows.Build(a1, v4)
+
+    local u127 = 0
+    RunService.Heartbeat:Connect(function(a1) -- Line: 232; upvalues: u127 (ref), refresh (upval)
+        u127 = u127 + a1
+
+        if u127 >= 0.25 then
+            u127 = 0
+            refresh()
+        end
+    end)
+
+    refresh()
+end
+
+return v1

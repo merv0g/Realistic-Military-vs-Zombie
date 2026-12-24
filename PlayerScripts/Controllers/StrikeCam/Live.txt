@@ -1,0 +1,238 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.StrikeCam.Live
+-- Decompile time: 6.07 ms
+
+local u0 = {}
+u0.__index = u0
+local u1 = {"DataModelMesh", "Decal", "Texture", "SurfaceAppearance"}
+
+local function strip(a1) -- Line: 18; upvalues: u1 (val); types: a1: userdata
+    local v1
+    local v2 = a1
+
+    for i, j in a1:GetChildren() do
+        v1 = false
+
+        for k, n in u1 do
+            if j:IsA(n) then
+                v1 = true
+                break
+            end
+        end
+
+        if not v1 then
+            j:Destroy()
+        end
+    end
+
+    v2.Anchored = true
+    v2.CanCollide = false
+    v2.CanQuery = false
+    v2.CanTouch = false
+    v2.CastShadow = false
+end
+
+local function tileColor(a1) -- Line: 27
+    if a1 == Enum.Material.Water then
+        return workspace.Terrain.WaterColor, 0.25
+    end
+
+    local success, err = pcall(function() -- Line: 29; upvalues: a1 (val)
+        return workspace.Terrain:GetMaterialColor(a1)
+    end)
+
+    return if not success then Color3.fromRGB(96, 92, 84) else err, 0
+end
+
+local function tiles(a1, a2) -- Line: 33; upvalues: tileColor (val); types: a1: userdata, a2: vector
+    local Normal, Position, Position_2, lookAt, v1, v2, v3, v4, v5, v6
+    local v7 = RaycastParams.new()
+    v7.FilterType = Enum.RaycastFilterType.Include
+    v7.FilterDescendantsInstances = {workspace.Terrain}
+    local v8 = 0
+    local v9, v10 = a1, a2
+
+    for i = 0, 10 do
+        for j = 0, 10 do
+            v1 = v10.X - 110 + (i + 0.5) * 20
+            v2 = v10.Z - 110 + (j + 0.5) * 20
+            v3 = workspace:Raycast(Vector3.new(v1, v10.Y + 120, v2), Vector3.new(0, -260, 0), v7)
+
+            if v3 then
+                v2 = Instance.new("Part")
+                v2.Anchored = true
+                v2.CanCollide = false
+                v2.CanQuery = false
+                v2.CanTouch = false
+                v2.CastShadow = false
+                v2.Size = Vector3.new(20.5, 2, 20.5)
+                Normal = v3.Normal
+                v4 = Vector3.new(0, 0, 1) - Normal * Normal.Z
+                lookAt = CFrame.lookAt
+                Position = v3.Position
+                Position_2 = v3.Position
+                v2.CFrame = (lookAt(Position, Position_2 + (if not (0.01 < v4.Magnitude) then Vector3.new(1, 0, 0) else v4), Normal))
+                    * CFrame.new(0, -1, 0)
+                v5, v6 = tileColor(v3.Material)
+                v2.Color = v5
+                v2.Transparency = v6
+                v2.Material = if v3.Material ~= Enum.Material.Water then
+                    v3.Material
+                else
+                    Enum.Material.Glass
+                v2.Parent = v9
+                v8 = v8 + 1
+            end
+        end
+    end
+
+    return v8
+end
+
+function u0.New(a1, a2) -- Line: 60; upvalues: u0 (val), tiles (val); types: a1: userdata, a2: vector
+    local v1 = {
+        n = 0,
+        ms = 0,
+        tiles = 0,
+        nextScan = 0,
+        nextPose = 0,
+        at = a2,
+        map = {},
+    }
+    local v2 = setmetatable(v1, u0)
+    local Folder = Instance.new("Folder")
+    Folder.Name = "Ground"
+    local success, err = pcall(tiles, Folder, a2)
+    v2.tiles = if not success then 0 else err
+    Folder.Parent = a1
+    local Folder_2 = Instance.new("Folder")
+    Folder_2.Name = "Live"
+    Folder_2.Parent = a1
+    v2.folder = Folder_2
+    v2.ground = Folder
+
+    return v2
+end
+
+local function collect(a1, a2, a3) -- Line: 74; types: a2: table, a3: userdata?
+    local Position, v1, v2
+
+    if not a3 then
+        return
+    end
+
+    local at = a1.at
+
+    for i, j in a3:GetDescendants() do
+        if j:IsA("BasePart") and j.Transparency < 0.98 then
+            Position = j.Position
+            v1 = Position.X - at.X
+            v2 = Position.Z - at.Z
+
+            if -100 < Position.Y
+                and v1 * v1 + v2 * v2 < 12100
+                and j.Size.Magnitude < 400 then
+                table.insert(a2, j)
+            end
+        end
+    end
+end
+
+function u0:scan() -- Line: 86; upvalues: collect (val), strip (val)
+    local err, success
+    local v1 = {}
+
+    collect(self, v1, workspace:FindFirstChild("SwarmVisuals"))
+    collect(self, v1, workspace:FindFirstChild("Units"))
+    collect(self, v1, workspace:FindFirstChild("ClientFX"))
+
+    if #v1 > 520 then
+        local at = self.at
+        table.sort(
+            v1,
+            function(a1, a2) -- Line: 93; upvalues: at (val)
+                return (a1.Position - at).Magnitude < (a2.Position - at).Magnitude
+            end
+        )
+    end
+
+    local v2 = {}
+
+    for i = 1, (math.min(#v1, 520)) do
+        v2[v1[i]] = true
+    end
+
+    for j, k in self.map do
+        if not v2[j] then
+            k:Destroy()
+
+            self.map[j] = nil
+            self.n = self.n - 1
+        end
+    end
+
+    v1 = 0
+
+    for n in v2 do
+        if not self.map[n] and v1 < 150 then
+            v1 = v1 + 1
+            success, err = pcall(function() -- Line: 104; upvalues: n (val)
+                return n:Clone()
+            end)
+
+            if success and err then
+                strip(err)
+
+                err.Parent = self.folder
+                self.map[n] = err
+                self.n = self.n + 1
+            end
+        end
+    end
+end
+
+function u0.Step(a1, a2) -- Line: 117; types: a1: table, a2: number
+    local v1
+    local v2 = os.clock()
+
+    if a1.nextScan <= a2 then
+        a1.nextScan = a2 + 0.1
+        a1:scan()
+    end
+
+    if not (a1.nextPose <= a2) then
+        v1 = a1
+    else
+        a1.nextPose = a2 + 0.03333333333333333
+        local v3 = nil
+        local v4 = nil
+        v1 = a1
+
+        for i, j in a1.map, v3, v4 do
+            if not i.Parent then
+                j:Destroy()
+
+                v1.map[i] = nil
+                v1.n = v1.n - 1
+            else
+                j.CFrame = i.CFrame
+
+                if j.Size ~= i.Size then
+                    j.Size = i.Size
+                end
+
+                j.Transparency = math.max(i.Transparency, i.LocalTransparencyModifier)
+                j.Color = i.Color
+            end
+        end
+    end
+
+    v1.ms = math.max(v1.ms, ((os.clock()) - v2) * 1000)
+end
+
+function u0:Destroy() -- Line: 141
+    self.map = {}
+    self.folder:Destroy()
+    self.ground:Destroy()
+end
+
+return u0

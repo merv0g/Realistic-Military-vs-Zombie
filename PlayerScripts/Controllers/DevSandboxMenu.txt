@@ -1,0 +1,715 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.DevSandboxMenu
+-- Decompile time: 18.07 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local GraphicsPresets = require(script.Parent:WaitForChild("GraphicsPresets"))
+local u28 = Color3.fromRGB(14, 22, 34)
+local u34 = Color3.fromRGB(0, 212, 255)
+local u39 = Color3.fromRGB(228, 240, 250)
+local u40 = {}
+local RunService_2 = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local u51 = Vector3.new(0, 0, 0)
+local u52 = 150
+local u53 = false
+local u54 = 62
+local u55 = 0
+local u56 = nil
+local u57 = nil
+
+local function stepCam(a1)
+    -- Line: 25
+    -- upvalues: u56 (ref), UserInputService (val), u51 (ref), u55 (ref), u52 (ref), u54 (ref)
+    -- types: a1: number
+    local v1
+
+    if u56 and u56.GetState() ~= "RTS" then
+        return
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+
+    if UserInputService:GetFocusedTextBox() == nil then
+        v1 = Vector3.new(0, 0, 0)
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+            v1 = v1 + Vector3.new(0, 0, -1)
+        end
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+            v1 = v1 + Vector3.new(0, 0, 1)
+        end
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+            v1 = v1 + Vector3.new(-1, 0, 0)
+        end
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+            v1 = v1 + Vector3.new(1, 0, 0)
+        end
+
+        if 0 < v1.Magnitude then
+            u51 = u51
+                + ((CFrame.Angles(0, u55, 0)):VectorToWorldSpace(v1.Unit)) * (u52 * 0.9 + 40)
+                    * a1
+        end
+
+        local v2 = u55
+        u55 = v2
+            + ((if not UserInputService:IsKeyDown(Enum.KeyCode.Q) then 0 else 1)
+                - (if not UserInputService:IsKeyDown(Enum.KeyCode.E) then 0 else 1))
+                * a1
+    end
+
+    CurrentCamera.CameraType = Enum.CameraType.Scriptable
+    v1 = math.rad(u54)
+    CurrentCamera.CFrame = (CFrame.new(u51)) * CFrame.fromEulerAnglesYXZ(-v1, u55, 0)
+        * CFrame.new(0, 0, u52 / math.sin(v1))
+end
+
+local function startCam(a1, a2, a3)
+    -- Line: 42
+    -- upvalues: u51 (ref), u52 (ref), u54 (ref), u55 (ref), u53 (ref), RunService_2 (val), stepCam (val), u57 (ref)
+    -- upvalues: UserInputService (val)
+    -- types: a1: vector, a2: number, a3: number?
+    u51 = a1
+    u52 = a2
+    u54 = a3 or 62
+    u55 = 0
+
+    if u53 then
+        return
+    end
+
+    u53 = true
+    RunService_2:BindToRenderStep("DevSandboxCam", Enum.RenderPriority.Camera.Value + 50, stepCam)
+
+    u57 = UserInputService.InputChanged:Connect(function(a1) -- Line: 47; upvalues: u52 (upval)
+        if a1.UserInputType == Enum.UserInputType.MouseWheel then
+            u52 = math.clamp(u52 - a1.Position.Z * math.max(0.4, u52 * 0.15), 1.5, 900)
+        end
+    end)
+end
+
+local function stopCam() -- Line: 52; upvalues: u53 (ref), RunService_2 (val), u57 (ref)
+    if not u53 then
+        return
+    end
+
+    u53 = false
+    RunService_2:UnbindFromRenderStep("DevSandboxCam")
+
+    if u57 then
+        u57:Disconnect()
+
+        u57 = nil
+    end
+end
+
+function u40.Allowed() -- Line: 59; upvalues: RunService (val), Players (val)
+    local IsDev = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("IsDev"))
+
+    if IsDev then
+        IsDev = RunService:IsStudio()
+
+        if not IsDev then
+            IsDev = true
+
+            if Players.LocalPlayer:GetAttribute("DevAll") ~= true then
+                IsDev = true
+
+                if require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("DevConfig")).DevForAll
+                    ~= true then
+                    IsDev = false
+
+                    if game.CreatorId ~= 0 then
+                        IsDev = Players.LocalPlayer.UserId == game.CreatorId
+                    end
+                end
+            end
+        end
+    end
+
+    return IsDev
+end
+
+function u40.Init(a1, a2)
+    -- Line: 63
+    -- upvalues: u40 (val), u56 (ref), GraphicsPresets (val), ReplicatedStorage (val), u39 (val), u28 (val), u34 (val)
+    -- upvalues: u53 (ref), RunService_2 (val), u57 (ref), startCam (val), Players (val), UserInputService (val)
+    -- upvalues: RunService (val)
+    if not u40.Allowed() then
+        return
+    end
+
+    u56 = a1
+    GraphicsPresets.Init()
+
+    local DevSandboxRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("DevSandboxRequest")
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "DevSandbox"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 150
+
+    local function make(a1, a2, a3) -- Line: 70; types: a1: string, a2: table, a3: userdata
+        local v1 = Instance.new(a1)
+
+        for i, j in a2 do
+            v1[i] = j
+        end
+
+        v1.Parent = a3
+
+        return v1
+    end
+
+    local v1 = {
+        Text = "DEV",
+        TextSize = 14,
+        BackgroundTransparency = 0.2,
+        BorderSizePixel = 0,
+        Font = Enum.Font.GothamBold,
+        TextColor3 = u39,
+        BackgroundColor3 = u28,
+        Size = UDim2.fromOffset(46, 30),
+        Position = UDim2.new(0, 8, 1, -38),
+    }
+    local v2 = Instance.new("TextButton")
+
+    for i, j in v1 do
+        v2[i] = j
+    end
+
+    v2.Parent = ScreenGui
+    local UIStroke = Instance.new("UIStroke")
+
+    for k, n in {Transparency = 0.4, Color = u34} do
+        UIStroke[k] = n
+    end
+
+    UIStroke.Parent = v2
+    local v3 = {
+        Visible = false,
+        BackgroundTransparency = 0.12,
+        BorderSizePixel = 0,
+        ScrollBarThickness = 6,
+        Size = UDim2.fromOffset(250, 440),
+        Position = UDim2.new(0, 8, 1, -484),
+        BackgroundColor3 = u28,
+        CanvasSize = UDim2.new(),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    }
+    local u821 = Instance.new("ScrollingFrame")
+
+    for m, i5 in v3 do
+        u821[m] = i5
+    end
+
+    u821.Parent = ScreenGui
+    local UIStroke_2 = Instance.new("UIStroke")
+
+    for i6, i7 in {Transparency = 0.4, Color = u34} do
+        UIStroke_2[i6] = i7
+    end
+
+    UIStroke_2.Parent = u821
+    v3 = {Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder}
+    local UIListLayout = Instance.new("UIListLayout")
+
+    for i8, i9 in v3 do
+        UIListLayout[i8] = i9
+    end
+
+    UIListLayout.Parent = u821
+    v3 = {
+        PaddingTop = UDim.new(0, 6),
+        PaddingLeft = UDim.new(0, 6),
+        PaddingRight = UDim.new(0, 10),
+    }
+    local UIPadding = Instance.new("UIPadding")
+
+    for i10, i11 in v3 do
+        UIPadding[i10] = i11
+    end
+
+    UIPadding.Parent = u821
+    local u168 = 0
+
+    local function section(a1) -- Line: 86; upvalues: u168 (ref), u34 (upval), u821 (val); types: a1: string
+        u168 = u168 + 1
+        local v1 = {
+            TextSize = 12,
+            BackgroundTransparency = 1,
+            Text = a1,
+            Font = Enum.Font.GothamBold,
+            TextColor3 = u34,
+            Size = UDim2.new(1, 0, 0, 18),
+            TextXAlignment = Enum.TextXAlignment.Left,
+            LayoutOrder = u168,
+        }
+        local TextLabel = Instance.new("TextLabel")
+
+        for i, j in v1 do
+            TextLabel[i] = j
+        end
+
+        TextLabel.Parent = u821
+    end
+
+    local function button(a1, a2)
+        -- Line: 91
+        -- upvalues: u168 (ref), u39 (upval), u821 (val)
+        -- types: a1: string, a2: function
+        u168 = u168 + 1
+        local v1 = {
+            TextSize = 13,
+            BorderSizePixel = 0,
+            Text = a1,
+            Font = Enum.Font.GothamBold,
+            TextColor3 = u39,
+            BackgroundColor3 = Color3.fromRGB(34, 52, 70),
+            Size = UDim2.new(1, 0, 0, 26),
+            LayoutOrder = u168,
+        }
+        local v2 = Instance.new("TextButton")
+
+        for i, j in v1 do
+            v2[i] = j
+        end
+
+        v2.Parent = u821
+        v2.Activated:Connect(a2)
+
+        return v2
+    end
+
+    local function fire(...) -- Line: 98; upvalues: DevSandboxRequest (val)
+        local u2 = table.pack(...)
+        return function() -- Line: 100; upvalues: DevSandboxRequest (upval), u2 (val)
+            DevSandboxRequest:FireServer((table.unpack(u2, 1, u2.n)))
+        end
+    end
+
+    local function mapButton(a1_2, a2)
+        -- Line: 114
+        -- upvalues: button (val), DevSandboxRequest (val), a1 (val), startCam (upval)
+        -- types: a1_2: string, a2: string
+        button(
+            a1_2,
+            function() -- Line: 115; upvalues: DevSandboxRequest (upval), a2 (val), a1 (upval), startCam (upval)
+                DevSandboxRequest:FireServer("Map", a2)
+                a1.SetFocus(Vector3.new(-320, 0, 0), 420)
+                startCam(Vector3.new(-320, 0, 0), 420)
+            end
+        )
+    end
+
+    local v4 = require(script:WaitForChild("BalancePanel")).Init()
+    local u196 = require(script:WaitForChild("TestOpLauncher")).Init(a2, v4)
+    a2.OnTestOp = u196.Open
+
+    section("TEST OPERATION (balance testing)")
+
+    button(
+        "Open TEST OPERATION launcher",
+        function() -- Line: 126; upvalues: u821 (val), u196 (val)
+            u821.Visible = false
+            u196.Open()
+        end
+    )
+
+    button("Balance window (per unit type)", v4.Toggle)
+    section("CAMERA")
+
+    button(
+        "Back to mission camera",
+        function()
+            -- Line: 103
+            -- upvalues: DevSandboxRequest (val), u53 (upval), RunService_2 (upval), u57 (upval), a2 (val), a1 (val)
+            DevSandboxRequest:FireServer("Leave")
+
+            if u53 then
+                u53 = false
+                RunService_2:UnbindFromRenderStep("DevSandboxCam")
+
+                if u57 then
+                    u57:Disconnect()
+
+                    u57 = nil
+                end
+            end
+
+            if a2.Pending and a2.Pending() then
+                a2.Resume()
+                return
+            end
+
+            local Map = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("HQ")
+            a1.SetFocus(if not Map then Vector3.new(-640, 0, 0) else Map.Position, 70)
+        end
+    )
+
+    section("MODEL SHOWCASE (WASD move, Q / E turn, wheel zoom)")
+
+    for i12, i13 in {
+        {"Showcase: soldiers", Vector3.new(5190, 4.199999809265137, -58), 3.2, 12},
+        {"Showcase: all carriers", Vector3.new(5260, 0, 330), 420, 50},
+        {"Showcase: custom Nimitz (close)", Vector3.new(4880, 20, 330), 110, 26},
+    } do
+        button(
+            i13[1],
+            function() -- Line: 133; upvalues: DevSandboxRequest (val), startCam (upval), i13 (val)
+                DevSandboxRequest:FireServer("Showcase")
+                startCam(i13[2], i13[3], i13[4])
+            end
+        )
+    end
+
+    section("MONEY (War Funds)")
+    button("+$10,000 War Funds", fire("Money", 10000))
+    button("+$100,000 War Funds", fire("Money", 100000))
+    section("RESEARCH SAMPLES")
+    button("+100 Research Samples", fire("Samples", 100))
+    button("+1000 Research Samples", fire("Samples", 1000))
+
+    u168 = u168 + 1
+    local v5 = {
+        Text = "",
+        TextSize = 12,
+        BackgroundTransparency = 1,
+        TextWrapped = true,
+        LayoutOrder = 0,
+        Font = Enum.Font.GothamBold,
+        TextColor3 = Color3.fromRGB(120, 230, 140),
+        Size = UDim2.new(1, 0, 0, 30),
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }
+    local u300 = Instance.new("TextLabel")
+
+    for i14, i15 in v5 do
+        u300[i14] = i15
+    end
+
+    u300.Parent = u821
+    ;(Players.LocalPlayer:GetAttributeChangedSignal("DevResult")):Connect(function()
+        -- Line: 147
+        -- upvalues: Players (upval), u300 (val)
+        local v1 = tostring((Players.LocalPlayer:GetAttribute("DevResult")) or ""):gsub("|.*$", "")
+        u300.Text = v1:gsub("^! ", "")
+        local v2 = if v1:sub(1, 2) ~= "! " then
+            Color3.fromRGB(120, 230, 140)
+        else
+            Color3.fromRGB(255, 110, 100)
+        u300.TextColor3 = v2
+    end)
+
+    v5 = {
+        {
+            "SQUADS (round: ready in DEPLOY FORCES)",
+            {
+                {"USMC rifle squad", "Rifleman"},
+                {"Heavy weapons squad", "HeavyGunner"},
+                {"Mortar team", "MortarTeam"},
+                {"HMG team (M2)", "HMGTeam"},
+                {"Delta Force team", "DeltaOperator"},
+                {"Thermobaric team", "ThermoGunner"},
+            },
+        },
+        {
+            "VEHICLES + GUNS (round: DEPLOY FORCES call-in)",
+            {
+                {"M1151 Humvee", "Humvee"},
+                {"M1278 JLTV", "JLTV"},
+                {"M1083 supply truck", "SupplyTruck"},
+                {"M977 HEMTT", "HEMTT"},
+                {"M1126 Stryker", "Stryker"},
+                {"M1296 Dragoon", "Dragoon"},
+                {"M2A3 Bradley", "Bradley"},
+                {"M1A2 Abrams", "AbramsTank"},
+                {"M777 howitzer", "M777"},
+                {"M109A7 Paladin", "PALADIN"},
+                {"M142 HIMARS", "HIMARS"},
+                {"M270A2 MLRS (MARS)", "MARS"},
+            },
+        },
+        {
+            "CARRIER AIR + AEROFLEET",
+            {
+                {"F/A-18E Super Hornet (+sorties)", "FA18E"},
+                {"F-35C Lightning II (+sorties)", "F35C"},
+                {"AH-1Z Viper", "AH1Z"},
+                {"AH-64E Apache", "AH64E"},
+                {"AH-6 Little Bird", "AH6"},
+                {"MH-6 Little Bird", "MH6"},
+                {"MH-60 DAP", "DAP"},
+                {"UH-60 Black Hawk", "UH60"},
+                {"UH-1Y Venom", "UH1Y"},
+                {"MV-22B Osprey", "MV22"},
+                {"CH-47F Chinook", "CH47F"},
+            },
+        },
+        {
+            "CALL-IN AIRCRAFT (AIR SUPPORT)",
+            {
+                {"A-10C Thunderbolt II", "A10C"},
+                {"F-15E Strike Eagle", "F15E"},
+                {"F-16CJ Wild Weasel", "F16CJ"},
+                {"E-2D Hawkeye", "E2D"},
+                {"MQ-9 Reaper", "MQ9"},
+                {"MH-60 Discombobulator", "MH60D"},
+                {"AC-130U Spooky", "AC130U"},
+                {"AC-130J Ghostrider", "AC130J"},
+                {"B-2 Spirit", "B2"},
+                {"B-1B Lancer", "B1B"},
+                {"B-52H Stratofortress", "B52"},
+            },
+        },
+        {"ESCORT SHIPS", {{"DDG Arleigh Burke", "DDG"}, {"CG Ticonderoga", "CG"}}},
+    }
+    local v6 = nil
+    local v7 = nil
+
+    for i16, i17 in v5, v6, v7 do
+        section(i17[1])
+
+        for i18, i19 in i17[2] do
+            button(i19[1], fire("Unit", i19[2]))
+        end
+    end
+
+    button("Unlock airlift (+1 Chinook, C-17)", fire("Unlock"))
+    button("Heal all my units", fire("Heal"))
+    require(script:WaitForChild("TestTools")).Build(section, button, fire)
+    require(script:WaitForChild("MusicTest")).Build(section, button)
+    require(script:WaitForChild("ReplayTools")).Build(section, button)
+    require(script:WaitForChild("FreshTools")).Build(section, button, ScreenGui)
+    section("SOUND PLAYER (hotkey  ]  )")
+
+    local success, err = pcall(function() -- Line: 171
+        return require((script.Parent:WaitForChild("HUDController")):WaitForChild("SoundPlayer")).Init()
+    end)
+
+    if not success then
+        warn("[SoundPlayer] " .. tostring(err))
+    else
+        button(
+            "Open SOUND PLAYER",
+            function() -- Line: 172; upvalues: u821 (val), err (val)
+                u821.Visible = false
+                err.Toggle()
+            end
+        )
+    end
+
+    section("EXPERIMENTAL")
+
+    local u567 = button("", fire("FireMode"))
+
+    local function fmText() -- Line: 175; upvalues: u567 (val)
+        local v1
+        u567.Text = if not (workspace:GetAttribute("NewFireMode") == true) then
+            "Enable New Fire Mode"
+        else
+            "New Fire Mode: ON  (disable)"
+        local v2 = if not v1 then Color3.fromRGB(34, 52, 70) else Color3.fromRGB(40, 110, 60)
+        u567.BackgroundColor3 = v2
+    end
+
+    ;(workspace:GetAttributeChangedSignal("NewFireMode")):Connect(fmText)
+    fmText()
+
+    local u586 = button("", fire("Hardcore"))
+
+    local function hcText() -- Line: 183; upvalues: u586 (val)
+        local v1
+        u586.Text = if not (workspace:GetAttribute("Hardcore") == true) then
+            "Enable HARDCORE (friendly fire)"
+        else
+            "HARDCORE (friendly fire): ON  (disable)"
+        local v2 = if not v1 then Color3.fromRGB(34, 52, 70) else Color3.fromRGB(130, 40, 40)
+        u586.BackgroundColor3 = v2
+    end
+
+    ;(workspace:GetAttributeChangedSignal("Hardcore")):Connect(hcText)
+    hcText()
+    section("AIR DEFENCE")
+
+    local u607 = button("", fire("AirDefense"))
+
+    local function adText() -- Line: 187; upvalues: u607 (val)
+        local v1
+        u607.Text = if not (workspace:GetAttribute("ForceAIDefense") == true) then
+            "Enable map air defences"
+        else
+            "Map air defences: ON  (disable)"
+        local v2 = if not v1 then Color3.fromRGB(34, 52, 70) else Color3.fromRGB(40, 110, 60)
+        u607.BackgroundColor3 = v2
+    end
+
+    ;(workspace:GetAttributeChangedSignal("ForceAIDefense")):Connect(adText)
+    adText()
+    section("GRAPHICS GRADE (also F8)")
+
+    local u623 = nil
+    u623 = button(
+        "Grade: " .. GraphicsPresets.Name() .. "  (cycle)",
+        function() -- Line: 196; upvalues: u623 (ref), GraphicsPresets (upval)
+            u623.Text = "Grade: " .. GraphicsPresets.Cycle() .. "  (cycle)"
+        end
+    )
+
+    UserInputService.InputBegan:Connect(function(a1, a2) -- Line: 199; upvalues: u623 (ref), GraphicsPresets (upval)
+        if not a2 and a1.KeyCode == Enum.KeyCode.F8 then
+            u623.Text = "Grade: " .. GraphicsPresets.Cycle() .. "  (cycle)"
+        end
+    end)
+
+    section("WEATHER (for everyone)")
+
+    local u653 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("WeatherRequest", 10)
+
+    for i20, i21 in {"Default", "Clear", "Rain", "Storm", "Fog", "Snow", "Sandstorm", "Night"} do
+        button(
+            "Weather: " .. i21,
+            function() -- Line: 207; upvalues: u653 (val), i21 (val)
+                if u653 then
+                    u653:FireServer(i21)
+                end
+            end
+        )
+    end
+
+    section("QUICK-LOAD MAP (live battlefield)")
+
+    local u679 = "City"
+    button(
+        "Map: Downtown city (new seed)",
+        function() -- Line: 115; upvalues: DevSandboxRequest (val), u679 (val), a1 (val), startCam (upval)
+            DevSandboxRequest:FireServer("Map", u679)
+            a1.SetFocus(Vector3.new(-320, 0, 0), 420)
+            startCam(Vector3.new(-320, 0, 0), 420)
+        end
+    )
+
+    local u686 = "Suburb"
+    button(
+        "Map: Suburb (new seed)",
+        function() -- Line: 115; upvalues: DevSandboxRequest (val), u686 (val), a1 (val), startCam (upval)
+            DevSandboxRequest:FireServer("Map", u686)
+            a1.SetFocus(Vector3.new(-320, 0, 0), 420)
+            startCam(Vector3.new(-320, 0, 0), 420)
+        end
+    )
+
+    local u691 = "Port"
+    button(
+        "Map: Container port (new seed)",
+        function() -- Line: 115; upvalues: DevSandboxRequest (val), u691 (val), a1 (val), startCam (upval)
+            DevSandboxRequest:FireServer("Map", u691)
+            a1.SetFocus(Vector3.new(-320, 0, 0), 420)
+            startCam(Vector3.new(-320, 0, 0), 420)
+        end
+    )
+
+    local u696 = "Village"
+    button(
+        "Map: Farming village (new seed)",
+        function() -- Line: 115; upvalues: DevSandboxRequest (val), u696 (val), a1 (val), startCam (upval)
+            DevSandboxRequest:FireServer("Map", u696)
+            a1.SetFocus(Vector3.new(-320, 0, 0), 420)
+            startCam(Vector3.new(-320, 0, 0), 420)
+        end
+    )
+
+    local u701 = "Canyon"
+    button(
+        "Map: Canyon - MapGen passes (new seed)",
+        function() -- Line: 115; upvalues: DevSandboxRequest (val), u701 (val), a1 (val), startCam (upval)
+            DevSandboxRequest:FireServer("Map", u701)
+            a1.SetFocus(Vector3.new(-320, 0, 0), 420)
+            startCam(Vector3.new(-320, 0, 0), 420)
+        end
+    )
+
+    local u706 = "Restore"
+    button(
+        "Restore Coastal City",
+        function() -- Line: 115; upvalues: DevSandboxRequest (val), u706 (val), a1 (val), startCam (upval)
+            DevSandboxRequest:FireServer("Map", u706)
+            a1.SetFocus(Vector3.new(-320, 0, 0), 420)
+            startCam(Vector3.new(-320, 0, 0), 420)
+        end
+    )
+
+    section(if not RunService:IsStudio() then "MISSION JUMPS (FRESH PROFILE only)" else "MISSION JUMPS (Studio only)")
+
+    button(
+        "FINISH MISSION: all units retreated -> hub",
+        function()
+            -- Line: 218
+            -- upvalues: u53 (upval), RunService_2 (upval), u57 (upval), u821 (val), DevSandboxRequest (val)
+            -- upvalues: ReplicatedStorage (upval)
+            if u53 then
+                u53 = false
+                RunService_2:UnbindFromRenderStep("DevSandboxCam")
+
+                if u57 then
+                    u57:Disconnect()
+
+                    u57 = nil
+                end
+            end
+
+            u821.Visible = false
+            DevSandboxRequest:FireServer("FinishAll")
+
+            task.delay(
+                0.4,
+                function() -- Line: 222; upvalues: ReplicatedStorage (upval)
+                    ((ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("WarRoomRequest")):FireServer("DebugSkip")
+                end
+            )
+        end
+    )
+
+    button(
+        "Skip to War Room (mission 2 unlocked)",
+        function()
+            -- Line: 224
+            -- upvalues: u53 (upval), RunService_2 (upval), u57 (upval), u821 (val), ReplicatedStorage (upval)
+            if u53 then
+                u53 = false
+                RunService_2:UnbindFromRenderStep("DevSandboxCam")
+
+                if u57 then
+                    u57:Disconnect()
+
+                    u57 = nil
+                end
+            end
+
+            u821.Visible = false
+            ;((ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("WarRoomRequest")):FireServer("DebugSkip")
+        end
+    )
+
+    for i22, i23 in {"Finale", "Siege", "Financial", "Evacuate", "Overrun"} do
+        button("Jump: " .. i23, fire("Stage", i23))
+    end
+
+    v2.Activated:Connect(function() -- Line: 234; upvalues: u821 (val)
+        u821.Visible = not u821.Visible
+    end)
+
+    function a2.OnPreview() -- Line: 235; upvalues: startCam (upval), u821 (val)
+        startCam(Vector3.new(-320, 0, 0), 420)
+
+        u821.Visible = true
+    end
+
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+end
+
+return u40

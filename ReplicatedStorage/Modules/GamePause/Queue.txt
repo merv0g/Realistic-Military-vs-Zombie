@@ -1,0 +1,200 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GamePause.Queue
+-- Decompile time: 4.69 ms
+
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local v1 = {}
+local u15 = Color3.fromRGB(255, 200, 70)
+local u16 = {}
+local u17 = false
+
+local function where(a1) -- Line: 17
+    local Position, v1, v2
+
+    for i = 1, a1.n do
+        v1 = a1[i]
+        v2 = typeof(v1)
+
+        if v2 == "Vector3" then
+            return v1
+        end
+
+        if v2 == "CFrame" then
+            return v1.Position
+        end
+
+        if v2 == "Instance" then
+            if v1:IsA("BasePart") then
+                return v1.Position
+            end
+
+            if v1:IsA("Model") then
+                return v1:GetPivot().Position
+            end
+        end
+
+        if v2 == "table" then
+            Position = v1.Position or v1.Pos or v1.Target
+
+            if typeof(Position) == "Vector3" then
+                return Position
+            end
+        end
+    end
+
+    return nil
+end
+
+local function mark(a1, a2) -- Line: 35; upvalues: u15 (val); types: a1: vector, a2: number
+    local Model = Instance.new("Model")
+    Model.Name = "QueuedOrder"
+    local Part = Instance.new("Part")
+    Part.Shape = Enum.PartType.Cylinder
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    local Neon = Enum.Material.Neon
+    Part.Size = Vector3.new(0.30000001192092896, 9, 9)
+    Part.Material = Neon
+    Part.Color = u15
+    Part.Transparency = 0.35
+    Part.CFrame = (CFrame.new(a1 + Vector3.new(0, 0.4000000059604645, 0)))
+        * CFrame.Angles(0, 0, 1.5707963267948966)
+    Part.Parent = Model
+    local Part_2 = Instance.new("Part")
+    Part_2.Anchored = true
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CanTouch = false
+    local Neon_2 = Enum.Material.Neon
+    Part_2.Size = Vector3.new(0.3499999940395355, 10, 0.3499999940395355)
+    Part_2.Material = Neon_2
+    Part_2.Color = u15
+    Part_2.Transparency = 0.2
+    Part_2.CFrame = CFrame.new(a1 + Vector3.new(0, 5.400000095367432, 0))
+    Part_2.Parent = Model
+    local BillboardGui = Instance.new("BillboardGui")
+    BillboardGui.Size = (UDim2.fromOffset(46, 46))
+    BillboardGui.StudsOffset = Vector3.new(0, 7, 0)
+    BillboardGui.AlwaysOnTop = true
+    BillboardGui.LightInfluence = 0
+    local TextLabel = Instance.new("TextLabel")
+    local v1 = UDim2.fromScale(1, 1)
+    local v2 = Color3.fromRGB(20, 20, 20)
+    TextLabel.Size = v1
+    TextLabel.BackgroundColor3 = v2
+    TextLabel.BackgroundTransparency = 0.25
+    local GothamBlack = Enum.Font.GothamBlack
+    local v3 = tostring(a2)
+    TextLabel.Font = GothamBlack
+    TextLabel.TextScaled = true
+    TextLabel.TextColor3 = u15
+    TextLabel.Text = v3
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(1, 0)
+    UICorner.Parent = TextLabel
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u15
+    UIStroke.Thickness = 2
+    UIStroke.Parent = TextLabel
+    TextLabel.Parent = BillboardGui
+    BillboardGui.Adornee = Part_2
+    BillboardGui.Parent = Part_2
+    Model.Parent = workspace.CurrentCamera
+
+    return Model
+end
+
+local function unmark(a1) -- Line: 66; upvalues: TweenService (val); types: a1: userdata?
+    local v1
+
+    if not a1 then
+        return
+    end
+
+    for i, j in a1:GetDescendants() do
+        if j:IsA("BasePart") then
+            v1 = TweenInfo.new(0.35)
+            TweenService:Create(
+                j,
+                v1,
+                {Transparency = 1}
+            ):Play()
+        end
+    end
+
+    task.delay(
+        0.4,
+        function() -- Line: 71; upvalues: a1 (val)
+            a1:Destroy()
+        end
+    )
+end
+
+function v1.Push(a1, a2) -- Line: 74; upvalues: where (val), u16 (val), mark (val); types: a1: userdata
+    local v1 = where(a2)
+    table.insert(
+        u16,
+        {
+            remote = a1,
+            args = a2,
+            marker = if not v1 then nil else mark(v1, #u16 + 1),
+        }
+    )
+end
+
+function v1.Count() -- Line: 79; upvalues: u16 (val)
+    return #u16
+end
+
+function v1.Clear() -- Line: 83; upvalues: u16 (val), unmark (val)
+    for i, j in u16 do
+        unmark(j.marker)
+    end
+
+    table.clear(u16)
+end
+
+local function flush() -- Line: 88; upvalues: u17 (ref), u16 (val), unmark (val), RunService (val)
+    local err, success, v1
+
+    if u17 then
+        return
+    end
+
+    u17 = true
+
+    while true do
+        if not (#u16 > 0) or workspace:GetAttribute("GamePaused") == true then
+            break
+        end
+
+        local u13 = table.remove(u16, 1)
+        success, err = pcall(function() -- Line: 93; upvalues: u13 (val)
+            u13.remote:FireServer((table.unpack(u13.args, 1, u13.args.n)))
+        end)
+
+        if not success then
+            warn("[GamePause.Queue] order failed:", err)
+        end
+
+        unmark(u13.marker)
+
+        v1 = os.clock()
+
+        repeat
+            RunService.Heartbeat:Wait()
+        until 0.12 <= os.clock() - v1
+    end
+
+    u17 = false
+end
+
+;(workspace:GetAttributeChangedSignal("GamePaused")):Connect(function() -- Line: 102; upvalues: u16 (val), flush (val)
+    if workspace:GetAttribute("GamePaused") ~= true and #u16 > 0 then
+        task.spawn(flush)
+    end
+end)
+
+return v1

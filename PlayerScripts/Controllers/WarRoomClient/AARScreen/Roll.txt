@@ -1,0 +1,277 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.AARScreen.Roll
+-- Decompile time: 10.60 ms
+
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local C = UI.C
+local u10 = {
+    NAMES = {
+        FighterJet = "F/A-18E airframe",
+        F35C = "F-35C airframe",
+        AbramsTank = "M1A2 Abrams",
+        Humvee = "M1151 Humvee",
+        JLTV = "M1278 JLTV",
+        Stryker = "M1126 Stryker",
+        Dragoon = "M1296 Dragoon",
+        Bradley = "M2A3 Bradley",
+        SupplyTruck = "M1083 Supply Truck",
+        HEMTT = "M977 HEMTT",
+        AH1Z = "AH-1Z Viper",
+        DeltaOperator = "Delta Operator",
+        Rifleman = "Rifleman",
+        HeavyGunner = "Heavy Gunner",
+        Radioman = "Radioman",
+        MortarTeam = "Mortar Team",
+        HMGTeam = "HMG Team",
+    },
+}
+
+local function panel(a1, a2, a3, a4, a5)
+    -- Line: 16
+    -- upvalues: UI (val), C (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: string
+    local v1 = UI.Frame(a1, a2, a3, a4, C.Panel, 0.1)
+    UI.Corner(v1, 6)
+    UI.Label(v1, a2, UDim2.new(0.6, 0, 0, 16), UDim2.fromOffset(12, 9), 13, C.Amber, nil, Enum.Font.GothamBlack)
+
+    local v2 = UI.Label(v1, "", UDim2.new(0.4, -12, 0, 16), UDim2.new(0.6, 0, 0, 9), 12, C.Muted, Enum.TextXAlignment.Right, Enum.Font.GothamBold)
+    local v3 = UI.Scroll(v1, UDim2.new(1, -16, 1, -36), UDim2.fromOffset(8, 30))
+    local UIListLayout = v3:FindFirstChildOfClass("UIListLayout")
+    UIListLayout.Padding = UDim.new(0, 3)
+
+    return v3, v2,
+        (UI.Label(v1, a5, UDim2.new(1, -24, 0, 16), UDim2.fromOffset(12, 34), 12, C.Muted, nil, Enum.Font.Gotham))
+end
+
+local function row(a1, a2, a3, a4, a5, a6)
+    -- Line: 28
+    -- upvalues: UI (val), C (val)
+    -- types: a1: userdata, a2: number, a3: userdata, a4: string, a5: string?, a6: userdata?
+    local v1 = UI.Frame(a1, "Row" .. a2, UDim2.new(1, -6, 0, 22), UDim2.new(), C.Card, 0.35)
+    v1.LayoutOrder = a2
+
+    UI.Corner(v1, 4)
+    UI.Frame(v1, "Mark", UDim2.fromOffset(3, 12), UDim2.fromOffset(6, 5), a3)
+
+    local v2 = UI.Label(v1, a4, UDim2.new(1, -112, 1, 0), UDim2.fromOffset(16, 4), 12, C.Text, nil, Enum.Font.GothamBold)
+    local AtEnd = Enum.TextTruncate.AtEnd
+    v2.TextWrapped = false
+    v2.TextTruncate = AtEnd
+    v2 = UI.Label(v1, a5 or "", UDim2.new(0, 94, 1, 0), UDim2.new(1, -100, 0, 4), 11, a6 or C.Muted, Enum.TextXAlignment.Right, Enum.Font.GothamBold)
+    v2.TextWrapped = false
+
+    return v1, v2
+end
+
+local function clear(a1) -- Line: 40; types: a1: userdata
+    for i, j in a1:GetChildren() do
+        if j:IsA("Frame") then
+            j:Destroy()
+        end
+    end
+end
+
+function u10.Build(a1, a2, a3)
+    -- Line: 44
+    -- upvalues: panel (val), UI (val), C (val), clear (val), row (val), u10 (val)
+    -- types: a1: userdata, a2: userdata, a3: userdata
+    local v1 = UDim2.new(a2.X.Scale, a2.X.Offset, a2.Y.Scale * 0.5, a2.Y.Offset * 0.5 - 4)
+    local u22, u23, u24 = panel(a1, "LOST", v1, a3, "No losses this operation.")
+    local u42, u43, u44 = panel(a1, "PROMOTED", v1, a3 + UDim2.new(0, 0, a2.Y.Scale * 0.5, a2.Y.Offset * 0.5 + 4), "No promotions this operation.")
+    local u45 = {}
+    local u46 = {}
+
+    function u46.Tick() -- Line: 51; upvalues: u45 (val), UI (upval), C (upval)
+        local Amber, label_2
+        local v1 = os.time()
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in u45, v2, v3 do
+            j.label.Text = if not (v1 < j.at) then
+                "READY"
+            else
+                "REBUILD " .. UI.Clock(j.at - v1)
+            label_2 = j.label
+            Amber = if not (v1 < j.at) then C.Good else C.Amber
+            label_2.TextColor3 = Amber
+        end
+    end
+
+    function u46.Fill(a1, a2)
+        -- Line: 59
+        -- upvalues: clear (upval), u22 (val), u42 (val), u45 (val), row (upval), C (upval), u10 (upval), u24 (val)
+        -- upvalues: u44 (val), u23 (val), u43 (val), u46 (val)
+        -- types: a2: number
+        local Amber_10, Amber_5, Amber_6, Amber_7, Amber_8, Amber_9, Bad, Bad_2, Bad_3, Bad_4, Bad_5, Bad_6, Good,
+            Good_2, Line, v1, v2, v3, v4
+        clear(u22)
+        clear(u42)
+        table.clear(u45)
+
+        local u503 = {}
+        local u640 = 0
+        local u558 = 0
+
+        local function add(a1, a2, a3, a4, a5)
+            -- Line: 62
+            -- upvalues: u640 (ref), u558 (ref), row (upval), u22 (upval), u42 (upval), u503 (val)
+            -- types: a1: boolean, a2: userdata, a3: string, a4: string?, a5: userdata?
+            if not a1 then
+                u558 = u558 + 1
+            else
+                u640 = u640 + 1
+            end
+
+            local v1, v2 = row(if not a1 then u42 else u22, if not a1 then u558 else u640, a2, a3, a4, a5)
+            table.insert(u503, v1)
+
+            return v2
+        end
+
+        for i, j in a1.Squads or {} do
+            if j.State == "Wiped" then
+                Bad_5 = C.Bad
+                v1 = (tostring(j.Name):upper())
+                    .. "  <font color=\"#8c949c\">" .. (tostring(j.Type or "")) .. "</font>"
+                v2 = ("WIPED OUT  -%d"):format(j.Lost or 0)
+                Bad_6 = C.Bad
+                u640 = u640 + 1
+
+                table.insert(u503, (row(u22, u640, Bad_5, v1, v2, Bad_6)))
+            end
+        end
+
+        for k, n in (if type(a1.CrewRoll) ~= "table" then nil else a1.CrewRoll.Fallen) or {} do
+            Bad_3 = C.Bad
+            v1 = ("CREW %s  <font color=\"#8c949c\">%s · %s · %d KILLS</font>"):format(tostring(n.Name), tostring(n.Item), tostring(n.Title):upper(), n.Kills or 0)
+            Bad_4 = C.Bad
+            u640 = u640 + 1
+
+            table.insert(u503, (row(u22, u640, Bad_3, v1, "FALLEN", Bad_4)))
+        end
+
+        local Lost = a1.Lost or {}
+        local v5 = nil
+        local v6 = nil
+        local v7 = a1
+
+        for m, i5 in Lost, v5, v6 do
+            if not i5.How then
+                Amber_9 = C.Amber
+                v2 = u10.NAMES[i5.Kind] or tostring(i5.Kind)
+                Amber_10 = C.Amber
+                u640 = u640 + 1
+                v3, v4 = row(u22, u640, Amber_9, v2, "", Amber_10)
+
+                table.insert(u503, v3)
+
+                table.insert(
+                    u45,
+                    {label = v4, at = tonumber(i5.RebuildAt) or 0}
+                )
+            else
+                Bad = C.Bad
+                v2 = u10.NAMES[i5.Kind] or tostring(i5.Kind)
+                v3 = tonumber(i5.RebuildAt) or 0
+                v1 = v2
+                    .. (if not (os.time() < v3) then "" else "  <font color=\"#8c949c\">REBUILDING</font>")
+                v2 = tostring(i5.How)
+                Bad_2 = C.Bad
+                u640 = u640 + 1
+
+                table.insert(u503, (row(u22, u640, Bad, v1, v2, Bad_2)))
+            end
+        end
+
+        local v8 = 0
+        local Squads_2 = v7.Squads or {}
+        v6 = nil
+
+        for i6, i7 in Squads_2, v6 do
+            if i7.State == "Losses" then
+                v8 = v8 + (i7.Lost or 0)
+            end
+        end
+
+        if v8 > 0 then
+            local Amber = C.Amber
+            v6 = ("%d soldier%s from surviving squads"):format(v8, if v8 ~= 1 then "s" else "")
+            local Amber_2 = C.Amber
+            u640 = u640 + 1
+
+            table.insert(u503, (row(u22, u640, Amber, v6, "KIA / MIA", Amber_2)))
+        end
+
+        if 0 < (tonumber(v7.MIA) or 0) then
+            local Amber_3 = C.Amber
+            v6 = ("%d unit%s left outside the evacuation zone"):format(v7.MIA, if v7.MIA ~= 1 then "s" else "")
+            local Amber_4 = C.Amber
+            u640 = u640 + 1
+
+            table.insert(u503, (row(u22, u640, Amber_3, v6, "MIA", Amber_4)))
+        end
+
+        for i8, i9 in v7.Squads or {} do
+            v1 = i9.Lv1 or 1
+
+            if (i9.Lv0 or 1) < v1 then
+                Amber_7 = C.Amber
+                v2 = (tostring(i9.Name):upper())
+                    .. ("  <font color=\"#8c949c\">LV%d  &gt;  </font>LV%d %s"):format(i9.Lv0, i9.Lv1, (tostring(i9.Title):upper()))
+                Amber_8 = C.Amber
+                u558 = u558 + 1
+
+                table.insert(u503, (row(u42, u558, Amber_7, v2, "SQUAD", Amber_8)))
+            end
+        end
+
+        for i10, i11 in (if type(v7.CrewRoll) ~= "table" then nil else v7.CrewRoll.Promoted) or {} do
+            Amber_5 = C.Amber
+            v2 = ("CREW %s  <font color=\"#8c949c\">%s</font>  %s"):format(tostring(i11.Name), tostring(i11.Item), (tostring(i11.To):upper()))
+            Amber_6 = C.Amber
+            u558 = u558 + 1
+
+            table.insert(u503, (row(u42, u558, Amber_5, v2, "CREW", Amber_6)))
+        end
+
+        for i12, i13 in (if type(v7.Crews) ~= "table" then nil else v7.Crews.Formed) or {} do
+            Good = C.Good
+            v2 = ("NEW CREW %s"):format((tostring(i13)))
+            Good_2 = C.Good
+            u558 = u558 + 1
+
+            table.insert(u503, (row(u42, u558, Good, v2, "FORMED", Good_2)))
+        end
+
+        local Promotions = v7.Promotions or {}
+        v6 = nil
+        local v9 = nil
+
+        for i14, i15 in Promotions, v6, v9 do
+            Line = C.Line
+            v2 = ("%s  <font color=\"#e8a02c\">%s</font>"):format(u10.NAMES[i15.Unit] or tostring(i15.Unit), (tostring(i15.Rank):upper()))
+            u558 = u558 + 1
+
+            table.insert(u503, (row(u42, u558, Line, v2, "UNIT", nil)))
+        end
+
+        v9 = u640 == 0
+        local v10 = u558 == 0
+        u24.Visible = v9
+        u44.Visible = v10
+        v9 = if not (u640 > 0) then "" else tostring(u640)
+        v10 = if not (u558 > 0) then "" else tostring(u558)
+        u23.Text = v9
+        u43.Text = v10
+
+        u46.Tick()
+
+        v6 = u558
+
+        return u503, v6
+    end
+
+    return u46
+end
+
+return u10

@@ -1,0 +1,118 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.BarracksRosterUI.EvolutionTable
+-- Decompile time: 5.24 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local RosterConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("RosterConfig"))
+local C = UI.C
+local v1 = {}
+local u30 = {
+    {"LEVEL", 0.1},
+    {"TITLE", 0.32},
+    {"SQUAD XP NEEDED", 0.2},
+    {"FIRE RATE + ACCURACY", 0.22},
+    {"HEALTH", 0.16},
+}
+
+function v1.Build(a1) -- Line: 12; upvalues: UI (val), C (val), u30 (val), RosterConfig (val); types: a1: userdata
+    local v1, v2, v3, v4, v5, v6
+    local u298 = UI.Frame(a1, "EvolutionTable", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 0.02)
+    u298.ZIndex = 30
+    u298.Visible = false
+    u298.Active = true
+
+    UI.Corner(u298, 6)
+    UI.Glass(u298, C.Amber, 0.2)
+
+    local u302 = UI.Label(u298, "SQUAD EVOLUTION TABLE", UDim2.new(1, -120, 0, 24), UDim2.fromOffset(14, 10), 18, C.Amber, nil, Enum.Font.GothamBlack)
+    local v7 = UI.Label(u298, "Squads level up as ONE unit: every kill by any member adds 1 XP to the whole squad (2 with the 2x XP pass). The level and its bonuses apply to every soldier of the squad - replacements too. Casualties do not cost XP; a wiped-out squad is gone.", UDim2.new(1, -28, 0, 36), UDim2.fromOffset(14, 38), 12, C.Muted, nil, Enum.Font.Gotham)
+    v7.TextWrapped = true
+    v7 = UI.Button(u298, "CLOSE", UDim2.fromOffset(90, 30), UDim2.new(1, -104, 0, 10), C.Btn, 13)
+    local u310 = UI.Label(u298, "", UDim2.new(1, -28, 0, 18), UDim2.new(0, 14, 1, -30), 13, C.Text, nil, Enum.Font.GothamBold)
+    local v8 = 0
+
+    for i, j in u30 do
+        UI.Label(u298, j[1], UDim2.new(j[2], -8, 0, 16), UDim2.new(v8, 14, 0, 82), 11, C.Muted, nil, Enum.Font.Code)
+
+        v8 = v8 + j[2]
+    end
+
+    local u314 = {}
+    local v9 = nil
+    local v10 = nil
+
+    for k, n in RosterConfig.Levels, v9, v10 do
+        v1 = UI.Frame(u298, "Lv" .. k, UDim2.new(1, -28, 0, 24), UDim2.fromOffset(14, 100 + (k - 1) * 26), C.Card, 0.2)
+        UI.Corner(v1, 4)
+
+        v2 = {
+            "LV " .. k,
+            n.Title,
+            if n.XP ~= 0 then tostring(n.XP) else "start",
+            if not (1 < n.Fire) then
+                "-"
+            else
+                ("+%d%%"):format((math.floor((n.Fire - 1) * 100 + 0.5))),
+            if not (1 < n.HP) then
+                "-"
+            else
+                ("+%d%%"):format((math.floor((n.HP - 1) * 100 + 0.5))),
+        }
+        v3 = 0
+        v4 = nil
+        v5 = nil
+
+        for m, i5 in u30, v4, v5 do
+            v6 = UI.Label(v1, v2[m], UDim2.new(i5[2], -8, 1, 0), UDim2.new(v3, 6, 0, 0), 13, C.Text, nil, if not (m <= 2) then Enum.Font.Gotham else Enum.Font.GothamBold)
+            v6.Name = "C" .. m
+            v3 = v3 + i5[2]
+        end
+
+        u314[k] = v1
+    end
+
+    v7.Activated:Connect(function() -- Line: 45; upvalues: u298 (val)
+        u298.Visible = false
+    end)
+
+    return {
+        Show = function(a1)
+            -- Line: 47
+            -- upvalues: u314 (val), C (upval), RosterConfig (upval), u302 (val), u310 (val), u298 (val)
+            local v1 = u314
+            local v2 = nil
+            local v3 = nil
+
+            for i, j in v1, v2, v3 do
+                j.BackgroundColor3 = C.Card
+                j.BackgroundTransparency = 0.2
+            end
+
+            if not a1 then
+                u302.Text = "SQUAD EVOLUTION TABLE"
+                u310.Text = ""
+            else
+                v1, v2 = RosterConfig.LevelOf(a1.Kills or 0)
+                v3 = RosterConfig.Levels[v1 + 1]
+                local v4 = u314[v1]
+                local v5 = u314[v1]
+                v4.BackgroundColor3 = C.Amber
+                v5.BackgroundTransparency = 0.55
+                u302.Text = "SQUAD EVOLUTION TABLE  //  "
+                    .. string.upper((tostring(a1.Designation)))
+                v5 = if not v3 then
+                    ("%s is LV %d %s  -  MAX LEVEL (%d XP)"):format(a1.Designation, v1, v2.Title, a1.Kills or 0)
+                else
+                    ("%s is LV %d %s  -  %d / %d XP to LV %d %s"):format(a1.Designation, v1, v2.Title, a1.Kills or 0, v3.XP, v1 + 1, v3.Title)
+                u310.Text = v5
+            end
+
+            u298.Visible = true
+        end,
+        Hide = function() -- Line: 61; upvalues: u298 (val)
+            u298.Visible = false
+        end,
+    }
+end
+
+return v1

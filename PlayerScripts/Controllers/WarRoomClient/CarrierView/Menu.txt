@@ -1,0 +1,189 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView.Menu
+-- Decompile time: 5.91 ms
+
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local C = UI.C
+
+return {
+    Build = function(a1, a2, a3) -- Line: 14; upvalues: UI (val), C (val); types: a1: userdata, a2: userdata
+        local v1
+        local u3 = {}
+        local u21 = UI.Frame(a1, "ViewButtons", UDim2.fromOffset(782, 40), UDim2.new(0.5, -391, 0, 12), C.BG, 1)
+        local u41 = UI.Label(a1, "", UDim2.fromOffset(600, 18), UDim2.new(0.5, -300, 0, 60), 14, C.Text, Enum.TextXAlignment.Center, Enum.Font.GothamBold)
+        u41.TextStrokeTransparency = 0.4
+        local u43 = {}
+
+        for i, j in {
+            {"Air", "FLIGHT DECK"},
+            {"Ground", "GROUND FORCES"},
+            {"Depot", "DEPOT"},
+            {"Aero", "AEROFLEET"},
+            {"Base", "AIR BASE"},
+        } do
+            v1 = UI.Button(u21, j[2], UDim2.fromOffset(150, 40), UDim2.fromOffset((i - 1) * 158, 0), C.Btn, 13)
+            v1.Name = "Mode_" .. j[1]
+            v1.Font = Enum.Font.GothamBlack
+
+            UI.Corner(v1, 8)
+
+            v1.Activated:Connect(function() -- Line: 26; upvalues: a3 (val), j (val)
+                a3.mode(j[1])
+            end)
+
+            u43[j[1]] = v1
+        end
+
+        local v2 = UI.Button(a1, "<  BACK", UDim2.fromOffset(104, 36), UDim2.new(1, -124, 0, 12), C.Btn, 14)
+        UI.Corner(v2, 6)
+
+        v2.Activated:Connect(function() -- Line: 31; upvalues: a3 (val)
+            a3.close()
+        end)
+
+        v2.Visible = false
+        UI.OnChat(
+            function(a1, a2_2)
+                -- Line: 33
+                -- upvalues: a2 (val), u21 (val), u41 (val)
+                -- types: a1: number, a2_2: number
+                local X = a2.AbsoluteSize.X
+                local v1 = (X - 782) / 2
+                local v2 = 12
+
+                if a1 > 0 and v1 < a1 + 6 then
+                    if not (a1 + 8 + 782 <= X - 4) then
+                        v2 = a2_2 + 8
+                    else
+                        v1 = a1 + 8
+                        v2 = 60
+                    end
+                end
+
+                u21.Position = UDim2.fromOffset(v1, v2)
+                local v3 = if v2 ~= 60 then
+                    UDim2.fromOffset(v1 + 391 - 300, v2 + 48)
+                else
+                    UDim2.fromOffset(v1 + 391 - 300, 30)
+                u41.Position = v3
+            end,
+            a2
+        )
+
+        function u3.SetMode(a1) -- Line: 44; upvalues: u43 (val), C (upval); types: a1: string
+            local BtnHot
+            local v1 = nil
+            local v2 = nil
+
+            for i, j in u43, v1, v2 do
+                BtnHot = if i ~= a1 then C.Btn else C.BtnHot
+                j.BackgroundColor3 = BtnHot
+            end
+        end
+
+        function u3.SetDepot(a1, a2) -- Line: 49; upvalues: u43 (val); types: a1: number, a2: number
+            u43.Depot.Text = ("DEPOT  %d/%d"):format(a1, a2)
+        end
+
+        function u3.SetAero(a1) -- Line: 52; upvalues: u43 (val); types: a1: number
+            u43.Aero.Text = ("AEROFLEET  %d"):format(a1)
+        end
+
+        function u3.SetBase(a1) -- Line: 55; upvalues: u43 (val); types: a1: number
+            u43.Base.Text = ("AIR BASE  %d"):format(a1)
+        end
+
+        local u127 = UI.Frame(a1, "UnitPopup", UDim2.fromOffset(240, 80), UDim2.new(), C.Panel, 0.02)
+        u127.Visible = false
+        u127.ZIndex = 20
+        u127.Active = true
+
+        UI.Corner(u127, 8)
+        UI.Stroke(u127, C.Amber, 1.5, 0.2)
+
+        local u163 = UI.Label(u127, "", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 8), 14, C.Text, nil, Enum.Font.GothamBlack)
+        local u181 = UI.Label(u127, "", UDim2.new(1, -20, 0, 14), UDim2.fromOffset(10, 27), 11, C.Muted)
+        u163.ZIndex = 21
+        u181.ZIndex = 21
+        local u184 = {}
+
+        function u3.HidePopup() -- Line: 68; upvalues: u127 (val)
+            u127.Visible = false
+        end
+
+        function u3.Popup(a1_2, a2, a3, a4)
+            -- Line: 72
+            -- upvalues: u184 (val), u163 (val), u181 (val), UI (upval), u127 (val), C (upval), u3 (val), a1 (val)
+            -- types: a1_2: userdata, a2: string, a3: string, a4: table
+            local v1
+
+            for i, j in u184 do
+                j:Destroy()
+            end
+
+            table.clear(u184)
+
+            u163.Text = a2
+            u181.Text = a3
+            local v2 = nil
+            local v3 = nil
+            local v4, v5 = a4, a1_2
+
+            for k, n in a4, v2, v3 do
+                v1 = UI.Button(u127, n[1], UDim2.new(1, -20, 0, 30), UDim2.fromOffset(10, (k - 1) * 34 + 48), if not n[3] then C.Btn else C.BtnHot, 13)
+                v1.ZIndex = 21
+
+                UI.Corner(v1, 5)
+
+                v1.Activated:Connect(function() -- Line: 80; upvalues: u3 (upval), n (val)
+                    u3.HidePopup()
+                    n[2]()
+                end)
+
+                table.insert(u184, v1)
+            end
+
+            local v6 = #v4 * 34 + 54
+            local AbsoluteSize = a1.AbsoluteSize
+            u127.Size = UDim2.fromOffset(240, v6)
+            u127.Position = UDim2.fromOffset(math.clamp(v5.X + 16, 8, AbsoluteSize.X - 248), (math.clamp(v5.Y - 20, 8, AbsoluteSize.Y - v6 - 8)))
+            u127.Visible = true
+        end
+
+        function u3.Note(a1) -- Line: 93; upvalues: u41 (val); types: a1: string
+            u41.Text = a1
+        end
+
+        local u212 = UI.Label(a2, "", UDim2.new(0, 720, 0, 60), UDim2.new(0.5, -360, 0.5, -30), 34, Color3.fromRGB(255, 70, 60), Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+        u212.Name = "StorageAlert"
+        u212.ZIndex = 60
+        u212.Visible = false
+        local v3 = Color3.fromRGB(40, 0, 0)
+        u212.TextStrokeTransparency = 0
+        u212.TextStrokeColor3 = v3
+        u212.BackgroundColor3 = (Color3.fromRGB(60, 6, 4))
+        u212.BackgroundTransparency = 0.25
+
+        UI.Corner(u212, 8)
+
+        local u233 = 0
+
+        function u3.Alert(a1) -- Line: 103; upvalues: u233 (ref), u212 (val); types: a1: string
+            u233 = u233 + 1
+            local u3 = u233
+            local v1 = u212
+            u212.Text = (a1:upper())
+            v1.Visible = true
+
+            task.delay(
+                2.6,
+                function() -- Line: 107; upvalues: u233 (upval), u3 (val), u212 (upval)
+                    if u233 == u3 then
+                        u212.Visible = false
+                    end
+                end
+            )
+        end
+
+        return u3
+    end,
+}

@@ -1,0 +1,666 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionCine.Campaign
+-- Decompile time: 16.58 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ContextActionService = game:GetService("ContextActionService")
+local HttpService = game:GetService("HttpService")
+local Stage = require(script:WaitForChild("Stage"))
+local Seq = require(script:WaitForChild("Seq"))
+local GameConfig = (ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")
+local u56 = require(GameConfig:WaitForChild("TheaterConfig")).Get("USA")
+local CommanderConfig = require(GameConfig:WaitForChild("CommanderConfig"))
+local DifficultyConfig = require(GameConfig:WaitForChild("DifficultyConfig"))
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u71 = {
+    Enum.UserInputType.Keyboard,
+    Enum.UserInputType.MouseButton1,
+    Enum.UserInputType.MouseButton2,
+    Enum.UserInputType.MouseButton3,
+    Enum.UserInputType.MouseWheel,
+    Enum.UserInputType.Touch,
+    Enum.UserInputType.Gamepad1,
+    Enum.UserInputType.Gamepad2,
+    Enum.UserInputType.Gamepad3,
+    Enum.UserInputType.Gamepad4,
+}
+local u82 = {
+    HQ = "HQ OVERRUN",
+    Front = "FRONT COLLAPSED",
+    Materiel = "OUT OF MATERIEL",
+    Abandoned = "ABANDONED",
+    GroundZero = "GROUND ZERO DESTROYED",
+}
+local u83 = {}
+local u84 = nil
+local u85 = false
+local u86 = false
+
+local function u87() -- Line: 41
+    return true
+end
+
+local function u88() -- Line: 42
+end
+
+local function decode() -- Line: 44; upvalues: LocalPlayer (val), HttpService (val)
+    local Attribute = LocalPlayer:GetAttribute("CampaignView")
+
+    if type(Attribute) ~= "string" then
+        return nil
+    end
+
+    local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+
+    if success and type(err) == "table" then
+        return err
+    end
+
+    return nil
+end
+
+local function idle() -- Line: 51; upvalues: LocalPlayer (val)
+    local v1
+
+    if LocalPlayer:GetAttribute("HubState") ~= "WarRoom" then
+        return false
+    end
+
+    for i, j in {"AfterActionReport", "LoadingScreen", "HubLoadingScreen", "MissionCineGui", "UnitShowcaseGui"} do
+        v1 = LocalPlayer.PlayerGui:FindFirstChild(j)
+
+        if v1 and v1:IsA("ScreenGui") and v1.Enabled then
+            return false
+        end
+    end
+
+    return true
+end
+
+local function names(a1) -- Line: 60; upvalues: CommanderConfig (val), DifficultyConfig (val), u82 (val)
+    local v = a1.v
+    a1.cmd = if not CommanderConfig[v.Commander or ""] then
+        "TASK FORCE"
+    else
+        string.upper(CommanderConfig[v.Commander].Name)
+    local v1 = if not DifficultyConfig[v.Difficulty or ""] then
+        string.upper(v.Difficulty or "")
+    else
+        string.upper(DifficultyConfig[v.Difficulty].Name)
+    a1.diff = v1
+    a1.why = u82[v.Why or ""] or "CAMPAIGN OVER"
+end
+
+local function target(a1) -- Line: 67; upvalues: HttpService (val), LocalPlayer (val), u56 (val)
+    local v1, v2
+    local success, err = pcall(HttpService.JSONDecode, HttpService, (LocalPlayer:GetAttribute("MissionOffers")) or "[]")
+    local Region = nil
+    local v3 = (1 / 0)
+
+    for i, j in if not success then {} else if type(err) ~= "table" then {} else err do
+        if j.Campaign
+            and j.Region
+            and not j.Locked
+            and a1.Regions[j.Region]
+            and (j.Stars or 1) < v3 then
+            Region = j.Region
+            v3 = j.Stars or 1
+        end
+    end
+
+    if Region then
+        return Region
+    end
+
+    v3 = (1 / 0)
+    local v4 = nil
+    local v5 = nil
+
+    for k, n in u56.Ids, v4, v5 do
+        v2 = a1.Regions[n]
+
+        if v2 and v2.S == "I" and n ~= a1.GZ then
+            for m, i5 in u56.Regions[n].Links do
+                v1 = a1.Regions[i5]
+
+                if v1 and v1.S == "L" and (v2.I or 0) < v3 then
+                    Region = n
+                    v3 = v2.I or 0
+                end
+            end
+        end
+    end
+
+    return Region
+end
+
+local function play(a1)
+    -- Line: 87
+    -- upvalues: u85 (ref), names (val), target (val), Stage (val), u56 (val), Seq (val), ContextActionService (val)
+    -- upvalues: u71 (val), RunService (val), LocalPlayer (val)
+    u85 = true
+    names(a1)
+
+    local prev = a1.prev or a1.v
+
+    if a1.kind == "Lib" then
+        prev = table.clone(a1.v)
+        prev.Regions = table.clone(a1.v.Regions)
+        prev.Regions[a1.region] = a1.prev.Regions[a1.region]
+        prev.GZ = a1.prev.GZ
+    elseif a1.kind == "Brief" then
+        a1.target = target(a1.v)
+        prev = table.clone(a1.v)
+        prev.GZ = nil
+    elseif a1.kind == "End" then
+        prev = table.clone(a1.prev)
+        prev.GZ = a1.v.GZ
+    end
+
+    local success, err = pcall(Stage.New, u56, prev)
+
+    if not success then
+        warn("[CampaignCine] stage: " .. tostring(err))
+
+        u85 = false
+
+        return
+    end
+
+    local success_2, err_2 = pcall(Seq[a1.kind], err, a1)
+
+    if not success_2 then
+        warn("[CampaignCine] seq: " .. tostring(err_2))
+        err:Destroy()
+
+        u85 = false
+
+        return
+    end
+
+    local v1 = ContextActionService
+    local v2 = table.unpack(u71)
+
+    v1:BindActionAtPriority(
+        "CampaignCineGate",
+        function() -- Line: 108
+            return Enum.ContextActionResult.Sink
+        end,
+        false,
+        100000,
+        v2
+    )
+
+    local u91 = os.clock()
+    local u92 = false
+
+    local function finish(a1_2)
+        -- Line: 110
+        -- upvalues: u92 (ref), RunService (upval), ContextActionService (upval), err (val), LocalPlayer (upval)
+        -- upvalues: a1 (val), u85 (upval)
+        -- types: a1_2: string
+        if u92 then
+            return
+        end
+
+        u92 = true
+        RunService:UnbindFromRenderStep("CampaignCine")
+        ContextActionService:UnbindAction("CampaignCineGate")
+        err:Destroy()
+        LocalPlayer:SetAttribute("CampaignCineDone", a1.kind .. a1_2)
+
+        u85 = false
+    end
+
+    err.skip.Activated:Connect(function()
+        -- Line: 119
+        -- upvalues: u92 (ref), RunService (upval), ContextActionService (upval), err (val), LocalPlayer (upval)
+        -- upvalues: a1 (val), u85 (upval)
+        if u92 then
+            return
+        end
+
+        u92 = true
+        RunService:UnbindFromRenderStep("CampaignCine")
+        ContextActionService:UnbindAction("CampaignCineGate")
+        err:Destroy()
+        LocalPlayer:SetAttribute("CampaignCineDone", a1.kind .. ":skip")
+
+        u85 = false
+    end)
+
+    RunService:BindToRenderStep(
+        "CampaignCine",
+        Enum.RenderPriority.Last.Value,
+        function()
+            -- Line: 120
+            -- upvalues: u91 (val), err_2 (val), finish (val), LocalPlayer (upval), u92 (ref), RunService (upval)
+            -- upvalues: ContextActionService (upval), err (val), a1 (val), u85 (upval)
+            local v1 = os.clock() - u91
+            local success, err_3 = pcall(err_2.step, v1)
+
+            if not success then
+                warn("[CampaignCine] step: " .. tostring(err_3))
+                return finish(":error")
+            end
+
+            if not (err_2.dur <= v1) and LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+                return
+            end
+
+            if u92 then
+                return
+            end
+
+            u92 = true
+            RunService:UnbindFromRenderStep("CampaignCine")
+            ContextActionService:UnbindAction("CampaignCineGate")
+            err:Destroy()
+            LocalPlayer:SetAttribute("CampaignCineDone", a1.kind .. "")
+
+            u85 = false
+        end
+    )
+end
+
+local function pump()
+    -- Line: 128
+    -- upvalues: u86 (ref), u83 (val), u85 (ref), idle (val), u87 (ref), u88 (ref), play (val)
+    if u86 then
+        return
+    end
+
+    u86 = true
+    task.spawn(function()
+        -- Line: 131
+        -- upvalues: u83 (upval), u85 (upval), idle (upval), u87 (upval), u88 (upval), play (upval), u86 (upval)
+        local v1, v2, v3, v4
+        local v5 = os.clock()
+
+        while true do
+            if not (#u83 > 0) or not (os.clock() - v5 < 1800) then
+                break
+            end
+
+            if not u85 and idle() then
+                task.wait(0.4)
+
+                v1 = false
+                v3 = nil
+                v4 = nil
+
+                for i, j in u83, v3, v4 do
+                    v1 = v1 or j.kind == "End"
+                end
+
+                v2 = table.remove(u83, 1)
+
+                if v2 then
+                    if not v1 or v2.kind ~= "Lib" then
+                        if v2.force then
+                            if idle() then
+                                if not v2.force then
+                                    u88(v2.key)
+                                end
+
+                                play(v2)
+                            end
+                        elseif u87(v2.key) and idle() then
+                            if not v2.force then
+                                u88(v2.key)
+                            end
+
+                            play(v2)
+                        end
+                    end
+                end
+            end
+
+            task.wait(0.25)
+        end
+
+        u86 = false
+    end)
+end
+
+local function push(a1)
+    -- Line: 150
+    -- upvalues: u83 (val), u86 (ref), u85 (ref), idle (val), u87 (ref), u88 (ref), play (val)
+    table.insert(u83, a1)
+
+    if u86 then
+        return
+    end
+
+    u86 = true
+    task.spawn(function()
+        -- Line: 131
+        -- upvalues: u83 (upval), u85 (upval), idle (upval), u87 (upval), u88 (upval), play (upval), u86 (upval)
+        local v1, v2, v3, v4
+        local v5 = os.clock()
+
+        while true do
+            if not (#u83 > 0) or not (os.clock() - v5 < 1800) then
+                break
+            end
+
+            if not u85 and idle() then
+                task.wait(0.4)
+
+                v1 = false
+                v3 = nil
+                v4 = nil
+
+                for i, j in u83, v3, v4 do
+                    v1 = v1 or j.kind == "End"
+                end
+
+                v2 = table.remove(u83, 1)
+
+                if v2 then
+                    if not v1 or v2.kind ~= "Lib" then
+                        if v2.force then
+                            if idle() then
+                                if not v2.force then
+                                    u88(v2.key)
+                                end
+
+                                play(v2)
+                            end
+                        elseif u87(v2.key) and idle() then
+                            if not v2.force then
+                                u88(v2.key)
+                            end
+
+                            play(v2)
+                        end
+                    end
+                end
+            end
+
+            task.wait(0.25)
+        end
+
+        u86 = false
+    end)
+end
+
+local function changed()
+    -- Line: 155
+    -- upvalues: LocalPlayer (val), HttpService (val), u84 (ref), u83 (val), u86 (ref), u85 (ref), idle (val), u87 (ref)
+    -- upvalues: u88 (ref), play (val), push (val), u56 (val)
+    local v1
+    local Attribute = LocalPlayer:GetAttribute("CampaignView")
+
+    if type(Attribute) == "string" then
+        local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+        v1 = if not success then nil else if type(err) ~= "table" then nil else err
+    else
+        v1 = nil
+    end
+
+    local v2 = u84
+    u84 = v1
+
+    if v2 and v1 and type(v1.Regions) == "table" then
+        if v1.Status == "Active" and v1.Id ~= nil and v1.Id ~= v2.Id then
+            if (v1.Day or 1) <= 1 then
+                table.insert(
+                    u83,
+                    {kind = "Brief", key = "cine_camp_brief", v = v1}
+                )
+
+                if u86 then
+                    return
+                end
+
+                u86 = true
+                task.spawn(function()
+                    -- Line: 131
+                    -- upvalues: u83 (upval), u85 (upval), idle (upval), u87 (upval), u88 (upval), play (upval)
+                    -- upvalues: u86 (upval)
+                    local v1, v2, v3, v4
+                    local v5 = os.clock()
+
+                    while true do
+                        if not (#u83 > 0) or not (os.clock() - v5 < 1800) then
+                            break
+                        end
+
+                        if not u85 and idle() then
+                            task.wait(0.4)
+
+                            v1 = false
+                            v3 = nil
+                            v4 = nil
+
+                            for i, j in u83, v3, v4 do
+                                v1 = v1 or j.kind == "End"
+                            end
+
+                            v2 = table.remove(u83, 1)
+
+                            if v2 then
+                                if not v1 or v2.kind ~= "Lib" then
+                                    if v2.force then
+                                        if idle() then
+                                            if not v2.force then
+                                                u88(v2.key)
+                                            end
+
+                                            play(v2)
+                                        end
+                                    elseif u87(v2.key) and idle() then
+                                        if not v2.force then
+                                            u88(v2.key)
+                                        end
+
+                                        play(v2)
+                                    end
+                                end
+                            end
+                        end
+
+                        task.wait(0.25)
+                    end
+
+                    u86 = false
+                end)
+            end
+
+            return
+        end
+
+        if v1.Id == v2.Id
+            and v2.Status == "Active"
+            and type(v2.Regions) == "table" then
+            local v3, v4, v5
+
+            if v1.Status ~= "Active" then
+                return push({
+                    kind = "End",
+                    v = v1,
+                    prev = v2,
+                    key = "cine_camp_"
+                        .. string.lower(if v1.Status == "Won" then v1.Status else if v1.Status ~= "Abandoned" then "Lost" else v1.Status),
+                })
+            end
+
+            for i, j in u56.Ids do
+                v3 = v1.Regions[j]
+                v4 = v2.Regions[j]
+
+                if v3 and v4 and v4.S == "I" and v3.S == "L" then
+                    v5 = {
+                        kind = "Lib",
+                        v = v1,
+                        prev = v2,
+                        region = j,
+                        key = "cine_camp_lib_" .. string.lower(j),
+                    }
+                    table.insert(u83, v5)
+
+                    if not u86 then
+                        u86 = true
+                        task.spawn(function()
+                            -- Line: 131
+                            -- upvalues: u83 (upval), u85 (upval), idle (upval), u87 (upval), u88 (upval), play (upval)
+                            -- upvalues: u86 (upval)
+                            local v1, v2, v3, v4
+                            local v5 = os.clock()
+
+                            while true do
+                                if not (#u83 > 0) or not (os.clock() - v5 < 1800) then
+                                    break
+                                end
+
+                                if not u85 and idle() then
+                                    task.wait(0.4)
+
+                                    v1 = false
+                                    v3 = nil
+                                    v4 = nil
+
+                                    for i, j in u83, v3, v4 do
+                                        v1 = v1 or j.kind == "End"
+                                    end
+
+                                    v2 = table.remove(u83, 1)
+
+                                    if v2 then
+                                        if not v1 or v2.kind ~= "Lib" then
+                                            if v2.force then
+                                                if idle() then
+                                                    if not v2.force then
+                                                        u88(v2.key)
+                                                    end
+
+                                                    play(v2)
+                                                end
+                                            elseif u87(v2.key) and idle() then
+                                                if not v2.force then
+                                                    u88(v2.key)
+                                                end
+
+                                                play(v2)
+                                            end
+                                        end
+                                    end
+                                end
+
+                                task.wait(0.25)
+                            end
+
+                            u86 = false
+                        end)
+                    end
+                end
+            end
+        end
+    end
+end
+
+local function test(a1)
+    -- Line: 175
+    -- upvalues: LocalPlayer (val), HttpService (val), push (val), u56 (val)
+    -- types: a1: string
+    local v1
+    local Attribute = LocalPlayer:GetAttribute("CampaignView")
+
+    if type(Attribute) == "string" then
+        local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+        v1 = if not success then nil else if type(err) ~= "table" then nil else err
+    else
+        v1 = nil
+    end
+
+    if v1 and type(v1.Regions) == "table" then
+        local v2
+        local v3 = table.clone(v1)
+        v3.Regions = table.clone(v1.Regions)
+        local v4 = string.match(a1, "^Lib:(%a+)$")
+
+        if a1 == "Brief" then
+            return push({kind = "Brief", force = true, v = v1})
+        end
+
+        if v4 and v1.Regions[v4] then
+            v3.Regions[v4] = {S = "I", I = 40, P = 0}
+            v2 = table.clone(v1)
+            v2.Regions = table.clone(v1.Regions)
+            v2.Regions[v4] = {S = "L", I = 0, P = 0}
+
+            return push({
+                kind = "Lib",
+                force = true,
+                v = v2,
+                prev = v3,
+                region = v4,
+            })
+        end
+
+        if a1 ~= "Won" and a1 ~= "Lost" and a1 ~= "Abandoned" then
+            return
+        end
+
+        v4 = table.clone(v1)
+        v2 = if a1 ~= "Won" then if a1 ~= "Lost" then "Abandoned" else "HQ" else "GroundZero"
+        v4.Status = a1
+        v4.Why = v2
+        local GZ = v1.GZ or u56.GroundZero[1]
+        v4.GZ = GZ
+        v3.Status = "Active"
+
+        return push({kind = "End", force = true, v = v4, prev = v3})
+    end
+
+    return warn("[CampaignCine] test: no campaign view")
+end
+
+function v1.Init(a1, a2)
+    -- Line: 198
+    -- upvalues: u87 (ref), u88 (ref), u84 (ref), LocalPlayer (val), HttpService (val), changed (val), RunService (val)
+    -- upvalues: test (val)
+    -- types: a1: function, a2: function
+    local v1
+    u87 = a1
+    u88 = a2
+    local Attribute = LocalPlayer:GetAttribute("CampaignView")
+
+    if type(Attribute) == "string" then
+        local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+        v1 = if not success then nil else if type(err) ~= "table" then nil else err
+    else
+        v1 = nil
+    end
+
+    u84 = v1
+    ;(LocalPlayer:GetAttributeChangedSignal("CampaignView")):Connect(changed)
+
+    if RunService:IsStudio() then
+        (LocalPlayer:GetAttributeChangedSignal("CampaignCineTest")):Connect(function()
+            -- Line: 203
+            -- upvalues: LocalPlayer (upval), test (upval)
+            local Attribute = LocalPlayer:GetAttribute("CampaignCineTest")
+
+            if type(Attribute) ~= "string" then
+                return
+            end
+
+            LocalPlayer:SetAttribute("CampaignCineTest", nil)
+            test(Attribute)
+        end)
+    end
+end
+
+function v1.Playing() -- Line: 212; upvalues: u85 (ref)
+    return u85
+end
+
+function v1.Busy() -- Line: 213; upvalues: u85 (ref), u83 (val)
+    return u85 or #u83 > 0
+end
+
+return v1

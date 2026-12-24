@@ -1,0 +1,87 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.Confirm
+-- Decompile time: 2.31 ms
+
+local Players = game:GetService("Players")
+local UI = require(script.Parent:WaitForChild("UI"))
+local C = UI.C
+local LocalPlayer = Players.LocalPlayer
+local u15 = {}
+local u16 = nil
+
+function u15.Close() -- Line: 13; upvalues: u16 (ref)
+    if u16 then
+        u16.Enabled = false
+        u16:ClearAllChildren()
+    end
+end
+
+local function root() -- Line: 17; upvalues: u16 (ref), LocalPlayer (val), u15 (val)
+    if u16 and u16.Parent then
+        return u16
+    end
+
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "ConfirmGui"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 60
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.Enabled = false
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    u16 = ScreenGui
+
+    ;(LocalPlayer:GetAttributeChangedSignal("HubMenu")):Connect(u15.Close)
+
+    return ScreenGui
+end
+
+function u15.Ask(a1, a2, a3)
+    -- Line: 27
+    -- upvalues: root (val), UI (val), C (val), u15 (val)
+    -- types: a1: string, a2: string, a3: function
+    local v1 = root()
+    v1:ClearAllChildren()
+
+    local TextButton = Instance.new("TextButton")
+    local v2 = UDim2.fromScale(1, 1)
+    TextButton.Name = "Shade"
+    TextButton.Text = ""
+    TextButton.AutoButtonColor = false
+    TextButton.Size = v2
+    TextButton.BackgroundColor3 = (Color3.new(0, 0, 0))
+    TextButton.BackgroundTransparency = 0.45
+    TextButton.BorderSizePixel = 0
+    TextButton.Parent = v1
+    local v3 = UI.Frame(v1, "Box", UDim2.fromOffset(460, 156), UDim2.new(0.5, -230, 0.5, -78), C.Panel, 0.04)
+    v3.ZIndex = 2
+
+    UI.Corner(v3, 8)
+    UI.Glass(v3, C.Line, 0.4)
+
+    local v4 = UI.Label(v3, a1, UDim2.new(1, -28, 0, 64), UDim2.fromOffset(14, 12), 18, C.Text, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+    v4.TextWrapped = true
+    v4.ZIndex = 3
+    v4 = UI.Button(v3, a2, UDim2.fromOffset(196, 44), UDim2.new(0.5, -204, 1, -58), C.Bad, 15)
+    local v5 = UI.Button(v3, "BACK", UDim2.fromOffset(196, 44), UDim2.new(0.5, 8, 1, -58), C.Btn, 15)
+    v4.Name = "Yes"
+    v5.Name = "No"
+    v4.ZIndex = 3
+    v5.ZIndex = 3
+    local u118 = false
+
+    v4.Activated:Connect(function() -- Line: 44; upvalues: u118 (ref), u15 (upval), a3 (val)
+        if u118 then
+            return
+        end
+
+        u118 = true
+        u15.Close()
+        a3()
+    end)
+
+    v5.Activated:Connect(u15.Close)
+    TextButton.Activated:Connect(u15.Close)
+
+    v1.Enabled = true
+end
+
+return u15

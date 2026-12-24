@@ -1,0 +1,1060 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MortarCrewFX.Kit
+-- Decompile time: 20.96 ms
+
+local v1
+local Units = (game:GetService("ReplicatedStorage"):WaitForChild("Assets")):WaitForChild("Units")
+local u18 = Color3.fromRGB(78, 86, 56)
+local u24 = Color3.fromRGB(52, 56, 44)
+local u29 = Color3.fromRGB(62, 64, 66)
+local u35 = Color3.fromRGB(196, 160, 60)
+local u41 = Color3.fromRGB(222, 190, 60)
+local u46 = Color3.fromRGB(236, 236, 228)
+local u52 = Color3.fromRGB(96, 92, 62)
+local u57 = Color3.fromRGB(30, 31, 30)
+local Metal = Enum.Material.Metal
+local v2 = {}
+
+local function motor(a1, a2) -- Line: 23; types: a1: userdata?, a2: string
+    local v1 = a1 and a1:FindFirstChild(a2)
+
+    if v1 and v1:IsA("Motor6D") then
+        return v1
+    end
+
+    return nil
+end
+
+local function inert(a1) -- Line: 28; types: a1: userdata
+    a1.Anchored = false
+    a1.CanCollide = false
+    a1.CanQuery = false
+    a1.CanTouch = false
+    a1.Massless = true
+    a1.CastShadow = true
+end
+
+local function man(a1, a2) -- Line: 32; upvalues: Units (val); types: a1: userdata, a2: string
+    local Rifleman = Units:FindFirstChild("Rifleman")
+
+    if Rifleman and Rifleman.PrimaryPart then
+        local Part1
+        local v1 = Rifleman:Clone()
+        v1.Name = a2
+
+        for i, j in v1:GetTags() do
+            v1:RemoveTag(j)
+        end
+
+        for k in v1:GetAttributes() do
+            v1:SetAttribute(k, nil)
+        end
+
+        local v2 = v1:FindFirstChild("Gun")
+        local v3 = {}
+
+        for n, m in v1:GetDescendants() do
+            if m:IsA("Humanoid") or m:IsA("LuaSourceContainer") then
+                table.insert(v3, m)
+            elseif not m:IsA("WeldConstraint") or not v2 then
+                if m:IsA("BasePart") then
+                    m.Anchored = false
+                    m.CanCollide = false
+                    m.CanQuery = false
+                    m.CanTouch = false
+                    m.Massless = true
+                    m.CastShadow = true
+
+                    if m.Name == "Backpack" or m.Name == "BedRoll" then
+                        table.insert(v3, m)
+                    end
+                end
+            elseif m.Part0 == v2 or m.Part1 == v2 then
+                Part1 = if m.Part0 ~= v2 then m.Part0 else m.Part1
+
+                if Part1 then
+                    table.insert(v3, Part1)
+                end
+            elseif m:IsA("BasePart") then
+                m.Anchored = false
+                m.CanCollide = false
+                m.CanQuery = false
+                m.CanTouch = false
+                m.Massless = true
+                m.CastShadow = true
+
+                if m.Name == "Backpack" or m.Name == "BedRoll" then
+                    table.insert(v3, m)
+                end
+            end
+        end
+
+        if v2 then
+            table.insert(v3, v2)
+        end
+
+        for i5, i6 in v3 do
+            i6:Destroy()
+        end
+
+        local PrimaryPart = v1.PrimaryPart
+        PrimaryPart.Anchored = true
+        v2 = v1:FindFirstChild("Torso")
+        local v4 = v2 and v2:FindFirstChild("Left Shoulder")
+        local v5 = if not v4 then nil else if not v4:IsA("Motor6D") then nil else v4
+
+        if v5 then
+            v5.C0 = CFrame.new(v5.C0.Position)
+        end
+
+        v1.Parent = v6
+        v4 = {model = v1, root = PrimaryPart}
+        local RootJoint = PrimaryPart and PrimaryPart:FindFirstChild("RootJoint")
+        v4.root6 = if not RootJoint then nil else if not RootJoint:IsA("Motor6D") then nil else RootJoint
+        local Neck = v2 and v2:FindFirstChild("Neck")
+        v4.neck = if not Neck then nil else if not Neck:IsA("Motor6D") then nil else Neck
+        local v7 = v2 and v2:FindFirstChild("Right Shoulder")
+        v4.rs = if not v7 then nil else if not v7:IsA("Motor6D") then nil else v7
+        v4.ls = v5
+        v7 = v2 and v2:FindFirstChild("Right Hip")
+        v4.rh = if not v7 then nil else if not v7:IsA("Motor6D") then nil else v7
+        v7 = v2 and v2:FindFirstChild("Left Hip")
+        v4.lh = if not v7 then nil else if not v7:IsA("Motor6D") then nil else v7
+        v4.phase = math.random() * 6
+
+        return v4
+    end
+
+    return nil
+end
+
+local function part(a1, a2, a3, a4, a5, a6)
+    -- Line: 69
+    -- upvalues: Metal (val)
+    -- types: a1: userdata, a2: string, a3: vector, a4: CFrame
+    local Part = Instance.new("Part")
+    Part.Name = a2
+    Part.Size = a3
+    Part.Color = a4
+    Part.Material = a5 or Metal
+
+    if a6 then
+        Part.Shape = a6
+    end
+
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+    Part.Anchored = false
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Massless = true
+    Part.CastShadow = true
+    Part.Parent = a1
+
+    return Part
+end
+
+local Cylinder = Enum.PartType.Cylinder
+local Ball = Enum.PartType.Ball
+
+local function round(a1, a2)
+    -- Line: 101
+    -- upvalues: u18 (val), Metal (val), Cylinder (val), u35 (val), u41 (val), u24 (val)
+    -- types: a1: userdata, a2: string
+    local v1 = Cylinder
+    local v2 = Instance.new("Model")
+    v2.Name = a2
+    local Part = Instance.new("Part")
+    Part.Name = a2
+    Part.Size = Vector3.new(0.8999999761581421, 0.3199999928474426, 0.3199999928474426)
+    Part.Color = u18
+    Part.Material = Metal or Metal
+
+    if v1 then
+        Part.Shape = v1
+    end
+
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+    Part.Anchored = false
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Massless = true
+    Part.CastShadow = true
+    Part.Parent = v2
+    Part.Anchored = true
+    v2.PrimaryPart = Part
+    v2.Parent = a1
+    local v3 = CFrame.new(0.58, 0, 0)
+    local v4 = Cylinder
+    local Part_2 = Instance.new("Part")
+    Part_2.Name = "Ogive"
+    Part_2.Size = Vector3.new(0.30000001192092896, 0.25999999046325684, 0.25999999046325684)
+    Part_2.Color = u18
+    Part_2.Material = Metal or Metal
+
+    if v4 then
+        Part_2.Shape = v4
+    end
+
+    local Smooth_3 = Enum.SurfaceType.Smooth
+    local Smooth_4 = Enum.SurfaceType.Smooth
+    Part_2.TopSurface = Smooth_3
+    Part_2.BottomSurface = Smooth_4
+    Part_2.Anchored = false
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CanTouch = false
+    Part_2.Massless = true
+    Part_2.CastShadow = true
+    Part_2.Parent = v2
+    local Weld = Instance.new("Weld")
+    Weld.Part0 = v2.PrimaryPart
+    Weld.Part1 = Part_2
+    Weld.C0 = v3
+    Weld.Parent = Part_2
+    v3 = CFrame.new(0.79, 0, 0)
+    v4 = Cylinder
+    local Part_3 = Instance.new("Part")
+    Part_3.Name = "Fuze"
+    Part_3.Size = Vector3.new(0.1599999964237213, 0.1599999964237213, 0.1599999964237213)
+    Part_3.Color = u35
+    Part_3.Material = Metal or Metal
+
+    if v4 then
+        Part_3.Shape = v4
+    end
+
+    local Smooth_5 = Enum.SurfaceType.Smooth
+    local Smooth_6 = Enum.SurfaceType.Smooth
+    Part_3.TopSurface = Smooth_5
+    Part_3.BottomSurface = Smooth_6
+    Part_3.Anchored = false
+    Part_3.CanCollide = false
+    Part_3.CanQuery = false
+    Part_3.CanTouch = false
+    Part_3.Massless = true
+    Part_3.CastShadow = true
+    Part_3.Parent = v2
+    local Weld_2 = Instance.new("Weld")
+    Weld_2.Part0 = v2.PrimaryPart
+    Weld_2.Part1 = Part_3
+    Weld_2.C0 = v3
+    Weld_2.Parent = Part_3
+    v3 = CFrame.new(0.25, 0, 0)
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    v4 = Cylinder
+    local Part_4 = Instance.new("Part")
+    Part_4.Name = "Band"
+    Part_4.Size = Vector3.new(0.10000000149011612, 0.33000001311302185, 0.33000001311302185)
+    Part_4.Color = u41
+    Part_4.Material = SmoothPlastic or Metal
+
+    if v4 then
+        Part_4.Shape = v4
+    end
+
+    local Smooth_7 = Enum.SurfaceType.Smooth
+    local Smooth_8 = Enum.SurfaceType.Smooth
+    Part_4.TopSurface = Smooth_7
+    Part_4.BottomSurface = Smooth_8
+    Part_4.Anchored = false
+    Part_4.CanCollide = false
+    Part_4.CanQuery = false
+    Part_4.CanTouch = false
+    Part_4.Massless = true
+    Part_4.CastShadow = true
+    Part_4.Parent = v2
+    local Weld_3 = Instance.new("Weld")
+    Weld_3.Part0 = v2.PrimaryPart
+    Weld_3.Part1 = Part_4
+    Weld_3.C0 = v3
+    Weld_3.Parent = Part_4
+    v3 = CFrame.new(-0.68, 0, 0)
+    v4 = Cylinder
+    local Part_5 = Instance.new("Part")
+    Part_5.Name = "Boom"
+    Part_5.Size = Vector3.new(0.5, 0.12999999523162842, 0.12999999523162842)
+    Part_5.Color = u24
+    Part_5.Material = Metal or Metal
+
+    if v4 then
+        Part_5.Shape = v4
+    end
+
+    local Smooth_9 = Enum.SurfaceType.Smooth
+    local Smooth_10 = Enum.SurfaceType.Smooth
+    Part_5.TopSurface = Smooth_9
+    Part_5.BottomSurface = Smooth_10
+    Part_5.Anchored = false
+    Part_5.CanCollide = false
+    Part_5.CanQuery = false
+    Part_5.CanTouch = false
+    Part_5.Massless = true
+    Part_5.CastShadow = true
+    Part_5.Parent = v2
+    local Weld_4 = Instance.new("Weld")
+    Weld_4.Part0 = v2.PrimaryPart
+    Weld_4.Part1 = Part_5
+    Weld_4.C0 = v3
+    Weld_4.Parent = Part_5
+    local v5 = Color3.fromRGB(170, 150, 104)
+    v3 = CFrame.new(-0.62, 0, 0)
+    local Fabric = Enum.Material.Fabric
+    v4 = Cylinder
+    local Part_6 = Instance.new("Part")
+    Part_6.Name = "Charges"
+    Part_6.Size = Vector3.new(0.25999999046325684, 0.2199999988079071, 0.2199999988079071)
+    Part_6.Color = v5
+    Part_6.Material = Fabric or Metal
+
+    if v4 then
+        Part_6.Shape = v4
+    end
+
+    local Smooth_11 = Enum.SurfaceType.Smooth
+    local Smooth_12 = Enum.SurfaceType.Smooth
+    Part_6.TopSurface = Smooth_11
+    Part_6.BottomSurface = Smooth_12
+    Part_6.Anchored = false
+    Part_6.CanCollide = false
+    Part_6.CanQuery = false
+    Part_6.CanTouch = false
+    Part_6.Massless = true
+    Part_6.CastShadow = true
+    Part_6.Parent = v2
+    local Weld_5 = Instance.new("Weld")
+    Weld_5.Part0 = v2.PrimaryPart
+    Weld_5.Part1 = Part_6
+    Weld_5.C0 = v3
+    Weld_5.Parent = Part_6
+    v3, v1, v4 = CFrame.new(-0.92, 0, 0)
+    local Part_7 = Instance.new("Part")
+    Part_7.Name = "FinA"
+    Part_7.Size = Vector3.new(0.30000001192092896, 0.3400000035762787, 0.029999999329447746)
+    Part_7.Color = u24
+    Part_7.Material = v1 or Metal
+
+    if v4 then
+        Part_7.Shape = v4
+    end
+
+    local Smooth_13 = Enum.SurfaceType.Smooth
+    local Smooth_14 = Enum.SurfaceType.Smooth
+    Part_7.TopSurface = Smooth_13
+    Part_7.BottomSurface = Smooth_14
+    Part_7.Anchored = false
+    Part_7.CanCollide = false
+    Part_7.CanQuery = false
+    Part_7.CanTouch = false
+    Part_7.Massless = true
+    Part_7.CastShadow = true
+    Part_7.Parent = v2
+    local Weld_6 = Instance.new("Weld")
+    Weld_6.Part0 = v2.PrimaryPart
+    Weld_6.Part1 = Part_7
+    Weld_6.C0 = v3
+    Weld_6.Parent = Part_7
+    v3, v1, v4 = CFrame.new(-0.92, 0, 0)
+    local Part_8 = Instance.new("Part")
+    Part_8.Name = "FinB"
+    Part_8.Size = Vector3.new(0.30000001192092896, 0.029999999329447746, 0.3400000035762787)
+    Part_8.Color = u24
+    Part_8.Material = v1 or Metal
+
+    if v4 then
+        Part_8.Shape = v4
+    end
+
+    local Smooth_15 = Enum.SurfaceType.Smooth
+    local Smooth_16 = Enum.SurfaceType.Smooth
+    Part_8.TopSurface = Smooth_15
+    Part_8.BottomSurface = Smooth_16
+    Part_8.Anchored = false
+    Part_8.CanCollide = false
+    Part_8.CanQuery = false
+    Part_8.CanTouch = false
+    Part_8.Massless = true
+    Part_8.CastShadow = true
+    Part_8.Parent = v2
+    local Weld_7 = Instance.new("Weld")
+    Weld_7.Part0 = v2.PrimaryPart
+    Weld_7.Part1 = Part_8
+    Weld_7.C0 = v3
+    Weld_7.Parent = Part_8
+
+    return v2
+end
+
+function v2.Along(a1, a2) -- Line: 113; types: a1: vector, a2: vector
+    return (CFrame.lookAt(a1, a1 + a2)) * CFrame.Angles(0, 1.5707963267948966, 0)
+end
+
+function v2.Team(a1)
+    -- Line: 117
+    -- upvalues: man (val), u24 (val), Metal (val), u29 (val), Ball (val), u18 (val), Cylinder (val), u57 (val)
+    -- upvalues: u52 (val), u41 (val), round (val)
+    -- types: a1: userdata
+    local Part_15, Part_16, Part_20, SmoothPlastic_2, Smooth_29, Smooth_30, Smooth_31, Smooth_32, Smooth_39,
+        Smooth_40, Weld_12, Weld_15, v1, v2, v3
+    local v4 = {}
+    local v5 = man(a1, "Gunner")
+    local v6 = man(a1, "AssistantGunner")
+    local v7 = man(a1, "AmmoBearer")
+    v4.g = v5
+    v4.ag = v6
+    v4.ab = v7
+    v5 = Instance.new("Model")
+    v5.Name = "M252Baseplate"
+    local Part = Instance.new("Part")
+    Part.Name = "M252Baseplate"
+    Part.Size = Vector3.new(2.299999952316284, 0.20000000298023224, 2.299999952316284)
+    Part.Color = u24
+    Part.Material = Metal
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+    Part.Anchored = false
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Massless = true
+    Part.CastShadow = true
+    Part.Parent = v5
+    Part.Anchored = true
+    v5.PrimaryPart = Part
+    v5.Parent = a1
+    v7 = CFrame.new(0, 0.18, 0)
+    local v8 = Ball
+    local Part_2 = Instance.new("Part")
+    Part_2.Name = "Socket"
+    Part_2.Size = Vector3.new(0.550000011920929, 0.550000011920929, 0.550000011920929)
+    Part_2.Color = u29
+    Part_2.Material = Metal or Metal
+
+    if v8 then
+        Part_2.Shape = v8
+    end
+
+    local Smooth_3 = Enum.SurfaceType.Smooth
+    local Smooth_4 = Enum.SurfaceType.Smooth
+    Part_2.TopSurface = Smooth_3
+    Part_2.BottomSurface = Smooth_4
+    Part_2.Anchored = false
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CanTouch = false
+    Part_2.Massless = true
+    Part_2.CastShadow = true
+    Part_2.Parent = v5
+    local Weld = Instance.new("Weld")
+    Weld.Part0 = v5.PrimaryPart
+    Weld.Part1 = Part_2
+    Weld.C0 = v7
+    Weld.Parent = Part_2
+    v7, v1, v8 = CFrame.new(0, 0.1, 0)
+    local Part_3 = Instance.new("Part")
+    Part_3.Name = "Rib"
+    Part_3.Size = Vector3.new(2.0999999046325684, 0.14000000059604645, 0.18000000715255737)
+    Part_3.Color = u24
+    Part_3.Material = v1 or Metal
+
+    if v8 then
+        Part_3.Shape = v8
+    end
+
+    local Smooth_5 = Enum.SurfaceType.Smooth
+    local Smooth_6 = Enum.SurfaceType.Smooth
+    Part_3.TopSurface = Smooth_5
+    Part_3.BottomSurface = Smooth_6
+    Part_3.Anchored = false
+    Part_3.CanCollide = false
+    Part_3.CanQuery = false
+    Part_3.CanTouch = false
+    Part_3.Massless = true
+    Part_3.CastShadow = true
+    Part_3.Parent = v5
+    local Weld_2 = Instance.new("Weld")
+    Weld_2.Part0 = v5.PrimaryPart
+    Weld_2.Part1 = Part_3
+    Weld_2.C0 = v7
+    Weld_2.Parent = Part_3
+    v7, v1, v8 = CFrame.new(0, 0.1, 0)
+    local Part_4 = Instance.new("Part")
+    Part_4.Name = "Rib2"
+    Part_4.Size = Vector3.new(0.18000000715255737, 0.14000000059604645, 2.0999999046325684)
+    Part_4.Color = u24
+    Part_4.Material = v1 or Metal
+
+    if v8 then
+        Part_4.Shape = v8
+    end
+
+    local Smooth_7 = Enum.SurfaceType.Smooth
+    local Smooth_8 = Enum.SurfaceType.Smooth
+    Part_4.TopSurface = Smooth_7
+    Part_4.BottomSurface = Smooth_8
+    Part_4.Anchored = false
+    Part_4.CanCollide = false
+    Part_4.CanQuery = false
+    Part_4.CanTouch = false
+    Part_4.Massless = true
+    Part_4.CastShadow = true
+    Part_4.Parent = v5
+    local Weld_3 = Instance.new("Weld")
+    Weld_3.Part0 = v5.PrimaryPart
+    Weld_3.Part1 = Part_4
+    Weld_3.C0 = v7
+    Weld_3.Parent = Part_4
+    v7, v1, v8 = CFrame.new(0, 0.2, 1)
+    local Part_5 = Instance.new("Part")
+    Part_5.Name = "Handle"
+    Part_5.Size = Vector3.new(1.2999999523162842, 0.09000000357627869, 0.09000000357627869)
+    Part_5.Color = u29
+    Part_5.Material = v1 or Metal
+
+    if v8 then
+        Part_5.Shape = v8
+    end
+
+    local Smooth_9 = Enum.SurfaceType.Smooth
+    local Smooth_10 = Enum.SurfaceType.Smooth
+    Part_5.TopSurface = Smooth_9
+    Part_5.BottomSurface = Smooth_10
+    Part_5.Anchored = false
+    Part_5.CanCollide = false
+    Part_5.CanQuery = false
+    Part_5.CanTouch = false
+    Part_5.Massless = true
+    Part_5.CastShadow = true
+    Part_5.Parent = v5
+    local Weld_4 = Instance.new("Weld")
+    Weld_4.Part0 = v5.PrimaryPart
+    Weld_4.Part1 = Part_5
+    Weld_4.C0 = v7
+    Weld_4.Parent = Part_5
+    v4.base = v5
+    v1 = Cylinder
+    v5 = Instance.new("Model")
+    v5.Name = "M252Tube"
+    local Part_6 = Instance.new("Part")
+    Part_6.Name = "M252Tube"
+    Part_6.Size = Vector3.new(4.199999809265137, 0.47999998927116394, 0.47999998927116394)
+    Part_6.Color = u18
+    Part_6.Material = Metal or Metal
+
+    if v1 then
+        Part_6.Shape = v1
+    end
+
+    local Smooth_11 = Enum.SurfaceType.Smooth
+    local Smooth_12 = Enum.SurfaceType.Smooth
+    Part_6.TopSurface = Smooth_11
+    Part_6.BottomSurface = Smooth_12
+    Part_6.Anchored = false
+    Part_6.CanCollide = false
+    Part_6.CanQuery = false
+    Part_6.CanTouch = false
+    Part_6.Massless = true
+    Part_6.CastShadow = true
+    Part_6.Parent = v5
+    Part_6.Anchored = true
+    v5.PrimaryPart = Part_6
+    v5.Parent = a1
+    v7 = CFrame.new(2.02, 0, 0)
+    v8 = Cylinder
+    local Part_7 = Instance.new("Part")
+    Part_7.Name = "Lip"
+    Part_7.Size = Vector3.new(0.2800000011920929, 0.6000000238418579, 0.6000000238418579)
+    Part_7.Color = u24
+    Part_7.Material = Metal or Metal
+
+    if v8 then
+        Part_7.Shape = v8
+    end
+
+    local Smooth_13 = Enum.SurfaceType.Smooth
+    local Smooth_14 = Enum.SurfaceType.Smooth
+    Part_7.TopSurface = Smooth_13
+    Part_7.BottomSurface = Smooth_14
+    Part_7.Anchored = false
+    Part_7.CanCollide = false
+    Part_7.CanQuery = false
+    Part_7.CanTouch = false
+    Part_7.Massless = true
+    Part_7.CastShadow = true
+    Part_7.Parent = v5
+    local Weld_5 = Instance.new("Weld")
+    Weld_5.Part0 = v5.PrimaryPart
+    Weld_5.Part1 = Part_7
+    Weld_5.C0 = v7
+    Weld_5.Parent = Part_7
+    v7 = CFrame.new(-2.1, 0, 0)
+    v8 = Ball
+    local Part_8 = Instance.new("Part")
+    Part_8.Name = "Breech"
+    Part_8.Size = Vector3.new(0.6000000238418579, 0.6000000238418579, 0.6000000238418579)
+    Part_8.Color = u24
+    Part_8.Material = Metal or Metal
+
+    if v8 then
+        Part_8.Shape = v8
+    end
+
+    local Smooth_15 = Enum.SurfaceType.Smooth
+    local Smooth_16 = Enum.SurfaceType.Smooth
+    Part_8.TopSurface = Smooth_15
+    Part_8.BottomSurface = Smooth_16
+    Part_8.Anchored = false
+    Part_8.CanCollide = false
+    Part_8.CanQuery = false
+    Part_8.CanTouch = false
+    Part_8.Massless = true
+    Part_8.CastShadow = true
+    Part_8.Parent = v5
+    local Weld_6 = Instance.new("Weld")
+    Weld_6.Part0 = v5.PrimaryPart
+    Weld_6.Part1 = Part_8
+    Weld_6.C0 = v7
+    Weld_6.Parent = Part_8
+    v7 = CFrame.new(-1.3, 0, 0)
+    v8 = Cylinder
+    local Part_9 = Instance.new("Part")
+    Part_9.Name = "Fins"
+    Part_9.Size = Vector3.new(1.100000023841858, 0.5600000023841858, 0.5600000023841858)
+    Part_9.Color = u24
+    Part_9.Material = Metal or Metal
+
+    if v8 then
+        Part_9.Shape = v8
+    end
+
+    local Smooth_17 = Enum.SurfaceType.Smooth
+    local Smooth_18 = Enum.SurfaceType.Smooth
+    Part_9.TopSurface = Smooth_17
+    Part_9.BottomSurface = Smooth_18
+    Part_9.Anchored = false
+    Part_9.CanCollide = false
+    Part_9.CanQuery = false
+    Part_9.CanTouch = false
+    Part_9.Massless = true
+    Part_9.CastShadow = true
+    Part_9.Parent = v5
+    local Weld_7 = Instance.new("Weld")
+    Weld_7.Part0 = v5.PrimaryPart
+    Weld_7.Part1 = Part_9
+    Weld_7.C0 = v7
+    Weld_7.Parent = Part_9
+    v4.tube = v5
+    v1 = Cylinder
+    v5 = Instance.new("Model")
+    v5.Name = "M252Bipod"
+    local Part_10 = Instance.new("Part")
+    Part_10.Name = "M252Bipod"
+    Part_10.Size = Vector3.new(0.44999998807907104, 0.800000011920929, 0.800000011920929)
+    Part_10.Color = u24
+    Part_10.Material = Metal or Metal
+
+    if v1 then
+        Part_10.Shape = v1
+    end
+
+    local Smooth_19 = Enum.SurfaceType.Smooth
+    local Smooth_20 = Enum.SurfaceType.Smooth
+    Part_10.TopSurface = Smooth_19
+    Part_10.BottomSurface = Smooth_20
+    Part_10.Anchored = false
+    Part_10.CanCollide = false
+    Part_10.CanQuery = false
+    Part_10.CanTouch = false
+    Part_10.Massless = true
+    Part_10.CastShadow = true
+    Part_10.Parent = v5
+    Part_10.Anchored = true
+    v5.PrimaryPart = Part_10
+    v5.Parent = a1
+    v7, v1, v8 = CFrame.new(0, 0.25, -0.55)
+    local Part_11 = Instance.new("Part")
+    Part_11.Name = "Sight"
+    Part_11.Size = Vector3.new(0.4000000059604645, 0.3400000035762787, 0.30000001192092896)
+    Part_11.Color = u57
+    Part_11.Material = v1 or Metal
+
+    if v8 then
+        Part_11.Shape = v8
+    end
+
+    local Smooth_21 = Enum.SurfaceType.Smooth
+    local Smooth_22 = Enum.SurfaceType.Smooth
+    Part_11.TopSurface = Smooth_21
+    Part_11.BottomSurface = Smooth_22
+    Part_11.Anchored = false
+    Part_11.CanCollide = false
+    Part_11.CanQuery = false
+    Part_11.CanTouch = false
+    Part_11.Massless = true
+    Part_11.CastShadow = true
+    Part_11.Parent = v5
+    local Weld_8 = Instance.new("Weld")
+    Weld_8.Part0 = v5.PrimaryPart
+    Weld_8.Part1 = Part_11
+    Weld_8.C0 = v7
+    Weld_8.Parent = Part_11
+    v6 = Color3.fromRGB(90, 130, 110)
+    v7 = CFrame.new(-0.2, 0.3, -0.55)
+    local Glass = Enum.Material.Glass
+    local Part_12 = Instance.new("Part")
+    local v9 = Glass or Metal
+    Part_12.Name = "SightGlass"
+    Part_12.Size = Vector3.new(0.05999999865889549, 0.1599999964237213, 0.1599999964237213)
+    Part_12.Color = v6
+    Part_12.Material = v9
+    local Smooth_23 = Enum.SurfaceType.Smooth
+    local Smooth_24 = Enum.SurfaceType.Smooth
+    Part_12.TopSurface = Smooth_23
+    Part_12.BottomSurface = Smooth_24
+    Part_12.Anchored = false
+    Part_12.CanCollide = false
+    Part_12.CanQuery = false
+    Part_12.CanTouch = false
+    Part_12.Massless = true
+    Part_12.CastShadow = true
+    Part_12.Parent = v5
+    local Weld_9 = Instance.new("Weld")
+    Weld_9.Part0 = v5.PrimaryPart
+    Weld_9.Part1 = Part_12
+    Weld_9.C0 = v7
+    Weld_9.Parent = Part_12
+    v7, v1, v8 = CFrame.new(-0.15, 0.55, 0)
+    local Part_13 = Instance.new("Part")
+    Part_13.Name = "Crank"
+    Part_13.Size = Vector3.new(0.11999999731779099, 0.699999988079071, 0.11999999731779099)
+    Part_13.Color = u29
+    Part_13.Material = v1 or Metal
+
+    if v8 then
+        Part_13.Shape = v8
+    end
+
+    local Smooth_25 = Enum.SurfaceType.Smooth
+    local Smooth_26 = Enum.SurfaceType.Smooth
+    Part_13.TopSurface = Smooth_25
+    Part_13.BottomSurface = Smooth_26
+    Part_13.Anchored = false
+    Part_13.CanCollide = false
+    Part_13.CanQuery = false
+    Part_13.CanTouch = false
+    Part_13.Massless = true
+    Part_13.CastShadow = true
+    Part_13.Parent = v5
+    local Weld_10 = Instance.new("Weld")
+    Weld_10.Part0 = v5.PrimaryPart
+    Weld_10.Part1 = Part_13
+    Weld_10.C0 = v7
+    Weld_10.Parent = Part_13
+    v7 = CFrame.new(0, -0.25, 0.6)
+    v8 = Cylinder
+    local Part_14 = Instance.new("Part")
+    Part_14.Name = "Handwheel"
+    Part_14.Size = Vector3.new(0.10000000149011612, 0.5, 0.5)
+    Part_14.Color = u29
+    Part_14.Material = Metal or Metal
+
+    if v8 then
+        Part_14.Shape = v8
+    end
+
+    local Smooth_27 = Enum.SurfaceType.Smooth
+    local Smooth_28 = Enum.SurfaceType.Smooth
+    Part_14.TopSurface = Smooth_27
+    Part_14.BottomSurface = Smooth_28
+    Part_14.Anchored = false
+    Part_14.CanCollide = false
+    Part_14.CanQuery = false
+    Part_14.CanTouch = false
+    Part_14.Massless = true
+    Part_14.CastShadow = true
+    Part_14.Parent = v5
+    local Weld_11 = Instance.new("Weld")
+    Weld_11.Part0 = v5.PrimaryPart
+    Weld_11.Part1 = Part_14
+    Weld_11.C0 = v7
+    Weld_11.Parent = Part_14
+    v4.collar = v5
+    v4.legs = {}
+    local v10 = a1
+
+    for i = 1, 2 do
+        v8 = "BipodLeg" .. i
+        v5 = Instance.new("Model")
+        v5.Name = v8
+        Part_15 = Instance.new("Part")
+        Part_15.Name = v8
+        Part_15.Size = Vector3.new(0.14000000059604645, 0.14000000059604645, 2.640000104904175)
+        Part_15.Color = u24
+        Part_15.Material = Metal
+        Smooth_29 = Enum.SurfaceType.Smooth
+        Smooth_30 = Enum.SurfaceType.Smooth
+        Part_15.TopSurface = Smooth_29
+        Part_15.BottomSurface = Smooth_30
+        Part_15.Anchored = false
+        Part_15.CanCollide = false
+        Part_15.CanQuery = false
+        Part_15.CanTouch = false
+        Part_15.Massless = true
+        Part_15.CastShadow = true
+        Part_15.Parent = v5
+        Part_15.Anchored = true
+        v5.PrimaryPart = Part_15
+        v5.Parent = v10
+        v2, v3, v9 = CFrame.new(0, 0, -1.32)
+        Part_16 = Instance.new("Part")
+        Part_16.Name = "Foot"
+        Part_16.Size = Vector3.new(0.41999998688697815, 0.10000000149011612, 0.41999998688697815)
+        Part_16.Color = u29
+        Part_16.Material = v3 or Metal
+
+        if v9 then
+            Part_16.Shape = v9
+        end
+
+        Smooth_31 = Enum.SurfaceType.Smooth
+        Smooth_32 = Enum.SurfaceType.Smooth
+        Part_16.TopSurface = Smooth_31
+        Part_16.BottomSurface = Smooth_32
+        Part_16.Anchored = false
+        Part_16.CanCollide = false
+        Part_16.CanQuery = false
+        Part_16.CanTouch = false
+        Part_16.Massless = true
+        Part_16.CastShadow = true
+        Part_16.Parent = v5
+        Weld_12 = Instance.new("Weld")
+        Weld_12.Part0 = v5.PrimaryPart
+        Weld_12.Part1 = Part_16
+        Weld_12.C0 = v2
+        Weld_12.Parent = Part_16
+        v4.legs[i] = v5
+    end
+
+    local Wood = Enum.Material.Wood
+    v6 = Instance.new("Model")
+    v6.Name = "AmmoCrate"
+    local Part_17 = Instance.new("Part")
+    Part_17.Name = "AmmoCrate"
+    Part_17.Size = Vector3.new(1.399999976158142, 0.699999988079071, 0.8999999761581421)
+    Part_17.Color = u52
+    Part_17.Material = Wood or Metal
+    local Smooth_33 = Enum.SurfaceType.Smooth
+    local Smooth_34 = Enum.SurfaceType.Smooth
+    Part_17.TopSurface = Smooth_33
+    Part_17.BottomSurface = Smooth_34
+    Part_17.Anchored = false
+    Part_17.CanCollide = false
+    Part_17.CanQuery = false
+    Part_17.CanTouch = false
+    Part_17.Massless = true
+    Part_17.CastShadow = true
+    Part_17.Parent = v6
+    Part_17.Anchored = true
+    v6.PrimaryPart = Part_17
+    v6.Parent = v10
+    v1 = CFrame.new(0, 0.38, 0)
+    local Wood_2 = Enum.Material.Wood
+    local Part_18 = Instance.new("Part")
+    Part_18.Name = "Lid"
+    Part_18.Size = Vector3.new(1.4500000476837158, 0.07999999821186066, 0.949999988079071)
+    Part_18.Color = u52
+    Part_18.Material = Wood_2 or Metal
+    local Smooth_35 = Enum.SurfaceType.Smooth
+    local Smooth_36 = Enum.SurfaceType.Smooth
+    Part_18.TopSurface = Smooth_35
+    Part_18.BottomSurface = Smooth_36
+    Part_18.Anchored = false
+    Part_18.CanCollide = false
+    Part_18.CanQuery = false
+    Part_18.CanTouch = false
+    Part_18.Massless = true
+    Part_18.CastShadow = true
+    Part_18.Parent = v6
+    local Weld_13 = Instance.new("Weld")
+    Weld_13.Part0 = v6.PrimaryPart
+    Weld_13.Part1 = Part_18
+    Weld_13.C0 = v1
+    Weld_13.Parent = Part_18
+    v1 = CFrame.new(0, 0, -0.46)
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    local Part_19 = Instance.new("Part")
+    local v11 = SmoothPlastic or Metal
+    Part_19.Name = "Stencil"
+    Part_19.Size = Vector3.new(0.8999999761581421, 0.20000000298023224, 0.019999999552965164)
+    Part_19.Color = u41
+    Part_19.Material = v11
+    local Smooth_37 = Enum.SurfaceType.Smooth
+    local Smooth_38 = Enum.SurfaceType.Smooth
+    Part_19.TopSurface = Smooth_37
+    Part_19.BottomSurface = Smooth_38
+    Part_19.Anchored = false
+    Part_19.CanCollide = false
+    Part_19.CanQuery = false
+    Part_19.CanTouch = false
+    Part_19.Massless = true
+    Part_19.CastShadow = true
+    Part_19.Parent = v6
+    local Weld_14 = Instance.new("Weld")
+    Weld_14.Part0 = v6.PrimaryPart
+    Weld_14.Part1 = Part_19
+    Weld_14.C0 = v1
+    Weld_14.Parent = Part_19
+
+    for j = 0, 2 do
+        v3 = (CFrame.new(-0.95 - j % 2 * 0.42, 0.3, j * 0.3 + -0.25))
+            * CFrame.Angles(0, 0, 1.5707963267948966)
+        SmoothPlastic_2 = Enum.Material.SmoothPlastic
+        v11 = Cylinder
+        Part_20 = Instance.new("Part")
+        Part_20.Name = "Canister"
+        Part_20.Size = Vector3.new(1.2999999523162842, 0.3799999952316284, 0.3799999952316284)
+        Part_20.Color = u57
+        Part_20.Material = SmoothPlastic_2 or Metal
+
+        if v11 then
+            Part_20.Shape = v11
+        end
+
+        Smooth_39 = Enum.SurfaceType.Smooth
+        Smooth_40 = Enum.SurfaceType.Smooth
+        Part_20.TopSurface = Smooth_39
+        Part_20.BottomSurface = Smooth_40
+        Part_20.Anchored = false
+        Part_20.CanCollide = false
+        Part_20.CanQuery = false
+        Part_20.CanTouch = false
+        Part_20.Massless = true
+        Part_20.CastShadow = true
+        Part_20.Parent = v6
+        Weld_15 = Instance.new("Weld")
+        Weld_15.Part0 = v6.PrimaryPart
+        Weld_15.Part1 = Part_20
+        Weld_15.C0 = v3
+        Weld_15.Parent = Part_20
+    end
+
+    v4.crate = v6
+    v7 = round(v10, "RoundAG")
+    v1 = round(v10, "RoundAB")
+    v4.rAG = v7
+    v4.rAB = v1
+
+    return v4
+end
+
+function v2.Place(a1, a2) -- Line: 154; types: a1: userdata, a2: userdata
+    a1.PrimaryPart.CFrame = a2
+end
+
+local u75 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+
+function v2.Show(a1, a2) -- Line: 160; upvalues: u75 (val); types: a1: userdata, a2: boolean
+    if u75[a1] == a2 then
+        return
+    end
+
+    u75[a1] = a2
+
+    for i, j in a1:GetDescendants() do
+        if j:IsA("BasePart") then
+            j.LocalTransparencyModifier = if not a2 then 1 else 0
+        end
+    end
+end
+
+function v2.Band(a1, a2) -- Line: 168; upvalues: u46 (val), u41 (val); types: a1: userdata
+    local Band = a1:FindFirstChild("Band")
+    local v1 = if a2 ~= "ILLUM" then u41 else u46
+
+    if Band and Band.Color ~= v1 then
+        Band.Color = v1
+    end
+end
+
+v2.Man = man
+
+function v2.Prop(a1, a2, a3, a4, a5, a6)
+    -- Line: 82
+    -- upvalues: Metal (val)
+    -- types: a1: userdata, a2: string, a3: vector, a4: CFrame
+    local Model = Instance.new("Model")
+    Model.Name = a2
+    local Part = Instance.new("Part")
+    Part.Name = a2
+    Part.Size = a3
+    Part.Color = a4
+    Part.Material = a5 or Metal
+
+    if a6 then
+        Part.Shape = a6
+    end
+
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+    Part.Anchored = false
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Massless = true
+    Part.CastShadow = true
+    Part.Parent = Model
+    Part.Anchored = true
+    Model.PrimaryPart = Part
+    Model.Parent = a1
+
+    return Model
+end
+
+function v2.Add(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 92
+    -- upvalues: Metal (val)
+    -- types: a1: userdata, a2: string, a3: vector, a4: CFrame, a5: userdata
+    local Part = Instance.new("Part")
+    Part.Name = a2
+    Part.Size = a3
+    Part.Color = a4
+    Part.Material = a6 or Metal
+
+    if a7 then
+        Part.Shape = a7
+    end
+
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+    Part.Anchored = false
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Massless = true
+    Part.CastShadow = true
+    Part.Parent = a1
+    local Weld = Instance.new("Weld")
+    Weld.Part0 = a1.PrimaryPart
+    Weld.Part1 = Part
+    Weld.C0 = a5
+    Weld.Parent = Part
+
+    return Part
+end
+
+return v2

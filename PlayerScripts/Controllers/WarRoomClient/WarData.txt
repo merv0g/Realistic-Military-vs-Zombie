@@ -1,0 +1,183 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.WarData
+-- Decompile time: 5.36 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DivisionConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("DivisionConfig"))
+local LocalPlayer = Players.LocalPlayer
+local u30 = {Div = DivisionConfig}
+local u31 = {}
+
+local function decode(a1, a2)
+    -- Line: 15
+    -- upvalues: LocalPlayer (val), u31 (val), HttpService (val)
+    -- types: a1: string
+    local Attribute = LocalPlayer:GetAttribute(a1)
+
+    if typeof(Attribute) ~= "string" then
+        return a2
+    end
+
+    local v1 = u31[a1]
+
+    if v1 and v1.json == Attribute then
+        return v1.value
+    end
+
+    local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+
+    if not success or type(err) ~= "table" then
+        err = a2
+    end
+
+    u31[a1] = {json = Attribute, value = err}
+
+    return err
+end
+
+function u30.Funds() -- Line: 26; upvalues: LocalPlayer (val)
+    return LocalPlayer:GetAttribute("WarFunds") or 0
+end
+
+function u30.Samples() -- Line: 28; upvalues: LocalPlayer (val)
+    local leaderstats = LocalPlayer:FindFirstChild("leaderstats")
+    local ResearchSamples = leaderstats and leaderstats:FindFirstChild("ResearchSamples")
+
+    if ResearchSamples then
+        return ResearchSamples.Value
+    end
+
+    return 0
+end
+
+function u30.Tech() -- Line: 34; upvalues: decode (val)
+    local v1 = {}
+
+    for i, j in decode(
+        "DivisionTech",
+        {}
+    ) do
+        v1[j] = true
+    end
+
+    return v1
+end
+
+function u30.Hangar() -- Line: 40; upvalues: decode (val)
+    return (decode(
+        "Hangar",
+        {}
+    ))
+end
+
+function u30.Production() -- Line: 41; upvalues: decode (val)
+    return (decode(
+        "Production",
+        {}
+    ))
+end
+
+function u30.HasPass(a1) -- Line: 42; upvalues: LocalPlayer (val); types: a1: string
+    return LocalPlayer:GetAttribute("Pass_" .. a1) == true
+end
+
+function u30.Available(a1) -- Line: 45; upvalues: DivisionConfig (val), u30 (val); types: a1: string
+    if not DivisionConfig.Items[a1] then
+        return (1 / 0)
+    end
+
+    return u30.Hangar()[a1] or 0
+end
+
+function u30.Caps() -- Line: 51; upvalues: DivisionConfig (val)
+    return DivisionConfig.Slots.Air + 0, DivisionConfig.Slots.Ground + 0
+end
+
+function u30.Counts(a1) -- Line: 57; upvalues: DivisionConfig (val)
+    local v1
+    local v2 = 0
+    local v3 = 0
+
+    for i, j in a1.picks do
+        v1 = DivisionConfig.Items[j.Id]
+
+        if v1 then
+            if v1.Hangar ~= "Air" then
+                v3 = v3 + 1
+            else
+                v2 = v2 + 1
+            end
+        end
+    end
+
+    return v2, v3
+end
+
+function u30.Assigned(a1, a2) -- Line: 68; types: a2: string
+    local v1 = 0
+
+    for i, j in a1.picks do
+        if j.Id == a2 then
+            v1 = v1 + 1
+        end
+    end
+
+    return v1
+end
+
+u30.Ops = require(ReplicatedStorage.Modules.GameConfig:WaitForChild("FactoryOpsConfig"))
+
+function u30.Secs(a1) -- Line: 76
+    return (math.max(0, (tonumber(a1.DoneAt) or (1 / 0)) - (workspace:GetServerTimeNow())))
+end
+
+function u30.Left(a1) -- Line: 77; upvalues: u30 (val)
+    if (u30.Secs(a1)) <= 0 then
+        return 0
+    end
+
+    return (math.max(0, (math.floor((tonumber(a1.Ops)) or 0))))
+end
+
+function u30.LineText(a1) -- Line: 78; upvalues: u30 (val)
+    return u30.Ops.LineText(u30.Left(a1), u30.Secs(a1))
+end
+
+function u30.Frac(a1) -- Line: 79; upvalues: u30 (val)
+    return (math.clamp(math.max(1 - (u30.Left(a1)) / math.max(1, (tonumber(a1.Total)) or 1), 1 - (math.min(1, (u30.Secs(a1)) / (math.max(1, (tonumber(a1.Secs)) or 1))))), 0, 1))
+end
+
+function u30.BuildText(a1) -- Line: 80; upvalues: u30 (val); types: a1: string
+    return u30.Ops.ReadyText(a1)
+end
+
+function u30.Money(a1) -- Line: 82; types: a1: number
+    local v1, v2
+    local v3 = tostring((math.floor(a1)))
+
+    repeat
+        v1, v2 = v3:gsub("^(-?%d+)(%d%d%d)", "%1,%2")
+        v3 = v1
+    until v2 == 0
+
+    return v3
+end
+
+function u30.OnChange(a1) -- Line: 93; upvalues: LocalPlayer (val); types: a1: function
+    for i, j in {"WarFunds", "DivisionTech", "Production", "Hangar", "HangarOut", "MoabCredits", "StoreMock"} do
+        (LocalPlayer:GetAttributeChangedSignal(j)):Connect(a1)
+    end
+
+    LocalPlayer.AttributeChanged:Connect(function(a1_2) -- Line: 97; upvalues: a1 (val); types: a1_2: string
+        if a1_2:sub(1, 5) == "Pass_" then
+            a1()
+        end
+    end)
+
+    task.spawn(function() -- Line: 98; upvalues: LocalPlayer (upval), a1 (val)
+        (LocalPlayer:WaitForChild("leaderstats")):WaitForChild("ResearchSamples").Changed:Connect(a1)
+    end)
+end
+
+return u30

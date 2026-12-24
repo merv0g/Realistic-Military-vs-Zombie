@@ -1,0 +1,288 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.DivisionResearchUI.ModIcon
+-- Decompile time: 7.60 ms
+
+local Parent_3 = script.Parent.Parent.Parent
+local StoreModels = require((((Parent_3:WaitForChild("HUDController")):WaitForChild("AirWingPanel")):WaitForChild("WeaponRack")):WaitForChild("StoreModels"))
+local u31 = require(script.Parent.Parent:WaitForChild("Silhouettes"))
+local Div = (require((script.Parent.Parent:WaitForChild("WarData")))).Div
+local fromRGB = Color3.fromRGB
+local v1 = {}
+
+local function part(a1, a2, a3, a4, a5, a6) -- Line: 18; types: a1: userdata, a2: vector, a3: userdata, a4: userdata
+    local Part = Instance.new("Part")
+    Part.Shape = a5 or Enum.PartType.Block
+    Part.Size = a2
+    Part.CFrame = a3
+    Part.Color = a4
+    Part.Material = a6 or Enum.Material.SmoothPlastic
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CastShadow = false
+    Part.Parent = a1
+
+    return Part
+end
+
+local u45 = {}
+
+function u45.SHELL(a1) -- Line: 28; upvalues: fromRGB (val); types: a1: userdata
+    local Part_5, v1, v2, v3, v4
+    local v5 = CFrame.new(-1, 0, 0)
+    local v6 = fromRGB(196, 150, 70)
+    local Cylinder = Enum.PartType.Cylinder
+    local Metal = Enum.Material.Metal
+    local Part = Instance.new("Part")
+    Part.Shape = Cylinder or Enum.PartType.Block
+    Part.Size = Vector3.new(2, 1, 1)
+    Part.CFrame = v5
+    Part.Color = v6
+    Part.Material = Metal or Enum.Material.SmoothPlastic
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CastShadow = false
+    Part.Parent = a1
+    v5 = CFrame.new(-2, 0, 0)
+    v6 = fromRGB(150, 112, 52)
+    local Cylinder_2 = Enum.PartType.Cylinder
+    local Metal_2 = Enum.Material.Metal
+    local Part_2 = Instance.new("Part")
+    Part_2.Shape = Cylinder_2 or Enum.PartType.Block
+    Part_2.Size = Vector3.new(0.11999999731779099, 1.0800000429153442, 1.0800000429153442)
+    Part_2.CFrame = v5
+    Part_2.Color = v6
+    Part_2.Material = Metal_2 or Enum.Material.SmoothPlastic
+    Part_2.Anchored = true
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CastShadow = false
+    Part_2.Parent = a1
+    v5 = CFrame.new(0.3, 0, 0)
+    v6 = fromRGB(40, 42, 44)
+    local Cylinder_3 = Enum.PartType.Cylinder
+    local Part_3 = Instance.new("Part")
+    Part_3.Shape = Cylinder_3 or Enum.PartType.Block
+    Part_3.Size = Vector3.new(0.699999988079071, 0.8999999761581421, 0.8999999761581421)
+    Part_3.CFrame = v5
+    Part_3.Color = v6
+    Part_3.Material = Enum.Material.SmoothPlastic
+    Part_3.Anchored = true
+    Part_3.CanCollide = false
+    Part_3.CanQuery = false
+    Part_3.CastShadow = false
+    Part_3.Parent = a1
+    v5 = CFrame.new(1.6, 0, 0)
+    v6 = fromRGB(176, 182, 188)
+    local Cylinder_4 = Enum.PartType.Cylinder
+    local Metal_3 = Enum.Material.Metal
+    local Part_4 = Instance.new("Part")
+    Part_4.Shape = Cylinder_4 or Enum.PartType.Block
+    Part_4.Size = Vector3.new(2.200000047683716, 0.2199999988079071, 0.2199999988079071)
+    Part_4.CFrame = v5
+    Part_4.Color = v6
+    Part_4.Material = Metal_3 or Enum.Material.SmoothPlastic
+    Part_4.Anchored = true
+    Part_4.CanCollide = false
+    Part_4.CanQuery = false
+    Part_4.CastShadow = false
+    Part_4.Parent = a1
+
+    for i = 0, 3 do
+        v1 = (CFrame.Angles(i * 3.141592653589793 / 2, 0, 0)) * CFrame.new(0.75, 0.25, 0)
+        v2, v3, v4 = fromRGB(150, 156, 162)
+        Part_5 = Instance.new("Part")
+        Part_5.Shape = v3 or Enum.PartType.Block
+        Part_5.Size = Vector3.new(0.4000000059604645, 0.5, 0.03999999910593033)
+        Part_5.CFrame = v1
+        Part_5.Color = v2
+        Part_5.Material = v4 or Enum.Material.SmoothPlastic
+        Part_5.Anchored = true
+        Part_5.CanCollide = false
+        Part_5.CanQuery = false
+        Part_5.CastShadow = false
+        Part_5.Parent = v7
+    end
+end
+
+function u45.ARMOR(a1) -- Line: 35; upvalues: fromRGB (val); types: a1: userdata
+    local Cylinder, Metal_3, Part_4, v1, v2, v3, v4
+    local v5 = CFrame.new()
+    local v6 = fromRGB(108, 113, 67)
+    local Metal = Enum.Material.Metal
+    local Part = Instance.new("Part")
+    Part.Shape = Enum.PartType.Block
+    Part.Size = Vector3.new(3.4000000953674316, 2.200000047683716, 0.3499999940395355)
+    Part.CFrame = v5
+    Part.Color = v6
+    Part.Material = Metal or Enum.Material.SmoothPlastic
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CastShadow = false
+    Part.Parent = a1
+    v5 = CFrame.new(0, 0, 0.2)
+    v6 = fromRGB(124, 130, 80)
+    local Metal_2 = Enum.Material.Metal
+    local Part_2 = Instance.new("Part")
+    Part_2.Shape = Enum.PartType.Block
+    Part_2.Size = Vector3.new(3, 1.7999999523162842, 0.10000000149011612)
+    Part_2.CFrame = v5
+    Part_2.Color = v6
+    Part_2.Material = Metal_2 or Enum.Material.SmoothPlastic
+    Part_2.Anchored = true
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CastShadow = false
+    Part_2.Parent = a1
+    v5 = CFrame.new(0, -0.7, 0.26)
+    v6, v1, v2 = fromRGB(214, 172, 46)
+    local Part_3 = Instance.new("Part")
+    Part_3.Shape = v1 or Enum.PartType.Block
+    Part_3.Size = Vector3.new(3, 0.1599999964237213, 0.11999999731779099)
+    Part_3.CFrame = v5
+    Part_3.Color = v6
+    Part_3.Material = v2 or Enum.Material.SmoothPlastic
+    Part_3.Anchored = true
+    Part_3.CanCollide = false
+    Part_3.CanQuery = false
+    Part_3.CastShadow = false
+    Part_3.Parent = a1
+    v5 = {
+        Vector2.new(-1.4, 0.9),
+        Vector2.new(1.4, 0.9),
+        Vector2.new(-1.4, -0.9),
+        (Vector2.new(1.4, -0.9)),
+    }
+    v6 = nil
+    v1 = nil
+
+    for i, j in v5, v6, v1 do
+        v3 = (CFrame.new(j.X, j.Y, 0.22)) * CFrame.Angles(0, 1.5707963267948966, 0)
+        v4 = fromRGB(50, 52, 54)
+        Cylinder = Enum.PartType.Cylinder
+        Metal_3 = Enum.Material.Metal
+        Part_4 = Instance.new("Part")
+        Part_4.Shape = Cylinder or Enum.PartType.Block
+        Part_4.Size = Vector3.new(0.1599999964237213, 0.2199999988079071, 0.2199999988079071)
+        Part_4.CFrame = v3
+        Part_4.Color = v4
+        Part_4.Material = Metal_3 or Enum.Material.SmoothPlastic
+        Part_4.Anchored = true
+        Part_4.CanCollide = false
+        Part_4.CanQuery = false
+        Part_4.CastShadow = false
+        Part_4.Parent = v7
+    end
+end
+
+local function kindOf(a1) -- Line: 45; upvalues: StoreModels (val)
+    local v1 = false
+
+    if type(a1.Grant) == "string" then
+        v1 = a1.Grant:match("^Store_(.+)$")
+    end
+
+    if v1 and StoreModels.Has(v1) then
+        return v1, true
+    end
+
+    v1 = string.upper((a1.Class or "") .. " " .. (a1.Name or ""))
+
+    for i, j in {"AMMO", "ROUND", "SHELL", "APFSDS", "HEAT"} do
+        if v1:find(j, 1, true) then
+            return "SHELL", false
+        end
+    end
+
+    for k, n in {"ARMOR", "ARMOUR", "PLATE"} do
+        if v1:find(n, 1, true) then
+            return "ARMOR", false
+        end
+    end
+
+    return nil, false
+end
+
+function v1.Draw(a1, a2, a3, a4)
+    -- Line: 54
+    -- upvalues: Div (val), kindOf (val), fromRGB (val), u31 (val), StoreModels (val), u45 (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: string?
+    local v1, v2, v3
+    local v4 = Div.Nodes[a2]
+    local v5, v6 = kindOf(
+        v4 or {}
+    )
+    a1.BackgroundColor3 = (Color3.new(1, 1, 1))
+    a1.BackgroundTransparency = 0
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 4)
+    UICorner.Parent = a1
+    local UIGradient = Instance.new("UIGradient")
+    UIGradient.Color = (ColorSequence.new(fromRGB(58, 64, 72), fromRGB(20, 22, 26)))
+    UIGradient.Rotation = 90
+    UIGradient.Parent = a1
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    UIStroke.Color = a3
+    UIStroke.Thickness = 1
+    UIStroke.Transparency = 0.55
+    UIStroke.Parent = a1
+
+    if not v5 then
+        local Frame = Instance.new("Frame")
+        v3 = UDim2.fromScale(0.76, 0.76)
+        v1 = UDim2.fromScale(0.12, 0.12)
+        Frame.BackgroundTransparency = 1
+        Frame.Size = v3
+        Frame.Position = v1
+        Frame.Parent = a1
+
+        return {flat = u31.Draw(Frame, v4 and v4.Icon, a3)}
+    end
+
+    if not v6 then
+        v2 = Instance.new("Model")
+        u45[v5](v2)
+
+        v2.WorldPivot = CFrame.new()
+        v2:PivotTo((CFrame.Angles(0, -0.45, 0)) * (CFrame.Angles(0, 0, if v5 ~= "ARMOR" then 0.34 else 0)))
+    else
+        v2 = StoreModels.Make(v5)
+    end
+
+    v6 = Instance.new("ViewportFrame")
+    v1 = UDim2.fromScale(1, 1)
+    v6.Name = "Model"
+    v6.Size = v1
+    v6.BackgroundTransparency = 1
+    v6.Active = false
+    v3 = fromRGB(150, 152, 160)
+    v1 = fromRGB(255, 248, 236)
+    v6.Ambient = v3
+    v6.LightColor = v1
+    v6.LightDirection = Vector3.new(-0.4000000059604645, -1, -0.6000000238418579)
+    v5 = Instance.new("Camera")
+    v5.FieldOfView = 30
+    local BoundingBox, BoundingBox_2 = v2:GetBoundingBox()
+    v4 = math.max(BoundingBox_2.X, BoundingBox_2.Y * 1.7, BoundingBox_2.Z) * 0.5
+        / 0.2679491924311227
+        * 1.05
+        + BoundingBox_2.Z * 0.5
+    v5.CFrame = CFrame.lookAt(BoundingBox.Position + Vector3.new(0.6000000238418579, 1.600000023841858, 6.400000095367432).Unit * v4, BoundingBox.Position)
+    v5.Parent = v6
+    v6.CurrentCamera = v5
+    v2.Parent = v6
+    local v7 = if a4 ~= "planned" then
+        if a4 ~= "locked" then Color3.new(1, 1, 1) else fromRGB(140, 140, 140)
+    else
+        fromRGB(34, 36, 40)
+    v6.ImageColor3 = v7
+    v6.Parent = a1
+
+    return {vp = v6}
+end
+
+v1.KindOf = kindOf
+
+return v1

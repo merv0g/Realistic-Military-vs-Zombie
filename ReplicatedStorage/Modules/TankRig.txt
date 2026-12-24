@@ -1,0 +1,77 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.TankRig
+-- Decompile time: 2.31 ms
+
+local u0 = {}
+
+local function rig(a1, a2) -- Line: 12; types: a1: string
+    local Assets = (game:GetService("ReplicatedStorage")):WaitForChild("Assets", 10)
+    local Units = Assets and Assets:WaitForChild("Units", 10)
+    local v1 = Units and Units:WaitForChild("AbramsTank", 10)
+    local Attribute = v1 and v1:GetAttribute(a1)
+
+    if (typeof(Attribute)) == typeof(a2) then
+        return Attribute
+    end
+
+    return a2
+end
+
+u0.RING = CFrame.new((rig("RigRing", (Vector3.new(0, 1.5, -1.6799999475479126)))))
+u0.TURRET_CENTER = CFrame.new((rig("RigTurretCenter", (Vector3.new(0, 1.3600000143051147, -0.6100000143051147)))))
+u0.TRUNNION = CFrame.new((rig("RigTrunnion", (Vector3.new(0, 1.3600000143051147, -3.9200000762939453)))))
+u0.BARREL = rig("RigBarrel", 12.06)
+u0.COAX_OFFSET = rig("RigCoax", (Vector3.new(0.8700000047683716, 0.28999999165534973, 10.350000381469727)))
+u0.MG_UP = rig("RigMgUp", 1.27)
+u0.MG_REACH = rig("RigMgReach", 7.15)
+u0.MIN_PITCH = -0.15707963267948966
+u0.MAX_PITCH = 0.3490658503988659
+u0.TURRET_RATE = 0.3141592653589793
+u0.AI_TURRET_RATE = 0.6981317007977318
+u0.COAX_CONE = 0.20943951023931956
+u0.TOP_MG_RATE = 1.2217304763960306
+u0.GUN_RATE = 0.6108652381980153
+u0.SHELL_SPEED = 520
+
+function u0.Wrap(a1) -- Line: 38; types: a1: number
+    return (a1 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+end
+
+function u0.Approach(a1, a2, a3) -- Line: 43; upvalues: u0 (val); types: a1: number, a2: number, a3: number
+    return u0.Wrap(a1 + math.clamp(u0.Wrap(a2 - a1), -a3, a3))
+end
+
+function u0.Ring(a1, a2) -- Line: 48; upvalues: u0 (val); types: a1: userdata, a2: number
+    return a1 * u0.RING * CFrame.Angles(0, a2, 0)
+end
+
+function u0.Muzzle(a1, a2, a3) -- Line: 52; upvalues: u0 (val); types: a1: userdata, a2: number, a3: number
+    return (u0.Ring(a1, a2)) * u0.TRUNNION * CFrame.Angles(a3, 0, 0)
+        * CFrame.new(0, 0, -u0.BARREL)
+end
+
+function u0.AimAngles(a1, a2) -- Line: 57; upvalues: u0 (val); types: a1: userdata, a2: vector
+    local v1 = a1 * u0.RING
+    local v2 = v1:PointToObjectSpace(a2)
+    local v3 = math.atan2(-v2.X, -v2.Z)
+    v1 = (v1 * CFrame.Angles(0, v3, 0) * u0.TRUNNION):PointToObjectSpace(a2)
+
+    return v3,
+        (math.clamp(math.atan2(v1.Y, (math.max(-v1.Z, 0.1))), u0.MIN_PITCH, u0.MAX_PITCH))
+end
+
+function u0.Pose(a1, a2, a3) -- Line: 68; types: a1: userdata, a2: number, a3: number
+    local PrimaryPart = a1.PrimaryPart
+    local TurretMotor = PrimaryPart and PrimaryPart:FindFirstChild("TurretMotor")
+    local v1 = a1:FindFirstChild("Turret")
+    local GunMotor = v1 and v1:FindFirstChild("GunMotor")
+
+    if TurretMotor then
+        TurretMotor.Transform = CFrame.Angles(0, a2, 0)
+    end
+
+    if GunMotor then
+        GunMotor.Transform = CFrame.Angles(a3, 0, 0)
+    end
+end
+
+return u0

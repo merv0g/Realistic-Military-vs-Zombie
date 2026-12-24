@@ -1,0 +1,796 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.JetPilotController.Weapons
+-- Decompile time: 22.11 ms
+
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Modules = ReplicatedStorage:WaitForChild("Modules")
+local JetStoresConfig = require((Modules:WaitForChild("GameConfig")):WaitForChild("JetStoresConfig"))
+local LZRules = require(Modules:WaitForChild("LZRules"))
+local u48 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("JetWeaponRequest")
+local Stores = JetStoresConfig.Stores
+local u50 = {
+    Enum.KeyCode.One,
+    Enum.KeyCode.Two,
+    Enum.KeyCode.Three,
+    Enum.KeyCode.Four,
+    Enum.KeyCode.Five,
+    Enum.KeyCode.Six,
+    Enum.KeyCode.Seven,
+    Enum.KeyCode.Eight,
+}
+local u59 = {
+    Enum.KeyCode.KeypadOne,
+    Enum.KeyCode.KeypadTwo,
+    Enum.KeyCode.KeypadThree,
+    Enum.KeyCode.KeypadFour,
+    Enum.KeyCode.KeypadFive,
+    Enum.KeyCode.KeypadSix,
+    Enum.KeyCode.KeypadSeven,
+    Enum.KeyCode.KeypadEight,
+}
+local u68 = {Bomb = 1.25, Rocket = 0.35, Missile = 1.5, HARM = 1.5}
+local u74 = Color3.fromRGB(110, 255, 140)
+local u80 = Color3.fromRGB(255, 200, 70)
+local u85 = Color3.fromRGB(95, 104, 98)
+local u90 = CFrame.new(0, -10000, 0)
+local u91 = {}
+local u92 = nil
+local u93 = {}
+local u94 = nil
+local u95 = 0
+local u96 = 1
+local u97 = nil
+local u98 = {}
+local u99 = nil
+local u100 = nil
+local u102 = RaycastParams.new()
+u102.FilterType = Enum.RaycastFilterType.Exclude
+
+local function keyOf(a1) -- Line: 45; types: a1: table
+    return a1.kind .. ":" .. a1.id
+end
+
+local function decode(a1, a2) -- Line: 47; upvalues: HttpService (val); types: a1: userdata, a2: string
+    local success, err = pcall(function() -- Line: 48; upvalues: HttpService (upval), a1 (val), a2 (val)
+        return HttpService:JSONDecode((a1:GetAttribute(a2)))
+    end)
+
+    if success and type(err) == "table" then
+        return err
+    end
+
+    return {}
+end
+
+local function scan(a1) -- Line: 53; upvalues: Stores (val), decode (val), u93 (ref), u50 (val); types: a1: userdata
+    local n, v1
+    local u106 = {}
+    local u109 = {}
+
+    local function add(a1, a2, a3)
+        -- Line: 56
+        -- upvalues: Stores (upval), u106 (val), u109 (val)
+        -- types: a1: string, a3: number
+        if type(a2) == "string" and Stores[a2] and not (a3 <= 0) then
+            local v1 = a1 .. ":" .. a2
+
+            if u106[v1] then
+                local v2 = u106[v1]
+                v2.n = v2.n + a3
+
+                return
+            end
+
+            u106[v1] = {kind = a1, id = a2, name = Stores[a2].Short, n = a3}
+            table.insert(u109, u106[v1])
+        end
+    end
+
+    for i, j in decode(a1, "BombQueue") do
+        add("Bomb", j, 1)
+    end
+
+    add("Rocket", a1:GetAttribute("RocketStore") or "ZUNI", a1:GetAttribute("Rockets") or 0)
+
+    for k, n2 in decode(a1, "MissileQueue") do
+        add("Missile", n2, 1)
+    end
+
+    add("HARM", "AGM88", a1:GetAttribute("HARMs") or 0)
+
+    local v2 = nil
+    local v3 = nil
+
+    for m, i5 in u93, v2, v3 do
+        v1 = u106[i5.kind .. ":" .. i5.id]
+        n = if not v1 then 0 else v1.n
+        i5.n = n
+        u106[i5.kind .. ":" .. i5.id] = nil
+    end
+
+    for i6, i7 in u109 do
+        if u106[i7.kind .. ":" .. i7.id] and #u93 < #u50 then
+            table.insert(u93, i7)
+        end
+    end
+end
+
+local function selected() -- Line: 75; upvalues: u93 (ref), u94 (ref)
+    for i, j in u93 do
+        if j.kind .. ":" .. j.id == u94 then
+            return j
+        end
+    end
+
+    return nil
+end
+
+local function pickFirst() -- Line: 80; upvalues: u93 (ref), u94 (ref)
+    local v1 = u93
+    local v2 = nil
+
+    for i, j in v1, v2 do
+        if 0 < j.n then
+            u94 = j.kind .. ":" .. j.id
+            return
+        end
+    end
+
+    if not u93[1] then
+        v1 = nil
+    else
+        v2 = u93[1]
+        v1 = v2.kind .. ":" .. v2.id
+    end
+
+    u94 = v1
+end
+
+local function paint() -- Line: 85; upvalues: u93 (ref), u94 (ref), u98 (val), u85 (val), u74 (val), u97 (ref)
+    local name, v1, v2, v3, v4
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in u93, v5, v6 do
+        if j.kind .. ":" .. j.id == u94 then
+            v5 = nil
+            v6 = nil
+
+            for k, n2 in u98, v5, v6 do
+                v2 = u93[k]
+                v3 = v2 ~= nil
+                n2.Visible = v3
+
+                if v2 then
+                    v3 = v2 == j
+                    name = v2.name
+                    v1 = if v2.kind ~= "HARM" then tostring(v2.n) else v2.n .. " AUTO"
+                    n2.Text = ("%d  %s  %s"):format(k, name, v1)
+                    v4 = if not (v2.n <= 0) then
+                        if not v3 then u74 else Color3.new(0.05, 0.08, 0.05)
+                    else
+                        u85
+                    n2.TextColor3 = v4
+                    v4 = if not v3 then
+                        if not v3 then Color3.fromRGB(12, 22, 16) else Color3.fromRGB(46, 52, 48)
+                    else
+                        if not (0 < v2.n) then
+                            if not v3 then
+                                Color3.fromRGB(12, 22, 16)
+                            else
+                                Color3.fromRGB(46, 52, 48)
+                        else
+                            u74
+                    n2.BackgroundColor3 = v4
+                    n2.BackgroundTransparency = if not v3 then 0.3 else 0.05
+                end
+            end
+
+            u97.Visible = #u93 > 0
+
+            return
+        end
+    end
+
+    v5 = nil
+    v6 = nil
+
+    for m, i5 in u98, v5, v6 do
+        v2 = u93[m]
+        v3 = v2 ~= nil
+        i5.Visible = v3
+
+        if v2 then
+            v3 = v2 == nil
+            name = v2.name
+            v1 = if v2.kind ~= "HARM" then tostring(v2.n) else v2.n .. " AUTO"
+            i5.Text = ("%d  %s  %s"):format(m, name, v1)
+            v4 = if not (v2.n <= 0) then
+                if not v3 then u74 else Color3.new(0.05, 0.08, 0.05)
+            else
+                u85
+            i5.TextColor3 = v4
+            v4 = if not v3 then
+                if not v3 then Color3.fromRGB(12, 22, 16) else Color3.fromRGB(46, 52, 48)
+            else
+                if not (0 < v2.n) then
+                    if not v3 then Color3.fromRGB(12, 22, 16) else Color3.fromRGB(46, 52, 48)
+                else
+                    u74
+            i5.BackgroundColor3 = v4
+            i5.BackgroundTransparency = if not v3 then 0.3 else 0.05
+        end
+    end
+
+    u97.Visible = #u93 > 0
+end
+
+function u91.Fire(a1, a2)
+    -- Line: 101
+    -- upvalues: u93 (ref), u94 (ref), u95 (ref), u68 (val), u48 (val)
+    -- types: a1: userdata, a2: number
+    local CFrame_2, v1
+
+    for i, j in u93 do
+        if j.kind .. ":" .. j.id == u94 then
+            v1 = j
+
+            if v1 and not (v1.n <= 0) and not (os.clock() < u95) then
+                u95 = os.clock() + u68[v1.kind]
+
+                if v1.kind == "Bomb" then
+                    CFrame_2 = a1.CFrame
+                    u48:FireServer("Bomb", CFrame_2.Position - CFrame_2.UpVector * 2, CFrame_2.LookVector * a2, v1.id)
+
+                    return
+                end
+
+                if v1.kind == "Missile" then
+                    u48:FireServer("Missile", v1.id)
+                    return
+                end
+
+                u48:FireServer(v1.kind)
+
+                return
+            end
+
+            return
+        end
+    end
+
+    v1 = nil
+
+    if v1 and not (v1.n <= 0) and not (os.clock() < u95) then
+        u95 = os.clock() + u68[v1.kind]
+
+        if v1.kind == "Bomb" then
+            CFrame_2 = a1.CFrame
+            u48:FireServer("Bomb", CFrame_2.Position - CFrame_2.UpVector * 2, CFrame_2.LookVector * a2, v1.id)
+
+            return
+        end
+
+        if v1.kind == "Missile" then
+            u48:FireServer("Missile", v1.id)
+            return
+        end
+
+        u48:FireServer(v1.kind)
+    end
+end
+
+function u91.ReadyIn() -- Line: 115; upvalues: u95 (ref)
+    return (math.max(0, u95 - (os.clock())))
+end
+
+function u91.Hide() -- Line: 117; upvalues: u92 (ref), u93 (ref), u94 (ref), u97 (ref), u99 (ref), u90 (val)
+    if u92 then
+        u92:SetAttribute("PilotWeapon", nil)
+        u92:SetAttribute("PilotWeaponText", nil)
+    end
+
+    u92 = nil
+    u93 = {}
+    u94 = nil
+    u97.Visible = false
+    u99.CFrame = u90
+end
+
+function u91.Step(a1, a2, a3)
+    -- Line: 125
+    -- upvalues: u92 (ref), u91 (val), u96 (ref), scan (val), u93 (ref), u94 (ref), pickFirst (val), paint (val)
+    -- upvalues: u99 (ref), u90 (val), u102 (val), LZRules (val), Stores (val), u80 (val), u74 (val), u100 (ref)
+    -- types: a1: userdata, a2: userdata, a3: number
+    local CFrame_2, v1, v2, v3
+
+    if u92 ~= a1 then
+        u91.Hide()
+
+        u92 = a1
+        u96 = 1
+    end
+
+    u96 = u96 + a3
+
+    if u96 >= 0.2 then
+        u96 = 0
+        scan(a1)
+
+        v2 = nil
+        v3 = nil
+
+        for i, j in u93, v2, v3 do
+            if j.kind .. ":" .. j.id == u94 then
+                if not j then
+                    pickFirst()
+                end
+
+                paint()
+
+                v2 = nil
+                v3 = nil
+
+                for k, n2 in u93, v2, v3 do
+                    if n2.kind .. ":" .. n2.id == u94 then
+                        v1 = n2
+                        a1:SetAttribute("PilotWeapon", if not v1 then "None" else if not (0 < v1.n) then "None" else v1.kind)
+                        a1:SetAttribute("PilotWeaponText", if not v1 or v1.kind ~= "Bomb" then if not v1 then "" else v1.name else ("%s x%d RIPPLE"):format(v1.name, (math.min(3, v1.n))))
+
+                        v2 = nil
+                        v3 = nil
+
+                        for m, i5 in u93, v2, v3 do
+                            if i5.kind .. ":" .. i5.id == u94 then
+                                v1 = i5
+
+                                if v1 and not (v1.n <= 0) then
+                                    if v1.kind ~= "Rocket" and v1.kind ~= "Missile" then
+                                        u99.CFrame = u90
+                                        return
+                                    end
+
+                                    u102.FilterDescendantsInstances = LZRules.RuntimeExclude()
+                                    CFrame_2 = a2.CFrame
+                                    v2 = Stores[v1.id].Range or 1000
+                                    v3 = workspace:Raycast(CFrame_2.Position, CFrame_2.LookVector * v2, u102)
+
+                                    if not v3 then
+                                        u99.CFrame = u90
+                                        return
+                                    end
+
+                                    v2 = if v1.kind ~= "Missile" then 8 else 26
+                                    u99.Size = Vector3.new(0.2, v2, v2)
+                                    u99.Color = if v1.kind ~= "Missile" then u74 else u80
+                                    v2 = v3.Position + v3.Normal * 0.3
+                                    u99.CFrame = (CFrame.new(v2, v2 + v3.Normal))
+                                        * CFrame.Angles(0, 1.5707963267948966, 0)
+                                    u100.Text = ("%s  %d"):format(if v1.kind ~= "Missile" then v1.name else v1.name .. " LOCK", (math.floor((v3.Position - CFrame_2.Position).Magnitude)))
+                                    u100.TextColor3 = u99.Color
+
+                                    return
+                                end
+
+                                u99.CFrame = u90
+
+                                return
+                            end
+                        end
+
+                        v1 = nil
+
+                        if v1 and not (v1.n <= 0) then
+                            if v1.kind ~= "Rocket" and v1.kind ~= "Missile" then
+                                u99.CFrame = u90
+                                return
+                            end
+
+                            u102.FilterDescendantsInstances = LZRules.RuntimeExclude()
+                            CFrame_2 = a2.CFrame
+                            v2 = Stores[v1.id].Range or 1000
+                            v3 = workspace:Raycast(CFrame_2.Position, CFrame_2.LookVector * v2, u102)
+
+                            if not v3 then
+                                u99.CFrame = u90
+                                return
+                            end
+
+                            v2 = if v1.kind ~= "Missile" then 8 else 26
+                            u99.Size = Vector3.new(0.2, v2, v2)
+                            u99.Color = if v1.kind ~= "Missile" then u74 else u80
+                            v2 = v3.Position + v3.Normal * 0.3
+                            u99.CFrame = (CFrame.new(v2, v2 + v3.Normal))
+                                * CFrame.Angles(0, 1.5707963267948966, 0)
+                            u100.Text = ("%s  %d"):format(if v1.kind ~= "Missile" then v1.name else v1.name .. " LOCK", (math.floor((v3.Position - CFrame_2.Position).Magnitude)))
+                            u100.TextColor3 = u99.Color
+
+                            return
+                        end
+
+                        u99.CFrame = u90
+
+                        return
+                    end
+                end
+
+                v1 = nil
+                a1:SetAttribute("PilotWeapon", if not v1 then "None" else if not (0 < v1.n) then "None" else v1.kind)
+                a1:SetAttribute("PilotWeaponText", if not v1 or v1.kind ~= "Bomb" then if not v1 then "" else v1.name else ("%s x%d RIPPLE"):format(v1.name, (math.min(3, v1.n))))
+
+                v2 = nil
+                v3 = nil
+
+                for i6, i7 in u93, v2, v3 do
+                    if i7.kind .. ":" .. i7.id == u94 then
+                        v1 = i7
+
+                        if v1 and not (v1.n <= 0) then
+                            if v1.kind ~= "Rocket" and v1.kind ~= "Missile" then
+                                u99.CFrame = u90
+                                return
+                            end
+
+                            u102.FilterDescendantsInstances = LZRules.RuntimeExclude()
+                            CFrame_2 = a2.CFrame
+                            v2 = Stores[v1.id].Range or 1000
+                            v3 = workspace:Raycast(CFrame_2.Position, CFrame_2.LookVector * v2, u102)
+
+                            if not v3 then
+                                u99.CFrame = u90
+                                return
+                            end
+
+                            v2 = if v1.kind ~= "Missile" then 8 else 26
+                            u99.Size = Vector3.new(0.2, v2, v2)
+                            u99.Color = if v1.kind ~= "Missile" then u74 else u80
+                            v2 = v3.Position + v3.Normal * 0.3
+                            u99.CFrame = (CFrame.new(v2, v2 + v3.Normal))
+                                * CFrame.Angles(0, 1.5707963267948966, 0)
+                            u100.Text = ("%s  %d"):format(if v1.kind ~= "Missile" then v1.name else v1.name .. " LOCK", (math.floor((v3.Position - CFrame_2.Position).Magnitude)))
+                            u100.TextColor3 = u99.Color
+
+                            return
+                        end
+
+                        u99.CFrame = u90
+
+                        return
+                    end
+                end
+
+                v1 = nil
+
+                if v1 and not (v1.n <= 0) then
+                    if v1.kind ~= "Rocket" and v1.kind ~= "Missile" then
+                        u99.CFrame = u90
+                        return
+                    end
+
+                    u102.FilterDescendantsInstances = LZRules.RuntimeExclude()
+                    CFrame_2 = a2.CFrame
+                    v2 = Stores[v1.id].Range or 1000
+                    v3 = workspace:Raycast(CFrame_2.Position, CFrame_2.LookVector * v2, u102)
+
+                    if not v3 then
+                        u99.CFrame = u90
+                        return
+                    end
+
+                    v2 = if v1.kind ~= "Missile" then 8 else 26
+                    u99.Size = Vector3.new(0.2, v2, v2)
+                    u99.Color = if v1.kind ~= "Missile" then u74 else u80
+                    v2 = v3.Position + v3.Normal * 0.3
+                    u99.CFrame = (CFrame.new(v2, v2 + v3.Normal))
+                        * CFrame.Angles(0, 1.5707963267948966, 0)
+                    u100.Text = ("%s  %d"):format(if v1.kind ~= "Missile" then v1.name else v1.name .. " LOCK", (math.floor((v3.Position - CFrame_2.Position).Magnitude)))
+                    u100.TextColor3 = u99.Color
+
+                    return
+                end
+
+                u99.CFrame = u90
+
+                return
+            end
+        end
+
+        if true then
+            pickFirst()
+        end
+
+        paint()
+
+        v2 = nil
+        v3 = nil
+
+        for i8, i9 in u93, v2, v3 do
+            if i9.kind .. ":" .. i9.id == u94 then
+                v1 = i9
+                a1:SetAttribute("PilotWeapon", if not v1 then "None" else if not (0 < v1.n) then "None" else v1.kind)
+                a1:SetAttribute("PilotWeaponText", if not v1 or v1.kind ~= "Bomb" then if not v1 then "" else v1.name else ("%s x%d RIPPLE"):format(v1.name, (math.min(3, v1.n))))
+
+                v2 = nil
+                v3 = nil
+
+                for i10, i11 in u93, v2, v3 do
+                    if i11.kind .. ":" .. i11.id == u94 then
+                        v1 = i11
+
+                        if v1 and not (v1.n <= 0) then
+                            if v1.kind ~= "Rocket" and v1.kind ~= "Missile" then
+                                u99.CFrame = u90
+                                return
+                            end
+
+                            u102.FilterDescendantsInstances = LZRules.RuntimeExclude()
+                            CFrame_2 = a2.CFrame
+                            v2 = Stores[v1.id].Range or 1000
+                            v3 = workspace:Raycast(CFrame_2.Position, CFrame_2.LookVector * v2, u102)
+
+                            if not v3 then
+                                u99.CFrame = u90
+                                return
+                            end
+
+                            v2 = if v1.kind ~= "Missile" then 8 else 26
+                            u99.Size = Vector3.new(0.2, v2, v2)
+                            u99.Color = if v1.kind ~= "Missile" then u74 else u80
+                            v2 = v3.Position + v3.Normal * 0.3
+                            u99.CFrame = (CFrame.new(v2, v2 + v3.Normal))
+                                * CFrame.Angles(0, 1.5707963267948966, 0)
+                            u100.Text = ("%s  %d"):format(if v1.kind ~= "Missile" then v1.name else v1.name .. " LOCK", (math.floor((v3.Position - CFrame_2.Position).Magnitude)))
+                            u100.TextColor3 = u99.Color
+
+                            return
+                        end
+
+                        u99.CFrame = u90
+
+                        return
+                    end
+                end
+
+                v1 = nil
+
+                if v1 and not (v1.n <= 0) then
+                    if v1.kind ~= "Rocket" and v1.kind ~= "Missile" then
+                        u99.CFrame = u90
+                        return
+                    end
+
+                    u102.FilterDescendantsInstances = LZRules.RuntimeExclude()
+                    CFrame_2 = a2.CFrame
+                    v2 = Stores[v1.id].Range or 1000
+                    v3 = workspace:Raycast(CFrame_2.Position, CFrame_2.LookVector * v2, u102)
+
+                    if not v3 then
+                        u99.CFrame = u90
+                        return
+                    end
+
+                    v2 = if v1.kind ~= "Missile" then 8 else 26
+                    u99.Size = Vector3.new(0.2, v2, v2)
+                    u99.Color = if v1.kind ~= "Missile" then u74 else u80
+                    v2 = v3.Position + v3.Normal * 0.3
+                    u99.CFrame = (CFrame.new(v2, v2 + v3.Normal))
+                        * CFrame.Angles(0, 1.5707963267948966, 0)
+                    u100.Text = ("%s  %d"):format(if v1.kind ~= "Missile" then v1.name else v1.name .. " LOCK", (math.floor((v3.Position - CFrame_2.Position).Magnitude)))
+                    u100.TextColor3 = u99.Color
+
+                    return
+                end
+
+                u99.CFrame = u90
+
+                return
+            end
+        end
+
+        v1 = nil
+        a1:SetAttribute("PilotWeapon", if not v1 then "None" else if not (0 < v1.n) then "None" else v1.kind)
+        a1:SetAttribute("PilotWeaponText", if not v1 or v1.kind ~= "Bomb" then if not v1 then "" else v1.name else ("%s x%d RIPPLE"):format(v1.name, (math.min(3, v1.n))))
+    end
+
+    v2 = nil
+    v3 = nil
+
+    for i12, i13 in u93, v2, v3 do
+        if i13.kind .. ":" .. i13.id == u94 then
+            v1 = i13
+
+            if v1 and not (v1.n <= 0) then
+                if v1.kind ~= "Rocket" and v1.kind ~= "Missile" then
+                    u99.CFrame = u90
+                    return
+                end
+
+                u102.FilterDescendantsInstances = LZRules.RuntimeExclude()
+                CFrame_2 = a2.CFrame
+                v2 = Stores[v1.id].Range or 1000
+                v3 = workspace:Raycast(CFrame_2.Position, CFrame_2.LookVector * v2, u102)
+
+                if not v3 then
+                    u99.CFrame = u90
+                    return
+                end
+
+                v2 = if v1.kind ~= "Missile" then 8 else 26
+                u99.Size = Vector3.new(0.2, v2, v2)
+                u99.Color = if v1.kind ~= "Missile" then u74 else u80
+                v2 = v3.Position + v3.Normal * 0.3
+                u99.CFrame = (CFrame.new(v2, v2 + v3.Normal))
+                    * CFrame.Angles(0, 1.5707963267948966, 0)
+                u100.Text = ("%s  %d"):format(if v1.kind ~= "Missile" then v1.name else v1.name .. " LOCK", (math.floor((v3.Position - CFrame_2.Position).Magnitude)))
+                u100.TextColor3 = u99.Color
+
+                return
+            end
+
+            u99.CFrame = u90
+
+            return
+        end
+    end
+
+    v1 = nil
+
+    if v1 and not (v1.n <= 0) then
+        if v1.kind ~= "Rocket" and v1.kind ~= "Missile" then
+            u99.CFrame = u90
+            return
+        end
+
+        u102.FilterDescendantsInstances = LZRules.RuntimeExclude()
+        CFrame_2 = a2.CFrame
+        v2 = Stores[v1.id].Range or 1000
+        v3 = workspace:Raycast(CFrame_2.Position, CFrame_2.LookVector * v2, u102)
+
+        if not v3 then
+            u99.CFrame = u90
+            return
+        end
+
+        v2 = if v1.kind ~= "Missile" then 8 else 26
+        u99.Size = Vector3.new(0.2, v2, v2)
+        u99.Color = if v1.kind ~= "Missile" then u74 else u80
+        v2 = v3.Position + v3.Normal * 0.3
+        u99.CFrame = (CFrame.new(v2, v2 + v3.Normal))
+            * CFrame.Angles(0, 1.5707963267948966, 0)
+        u100.Text = ("%s  %d"):format(if v1.kind ~= "Missile" then v1.name else v1.name .. " LOCK", (math.floor((v3.Position - CFrame_2.Position).Magnitude)))
+        u100.TextColor3 = u99.Color
+
+        return
+    end
+
+    u99.CFrame = u90
+end
+
+function u91.Init()
+    -- Line: 159
+    -- upvalues: u97 (ref), u50 (val), u98 (val), Players (val), u99 (ref), u90 (val), u100 (ref)
+    -- upvalues: UserInputService (val), u92 (ref), u59 (val), u93 (ref), u94 (ref), paint (val), u96 (ref)
+    local UICorner
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "JetWeaponBar"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 6
+    ScreenGui.IgnoreGuiInset = true
+    u97 = Instance.new("Frame")
+    local v1 = u97
+    local v2 = u97
+    local v3 = u97
+    local v4 = Vector2.new(0.5, 1)
+    v1.Name = "Bar"
+    v2.BackgroundTransparency = 1
+    v3.AnchorPoint = v4
+    v1 = u97
+    v2 = u97
+    v3 = u97
+    local v5 = UDim2.new(0.5, 0, 1, -226)
+    local v6 = UDim2.fromOffset(980, 30)
+    v1.Position = v5
+    v2.Size = v6
+    v3.Visible = false
+    u97.Parent = ScreenGui
+    local UIListLayout = Instance.new("UIListLayout")
+    local Horizontal = Enum.FillDirection.Horizontal
+    local Center = Enum.HorizontalAlignment.Center
+    v5 = UDim.new(0, 6)
+    UIListLayout.FillDirection = Horizontal
+    UIListLayout.HorizontalAlignment = Center
+    UIListLayout.Padding = v5
+    UIListLayout.Parent = u97
+    v2 = #u50
+
+    for i = 1, v2 do
+        v1 = Instance.new("TextLabel")
+        v6 = "W" .. i
+        v4 = UDim2.fromOffset(116, 30)
+        v1.Name = v6
+        v1.LayoutOrder = i
+        v1.Size = v4
+        v1.Visible = false
+        v1.Font = Enum.Font.GothamBold
+        v1.TextSize = 13
+        v1.BorderSizePixel = 0
+        v1.Parent = u97
+        UICorner = Instance.new("UICorner")
+        UICorner.CornerRadius = UDim.new(0, 4)
+        UICorner.Parent = v1
+        u98[i] = v1
+    end
+
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+    u99 = Instance.new("Part")
+    v2 = u99
+    v3 = u99
+    v5 = u99
+    v6 = u99
+    local Cylinder = Enum.PartType.Cylinder
+    local Neon = Enum.Material.Neon
+    v2.Name = "WeaponReticle"
+    v3.Shape = Cylinder
+    v5.Material = Neon
+    v6.Transparency = 0.4
+    v3 = u99
+    v5 = u99
+    v6 = u99
+    v4 = u99
+    u99.Anchored = true
+    v3.CanCollide = false
+    v5.CanQuery = false
+    v6.CanTouch = false
+    v4.CastShadow = false
+    v3 = u99
+    u99.Size = Vector3.new(0.20000000298023224, 8, 8)
+    v3.CFrame = u90
+    v2 = u99
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    v2.Parent = ClientFX
+    local v7 = Instance.new("BillboardGui")
+    v7.Size = (UDim2.fromOffset(160, 24))
+    v7.StudsOffsetWorldSpace = Vector3.new(0, 6, 0)
+    v7.AlwaysOnTop = true
+    v7.MaxDistance = 3000
+    v7.LightInfluence = 0
+    v7.Parent = u99
+    u100 = Instance.new("TextLabel")
+    v2 = u100
+    v3 = u100
+    v5 = u100
+    v6 = u100
+    v4 = u100
+    local v8 = u100
+    local v9 = UDim2.fromScale(1, 1)
+    local GothamBlack = Enum.Font.GothamBlack
+    v2.Size = v9
+    v3.BackgroundTransparency = 1
+    v5.Font = GothamBlack
+    v6.TextSize = 15
+    v4.TextStrokeTransparency = 0.3
+    v8.Text = ""
+    u100.Parent = v7
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 191
+        -- upvalues: u92 (upval), UserInputService (upval), u50 (upval), u59 (upval), u93 (upval), u94 (upval)
+        -- upvalues: paint (upval), u96 (upval)
+        if not a2 and u92 and not UserInputService:GetFocusedTextBox() then
+            local v1 = table.find(u50, a1.KeyCode) or table.find(u59, a1.KeyCode)
+
+            if v1 and u93[v1] then
+                local v2 = u93[v1]
+                u94 = v2.kind .. ":" .. v2.id
+
+                paint()
+
+                u96 = 1
+            end
+        end
+    end)
+end
+
+return u91

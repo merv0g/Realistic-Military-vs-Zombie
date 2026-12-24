@@ -1,0 +1,680 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView
+-- Decompile time: 21.38 ms
+
+local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local UI = require(script.Parent:WaitForChild("UI"))
+local WarData = require(script.Parent:WaitForChild("WarData"))
+local Stage = require(script:WaitForChild("Stage"))
+local Units = require(script:WaitForChild("Units"))
+local Menu = require(script:WaitForChild("Menu"))
+local Scene = require(script:WaitForChild("Scene"))
+local Orbit = require(script:WaitForChild("Orbit"))
+local Armament = require(script:WaitForChild("Armament"))
+local Aerofleet = require(script:WaitForChild("Aerofleet"))
+local GameConfig = (ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")
+local CampaignConfig = require(GameConfig:WaitForChild("CampaignConfig"))
+local RosterConfig = require(GameConfig:WaitForChild("RosterConfig"))
+local u122 = require(ReplicatedStorage.Modules:WaitForChild("Keybinds"))
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local u131 = Remotes:WaitForChild("UnitStorageRequest")
+local Div = WarData.Div
+local LocalPlayer = Players.LocalPlayer
+local u135 = {Air = "AIRCRAFT", Ground = "VEHICLE", Squad = "INFANTRY SQUAD"}
+local u136 = {Air = "DECK SPOT", Ground = "VEHICLE BAY", Squad = "SQUAD BERTH"}
+local u137 = {
+    Air = {Air = true},
+    Ground = {Ground = true, Squad = true},
+    Depot = {Depot = true},
+    Aero = {},
+    Base = {Runway = true, Parked = true},
+}
+local Airfield = require(script:WaitForChild("Airfield"))
+local SellUnit = require(script.Parent:WaitForChild("SellUnit"))
+local v1 = {}
+
+local function decode(a1) -- Line: 43; upvalues: LocalPlayer (val), HttpService (val); types: a1: string
+    local Attribute = LocalPlayer:GetAttribute(a1)
+    local success, err = pcall(function() -- Line: 45; upvalues: HttpService (upval), Attribute (val)
+        return HttpService:JSONDecode(if type(Attribute) ~= "string" then "{}" else Attribute)
+    end)
+
+    if success and type(err) == "table" then
+        return err
+    end
+
+    return {}
+end
+
+local function itemName(a1) -- Line: 49; upvalues: CampaignConfig (val), Div (val); types: a1: string
+    local v1 = CampaignConfig.Contingent.Items[a1]
+
+    if v1 then
+        return (v1.Name:upper())
+    end
+
+    return Div.Items[a1] and Div.Items[a1].Short or a1
+end
+
+function v1.Build(a1, a2)
+    -- Line: 54
+    -- upvalues: UI (val), Armament (val), Aerofleet (val), Orbit (val), Airfield (val), decode (val)
+    -- upvalues: RosterConfig (val), Div (val), CampaignConfig (val), Units (val), Stage (val), WarData (val)
+    -- upvalues: u131 (val), u135 (val), SellUnit (val), u136 (val), UserInputService (val), u137 (val), Scene (val)
+    -- upvalues: Menu (val), Remotes (val), RunService (val), u122 (val), GuiService (val), LocalPlayer (val)
+    -- types: a1: userdata
+    local u16 = UI.Frame(a1, "CarrierWindow", UDim2.fromScale(1, 1), UDim2.new(), UI.C.BG, 1)
+    u16.Visible = false
+    local v1 = {window = u16}
+    local u19 = {open = false, mode = "Air", entries = {}, stored = {}}
+    local u22 = nil
+    local u27 = Armament.New(u16, u19)
+    local u32 = Aerofleet.New(u16, "Aero")
+    local Highlight = Instance.new("Highlight")
+    local Amber = UI.C.Amber
+    local Amber_2 = UI.C.Amber
+    local Occluded = Enum.HighlightDepthMode.Occluded
+    Highlight.FillTransparency = 0.85
+    Highlight.OutlineColor = Amber
+    Highlight.FillColor = Amber_2
+    Highlight.DepthMode = Occluded
+    Highlight.Enabled = false
+
+    local function wide() -- Line: 66; upvalues: u19 (val), Orbit (upval), Airfield (upval)
+        if u19.mode ~= "Air" and u19.mode ~= "Aero" then
+            if u19.mode ~= "Depot" and u19.mode ~= "Base" then
+                return u19.stage.origin
+                    * CFrame.lookAt(Vector3.new(-195, -12, 12), (Vector3.new(0, -16, 12)))
+            end
+
+            if u19.mode == "Base" then
+                return (Airfield.Cam(u19.stage.airfield))
+            end
+
+            return u19.stage.depot
+                * CFrame.lookAt(Vector3.new(70, 125, 190), (Vector3.new(0, 4, -10)))
+        end
+
+        return Orbit.Goal(u19.stage.origin)
+    end
+
+    local function zoom(a1) -- Line: 74; upvalues: u19 (val); types: a1: string
+        local v1 = (1 / 0)
+        local v2 = (-1 / 0)
+
+        for i, j in u19.entries do
+            if j.class == a1 then
+                v1 = math.min(v1, j.at.Z)
+                v2 = math.max(v2, j.at.Z)
+            end
+        end
+
+        if v2 < v1 then
+            return
+        end
+
+        local v3 = if a1 ~= "Squad" then -10 else -26
+        u19.goal = u19.stage.origin
+            * CFrame.lookAt(Vector3.new(-(math.clamp((v2 - v1 + 46) / 1.9 + 18, 58, 195)), v3 + 5, (v1 + v2) / 2), (Vector3.new(14, v3, (v1 + v2) / 2)))
+        u19.zoomed = true
+    end
+
+    local function repaint()
+        -- Line: 86
+        -- upvalues: u19 (val), decode (upval), RosterConfig (upval), Div (upval), CampaignConfig (upval), Units (upval)
+        -- upvalues: Stage (upval), a2 (val), u22 (ref), u32 (val), WarData (upval)
+        if u19.open and u19.stage then
+            local Parked_2, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11
+            local v12 = decode("UnitStorage")
+            local Roster = decode("Roster")
+            local v13 = {}
+            local v14 = {}
+            local v15 = Roster
+            local v16 = nil
+            local v17 = nil
+
+            for i, j in v15, v16, v17 do
+                v11 = RosterConfig.Types[j.UnitType]
+                v1 = {
+                    kind = "Squad",
+                    unitClass = "Squad",
+                    id = j.Id,
+                    name = ("%s  (%d/%d)"):format(j.Designation, j.CurrentMembers, j.MaxMembers),
+                    unit = if not v11 then "Rifleman" else v11.Unit,
+                    n = j.CurrentMembers,
+                }
+                v13[j.Id] = v1
+            end
+
+            local Layout = v12.Layout or {}
+            local Caps = v12.Caps or Div.CarrierSlots
+            v17 = {Air = {}, Ground = {}, Squad = {}, Base = {}}
+            local v18 = {Air = 0, Ground = 0, Squad = 0, Base = 0}
+            v11 = nil
+            v1 = nil
+
+            for k, n in Caps, v11, v1 do
+                v2 = n
+
+                for m = 1, v2 do
+                    v5 = Layout[k] and Layout[k][m]
+                    v6 = false
+
+                    if type(v5) == "string" and v5 ~= "" then
+                        if k ~= "Squad" then
+                            v7 = {id = v5}
+                            v8 = CampaignConfig.Contingent.Items[v5]
+                            v7.name = if not v8 then
+                                Div.Items[v5] and Div.Items[v5].Short or v5
+                            else
+                                v8.Name:upper()
+                            v6 = v7
+                        else
+                            v6 = v13[v5] or false
+                        end
+
+                        if v6 then
+                            v18[k] = v18[k] + 1
+                        end
+                    end
+
+                    v17[k][m] = v6
+                end
+            end
+
+            v17.Parked = {}
+            v11 = nil
+            v1 = nil
+
+            for i5, i6 in Units.AIR, v11, v1 do
+                if Div.Items[i6] and Div.Items[i6].Base then
+                    for i7 = 1, v12.Items and v12.Items[i6] or 0 do
+                        Parked_2 = v17.Parked
+                        v7 = {id = i6}
+                        v15 = CampaignConfig.Contingent.Items[i6]
+                        v7.name = if not v15 then
+                            Div.Items[i6] and Div.Items[i6].Short or i6
+                        else
+                            v15.Name:upper()
+
+                        table.insert(Parked_2, v7)
+                    end
+                end
+            end
+
+            u19.parked = v17.Parked
+            local v19 = {{Units.AIR, "Air"}, {Units.GROUND, "Ground"}}
+            v11 = nil
+            v1 = nil
+
+            for i8, i9 in v19, v11, v1 do
+                v3 = nil
+                v4 = nil
+
+                for i10, i11 in i9[1], v3, v4 do
+                    if not Div.Items[i11] then
+                        for i12 = 1, v12.Items and v12.Items[i11] or 0 do
+                            v9 = {kind = "Item", id = i11, unitClass = i9[2]}
+                            v10 = CampaignConfig.Contingent.Items[i11]
+                            v9.name = if not v10 then
+                                Div.Items[i11] and Div.Items[i11].Short or i11
+                            else
+                                v10.Name:upper()
+
+                            table.insert(v14, v9)
+                        end
+                    elseif not Div.Items[i11].Aero and not Div.Items[i11].Base then
+                        for i13 = 1, v12.Items and v12.Items[i11] or 0 do
+                            v9 = {kind = "Item", id = i11, unitClass = i9[2]}
+                            v10 = CampaignConfig.Contingent.Items[i11]
+                            v9.name = if not v10 then
+                                Div.Items[i11] and Div.Items[i11].Short or i11
+                            else
+                                v10.Name:upper()
+
+                            table.insert(v14, v9)
+                        end
+                    end
+                end
+            end
+
+            for i14, i15 in Roster do
+                if i15.Stored then
+                    table.insert(v14, v13[i15.Id])
+                end
+            end
+
+            v13 = require(script:WaitForChild("JointDeck"))
+            v17 = v13.Lay(v17)
+            u19.entries = Stage.Populate(u19.stage, v17, v14)
+
+            require(script:WaitForChild("RecruitTags")).Paint(u19, a2)
+            v13.Paint(u19)
+
+            local Slots = v12.Slots or Div.StorageSlots
+            u19.stored = v14
+            u19.slots = Slots
+
+            u22.SetDepot(#v14, u19.slots)
+            u22.SetAero(u32.Refresh(WarData.Hangar()))
+            u22.SetBase(v18.Base + #v17.Parked)
+            u22.Note(v13.Note(u19.mode) or (if u19.mode == "Base" then ("RUNWAY  %d / %d   ·   PARKED  %d"):format(v18.Base, Caps.Base or 4, #v17.Parked) else if u19.mode == "Aero" then "ALL READY EVERY OPERATION" else if u19.mode == "Air" then ("DECK  %d / %d"):format(v18.Air, Caps.Air) else if u19.mode ~= "Ground" then ("DEPOT  %d / %d"):format(#v14, u19.slots) else ("VEHICLES  %d / %d   ·   SQUADS  %d / %d"):format(v18.Ground, Caps.Ground, v18.Squad, Caps.Squad)))
+            u22.HidePopup()
+        end
+    end
+
+    local function act(a1, a2, a3, a4, a5)
+        -- Line: 129
+        -- upvalues: u131 (upval)
+        -- types: a1: string, a2: string, a3: string, a4: string?, a5: number?
+        u131:FireServer(a1, a2, a3, a4, a5)
+    end
+
+    local function unitMenu(a1, a2)
+        -- Line: 133
+        -- upvalues: Airfield (upval), u22 (ref), act (val), u19 (val), Units (upval), u131 (upval), u135 (upval)
+        -- upvalues: SellUnit (upval), u136 (upval), u27 (val)
+        -- types: a2: userdata
+        local Menu = Airfield.Menu
+        local v1 = u22
+        local parked = u19.parked or {}
+
+        if Menu(a1, a2, v1, act, parked) then
+            return
+        end
+
+        local u146 = {}
+        local v2 = nil
+        v1 = nil
+
+        for i, j in u19.stored, v2, v1 do
+            if j.unitClass == a1.class then
+                if a1.class ~= "Air"
+                    or Units.SPOT[j.id] == "helo" == (a1.helo == true) then
+                    table.insert(u146, j)
+                end
+            end
+        end
+
+        local function pick(a1_2) -- Line: 139; upvalues: u146 (val), a1 (val), u131 (upval); types: a1_2: string
+            local v1 = {}
+
+            for i = 1, (math.min(#u146, 8)) do
+                local u14 = u146[i]
+                table.insert(
+                    v1,
+                    {
+                        u14.name,
+                        function() -- Line: 143; upvalues: a1_2 (val), a1 (upval), u14 (val), u131 (upval)
+                            if a1_2 ~= "Swap" then
+                                local kind_2 = u14.kind
+                                local id_3 = u14.id
+                                local slot_2 = a1.slot
+
+                                u131:FireServer("Equip", kind_2, id_3, nil, slot_2)
+
+                                return
+                            end
+
+                            local kind = a1.kind
+                            local id = a1.id
+                            local id_2 = u14.id
+                            local slot = a1.slot
+
+                            u131:FireServer("Swap", kind, id, id_2, slot)
+                        end,
+                    }
+                )
+            end
+
+            if #v1 == 0 then
+                table.insert(
+                    v1,
+                    {
+                        "Nothing of this kind in the depot",
+                        function() -- Line: 147
+                        end,
+                    }
+                )
+            end
+
+            return v1
+        end
+
+        if a1.class == "Depot" then
+            return u22.Popup(
+                a2,
+                a1.name,
+                u135[a1.unitClass] .. "  -  in the storage depot",
+                SellUnit.Option(
+                    {
+                        {
+                            "BRING ABOARD",
+                            function() -- Line: 151; upvalues: a1 (val), u131 (upval)
+                                local kind = a1.kind
+                                local id = a1.id
+
+                                u131:FireServer("Equip", kind, id, nil, nil)
+                            end,
+                            true,
+                        },
+                    },
+                    a1,
+                    "Storage"
+                )
+            )
+        end
+
+        if a1.empty then
+            return u22.Popup(a2, "EMPTY " .. (if not a1.helo then u136[a1.class] else "HELICOPTER SPOT"), "Place a shelved unit here", (pick("Equip")))
+        end
+
+        v2 = {}
+
+        if #u146 > 0 then
+            table.insert(
+                v2,
+                {
+                    "SWITCH",
+                    function() -- Line: 157; upvalues: u22 (upval), a2 (val), a1 (val), pick (val)
+                        u22.Popup(a2, "SWITCH " .. a1.name, "Pick the shelved unit that takes this spot", (pick("Swap")))
+                    end,
+                    true,
+                }
+            )
+        end
+
+        local v3 = {}
+        local v4 = #u146 == 0
+        v3[1] = "MOVE TO STORAGE"
+
+        v3[2] = function() -- Line: 159; upvalues: a1 (val), u131 (upval)
+            local kind = a1.kind
+            local id = a1.id
+            local slot = a1.slot
+
+            u131:FireServer("Store", kind, id, nil, slot)
+        end
+
+        v3[3] = v4
+
+        table.insert(v2, v3)
+        u27.Option(a1, v2)
+        SellUnit.Option(v2, a1, "Hangar")
+        u22.Popup(a2, a1.name, u135[a1.class] .. "  -  aboard the carrier", v2)
+    end
+
+    local function under() -- Line: 163; upvalues: UserInputService (upval), Stage (upval), u19 (val), u137 (upval)
+        local MouseLocation = UserInputService:GetMouseLocation()
+        return Stage.Pick(
+            u19.entries,
+            workspace.CurrentCamera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y),
+            MouseLocation,
+            function(a1) -- Line: 166; upvalues: u137 (upval), u19 (upval)
+                return u137[u19.mode][a1.class] == true
+            end
+        )
+    end
+
+    local function setMode(a1)
+        -- Line: 168
+        -- upvalues: u19 (val), UI (upval), Stage (upval), u32 (val), Scene (upval), u22 (ref), wide (val)
+        -- upvalues: repaint (val)
+        -- types: a1: string
+        u19.mode = a1
+        u19.zoomed = false
+
+        UI.Track("Set", "carrier", if a1 ~= "Air" then "Loadout_" .. a1 else nil)
+        Stage.SetMode(u19.stage, if a1 ~= "Aero" then a1 else "Air")
+        u32.Show(a1 == "Aero")
+
+        local Water = Scene.Water
+        local stage_2 = u19.stage
+        local open = u19.open
+
+        if open then
+            open = true
+
+            if a1 ~= "Air" then
+                open = a1 == "Aero"
+            end
+        end
+
+        Water(stage_2, open)
+        u22.SetMode(a1)
+
+        u19.goal = wide()
+
+        if u19.open then
+            workspace.CurrentCamera.CFrame = u19.goal
+        end
+
+        repaint()
+    end
+
+    u22 = Menu.Build(
+        u16,
+        a1,
+        {
+            mode = setMode,
+            close = function() -- Line: 178; upvalues: a2 (val)
+                a2.close()
+            end,
+        }
+    )
+
+    ;(Remotes:WaitForChild("StoreEvent")).OnClientEvent:Connect(function(a1, a2, a3)
+        -- Line: 179
+        -- upvalues: u22 (ref)
+        -- types: a1: string, a2: boolean, a3: string
+        if a1 == "Alert" then
+            u22.Alert((tostring(a3)))
+        end
+    end)
+
+    local u70 = {}
+
+    function v1.Open()
+        -- Line: 183
+        -- upvalues: u19 (val), Stage (upval), a2 (val), Highlight (val), u16 (val), a1 (val), Scene (upval)
+        -- upvalues: Orbit (upval), setMode (val), u70 (val), RunService (upval), under (val), u27 (val)
+        -- upvalues: UserInputService (upval), u122 (upval), u22 (ref), wide (val), zoom (val), GuiService (upval)
+        -- upvalues: act (val), unitMenu (val)
+        local v1 = u19
+        local stage = u19.stage or Stage.Build()
+        v1.stage = stage
+
+        if not u19.stage then
+            return a2.toast("The carrier is not in range yet")
+        end
+
+        local model = u19.stage.model
+        local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+        model.Parent = ClientFX
+        Highlight.Parent = u19.stage.model
+        u19.open = true
+        u16.Visible = true
+        local HubShell = a1:FindFirstChild("HubShell")
+        u19.backdrop = HubShell and HubShell:FindFirstChild("Backdrop")
+
+        if u19.backdrop then
+            local v2 = u19
+            local backdrop = u19.backdrop
+            v2.backdropWas = u19.backdrop.Visible
+            backdrop.Visible = false
+        end
+
+        local CurrentCamera = workspace.CurrentCamera
+        u19.fov = CurrentCamera.FieldOfView
+        CurrentCamera.CameraType = Enum.CameraType.Scriptable
+
+        Scene.Enter(u19.stage)
+        Orbit.Reset()
+        setMode("Air")
+
+        table.insert(
+            u70,
+            (RunService.RenderStepped:Connect(function(a1)
+                -- Line: 198
+                -- upvalues: CurrentCamera (val), u19 (upval), Orbit (upval), under (upval), Highlight (upval)
+                -- upvalues: u27 (upval)
+                -- types: a1: number
+                CurrentCamera.CameraType = Enum.CameraType.Scriptable
+                CurrentCamera.FieldOfView = 50
+                CurrentCamera.CFrame = CurrentCamera.CFrame:Lerp(u19.goal, 1 - (math.exp(a1 * -6)))
+
+                if u19.mode == "Air" then
+                    if not u19.zoomed then
+                        u19.goal = Orbit.Goal(u19.stage.origin)
+                    end
+                elseif u19.mode == "Aero" and not u19.zoomed then
+                    u19.goal = Orbit.Goal(u19.stage.origin)
+                end
+
+                local v1 = under()
+                local v2 = Highlight
+                local v3 = Highlight
+                local group = if not v1 then nil else if u27.Open then nil else v1.group
+                local v4 = false
+
+                if v1 ~= nil then
+                    v4 = false
+
+                    if v1.group ~= nil then
+                        v4 = not u27.Open
+                    end
+                end
+
+                v2.Adornee = group
+                v3.Enabled = v4
+            end))
+        )
+
+        for i, j in Orbit.Connect(function() -- Line: 205; upvalues: u19 (upval)
+            local open = u19.open
+
+            if open then
+                if u19.mode == "Air" then
+                    open = true
+                else
+                    open = false
+                end
+            end
+
+            return open
+        end) do
+            table.insert(u70, j)
+        end
+
+        table.insert(
+            u70,
+            (UserInputService.InputBegan:Connect(function(a1_2, a2)
+                -- Line: 206
+                -- upvalues: u27 (upval), u122 (upval), under (upval), u22 (upval), u19 (upval), wide (upval)
+                -- upvalues: zoom (upval), UserInputService (upval), a1 (upval), GuiService (upval), act (upval)
+                -- upvalues: unitMenu (upval)
+                -- types: a1_2: userdata, a2: boolean
+                if not a2 and not u27.Open and u122.Click(a1_2, 1) then
+                    local v1 = under()
+
+                    if v1 then
+                        if u19.mode == "Ground" then
+                            zoom(v1.class)
+                        end
+
+                        local MouseLocation = UserInputService:GetMouseLocation()
+                        local zero = if not a1.IgnoreGuiInset then
+                            GuiService:GetGuiInset()
+                        else
+                            Vector2.zero
+
+                        if not require(script:WaitForChild("JointDeck")).Click(v1, MouseLocation - zero, u22, act, u19) then
+                            unitMenu(v1, MouseLocation - zero)
+                        end
+
+                        return
+                    end
+
+                    u22.HidePopup()
+
+                    if u19.zoomed then
+                        local v2 = u19
+                        local v3 = u19
+                        local v4 = wide()
+                        v2.zoomed = false
+                        v3.goal = v4
+                    end
+                end
+            end))
+        )
+    end
+
+    function v1.Close()
+        -- Line: 221
+        -- upvalues: u19 (val), UI (upval), u27 (val), u70 (val), u22 (ref), Highlight (val), Scene (upval)
+        -- upvalues: UserInputService (upval), LocalPlayer (upval)
+        if not u19.open then
+            return
+        end
+
+        u19.open = false
+        UI.Track("Set", "carrier", nil)
+        u27.Leave()
+
+        for i, j in u70 do
+            j:Disconnect()
+        end
+
+        table.clear(u70)
+        u22.HidePopup()
+
+        if u19.backdrop then
+            u19.backdrop.Visible = u19.backdropWas
+        end
+
+        Highlight.Enabled = false
+
+        if u19.stage then
+            Scene.Leave(u19.stage)
+
+            u19.stage.model.Parent = nil
+        end
+
+        UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+        local CurrentCamera = workspace.CurrentCamera
+        CurrentCamera.FieldOfView = u19.fov or 70
+        CurrentCamera.CameraType = Enum.CameraType.Custom
+        local Character = LocalPlayer.Character
+            and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+
+        if Character then
+            CurrentCamera.CameraSubject = Character
+        end
+    end
+
+    a2.aboardPicks = require(script:WaitForChild("Picks"))
+
+    ;(require((script:WaitForChild("Loader")))).Watch(
+        a1,
+        function() -- Line: 242; upvalues: u19 (val), Stage (upval)
+            local stage = u19.stage or Stage.Build()
+            u19.stage = stage
+
+            return u19.stage
+        end
+    )
+
+    v1.Refresh = repaint
+
+    for i, j in {"UnitStorage", "Roster", "Hangar"} do
+        (LocalPlayer:GetAttributeChangedSignal(j)):Connect(repaint)
+    end
+
+    return v1
+end
+
+return v1

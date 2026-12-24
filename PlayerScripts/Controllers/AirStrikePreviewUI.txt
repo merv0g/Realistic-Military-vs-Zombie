@@ -1,0 +1,458 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.AirStrikePreviewUI
+-- Decompile time: 13.92 ms
+
+local Keybinds = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Keybinds"))
+local Players = game:GetService("Players")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Modules_2 = ReplicatedStorage_2:WaitForChild("Modules")
+local u45 = require(Modules_2:WaitForChild("GameConfig"))
+local LZRules = require(Modules_2:WaitForChild("LZRules"))
+local u60 = require(script.Parent:WaitForChild("SoundController"))
+local PreviewKit = require(script:WaitForChild("PreviewKit"))
+local Part = PreviewKit.Part
+local AirWing = u45.AirWing
+local v1 = Color3.fromRGB(255, 150, 40)
+local u81 = Color3.fromRGB(255, 60, 50)
+local v2 = Color3.fromRGB(90, 220, 255)
+local u91 = CFrame.new(0, -10000, 0)
+local u96 = CFrame.Angles(0, 0, 1.5707963267948966)
+local u97 = {}
+u97.Bomb = {
+    title = "PRECISION BOMBING (3-BOMB VECTOR)",
+    step = 2,
+    unit = "SPACING",
+    color = v1,
+    param = AirWing.BombSpacing,
+    min = AirWing.MinSpacing,
+    max = AirWing.MaxSpacing,
+}
+u97.Strafe = {
+    title = "STRAFING RUN (20MM LANE)",
+    step = 10,
+    unit = "LANE",
+    color = v2,
+    param = AirWing.StrafeLength,
+    min = AirWing.MinStrafe,
+    max = AirWing.MaxStrafe,
+}
+u97.AllIn = {
+    title = "HIT THEM WITH ALL WE GOT!!!",
+    step = 0,
+    unit = "ZONE",
+    color = u81,
+    param = AirWing.BombSpacing * 1.4,
+    min = AirWing.BombSpacing * 1.4,
+    max = AirWing.BombSpacing * 1.4,
+}
+u97.Anchor = {
+    title = "MOVE LOITER ANCHOR",
+    param = 0,
+    min = 0,
+    max = 0,
+    step = 0,
+    unit = "ORBIT R",
+    color = v2,
+}
+u97.Missile = {
+    title = "MISSILE",
+    param = 30,
+    min = 30,
+    max = 30,
+    step = 0,
+    unit = "SNAP RADIUS",
+    color = v1,
+}
+local u115 = {}
+local u116 = nil
+local u117 = nil
+local u118 = nil
+local u119 = nil
+local u120 = 0
+local u121 = false
+local u122 = 0
+local u123 = nil
+local u124 = nil
+local LoiterRadius = AirWing.LoiterRadius
+local u126 = nil
+local u127 = {}
+local u128 = nil
+local u129 = nil
+local u130 = nil
+local u131 = nil
+local u132 = nil
+
+local function heading() -- Line: 54; upvalues: u120 (ref)
+    return (Vector3.new(math.cos(u120), 0, (math.sin(u120))))
+end
+
+local function mouseGround() -- Line: 58; upvalues: UserInputService (val), LZRules (val)
+    local MouseLocation = UserInputService:GetMouseLocation()
+    local v1 = workspace.CurrentCamera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y)
+    local v2 = RaycastParams.new()
+    v2.FilterType = Enum.RaycastFilterType.Exclude
+    v2.FilterDescendantsInstances = LZRules.RuntimeExclude()
+    local v3 = workspace:Raycast(v1.Origin, v1.Direction * 2500, v2)
+
+    return v3 and v3.Position
+end
+
+local function snapToStreet(a1) -- Line: 69; upvalues: u121 (ref), u120 (ref); types: a1: vector
+    if u121 then
+        return
+    end
+
+    local v1 = math.abs(a1.Z - (math.round(a1.Z / 160)) * 160)
+    local v2 = math.abs(a1.X - (math.round(a1.X / 160)) * 160)
+
+    if v1 <= 15 and v1 <= v2 then
+        u120 = 0
+        return
+    end
+
+    if v2 <= 15 then
+        u120 = if not (0 <= a1.Z) then 1.5707963267948966 else -1.5707963267948966
+    end
+end
+
+local function hide() -- Line: 82; upvalues: u127 (val), u91 (val), u128 (ref), u129 (ref)
+    for i, j in u127 do
+        j.CFrame = u91
+    end
+
+    local v1 = u129
+    u128.CFrame = u91
+    v1.CFrame = u91
+end
+
+local function update()
+    -- Line: 87
+    -- upvalues: u118 (ref), u97 (val), mouseGround (val), u123 (ref), u127 (val), u91 (val), u128 (ref), u129 (ref)
+    -- upvalues: snapToStreet (val), LZRules (val), u126 (ref), u81 (val), u120 (ref), u122 (ref), u96 (val), u130 (ref)
+    -- upvalues: u124 (ref), PreviewKit (val), u132 (ref), LoiterRadius (ref)
+    local v1, v2, v3, v4, v5, v6
+
+    if not u118 then
+        return
+    end
+
+    local v7 = u97[u118]
+    local v8 = mouseGround()
+
+    if not v8 then
+        u123 = nil
+
+        for k, n in u127 do
+            n.CFrame = u91
+        end
+
+        v3 = u129
+        u128.CFrame = u91
+        v3.CFrame = u91
+
+        return
+    end
+
+    snapToStreet(v8)
+
+    if not (u118 == "Anchor") then
+        v5, v6 = LZRules.ValidateStrike(v8)
+        v3 = v5
+        v4 = v6
+    else
+        v5 = false
+
+        if (math.abs(v8.X)) <= LZRules.MAP_LIMIT then
+            v5 = (math.abs(v8.Z)) <= LZRules.MAP_LIMIT
+        end
+
+        v4 = if not v5 then "OUTSIDE THE CITY" else Vector3.new(v8.X, 0, v8.Z)
+    end
+
+    v5 = u126
+
+    if v3
+        and v5
+        and v5.r
+            < (Vector3.new(v4.X - v5.c.X, 0, v4.Z - v5.c.Z)).Magnitude then
+        v3 = false
+        v4 = "OUTSIDE THE DROP ZONE"
+    end
+
+    u123 = if not v3 then nil else if not v3 then v8 else v4
+    local color = if not v3 then u81 else v7.color
+    v6 = Vector3.new(math.cos(u120), 0, (math.sin(u120)))
+    local v9 = CFrame.lookAt(v5, v5 + v6)
+    local v10 = if u118 ~= "Strafe" then u122 * 2 else u122
+    local v11 = nil
+    local v12 = nil
+
+    for i, j in u127, v11, v12 do
+        if u118 == "Strafe" then
+            j.CFrame = u91
+        elseif v2 then
+            if i == 2 then
+                j.Color = color
+                v1 = CFrame.new(v5 + v6 * ((i - 2) * u122) + Vector3.new(0, i * 0.12 + 0.2, 0))
+                j.CFrame = v1 * u96
+            else
+                j.CFrame = u91
+            end
+        elseif u118 ~= "Missile" or i == 2 then
+            j.Color = color
+            v1 = CFrame.new(v5 + v6 * ((i - 2) * u122) + Vector3.new(0, i * 0.12 + 0.2, 0))
+            j.CFrame = v1 * u96
+        else
+            j.CFrame = u91
+        end
+    end
+
+    u128.Color = color
+    u128.CFrame = if u118 ~= "Strafe" then u91 else v9 * CFrame.new(0, 0.3, 0)
+    u128.Size = Vector3.new(14, 0.2, u122)
+    u129.Color = color
+    u129.Size = Vector3.new(1.399999976158142, 0.20000000298023224, 60)
+    u129.CFrame = if v2 then
+        u91
+    else
+        if u118 ~= "Missile" then v9 * CFrame.new(0, 0.45, v10 / 2 + 45) else u91
+    u130.Text = if not v3 then
+        tostring(v4)
+    else
+        if v2 then
+            "LOITER ANCHOR\nJET ORBITS + HUNTS HERE"
+        else
+            if u118 ~= "Missile" then
+                ("%s\nRUN-IN %s"):format(u124 or v7.title, (PreviewKit.HeadingName(v6)))
+            else
+                (u124 or v7.title) .. "\nSNAPS TO THE BEST TARGET"
+    u130.TextColor3 = color
+    local v13 = u132
+    v11 = if not v2 then
+        ("%s  |  RUN-IN %s  |  %s %d   [LMB] Clear hot  [RMB/Esc] Abort"):format(u124 or v7.title, PreviewKit.HeadingName(v6), v7.unit, u122)
+    else
+        ("MOVE LOITER ANCHOR  |  ORBIT RADIUS %d   [LMB] Set anchor  [RMB/Esc] Abort"):format(LoiterRadius)
+    v13.Text = v11
+end
+
+function u115.SetLimit(a1, a2) -- Line: 136; upvalues: u126 (ref); types: a1: vector?, a2: number?
+    u126 = if not a1 then nil else {c = a1, r = a2 or 24}
+    require(script:WaitForChild("RingSkin")).SetOn(a1 ~= nil)
+end
+
+function u115.IsActive() -- Line: 140; upvalues: u118 (ref)
+    return u118 ~= nil
+end
+
+function u115.Cancel()
+    -- Line: 144
+    -- upvalues: u118 (ref), u119 (ref), u123 (ref), u127 (val), u91 (val), u128 (ref), u129 (ref), u130 (ref)
+    -- upvalues: u131 (ref), u117 (ref)
+    u118 = nil
+    u119 = nil
+    u123 = nil
+
+    for i, j in u127 do
+        j.CFrame = u91
+    end
+
+    local v1 = u129
+    u128.CFrame = u91
+    v1.CFrame = u91
+    u130.Text = ""
+    u131.Visible = false
+
+    task.delay(
+        0.05,
+        function() -- Line: 149; upvalues: u118 (upval), u117 (upval)
+            if not u118 then
+                u117.InputBlocked = false
+            end
+        end
+    )
+end
+
+function u115.Begin(a1, a2, a3, a4)
+    -- Line: 156
+    -- upvalues: u97 (val), u116 (ref), u118 (ref), u119 (ref), u121 (ref), u122 (ref), u124 (ref), LoiterRadius (ref)
+    -- upvalues: AirWing (val), u45 (val), u127 (val), u117 (ref), u131 (ref), u60 (val), update (val)
+    -- types: a1: string, a2: function, a3: string?, a4: number?
+    local v1 = u97[a1]
+
+    if v1 and not u116.Suspended then
+        local v2, v3, v4
+        local param = v1.param
+        local LoiterRadius_2 = a4 or AirWing.LoiterRadius
+        u118 = a1
+        u119 = a2
+        u121 = false
+        u122 = param
+        u124 = a3
+        local BombRadius = if a1 ~= "Anchor" then
+            if a1 ~= "Missile" then
+                if a1 ~= "AllIn" then u45.Jets.BombRadius else u45.Jets.BombRadius * 1.25
+            else
+                30
+        else
+            LoiterRadius_2
+        local v5 = nil
+        local v6 = nil
+
+        for i, j in u127, v5, v6 do
+            v3 = BombRadius * 2
+            v4 = BombRadius * 2
+            j.Size = Vector3.new(0.2, v3, v4)
+            v2 = if a1 ~= "Anchor" then 0.62 else 0.86
+            j.Transparency = v2
+        end
+
+        u117.InputBlocked = true
+        u131.Visible = true
+
+        u60.PlayUI("Click")
+        update()
+    end
+end
+
+local function adjust(a1) -- Line: 173; upvalues: u118 (ref), u97 (val), u122 (ref), u60 (val); types: a1: number
+    local v1 = u118 and u97[u118]
+
+    if v1 and 0 < v1.step then
+        u122 = math.clamp(u122 + a1 * v1.step, v1.min, v1.max)
+        u60.PlayUI("Hover")
+    end
+end
+
+local function rotate(a1) -- Line: 181; upvalues: u121 (ref), u120 (ref), u60 (val); types: a1: number
+    u121 = true
+    u120 = u120 + a1 * 3.141592653589793 / 4
+
+    u60.PlayUI("Hover")
+end
+
+function u115.Init(a1, a2, a3)
+    -- Line: 187
+    -- upvalues: u116 (ref), u117 (ref), u127 (val), Part (val), u128 (ref), u129 (ref), u130 (ref), u131 (ref)
+    -- upvalues: u132 (ref), PreviewKit (val), Players (val), rotate (val), adjust (val), UserInputService (val)
+    -- upvalues: u118 (ref), u115 (val), Keybinds (val), u121 (ref), u120 (ref), u60 (val), u97 (val), u122 (ref)
+    -- upvalues: update (val), u123 (ref), u119 (ref), RunService (val)
+    u116 = a1
+    u117 = a2
+    local ClientFX = workspace:FindFirstChild("ClientFX") or Instance.new("Folder")
+    ClientFX.Name = "ClientFX"
+    ClientFX.Parent = workspace
+
+    table.insert(u127, (Part("StrikeRing" .. 1, Enum.PartType.Cylinder, 0.62, ClientFX)))
+    table.insert(u127, (Part("StrikeRing" .. 2, Enum.PartType.Cylinder, 0.62, ClientFX)))
+    table.insert(u127, (Part("StrikeRing" .. 3, Enum.PartType.Cylinder, 0.62, ClientFX)))
+    require(script:WaitForChild("RingSkin")).Attach(u127)
+
+    u128 = Part("StrafeLane", nil, 0.55, ClientFX)
+    u129 = Part("RunInArrow", nil, 0.25, ClientFX)
+    local BillboardGui = Instance.new("BillboardGui")
+    BillboardGui.Size = UDim2.fromOffset(320, 60)
+    BillboardGui.StudsOffsetWorldSpace = Vector3.new(0, 10, 0)
+    BillboardGui.AlwaysOnTop = true
+    BillboardGui.LightInfluence = 0
+    BillboardGui.MaxDistance = 3000
+    BillboardGui.Adornee = u127[2]
+    BillboardGui.Parent = u127[2]
+    u130 = Instance.new("TextLabel")
+    u130.Size = UDim2.fromScale(1, 1)
+    u130.BackgroundTransparency = 1
+    u130.Font = Enum.Font.GothamBlack
+    u130.TextSize = 18
+    u130.TextStrokeTransparency = 0.3
+    u130.Text = ""
+    u130.Parent = BillboardGui
+    local v1, v2 = PreviewKit.BuildHint(a3.Gui or Players.LocalPlayer:WaitForChild("PlayerGui"), a3, rotate, adjust)
+    u131 = v1
+    u132 = v2
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 213
+        -- upvalues: u118 (upval), u116 (upval), u115 (upval), Keybinds (upval), u121 (upval), u120 (upval), u60 (upval)
+        -- upvalues: u97 (upval), u122 (upval), update (upval), u123 (upval), u119 (upval)
+        if not u118 then
+            return
+        end
+
+        if u116.GetState() == "RTS" and a1.KeyCode ~= Enum.KeyCode.Escape then
+            local v1
+
+            if a2 then
+                return
+            end
+
+            local Modifier = Keybinds.Down("Modifier")
+
+            if a1.KeyCode == Enum.KeyCode.T then
+                u121 = true
+                u120 = u120 + (if not Modifier then 1 else -1) * 3.141592653589793 / 4
+
+                u60.PlayUI("Hover")
+
+                return
+            end
+
+            if a1.KeyCode == Enum.KeyCode.G then
+                v1 = u118 and u97[u118]
+
+                if v1 and 0 < v1.step then
+                    u122 = math.clamp(u122 + -1 * v1.step, v1.min, v1.max)
+                    u60.PlayUI("Hover")
+
+                    return
+                end
+
+                return
+            end
+
+            if a1.KeyCode == Enum.KeyCode.H then
+                v1 = u118 and u97[u118]
+
+                if v1 and 0 < v1.step then
+                    u122 = math.clamp(u122 + 1 * v1.step, v1.min, v1.max)
+                    u60.PlayUI("Hover")
+
+                    return
+                end
+
+                return
+            end
+
+            if Keybinds.Click(a1, 1) then
+                update()
+
+                v1 = u123
+                local v2 = u119
+
+                if v1 and v2 then
+                    local v3 = Vector3.new(math.cos(u120), 0, (math.sin(u120)))
+                    local v4 = u122
+
+                    u115.Cancel()
+                    u60.PlayUI("RadioConfirm")
+                    v2(v1, v3, v4)
+                end
+            end
+
+            return
+        end
+
+        return u115.Cancel()
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1)
+        -- Line: 241
+        -- upvalues: u118 (upval), Keybinds (upval), u116 (upval), u115 (upval)
+        if u118 and Keybinds.Click(a1, 2) and not u116.WasRightDrag() then
+            u115.Cancel()
+        end
+    end)
+
+    RunService.RenderStepped:Connect(update)
+end
+
+return u115

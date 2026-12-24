@@ -1,0 +1,126 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.AirStrikePreviewUI.RingSkin
+-- Decompile time: 3.25 ms
+
+local RunService = game:GetService("RunService")
+local u9 = Color3.fromRGB(255, 176, 32)
+local u14 = Color3.fromRGB(255, 60, 50)
+local u19 = CFrame.new(0, -10000, 0)
+local v1 = {}
+local u21 = {}
+local u22 = nil
+
+local function circle(a1, a2) -- Line: 22; types: a1: userdata, a2: number
+    local Frame = Instance.new("Frame")
+    local v1 = Vector2.new(0.5, 0.5)
+    local v2 = UDim2.fromScale(0.5, 0.5)
+    Frame.AnchorPoint = v1
+    Frame.Position = v2
+    Frame.BorderSizePixel = 0
+    Frame.ZIndex = a2
+    v1 = Instance.new("UICorner", Frame)
+    v1.CornerRadius = UDim.new(0.5, 0)
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    UIStroke.Thickness = 6
+    UIStroke.Parent = Frame
+    Frame.Parent = a1
+
+    return Frame, UIStroke
+end
+
+function v1.Attach(a1) -- Line: 33; upvalues: u19 (val), circle (val), u21 (val); types: a1: table
+    local Part, PixelsPerStud, Sibling, SurfaceGui, v1, v2, v3, v4
+
+    for i, j in a1 do
+        Part = Instance.new("Part")
+        Part.Name = j.Name .. "Skin"
+        Part.Transparency = 1
+        Part.CFrame = u19
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        SurfaceGui = Instance.new("SurfaceGui")
+        SurfaceGui.Face = Enum.NormalId.Top
+        SurfaceGui.AlwaysOnTop = false
+        SurfaceGui.LightInfluence = 0
+        PixelsPerStud = Enum.SurfaceGuiSizingMode.PixelsPerStud
+        Sibling = Enum.ZIndexBehavior.Sibling
+        SurfaceGui.SizingMode = PixelsPerStud
+        SurfaceGui.PixelsPerStud = 6
+        SurfaceGui.ZIndexBehavior = Sibling
+        SurfaceGui.Parent = Part
+        v3, v4 = circle(SurfaceGui, 2)
+        v3.Size = (UDim2.fromScale(0.7407407407407407, 0.7407407407407407))
+        v3.BackgroundTransparency = 0.82
+        v1, v2 = circle(SurfaceGui, 1)
+        v1.BackgroundTransparency = 1
+        Part.Parent = j.Parent
+
+        table.insert(
+            u21,
+            {
+                ring = j,
+                part = Part,
+                fill = v3,
+                fs = v4,
+                pulse = v1,
+                ps = v2,
+            }
+        )
+    end
+end
+
+local function step() -- Line: 51; upvalues: u21 (val), u19 (val), u14 (val), u9 (val)
+    local fill, fs, ps, ring, v1
+    local v2 = os.clock() % 1.6 / 1.6
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in u21, v3, v4 do
+        ring = j.ring
+
+        if not (ring.Position.Y < -5000) then
+            ring.Transparency = 1
+            v1 = ring.Size.Y * 1.35
+            j.part.Size = Vector3.new(v1, 0.1, v1)
+            j.part.CFrame = CFrame.new(ring.Position + Vector3.new(0, 0.30000001192092896, 0))
+            v1 = if ring.Color ~= u14 then u9 else u14
+            fill = j.fill
+            fs = j.fs
+            ps = j.ps
+            fill.BackgroundColor3 = v1
+            fs.Color = v1
+            ps.Color = v1
+            v1 = (1 + 0.3500000000000001 * v2) / 1.35
+            j.pulse.Size = UDim2.fromScale(v1, v1)
+            j.ps.Transparency = 0.5 + 0.5 * v2
+        else
+            j.part.CFrame = u19
+        end
+    end
+end
+
+function v1.SetOn(a1)
+    -- Line: 71
+    -- upvalues: u22 (ref), RunService (val), step (val), u21 (val), u19 (val)
+    -- types: a1: boolean
+    if a1 and not u22 then
+        u22 = RunService.RenderStepped:Connect(step)
+        return
+    end
+
+    if not a1 and u22 then
+        u22:Disconnect()
+
+        u22 = nil
+
+        for i, j in u21 do
+            j.part.CFrame = u19
+            j.ring.Transparency = 0.62
+        end
+    end
+end
+
+return v1

@@ -1,0 +1,586 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MortarAim
+-- Decompile time: 15.35 ms
+
+local v1
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Modules_2 = ReplicatedStorage:WaitForChild("Modules")
+local Keybinds = require(Modules_2:WaitForChild("Keybinds"))
+local GameConfig_2 = require((Modules_2:WaitForChild("GameConfig")))
+local LocalPlayer = Players.LocalPlayer
+local MortarTeam = GameConfig_2.Units.MortarTeam
+
+if not MortarTeam then
+    MortarTeam = {Range = 160, MinRange = 35, Splash = 22, FireRate = 3.5}
+end
+
+local u60 = Color3.fromRGB(255, 190, 60)
+local u66 = Color3.fromRGB(255, 70, 50)
+local u72 = Color3.fromRGB(170, 170, 170)
+local u77 = Color3.fromRGB(120, 200, 255)
+local v2 = {}
+local u79 = nil
+local u80 = nil
+local u81 = nil
+local u82 = nil
+local u83 = nil
+local u84 = nil
+local u85 = {}
+local u86 = {}
+local u87 = nil
+local u88 = {}
+local u89 = false
+local u90 = false
+local u91 = 0
+local u92 = 0
+local u93 = -100
+
+local function part(a1) -- Line: 34
+    local Part = Instance.new("Part")
+
+    if a1 then
+        Part.Shape = a1
+    end
+
+    Part.Material = Enum.Material.SmoothPlastic
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Transparency = 1
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    Part.Parent = ClientFX
+
+    return Part
+end
+
+local AimSurface = require(script.Parent:WaitForChild("AimSurface"))
+
+local function drawRing(a1, a2, a3, a4, a5, a6)
+    -- Line: 44
+    -- upvalues: AimSurface (val)
+    -- types: a1: table, a2: vector, a3: number, a4: number, a5: userdata, a6: boolean
+    local v1
+    local v2 = #a1
+    local v3 = 6.283185307179586 * a3 / v2 * 0.72
+    local v4 = nil
+    local v5 = nil
+    local v6, v7, v8, v9 = a4, a2, a3, a6
+
+    for i, j in a1, v4, v5 do
+        v1 = i / v2 * 2 * 3.141592653589793
+        Vector3.new(math.cos(v1), 0, (math.sin(v1)))
+
+        j.Size = Vector3.new(v3, 0.3, v6)
+        j.CFrame = AimSurface.Place(v7, v1, v8)
+        j.Color = v10
+        j.Transparency = if not v9 then 1 else 0.15
+    end
+end
+
+local function send(a1, a2) -- Line: 56; upvalues: u81 (ref), GamePause (val), u88 (ref); types: a1: string
+    if u81 then
+        GamePause.Fire(u81, a1, u88, a2)
+    end
+end
+
+local function alive(a1) -- Line: 60; types: a1: userdata
+    local Humanoid = a1:FindFirstChildOfClass("Humanoid")
+    local v1 = false
+
+    if a1.Parent ~= nil then
+        v1 = false
+
+        if a1.PrimaryPart ~= nil then
+            v1 = false
+
+            if Humanoid ~= nil then
+                v1 = 0 < Humanoid.Health
+            end
+        end
+    end
+
+    return v1
+end
+
+local function groundPoint() -- Line: 65; upvalues: AimSurface (val)
+    return (AimSurface.Hit())
+end
+
+local function overButton(a1) -- Line: 67; upvalues: LocalPlayer (val), u83 (ref); types: a1: userdata
+    local v1
+
+    for i, j in LocalPlayer.PlayerGui:GetGuiObjectsAtPosition(a1.Position.X, a1.Position.Y) do
+        v1 = j:FindFirstAncestorWhichIsA("ScreenGui")
+
+        if j ~= u83 and j:IsA("GuiButton") and j.Visible and v1 and v1.Enabled then
+            return true
+        end
+    end
+
+    return false
+end
+
+local function hideAll() -- Line: 75; upvalues: drawRing (val), u85 (val), u60 (val), u86 (val), u77 (val), u87 (ref)
+    drawRing(u85, Vector3.new(0, 0, 0), 1, 1, u60, false)
+
+    for i, j in u86 do
+        drawRing(j, Vector3.new(0, 0, 0), 1, 1, u77, false)
+    end
+
+    u87.Transparency = 1
+end
+
+local function close()
+    -- Line: 81
+    -- upvalues: u89 (ref), u81 (ref), GamePause (val), u88 (ref), u90 (ref), u83 (ref), u84 (ref), hideAll (val)
+    if not u89 then
+        return
+    end
+
+    if u81 then
+        GamePause.Fire(u81, "Aim", u88, false)
+    end
+
+    u89 = false
+    u90 = false
+    u88 = {}
+    local v1 = u84
+    u83.Visible = false
+    v1.Visible = false
+
+    hideAll()
+end
+
+local function build()
+    -- Line: 89
+    -- upvalues: u82 (ref), u81 (ref), ReplicatedStorage (val), LocalPlayer (val), u83 (ref), u84 (ref), u60 (val)
+    -- upvalues: u85 (val), u86 (val), u87 (ref)
+    local ClientFX, ClientFX_2, Part, Part_2, v1
+
+    if u82 then
+        return
+    end
+
+    u81 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("MortarOrder", 10)
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "MortarAimUI"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 0
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    u82 = ScreenGui
+    u83 = Instance.new("TextButton")
+    local v2 = u83
+    local v3 = u83
+    local v4 = u83
+    local v5 = u83
+    u83.Size = (UDim2.fromScale(1, 1))
+    v2.BackgroundTransparency = 1
+    v3.Text = ""
+    v4.AutoButtonColor = false
+    v5.Visible = false
+    u83.Parent = ScreenGui
+
+    u83:SetAttribute("WheelThrough", true)
+
+    u84 = Instance.new("TextLabel")
+    local v6 = u84
+    v2 = u84
+    v3 = u84
+    v4 = u84
+    local v7 = Vector2.new(0.5, 1)
+    local v8 = UDim2.new(0.5, 0, 1, -250)
+    local v9 = UDim2.fromOffset(760, 58)
+    v6.Name = "MortarFireControlInfo"
+    v2.AnchorPoint = v7
+    v3.Position = v8
+    v4.Size = v9
+    v2 = u84
+    v3 = u84
+    u84.BackgroundColor3 = (Color3.fromRGB(34, 30, 20))
+    v2.BackgroundTransparency = 0.2
+    v3.Visible = false
+    v6 = u84
+    v2 = u84
+    v3 = u84
+    local GothamBold = Enum.Font.GothamBold
+    v7 = Color3.fromRGB(255, 235, 190)
+    v6.Font = GothamBold
+    v2.TextSize = 15
+    v3.TextColor3 = v7
+    u84.Parent = ScreenGui
+    local UIStroke = Instance.new("UIStroke")
+    local Border = Enum.ApplyStrokeMode.Border
+    UIStroke.Color = u60
+    UIStroke.Thickness = 1.5
+    UIStroke.ApplyStrokeMode = Border
+    UIStroke.Parent = u84
+
+    for i = 1, 32 do
+        Part = Instance.new("Part")
+        Part.Material = Enum.Material.SmoothPlastic
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.Transparency = 1
+        ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+        Part.Parent = ClientFX
+
+        table.insert(u85, Part)
+    end
+
+    for j = 1, 4 do
+        v1 = {}
+
+        for k = 1, 56 do
+            Part_2 = Instance.new("Part")
+            Part_2.Material = Enum.Material.SmoothPlastic
+            Part_2.Anchored = true
+            Part_2.CanCollide = false
+            Part_2.CanQuery = false
+            Part_2.CanTouch = false
+            Part_2.CastShadow = false
+            Part_2.Transparency = 1
+            ClientFX_2 = workspace:FindFirstChild("ClientFX") or workspace
+            Part_2.Parent = ClientFX_2
+
+            table.insert(v1, Part_2)
+        end
+
+        table.insert(u86, v1)
+    end
+
+    local Cylinder = Enum.PartType.Cylinder
+    v6 = Instance.new("Part")
+
+    if Cylinder then
+        v6.Shape = Cylinder
+    end
+
+    v6.Material = Enum.Material.SmoothPlastic
+    v6.Anchored = true
+    v6.CanCollide = false
+    v6.CanQuery = false
+    v6.CanTouch = false
+    v6.CastShadow = false
+    v6.Transparency = 1
+    local ClientFX_3 = workspace:FindFirstChild("ClientFX") or workspace
+    v6.Parent = ClientFX_3
+    u87 = v6
+end
+
+local function step()
+    -- Line: 116
+    -- upvalues: u89 (ref), u88 (ref), u79 (ref), LocalPlayer (val), u81 (ref), GamePause (val), u90 (ref), u83 (ref)
+    -- upvalues: u84 (ref), hideAll (val), u92 (ref), AimSurface (val), u86 (val), drawRing (val), MortarTeam (val)
+    -- upvalues: u77 (val), u60 (val), u66 (val), u72 (val), u93 (ref), Keybinds (val), u85 (val), u87 (ref), u91 (ref)
+    local Humanoid, v1
+
+    if not u89 then
+        return
+    end
+
+    local v2 = os.clock()
+    local v3 = {}
+    local v4 = u88
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in v4, v5, v6 do
+        Humanoid = j:FindFirstChildOfClass("Humanoid")
+        v1 = false
+
+        if j.Parent ~= nil then
+            v1 = false
+
+            if j.PrimaryPart ~= nil then
+                v1 = false
+
+                if Humanoid ~= nil then
+                    v1 = 0 < Humanoid.Health
+                end
+            end
+        end
+
+        if v1 then
+            table.insert(v3, j)
+        end
+    end
+
+    u88 = v3
+
+    if #u88 ~= 0
+        and u79.GetState() == "RTS"
+        and LocalPlayer:GetAttribute("InCinematic") ~= true then
+        local Magnitude, Position_2, v7, v8
+
+        if u92 <= v2 then
+            u92 = v2 + 1
+
+            if u81 then
+                GamePause.Fire(u81, "Aim", u88, true)
+            end
+        end
+
+        v3 = AimSurface.Hit()
+        v4 = math.max(0.8, workspace.CurrentCamera.CFrame.Position.Y / 70)
+        v5 = 0
+        v6 = 0
+        local v9 = 0
+        local v10 = 0
+
+        for k, n in u86 do
+            v7 = u88[k]
+
+            if not v7 then
+                drawRing(n, Vector3.new(0, 0, 0), 1, 1, u77, false)
+            else
+                v8 = Vector3.new((v7:GetPivot()).Position.X, 0.8, (v7:GetPivot()).Position.Z)
+                drawRing(n, v8, MortarTeam.Range, v4, u77, true)
+            end
+        end
+
+        local v11 = nil
+        local v12 = nil
+
+        for m, i5 in u88, v11, v12 do
+            Position_2 = i5:GetPivot().Position
+            Magnitude = if not v3 then
+                (1 / 0)
+            else
+                Vector3.new(v3.X - Position_2.X, 0, v3.Z - Position_2.Z).Magnitude
+
+            if (MortarTeam.MinRange or 0) <= Magnitude and Magnitude <= MortarTeam.Range then
+                v5 = v5 + 1
+
+                if i5:GetAttribute("OutOfAmmo") == true then
+                    v10 = v10 + 1
+                elseif i5:GetAttribute("MortarState") == "Ready" then
+                    v6 = v6 + 1
+                else
+                    v9 = v9 + 1
+                end
+            end
+        end
+
+        v1 = "READY"
+        v11 = u60
+
+        if not v3 or v5 == 0 then
+            v1 = "OUT OF RANGE"
+            v11 = u66
+        elseif v6 == 0 then
+            v1 = if not (v9 > 0) then "NO AMMO - RESUPPLY" else "SETTING UP - STAND STILL"
+            v11 = if not (v9 > 0) then u66 else u72
+        elseif v2 - u93 < MortarTeam.FireRate then
+            v1 = ("LOADING %.1f s"):format(MortarTeam.FireRate - (v2 - u93))
+            v11 = u72
+        end
+
+        u84.Text = ("M252 81 mm MORTAR x%d   |   %d IN RANGE (%d-%d)   |   %s\n[CLICK] one round from every ready team in range     [%s] / Esc back to command"):format(#u88, v5, MortarTeam.MinRange or 0, MortarTeam.Range, v1, (Keybinds.Short("Possess")))
+        u84.TextColor3 = if v11 ~= u60 then v11 else Color3.fromRGB(255, 235, 190)
+
+        if v3 then
+            v1 = AimSurface.Lift(v3)
+            drawRing(u85, v1, MortarTeam.Splash, v4, v11, true)
+
+            v12 = u87
+            local v13 = u87
+            local v14 = Vector3.new(0.2, MortarTeam.Splash * 2, MortarTeam.Splash * 2)
+            v7 = AimSurface.Disc(v1)
+            v12.Size = v14
+            v13.CFrame = v7
+            v13 = u87
+            u87.Color = v11
+            v13.Transparency = 0.86
+
+            if u90 and v6 > 0 and v11 == u60 and u91 <= v2 then
+                u91 = v2 + 0.4
+                u90 = false
+                u93 = v2
+
+                if u81 then
+                    GamePause.Fire(u81, "FireOne", u88, v3)
+                end
+            end
+        end
+
+        if v6 == 0 or v11 ~= u60 then
+            u90 = false
+        end
+
+        return
+    end
+
+    if not u89 then
+        return
+    end
+
+    if u81 then
+        GamePause.Fire(u81, "Aim", u88, false)
+    end
+
+    u89 = false
+    u90 = false
+    u88 = {}
+    v5 = u84
+    u83.Visible = false
+    v5.Visible = false
+
+    hideAll()
+end
+
+function v2.IsOpen() -- Line: 162; upvalues: u89 (ref)
+    return u89
+end
+
+function v2.Toggle()
+    -- Line: 164
+    -- upvalues: u89 (ref), u81 (ref), GamePause (val), u88 (ref), u90 (ref), u83 (ref), u84 (ref), hideAll (val)
+    -- upvalues: u79 (ref), u80 (ref), LocalPlayer (val), build (val), u92 (ref), u91 (ref)
+    if u89 then
+        if not u89 then
+            return
+        end
+
+        if u81 then
+            GamePause.Fire(u81, "Aim", u88, false)
+        end
+
+        u89 = false
+        u90 = false
+        u88 = {}
+        local v1 = u84
+        u83.Visible = false
+        v1.Visible = false
+
+        hideAll()
+
+        return
+    end
+
+    u79 = u79 or require(script.Parent:WaitForChild("CameraController"))
+    u80 = u80 or require(script.Parent:WaitForChild("SelectionController"))
+
+    if u79.GetState() == "RTS" and LocalPlayer:GetAttribute("InCinematic") ~= true then
+        local Humanoid, v2
+        local v3 = {}
+
+        for i, j in u80.GetSelected() do
+            if j:GetAttribute("ConfigKey") == "MortarTeam"
+                and (j:GetAttribute("OwnerUserId")) == LocalPlayer.UserId then
+                Humanoid = j:FindFirstChildOfClass("Humanoid")
+                v2 = false
+
+                if j.Parent ~= nil then
+                    v2 = false
+
+                    if j.PrimaryPart ~= nil then
+                        v2 = false
+
+                        if Humanoid ~= nil then
+                            v2 = 0 < Humanoid.Health
+                        end
+                    end
+                end
+
+                if v2 then
+                    table.insert(v3, j)
+                end
+            end
+        end
+
+        if #v3 == 0 then
+            return
+        end
+
+        build()
+
+        u88 = v3
+        u89 = true
+        u90 = false
+        u92 = 0
+        u91 = 0
+        local v4 = u84
+        u83.Visible = true
+        v4.Visible = true
+    end
+end
+
+UserInputService.InputBegan:Connect(function(a1, a2)
+    -- Line: 179
+    -- upvalues: u89 (ref), u81 (ref), GamePause (val), u88 (ref), u90 (ref), u83 (ref), u84 (ref), hideAll (val)
+    -- upvalues: overButton (val), Keybinds (val)
+    if not u89 then
+        return
+    end
+
+    if a1.KeyCode ~= Enum.KeyCode.Escape then
+        if a1.UserInputType == Enum.UserInputType.MouseButton1 and not overButton(a1) then
+            u90 = true
+            return
+        end
+
+        if a1.UserInputType == Enum.UserInputType.Keyboard
+            and not a2
+            and Keybinds.Click(a1, 1) then
+            u90 = true
+        end
+
+        return
+    end
+
+    if not u89 then
+        return
+    end
+
+    if u81 then
+        GamePause.Fire(u81, "Aim", u88, false)
+    end
+
+    u89 = false
+    u90 = false
+    u88 = {}
+    local v1 = u84
+    u83.Visible = false
+    v1.Visible = false
+
+    hideAll()
+end)
+
+RunService.RenderStepped:Connect(function()
+    -- Line: 189
+    -- upvalues: step (val), u89 (ref), u81 (ref), GamePause (val), u88 (ref), u90 (ref), u83 (ref), u84 (ref)
+    -- upvalues: hideAll (val)
+    local success, err = pcall(step)
+
+    if not success then
+        warn("[MortarAim] " .. tostring(err))
+
+        if not u89 then
+            return
+        end
+
+        if u81 then
+            GamePause.Fire(u81, "Aim", u88, false)
+        end
+
+        u89 = false
+        u90 = false
+        u88 = {}
+        local v1 = u84
+        u83.Visible = false
+        v1.Visible = false
+
+        hideAll()
+    end
+end)
+
+return v2

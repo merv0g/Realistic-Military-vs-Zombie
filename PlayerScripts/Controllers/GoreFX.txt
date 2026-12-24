@@ -1,0 +1,245 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GoreFX
+-- Decompile time: 7.91 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+
+game:GetService("RunService")
+
+local Spray = require(script:WaitForChild("Spray"))
+local Splats = require(script:WaitForChild("Splats"))
+local Gibs = require(script:WaitForChild("Gibs"))
+local Palette = require(script:WaitForChild("Palette"))
+local Hits = require(script:WaitForChild("Hits"))
+local u60 = {
+    kills = 32,
+    range = 420,
+    gib = 0.4,
+    wall = 0.3,
+    chunks = 2,
+}
+local u80 = {
+    range = 260,
+    gib = 0,
+    wall = 0,
+    chunks = 0,
+    kills = (require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Perf"))).GoreLowKillsPerSec,
+}
+local u82 = {}
+local LocalPlayer = Players.LocalPlayer
+local u84 = 0
+local u85 = 0
+local u86 = 0
+local u87 = 0
+local u88 = {}
+local u89 = nil
+
+function u82.IsOn() -- Line: 36; upvalues: LocalPlayer (val)
+    return LocalPlayer:GetAttribute("BloodGore") ~= false
+end
+
+function u82.Set(a1) -- Line: 40; upvalues: LocalPlayer (val); types: a1: boolean
+    LocalPlayer:SetAttribute("BloodGore", a1)
+end
+
+function u82.Changed(a1) -- Line: 44; upvalues: LocalPlayer (val), u82 (val); types: a1: function
+    return (LocalPlayer:GetAttributeChangedSignal("BloodGore")):Connect(function()
+        -- Line: 45
+        -- upvalues: a1 (val), u82 (upval)
+        a1(u82.IsOn())
+    end)
+end
+
+local function isLow() -- Line: 48; upvalues: LocalPlayer (val)
+    return LocalPlayer:GetAttribute("GraphicsQuality") == "LOW"
+end
+
+local function clear() -- Line: 52; upvalues: Spray (val), Splats (val), Gibs (val), u88 (val)
+    Spray.Clear()
+    Splats.Clear()
+    Gibs.Clear()
+
+    for i, j in u88 do
+        j.part.LocalTransparencyModifier = 0
+    end
+
+    table.clear(u88)
+end
+
+local function limbPos(a1, a2, a3) -- Line: 61; types: a1: vector, a2: number, a3: number
+    if a2 == 4 then
+        return a1 + Vector3.new(0, 1, 0) * (a3 * 4.6)
+    end
+
+    local v1 = math.random() * 3.141592653589793 * 2
+
+    return a1 + Vector3.new(0, 1, 0) * (a3 * 3.8)
+        + (Vector3.new(math.cos(v1), 0, (math.sin(v1)))) * (a3 * 1.4)
+end
+
+local function onKill(a1, a2, a3)
+    -- Line: 67
+    -- upvalues: u87 (ref), u82 (val), GamePause (val), u85 (ref), u84 (ref), LocalPlayer (val), u80 (val), u60 (val)
+    -- upvalues: Spray (val), Splats (val), Hits (val), Palette (val), u88 (val), Gibs (val)
+    -- types: a1: vector, a2: string
+    local v1
+    u87 = u87 + 1
+
+    if not u82.IsOn() then
+        return
+    end
+
+    local v2 = GamePause.Now()
+
+    if 1 < v2 - u85 then
+        u85 = v2
+        u84 = 0
+    end
+
+    if (if not (LocalPlayer:GetAttribute("GraphicsQuality") == "LOW") then u60 else u80).kills <= u84 then
+        return
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+
+    if CurrentCamera and not (v1.range < (CurrentCamera.CFrame.Position - a1).Magnitude) then
+        local v3
+        u84 = u84 + 1
+        local s = a3.s
+        local v4 = a1 + Vector3.new(0, 1, 0) * (s * 3)
+
+        Spray.Burst(v4, s, v3)
+        Splats.Pool(a1, s, v3)
+
+        local v5 = Hits.Break(v4, s, a3, v3, a1.Y)
+
+        if 0 < v1.wall and math.random() < v1.wall then
+            Splats.Wall(v4, s)
+        end
+
+        if 0 < v1.gib then
+            if v5 or math.random() < v1.gib then
+                local sever = Palette.Get().sever
+                local v6 = sever[math.random(1, #sever)]
+                v3 = a3.parts[v6]
+
+                if v3.LocalTransparencyModifier < 1 then
+                    local v7
+                    v3.LocalTransparencyModifier = 1
+
+                    table.insert(
+                        u88,
+                        {part = v3, t = v2 + 1}
+                    )
+
+                    local v8 = math.random() * 3.141592653589793 * 2
+                    local v9 = Vector3.new((math.cos(v8)) * (8 + math.random() * 10), 20 + math.random() * 14, (math.sin(v8)) * (8 + (math.random()) * 10))
+                    local Throw = Gibs.Throw
+
+                    if v6 ~= 4 then
+                        v8 = math.random() * 3.141592653589793 * 2
+                        v7 = a1 + Vector3.new(0, 1, 0) * (s * 3.8)
+                            + (Vector3.new(math.cos(v8), 0, (math.sin(v8)))) * (s * 1.4)
+                    else
+                        v7 = a1 + Vector3.new(0, 1, 0) * (s * 4.6)
+                    end
+
+                    Throw(v7, v3.Size, Palette.Limb(v3.Color), v9, a1.Y, true)
+                end
+
+                Gibs.Chunks(v4, s, math.random(1, v1.chunks), a1.Y)
+            end
+        end
+    end
+end
+
+local function step(a1)
+    -- Line: 99
+    -- upvalues: GamePause (val), Gibs (val), Splats (val), u88 (val), u86 (ref), u89 (ref), u87 (ref), Hits (val)
+    -- types: a1: number
+    local v1 = GamePause.Now()
+    Gibs.Step(a1, v1)
+    Splats.Step(v1)
+
+    for i = #u88, 1, -1 do
+        if u88[i].t <= v1 then
+            u88[i].part.LocalTransparencyModifier = 0
+            u88[i] = u88[#u88]
+            u88[#u88] = nil
+        end
+    end
+
+    local v2 = v1 - u86
+
+    if v2 > 0.5 then
+        u86 = v1
+        v2 = Splats.Count()
+        local v3 = Gibs.Count()
+
+        u89:SetAttribute("Splats", v2)
+        u89:SetAttribute("Gibs", v3)
+        u89:SetAttribute("Severed", #u88)
+        u89:SetAttribute("PeakSplats", (math.max(v2, (u89:GetAttribute("PeakSplats")) or 0)))
+        u89:SetAttribute("PeakGibs", (math.max(v3, (u89:GetAttribute("PeakGibs")) or 0)))
+        u89:SetAttribute("Kills", u87)
+        u89:SetAttribute("Hits", Hits.Count)
+        u89:SetAttribute("Breaks", Hits.Breaks)
+    end
+end
+
+function u82.Init()
+    -- Line: 124
+    -- upvalues: u89 (ref), Spray (val), Splats (val), Gibs (val), Hits (val), Palette (val), u82 (val), isLow (val)
+    -- upvalues: onKill (val), u88 (val), clear (val), LocalPlayer (val), GamePause (val), step (val)
+    u89 = Instance.new("Folder")
+    u89.Name = "GoreFX"
+    u89.Parent = workspace
+
+    Spray.Init(u89)
+    Splats.Init(u89, workspace:FindFirstChild("Map"))
+    Gibs.Init(u89, Splats)
+    Hits.Init(Spray, Gibs, Palette, u82.IsOn, isLow)
+    require(script:WaitForChild("Heavy")).Init(Hits, Spray, Gibs, u82.IsOn, isLow)
+
+    local SwarmRenderer = require(script.Parent:WaitForChild("SwarmRenderer"))
+    local u57 = false
+
+    function SwarmRenderer.OnKill(a1, a2, a3)
+        -- Line: 136
+        -- upvalues: onKill (upval), u57 (ref)
+        -- types: a1: vector, a2: string
+        local success, err = pcall(onKill, a1, a2, a3)
+
+        if not success and not u57 then
+            u57 = true
+            warn("[GoreFX] " .. tostring(err))
+        end
+    end
+
+    u82.Changed(function(a1)
+        -- Line: 143
+        -- upvalues: Spray (upval), Splats (upval), Gibs (upval), u88 (upval)
+        -- types: a1: boolean
+        if not a1 then
+            Spray.Clear()
+            Splats.Clear()
+            Gibs.Clear()
+
+            for i, j in u88 do
+                j.part.LocalTransparencyModifier = 0
+            end
+
+            table.clear(u88)
+        end
+    end)
+
+    Palette.Changed(clear)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("GraphicsQuality")):Connect(function() -- Line: 145; upvalues: Gibs (upval)
+        Gibs.Clear()
+    end)
+
+    GamePause.Heartbeat:Connect(step)
+end
+
+return u82

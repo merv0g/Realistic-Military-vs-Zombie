@@ -1,0 +1,115 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.SellUnit
+-- Decompile time: 3.61 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameConfig = (ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")
+local EconomyConfig = require(GameConfig:WaitForChild("EconomyConfig"))
+local DivisionConfig = require(GameConfig:WaitForChild("DivisionConfig"))
+local RosterConfig = require(GameConfig:WaitForChild("RosterConfig"))
+local u49 = require(script.Parent:WaitForChild("UI"))
+local WarData = require(script.Parent:WaitForChild("WarData"))
+local Confirm = require(script.Parent:WaitForChild("Confirm"))
+local DivisionRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("DivisionRequest")
+local u74 = {}
+
+local function squad(a1) -- Line: 23; upvalues: HttpService (val), Players (val)
+    local success, err = pcall(function() -- Line: 24; upvalues: HttpService (upval), Players (upval)
+        return HttpService:JSONDecode((Players.LocalPlayer:GetAttribute("Roster")) or "[]")
+    end)
+
+    for i, j in if not success then {} else if type(err) ~= "table" then {} else err do
+        if j.Id == a1 then
+            return j
+        end
+    end
+
+    return nil
+end
+
+function u74.Price(a1, a2)
+    -- Line: 29
+    -- upvalues: DivisionConfig (val), EconomyConfig (val), squad (val), RosterConfig (val)
+    -- types: a1: string?
+    local v1
+
+    if a1 ~= "Squad" then
+        v1 = if type(a2) ~= "string" then nil else DivisionConfig.Items[a2]
+
+        if v1 then
+            return (EconomyConfig.SellPrice(v1.Funds or 0))
+        end
+
+        return nil
+    end
+
+    v1 = squad(a2)
+
+    if v1 and string.sub(tostring(v1.Id), 1, 4) ~= "LOAN" then
+        local v2 = RosterConfig.Types[v1.UnitType]
+
+        if v2 then
+            return (EconomyConfig.SellPrice(v2.Train or 0))
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function u74.Label(a1) -- Line: 40; upvalues: WarData (val); types: a1: number
+    return ("SELL  $%s"):format((WarData.Money(a1)))
+end
+
+function u74.Ask(a1, a2, a3, a4)
+    -- Line: 42
+    -- upvalues: u74 (val), Confirm (val), WarData (val), DivisionRequest (val)
+    -- types: a1: string?, a3: string, a4: string?
+    local u5 = if a1 ~= "Squad" then "Item" else "Squad"
+    local v1 = u74.Price(u5, a2)
+
+    if not v1 then
+        return
+    end
+
+    Confirm.Ask(
+        ("SELL %s FOR $%s?"):format(string.upper((a3:gsub("%s+%(%d+/%d+%)$", ""))), (WarData.Money(v1))),
+        "SELL",
+        function() -- Line: 47; upvalues: DivisionRequest (upval), u5 (val), a2 (val), a4 (val)
+            DivisionRequest:FireServer("Sell", u5, a2, a4)
+        end
+    )
+end
+
+function u74.Option(a1, a2, a3) -- Line: 50; upvalues: u74 (val); types: a1: table, a3: string?
+    local v1 = if not a2 then
+        nil
+    else
+        if not a2.id then nil else u74.Price(a2.kind, a2.id)
+
+    if v1 then
+        table.insert(
+            a1,
+            {
+                u74.Label(v1),
+                function() -- Line: 52; upvalues: u74 (upval), a2 (val), a3 (val)
+                    u74.Ask(a2.kind, a2.id, a2.name or tostring(a2.id), a3)
+                end,
+                false,
+            }
+        )
+    end
+
+    return a1
+end
+
+function u74.Button(a1, a2, a3) -- Line: 56; upvalues: u49 (val); types: a1: userdata, a2: userdata, a3: userdata
+    local v1 = u49.Button(a1, "SELL", a2, a3, u49.C.Btn, 12)
+    v1.Name = "Sell"
+
+    return v1
+end
+
+return u74

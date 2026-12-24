@@ -1,0 +1,152 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GoreFX.Spray
+-- Decompile time: 4.18 ms
+
+local Palette = require(script.Parent:WaitForChild("Palette"))
+local fromRGB = Color3.fromRGB
+local new = NumberSequence.new
+local new_2 = NumberSequenceKeypoint.new
+local v1 = {}
+local u12 = {}
+local u13 = 1
+
+local function emitter(a1) -- Line: 15; types: a1: userdata
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.LightEmission = 0
+    ParticleEmitter.LightInfluence = 1
+    ParticleEmitter.EmissionDirection = Enum.NormalId.Top
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+function v1.Init(a1) -- Line: 23; upvalues: fromRGB (val), new (val), new_2 (val), u12 (val); types: a1: userdata
+    local Part, ParticleEmitter, ParticleEmitter_2, v1, v2, v3, v4
+
+    for i = 1, 20 do
+        Part = Instance.new("Part")
+        Part.Name = "Spray"
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.Transparency = 1
+        v1 = CFrame.new(0, -1000, 0)
+        Part.Size = Vector3.new(0.20000000298023224, 0.20000000298023224, 0.20000000298023224)
+        Part.CFrame = v1
+        Part.Parent = a1
+        ParticleEmitter = Instance.new("ParticleEmitter")
+        ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+        ParticleEmitter.Rate = 0
+        ParticleEmitter.LightEmission = 0
+        ParticleEmitter.LightInfluence = 1
+        ParticleEmitter.EmissionDirection = Enum.NormalId.Top
+        ParticleEmitter.Parent = Part
+        ParticleEmitter.Color = ColorSequence.new(fromRGB(128, 10, 10), fromRGB(66, 4, 4))
+        ParticleEmitter.Size = new({new_2(0, 0.9), (new_2(1, 3.4))})
+        ParticleEmitter.Transparency = new({new_2(0, 0.3), new_2(0.4, 0.55), (new_2(1, 1))})
+        v1 = NumberRange.new(0.4, 0.8)
+        v2 = NumberRange.new(2, 6)
+        v3 = Vector2.new(180, 180)
+        ParticleEmitter.Lifetime = v1
+        ParticleEmitter.Speed = v2
+        ParticleEmitter.SpreadAngle = v3
+        ParticleEmitter.Drag = 4
+        v2 = NumberRange.new(0, 360)
+        ParticleEmitter.Acceleration = Vector3.new(0, -5, 0)
+        ParticleEmitter.Rotation = v2
+        ParticleEmitter_2 = Instance.new("ParticleEmitter")
+        ParticleEmitter_2.Texture = "rbxasset://textures/particles/smoke_main.dds"
+        ParticleEmitter_2.Rate = 0
+        ParticleEmitter_2.LightEmission = 0
+        ParticleEmitter_2.LightInfluence = 1
+        ParticleEmitter_2.EmissionDirection = Enum.NormalId.Top
+        ParticleEmitter_2.Parent = Part
+        ParticleEmitter_2.Color = ColorSequence.new(fromRGB(140, 8, 8), fromRGB(84, 0, 0))
+        ParticleEmitter_2.Size = new({new_2(0, 0.32), (new_2(1, 0.16))})
+        ParticleEmitter_2.Transparency = new({new_2(0, 0), new_2(0.8, 0.15), (new_2(1, 1))})
+        ParticleEmitter_2.Squash = new(-1.4)
+        ParticleEmitter_2.Orientation = Enum.ParticleOrientation.VelocityParallel
+        v2 = NumberRange.new(0.35, 0.75)
+        v3 = NumberRange.new(10, 22)
+        v4 = Vector2.new(70, 70)
+        ParticleEmitter_2.Lifetime = v2
+        ParticleEmitter_2.Speed = v3
+        ParticleEmitter_2.SpreadAngle = v4
+        ParticleEmitter_2.Acceleration = Vector3.new(0, -90, 0)
+        ParticleEmitter_2.Drag = 0.6
+
+        table.insert(
+            u12,
+            {pal = 0, part = Part, mist = ParticleEmitter, drops = ParticleEmitter_2}
+        )
+    end
+end
+
+function v1.Burst(a1, a2, a3)
+    -- Line: 48
+    -- upvalues: u12 (val), u13 (ref), Palette (val)
+    -- types: a1: vector, a2: number, a3: boolean
+    local v1 = u12[u13]
+
+    if not v1 then
+        return
+    end
+
+    u13 = u13 % #u12 + 1
+    local v2 = Palette.Get()
+
+    if v1.pal ~= v2 then
+        local mist = v1.mist
+        local drops = v1.drops
+        local mist_2 = v2.mist
+        local drops_2 = v2.drops
+        mist.Color = mist_2
+        drops.Color = drops_2
+        v1.pal = v2
+    end
+
+    v2 = math.random() * 3.141592653589793 * 2
+    v1.part.CFrame = (CFrame.new(a1))
+        * CFrame.Angles(math.cos(v2) * 0.5, 0, math.sin(v2) * 0.5)
+
+    v1.mist:Emit((math.floor((if not a3 then 5 else 2) * a2 + 0.5)))
+    v1.drops:Emit((math.floor((if not a3 then 16 else 6) * a2 + 0.5)))
+end
+
+function v1.Hit(a1, a2, a3)
+    -- Line: 60
+    -- upvalues: u12 (val), u13 (ref), Palette (val)
+    -- types: a1: vector, a2: vector, a3: number
+    local v1 = u12[u13]
+
+    if not v1 then
+        return
+    end
+
+    u13 = u13 % #u12 + 1
+    local v2 = Palette.Get()
+
+    if v1.pal ~= v2 then
+        local mist = v1.mist
+        local drops = v1.drops
+        local mist_2 = v2.mist
+        local drops_2 = v2.drops
+        mist.Color = mist_2
+        drops.Color = drops_2
+        v1.pal = v2
+    end
+
+    v1.part.CFrame = (CFrame.lookAt(a1, a1 + a2)) * CFrame.Angles(-1.5707963267948966, 0, 0)
+    v1.drops:Emit(a3)
+end
+
+function v1.Clear() -- Line: 70; upvalues: u12 (val)
+    for i, j in u12 do
+        j.mist:Clear()
+        j.drops:Clear()
+    end
+end
+
+return v1

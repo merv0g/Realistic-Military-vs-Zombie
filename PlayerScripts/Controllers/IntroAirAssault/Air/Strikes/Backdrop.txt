@@ -1,0 +1,517 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroAirAssault.Air.Strikes.Backdrop
+-- Decompile time: 18.44 ms
+
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GamePause = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GamePause"))
+local Parent_4 = script.Parent.Parent.Parent.Parent
+local ExplosionFX = require(Parent_4:WaitForChild("ExplosionFX"))
+local v1 = {}
+local new = Vector3.new
+local u38 = {
+    {23.3, 0, 0, 24, "crane"},
+    {24.3, -790, 330, 36},
+    {25.2, -715, 300, 40},
+    {26.1, -792, 470, 36},
+    {28, -655, -15, 40, "plaza"},
+    {29.1, -628, 35, 40, "plaza"},
+}
+local u77 = Color3.fromRGB(255, 250, 230)
+local u83 = Color3.fromRGB(255, 206, 110)
+local u88 = Color3.fromRGB(230, 96, 30)
+local u94 = Color3.fromRGB(150, 40, 14)
+local u100 = Color3.fromRGB(205, 190, 160)
+local u105 = Color3.fromRGB(90, 80, 70)
+local u111 = Color3.fromRGB(40, 36, 34)
+local u117 = Color3.fromRGB(92, 86, 80)
+local u122 = Color3.fromRGB(226, 224, 218)
+local Neon = Enum.Material.Neon
+local SmoothPlastic = Enum.Material.SmoothPlastic
+
+local function bez(a1, a2) -- Line: 38; types: a2: number
+    local v1 = 1 - a2
+    return a1.a * (v1 * v1) + a1.c * (v1 * 2 * a2) + a1.b * (a2 * a2)
+end
+
+local function embers(a1, a2) -- Line: 43; upvalues: u83 (val); types: a1: userdata, a2: userdata
+    local Part = Instance.new("Part")
+    Part.Name = "IntroEmbers"
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Transparency = 1
+    Part.Size = Vector3.new(80, 2, 70)
+    Part.CFrame = a1
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+    ParticleEmitter.Color = ColorSequence.new(u83, Color3.fromRGB(200, 60, 20))
+    ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.24), (NumberSequenceKeypoint.new(1, 0.08))})
+    ParticleEmitter.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.1),
+        NumberSequenceKeypoint.new(0.75, 0.35),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    ParticleEmitter.LightEmission = 1
+    ParticleEmitter.LightInfluence = 0
+    local v1 = NumberRange.new(5, 8)
+    local v2 = NumberRange.new(1, 3)
+    ParticleEmitter.Lifetime = v1
+    ParticleEmitter.Rate = 28
+    ParticleEmitter.Speed = v2
+    ParticleEmitter.SpreadAngle = (Vector2.new(180, 180))
+    ParticleEmitter.Drag = 0.4
+    ParticleEmitter.Acceleration = Vector3.new(1.2000000476837158, -2.200000047683716, 0.6000000238418579)
+    local Box = Enum.ParticleEmitterShape.Box
+    local Volume = Enum.ParticleEmitterShapeStyle.Volume
+    local Bottom = Enum.NormalId.Bottom
+    ParticleEmitter.Shape = Box
+    ParticleEmitter.ShapeStyle = Volume
+    ParticleEmitter.EmissionDirection = Bottom
+    ParticleEmitter.Parent = Part
+    Part.Parent = a2
+
+    return Part, ParticleEmitter
+end
+
+local function craneLeg(a1, a2) -- Line: 63; upvalues: new (val); types: a1: number, a2: vector
+    local Map = workspace:FindFirstChild("Map")
+    local Environment = Map and Map:FindFirstChild("Environment")
+    local v1 = Environment and Environment:FindFirstChild("Harbor")
+    local v2 = {}
+
+    for i, j in if not v1 then {} else v1:GetChildren() do
+        if j:IsA("Model") and j.Name == "DockCrane" then
+            table.insert(v2, j)
+        end
+    end
+
+    table.sort(
+        v2,
+        function(a1, a2) -- Line: 71
+            return a1:GetPivot().Position.Z < a2:GetPivot().Position.Z
+        end
+    )
+
+    v1 = v2[a1]
+    local v3 = nil
+    local v4 = (-1 / 0)
+
+    for k, n in if not v1 then {} else v1:GetChildren() do
+        if n:IsA("BasePart") and n.Name == "Leg" then
+            v2 = n.Position:Dot(a2) * 10 + n.Position.X * 0.01
+
+            if v4 < v2 then
+                v3 = n
+                v4 = v2
+            end
+        end
+    end
+
+    if not v3 then
+        return nil
+    end
+
+    return (new(v3.Position.X, v3.Position.Y - v3.Size.Y / 2, v3.Position.Z))
+end
+
+function v1.Add(a1)
+    -- Line: 84
+    -- upvalues: ReplicatedStorage (val), new (val), u77 (val), u83 (val), Neon (val), u88 (val), u94 (val), u100 (val)
+    -- upvalues: SmoothPlastic (val), u111 (val), u117 (val), u105 (val), ExplosionFX (val), u122 (val), u38 (val)
+    -- upvalues: craneLeg (val), Lighting (val), RunService (val), GamePause (val), embers (val)
+    local v1, v2, v3, v4
+    local boom = a1.boom
+    local at = a1.at
+    local sfx = a1.sfx
+    local shake = a1.shake
+    local groundY = a1.groundY
+    local horde = a1.horde
+    local u122_2 = {}
+    local u123 = {}
+    local u124 = nil
+    local u125 = nil
+    local u128 = nil
+    local u129 = nil
+    local u13 = nil
+    local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+
+    if Remotes then
+        Remotes = ReplicatedStorage.Remotes:FindFirstChild("IntroCrane")
+    end
+
+    if Remotes then
+        Remotes:FireServer("Reset")
+    end
+
+    local function stop() -- Line: 92; upvalues: u129 (ref), u13 (ref), u124 (ref), u125 (ref), u122_2 (val)
+        if u129 then
+            u129:Disconnect()
+
+            u129 = nil
+        end
+
+        if u13 then
+            u13:Disconnect()
+
+            u13 = nil
+        end
+
+        if u124 then
+            u124:Destroy()
+
+            u124 = nil
+        end
+
+        if u125 then
+            u125:Destroy()
+
+            u125 = nil
+        end
+
+        for i, j in u122_2 do
+            j.body:Destroy()
+            j.flare:Destroy()
+        end
+
+        table.clear(u122_2)
+    end
+
+    local function crush(a1, a2) -- Line: 100; upvalues: horde (val), boom (val); types: a1: vector, a2: number
+        local Hit = horde.Hit
+        local s = boom.s
+
+        pcall(Hit, a1, a2, "plank", Vector3.new(0, 0, 1), s, 6)
+    end
+
+    local function blast(a1, a2, a3, a4)
+        -- Line: 103
+        -- upvalues: boom (val), new (upval), u77 (upval), u83 (upval), Neon (upval), u88 (upval), u94 (upval)
+        -- upvalues: u100 (upval), SmoothPlastic (upval), u111 (upval), u117 (upval), u105 (upval), ExplosionFX (upval)
+        -- upvalues: u123 (val), sfx (val), shake (val), horde (val), Remotes (val), ReplicatedStorage (upval)
+        -- upvalues: u13 (ref), at (val)
+        -- types: a1: vector, a2: number, a3: number, a4: string?
+        local v1, v2, v3, v4, v5, v6, v7, v8, v9
+        local v10 = boom
+        local v11 = a2 * 0.4
+
+        v10:grow(a1 + new(0, v11, 0), a2 * 0.7, a2 * 2.2, u77, u83, 0, 1, 0.25, 0, Neon)
+
+        v10 = boom
+        v11 = a2 * 0.6
+
+        v10:grow(a1 + new(0, v11, 0), a2 * 0.6, a2 * 2, u83, u88, 0.02, 1, 1.6, a2 * 1.1, Neon)
+
+        v10 = boom
+        v11 = a2 * 1.4
+
+        v10:grow(a1 + new(0, v11, 0), a2 * 0.4, a2 * 1.3, u88, u94, 0.1, 1, 2.2, a2 * 1.6, Neon)
+        boom:grow(a1 + Vector3.new(0, 1.5, 0), a2 * 0.5, a2 * 6, u100, u100, 0.2, 1, 0.7, 0, SmoothPlastic, true)
+
+        for i = 1, 8 do
+            v8 = boom
+            v1 = (i % 3 - 1) * a2 * 0.3
+            v2 = a2 * (i * 0.6 + 0.5)
+            v3 = (i % 2 - 0.5) * a2 * 0.3
+
+            v8:grow(a1 + new(v1, v2, v3), a2 * 0.6, a2 * (i * 0.25 + 1.4), u111, u117, 0.05, 0.85, i * 0.5 + 5, i * 4 + 10, SmoothPlastic)
+        end
+
+        for j = 1, 22 do
+            v8 = j * 2.4
+            v9 = j % 5 * 12 + 25
+            v11 = boom
+            v2 = j % 4 * 0.7 + 1
+            v3 = if j % 3 ~= 0 then u105 else u111
+            v5 = math.cos(v8) * v9
+            v6 = j % 6 * 14 + 70
+            v7 = (math.sin(v8)) * v9
+            v4 = new(v5, v6, v7)
+
+            v11:chunk(a1 + Vector3.new(0, 2, 0), v2, v3, v4)
+        end
+
+        boom:Column(a1, (math.min(a2, 30)))
+        pcall(ExplosionFX.Local, a1 + Vector3.new(0, 2, 0), 40, "JDAM")
+        table.insert(u123, a3)
+        sfx("Explosion", a1, 3.5, 0.5)
+        sfx("TankCannonBoom", a1, 3, 0.4)
+        shake(a1, 0.9, 1400)
+        pcall(horde.Hit, a1, a2 * 1.1, "throw", nil, a3, 40)
+        pcall(horde.Ignite, a1, a2 * 1.1, a2 * 1.9, a3, 4)
+
+        if a4 == "crane" and Remotes then
+            Remotes:FireServer("Topple", 6, (Vector3.new(0, 0, 1)))
+
+            local CraneFall = ReplicatedStorage.Remotes:FindFirstChild("CraneFall")
+
+            if CraneFall then
+                u13 = CraneFall.OnClientEvent:Connect(function(a1) -- Line: 126; upvalues: horde (upval), boom (upval)
+                    if typeof(a1) == "Vector3" then
+                        local Hit = horde.Hit
+                        local s = boom.s
+
+                        pcall(Hit, a1, 26, "plank", Vector3.new(0, 0, 1), s, 6)
+                    end
+                end)
+            end
+
+            at(
+                a3 + 6.2,
+                function() -- Line: 127; upvalues: a1 (val), new (upval), horde (upval), boom (upval)
+                    local Hit, Y, s, v1
+                    local v2 = {-790, -770, -750}
+                    local v3 = nil
+                    local v4 = nil
+
+                    for i, j in v2, v3, v4 do
+                        for k, n in {130, 150, 170} do
+                            Y = a1.Y
+                            v1 = new(j, Y, n)
+                            Hit = horde.Hit
+                            s = boom.s
+
+                            pcall(Hit, v1, 12, "plank", Vector3.new(0, 0, 1), s, 6)
+                        end
+                    end
+                end
+            )
+        end
+    end
+
+    local function launch(a1, a2, a3)
+        -- Line: 134
+        -- upvalues: new (upval), boom (val), SmoothPlastic (upval), u83 (upval), Neon (upval), u122 (upval)
+        -- upvalues: u122_2 (val)
+        -- types: a1: vector, a2: number, a3: number
+        local CurrentCamera = workspace.CurrentCamera
+
+        if not CurrentCamera then
+            return
+        end
+
+        local CFrame_2 = CurrentCamera.CFrame
+        local X = CFrame_2.RightVector.X
+        local Z = CFrame_2.RightVector.Z
+        local v1 = new(X, 0, Z)
+        local Unit = if not (0.1 < v1.Magnitude) then Vector3.new(-1, 0, 0) else v1.Unit
+        local v2 = math.max((a1 - CFrame_2.Position).Magnitude, 150)
+        local v3 = math.clamp(v2 / 260, 1, 2.4)
+        local v4 = v2 * (a3 % 3 * 0.06 + 0.32)
+        local v5 = a1 + Unit * v2 * 0.8 + new(0, v4, 0)
+        local v6 = a1 + Unit * v2 * 0.28
+        local v7 = v4 * 1.1
+        local v8 = v6 + new(0, v7, 0)
+        v4 = boom:part(Vector3.new(1.600000023841858, 1.600000023841858, 11) * v3, Color3.fromRGB(206, 208, 210), SmoothPlastic)
+        v2 = boom:part(Vector3.new(3, 3, 3) * v3, u83, Neon, Enum.PartType.Ball)
+        v4.CFrame = CFrame.lookAt(v5, v8)
+        v2.CFrame = v4.CFrame * CFrame.new(0, 0, v3 * 6)
+        v1 = Instance.new("PointLight")
+        v6 = u83
+        local v9 = v3 * 16
+        v1.Color = v6
+        v1.Range = v9
+        v1.Brightness = 3
+        v1.Parent = v2
+        v6 = Instance.new("Attachment")
+        local Attachment = Instance.new("Attachment")
+        local v10 = v3 * 1.8
+        local v11 = v3 * 5.5
+        local v12 = new(0, v10, v11)
+        v11 = v3 * -1.8
+        local v13 = v3 * 5.5
+        v7 = new(0, v11, v13)
+        v6.Position = v12
+        Attachment.Position = v7
+        v6.Parent = v4
+        Attachment.Parent = v4
+        local Trail = Instance.new("Trail")
+        Trail.Attachment0 = v6
+        Trail.Attachment1 = Attachment
+        Trail.FaceCamera = true
+        Trail.Lifetime = 2.5
+        Trail.MinLength = 0.3
+        Trail.Color = ColorSequence.new(Color3.fromRGB(255, 236, 200), u122)
+        Trail.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.05),
+            NumberSequenceKeypoint.new(0.5, 0.4),
+            (NumberSequenceKeypoint.new(1, 1)),
+        })
+        Trail.WidthScale = NumberSequence.new(0.7, 2.4)
+        Trail.LightEmission = 0.25
+        Trail.LightInfluence = 0.5
+        Trail.Parent = v4
+
+        table.insert(
+            u122_2,
+            {
+                body = v4,
+                flare = v2,
+                light = v1,
+                a = v5,
+                c = v8,
+                b = a1,
+                k = v3,
+                s0 = a2,
+                puff = a2,
+            }
+        )
+    end
+
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in u38, v5, v6 do
+        v1 = j[1]
+        local u86 = j[4]
+        local u87 = j[5]
+
+        if u87 ~= "crane" then
+            v2 = j[2]
+            v3 = groundY(j[2], j[3])
+            v4 = j[3]
+            u99 = new(v2, v3, v4)
+        else
+            local u99 = craneLeg(6, (Vector3.new(0, 0, 1)))
+        end
+
+        if u99 then
+            at(
+                v1 - 1.6,
+                function(a1) -- Line: 168; upvalues: launch (val), u99 (val), u87 (val), new (upval), i (val)
+                    local v1 = if u87 ~= "crane" then 2 else 10
+                    launch(u99 + new(0, v1, 0), a1, i)
+                end
+            )
+
+            at(
+                v1,
+                function(a1) -- Line: 169; upvalues: blast (val), u99 (val), u86 (val), u87 (val)
+                    blast(u99, u86, a1, u87)
+                end
+            )
+        end
+    end
+
+    at(
+        0,
+        function()
+            -- Line: 171
+            -- upvalues: Lighting (upval), u124 (ref), u129 (ref), RunService (upval), boom (val), stop (val)
+            -- upvalues: u128 (ref), GamePause (upval), u122_2 (val), u122 (upval), u117 (upval), SmoothPlastic (upval)
+            -- upvalues: u123 (val)
+            local u1 = os.clock()
+            local ColorCorrectionEffect = Instance.new("ColorCorrectionEffect")
+            ColorCorrectionEffect.Name = "IntroTlamFlash"
+            ColorCorrectionEffect.Parent = Lighting
+            u124 = ColorCorrectionEffect
+            u129 = RunService.RenderStepped:Connect(function()
+                -- Line: 177
+                -- upvalues: boom (upval), u1 (val), stop (upval), u128 (upval), GamePause (upval), u122_2 (upval)
+                -- upvalues: u122 (upval), u117 (upval), SmoothPlastic (upval), u123 (upval), u124 (upval)
+                local s = boom.s
+
+                if boom.folder.Parent and not (s >= 32.3) then
+                    local v1 = os.clock() - u1
+
+                    if not (v1 > 90) then
+                        local body, body_2, flare, flare_2, light, v2, v3, v4, v5, v6, v7, v8, v9
+
+                        if u128 then
+                            u128.TimeScale = if not GamePause.IsPaused() then 1 else 0
+                        end
+
+                        if u128 and s >= 26.3 then
+                            u128.Enabled = false
+                        end
+
+                        for i = #u122_2, 1, -1 do
+                            v4 = u122_2[i]
+                            v5 = (s - v4.s0) / 1.6
+
+                            if v5 >= 1 then
+                                if not v4.dead then
+                                    v4.dead = true
+                                    body = v4.body
+                                    flare = v4.flare
+                                    light = v4.light
+                                    body.Transparency = 1
+                                    flare.Transparency = 1
+                                    light.Enabled = false
+                                end
+
+                                if 4.1 < s - v4.s0 then
+                                    v4.body:Destroy()
+                                    v4.flare:Destroy()
+                                    table.remove(u122_2, i)
+                                end
+                            elseif v5 >= 0 then
+                                v6 = v5 ^ 1.25
+                                v9 = 1 - v6
+                                v7 = v4.a * (v9 * v9) + v4.c * (v9 * 2 * v6)
+                                    + v4.b * (v6 * v6)
+                                v9 = math.min(v6 + 0.01, 1)
+                                v2 = 1 - v9
+                                v8 = v4.a * (v2 * v2) + v4.c * (v2 * 2 * v9)
+                                    + v4.b * (v9 * v9)
+
+                                if 0.001 < (v8 - v7).Magnitude then
+                                    v6 = CFrame.lookAt(v7, v8)
+                                    body_2 = v4.body
+                                    flare_2 = v4.flare
+                                    v3 = v6 * (CFrame.new(0, 0, 6 * v4.k))
+                                    body_2.CFrame = v6
+                                    flare_2.CFrame = v3
+                                end
+
+                                if v4.puff <= s then
+                                    v4.puff = s + 0.05
+                                    boom:grow(v7, 1.4 * v4.k, 6 * v4.k, u122, u117, 0.15, 1, 3, 0.8, SmoothPlastic)
+                                end
+                            end
+                        end
+
+                        v1 = 0
+                        local v10 = u123
+                        local v11 = nil
+                        v4 = nil
+
+                        for j, k2 in v10, v11, v4 do
+                            v7 = s - k2
+
+                            if v7 >= 0 and v7 < 0.7 then
+                                v1 = math.max(v1, 0.45 * (1 - v7 / 0.7))
+                            end
+                        end
+
+                        if u124 then
+                            v10 = u124
+                            v11 = u124
+                            v4 = v1 * 0.3
+                            v10.Brightness = v1
+                            v11.Contrast = v4
+                        end
+
+                        return
+                    end
+                end
+
+                return stop()
+            end)
+        end
+    )
+
+    at(
+        21.3,
+        function() -- Line: 209; upvalues: groundY (val), u125 (ref), u128 (ref), embers (upval), boom (val)
+            local v1 = groundY(-855, -120)
+            local v2, v3 = embers(CFrame.new(-855, v1 + 30, -120), boom.folder)
+            u125 = v2
+
+            v3:Emit(70)
+        end
+    )
+end
+
+return v1

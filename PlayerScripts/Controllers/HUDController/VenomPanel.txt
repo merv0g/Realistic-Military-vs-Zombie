@@ -1,0 +1,300 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.VenomPanel
+-- Decompile time: 10.18 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Modules_2 = ReplicatedStorage:WaitForChild("Modules")
+local GameConfig = require(Modules_2:WaitForChild("GameConfig"))
+local LZRules = require(Modules_2:WaitForChild("LZRules"))
+local Keybinds = require(Modules_2:WaitForChild("Keybinds"))
+local u67 = Color3.fromRGB(150, 220, 110)
+
+return {
+    Init = function(a1, a2)
+        -- Line: 22
+        -- upvalues: Players (val), ReplicatedStorage (val), HttpService (val), u67 (val), GameConfig (val)
+        -- upvalues: GamePause (val), LZRules (val), UserInputService (val), Keybinds (val), RunService (val)
+        -- types: a2: userdata
+        task.spawn(function()
+            -- Line: 23
+            -- upvalues: a2 (val), Players (upval), ReplicatedStorage (upval), a1 (val), HttpService (upval)
+            -- upvalues: u67 (upval), GameConfig (upval), GamePause (upval), LZRules (upval), UserInputService (upval)
+            -- upvalues: Keybinds (upval), RunService (upval)
+            local Left, Left_2, v1, v2
+            local RecruitDock = a2:WaitForChild("RecruitDock")
+            local Parent = script.Parent.Parent
+            local LZTargeting = require(Parent:WaitForChild("LZTargeting"))
+            local CameraController = require(Parent:WaitForChild("CameraController"))
+            local SoundController = require(Parent:WaitForChild("SoundController"))
+            local LocalPlayer = Players.LocalPlayer
+            local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+            local VenomRequest = Remotes:WaitForChild("VenomRequest")
+            local AirDropStatus = Remotes:WaitForChild("AirDropStatus")
+            local Colors = a1.Colors
+
+            local function decode(a1)
+                -- Line: 34
+                -- upvalues: HttpService (upval), LocalPlayer (val)
+                -- types: a1: string
+                local success, err = pcall(function()
+                    -- Line: 35
+                    -- upvalues: HttpService (upval), LocalPlayer (upval), a1 (val)
+                    return HttpService:JSONDecode((LocalPlayer:GetAttribute(a1)))
+                end)
+
+                if success and type(err) == "table" then
+                    return err
+                end
+
+                return {}
+            end
+
+            local u59 = a1.MakeButton(nil, "", UDim2.fromOffset(156, 66), UDim2.new(), Color3.fromRGB(22, 28, 22))
+            u59.Name = "VenomCall"
+            u59.LayoutOrder = 108
+            u59.Visible = false
+            local UIStroke = u59:FindFirstChildOfClass("UIStroke")
+            UIStroke.Color = u67
+            UIStroke.Thickness = 2
+
+            a1.MakeLabel(u59, "SQUAD + DOOR GUNS", UDim2.new(1, -12, 0, 18), UDim2.fromOffset(6, 4), 11, true, u67)
+
+            local v3 = a1.MakeLabel(u59, "UH-1Y VENOM", UDim2.new(1, -12, 0, 22), UDim2.fromOffset(6, 20), 14, true)
+            v3.TextScaled = true
+            local u122 = a1.MakeLabel(u59, "", UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 42), 12, true, Colors.Cash)
+            u122.TextScaled = true
+            u59.Parent = RecruitDock
+            local u124 = 0
+
+            local function say(a1, a2, a3)
+                -- Line: 48
+                -- upvalues: u122 (val), Colors (val), u124 (ref)
+                -- types: a1: string, a2: boolean, a3: boolean?
+                local Good = if not a2 then Colors.Bad else Colors.Good
+                u122.Text = a1
+                u122.TextColor3 = Good
+                u124 = if not a3 then os.clock() + 2.5 else (1 / 0)
+            end
+
+            local function counts() -- Line: 52; upvalues: decode (val), GameConfig (upval), GamePause (upval)
+                local v1 = tonumber((decode("Hangar"))[GameConfig.Venom.Airframe]) or 0
+                local v2 = GamePause.ServerNow()
+                local v3 = 0
+                local v4 = (1 / 0)
+
+                for i, j in decode("VenomBusy") do
+                    if type(j) == "number" and v2 < j then
+                        v3 = v3 + 1
+                        v4 = math.min(v4, j)
+                    end
+                end
+
+                return v1, (math.max(v1 - v3, 0)), v4 - v2
+            end
+
+            local function ready() -- Line: 60; upvalues: decode (val)
+                local v1 = {}
+
+                for i, j in decode("ContingentSquads") do
+                    if type(j) == "table" and j.State == "Ready" and 0 < (j.Alive or 0) then
+                        table.insert(v1, j)
+                    end
+                end
+
+                return v1
+            end
+
+            local u142 = a1.MakePanel(nil, "VenomMenu", UDim2.fromOffset(270, 350), UDim2.new(), Vector2.new(0.5, 1))
+            u142.Visible = false
+            u142.ZIndex = 20
+            u142.Parent = a2
+            local v4 = a1.MakeLabel(u142, "FLY WHICH SQUAD IN?", UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 5), 12, true, Colors.Muted)
+            v4.ZIndex = 21
+            local u165 = {}
+
+            local function close() -- Line: 75; upvalues: u142 (val)
+                u142.Visible = false
+            end
+
+            local function choose(a1, a2)
+                -- Line: 76
+                -- upvalues: u142 (val), LZTargeting (val), u122 (val), Colors (val), u124 (ref), GamePause (upval)
+                -- upvalues: VenomRequest (val), u67 (upval), LZRules (upval)
+                -- types: a1: string, a2: string
+                u142.Visible = false
+
+                if LZTargeting.GetMode() then
+                    LZTargeting.Cancel()
+                end
+
+                local v1 = "LZ FOR " .. (string.upper(a2)) .. "  (RMB = CANCEL)"
+                local Good = Colors.Good
+                u122.Text = v1
+                u122.TextColor3 = Good
+                u124 = (1 / 0)
+                local Begin = LZTargeting.Begin
+                local v2 = {
+                    mode = "Venom",
+                    label = "VENOM",
+                    diameter = 32,
+                    color = u67,
+                    validate = LZRules.Validate,
+                }
+
+                Begin(
+                    function(a1_2)
+                        -- Line: 80
+                        -- upvalues: u124 (upval), GamePause (upval), VenomRequest (upval), a1 (val)
+                        -- types: a1_2: vector
+                        u124 = 0
+                        GamePause.Fire(VenomRequest, a1_2, a1)
+                    end,
+                    v2
+                )
+            end
+
+            for i = 1, 8 do
+                v1 = a1.MakeButton(u142, "", UDim2.new(1, -12, 0, 36), UDim2.fromOffset(6, (i - 1) * 40 + 26), Color3.fromRGB(18, 26, 22))
+                v1.ZIndex = 21
+                v1.Visible = false
+                local u216 = a1.MakeLabel(v1, "", UDim2.new(1, -12, 0, 18), UDim2.fromOffset(8, 2), 13, true, u67)
+                v2 = a1.MakeLabel(v1, "", UDim2.new(1, -12, 0, 14), UDim2.fromOffset(8, 19), 11, false, Colors.Muted)
+                Left = Enum.TextXAlignment.Left
+                Left_2 = Enum.TextXAlignment.Left
+                u216.TextXAlignment = Left
+                v2.TextXAlignment = Left_2
+                u216.ZIndex = 22
+                v2.ZIndex = 22
+                local u240 = {b = v1, t = u216, sub = v2}
+                u165[i] = u240
+
+                v1.Activated:Connect(function() -- Line: 93; upvalues: u240 (val), choose (val), u216 (val)
+                    if u240.id then
+                        choose(u240.id, u216.Text)
+                    end
+                end)
+            end
+
+            local function openMenu()
+                -- Line: 97
+                -- upvalues: ready (val), say (val), u165 (val), u142 (val), u59 (val), a2 (upval)
+                local Id, b, v1, v2
+                local v3 = ready()
+
+                if #v3 == 0 then
+                    return say("NO SQUAD READY", false)
+                end
+
+                local v4 = nil
+                local v5 = nil
+
+                for i, j in u165, v4, v5 do
+                    v1 = v3[i]
+                    b = j.b
+                    v2 = v1 ~= nil
+                    Id = if not v1 then nil else v1.Id
+                    b.Visible = v2
+                    j.id = Id
+
+                    if v1 then
+                        j.t.Text = tostring(v1.Name)
+                        j.sub.Text = ("%d / %d  -  %s"):format(v1.Alive or 0, v1.Max or 0, (string.upper((tostring(v1.Rank or "")))))
+                    end
+                end
+
+                u142.Size = UDim2.fromOffset(270, math.min(#v3, 8) * 40 + 32)
+                v3 = u59.AbsolutePosition - a2.AbsolutePosition
+                u142.Position = UDim2.fromOffset(v3.X + u59.AbsoluteSize.X / 2, v3.Y - 8)
+                u142.Visible = true
+            end
+
+            u59.Activated:Connect(function()
+                -- Line: 113
+                -- upvalues: u142 (val), close (val), counts (val), say (val), openMenu (val)
+                if u142.Visible then
+                    return close()
+                end
+
+                local v1, v2, v3 = counts()
+
+                if v1 <= 0 then
+                    return say("NO UH-1Y ABOARD", false)
+                end
+
+                if v2 <= 0 then
+                    return say(("READY IN %ds"):format((math.ceil(v3))), false)
+                end
+
+                openMenu()
+            end)
+
+            UserInputService.InputBegan:Connect(function(a1) -- Line: 120; upvalues: Keybinds (upval), u142 (val)
+                if Keybinds.Click(a1, 2) or a1.KeyCode == Enum.KeyCode.Escape then
+                    u142.Visible = false
+                end
+            end)
+
+            AirDropStatus.OnClientEvent:Connect(function(a1, a2, a3)
+                -- Line: 123
+                -- upvalues: u122 (val), Colors (val), u124 (ref), SoundController (val)
+                if a3 == "Venom" and typeof(a2) == "string" then
+                    local Good = if not (a1 == true) then Colors.Bad else Colors.Good
+                    u122.Text = a2
+                    u122.TextColor3 = Good
+                    u124 = os.clock() + 2.5
+
+                    if a1 == true then
+                        SoundController.PlayUI("RadioConfirm")
+                    end
+                end
+            end)
+
+            local u290 = 0
+            RunService.Heartbeat:Connect(function(a1)
+                -- Line: 130
+                -- upvalues: u290 (ref), counts (val), u124 (ref), LZTargeting (val), u59 (val), u142 (val)
+                -- upvalues: CameraController (val), u122 (val), Colors (val), ready (val)
+                u290 = u290 + a1
+
+                if u290 < 0.15 then
+                    return
+                end
+
+                u290 = 0
+                local v1, v2, v3 = counts()
+
+                if u124 == (1 / 0) and LZTargeting.GetMode() ~= "Venom" then
+                    u124 = 0
+                end
+
+                local v4 = os.clock() < u124
+                local v5 = true
+
+                if not (v1 > 0) then
+                    v5 = v4
+                end
+
+                u59.Visible = v5
+
+                if u142.Visible then
+                    if not u59.Visible or CameraController.GetState() ~= "RTS" then
+                        u142.Visible = false
+                    end
+                end
+
+                if not v4 then
+                    u122.TextColor3 = Colors.Cash
+                    v5 = if not (v2 > 0) then
+                        ("NEXT IN %ds"):format((math.ceil(v3)))
+                    else
+                        ("%d / %d READY  -  %d SQUADS"):format(v2, v1, #(ready()))
+                    u122.Text = v5
+                end
+            end)
+        end)
+    end,
+}

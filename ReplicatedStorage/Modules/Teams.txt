@@ -1,0 +1,41 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.Teams
+-- Decompile time: 1.10 ms
+
+local u12 = {
+    ZOMBIE = 0,
+    COOP = (require((script.Parent:WaitForChild("GameConfig")):WaitForChild("CoopConfig"))).CoopTeam,
+}
+
+function u12.Of(a1) -- Line: 14; upvalues: u12 (val); types: a1: number?
+    return u12.COOP
+end
+
+function u12.TeamOf(a1) -- Line: 18; upvalues: u12 (val)
+    if type(a1) == "number" then
+        return a1
+    end
+
+    if typeof(a1) == "Instance" then
+        local Attribute = a1:GetAttribute("TeamId")
+
+        if type(Attribute) == "number" then
+            return Attribute
+        end
+
+        if a1:GetAttribute("Team") == "Military" then
+            return u12.COOP
+        end
+    end
+
+    return u12.ZOMBIE
+end
+
+function u12.IsHostile(a1, a2) -- Line: 28; upvalues: u12 (val)
+    return (u12.TeamOf(a1)) ~= u12.TeamOf(a2)
+end
+
+function u12.Tag(a1, a2) -- Line: 32; upvalues: u12 (val); types: a1: userdata, a2: number?
+    a1:SetAttribute("TeamId", (u12.Of(a2)))
+end
+
+return u12

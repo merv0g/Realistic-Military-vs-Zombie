@@ -1,0 +1,86 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.VFXController.GunVoices
+-- Decompile time: 1.95 ms
+
+local SoundController = require(script.Parent.Parent:WaitForChild("SoundController"))
+local Perf = require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Perf"))
+local v1 = {}
+local u29 = Vector3.new(0, 0, 0)
+local u30 = {}
+local u34 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+
+function v1.SetCamera(a1) -- Line: 15; upvalues: u29 (ref); types: a1: vector
+    u29 = a1
+end
+
+function v1.Gap(a1) -- Line: 19; upvalues: u34 (val), Perf (val)
+    if typeof(a1) ~= "Instance" then
+        return false
+    end
+
+    local v1 = os.clock()
+
+    if v1 - (u34[a1] or -1) < Perf.GunUnitGap then
+        return true
+    end
+
+    u34[a1] = v1
+
+    return false
+end
+
+function v1.Play(a1, a2, a3, a4, a5)
+    -- Line: 27
+    -- upvalues: u29 (ref), u30 (val), Perf (val), SoundController (val)
+    -- types: a1: string, a2: vector, a3: number, a4: number, a5: boolean
+    local Magnitude = (a2 - u29).Magnitude
+
+    for i = #u30, 1, -1 do
+        if not u30[i].s.Parent or not u30[i].s.IsPlaying then
+            u30[i] = u30[#u30]
+            u30[#u30] = nil
+        end
+    end
+
+    local v1 = #u30
+
+    if Perf.GunVoices <= v1 then
+        local d
+        v1 = 1
+        local v2 = #u30
+
+        for j = 2, v2 do
+            d = u30[j].d
+
+            if u30[v1].d < d then
+                v1 = j
+            end
+        end
+
+        if u30[v1].d <= Magnitude and not a5 then
+            return
+        end
+
+        u30[v1].s:Stop()
+
+        u30[v1] = u30[#u30]
+        u30[#u30] = nil
+    end
+
+    v1 = SoundController.PlayAtPosition(a1, a2, a3, a4, a5)
+
+    if v1 then
+        table.insert(
+            u30,
+            {s = v1, d = Magnitude}
+        )
+    end
+end
+
+function v1.Count() -- Line: 42; upvalues: u30 (val)
+    return #u30
+end
+
+return v1

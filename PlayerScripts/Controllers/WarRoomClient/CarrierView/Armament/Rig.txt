@@ -1,0 +1,221 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView.Armament.Rig
+-- Decompile time: 7.39 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local JetStoresConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("JetStoresConfig"))
+local LocalPlayer = Players.LocalPlayer
+local u30 = {}
+local new = Vector3.new
+u30.POINTS = {
+    FA18E = {
+        W1 = Vector3.new(-6.800000190734863, -0.5, 2.299999952316284),
+        W2 = Vector3.new(-4.599999904632568, -0.5, 1.7999999523162842),
+        C = Vector3.new(0, -1.649999976158142, 0.6000000238418579),
+        W3 = Vector3.new(4.599999904632568, -0.5, 1.7999999523162842),
+        W4 = Vector3.new(6.800000190734863, -0.5, 2.299999952316284),
+    },
+    F35C = {
+        W1 = Vector3.new(-5.300000190734863, -0.44999998807907104, 4.599999904632568),
+        W2 = Vector3.new(-3.700000047683716, -0.550000011920929, 4.099999904632568),
+        BL = Vector3.new(-1.0499999523162842, -1, 2.200000047683716),
+        C = Vector3.new(0, -1.2000000476837158, 0.4000000059604645),
+        BR = Vector3.new(1.0499999523162842, -1, 2.200000047683716),
+        W3 = Vector3.new(3.700000047683716, -0.550000011920929, 4.099999904632568),
+        W4 = Vector3.new(5.300000190734863, -0.44999998807907104, 4.599999904632568),
+    },
+}
+local u35 = {}
+u35.GBU32 = {0.72, 4.2, Color3.fromRGB(92, 98, 72)}
+u35.SDB = {0.34, 2.6, Color3.fromRGB(150, 156, 160)}
+u35.MK77 = {0.8, 4, Color3.fromRGB(196, 198, 200)}
+u35.JSOW = {0.62, 4.3, Color3.fromRGB(140, 146, 150), true}
+u35.MK82 = {0.58, 3.3, Color3.fromRGB(96, 102, 74)}
+u35.ROCKEYE = {0.64, 3.7, Color3.fromRGB(204, 204, 196)}
+u35.ZUNI = {0.78, 3, Color3.fromRGB(226, 228, 228)}
+u35.AGM65 = {0.46, 3.3, Color3.fromRGB(236, 236, 232)}
+u35.AGM88 = {0.38, 4.5, Color3.fromRGB(236, 236, 232)}
+u35.TANK = {1, 5.4, Color3.fromRGB(150, 156, 162)}
+u35.GUNPOD = {0.62, 3.4, Color3.fromRGB(70, 74, 80)}
+u35.SLAMER = {0.5, 4.4, Color3.fromRGB(236, 236, 232)}
+local u133 = {Bomb = true, Missile = true, HARM = true, Fuel = true}
+u30.F35_STORES_MESH = "10885609747"
+
+local function has(a1) -- Line: 34; upvalues: LocalPlayer (val); types: a1: string
+    return LocalPlayer:GetAttribute(a1) == true
+end
+
+u30.Has = has
+
+function u30.Per(a1, a2, a3) -- Line: 36; upvalues: JetStoresConfig (val); types: a1: string, a2: string, a3: string
+    local v1 = JetStoresConfig.Stores[a1]
+
+    if not v1 then
+        return 0
+    end
+
+    if v1.Kind ~= "Fuel" and v1.Kind ~= "Gun" then
+        return (JetStoresConfig.Per(a1, a2, a3))
+    end
+
+    return 1
+end
+
+function u30.Load(a1, a2)
+    -- Line: 41
+    -- upvalues: HttpService (val), LocalPlayer (val), JetStoresConfig (val), has (val)
+    -- types: a1: string, a2: number
+    local v1, v2
+    local success, err = pcall(function() -- Line: 42; upvalues: HttpService (upval), LocalPlayer (upval)
+        return HttpService:JSONDecode((LocalPlayer:GetAttribute("JetLoadouts")))
+    end)
+    local v3 = success
+        and not (type(err) ~= "table") and err[JetStoresConfig.Key(a1, a2)]
+        or nil
+    local v4 = JetStoresConfig.Airframes[a1]
+    local v5 = {}
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in v4.Stations, v6, v7 do
+        v2 = if type(v3) ~= "table" then v4.Default[j] else v3[j] or ""
+        v1 = if not JetStoresConfig.Fits(v2, a1, j, has) then "" else v2
+        v5[j] = v1
+    end
+
+    return v5
+end
+
+local function rack(a1, a2) -- Line: 53; types: a1: number, a2: number
+    local v1 = a2 * 1.12
+
+    if a1 <= 1 then
+        return {Vector2.zero}
+    end
+
+    if a1 == 2 then
+        return {Vector2.new(-v1 / 2, 0), Vector2.new(v1 / 2, 0)}
+    end
+
+    if a1 == 3 then
+        return {
+            Vector2.new(-v1 / 2, 0),
+            Vector2.new(v1 / 2, 0),
+            (Vector2.new(0, -v1 * 0.9)),
+        }
+    end
+
+    return {
+        Vector2.new(-v1 / 2, 0),
+        Vector2.new(v1 / 2, 0),
+        Vector2.new(-v1 / 2, -v1),
+        (Vector2.new(v1 / 2, -v1)),
+    }
+end
+
+local function part(a1, a2, a3, a4, a5) -- Line: 61; types: a1: userdata, a3: vector, a4: Vector2, a5: CFrame
+    local Part = Instance.new("Part")
+    Part.Shape = a2
+    Part.Size = a3
+    Part.CFrame = a4
+    Part.Color = a5
+    Part.Material = Enum.Material.SmoothPlastic
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanTouch = false
+    Part.CanQuery = true
+    Part.CastShadow = false
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+    Part.Parent = a1
+
+    return Part
+end
+
+function u30.Dress(a1, a2, a3)
+    -- Line: 71
+    -- upvalues: u30 (val), JetStoresConfig (val), u35 (val), rack (val), new (val), part (val), u133 (val)
+    -- types: a1: userdata, a2: string, a3: table
+    local Block_3, Model, X, new_2, v1, v2, v3, v4, v5, v6, v7, v8, v9
+    local v10 = u30.POINTS[a2]
+
+    if not v10 then
+        return
+    end
+
+    local Stores = a1:FindFirstChild("Stores")
+
+    if Stores then
+        Stores:Destroy()
+    end
+
+    local Folder = Instance.new("Folder")
+    Folder.Name = "Stores"
+    local Pivot = a1:GetPivot()
+    local v11 = nil
+    local v12 = nil
+    local v13, v14, v15 = a1, a3, a2
+
+    for i, j in v10, v11, v12 do
+        Model = Instance.new("Model")
+        Model.Name = i
+
+        Model:SetAttribute("Station", i)
+
+        v1 = v14[i] or ""
+        v2 = JetStoresConfig.Stores[v1]
+        v3 = u35[v1]
+
+        if not v2 or not v3 then
+            Block_3 = Enum.PartType.Block
+            v7 = Pivot * CFrame.new(j + Vector3.new(0, 0.05000000074505806, 0))
+            v4 = part(Model, Block_3, Vector3.new(0.5, 0.25, 1.600000023841858), v7, Color3.fromRGB(60, 64, 68))
+            v4.Transparency = 0.2
+        else
+            v4 = v3[1]
+            v5 = v3[2]
+            v6 = v3[3]
+
+            for k, n in rack(u30.Per(v1, v15, i), v4) do
+                new_2 = CFrame.new
+                X = n.X
+                v9 = n.Y - v4 / 2
+                v8 = Pivot * new_2(j + new(X, v9, 0))
+
+                if not v3[4] then
+                    part(Model, Enum.PartType.Cylinder, new(v5, v4, v4), v8 * CFrame.Angles(0, 1.5707963267948966, 0), v6)
+
+                    if u133[v2.Kind] then
+                        part(Model, Enum.PartType.Ball, new(v4, v4, v4), v8 * CFrame.new(0, 0, -v5 / 2), v6)
+                    end
+                else
+                    part(Model, Enum.PartType.Block, new(v4 * 1.4, v4 * 0.6, v5), v8, v6)
+                end
+
+                part(Model, Enum.PartType.Block, new(v4 * 0.06, v4 * 0.9, v4 * 0.9), v8 * CFrame.new(0, 0, v5 / 2 - v4 * 0.4), v6:Lerp(Color3.new(0, 0, 0), 0.35))
+            end
+        end
+
+        Model.Parent = Folder
+    end
+
+    for m, i5 in v13:GetDescendants() do
+        if i5:IsA("BasePart") then
+            if i5.Name == "DropTank"
+                or i5.Name == "DropTankFin"
+                or i5.Name:sub(1, 4) == "JDAM"
+                or i5:IsA("MeshPart") and i5.MeshId:find(u30.F35_STORES_MESH, 1, true) then
+                i5.LocalTransparencyModifier = 1
+            end
+        end
+    end
+
+    Folder.Parent = v13
+
+    return Folder
+end
+
+return u30

@@ -1,0 +1,353 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.Settings
+-- Decompile time: 9.08 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local SoundService = game:GetService("SoundService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SettingsDefs = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("SettingsDefs"))
+local u30 = {}
+local LocalPlayer = Players.LocalPlayer
+local u32 = {}
+local u36 = Instance.new("BindableEvent")
+u30.Changed = u36.Event
+local u38 = {Music = {"Music"}, SFX = {"SFX", "UI"}, Radio = {"Radio"}}
+local u46 = {}
+local u47 = {
+    GFXHitFeel = true,
+    RadioComms = true,
+    LoadingScreen = true,
+    HubLoadingScreen = true,
+    CinematicGui = true,
+}
+local u48 = {}
+u48.friend = Color3.fromRGB(64, 156, 255)
+u48.foe = Color3.fromRGB(255, 160, 32)
+local u59 = {}
+u59.friend = Color3.fromRGB(96, 214, 120)
+u59.foe = Color3.fromRGB(230, 64, 52)
+
+function u30.Get(a1) -- Line: 29; upvalues: u32 (ref), LocalPlayer (val), SettingsDefs (val); types: a1: string
+    local v1 = u32[a1]
+
+    if v1 ~= nil then
+        return v1
+    end
+
+    if a1 == "Gore" then
+        return LocalPlayer:GetAttribute("GoreDefault") ~= false
+    end
+
+    v1 = SettingsDefs.ById[a1]
+
+    return v1 and v1.Def
+end
+
+function u30.Team(a1) -- Line: 37; upvalues: u30 (val), u48 (val), u59 (val); types: a1: boolean
+    local v1 = if not u30.Get("Colorblind") then u59 else u48
+
+    if a1 then
+        return v1.friend
+    end
+
+    return v1.foe
+end
+
+local function ctrl(a1) -- Line: 42; types: a1: string
+    local v1 = script.Parent:FindFirstChild(a1)
+
+    if not v1 then
+        return nil
+    end
+
+    local success, err = pcall(require, v1)
+
+    if success then
+        return err
+    end
+
+    return nil
+end
+
+local function sound() -- Line: 49; upvalues: u30 (val), u38 (val), SoundService (val), u46 (val)
+    local v1, v2, v3
+    local Master = u30.Get("Master")
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in u38, v4, v5 do
+        v2 = nil
+        v3 = nil
+
+        for k, n in j, v2, v3 do
+            v1 = SoundService:FindFirstChild(n)
+
+            if v1 and v1:IsA("SoundGroup") then
+                if u46[n] == nil then
+                    u46[n] = v1.Volume
+                end
+
+                v1.Volume = u46[n] * Master * u30.Get(i)
+            end
+        end
+    end
+end
+
+local u74 = {}
+
+local function scaleOne(a1) -- Line: 65; upvalues: u74 (val), u30 (val); types: a1: userdata
+    local Scale = a1.Size.X.Scale
+    local Scale_2 = a1.Size.Y.Scale
+
+    if not (Scale >= 0.9) and not (Scale_2 >= 0.9) then
+        local v1, v2
+        local v3 = u74[a1]
+
+        if v3 then
+            v1 = u30.Get("UIScale")
+            v2 = math.max(Scale, Scale_2)
+
+            if v2 > 0 then
+                v1 = math.min(v1, (math.max(1, 0.96 / v2)))
+            end
+
+            v3.Scale = v1
+
+            return
+        end
+
+        if u30.Get("UIScale") ~= 1 and not a1:FindFirstChildOfClass("UIScale") then
+            v3 = Instance.new("UIScale")
+            v3.Name = "SettingsUIScale"
+            v3.Parent = a1
+            u74[a1] = v3
+            v1 = u30.Get("UIScale")
+            v2 = math.max(Scale, Scale_2)
+
+            if v2 > 0 then
+                v1 = math.min(v1, (math.max(1, 0.96 / v2)))
+            end
+
+            v3.Scale = v1
+        end
+    end
+end
+
+local u76 = {}
+
+local function scaleGui(a1) -- Line: 81; upvalues: u47 (val), u76 (val), scaleOne (val); types: a1: userdata
+    if a1:IsA("ScreenGui") and not u47[a1.Name] then
+        if not u76[a1] then
+            u76[a1] = true
+            a1.ChildAdded:Connect(function(a1) -- Line: 85; upvalues: scaleOne (upval)
+                task.defer(function() -- Line: 85; upvalues: a1 (val), scaleOne (upval)
+                    if a1:IsA("GuiObject") then
+                        scaleOne(a1)
+                    end
+                end)
+            end)
+        end
+
+        for i, j in a1:GetChildren() do
+            if j:IsA("GuiObject") then
+                scaleOne(j)
+            end
+        end
+    end
+end
+
+local function subtitles(a1) -- Line: 90; upvalues: u30 (val); types: a1: userdata
+    if a1:IsA("TextLabel") and a1.TextXAlignment == Enum.TextXAlignment.Left then
+        if a1.TextColor3 ~= Color3.fromRGB(228, 234, 220) then
+            return
+        end
+
+        a1.TextTransparency = if not u30.Get("Subtitles") then 1 else 0
+    end
+end
+
+local function apply()
+    -- Line: 96
+    -- upvalues: sound (val), LocalPlayer (val), u30 (val), scaleGui (val), subtitles (val), u36 (val)
+    local v1, v2
+    sound()
+    LocalPlayer:SetAttribute("CamSens", (u30.Get("CamSens")))
+    LocalPlayer:SetAttribute("PanSpeed", (u30.Get("PanSpeed")))
+    LocalPlayer:SetAttribute("EdgePan", (u30.Get("EdgePan")))
+    LocalPlayer:SetAttribute("Colorblind", (u30.Get("Colorblind")))
+    LocalPlayer:SetAttribute("Subtitles", (u30.Get("Subtitles")))
+    LocalPlayer:SetAttribute("BloodStyle", (u30.Get("BloodStyle")))
+
+    local GameFeel = script.Parent:FindFirstChild("GameFeel")
+
+    if GameFeel then
+        local success, err = pcall(require, GameFeel)
+        v1 = if not success then nil else err
+    else
+        v1 = nil
+    end
+
+    if v1 and v1.SetScale then
+        v1.SetScale(u30.Get("Shake"))
+    end
+
+    local GraphicsQuality = script.Parent:FindFirstChild("GraphicsQuality")
+
+    if GraphicsQuality then
+        local success_2, err_2 = pcall(require, GraphicsQuality)
+        v1 = if not success_2 then nil else err_2
+    else
+        v1 = nil
+    end
+
+    local Graphics = u30.Get("Graphics")
+
+    if v1 then
+        if Graphics ~= "AUTO" then
+            v1.Set(Graphics == "HIGH")
+        elseif v1.SetAuto then
+            v1.SetAuto()
+        end
+    end
+
+    v1 = script.Parent:FindFirstChild("PerfMode")
+
+    if v1 then
+        local success_3, err_3 = pcall(require, v1)
+        v2 = if not success_3 then nil else err_3
+    else
+        v2 = nil
+    end
+
+    if v2 then
+        v2.SetChoice(u30.Get("Performance"))
+    end
+
+    local GoreFX = script.Parent:FindFirstChild("GoreFX")
+
+    if GoreFX then
+        local success_4, err_4 = pcall(require, GoreFX)
+        v2 = if not success_4 then nil else err_4
+    else
+        v2 = nil
+    end
+
+    if v2 and v2.Set then
+        pcall(v2.Set, (u30.Get("Gore")))
+    end
+
+    local PlayerGui = LocalPlayer:FindFirstChild("PlayerGui")
+
+    if PlayerGui then
+        for i, j in PlayerGui:GetChildren() do
+            scaleGui(j)
+        end
+
+        local RadioComms = PlayerGui:FindFirstChild("RadioComms")
+
+        if RadioComms then
+            for k, n in RadioComms:GetDescendants() do
+                subtitles(n)
+            end
+        end
+    end
+
+    u36:Fire()
+end
+
+local function reload()
+    -- Line: 128
+    -- upvalues: LocalPlayer (val), HttpService (val), u32 (ref), SettingsDefs (val), apply (val)
+    local Attribute = LocalPlayer:GetAttribute("PrefsJson")
+
+    if type(Attribute) ~= "string" then
+        return
+    end
+
+    local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+
+    if success and type(err) == "table" then
+        u32 = SettingsDefs.Clean(err.Settings)
+        apply()
+    end
+end
+
+local function send(...) -- Line: 137; upvalues: ReplicatedStorage (val)
+    local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+        and ReplicatedStorage.Remotes:FindFirstChild("PrefsRequest")
+
+    if Remotes then
+        Remotes:FireServer(...)
+    end
+end
+
+local u82 = {}
+
+function u30.Set(a1, a2)
+    -- Line: 143
+    -- upvalues: SettingsDefs (val), u32 (ref), apply (val), u82 (val), send (val)
+    -- types: a1: string
+    if not SettingsDefs.Valid(a1, a2) then
+        return
+    end
+
+    u32[a1] = a2
+    apply()
+
+    local v1 = u82[a1] == nil
+    u82[a1] = a2
+
+    if v1 then
+        task.delay(
+            0.4,
+            function() -- Line: 150; upvalues: send (upval), a1 (val), u82 (upval)
+                send("Set", a1, u82[a1])
+
+                u82[a1] = nil
+            end
+        )
+    end
+end
+
+function u30.Reset() -- Line: 157; upvalues: u32 (ref), send (val), apply (val)
+    u32 = {}
+    send("ResetSettings")
+    apply()
+end
+
+function u30.Init()
+    -- Line: 163
+    -- upvalues: LocalPlayer (val), reload (val), apply (val), subtitles (val), scaleGui (val)
+    (LocalPlayer:GetAttributeChangedSignal("PrefsJson")):Connect(reload)
+    ;(LocalPlayer:GetAttributeChangedSignal("GoreDefault")):Connect(apply)
+
+    local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+    PlayerGui.ChildAdded:Connect(function(a1) -- Line: 167; upvalues: subtitles (upval), scaleGui (upval)
+        task.defer(function() -- Line: 168; upvalues: a1 (val), subtitles (upval), scaleGui (upval)
+            if a1:IsA("ScreenGui") and a1.Name == "RadioComms" then
+                a1.DescendantAdded:Connect(function(a1) -- Line: 170; upvalues: subtitles (upval)
+                    task.defer(subtitles, a1)
+                end)
+
+                for i, j in a1:GetDescendants() do
+                    subtitles(j)
+                end
+            end
+
+            scaleGui(a1)
+        end)
+    end)
+
+    local RadioComms = PlayerGui:FindFirstChild("RadioComms")
+
+    if RadioComms then
+        RadioComms.DescendantAdded:Connect(function(a1) -- Line: 177; upvalues: subtitles (upval)
+            task.defer(subtitles, a1)
+        end)
+    end
+
+    reload()
+    apply()
+end
+
+return u30

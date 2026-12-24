@@ -1,0 +1,65 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ErrorReport
+-- Decompile time: 1.74 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ScriptContext = game:GetService("ScriptContext")
+local u10 = {Sent = 0}
+local u12 = nil
+local u13 = {}
+local u14 = {}
+
+local function send(a1, a2)
+    -- Line: 17
+    -- upvalues: u10 (val), u13 (val), u12 (ref), u14 (ref)
+    -- types: a1: string, a2: string
+    local v1 = a1 .. "|" .. a2:gsub("%d+", "#")
+    local v2 = os.clock()
+
+    if 30 <= u10.Sent then
+        return
+    end
+
+    if u13[v1] and v2 - u13[v1] < 60 then
+        return
+    end
+
+    if not u12 then
+        if #u14 < 10 then
+            table.insert(
+                u14,
+                {a1, a2}
+            )
+        end
+
+        return
+    end
+
+    u13[v1] = v2
+    u10.Sent = u10.Sent + 1
+
+    u12:FireServer(a1:sub(1, 200), (a2:sub(1, 200)))
+end
+
+function u10.Init()
+    -- Line: 30
+    -- upvalues: ScriptContext (val), send (val), u12 (ref), ReplicatedStorage (val), u14 (ref)
+    ScriptContext.Error:Connect(function(a1, a2, a3)
+        -- Line: 31
+        -- upvalues: send (upval)
+        -- types: a1: string, a2: string, a3: userdata?
+        local FullName = if not a3 then "?" else a3:GetFullName()
+        pcall(send, FullName, a1)
+    end)
+
+    task.spawn(function() -- Line: 34; upvalues: u12 (upval), ReplicatedStorage (upval), u14 (upval), send (upval)
+        u12 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("ErrorReport", 60)
+        local v1 = u14
+        u14 = {}
+
+        for i, j in v1 do
+            pcall(send, j[1], j[2])
+        end
+    end)
+end
+
+return u10

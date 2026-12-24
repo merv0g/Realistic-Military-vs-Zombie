@@ -1,0 +1,281 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.NavalPanel
+-- Decompile time: 8.22 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Modules_2 = ReplicatedStorage:WaitForChild("Modules")
+local GameConfig = require(Modules_2:WaitForChild("GameConfig"))
+local LZRules = require(Modules_2:WaitForChild("LZRules"))
+local u56 = Color3.fromRGB(255, 140, 60)
+local NavalGunfire = GameConfig.NavalGunfire
+local v1 = {}
+
+local function myShips() -- Line: 19; upvalues: CollectionService (val), Players (val)
+    local v1 = {}
+
+    for i, j in CollectionService:GetTagged("Destroyer") do
+        if (j:GetAttribute("OwnerUserId")) == Players.LocalPlayer.UserId
+            and j:IsA("Model")
+            and j.PrimaryPart then
+            table.insert(v1, j)
+        end
+    end
+
+    return v1
+end
+
+local function myShip() -- Line: 26; upvalues: myShips (val)
+    return myShips()[1]
+end
+
+local function offshore() -- Line: 28; upvalues: myShips (val)
+    local v1
+    local v2 = myShips()
+    local v3 = nil
+    local v4 = 0
+
+    for i, j in v2 do
+        if j:GetAttribute("OffMap") ~= true then
+            return false, nil, 0
+        end
+
+        v1 = j:GetAttribute("Tlam") or 0
+        v4 = v4 + v1
+
+        if v1 > 0 and not v3 then
+            v3 = j
+        end
+    end
+
+    return #v2 > 0, v3, v4
+end
+
+local function validate(a1)
+    -- Line: 40
+    -- upvalues: LZRules (val), myShips (val), NavalGunfire (val)
+    -- types: a1: vector
+    local Attribute, Magnitude, v1
+    local v2, v3 = LZRules.ValidateStrike(a1)
+
+    if not v2 then
+        return false, v3
+    end
+
+    v2 = myShips()
+
+    if #v2 == 0 then
+        return false, "NO ESCORT SHIP ASSIGNED"
+    end
+
+    local v4 = nil
+    local v5 = nil
+    local v6 = a1
+
+    for i, j in v2, v4, v5 do
+        v1 = j.PrimaryPart.CFrame
+            * CFrame.new(j:GetAttribute("GunRing") or Vector3.new(0, 9.300000190734863, -55))
+        Magnitude = ((Vector3.new(v6.X, 0, v6.Z)) - Vector3.new(v1.X, 0, v1.Z)).Magnitude
+        Attribute = j:GetAttribute("GunRange") or NavalGunfire.Range
+
+        if Magnitude <= Attribute then
+            return true, v3
+        end
+    end
+
+    return false, "OUT OF GUN RANGE"
+end
+
+function v1.Init(a1, a2)
+    -- Line: 52
+    -- upvalues: Players (val), ReplicatedStorage (val), u56 (val), GamePause (val), myShips (val), offshore (val)
+    -- upvalues: NavalGunfire (val), validate (val), RunService (val)
+    -- types: a2: userdata
+    task.spawn(function()
+        -- Line: 53
+        -- upvalues: a2 (val), Players (upval), ReplicatedStorage (upval), a1 (val), u56 (upval), GamePause (upval)
+        -- upvalues: myShips (upval), offshore (upval), NavalGunfire (upval), validate (upval), RunService (upval)
+        local RecruitDock = a2:WaitForChild("RecruitDock")
+        local Parent = script.Parent.Parent
+        local LZTargeting = require(Parent:WaitForChild("LZTargeting"))
+        local SoundController = require(Parent:WaitForChild("SoundController"))
+        local LocalPlayer = Players.LocalPlayer
+        local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+        local NavalGunfireRequest = Remotes:WaitForChild("NavalGunfireRequest")
+        local AirDropStatus = Remotes:WaitForChild("AirDropStatus")
+        local Colors = a1.Colors
+        local u52 = a1.MakeButton(nil, "", UDim2.fromOffset(156, 66), UDim2.new(), Color3.fromRGB(28, 24, 20))
+        u52.Name = "NavalCall"
+        u52.LayoutOrder = 109
+        u52.Visible = false
+        local UIStroke = u52:FindFirstChildOfClass("UIStroke")
+        UIStroke.Color = u56
+        UIStroke.Thickness = 2
+        local u79 = a1.MakeLabel(u52, "ESCORT  -  5-INCH GUN", UDim2.new(1, -12, 0, 18), UDim2.fromOffset(6, 4), 11, true, u56)
+        local u96 = a1.MakeLabel(u52, "NAVAL GUNFIRE", UDim2.new(1, -12, 0, 22), UDim2.fromOffset(6, 20), 14, true)
+        u96.TextScaled = true
+        local u115 = a1.MakeLabel(u52, "", UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 42), 12, true, Colors.Cash)
+        u115.TextScaled = true
+        u52.Parent = RecruitDock
+        local u117 = 0
+
+        local function say(a1, a2, a3)
+            -- Line: 74
+            -- upvalues: u115 (val), Colors (val), u117 (ref)
+            -- types: a1: string, a2: boolean, a3: boolean?
+            local Good = if not a2 then Colors.Bad else Colors.Good
+            u115.Text = a1
+            u115.TextColor3 = Good
+            u117 = if not a3 then os.clock() + 2.5 else (1 / 0)
+        end
+
+        local function wait() -- Line: 78; upvalues: LocalPlayer (val), GamePause (upval)
+            local Attribute = LocalPlayer:GetAttribute("NavalReadyAt")
+
+            if type(Attribute) == "number" then
+                return Attribute - GamePause.ServerNow()
+            end
+
+            return 0
+        end
+
+        u52.Activated:Connect(function()
+            -- Line: 82
+            -- upvalues: myShips (upval), say (val), offshore (upval), LZTargeting (val), Parent (val)
+            -- upvalues: LocalPlayer (val), GamePause (upval), u115 (val), Colors (val), u117 (ref)
+            -- upvalues: NavalGunfireRequest (val), NavalGunfire (upval), u56 (upval), validate (upval)
+            if not myShips()[1] then
+                return say("NO DESTROYER ASSIGNED", false)
+            end
+
+            local v1, v2 = offshore()
+
+            if v1 then
+                if not v2 then
+                    return say("CELLS EMPTY - NO RELOAD AT SEA", false)
+                end
+
+                if LZTargeting.GetMode() then
+                    LZTargeting.Cancel()
+                end
+
+                return require((Parent:WaitForChild("NavalAim")):WaitForChild("Weapons")).Aim(v2)
+            end
+
+            v2 = LocalPlayer:GetAttribute("NavalReadyAt")
+
+            if 0 < (if type(v2) ~= "number" then 0 else v2 - GamePause.ServerNow()) then
+                v1 = LocalPlayer:GetAttribute("NavalReadyAt")
+                return say(("GUN READY IN %ds"):format((math.ceil(if type(v1) ~= "number" then 0 else v1 - GamePause.ServerNow()))), false)
+            end
+
+            if LZTargeting.GetMode() then
+                LZTargeting.Cancel()
+            end
+
+            local Good = Colors.Good
+            u115.Text = "SELECT TARGET  (RMB = CANCEL)"
+            u115.TextColor3 = Good
+            u117 = (1 / 0)
+            local Begin = LZTargeting.Begin
+            local v3 = {
+                mode = "Naval",
+                label = "NGF",
+                diameter = (NavalGunfire.Spread + NavalGunfire.Radius) * 2,
+                color = u56,
+                validate = validate,
+            }
+
+            Begin(
+                function(a1)
+                    -- Line: 93
+                    -- upvalues: u117 (upval), GamePause (upval), NavalGunfireRequest (upval)
+                    -- types: a1: vector
+                    u117 = 0
+                    GamePause.Fire(NavalGunfireRequest, a1)
+                end,
+                v3
+            )
+        end)
+
+        AirDropStatus.OnClientEvent:Connect(function(a1, a2, a3)
+            -- Line: 98
+            -- upvalues: u115 (val), Colors (val), u117 (ref), SoundController (val)
+            if a3 == "Naval" and typeof(a2) == "string" then
+                local Good = if not (a1 == true) then Colors.Bad else Colors.Good
+                u115.Text = a2
+                u115.TextColor3 = Good
+                u117 = os.clock() + 2.5
+
+                if a1 == true then
+                    SoundController.PlayUI("RadioConfirm")
+                end
+            end
+        end)
+
+        local u130 = 0
+        RunService.Heartbeat:Connect(function(a1)
+            -- Line: 105
+            -- upvalues: u130 (ref), u117 (ref), LZTargeting (val), myShips (upval), u52 (val), offshore (upval)
+            -- upvalues: u96 (val), u79 (val), u115 (val), Colors (val), LocalPlayer (val), GamePause (upval)
+            -- upvalues: NavalGunfire (upval)
+            local v1, v2
+            u130 = u130 + a1
+
+            if u130 < 0.15 then
+                return
+            end
+
+            u130 = 0
+
+            if u117 == (1 / 0) and LZTargeting.GetMode() ~= "Naval" then
+                u117 = 0
+            end
+
+            local v3 = os.clock() < u117
+            local v4 = #myShips()
+            local v5 = true
+
+            if not (v4 > 0) then
+                v5 = v3
+            end
+
+            u52.Visible = v5
+            v1, _, v2 = offshore()
+            u96.Text = if not v1 then "NAVAL GUNFIRE" else "TOMAHAWK STRIKE"
+            v5 = myShips()[1]
+            local v6 = if not v5 then
+                "DESTROYER"
+            else
+                if v5:GetAttribute("ShipItem") ~= "CG" then "DESTROYER" else "CRUISER"
+            local v7 = if not v1 then
+                if not (v4 > 1) then v6 .. "  -  5-INCH GUN" else ("%d ESCORTS  -  5-INCH"):format(v4)
+            else
+                if not (v4 > 1) then v6 .. "  -  OFFSHORE" else ("%d SHIPS  -  OFFSHORE"):format(v4)
+            u79.Text = v7
+
+            if v1 and not v3 then
+                local Cash = if not (v2 > 0) then Colors.Bad else Colors.Cash
+                u115.TextColor3 = Cash
+                u115.Text = if not (v2 > 0) then "CELLS EMPTY" else ("READY  -  %d MISSILES"):format(v2)
+
+                return
+            end
+
+            if not v3 then
+                v5 = LocalPlayer:GetAttribute("NavalReadyAt")
+                v6 = if type(v5) ~= "number" then 0 else v5 - GamePause.ServerNow()
+                u115.TextColor3 = Colors.Cash
+                v7 = if not (v6 > 0) then
+                    ("READY  -  %d ROUNDS"):format(NavalGunfire.Rounds)
+                else
+                    ("READY IN %ds"):format((math.ceil(v6)))
+                u115.Text = v7
+            end
+        end)
+    end)
+end
+
+return v1

@@ -1,0 +1,183 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CinematicController.ScreenGate
+-- Decompile time: 3.76 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TutorialGate = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("TutorialGate"))
+local u20 = {HOLD_MAX = 30}
+local u22 = nil
+local u23 = nil
+
+local function loading() -- Line: 23; upvalues: u22 (ref)
+    if u22 == nil then
+        local success, err = pcall(function() -- Line: 25
+            return require(script.Parent.Parent:WaitForChild("LoadingScreenController"))
+        end)
+        u22 = if not success then false else err
+    end
+
+    return u22
+end
+
+local function drop(a1) -- Line: 31
+    if a1.onStop then
+        task.spawn(a1.onStop, true)
+    end
+
+    if a1.onDone then
+        task.spawn(a1.onDone)
+    end
+end
+
+function u20.Covered() -- Line: 36; upvalues: u22 (ref), Players (val)
+    if u22 == nil then
+        local success, err = pcall(function() -- Line: 25
+            return require(script.Parent.Parent:WaitForChild("LoadingScreenController"))
+        end)
+        u22 = if not success then false else err
+    end
+
+    local v1 = u22
+
+    if v1 and v1.Pending() then
+        return true
+    end
+
+    local PlayerGui = Players.LocalPlayer:FindFirstChild("PlayerGui")
+    local HubLoadingScreen = PlayerGui and PlayerGui:FindFirstChild("HubLoadingScreen")
+    v1 = HubLoadingScreen and HubLoadingScreen:FindFirstChild("HubLoading")
+    local Enabled = false
+
+    if HubLoadingScreen ~= nil then
+        Enabled = HubLoadingScreen:IsA("ScreenGui")
+
+        if Enabled then
+            Enabled = HubLoadingScreen.Enabled
+
+            if Enabled then
+                Enabled = false
+
+                if v1 ~= nil then
+                    Enabled = v1:IsA("GuiObject")
+                        and v1.Visible and v1.BackgroundTransparency < 0.5
+                end
+            end
+        end
+    end
+
+    return Enabled
+end
+
+function u20.CanStart(a1) -- Line: 45; upvalues: u20 (val), TutorialGate (val), Players (val)
+    local v1 = not u20.Covered()
+
+    if v1 then
+        if a1 == nil then
+            v1 = TutorialGate.Active(Players.LocalPlayer)
+        else
+            v1 = true
+
+            if a1.always ~= true then
+                v1 = TutorialGate.Active(Players.LocalPlayer)
+            end
+        end
+    end
+
+    return v1
+end
+
+function u20.WaitClear() -- Line: 49; upvalues: u22 (ref), u20 (val)
+    if u22 == nil then
+        local success, err = pcall(function() -- Line: 25
+            return require(script.Parent.Parent:WaitForChild("LoadingScreenController"))
+        end)
+        u22 = if not success then false else err
+    end
+
+    local v1 = u22
+
+    if v1 and v1.Pending() then
+        v1.WaitDeploy()
+    end
+
+    while u20.Covered() do
+        task.wait(0.1)
+    end
+
+    u20.Drop()
+end
+
+function u20.Hold(a1, a2) -- Line: 56; upvalues: u23 (ref), u20 (val); types: a2: function
+    if u23 and u23 ~= a1 then
+        local v1 = u23
+        u23 = nil
+
+        if v1.onStop then
+            task.spawn(v1.onStop, true)
+        end
+
+        if v1.onDone then
+            task.spawn(v1.onDone)
+        end
+    end
+
+    u23 = a1
+    local heldAt = a1.heldAt or os.clock()
+    a1.heldAt = heldAt
+
+    task.spawn(function() -- Line: 60; upvalues: u23 (upval), a1 (val), u20 (upval), a2 (val)
+        while u23 == a1 do
+            if not u20.Covered() or not (os.clock() - a1.heldAt < u20.HOLD_MAX) then
+                break
+            end
+
+            task.wait(0.15)
+        end
+
+        if u23 ~= a1 then
+            return
+        end
+
+        u23 = nil
+
+        if not u20.Covered() then
+            a2(a1)
+            return
+        end
+
+        local v1 = a1
+
+        if v1.onStop then
+            task.spawn(v1.onStop, true)
+        end
+
+        if not v1.onDone then
+            return
+        end
+
+        task.spawn(v1.onDone)
+    end)
+
+    return true
+end
+
+function u20.Held() -- Line: 69; upvalues: u23 (ref)
+    return u23 ~= nil
+end
+
+function u20.Drop() -- Line: 73; upvalues: u23 (ref)
+    if u23 then
+        local v1 = u23
+        u23 = nil
+
+        if v1.onStop then
+            task.spawn(v1.onStop, true)
+        end
+
+        if v1.onDone then
+            task.spawn(v1.onDone)
+        end
+    end
+end
+
+return u20

@@ -1,0 +1,388 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.ViperPanel
+-- Decompile time: 12.64 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Modules_2 = ReplicatedStorage:WaitForChild("Modules")
+local GameConfig = require(Modules_2:WaitForChild("GameConfig"))
+local LZRules = require(Modules_2:WaitForChild("LZRules"))
+local v1 = ReplicatedStorage:WaitForChild("Remotes")
+local ViperCommand = v1:WaitForChild("ViperCommand")
+local AirDropStatus = v1:WaitForChild("AirDropStatus")
+local Viper = GameConfig.Viper
+local u59 = Color3.fromRGB(150, 220, 90)
+local u60 = {
+    Parked = "ON DECK - READY",
+    Launching = "EN ROUTE",
+    Loiter = "ON STATION",
+    RTB = "RTB",
+    Rearming = "REARMING",
+    Piloted = "PILOTED",
+    Destroyed = "EMPTY",
+}
+local v2 = {}
+local u62 = "AH1Z"
+local u63 = {AH64E = GameConfig.Apache, AH6 = GameConfig.AH6, DAP = GameConfig.DAP}
+local u67 = {
+    {"AH1Z", "AH-1Z VIPER", "VIPER"},
+    {"AH1Z:2", "AH-1Z VIPER", "VIPER"},
+    {"AH64E", "AH-64E APACHE", "APACHE"},
+    {"AH64E:2", "AH-64E APACHE", "APACHE"},
+    {"AH6", "AH-6 LITTLE BIRD", "AH-6"},
+    {"AH6:2", "AH-6 LITTLE BIRD", "AH-6"},
+    {"DAP", "MH-60 DAP", "DAP"},
+    {"DAP:2", "MH-60 DAP", "DAP"},
+}
+
+local function baseOf(a1) -- Line: 32; types: a1: string
+    return (a1:gsub(":2$", ""))
+end
+
+local function findHeli(a1) -- Line: 33; types: a1: string
+    local Attribute
+    local v1 = a1:gsub(":2$", "")
+    local v2 = a1:sub(-2) == ":2"
+    local v3 = workspace:FindFirstChild("AirSupport")
+    local UserId = game:GetService("Players").LocalPlayer.UserId
+    local v4 = nil
+    local v5 = if not v3 then {} else v3:GetChildren()
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in v5, v6, v7 do
+        if j:GetAttribute("UnitType") == v1
+            and j:IsA("Model")
+            and j:GetAttribute("HeliSlot") == 2 == v2 then
+            Attribute = j:GetAttribute("ForUserId")
+
+            if Attribute == UserId then
+                return j
+            end
+
+            if Attribute == nil then
+                v4 = v4 or j
+            end
+        end
+    end
+
+    return v4
+end
+
+function v2.Init(a1, a2)
+    -- Line: 45
+    -- upvalues: u59 (val), u67 (val), GamePause (val), ViperCommand (val), u62 (ref), findHeli (val), Viper (val)
+    -- upvalues: LZRules (val), AirDropStatus (val), u63 (val), RunService (val), ReplicatedStorage (val), u60 (val)
+    -- types: a2: userdata
+    local v1
+    local Parent = script.Parent.Parent
+    local LZTargeting = require(Parent:WaitForChild("LZTargeting"))
+    local SelectionController = require(Parent:WaitForChild("SelectionController"))
+    local Colors = a1.Colors
+    local u30 = a1.MakePanel(a2, "ViperPanel", UDim2.fromOffset(236, 140), UDim2.fromOffset(12, 320), Vector2.zero)
+    local v2 = a1.MakeButton(u30, "AH-1Z VIPER // CAS", UDim2.new(1, -12, 0, 22), UDim2.fromOffset(6, 5), Colors.Panel)
+    v2.Name = "ViperSelect"
+    v2.TextSize = 13
+    v2.TextColor3 = u59
+    local v3 = a1.MakeButton(u30, "AH-64E APACHE", UDim2.new(0.5, -8, 0, 22), UDim2.new(0.5, 2, 0, 5), Colors.Panel)
+    v3.Name = "ApacheSelect"
+    v3.TextSize = 12
+    v3.Visible = false
+    local v4 = a1.MakeButton(u30, "AH-6 LITTLE BIRD", UDim2.new(0.5, -8, 0, 22), UDim2.new(0.5, 2, 0, 5), Colors.Panel)
+    v4.Name = "AH6Select"
+    v4.TextSize = 12
+    v4.Visible = false
+    local v5 = a1.MakeButton(u30, "MH-60 DAP", UDim2.new(0.5, -8, 0, 22), UDim2.new(0.5, 2, 0, 5), Colors.Panel)
+    v5.Name = "DAPSelect"
+    v5.TextSize = 12
+    v5.Visible = false
+    local u109 = {AH1Z = v2, AH64E = v3, AH6 = v4, DAP = v5}
+
+    for i, j in u67 do
+        if not u109[j[1]] then
+            v5 = a1.MakeButton(u30, j[2], UDim2.new(0.5, -8, 0, 22), UDim2.new(0.5, 2, 0, 5), Colors.Panel)
+            v5.Name = (j[1]:gsub(":", "")) .. "Select"
+            v5.TextSize = 12
+            v5.Visible = false
+            u109[j[1]] = v5
+        end
+    end
+
+    local u138 = a1.MakeLabel(u30, "", UDim2.new(1, -12, 0, 16), UDim2.fromOffset(6, 30), 12, true)
+    local u157 = a1.MakeLabel(u30, "", UDim2.new(1, -12, 0, 14), UDim2.fromOffset(6, 46), 11, false, Colors.Muted)
+    u157.TextScaled = true
+    local v6 = Instance.new("UITextSizeConstraint", u157)
+    v6.MaxTextSize = 11
+
+    local function btn(a1_2, a2, a3)
+        -- Line: 72
+        -- upvalues: a1 (val), u30 (val)
+        -- types: a1_2: string, a2: number, a3: number
+        local v1 = a1.MakeButton(u30, a1_2, UDim2.fromOffset(a3, 30), UDim2.fromOffset(a2, 66))
+        v1.TextSize = 12
+
+        return v1
+    end
+
+    local u176 = a1.MakeButton(u30, "LAUNCH", UDim2.fromOffset(108, 30), UDim2.fromOffset(6, 66))
+    u176.TextSize = 12
+
+    u176:SetAttribute("UISound", "Purchase")
+
+    local v7 = a1.MakeButton(u30, "SET LOITER", UDim2.fromOffset(60, 30), UDim2.fromOffset(118, 66))
+    v7.TextSize = 12
+    local u207 = a1.MakeButton(u30, "RTB", UDim2.fromOffset(48, 30), UDim2.fromOffset(182, 66))
+    u207.TextSize = 12
+
+    for k, n in {u176, v7} do
+        n.TextScaled = true
+        v1 = Instance.new("UITextSizeConstraint", n)
+        v1.MaxTextSize = 12
+    end
+
+    local u221 = "Launch"
+    local u236 = a1.MakeButton(u30, "FIRE HYDRA", UDim2.fromOffset(142, 30), UDim2.fromOffset(6, 102))
+    u236.TextSize = 12
+
+    u236.Activated:Connect(function() -- Line: 85; upvalues: GamePause (upval), ViperCommand (upval), u62 (upval)
+        GamePause.Fire(ViperCommand, "Rocket", nil, u62)
+    end)
+
+    local u254 = a1.MakeButton(u30, "AUTO: OFF", UDim2.fromOffset(78, 30), UDim2.fromOffset(152, 102))
+    u254.TextSize = 12
+
+    u254.Activated:Connect(function() -- Line: 90; upvalues: GamePause (upval), ViperCommand (upval), u62 (upval)
+        GamePause.Fire(ViperCommand, "RocketAuto", nil, u62)
+    end)
+
+    local u261 = 0
+
+    local function pick(a1)
+        -- Line: 95
+        -- upvalues: u62 (upval), u261 (ref), findHeli (upval), SelectionController (val)
+        -- types: a1: string
+        if u62 ~= a1 then
+            u62 = a1
+            u261 = 0
+
+            return
+        end
+
+        local v1 = findHeli(a1)
+
+        if v1 then
+            SelectionController.Set({v1})
+        end
+    end
+
+    for m, i5 in u67 do
+        u109[i5[1]].Activated:Connect(function()
+            -- Line: 100
+            -- upvalues: i5 (val), u62 (upval), u261 (ref), findHeli (upval), SelectionController (val)
+            local v1 = i5[1]
+
+            if u62 ~= v1 then
+                u62 = v1
+                u261 = 0
+
+                return
+            end
+
+            local v2 = findHeli(v1)
+
+            if v2 then
+                SelectionController.Set({v2})
+            end
+        end)
+    end
+
+    u176.Activated:Connect(function()
+        -- Line: 101
+        -- upvalues: GamePause (upval), ViperCommand (upval), u221 (ref), u62 (upval)
+        GamePause.Fire(ViperCommand, u221, nil, u62)
+    end)
+
+    u207.Activated:Connect(function() -- Line: 104; upvalues: GamePause (upval), ViperCommand (upval), u62 (upval)
+        GamePause.Fire(ViperCommand, "RTB", nil, u62)
+    end)
+
+    v7.Activated:Connect(function()
+        -- Line: 107
+        -- upvalues: LZTargeting (val), GamePause (upval), ViperCommand (upval), u62 (upval), Viper (upval), u59 (upval)
+        -- upvalues: LZRules (upval)
+        if LZTargeting.GetMode() then
+            LZTargeting.Cancel()
+        end
+
+        local Begin = LZTargeting.Begin
+        local v1 = {
+            mode = "ViperAnchor",
+            label = "CAS",
+            diameter = Viper.LoiterRadius * 2,
+            color = u59,
+            validate = LZRules.ValidateStrike,
+        }
+
+        Begin(
+            function(a1)
+                -- Line: 111
+                -- upvalues: GamePause (upval), ViperCommand (upval), u62 (upval)
+                -- types: a1: vector
+                GamePause.Fire(ViperCommand, "Anchor", a1, u62)
+            end,
+            v1
+        )
+    end)
+
+    local u294 = nil
+    AirDropStatus.OnClientEvent:Connect(function(a1, a2, a3, a4)
+        -- Line: 116
+        -- upvalues: u63 (upval), u62 (upval), Viper (upval), u138 (val), Colors (val), u261 (ref), u294 (ref)
+        local v1 = u63[u62:gsub(":2$", "")] or Viper
+
+        if a3 == (v1.Status or "Viper") and typeof(a2) == "string" then
+            u138.Text = a2
+            local Good = if a1 ~= true then Colors.Bad else Colors.Good
+            u138.TextColor3 = Good
+            u261 = os.clock() + 2.5
+            u294 = a4
+        end
+    end)
+
+    local u304 = 0
+    RunService.Heartbeat:Connect(function(a1)
+        -- Line: 124
+        -- upvalues: u304 (ref), u67 (upval), findHeli (upval), u109 (val), u62 (upval), u63 (upval), Viper (upval)
+        -- upvalues: u59 (upval), Colors (val), u261 (ref), u294 (ref), u138 (val), ReplicatedStorage (upval)
+        -- upvalues: u60 (upval), u157 (val), GamePause (upval), u221 (ref), u176 (val), u207 (val), u236 (val)
+        -- upvalues: u254 (val)
+        local v1, v2, v3, v4, v5
+        u304 = u304 + a1
+
+        if u304 < 0.2 then
+            return
+        end
+
+        u304 = 0
+        local v6 = {}
+        local v7 = nil
+        local v8 = nil
+
+        for i, j in u67, v7, v8 do
+            if i == 1 or findHeli(j[1]) then
+                table.insert(v6, j)
+            end
+
+            v4 = u109[j[1]]
+            v4.Visible = false
+        end
+
+        if u62 ~= "AH1Z" and not findHeli(u62) then
+            u62 = "AH1Z"
+        end
+
+        local v9 = u63[u62:gsub(":2$", "")] or Viper
+        v7 = #v6
+        local v10 = nil
+        local v11 = nil
+
+        for k, n in v6, v10, v11 do
+            v5 = u109[n[1]]
+            v2 = UDim2.new(1 / v7, -((v7 - 1) * 4 + 12) / v7, 0, 22)
+            v5.Visible = true
+            v5.Size = v2
+            v5.Position = UDim2.new((k - 1) / v7, 6 + (k - 1) * (4 - ((v7 - 1) * 4 + 12) / v7), 0, 5)
+            v1 = n[1]:sub(-2) == ":2"
+            v3 = findHeli
+            v2 = if not v3(if not v1 then n[1] .. ":2" else n[1]:gsub(":2$", "")) then
+                ""
+            else
+                if not v1 then " 1" else " 2"
+            v5.Text = if v7 ~= 1 then
+                if v7 ~= 2 then n[3] .. v2 else n[2] .. v2
+            else
+                "AH-1Z VIPER // CAS"
+            v5.TextColor3 = if u62 ~= n[1] then Colors.Muted else u59
+        end
+
+        v7 = findHeli(u62)
+        v6 = if not v7 then "Destroyed" else v7:GetAttribute("ViperState") or "Parked"
+        v8 = os.clock()
+
+        if u261 < v8 or u294 ~= nil and u294 ~= u62 then
+            u138.Text = if v6 ~= "Parked" then
+                u60[v6] or string.upper(v6)
+            else
+                if not ReplicatedStorage.GameState:GetAttribute("InlandMap") then
+                    u60[v6] or string.upper(v6)
+                else
+                    "AT THE FARP - READY"
+            local Bad = if v6 ~= "Destroyed" then
+                if v6 ~= "Parked" then Colors.Text else Colors.Good
+            else
+                Colors.Bad
+            u138.TextColor3 = Bad
+        end
+
+        if not v7 then
+            v10 = ""
+        else
+            local MissileName = v9.MissileName
+            local GunName = v9.GunName
+            v1 = v7:GetAttribute("GunRounds") or 0
+            local Attribute = v7:GetAttribute("Flares")
+            v10 = ("%s: %d  |  %s: %d  |  FLARES: %d"):format(MissileName, v7:GetAttribute("Rockets") or 0, GunName, v1, Attribute or 0)
+        end
+
+        u157.Text = v10
+        v8 = true
+
+        if v6 ~= "Launching" then
+            v8 = v6 == "Loiter"
+        end
+
+        v10 = (GamePause.ServerNow()) - ((if not v7 then nil else v7:GetAttribute("LaunchedAt")) or 0)
+        v11 = false
+
+        if v7 ~= nil then
+            v11 = v7:GetAttribute("Sweeping") == true
+        end
+
+        if not v8 or not (v10 >= 3) then
+            local Text = Colors.Text
+            u221 = "Launch"
+            u176.Text = if not v8 then "LAUNCH" else "TAKING OFF..."
+            u176.TextColor3 = Text
+
+            u176:SetAttribute("UISound", if not v8 then "Purchase" else "None")
+        else
+            u221 = "Sweep"
+            u176.Text = if not v11 then "SWEEP PERIMETER" else "STOP SWEEP"
+            local Good = if not v11 then Colors.Text else Colors.Good
+            u176.TextColor3 = Good
+
+            u176:SetAttribute("UISound", "RadioConfirm")
+        end
+
+        u176.TextTransparency = if v6 == "Parked" then
+            0
+        else
+            if not v8 then 0.6 else if not (v10 >= 3) then 0.6 else 0
+        u207.TextTransparency = if not v8 then 0.6 else 0
+        v11 = v7 and v7:GetAttribute("Rockets") or 0
+        u236.Text = ("FIRE %s  (%d left)"):format(if not v9.Hellfires then v9.MissileName else if not (v9.Rockets - v9.Hellfires < v11) then "HYDRA" else "HELLFIRE", v11)
+        u236.TextTransparency = if v6 ~= "Loiter" then 0.6 else if not (v11 > 0) then 0.6 else 0
+        v11 = false
+
+        if v7 ~= nil then
+            v11 = v7:GetAttribute("RocketAuto") == true
+        end
+
+        local Good_2 = if not v11 then Colors.Text else Colors.Good
+        u254.Text = if not v11 then "AUTO: OFF" else "AUTO: ON"
+        u254.TextColor3 = Good_2
+        u254.TextTransparency = if not v8 then 0.6 else 0
+    end)
+end
+
+return v2

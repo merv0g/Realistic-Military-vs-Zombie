@@ -1,0 +1,332 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroShots.Strike
+-- Decompile time: 14.29 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local IntroBarrageSpec = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("IntroBarrageSpec"))
+local u28 = require((script.Parent.Parent:WaitForChild("IntroBarrage")):WaitForChild("Ordnance"))
+local Grammar = require(script.Parent:WaitForChild("Grammar"))
+local v1 = {END = 17, FINALE = 3.2}
+
+local function ease(a1) -- Line: 27; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function V(a1, a2, a3) -- Line: 28; types: a1: number, a2: number, a3: number
+    return (Vector3.new(a1, a2, a3))
+end
+
+local function shake(a1, a2, a3, a4) -- Line: 29; types: a1: number, a2: number, a3: number, a4: number
+    if not (a1 < a2) and not (a3 < a1) then
+        local v1 = a4 * (1 - (a1 - a2) / (a3 - a2))
+        return (Vector3.new(math.noise(a1 * 40, 1) * v1, (math.noise(a1 * 40, 2)) * v1, 0))
+    end
+
+    return (Vector3.new(0, 0, 0))
+end
+
+local function upOf(a1, a2) -- Line: 34; types: a1: userdata, a2: number
+    return a1.UpVector:Lerp(Vector3.new(0, 1, 0), a2).Unit
+end
+
+local u44 = nil
+
+local function marine(a1, a2) -- Line: 37; upvalues: u44 (ref); types: a1: userdata?, a2: userdata
+    local Magnitude, Position, Torso, v1
+
+    if not u44 then
+        if a1 then
+            v1 = nil
+            Magnitude = (1 / 0)
+            Position = (a2 * CFrame.new(2.6, 4, -2.5)).Position
+
+            for i, j in a1:GetChildren() do
+                Torso = false
+
+                if j.Name == "Passenger" then
+                    Torso = j:FindFirstChild("Torso")
+                end
+
+                if Torso
+                    and Torso:IsA("BasePart")
+                    and (Torso.Position - Position).Magnitude < Magnitude then
+                    v1 = j
+                    Magnitude = (Torso.Position - Position).Magnitude
+                end
+            end
+
+            u44 = v1
+        end
+    elseif not u44.Parent and a1 then
+        v1 = nil
+        Magnitude = (1 / 0)
+        Position = (a2 * CFrame.new(2.6, 4, -2.5)).Position
+
+        for k, n in a1:GetChildren() do
+            Torso = false
+
+            if n.Name == "Passenger" then
+                Torso = n:FindFirstChild("Torso")
+            end
+
+            if Torso
+                and Torso:IsA("BasePart")
+                and (Torso.Position - Position).Magnitude < Magnitude then
+                v1 = n
+                Magnitude = (Torso.Position - Position).Magnitude
+            end
+        end
+
+        u44 = v1
+    end
+
+    local Torso_2 = u44 and u44:FindFirstChild("Torso")
+    local Head = u44 and u44:FindFirstChild("Head")
+    local v2 = if not Torso_2 then nil else if not Torso_2:IsA("BasePart") then nil else Torso_2
+
+    if Head and Head:IsA("BasePart") then
+        return v2, Head
+    end
+
+    return v2, nil
+end
+
+local function boat(a1, a2, a3)
+    -- Line: 52
+    -- upvalues: IntroBarrageSpec (val)
+    -- types: a1: number, a2: userdata, a3: vector
+    local v1
+    local v2 = a3 + Vector3.new(0, 4, 0)
+
+    if a1 > 0.75 then
+        local Position = (IntroBarrageSpec.JetPose(a1)).Position
+        local v3 = math.clamp((a1 - 0.75) / 0.5, 0, 1)
+        v2 = v2:Lerp(Position, v3 * v3 * (3 - v3 * 2) * 0.4)
+    end
+
+    local lookAt = CFrame.lookAt
+    local Position_2 = (a2 * CFrame.new(2.4, 10.5, 13)).Position
+
+    if a1 < 0.65 then
+        v1 = Vector3.new(0, 0, 0)
+    elseif not (a1 > 1.4) then
+        local v4 = (1 - (a1 - 0.65) / 0.7499999999999999) * 0.35
+        v1 = Vector3.new(math.noise(a1 * 40, 1) * v4, (math.noise(a1 * 40, 2)) * v4, 0)
+    else
+        v1 = Vector3.new(0, 0, 0)
+    end
+
+    return (lookAt(Position_2 + v1, v2)), 64
+end
+
+local function lookUp(a1) -- Line: 58; upvalues: IntroBarrageSpec (val); types: a1: number
+    local v1
+    local Position = IntroBarrageSpec.JetPose(a1).Position
+    local lookAt = CFrame.lookAt
+    local v2 = Vector3.new(-818, -0.6000000238418579, -44)
+
+    if a1 < 2.3 then
+        v1 = Vector3.new(0, 0, 0)
+    elseif not (a1 > 3) then
+        local v3 = (1 - (a1 - 2.3) / 0.7000000000000002) * 0.3
+        v1 = Vector3.new(math.noise(a1 * 40, 1) * v3, (math.noise(a1 * 40, 2)) * v3, 0)
+    else
+        v1 = Vector3.new(0, 0, 0)
+    end
+
+    return lookAt(v2 + v1, Position:Lerp(Vector3.new(-812, 1, -30), 0.25))
+end
+
+local u48 = nil
+
+local function whipSign() -- Line: 63; upvalues: u48 (ref), IntroBarrageSpec (val), lookUp (val)
+    if not u48 then
+        local v1 = IntroBarrageSpec.JetPose(4.13).Position
+            - IntroBarrageSpec.JetPose(4.07).Position
+        u48 = if not (0 <= (lookUp(4.1).RightVector:Dot(v1))) then -1 else 1
+    end
+
+    return u48
+end
+
+function v1.Shot(a1, a2, a3, a4)
+    -- Line: 71
+    -- upvalues: Grammar (val), IntroBarrageSpec (val), boat (val), marine (val), lookUp (val), whipSign (val)
+    -- upvalues: u28 (val), shake (val)
+    -- types: a1: number, a2: userdata, a3: vector, a4: userdata?
+    local v1, v2, v3, v4, v5, v6, v7
+    Grammar.Step(a1, a4, a2)
+
+    local v8 = IntroBarrageSpec.Bombs()
+    local t = v8[1].t
+
+    if a1 < 1 then
+        return boat(a1, a2, a3)
+    end
+
+    if a1 < 2.3 then
+        v4, v5 = marine(a4, a2)
+
+        if v4 and v5 then
+            local Position = (v4.CFrame * CFrame.new(3, 0.7, -1.7)).Position
+
+            if a1 < 1 then
+                v1 = Vector3.new(0, 0, 0)
+            elseif not (a1 > 1.7) then
+                v2 = (1 - (a1 - 1) / 0.7) * 0.25
+                v1 = Vector3.new(math.noise(a1 * 40, 1) * v2, (math.noise(a1 * 40, 2)) * v2, 0)
+            else
+                v1 = Vector3.new(0, 0, 0)
+            end
+
+            return (CFrame.lookAt(Position + v1, v5.Position + Vector3.new(0, 0.25, 0))), 40
+        end
+
+        return boat(a1, a2, a3)
+    end
+
+    if a1 < 4.2 then
+        v5 = lookUp(a1)
+        local Angles = CFrame.Angles
+        v2 = -whipSign() * 1.15
+        local v9 = math.clamp((a1 - 4.06) / 0.14, 0, 1)
+
+        return v5 * Angles(0, v2 * (v9 * v9 * (3 - v9 * 2)), 0), 60
+    end
+
+    if a1 < 6 then
+        v4 = IntroBarrageSpec.JetPose(a1)
+        v5 = Vector3.new(v4.LookVector.X, 0, v4.LookVector.Z)
+        v6 = CFrame.lookAt(v4.Position, v4.Position + (if not (0.01 < v5.Magnitude) then Vector3.new(1, 0, 0) else v5.Unit))
+        v5 = (a1 - 4.2) / 1.8
+        v2 = CFrame.lookAt((v6 * (CFrame.new(24 - v5 * 4, 16, v5 * 20 + -14))).Position, (v4 * CFrame.new(0, 0, -4)).Position, v4.UpVector:Lerp(Vector3.new(0, 1, 0), 0.75).Unit)
+        local Angles_2 = CFrame.Angles
+        local v10 = whipSign() * 0.4
+        local v11 = math.clamp((a1 - 4.2) / 0.16, 0, 1)
+
+        return v2 * Angles_2(0, v10 * (1 - v11 * v11 * (3 - v11 * 2)), 0), 44
+    end
+
+    if a1 < 6.8 then
+        v4 = (a1 - 6) / 0.8
+        local Position_5 = (IntroBarrageSpec.JetPose(a1)).Position
+        v5 = Vector3.new(-812, 2.5, -40):Lerp(Position_5, 0.15)
+
+        return (CFrame.lookAt(Vector3.new(-820, -0.3, -12 - v4 * 2), v5)), 52
+    end
+
+    if a1 < 7.6 then
+        v4 = IntroBarrageSpec.JetPose(a1)
+        return (CFrame.lookAt((v4 * CFrame.new(-3, -5.2, 13)).Position, (v4 * CFrame.new(-1.2, -2, -8)).Position, v4.UpVector:Lerp(Vector3.new(0, 1, 0), 0.3).Unit)),
+            52
+    end
+
+    if a1 < t then
+        v4 = u28.Pose(1, a1)
+
+        if not v4 then
+            return (CFrame.lookAt(((IntroBarrageSpec.JetPose(a1)) * CFrame.new(-3, -5.2, 13)).Position, v8[1].pos)), 52
+        end
+
+        local Position_6 = v4.Position
+        v6 = -v4.LookVector
+        v7 = v6:Cross((Vector3.new(0, 1, 0)))
+        local Unit_2 = if not (0.01 < v7.Magnitude) then Vector3.new(1, 0, 0) else v7.Unit
+
+        return (CFrame.lookAt(Position_6 - v6 * 9 + Vector3.new(0, 2.4000000953674316, 0) + Unit_2 * 1.4, Position_6 + v6 * 28)),
+            58
+    end
+
+    if a1 < 10.8 then
+        v5 = Vector3.new(-792, 1, (math.clamp((a1 - t) / 1, 0, 1)) * 224 + -112)
+        v2 = math.clamp((a1 - 10) / 0.6, 0, 1)
+        v1 = v2 * v2 * (3 - v2 * 2)
+        v5 = v5:Lerp(Vector3.new(-806, 0, 2), v1)
+
+        return (CFrame.lookAt(Vector3.new(-834, 10, 5) + shake(a1, t, t + 1.3, 0.3), v5)), 70
+    end
+
+    if a1 < 13.2 then
+        return (CFrame.lookAt(((IntroBarrageSpec.HeliPose(a1)) * CFrame.new(3.6, 1.6, -5)).Position, IntroBarrageSpec.RAMP_AIM + Vector3.new(0, 2, 0))),
+            56
+    end
+
+    if a1 < 13.75 then
+        v4 = IntroBarrageSpec.HeliPose(a1)
+        local lookAt_5 = CFrame.lookAt
+        local Position_7 = (v4 * CFrame.new(5, 3, 16)).Position
+
+        if a1 < 13.3 then
+            v1 = Vector3.new(0, 0, 0)
+        elseif not (a1 > 13.9) then
+            v2 = (1 - (a1 - 13.3) / 0.5999999999999996) * 0.12
+            v1 = Vector3.new(math.noise(a1 * 40, 1) * v2, (math.noise(a1 * 40, 2)) * v2, 0)
+        else
+            v1 = Vector3.new(0, 0, 0)
+        end
+
+        return (lookAt_5(Position_7 + v1, IntroBarrageSpec.RAMP_AIM + Vector3.new(0, 2, 0))), 46
+    end
+
+    if a1 < 14.45 then
+        v4, v5 = Grammar.Corner(a4, a2)
+
+        if v4 and v5 then
+            return (CFrame.lookAt((a2 * (CFrame.new(2.3, 10.2, -9))).Position + shake(a1, Grammar.SNAP, Grammar.SNAP + 0.45, 0.14), v5:Lerp(v4, 0.6))),
+                30
+        end
+
+        return (CFrame.lookAt(((IntroBarrageSpec.HeliPose(a1)) * CFrame.new(5, 3, 16)).Position, IntroBarrageSpec.RAMP_AIM + Vector3.new(0, 2, 0))),
+            46
+    end
+
+    if not (a1 < 16.3) then
+        v4 = (a1 - 16.3) / 0.7
+        local new_3 = CFrame.new
+        v3 = math.clamp(v4 * 2, 0, 1)
+
+        return (CFrame.lookAt((a2 * (new_3(1.4, v3 * v3 * (3 - v3 * 2) * 1.5 + 5 + math.sin(v4 * 15) * 0.12, -11 - v4 * 3.5))).Position, (a2 * CFrame.new(0.4 - v4 * 0.6, 3.2, -44)).Position))
+            * CFrame.Angles(0, 0, math.sin(v4 * 7.5) * 0.03), 74
+    end
+
+    v5 = math.clamp((a1 - 15.85) / 0.25, 0, 1)
+    v4 = v5 * v5 * (3 - v5 * 2)
+    v5 = Grammar.Tip(a4) or Vector3.new(-812, 2, -1)
+    v1 = Vector3.new(-822, -1, 16 - (a1 - 14.45) / 1.85 * 2)
+
+    if a1 < 14.7 then
+        v2 = Vector3.new(0, 0, 0)
+    elseif not (a1 > 15.4) then
+        local v12 = (1 - (a1 - 14.7) / 0.7000000000000011) * 0.18
+        v2 = Vector3.new(math.noise(a1 * 40, 1) * v12, (math.noise(a1 * 40, 2)) * v12, 0)
+    else
+        v2 = Vector3.new(0, 0, 0)
+    end
+
+    v7 = v1 + v2
+
+    if a1 < 16.15 then
+        v1 = Vector3.new(0, 0, 0)
+    elseif not (a1 > 16.6) then
+        v2 = (1 - (a1 - 16.15) / 0.45000000000000284) * 0.3
+        v1 = Vector3.new(math.noise(a1 * 40, 1) * v2, (math.noise(a1 * 40, 2)) * v2, 0)
+    else
+        v1 = Vector3.new(0, 0, 0)
+    end
+
+    v6 = v7 + v1
+    local lookAt_6 = CFrame.lookAt
+    v3 = v4 * 0.7
+
+    return (lookAt_6(v6, Vector3.new(-812, 2, -1):Lerp(v5, v3))), 60 - v4 * 30
+end
+
+function v1.Finale(a1) -- Line: 141; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    local v2 = v1 * v1 * (3 - v1 * 2)
+
+    return (CFrame.lookAt(Vector3.new(-866, 6, 34):Lerp(Vector3.new(-888, 58, 64), v2), Vector3.new(-788, 4, 0):Lerp(Vector3.new(-772, 12, 0), v2))),
+        56
+end
+
+return v1

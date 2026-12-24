@@ -1,0 +1,181 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialController.FinancialHints
+-- Decompile time: 5.27 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Parent = script.Parent.Parent
+local MissionReminders = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("CampaignConfig")).MissionReminders
+local TutorialGate = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("TutorialGate"))
+local u48 = require((Parent:WaitForChild("HUDController")):WaitForChild("RadioBanner"))
+local SoundController = require(Parent:WaitForChild("SoundController"))
+local CinematicController = require(Parent:WaitForChild("CinematicController"))
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u63 = {Groups = false, Resupply = false}
+local u64 = false
+local u65 = nil
+local u66 = (-1 / 0)
+
+local function busy() -- Line: 32; upvalues: u48 (val), CinematicController (val), SoundController (val)
+    if not u48.StoryBusy() and not CinematicController.IsPlaying() then
+        local v1 = false
+
+        if typeof(SoundController.IsRadioOnAir) == "function" then
+            v1 = SoundController.IsRadioOnAir() == true
+        end
+
+        return v1
+    end
+
+    return true
+end
+
+local function watchUnit(a1)
+    -- Line: 39
+    -- upvalues: LocalPlayer (val), TutorialGate (val), u64 (ref)
+    -- types: a1: userdata
+    if not a1:IsA("Model") then
+        return
+    end
+
+    ;(a1:GetAttributeChangedSignal("OutOfAmmo")):Connect(function()
+        -- Line: 41
+        -- upvalues: a1 (val), LocalPlayer (upval), TutorialGate (upval), u64 (upval)
+        if a1:GetAttribute("OutOfAmmo") == true
+            and (a1:GetAttribute("OwnerUserId")) == LocalPlayer.UserId
+            and TutorialGate.Active(LocalPlayer) then
+            u64 = true
+        end
+    end)
+
+    if a1:GetAttribute("OutOfAmmo") == true
+        and (a1:GetAttribute("OwnerUserId")) == LocalPlayer.UserId
+        and TutorialGate.Active(LocalPlayer) then
+        u64 = true
+    end
+end
+
+local function say(a1)
+    -- Line: 50
+    -- upvalues: MissionReminders (val), u63 (val), u66 (ref), u48 (val)
+    -- types: a1: string
+    local v1 = MissionReminders and MissionReminders[a1]
+    u63[a1] = true
+    u66 = os.clock()
+
+    if v1 then
+        u48.Show(v1.Speaker, v1.Text, "info", v1.Voice, "Normal")
+    end
+end
+
+local function step()
+    -- Line: 59
+    -- upvalues: TutorialGate (val), LocalPlayer (val), u48 (val), CinematicController (val), u65 (ref), u66 (ref)
+    -- upvalues: SoundController (val), u63 (val), MissionReminders (val), u64 (ref)
+    if TutorialGate.Active(LocalPlayer)
+        and LocalPlayer:GetAttribute("TutorialStage") == "Financial"
+        and LocalPlayer:GetAttribute("TutorialHintsOff") ~= true then
+        if not u48.HasPlayed(28) then
+            return
+        end
+
+        local v1 = os.clock()
+
+        if not u48.StoryBusy() and not CinematicController.IsPlaying() then
+            u65 = u65 or v1
+            local v2 = v1 - u65
+
+            if not (v2 < 15) then
+                v2 = v1 - u66
+
+                if not (v2 < 15) then
+                    if u48.StoryBusy() then
+                        v2 = true
+                    elseif not CinematicController.IsPlaying() then
+                        v2 = false
+
+                        if typeof(SoundController.IsRadioOnAir) == "function" then
+                            v2 = SoundController.IsRadioOnAir() == true
+                        end
+                    else
+                        v2 = true
+                    end
+
+                    if not v2 then
+                        if not u63.Groups then
+                            local Groups = MissionReminders and MissionReminders.Groups
+                            u63.Groups = true
+                            u66 = os.clock()
+
+                            if not Groups then
+                                return
+                            end
+
+                            u48.Show(Groups.Speaker, Groups.Text, "info", Groups.Voice, "Normal")
+
+                            return
+                        end
+
+                        if u64 and not u63.Resupply then
+                            local Resupply = MissionReminders and MissionReminders.Resupply
+                            u63.Resupply = true
+                            u66 = os.clock()
+
+                            if Resupply then
+                                u48.Show(Resupply.Speaker, Resupply.Text, "info", Resupply.Voice, "Normal")
+                            end
+                        end
+
+                        return
+                    end
+                end
+            end
+
+            return
+        end
+
+        u65 = nil
+    end
+end
+
+function v1.Init()
+    -- Line: 76
+    -- upvalues: watchUnit (val), LocalPlayer (val), u63 (val), u64 (ref), u65 (ref), u66 (ref), step (val)
+    local Units = workspace:WaitForChild("Units")
+
+    for i, j in Units:GetChildren() do
+        watchUnit(j)
+    end
+
+    Units.ChildAdded:Connect(watchUnit)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("TutorialStage")):Connect(function()
+        -- Line: 80
+        -- upvalues: LocalPlayer (upval), u63 (upval), u64 (upval), u65 (upval), u66 (upval)
+        if LocalPlayer:GetAttribute("TutorialStage") == "Landing" then
+            local v1 = u63
+            u63.Groups = false
+            v1.Resupply = false
+            u64 = false
+            u65 = nil
+            u66 = (-1 / 0)
+        end
+    end)
+
+    task.spawn(function() -- Line: 85; upvalues: step (upval)
+        local err, success
+
+        while true do
+            task.wait(0.5)
+
+            success, err = pcall(step)
+
+            if not success then
+                warn("[FinancialHints] " .. tostring(err))
+                task.wait(5)
+            end
+        end
+    end)
+end
+
+return v1

@@ -1,0 +1,370 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ReconFX
+-- Decompile time: 10.00 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("Debris")
+
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+game:GetService("RunService")
+game:GetService("TweenService")
+
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local ReconEvent = (ReplicatedStorage_2:WaitForChild("Remotes")):WaitForChild("ReconEvent")
+local u56 = Color3.fromRGB(70, 230, 255)
+local u61 = Color3.fromRGB(255, 60, 50)
+local u66 = CFrame.new(0, -10000, 0)
+local u71 = CFrame.Angles(0, 0, 1.5707963267948966)
+local v1 = {}
+local u73 = nil
+local u74 = {}
+local u75 = {}
+
+local function newPart(a1, a2, a3, a4, a5)
+    -- Line: 37
+    -- upvalues: u66 (val), u73 (ref)
+    -- types: a1: string, a2: vector, a3: userdata, a4: number
+    local Part = Instance.new("Part")
+    Part.Name = a1
+
+    if a5 then
+        Part.Shape = a5
+    end
+
+    Part.Size = a2
+    Part.Color = a3
+    Part.Material = Enum.Material.SmoothPlastic
+    Part.Transparency = a4
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.CFrame = u66
+    Part.Parent = u73
+
+    return Part
+end
+
+local function onPulse(a1, a2)
+    -- Line: 57
+    -- upvalues: u56 (val), u66 (val), u73 (ref), u71 (val), GamePause (val), u74 (val), SoundController (val)
+    -- types: a1: vector, a2: number
+    local v1, v2
+    local v3 = {}
+
+    for i = 1, 3 do
+        v2 = {}
+
+        for j = 1, 56 do
+            v1 = Instance.new("Part")
+            v1.Name = "RadarRing"
+            v1.Size = Vector3.new(1, 1.600000023841858, 0.6000000238418579)
+            v1.Color = u56
+            v1.Material = Enum.Material.SmoothPlastic
+            v1.Transparency = 0.2
+            v1.Anchored = true
+            v1.CanCollide = false
+            v1.CanQuery = false
+            v1.CanTouch = false
+            v1.CastShadow = false
+            v1.CFrame = u66
+            v1.Parent = u73
+
+            table.insert(v2, v1)
+        end
+
+        table.insert(v3, v2)
+    end
+
+    local Cylinder = Enum.PartType.Cylinder
+    local v4 = Instance.new("Part")
+    v4.Name = "RadarSweep"
+
+    if Cylinder then
+        v4.Shape = Cylinder
+    end
+
+    v4.Size = Vector3.new(0.20000000298023224, 1, 1)
+    v4.Color = u56
+    v4.Material = Enum.Material.SmoothPlastic
+    v4.Transparency = 0.8
+    v4.Anchored = true
+    v4.CanCollide = false
+    v4.CanQuery = false
+    v4.CanTouch = false
+    v4.CastShadow = false
+    v4.CFrame = u66
+    v4.Parent = u73
+    local Cylinder_2 = Enum.PartType.Cylinder
+    local v5 = Instance.new("Part")
+    v5.Name = "RadarPillar"
+
+    if Cylinder_2 then
+        v5.Shape = Cylinder_2
+    end
+
+    v5.Size = Vector3.new(160, 4, 4)
+    v5.Color = u56
+    v5.Material = Enum.Material.SmoothPlastic
+    v5.Transparency = 0.35
+    v5.Anchored = true
+    v5.CanCollide = false
+    v5.CanQuery = false
+    v5.CanTouch = false
+    v5.CastShadow = false
+    v5.CFrame = u66
+    v5.Parent = u73
+    v5.CFrame = (CFrame.new(a1 + Vector3.new(0, 80, 0))) * u71
+
+    GamePause.Tween(
+        v5,
+        TweenInfo.new(2.5),
+        {Transparency = 1, Size = Vector3.new(160, 0.5, 0.5)}
+    ):Play()
+
+    GamePause.AddItem(v5, 2.6)
+
+    table.insert(
+        u74,
+        {
+            center = a1,
+            radius = a2,
+            start = GamePause.Now(),
+            rings = v3,
+            disc = v4,
+        }
+    )
+
+    SoundController.PlayUI("RadarSweep")
+end
+
+local function newMarker() -- Line: 77; upvalues: u61 (val), u66 (val), u73 (ref)
+    local Cylinder = Enum.PartType.Cylinder
+    local v1 = Instance.new("Part")
+    v1.Name = "ContactBeam"
+
+    if Cylinder then
+        v1.Shape = Cylinder
+    end
+
+    v1.Size = Vector3.new(30, 0.5, 0.5)
+    v1.Color = u61
+    v1.Material = Enum.Material.SmoothPlastic
+    v1.Transparency = 0.5
+    v1.Anchored = true
+    v1.CanCollide = false
+    v1.CanQuery = false
+    v1.CanTouch = false
+    v1.CastShadow = false
+    v1.CFrame = u66
+    v1.Parent = u73
+    local BillboardGui = Instance.new("BillboardGui")
+    BillboardGui.Name = "ContactMarker"
+    BillboardGui.Size = UDim2.fromOffset(170, 62)
+    BillboardGui.StudsOffsetWorldSpace = Vector3.new(0, 17, 0)
+    BillboardGui.AlwaysOnTop = true
+    BillboardGui.LightInfluence = 0
+    BillboardGui.MaxDistance = 3000
+    BillboardGui.Adornee = v1
+    BillboardGui.Parent = v1
+    local Frame = Instance.new("Frame")
+    Frame.AnchorPoint = Vector2.new(0.5, 0)
+    Frame.Position = UDim2.fromScale(0.5, 0)
+    Frame.Size = UDim2.fromOffset(22, 22)
+    Frame.Rotation = 45
+    Frame.BackgroundColor3 = u61
+    Frame.BackgroundTransparency = 0.5
+    Frame.BorderSizePixel = 0
+    Frame.Parent = BillboardGui
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u61
+    UIStroke.Thickness = 2
+    UIStroke.Parent = Frame
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Position = UDim2.fromOffset(0, 34)
+    TextLabel.Size = UDim2.new(1, 0, 0, 20)
+    TextLabel.Font = Enum.Font.GothamBlack
+    TextLabel.TextSize = 14
+    TextLabel.TextColor3 = Color3.fromRGB(255, 120, 110)
+    TextLabel.TextStrokeTransparency = 0.3
+    TextLabel.Parent = BillboardGui
+
+    return {goal = Vector3.new(0, 0, 0), diamond = Frame, beam = v1, label = TextLabel}
+end
+
+local function onTrack(a1)
+    -- Line: 113
+    -- upvalues: u75 (val), newMarker (val), GamePause (val), SoundController (val)
+    -- types: a1: table
+    local label, v1, v2, v3, v4, v5, v6
+    local v7 = {}
+    local v8 = false
+    local v9 = nil
+    local v10 = nil
+
+    for i, j in a1, v9, v10 do
+        v5 = j[1]
+        v6 = j[2]
+        v1 = j[3]
+        v2 = j[4]
+
+        if typeof(v5) == "number"
+            and typeof(v6) == "Vector3"
+            and typeof(v1) == "number"
+            and typeof(v2) == "number" then
+            v7[v5] = true
+            v3 = u75[v5]
+
+            if not v3 then
+                u75[v5] = (newMarker())
+                v8 = true
+            end
+
+            v3.goal = v6
+            label = v3.label
+            v4 = if not (v2 > 0) then
+                ("%d HOSTILES"):format(v1)
+            else
+                ("BRUTE x%d | %d HOSTILES"):format(v2, v1)
+            label.Text = v4
+        end
+    end
+
+    for k, n in u75 do
+        if not v7[k] then
+            u75[k] = nil
+            GamePause.Tween(
+                n.beam,
+                TweenInfo.new(0.5),
+                {Transparency = 1}
+            ):Play()
+
+            GamePause.AddItem(n.beam, 0.6)
+        end
+    end
+
+    if v8 then
+        SoundController.PlayUI("RadarSweep", 0.7)
+    end
+end
+
+local function step(a1)
+    -- Line: 143
+    -- upvalues: GamePause (val), u74 (val), u66 (val), u71 (val), u75 (val)
+    -- types: a1: number
+    local fromMatrix, goal_2, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13
+    local v14 = GamePause.Now()
+
+    for i = #u74, 1, -1 do
+        v9 = u74[i]
+        v10 = v14 - v9.start
+
+        if not (v10 > 2.85) then
+            v12 = nil
+            v13 = nil
+
+            for j, k in v9.rings, v12, v13 do
+                v1 = (v10 - (j - 1) * 0.35) / 1.2
+                v2 = false
+
+                if v1 > 0 then
+                    v2 = v1 < 1.4
+                end
+
+                v3 = v9.radius * (1 - (1 - math.clamp(v1, 0, 1)) ^ 3) + 1
+                v4 = 6.283185307179586 * v3 / 56 * 1.08
+
+                for n, m in k do
+                    if v2 then
+                        v5 = (n - 1) / 56 * 2 * 3.141592653589793
+                        v6 = v9.center
+                            + Vector3.new(math.cos(v5) * v3, 2.5, (math.sin(v5)) * v3)
+                        m.Size = Vector3.new(v4, 1.6, 0.6)
+                        fromMatrix = CFrame.fromMatrix
+                        v8 = Vector3.new(-math.sin(v5), 0, (math.cos(v5)))
+                        m.CFrame = fromMatrix(v6, v8, (Vector3.new(0, 1, 0)))
+                        v7 = math.clamp((v1 - 0.55) / 0.85, 0, 1) * 0.85 + 0.15
+                        m.Transparency = v7 + (j - 1) * 0.12
+                    else
+                        m.CFrame = u66
+                    end
+                end
+            end
+
+            v11 = math.clamp(v10 / 1.2, 0, 1)
+            v12 = v9.radius * 2 * (1 - (1 - v11) ^ 3) + 2
+            v9.disc.Size = Vector3.new(0.2, v12, v12)
+            v9.disc.CFrame = (CFrame.new(v9.center + Vector3.new(0, 1.100000023841858, 0)))
+                * u71
+            v9.disc.Transparency = math.clamp(v10 / 2, 0, 1) * 0.18 + 0.82
+        else
+            v12 = nil
+            v13 = nil
+
+            for i5, i6 in v9.rings, v12, v13 do
+                for i7, i8 in i6 do
+                    i8:Destroy()
+                end
+            end
+
+            v9.disc:Destroy()
+            table.remove(u74, i)
+        end
+    end
+
+    local v15 = (math.sin(v14 * 6) * 0.5 + 0.5) * 0.35 + 0.35
+    local v16 = nil
+    v9 = nil
+
+    for i9, i10 in u75, v16, v9 do
+        goal_2 = if not i10.pos then
+            i10.goal
+        else
+            i10.pos:Lerp(i10.goal, (math.min(1, a1 * 3)))
+        i10.pos = goal_2
+        i10.beam.CFrame = (CFrame.new(i10.pos + Vector3.new(0, 15, 0))) * u71
+        i10.diamond.BackgroundTransparency = v15
+    end
+end
+
+function v1.Clear() -- Line: 189; upvalues: u75 (val)
+    local v1 = 0
+
+    for i, j in u75 do
+        u75[i] = nil
+        j.beam:Destroy()
+
+        v1 = v1 + 1
+    end
+
+    return v1
+end
+
+function v1.Init()
+    -- Line: 195
+    -- upvalues: u73 (ref), ReconEvent (val), onPulse (val), onTrack (val), GamePause (val), step (val)
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = Instance.new("Folder")
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = workspace
+    end
+
+    u73 = ClientFX
+    ReconEvent.OnClientEvent:Connect(function(a1, a2, a3, a4) -- Line: 202; upvalues: onPulse (upval), onTrack (upval)
+        if a1 == "Pulse" and typeof(a2) == "Vector3" and typeof(a3) == "number" then
+            onPulse(a2, a3)
+            return
+        end
+
+        if a1 == "Track" and typeof(a2) == "table" then
+            onTrack(a2)
+        end
+    end)
+
+    GamePause.RenderStepped:Connect(step)
+end
+
+return v1

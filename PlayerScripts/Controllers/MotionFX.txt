@@ -1,0 +1,363 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MotionFX
+-- Decompile time: 9.35 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
+local u15 = {
+    AH1Z = true,
+    AH64E = true,
+    UH1Y = true,
+    MH6 = true,
+    AH6 = true,
+    DAP = true,
+}
+local u27 = ColorSequence.new(Color3.fromRGB(170, 156, 134), Color3.fromRGB(122, 112, 100))
+local v1 = {}
+local u29 = {}
+local u30 = nil
+local u32 = RaycastParams.new()
+u32.FilterType = Enum.RaycastFilterType.Exclude
+
+local function kindOf(a1) -- Line: 27; upvalues: u15 (val), CollectionService (val); types: a1: userdata
+    local Attribute = a1:GetAttribute("UnitType")
+
+    if Attribute == "FighterJet" then
+        return "jet"
+    end
+
+    if typeof(Attribute) == "string" and u15[Attribute] then
+        return "heli"
+    end
+
+    if CollectionService:HasTag(a1, "Chinook") then
+        return "heli"
+    end
+
+    if a1:GetAttribute("IsVehicle") == true
+        and a1.Parent
+        and a1.Parent.Name == "Units"
+        and not a1:FindFirstChild("Head")
+        and a1:GetAttribute("ConfigKey") ~= "AbramsTank" then
+        return "wheels"
+    end
+
+    return nil
+end
+
+local function holder() -- Line: 35; upvalues: u30 (ref)
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Transparency = 1
+    Part.Size = Vector3.new(1, 1, 1)
+    Part.CFrame = CFrame.new(0, -1000, 0)
+    Part.Parent = u30
+
+    return Part
+end
+
+local function dustJet(a1, a2, a3, a4, a5)
+    -- Line: 43
+    -- upvalues: u27 (val)
+    -- types: a1: userdata, a2: vector, a3: vector, a4: table, a5: table
+    local Attachment = Instance.new("Attachment")
+    Attachment.Parent = a1
+    local v1 = a2:Cross((Vector3.new(0, 1, 0)))
+    Attachment.CFrame = CFrame.fromMatrix(a3, if not (v1.Magnitude < 0.01) then v1.Unit else Vector3.new(1, 0, 0), a2.Unit)
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    local Top = Enum.NormalId.Top
+    ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    ParticleEmitter.Color = u27
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.EmissionDirection = Top
+    ParticleEmitter.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, a4[1]),
+        (NumberSequenceKeypoint.new(1, a4[2])),
+    })
+    ParticleEmitter.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.4), (NumberSequenceKeypoint.new(1, 1))})
+    local v2 = NumberRange.new(1.2, 2.2)
+    local v3 = NumberRange.new(a5[1], a5[2])
+    local v4 = Vector2.new(20, 10)
+    ParticleEmitter.Lifetime = v2
+    ParticleEmitter.Speed = v3
+    ParticleEmitter.SpreadAngle = v4
+    ParticleEmitter.Drag = 1.6
+    v2 = NumberRange.new(0, 360)
+    v3 = NumberRange.new(-30, 30)
+    ParticleEmitter.Rotation = v2
+    ParticleEmitter.RotSpeed = v3
+    ParticleEmitter.Acceleration = Vector3.new(0, 2, 0)
+    ParticleEmitter.Parent = Attachment
+
+    return ParticleEmitter
+end
+
+local function setup(a1) -- Line: 59; upvalues: u30 (ref), dustJet (val); types: a1: table
+    local Attachment, Trail, v1, v2
+
+    if a1.kind ~= "jet" then
+        local Part = Instance.new("Part")
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.Transparency = 1
+        Part.Size = Vector3.new(1, 1, 1)
+        Part.CFrame = CFrame.new(0, -1000, 0)
+        Part.Parent = u30
+        a1.holder = Part
+        a1.emitters = {}
+
+        if a1.kind == "heli" then
+            for i = 0, 5 do
+                v1 = i / 6 * 3.141592653589793 * 2
+                v2 = Vector3.new(math.cos(v1), 0.08, (math.sin(v1)))
+
+                table.insert(
+                    a1.emitters,
+                    (dustJet(
+                        Part,
+                        v2,
+                        v2 * 4,
+                        {4, 16},
+                        {25, 45}
+                    ))
+                )
+            end
+
+            return
+        end
+
+        table.insert(
+            a1.emitters,
+            (dustJet(
+                Part,
+                Vector3.new(0, 1, 0),
+                Vector3.new(0, 0, 0),
+                {2.5, 11},
+                {2, 6}
+            ))
+        )
+
+        return
+    end
+
+    a1.a = {}
+    a1.trails = {}
+
+    for j = 1, 4 do
+        Attachment = Instance.new("Attachment")
+        Attachment.Parent = a1.pp
+
+        table.insert(a1.a, Attachment)
+    end
+
+    for k = 1, 2 do
+        Trail = Instance.new("Trail")
+        v1 = a1.a[k * 2 - 1]
+        v2 = a1.a[k * 2]
+        Trail.Attachment0 = v1
+        Trail.Attachment1 = v2
+        Trail.Lifetime = 0.9
+        Trail.MinLength = 0.2
+        Trail.FaceCamera = true
+        Trail.LightEmission = 0.3
+        Trail.Color = ColorSequence.new(Color3.fromRGB(245, 248, 255))
+        Trail.Enabled = false
+        Trail.Parent = a1.pp
+
+        table.insert(a1.trails, Trail)
+    end
+end
+
+local function scan() -- Line: 91; upvalues: u29 (val), u30 (ref), kindOf (val), setup (val), u32 (val)
+    local BoundingBox_2, v1, v2, v3
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in u29, v4, v5 do
+        if not i.Parent then
+            if j.holder then
+                j.holder:Destroy()
+            end
+
+            u29[i] = nil
+        end
+    end
+
+    local v6 = {u30}
+    v4 = {"Aircraft", "AirSupport", "Units"}
+    v5 = nil
+    local v7 = nil
+
+    for k, n in v4, v5, v7 do
+        v3 = workspace:FindFirstChild(n)
+
+        if v3 then
+            table.insert(v6, v3)
+
+            for m, i5 in v3:GetChildren() do
+                if i5:IsA("Model") and not u29[i5] and i5.PrimaryPart then
+                    v1 = kindOf(i5)
+
+                    if v1 then
+                        _, BoundingBox_2 = i5:GetBoundingBox()
+                        v2 = {
+                            vel = Vector3.new(0, 0, 0),
+                            kind = v1,
+                            m = i5,
+                            pp = i5.PrimaryPart,
+                            size = BoundingBox_2,
+                        }
+
+                        setup(v2)
+
+                        u29[i5] = v2
+                    end
+                end
+            end
+        end
+    end
+
+    local SwarmVisuals = workspace:FindFirstChild("SwarmVisuals")
+
+    if SwarmVisuals then
+        table.insert(v6, SwarmVisuals)
+    end
+
+    u32.FilterDescendantsInstances = v6
+end
+
+local function update(a1, a2, a3) -- Line: 121; upvalues: u32 (val); types: a1: table, a2: number, a3: vector
+    local v1, v2, v3, v4, v5, v6, v7, v8
+    local Position = a1.pp.Position
+
+    if a1.last then
+        a1.vel = a1.vel:Lerp((Position - a1.last) / a2, 0.5)
+    end
+
+    a1.last = Position
+    local v9 = 900 < (Position - a3).Magnitude
+    local Magnitude = a1.vel.Magnitude
+
+    if a1.kind ~= "jet" then
+        v6 = 0
+        local holder = a1.holder
+
+        if not v9 then
+            if a1.kind == "heli" then
+                v8 = workspace:Raycast(Position, Vector3.new(0, -60, 0), u32)
+
+                if v8 then
+                    v6 = math.clamp(1 - (Position.Y - v8.Position.Y) / 55, 0, 1) * 14
+                    holder.CFrame = CFrame.new(v8.Position + Vector3.new(0, 0.6000000238418579, 0))
+                end
+            elseif Magnitude > 7 then
+                holder.CFrame = CFrame.new(Position + (Vector3.new(-a1.vel.X, 0, -a1.vel.Z)).Unit * a1.size.Magnitude * 0.3 - Vector3.new(0, a1.size.Y * 0.45, 0))
+                v6 = math.clamp(Magnitude * 0.5, 0, 14)
+            end
+        end
+
+        for i, j in a1.emitters do
+            j.Rate = v6
+        end
+
+        return
+    end
+
+    v6 = not v9 and Magnitude > 95
+    local Unit = if not (Magnitude > 1) then a1.pp.CFrame.LookVector else a1.vel.Unit
+    v8 = if not a1.lastDir then
+        0
+    else
+        math.acos((math.clamp(a1.lastDir:Dot(Unit), -1, 1))) / a2
+    a1.lastDir = Unit
+    local v10 = a1.pp.CFrame:VectorToObjectSpace(Unit)
+    local v11 = math.abs(v10.Z)
+    local X_2 = if not (math.abs(v10.X) <= v11) then
+        a1.size.Z
+    else
+        a1.size.X
+    v10 = X_2 * 0.48
+    v11 = if not v7 then Vector3.new(0, 0, 1) else Vector3.new(1, 0, 0)
+    v7 = math.clamp(v8 * 0.6, 0, 1.2) + 0.25
+    local a = a1.a
+
+    for k, n in {-1, 1} do
+        v1 = v11 * n * v10
+        v2 = a[k * 2 - 1]
+        v3 = a[k * 2]
+        v4 = v1 - Vector3.new(0, 1, 0) * v7
+        v5 = v1 + Vector3.new(0, 1, 0) * v7
+        v2.Position = v4
+        v3.Position = v5
+    end
+
+    local v12 = math.clamp(0.8 - (Magnitude - 95) / 400 - v8 * 0.25, 0.35, 0.85)
+
+    for m, i5 in a1.trails do
+        i5.Enabled = v6
+        i5.Transparency = NumberSequence.new(v12, 1)
+    end
+end
+
+function v1.Init()
+    -- Line: 168
+    -- upvalues: u30 (ref), RunService (val), scan (val), Players (val), u29 (val), update (val)
+    u30 = workspace:FindFirstChild("ClientFX") or Instance.new("Folder")
+    local v1 = u30
+    local v2 = u30
+    local _workspace = workspace
+    v1.Name = "ClientFX"
+    v2.Parent = _workspace
+    local u13 = 0
+    local u14 = 2
+
+    RunService.Heartbeat:Connect(function(a1)
+        -- Line: 172
+        -- upvalues: u14 (ref), scan (upval), u13 (ref), Players (upval), u29 (upval), update (upval)
+        local err, success_2
+        u14 = u14 + a1
+
+        if u14 >= 2 then
+            u14 = 0
+            pcall(scan)
+        end
+
+        u13 = u13 + a1
+
+        if u13 < 0.1 then
+            return
+        end
+
+        local v1 = u13
+        u13 = 0
+
+        if Players.LocalPlayer:GetAttribute("GraphicsQuality") == "LOW" then
+            return
+        end
+
+        local CurrentCamera = workspace.CurrentCamera
+        local Position = if not CurrentCamera then
+            Vector3.new(0, 0, 0)
+        else
+            CurrentCamera.CFrame.Position
+
+        for i, j in u29 do
+            if j.pp.Parent then
+                success_2, err = pcall(update, j, v1, Position)
+
+                if not success_2 then
+                    warn("[MotionFX] " .. tostring(err))
+
+                    u29[j.m] = nil
+                end
+            end
+        end
+    end)
+end
+
+return v1

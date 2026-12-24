@@ -1,0 +1,55 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CinematicController.CinematicGate
+-- Decompile time: 1.22 ms
+
+local Players = game:GetService("Players")
+local ContextActionService = game:GetService("ContextActionService")
+local u10 = {
+    Enum.UserInputType.Keyboard,
+    Enum.UserInputType.MouseButton1,
+    Enum.UserInputType.MouseButton2,
+    Enum.UserInputType.MouseButton3,
+    Enum.UserInputType.MouseWheel,
+    Enum.UserInputType.Touch,
+    Enum.UserInputType.Gamepad1,
+    Enum.UserInputType.Gamepad2,
+    Enum.UserInputType.Gamepad3,
+    Enum.UserInputType.Gamepad4,
+}
+local u21 = {}
+local LocalPlayer = Players.LocalPlayer
+local u23 = false
+
+function u21.Active() -- Line: 25; upvalues: LocalPlayer (val)
+    return LocalPlayer:GetAttribute("InCinematic") == true
+end
+
+local function sink() -- Line: 29
+    return Enum.ContextActionResult.Sink
+end
+
+local function apply()
+    -- Line: 33
+    -- upvalues: u21 (val), u23 (ref), ContextActionService (val), sink (val), u10 (val), LocalPlayer (val)
+    local v1 = u21.Active()
+
+    if v1 == u23 then
+        return
+    end
+
+    u23 = v1
+
+    if not v1 then
+        ContextActionService:UnbindAction("CinematicGate")
+    else
+        ContextActionService:BindActionAtPriority("CinematicGate", sink, false, 100000, (table.unpack(u10)))
+    end
+
+    LocalPlayer:SetAttribute("CinematicGateBound", v1)
+end
+
+function u21.Init() -- Line: 45; upvalues: LocalPlayer (val), apply (val)
+    (LocalPlayer:GetAttributeChangedSignal("InCinematic")):Connect(apply)
+    apply()
+end
+
+return u21

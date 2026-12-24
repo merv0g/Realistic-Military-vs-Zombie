@@ -1,0 +1,183 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionCine.Campaign.Stage.Hud
+-- Decompile time: 5.46 ms
+
+local v1 = {Methods = {}}
+local Methods = v1.Methods
+local fromRGB = Color3.fromRGB
+
+function v1.Build(a1, a2, a3, a4) -- Line: 10; upvalues: fromRGB (val); types: a2: userdata, a3: userdata
+    local frame = a4.frame
+    local round = a4.round
+    local text = a4.text
+    local C = a4.C
+    a1.textColor = C.Text
+    local v1 = frame(a2, "BarTop", fromRGB(0, 0, 0), 0)
+    local v2 = frame(a2, "BarBottom", fromRGB(0, 0, 0), 0)
+    local v3 = Vector2.new(0, 1)
+    v1.ZIndex = 5
+    v2.ZIndex = 5
+    v2.AnchorPoint = v3
+    v2.Position = UDim2.fromScale(0, 1)
+    a1.top = v1
+    a1.bot = v2
+    a1.stamp = text(a2, Enum.Font.Code, 18, fromRGB(226, 232, 220), Enum.TextXAlignment.Left)
+    local stamp = a1.stamp
+    local stamp_2 = a1.stamp
+    local stamp_3 = a1.stamp
+    local v4 = UDim2.new(0, 36, 0.105, 14)
+    local v5 = UDim2.fromOffset(900, 24)
+    stamp.Position = v4
+    stamp_2.Size = v5
+    stamp_3.ZIndex = 6
+    v2 = frame(a2, "Radio", fromRGB(10, 12, 14), 1)
+    local v6 = Vector2.new(0.5, 1)
+    local v7 = UDim2.new(0.5, 0, 0.86, 0)
+    v3 = UDim2.new(0.62, 0, 0, 64)
+    v2.AnchorPoint = v6
+    v2.Position = v7
+    v2.Size = v3
+    v2.ZIndex = 6
+
+    round(v2, 0.08)
+
+    a1.radio = v2
+    a1.who = text(v2, Enum.Font.GothamBlack, 13, C.Amber, Enum.TextXAlignment.Left)
+    local who = a1.who
+    local who_2 = a1.who
+    local who_3 = a1.who
+    v4 = UDim2.fromOffset(18, 8)
+    v5 = UDim2.new(1, -36, 0, 16)
+    who.Position = v4
+    who_2.Size = v5
+    who_3.ZIndex = 7
+    a1.line = text(v2, Enum.Font.GothamBold, 18, C.Text, Enum.TextXAlignment.Left)
+    local line = a1.line
+    local line_2 = a1.line
+    local line_3 = a1.line
+    v4 = UDim2.fromOffset(18, 28)
+    v5 = UDim2.new(1, -36, 0, 26)
+    line.Position = v4
+    line_2.Size = v5
+    line_3.ZIndex = 7
+    a1.line.TextScaled = true
+    local UITextSizeConstraint = Instance.new("UITextSizeConstraint")
+    local line_4 = a1.line
+    UITextSizeConstraint.MaxTextSize = 18
+    UITextSizeConstraint.Parent = line_4
+    a1.big = text(a2, Enum.Font.GothamBlack, 64, C.Text)
+    local big = a1.big
+    local big_2 = a1.big
+    local big_3 = a1.big
+    local big_4 = a1.big
+    v5 = Vector2.new(0.5, 0.5)
+    local v8 = UDim2.fromScale(0.5, 0.4)
+    local v9 = UDim2.new(1, 0, 0, 80)
+    big.AnchorPoint = v5
+    big_2.Position = v8
+    big_3.Size = v9
+    big_4.ZIndex = 6
+    a1.sub = text(a2, Enum.Font.GothamBold, 20, fromRGB(205, 210, 196))
+    local sub = a1.sub
+    local sub_2 = a1.sub
+    local sub_3 = a1.sub
+    local sub_4 = a1.sub
+    v5 = Vector2.new(0.5, 0.5)
+    v8 = UDim2.new(0.5, 0, 0.4, 62)
+    v9 = UDim2.new(1, 0, 0, 26)
+    sub.AnchorPoint = v5
+    sub_2.Position = v8
+    sub_3.Size = v9
+    sub_4.ZIndex = 6
+    local TextButton = Instance.new("TextButton")
+    local GothamBold = Enum.Font.GothamBold
+    TextButton.Name = "SkipCinematic"
+    TextButton.Text = "SKIP CINEMATIC  ›"
+    TextButton.Font = GothamBold
+    TextButton.TextSize = 14
+    TextButton.ZIndex = 8
+    v6 = Vector2.new(1, 1)
+    v7 = UDim2.new(1, -28, 1, -22)
+    v3 = UDim2.fromOffset(190, 38)
+    TextButton.AnchorPoint = v6
+    TextButton.Position = v7
+    TextButton.Size = v3
+    v6 = fromRGB(20, 22, 25)
+    local Muted = C.Muted
+    TextButton.BackgroundColor3 = v6
+    TextButton.BackgroundTransparency = 0.15
+    TextButton.TextColor3 = Muted
+    TextButton.AutoButtonColor = true
+    TextButton.Parent = a2
+
+    round(TextButton, 0.15)
+
+    a1.skip = TextButton
+    a1.fade = frame(a3, "Fade", fromRGB(0, 0, 0), 0)
+    local fade = a1.fade
+    local fade_2 = a1.fade
+    fade.Size = (UDim2.fromScale(1, 1))
+    fade_2.ZIndex = 20
+end
+
+function Methods.Bars(a1, a2) -- Line: 45; types: a2: number
+    local v1 = math.clamp(a2, 0, 1) * 0.1
+    local top = a1.top
+    local bot = a1.bot
+    local v2 = UDim2.fromScale(1, v1)
+    local v3 = UDim2.fromScale(1, v1)
+    top.Size = v2
+    bot.Size = v3
+end
+
+function Methods.Fade(a1, a2) -- Line: 50; types: a2: number
+    a1.fade.BackgroundTransparency = 1 - math.clamp(a2, 0, 1)
+end
+
+function Methods.Stamp(a1, a2, a3, a4) -- Line: 52; types: a2: string, a3: number, a4: number
+    a1.stamp.Text = string.sub(a2, 1, (math.floor(#a2 * (math.clamp(a3, 0, 1)))))
+    local stamp_2 = a1.stamp
+    local stamp_3 = a1.stamp
+    local v1 = 1 - a4
+    local v2 = 1 - a4 * 0.5
+    stamp_2.TextTransparency = v1
+    stamp_3.TextStrokeTransparency = v2
+end
+
+function Methods.Radio(a1, a2, a3, a4, a5) -- Line: 57; types: a2: string, a3: string, a4: number, a5: number
+    a1.radio.BackgroundTransparency = 1 - math.clamp(a5, 0, 1) * 0.85
+    local who = a1.who
+    local who_2 = a1.who
+    local v1 = "RADIO  //  " .. a2
+    local v2 = 1 - a5
+    who.Text = v1
+    who_2.TextTransparency = v2
+    a1.line.Text = string.sub(a3, 1, (math.floor(#a3 * (math.clamp(a4, 0, 1)))))
+    local line_2 = a1.line
+    local line_3 = a1.line
+    v1 = 1 - a5
+    v2 = 1 - a5 * 0.4
+    line_2.TextTransparency = v1
+    line_3.TextStrokeTransparency = v2
+end
+
+function Methods.Title(a1, a2, a3, a4, a5) -- Line: 64; types: a2: string, a3: string, a4: number, a5: userdata?
+    local big = a1.big
+    local sub = a1.sub
+    big.Text = a2
+    sub.Text = a3
+    a1.big.TextColor3 = a5 or a1.textColor
+    local big_3 = a1.big
+    local big_4 = a1.big
+    local v1 = 1 - a4
+    local v2 = 1 - a4 * 0.35
+    big_3.TextTransparency = v1
+    big_4.TextStrokeTransparency = v2
+    local sub_2 = a1.sub
+    local sub_3 = a1.sub
+    v1 = 1 - a4 * 0.9
+    v2 = 1 - a4 * 0.3
+    sub_2.TextTransparency = v1
+    sub_3.TextStrokeTransparency = v2
+end
+
+return v1

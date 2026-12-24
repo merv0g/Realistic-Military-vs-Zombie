@@ -1,0 +1,10 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.IsDev
+-- Decompile time: 0.33 ms
+
+local v1 = false
+
+if game.GameId ~= 10776479032 then
+    v1 = script:GetAttribute("ForceProd") ~= true
+end
+
+return v1

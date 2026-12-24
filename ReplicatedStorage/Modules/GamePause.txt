@@ -1,0 +1,254 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GamePause
+-- Decompile time: 5.91 ms
+
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local u10 = {}
+local u11 = false
+local u12 = 0
+local u13 = nil
+local u14 = 0
+local u15 = 0
+
+function u10.Refresh() -- Line: 25; upvalues: u11 (ref), u13 (ref), u12 (ref), u14 (ref), u15 (ref)
+    u11 = false
+
+    if not u11 then
+        if not u11 and u13 then
+            u12 = u12 + (os.clock() - u13)
+            u13 = nil
+        end
+    elseif not u13 then
+        u13 = os.clock()
+    elseif not u11 and u13 then
+        u12 = u12 + (os.clock() - u13)
+        u13 = nil
+    end
+
+    local v1, v2 = string.match(tostring((workspace:GetAttribute("PauseClock")) or ""), "^([%d%.]+)|([%d%.]+)$")
+    local v3 = tonumber(v1) or 0
+    local v4 = tonumber(v2)
+    u14 = v3
+    u15 = v4 or 0
+end
+
+u10.Refresh()
+;(workspace:GetAttributeChangedSignal("GamePaused")):Connect(u10.Refresh)
+;(workspace:GetAttributeChangedSignal("PauseClock")):Connect(u10.Refresh)
+
+function u10.IsPaused() -- Line: 40; upvalues: u11 (ref)
+    return u11
+end
+
+function u10.Changed(a1) -- Line: 44; upvalues: u10 (val), u11 (ref); types: a1: function
+    return (workspace:GetAttributeChangedSignal("GamePaused")):Connect(function()
+        -- Line: 45
+        -- upvalues: u10 (upval), a1 (val), u11 (upval)
+        u10.Refresh()
+        a1(u11)
+    end)
+end
+
+function u10.Now() -- Line: 51; upvalues: u12 (ref), u13 (ref)
+    local v1 = os.clock() - u12
+    return v1 - (if not u13 then 0 else os.clock() - u13)
+end
+
+function u10.ServerNow() -- Line: 55; upvalues: u14 (ref), u15 (ref)
+    local ServerTimeNow = workspace:GetServerTimeNow()
+    return (if not (u14 > 0) then ServerTimeNow else math.min(u14, ServerTimeNow)) - u15
+end
+
+function u10.Dt(a1) -- Line: 60; upvalues: u11 (ref); types: a1: number
+    if u11 then
+        return 0
+    end
+
+    return a1
+end
+
+local function gate(a1) -- Line: 65; upvalues: RunService (val), u11 (ref); types: a1: string
+    local success, err = pcall(function() -- Line: 66; upvalues: RunService (upval), a1 (val)
+        return RunService[a1]
+    end)
+
+    if success and err then
+        local v1 = {
+            Connect = function(a1, a2) -- Line: 69; upvalues: err (val), u11 (upval); types: a2: function
+                return err:Connect(function(...) -- Line: 70; upvalues: u11 (upval), a2 (val)
+                    if not u11 then
+                        a2(...)
+                    end
+                end)
+            end,
+            Once = function(a1, a2) -- Line: 72; upvalues: err (val), u11 (upval); types: a2: function
+                local u2 = nil
+                u2 = (err:Connect(function(...) -- Line: 73; upvalues: u11 (upval), u2 (ref), a2 (val)
+                    if not u11 then
+                        u2:Disconnect()
+                        a2(...)
+                    end
+                end))
+
+                return u2
+            end,
+            Wait = function(a1) -- Line: 76; upvalues: err (val), u11 (upval)
+                local v1, v2, v3
+
+                repeat
+                    v2, v3 = err:Wait()
+                    v1 = v2
+                until not u11
+
+                return v1, v3
+            end,
+        }
+        v1.ConnectParallel = v1.Connect
+
+        return v1
+    end
+
+    return nil
+end
+
+u10.Heartbeat = gate("Heartbeat")
+u10.Stepped = gate("Stepped")
+u10.PreSimulation = gate("PreSimulation")
+u10.PostSimulation = gate("PostSimulation")
+local RenderStepped = if not RunService:IsClient() then u10.Heartbeat else gate("RenderStepped")
+u10.RenderStepped = RenderStepped
+local PreRender = if not RunService:IsClient() then u10.Heartbeat else gate("PreRender")
+u10.PreRender = PreRender
+
+function u10.Wait(a1) -- Line: 92; upvalues: u10 (val), u11 (ref), RunService (val); types: a1: number?
+    local v1 = a1 or 0
+    local v2 = u10.Now()
+
+    if not u11 then
+        task.wait(v1)
+    end
+
+    while true do
+        if u11 then
+            RunService.Heartbeat:Wait()
+            continue
+        end
+
+        if not (u10.Now() - v2 < v1 - 0.001) then
+            break
+        end
+
+        RunService.Heartbeat:Wait()
+    end
+
+    return u10.Now() - v2
+end
+
+function u10.Delay(a1, a2, ...) -- Line: 102; upvalues: u10 (val); types: a1: number
+    local u4 = table.pack(...)
+    return task.spawn(function() -- Line: 104; upvalues: u10 (upval), a1 (val), a2 (val), u4 (val)
+        u10.Wait(a1)
+        a2(table.unpack(u4, 1, u4.n))
+    end)
+end
+
+function u10.AddItem(a1, a2) -- Line: 110; upvalues: u10 (val); types: a1: userdata, a2: number?
+    u10.Delay(
+        a2 or 10,
+        function() -- Line: 111; upvalues: a1 (val)
+            a1:Destroy()
+        end
+    )
+end
+
+local u81 = {}
+local u82 = {}
+local u83 = nil
+
+local function run() -- Line: 117; upvalues: u81 (val), u82 (val), u11 (ref), u83 (ref)
+    local PlaybackState, tw
+
+    for i = #u81, 1, -1 do
+        tw = u81[i].tw
+        PlaybackState = tw.PlaybackState
+
+        if PlaybackState == Enum.PlaybackState.Completed
+            or PlaybackState == Enum.PlaybackState.Cancelled then
+            u82[tw] = nil
+            table.remove(u81, i)
+        elseif PlaybackState ~= Enum.PlaybackState.Begin then
+            if not u11 then
+                if not u11 and u82[tw] then
+                    u82[tw] = nil
+                    tw:Play()
+                end
+            elseif PlaybackState == Enum.PlaybackState.Playing then
+                u82[tw] = true
+                tw:Pause()
+            elseif not u11 and u82[tw] then
+                u82[tw] = nil
+                tw:Play()
+            end
+        elseif 60 < os.clock() - u81[i].born then
+            u82[tw] = nil
+            table.remove(u81, i)
+        elseif not u11 then
+            if not u11 and u82[tw] then
+                u82[tw] = nil
+                tw:Play()
+            end
+        elseif PlaybackState == Enum.PlaybackState.Playing then
+            u82[tw] = true
+            tw:Pause()
+        elseif not u11 and u82[tw] then
+            u82[tw] = nil
+            tw:Play()
+        end
+    end
+
+    if #u81 == 0 and u83 then
+        u83:Disconnect()
+
+        u83 = nil
+    end
+end
+
+function u10.Tween(a1, a2, a3)
+    -- Line: 138
+    -- upvalues: TweenService (val), u81 (val), u83 (ref), RunService (val), run (val)
+    -- types: a1: userdata, a2: userdata, a3: table
+    local v1 = TweenService:Create(a1, a2, a3)
+    table.insert(
+        u81,
+        {tw = v1, born = os.clock()}
+    )
+
+    if not u83 then
+        u83 = RunService.Heartbeat:Connect(run)
+    end
+
+    return v1
+end
+
+local u88 = nil
+
+function u10.Fire(a1, ...) -- Line: 147; upvalues: u11 (ref), RunService (val), u88 (ref); types: a1: userdata
+    if u11 and not RunService:IsServer() then
+        u88 = u88 or require(script:WaitForChild("Queue"))
+        u88.Push(a1, table.pack(...))
+
+        return
+    end
+
+    a1:FireServer(...)
+end
+
+function u10.QueueCount() -- Line: 156; upvalues: u88 (ref)
+    if u88 then
+        return (u88.Count())
+    end
+
+    return 0
+end
+
+return u10

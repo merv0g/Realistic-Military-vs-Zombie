@@ -1,0 +1,90 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SoundController.VehicleEngine
+-- Decompile time: 3.04 ms
+
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local u10 = {Bradley = {"BradleyEngine", 22}}
+
+return {
+    Init = function() -- Line: 18; upvalues: SoundService (val), RunService (val), u10 (val)
+        local HumveeEngine = (SoundService:WaitForChild("Sounds")):WaitForChild("HumveeEngine")
+        local Units = workspace:WaitForChild("Units")
+        local u14 = {}
+        local u15 = 0
+
+        RunService.Heartbeat:Connect(function(a1)
+            -- Line: 23
+            -- upvalues: u15 (ref), Units (val), u14 (val), u10 (upval), SoundService (upval), HumveeEngine (val)
+            local AssemblyLinearVelocity, Humanoid, PrimaryPart, v1, v2, v3, v4
+            u15 = u15 + a1
+
+            if u15 < 0.06 then
+                return
+            end
+
+            local v5 = u15
+            u15 = 0
+
+            for i, j in Units:GetChildren() do
+                if j:IsA("Model") and not ((j:GetAttribute("Seats") or 0) <= 0) then
+                    PrimaryPart = j.PrimaryPart
+                    Humanoid = j:FindFirstChildOfClass("Humanoid")
+                    v4 = u14[j]
+
+                    if not PrimaryPart or not Humanoid then
+                        if v4 then
+                            v4.sound:Destroy()
+
+                            u14[j] = nil
+                        end
+                    elseif 0 < Humanoid.Health then
+                        if not v4 or v4.sound.Parent ~= PrimaryPart then
+                            if v4 then
+                                v4.sound:Destroy()
+                            end
+
+                            v1 = u10[j:GetAttribute("ConfigKey") or ""]
+                            v2 = v1 and SoundService.Sounds:FindFirstChild(v1[1]) or HumveeEngine
+                            v3 = v2:Clone()
+                            v3.Looped = true
+                            v3.PlaybackSpeed = 0.85
+                            v3.Volume = v2.Volume * 0.45
+                            v3.Parent = PrimaryPart
+
+                            v3:Play()
+
+                            v4 = {
+                                level = 0,
+                                sound = v3,
+                                base = v2.Volume,
+                                top = if not v1 then 30 else v1[2],
+                            }
+                            u14[j] = v4
+                        end
+
+                        v1 = v4
+                        AssemblyLinearVelocity = PrimaryPart.AssemblyLinearVelocity
+                        v1.level = v1.level
+                            + ((math.clamp(Vector3.new(AssemblyLinearVelocity.X, 0, AssemblyLinearVelocity.Z).Magnitude / v1.top, 0, 1))
+                                - v1.level)
+                                * math.min(1, v5 * 4)
+                        v1.sound.PlaybackSpeed = v1.level * 0.5000000000000001 + 0.85
+                        v1.sound.Volume = v1.base * (v1.level * 0.55 + 0.45)
+                    elseif v4 then
+                        v4.sound:Destroy()
+
+                        u14[j] = nil
+                    end
+                end
+            end
+
+            for k, n in u14 do
+                if k.Parent ~= Units then
+                    n.sound:Destroy()
+
+                    u14[k] = nil
+                end
+            end
+        end)
+    end,
+}

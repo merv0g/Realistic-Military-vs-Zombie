@@ -1,0 +1,93 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WeaponController.ThermoInput
+-- Decompile time: 2.53 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local FireWeaponRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("FireWeaponRequest")
+local v1 = {}
+local u24 = nil
+local u25 = 0
+
+local function tooClose() -- Line: 17; upvalues: u24 (ref), u25 (ref)
+    u24.Visible = true
+    u25 = os.clock() + 1.2
+
+    task.delay(
+        1.25,
+        function() -- Line: 20; upvalues: u25 (upval), u24 (upval)
+            local v1 = os.clock()
+
+            if u25 <= v1 then
+                u24.Visible = false
+            end
+        end
+    )
+end
+
+function v1.Init(a1, a2, a3, a4)
+    -- Line: 25
+    -- upvalues: u24 (ref), Players (val), UserInputService (val), tooClose (val), FireWeaponRequest (val)
+    -- types: a3: function, a4: function
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "SMAWHint"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.DisplayOrder = 50
+    u24 = Instance.new("TextLabel")
+    local v1 = u24
+    local v2 = u24
+    local v3 = u24
+    local v4 = Vector2.new(0.5, 0)
+    local v5 = UDim2.new(0.5, 0, 0.5, 18)
+    local v6 = UDim2.fromOffset(160, 20)
+    v1.AnchorPoint = v4
+    v2.Position = v5
+    v3.Size = v6
+    v1 = u24
+    v2 = u24
+    v3 = u24
+    v4 = u24
+    local GothamBold = Enum.Font.GothamBold
+    v1.BackgroundTransparency = 1
+    v2.Font = GothamBold
+    v3.TextSize = 14
+    v4.Text = "TOO CLOSE"
+    v2 = u24
+    v3 = u24
+    u24.TextColor3 = (Color3.fromRGB(255, 120, 90))
+    v2.TextStrokeTransparency = 0.4
+    v3.Visible = false
+    u24.Parent = ScreenGui
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+    UserInputService.InputBegan:Connect(function(a1_2, a2_2)
+        -- Line: 35
+        -- upvalues: a1 (val), a2 (val), a3 (val), tooClose (upval), FireWeaponRequest (upval), a4 (val)
+        if not a2_2
+            and a1_2.UserInputType == Enum.UserInputType.MouseButton2
+            and a1.GetState() == "Possessed" then
+            local v1 = a2.GetPossessed()
+
+            if v1 then
+                local Attribute = v1:GetAttribute("ConfigKey") or v1.Name
+
+                if Attribute == "ThermoGunner" and not v1:GetAttribute("Sprinting") then
+                    if not ((v1:GetAttribute("CoaxMag") or 0) <= 0) and not v1:GetAttribute("CoaxReloading") then
+                        local PrimaryPart = v1.PrimaryPart
+                        v1 = a3()
+
+                        if PrimaryPart and (v1 - PrimaryPart.Position).Magnitude < 15 then
+                            return tooClose()
+                        end
+
+                        FireWeaponRequest:FireServer(v1, "SMAW")
+                        a4(4, 0.03)
+                    end
+                end
+            end
+        end
+    end)
+end
+
+return v1

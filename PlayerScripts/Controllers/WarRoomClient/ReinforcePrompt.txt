@@ -1,0 +1,333 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.ReinforcePrompt
+-- Decompile time: 13.21 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UI = require(script.Parent:WaitForChild("UI"))
+local WarData = require(script.Parent:WaitForChild("WarData"))
+local RosterConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("RosterConfig"))
+local C = UI.C
+local v1 = {}
+
+local function under(a1)
+    -- Line: 18
+    -- upvalues: Players (val), HttpService (val), RosterConfig (val)
+    -- types: a1: table
+    local Name, v1, v2, v3, v4
+    local Attribute = Players.LocalPlayer:GetAttribute("Roster")
+    local success, err = pcall(function() -- Line: 20; upvalues: HttpService (upval), Attribute (val)
+        return HttpService:JSONDecode(if type(Attribute) ~= "string" then "[]" else Attribute)
+    end)
+    local v5 = {}
+
+    for i, j in if not success then {} else if type(err) ~= "table" then {} else err do
+        v5[j.Id] = j
+    end
+
+    local v6 = {}
+    local v7 = nil
+    local v8 = nil
+
+    for k, n in a1 or {}, v7, v8 do
+        v4 = if n.Id ~= "SQUAD" then nil else v5[n.Squad]
+
+        if v4 and not v4.Stored then
+            v1 = v4.CurrentMembers or 0
+
+            if v1 > 0 and v4.CurrentMembers < v4.MaxMembers then
+                v1 = RosterConfig.Types[v4.UnitType]
+                v2 = v4.MaxMembers - v4.CurrentMembers
+                v3 = {Id = v4.Id, Name = v4.Designation}
+                Name = if not v1 then v4.UnitType else v1.Name
+                v3.Type = Name
+                v3.Cur = v4.CurrentMembers
+                v3.Max = v4.MaxMembers
+                v3.Missing = v2
+                v3.Cost = v2 * (v1 and v1.Reinforce or 0)
+
+                table.insert(v6, v3)
+            end
+        end
+    end
+
+    table.sort(
+        v6,
+        function(a1, a2) -- Line: 33
+            return a1.Cost < a2.Cost
+        end
+    )
+
+    return v6
+end
+
+local u48 = nil
+
+local function build(a1) -- Line: 38; upvalues: UI (val), C (val), u48 (ref); types: a1: userdata
+    local v1 = UI.Frame(a1, "ReinforcePrompt", UDim2.fromScale(1, 1), UDim2.new(), Color3.new(0, 0, 0), 0.4)
+    v1.ZIndex = 30
+    v1.Active = true
+    v1.Visible = false
+    local v2 = UI.Frame(v1, "Box", UDim2.fromOffset(580, 300), UDim2.fromScale(0.5, 0.5), C.BG, UI.GLASS)
+    v2.AnchorPoint = Vector2.new(0.5, 0.5)
+
+    UI.Corner(v2, 8)
+    UI.Glass(v2)
+    UI.Frame(v2, "Accent", UDim2.fromOffset(3, 24), UDim2.fromOffset(18, 18), C.Amber)
+    UI.Label(v2, "SQUADS UNDER STRENGTH", UDim2.new(1, -90, 0, 22), UDim2.fromOffset(30, 16), 18, C.Text, nil, Enum.Font.GothamBlack)
+
+    local v3 = UI.Label(v2, "", UDim2.new(1, -48, 0, 16), UDim2.fromOffset(30, 42), 13, C.Muted, nil, Enum.Font.Gotham)
+    local v4 = UI.Button(v2, "X", UDim2.fromOffset(30, 30), UDim2.new(1, -42, 0, 12), C.Btn, 15)
+    v4.Name = "Close"
+    local Frame_4 = Instance.new("Frame")
+    local v5 = UDim2.fromOffset(18, 70)
+    local v6 = UDim2.new(1, -36, 0, 0)
+    Frame_4.Name = "Rows"
+    Frame_4.BackgroundTransparency = 1
+    Frame_4.Position = v5
+    Frame_4.Size = v6
+    Frame_4.Parent = v2
+    local UIListLayout = Instance.new("UIListLayout")
+    local v7 = UDim.new(0, 6)
+    local LayoutOrder = Enum.SortOrder.LayoutOrder
+    UIListLayout.Padding = v7
+    UIListLayout.SortOrder = LayoutOrder
+    UIListLayout.Parent = Frame_4
+    local v8 = UI.Label(v2, "", UDim2.new(1, -36, 0, 18), UDim2.new(0, 18, 1, -108), 13, C.Text, nil, Enum.Font.GothamBold)
+    v7 = UI.Label(v2, "", UDim2.new(1, -36, 0, 16), UDim2.new(0, 18, 1, -86), 12, C.Bad, nil, Enum.Font.GothamBold)
+    v5 = UI.Button(v2, "", UDim2.new(0.6, -24, 0, 46), UDim2.new(0, 18, 1, -62), C.BtnHot, 15)
+    local GothamBlack = Enum.Font.GothamBlack
+    v5.Name = "QuickReinforce"
+    v5.Font = GothamBlack
+    v6 = UI.Button(v2, "LAUNCH ANYWAY", UDim2.new(0.4, -18, 0, 46), UDim2.new(0.6, 0, 1, -62), C.Btn, 15)
+    local GothamBold = Enum.Font.GothamBold
+    v6.Name = "LaunchAnyway"
+    v6.Font = GothamBold
+
+    for i, j in v1:GetDescendants() do
+        if j:IsA("GuiObject") then
+            j.ZIndex = 31
+        end
+    end
+
+    u48 = {
+        dim = v1,
+        box = v2,
+        sub = v3,
+        x = v4,
+        list = Frame_4,
+        total = v8,
+        status = v7,
+        quick = v5,
+        anyway = v6,
+    }
+
+    return u48
+end
+
+local function row(a1, a2, a3) -- Line: 67; upvalues: UI (val), C (val); types: a1: userdata, a3: number
+    local Frame_2, Text, v1, v2
+    local v3 = UI.Frame(a1, "Squad" .. a3, UDim2.new(1, 0, 0, 40), UDim2.new(), C.Card, 0.05)
+    v3.LayoutOrder = a3
+
+    UI.Corner(v3, 5)
+
+    local v4 = UI.Label(v3, tostring(a2.Name):upper(), UDim2.new(1, -230, 0, 16), UDim2.fromOffset(12, 5), 13, C.Text, nil, Enum.Font.GothamBold)
+    local AtEnd = Enum.TextTruncate.AtEnd
+    v4.TextWrapped = false
+    v4.TextTruncate = AtEnd
+    v4 = UI.Label(v3, tostring(a2.Type), UDim2.new(1, -230, 0, 12), UDim2.fromOffset(12, 23), 10, C.Muted, nil, Enum.Font.Gotham)
+    local AtEnd_2 = Enum.TextTruncate.AtEnd
+    v4.TextWrapped = false
+    v4.TextTruncate = AtEnd_2
+
+    for i = 1, (math.min(a2.Max, 12)) do
+        Frame_2 = UI.Frame
+        v1 = UDim2.fromOffset(10, 10)
+        v2 = UDim2.new(1, (i - 1) * 13 + -224, 0, 15)
+        Text = if not (i <= a2.Cur) then C.BG else C.Text
+        v4 = Frame_2(v3, "Pip" .. i, v1, v2, Text, 0)
+
+        UI.Corner(v4, 3)
+
+        if a2.Cur < i then
+            UI.Stroke(v4, C.Amber, 1, 0.1)
+        end
+    end
+
+    UI.Label(v3, ("-%d MEN"):format(a2.Missing), UDim2.fromOffset(60, 16), UDim2.new(1, -112, 0, 12), 12, C.Amber, Enum.TextXAlignment.Right, Enum.Font.GothamBold)
+    UI.Label(v3, if not (0 < a2.Cost) then "FREE" else ("$%d"):format(a2.Cost), UDim2.fromOffset(44, 16), UDim2.new(1, -52, 0, 12), 13, C.Text, Enum.TextXAlignment.Right, Enum.Font.GothamBlack)
+
+    for j, k in v3:GetDescendants() do
+        if k:IsA("GuiObject") then
+            k.ZIndex = 32
+        end
+    end
+
+    v3.ZIndex = 31
+end
+
+function v1.Gate(a1, a2, a3)
+    -- Line: 86
+    -- upvalues: under (val), u48 (ref), build (val), WarData (val), row (val), C (val), UI (val)
+    -- upvalues: ReplicatedStorage (val)
+    -- types: a1: userdata, a3: function
+    local v1 = under(
+        a2.loadout and a2.loadout.picks or {}
+    )
+
+    if #v1 == 0 then
+        return a3()
+    end
+
+    local u222 = u48
+
+    if not u222 then
+        u222 = build(a1)
+    end
+
+    for i, j in u222.list:GetChildren() do
+        if j:IsA("Frame") then
+            j:Destroy()
+        end
+    end
+
+    local v2 = WarData.Funds()
+    local v3 = 0
+    local v4 = 0
+    local v5 = 0
+    local u212 = {}
+    local v6 = nil
+    local v7 = nil
+
+    for k, n in v1, v6, v7 do
+        row(u222.list, n, k)
+
+        v3 = v3 + n.Cost
+
+        if v4 + n.Cost <= v2 then
+            v4 = v4 + n.Cost
+            v5 = v5 + 1
+        end
+
+        table.insert(u212, n.Id)
+    end
+
+    local v8 = #v1 * 46
+    u222.box.Size = UDim2.fromOffset(580, v8 + 70 + 124)
+    u222.sub.Text = ("Reinforce now? %d squad%s would launch short of men."):format(#v1, if #v1 ~= 1 then "s" else "")
+    u222.total.Text = ("TOTAL <font color=\"#e8a02c\">$%d</font>   ·   WAR FUNDS $%d   ·   TIME: <font color=\"#74be86\">INSTANT</font> (they board before launch)"):format(v3, v2)
+    u222.status.Text = ""
+    v6 = v3 <= v2
+    local u100 = v5 > 0
+    u222.quick.Text = if v6 then
+        ("QUICK REINFORCE & LAUNCH  $%d"):format(v3)
+    else
+        if not u100 then
+            "NOT ENOUGH WAR FUNDS"
+        else
+            ("REINFORCE %d OF %d & LAUNCH  $%d"):format(v5, #v1, v4)
+    u222.quick.AutoButtonColor = u100
+    local quick_2 = u222.quick
+    local BtnHot = if not u100 then C.Locked else C.BtnHot
+    quick_2.BackgroundColor3 = BtnHot
+    u222.dim.Visible = true
+
+    UI.Pop(u222.box)
+
+    local u149 = false
+    local u150 = {}
+
+    local function close() -- Line: 111; upvalues: u222 (val), u150 (val)
+        u222.dim.Visible = false
+
+        for i, j in u150 do
+            j:Disconnect()
+        end
+    end
+
+    table.insert(
+        u150,
+        (u222.x.Activated:Connect(function() -- Line: 115; upvalues: u149 (ref), u222 (val), u150 (val)
+            if not u149 then
+                u222.dim.Visible = false
+
+                for i, j in u150 do
+                    j:Disconnect()
+                end
+            end
+        end))
+    )
+
+    table.insert(
+        u150,
+        (u222.anyway.Activated:Connect(function() -- Line: 116; upvalues: u149 (ref), u222 (val), u150 (val), a3 (val)
+            if u149 then
+                return
+            end
+
+            u222.dim.Visible = false
+
+            for i, j in u150 do
+                j:Disconnect()
+            end
+
+            a3()
+        end))
+    )
+
+    table.insert(
+        u150,
+        (u222.quick.Activated:Connect(function()
+            -- Line: 121
+            -- upvalues: u149 (ref), u100 (val), u222 (val), ReplicatedStorage (upval), u212 (val), a2 (val), u150 (val)
+            -- upvalues: a3 (val)
+            if not u149 and u100 then
+                local v1
+                u149 = true
+                local quick = u222.quick
+                local status = u222.status
+                quick.Text = "REINFORCING..."
+                status.Text = ""
+                local QuickReinforce = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("QuickReinforce", 5)
+                local v2 = false
+                local v3 = false
+                local v4 = "Reinforcement service unavailable"
+
+                if QuickReinforce then
+                    local err, success
+                    success, err, v1 = pcall(function() -- Line: 127; upvalues: QuickReinforce (val), u212 (upval)
+                        return QuickReinforce:InvokeServer(u212)
+                    end)
+                    v2 = success
+                    v3 = err
+                    v4 = v1
+                end
+
+                u149 = false
+
+                if v2 and v3 then
+                    if a2.toast then
+                        a2.toast((tostring(v4)))
+                    end
+
+                    u222.dim.Visible = false
+
+                    for i, j in u150 do
+                        j:Disconnect()
+                    end
+
+                    a3()
+
+                    return
+                end
+
+                v1 = if not v2 then "Reinforcement failed - try again" else v4
+                u222.status.Text = tostring(v1)
+                u222.quick.Text = "TRY AGAIN"
+            end
+        end))
+    )
+end
+
+return v1

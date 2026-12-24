@@ -1,0 +1,497 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HimarsFX.Cluster
+-- Decompile time: 13.07 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+local Modules = ReplicatedStorage:WaitForChild("Modules")
+local u20 = require(Modules:WaitForChild("GamePause"))
+local ClusterPattern = require(Modules:WaitForChild("ClusterPattern"))
+local LZRules = require(Modules:WaitForChild("LZRules"))
+local Parent = script.Parent.Parent
+local SoundController = require(Parent:WaitForChild("SoundController"))
+local ExplosionFX = require(Parent:WaitForChild("ExplosionFX"))
+local u55 = require(script:WaitForChild("Impact"))
+local u60 = CFrame.new(0, -5000, 0)
+local v1 = {}
+local u62 = nil
+local u63 = nil
+local u64 = {}
+local u65 = {}
+local u66 = {}
+local u67 = {}
+local u68 = {}
+local u69 = 1
+local u70 = 1
+local u71 = 0
+local u72 = 0
+local u74 = RaycastParams.new()
+u74.FilterType = Enum.RaycastFilterType.Exclude
+
+local function emitter(a1, a2, a3, a4, a5, a6, a7, a8, a9)
+    -- Line: 45
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: number, a6: number, a7: Color3, a8: Color3
+    -- types: a9: number
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    local v1 = ColorSequence.new(a3, a4)
+    ParticleEmitter.Texture = a2
+    ParticleEmitter.Color = v1
+    ParticleEmitter.Lifetime = a7
+    ParticleEmitter.Speed = a8
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, a5), (NumberSequenceKeypoint.new(1, a6))})
+    ParticleEmitter.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.2), (NumberSequenceKeypoint.new(1, 1))})
+    v1 = Vector2.new(a9, a9)
+    local v2 = NumberRange.new(0, 360)
+    local v3 = NumberRange.new(-40, 40)
+    ParticleEmitter.SpreadAngle = v1
+    ParticleEmitter.Rotation = v2
+    ParticleEmitter.RotSpeed = v3
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+local function part(a1, a2, a3, a4)
+    -- Line: 55
+    -- upvalues: u60 (val), u62 (ref)
+    -- types: a1: vector, a2: userdata, a4: boolean
+    local Part = Instance.new("Part")
+    Part.Name = "ClusterBit"
+    Part.Size = a1
+    Part.Color = a2
+    Part.Material = a3
+
+    if a4 then
+        Part.Shape = Enum.PartType.Ball
+    end
+
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    local v1 = u62
+    Part.Transparency = 1
+    Part.CFrame = u60
+    Part.Parent = v1
+
+    return Part
+end
+
+local function build()
+    -- Line: 64
+    -- upvalues: u63 (ref), u62 (ref), u67 (val), u64 (val), u65 (val), u66 (val), u68 (val), u60 (val), emitter (val)
+    -- upvalues: SoundService (val), SoundController (val)
+    local Attachment, Attachment_2, Attachment_3, Neon, PointLight, Slate, Terrain, Trail, v1, v2, v3, v4, v5, v6, v7
+
+    if u63 and u63.Parent then
+        return
+    end
+
+    u62 = workspace:FindFirstChild("ClientFX") or workspace
+
+    for i, j in u67 do
+        j.att:Destroy()
+    end
+
+    table.clear(u64)
+    table.clear(u65)
+    table.clear(u66)
+    table.clear(u67)
+
+    for k, n in u68 do
+        if n.Parent then
+            n.Parent:Destroy()
+        end
+    end
+
+    table.clear(u68)
+
+    for m = 1, 40 do
+        v3 = Color3.fromRGB(255, 196, 120)
+        Neon = Enum.Material.Neon
+        v2 = Instance.new("Part")
+        v2.Name = "ClusterBit"
+        v2.Size = Vector3.new(0.8999999761581421, 0.8999999761581421, 0.8999999761581421)
+        v2.Color = v3
+        v2.Material = Neon
+        v2.Shape = Enum.PartType.Ball
+        v2.Anchored = true
+        v2.CanCollide = false
+        v2.CanQuery = false
+        v2.CanTouch = false
+        v2.CastShadow = false
+        v7 = u62
+        v2.Transparency = 1
+        v2.CFrame = u60
+        v2.Parent = v7
+        v3 = Instance.new("Attachment")
+        Attachment = Instance.new("Attachment")
+        v3.Position = Vector3.new(0, 0.30000001192092896, 0)
+        Attachment.Position = Vector3.new(0, -0.30000001192092896, 0)
+        v3.Parent = v2
+        Attachment.Parent = v2
+        Trail = Instance.new("Trail")
+        Trail.Attachment0 = v3
+        Trail.Attachment1 = Attachment
+        Trail.FaceCamera = true
+        Trail.Lifetime = 0.3
+        Trail.LightEmission = 1
+        Trail.Enabled = false
+        Trail.WidthScale = NumberSequence.new(1, 0.2)
+        Trail.Color = ColorSequence.new(Color3.fromRGB(255, 220, 150), Color3.fromRGB(255, 120, 40))
+        Trail.Transparency = NumberSequence.new(0, 1)
+        Trail.Parent = v2
+
+        table.insert(u64, v2)
+    end
+
+    for i5 = 1, 48 do
+        v5 = Vector3.new(i5 % 3 * 0.3 + 0.75, 0.55, i5 % 2 * 0.45 + 0.75)
+        v6 = if i5 % 2 ~= 0 then Color3.fromRGB(105, 98, 88) else Color3.fromRGB(70, 62, 52)
+        Slate = Enum.Material.Slate
+        v4 = Instance.new("Part")
+        v4.Name = "ClusterBit"
+        v4.Size = v5
+        v4.Color = v6
+        v4.Material = Slate
+        v4.Anchored = true
+        v4.CanCollide = false
+        v4.CanQuery = false
+        v4.CanTouch = false
+        v4.CastShadow = false
+        v1 = u62
+        v4.Transparency = 1
+        v4.CFrame = u60
+        v4.Parent = v1
+
+        table.insert(u65, v4)
+    end
+
+    for i6 = 1, 24 do
+        Attachment_2 = Instance.new("Attachment")
+        Terrain = workspace.Terrain
+        Attachment_2.WorldCFrame = u60
+        Attachment_2.Parent = Terrain
+        v3 = emitter(Attachment_2, "rbxasset://textures/particles/fire_main.dds", Color3.fromRGB(255, 236, 170), Color3.fromRGB(255, 110, 30), 11, 3.5, NumberRange.new(0.12, 0.26), NumberRange.new(4, 12), 180)
+        v3.LightEmission = 1
+        v4 = emitter(Attachment_2, "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(150, 136, 112), Color3.fromRGB(120, 112, 100), 7, 22, NumberRange.new(1.2, 2.1), NumberRange.new(9, 24), 70)
+        v4.Drag = 3
+        v5 = emitter(Attachment_2, "rbxasset://textures/particles/sparkles_main.dds", Color3.fromRGB(255, 240, 200), Color3.fromRGB(255, 140, 40), 0.7, 0, NumberRange.new(0.35, 0.7), NumberRange.new(45, 90), 75)
+        v5.LightEmission = 1
+        v5.Acceleration = Vector3.new(0, -80, 0)
+        v5.Drag = 1
+        PointLight = Instance.new("PointLight")
+        PointLight.Color = (Color3.fromRGB(255, 170, 90))
+        PointLight.Range = 32
+        PointLight.Brightness = 7
+        PointLight.Enabled = false
+        PointLight.Parent = Attachment_2
+
+        table.insert(
+            u67,
+            {
+                att = Attachment_2,
+                flash = v3,
+                dust = v4,
+                sparks = v5,
+                light = PointLight,
+            }
+        )
+    end
+
+    local Explosion = (SoundService:WaitForChild("Sounds")):FindFirstChild("Explosion")
+
+    for i7 = 1, if not Explosion then 0 else 6 do
+        Attachment_3 = Instance.new("Attachment")
+        Attachment_3.Parent = workspace.Terrain
+        v4 = Explosion:Clone()
+        v4.Parent = Attachment_3
+
+        SoundController.Route(v4, false)
+        table.insert(u68, v4)
+    end
+
+    u63 = u64[1]
+end
+
+local function ground(a1) -- Line: 111; upvalues: u74 (val), LZRules (val); types: a1: vector
+    u74.FilterDescendantsInstances = LZRules.RuntimeExclude()
+    local v1 = workspace:Raycast(a1 + Vector3.new(0, 30, 0), Vector3.new(0, -120, 0), u74)
+
+    if v1 then
+        return v1.Position
+    end
+
+    return a1
+end
+
+local function crack(a1, a2, a3, a4)
+    -- Line: 117
+    -- upvalues: u68 (val), u70 (ref), u20 (val)
+    -- types: a1: vector, a2: number, a3: number, a4: number?
+    local u6 = u68[u70]
+
+    if not u6 then
+        return
+    end
+
+    u70 = u70 % #u68 + 1
+    local CurrentCamera = workspace.CurrentCamera
+
+    if CurrentCamera
+        and u6.RollOffMaxDistance < (CurrentCamera.CFrame.Position - a1).Magnitude then
+        return
+    end
+
+    u6.Parent.WorldPosition = a1
+    u6.PlaybackSpeed = a2 + math.random() * 0.4
+    u6.Volume = a3
+    u6.TimePosition = 0
+
+    u6:Play()
+
+    local u33 = os.clock()
+    u6:SetAttribute("T", u33)
+
+    u20.Delay(
+        a4 or 0.5,
+        function() -- Line: 128; upvalues: u6 (val), u33 (val)
+            if (u6:GetAttribute("T")) == u33 then
+                u6:Stop()
+            end
+        end
+    )
+end
+
+local function burst(a1, a2, a3)
+    -- Line: 131
+    -- upvalues: u72 (ref), u71 (ref), u67 (val), u69 (ref), u20 (val), u55 (val), u65 (val), u66 (val)
+    -- types: a1: vector, a2: boolean, a3: boolean
+    local v1 = os.clock()
+
+    if 1 < v1 - u72 then
+        u72 = v1
+        u71 = 0
+    end
+
+    local v2 = a2 and u71 + 60 <= 1000
+    u71 = u71 + (if not v2 then 3 else 60)
+    local u26 = u67[u69]
+    u69 = u69 % #u67 + 1
+    u26.att.WorldCFrame = CFrame.new(a1)
+
+    if v2 then
+        u26.flash:Emit(if not a3 then 4 else 6)
+        u26.sparks:Emit(if not a3 then 8 else 10)
+
+        u26.light.Enabled = true
+        u20.Delay(
+            0.09,
+            function() -- Line: 143; upvalues: u26 (val)
+                u26.light.Enabled = false
+            end
+        )
+    end
+
+    if not a3 then
+        u26.dust:Emit(if not v2 then 3 else 6)
+    end
+
+    if v2 and not a3 then
+        u55.Hit(a1)
+    end
+
+    if v2 and not a3 then
+        local v3, v4, v5
+
+        for i = 1, 5 do
+            v4 = table.remove(u65)
+
+            if not v4 then
+                break
+            end
+
+            v5 = Vector3.new(math.random() - 0.5, 0, (math.random()) - 0.5).Unit
+                * (14 + math.random() * 22)
+            v3 = CFrame.new(a1 + Vector3.new(0, 0.6000000238418579, 0))
+            v4.Transparency = 0
+            v4.CFrame = v3
+
+            table.insert(
+                u66,
+                {
+                    part = v4,
+                    p0 = v4.Position,
+                    v = v5 + Vector3.new(0, 32 + math.random() * 26, 0),
+                    t0 = u20.Now(),
+                    T = 0.6 + math.random() * 0.3,
+                    spin = Vector3.new(math.random() * 9, math.random() * 9, 0),
+                }
+            )
+        end
+    end
+end
+
+local function land(a1, a2, a3)
+    -- Line: 158
+    -- upvalues: u74 (val), LZRules (val), burst (val), u55 (val), crack (val), ExplosionFX (val)
+    -- types: a1: vector, a2: boolean, a3: boolean
+    u74.FilterDescendantsInstances = LZRules.RuntimeExclude()
+    local v1 = workspace:Raycast(a1 + Vector3.new(0, 30, 0), Vector3.new(0, -120, 0), u74)
+    local Position = if not v1 then a1 else v1.Position
+
+    if not a3 then
+        burst(Position, a2, false)
+    elseif a2 then
+        u55.Hit(Position)
+    end
+
+    crack(Position, 1, 0.7, 1)
+
+    local CurrentCamera = workspace.CurrentCamera
+    local Magnitude = if not CurrentCamera then
+        (1 / 0)
+    else
+        (CurrentCamera.CFrame.Position - Position).Magnitude
+
+    if not a3 and Magnitude < 320 then
+        ExplosionFX.Shake((1 - Magnitude / 320) * 0.4)
+    end
+end
+
+function v1.Split(a1, a2, a3, a4)
+    -- Line: 167
+    -- upvalues: build (val), ClusterPattern (val), u20 (val), u55 (val), crack (val), burst (val), u64 (val), u66 (val)
+    -- upvalues: land (val)
+    -- types: a1: vector, a2: vector, a3: vector, a4: number
+    local Delay, Trail, v1, v2, v3, v4, v5
+    build()
+
+    local v6, v7 = ClusterPattern.Points(a3, a2)
+    local CurrentCamera = workspace.CurrentCamera
+    local Magnitude = if not CurrentCamera then
+        0
+    else
+        (CurrentCamera.CFrame.Position - a2).Magnitude
+    local v8 = true
+
+    if CurrentCamera then
+        _, v1 = CurrentCamera:WorldToViewportPoint(a2)
+        v8 = v1
+    end
+
+    local v9 = if not (Magnitude > 1300) then
+        if Magnitude < 200 then 2 else if not v8 then 1 else if not (Magnitude < 650) then 1 else 2
+    else
+        0
+    v8 = u20.Now()
+
+    if v9 > 0 then
+        u55.Air(a1)
+        crack(a1, 0.75, 0.9, 1.5)
+    end
+
+    if v9 == 2 then
+        burst(a1, true, true)
+    end
+
+    v1 = nil
+    local v10 = nil
+    local v11, v12 = a4, a1
+
+    for i, j in v6, v1, v10 do
+        v5 = (math.max(v11 - v8, 0.05)) + v7[i]
+
+        if v9 == 2 then
+            v2 = table.remove(u64)
+
+            if v2 then
+                Trail = v2:FindFirstChildOfClass("Trail")
+                v2.CFrame = (CFrame.new(v12))
+                v2.Transparency = 0
+
+                if Trail then
+                    Trail:Clear()
+
+                    Trail.Enabled = true
+                end
+
+                table.insert(
+                    u66,
+                    {
+                        part = v2,
+                        trail = Trail,
+                        p0 = v12,
+                        v = (j - v12 - Vector3.new(0, -80, 0) * v5 * v5) / v5,
+                        t0 = v8,
+                        T = v5,
+                    }
+                )
+            end
+        end
+
+        if v9 > 0 then
+            Delay = u20.Delay
+            v3 = v9 == 2
+            v4 = i == 1
+
+            Delay(v5, land, j, v3, v4)
+        end
+    end
+end
+
+u20.RenderStepped:Connect(function() -- Line: 196; upvalues: u20 (val), u66 (val), u60 (val), u64 (val), u65 (val)
+    local part, part_3, part_4, v1, v2, v3, v4
+    local v5 = u20.Now()
+
+    for i = #u66, 1, -1 do
+        v1 = u66[i]
+        v2 = v5 - v1.t0
+
+        if v1.T <= v2 then
+            table.remove(u66, i)
+
+            part_3 = v1.part
+            part_4 = v1.part
+            part_3.Transparency = 1
+            part_4.CFrame = u60
+
+            if not v1.trail then
+                table.insert(u65, v1.part)
+            else
+                v1.trail.Enabled = false
+                table.insert(u64, v1.part)
+            end
+        elseif v1.part.Parent then
+            v3 = v1.p0 + v1.v * v2 + Vector3.new(0, -80, 0) * v2 * v2
+            part = v1.part
+            v4 = if not v1.spin then
+                CFrame.new(v3)
+            else
+                (CFrame.new(v3))
+                    * CFrame.Angles(v1.spin.X * v2, v1.spin.Y * v2, 0)
+            part.CFrame = v4
+
+            if v1.spin and v1.T * 0.6 < v2 then
+                v1.part.Transparency = (v2 - v1.T * 0.6) / (v1.T * 0.4)
+            end
+        else
+            table.remove(u66, i)
+
+            part_3 = v1.part
+            part_4 = v1.part
+            part_3.Transparency = 1
+            part_4.CFrame = u60
+
+            if not v1.trail then
+                table.insert(u65, v1.part)
+            else
+                v1.trail.Enabled = false
+                table.insert(u64, v1.part)
+            end
+        end
+    end
+end)
+
+return v1

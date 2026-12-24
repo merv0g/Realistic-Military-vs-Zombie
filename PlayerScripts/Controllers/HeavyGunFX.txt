@@ -1,0 +1,85 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HeavyGunFX
+-- Decompile time: 2.15 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("RunService")
+
+local SoundService = game:GetService("SoundService")
+local v1 = {}
+local u26 = {}
+
+function v1.Shot(a1, a2, a3)
+    -- Line: 19
+    -- upvalues: u26 (val), SoundService (val), GamePause (val)
+    -- types: a2: number?, a3: table?
+    if typeof(a1) == "Instance" and a1:IsA("Model") and a1.PrimaryPart then
+        local v1 = u26[a1]
+
+        if v1 then
+            v1.last = GamePause.Now()
+            v1.sound.Volume = v1.base
+
+            if not v1.sound.IsPlaying then
+                v1.sound.TimePosition = 0
+                v1.sound:Play()
+            end
+
+            return true
+        end
+
+        local v2 = (SoundService:WaitForChild("Sounds")):FindFirstChild(if not a3 then "FiftyCal" else a3.tpl)
+
+        if v2 and v2:IsA("Sound") then
+            local v3 = v2:Clone()
+            v3.Looped = true
+
+            if a3 then
+                local vol = a3.vol
+                local roll = a3.roll
+                v3.Volume = vol
+                v3.RollOffMinDistance = roll
+            end
+
+            v3.PlaybackSpeed = v3.PlaybackSpeed * (a2 or 1)
+            v3.Parent = a1.PrimaryPart
+            v1 = {last = 0, sound = v3, base = v3.Volume}
+            u26[a1] = v1
+            v1.last = GamePause.Now()
+            v1.sound.Volume = v1.base
+
+            if not v1.sound.IsPlaying then
+                v1.sound.TimePosition = 0
+                v1.sound:Play()
+            end
+
+            return true
+        end
+
+        return false
+    end
+
+    return false
+end
+
+GamePause.Heartbeat:Connect(function() -- Line: 46; upvalues: GamePause (val), u26 (val)
+    local v1
+    local v2 = GamePause.Now()
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in u26, v3, v4 do
+        if not i.Parent or not j.sound.Parent then
+            u26[i] = nil
+        elseif j.sound.IsPlaying then
+            v1 = v2 - j.last - 0.28
+
+            if v1 > 0.12 then
+                j.sound:Stop()
+            elseif v1 > 0 then
+                j.sound.Volume = j.base * (1 - v1 / 0.12)
+            end
+        end
+    end
+end)
+
+return v1

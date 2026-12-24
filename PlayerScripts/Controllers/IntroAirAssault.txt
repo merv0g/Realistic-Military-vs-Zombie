@@ -1,0 +1,301 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroAirAssault
+-- Decompile time: 8.02 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
+local TutorialGate = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("TutorialGate"))
+local Parent = script.Parent
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local LocalPlayer = Players.LocalPlayer
+local u43 = {}
+local u45 = RaycastParams.new()
+u45.FilterType = Enum.RaycastFilterType.Include
+
+function u43.Picked() -- Line: 25
+    return true
+end
+
+local function cast(a1, a2, a3) -- Line: 31; upvalues: u45 (val); types: a1: number, a2: number, a3: number
+    local v1 = workspace:Raycast(Vector3.new(a1, a3, a2), Vector3.new(0, -a3 - 400, 0), u45)
+
+    if not v1 then
+        return nil, false
+    end
+
+    local Y = v1.Position.Y
+    local v2 = true
+
+    if v1.Material ~= Enum.Material.Water then
+        v2 = v1.Instance.Name:find("Pier") ~= nil
+    end
+
+    return Y, v2
+end
+
+local function lens() -- Line: 37; upvalues: Lighting (val)
+    local u44
+    local u0 = {}
+
+    local function mk(a1) -- Line: 39; upvalues: Lighting (upval), u0 (val); types: a1: string
+        local v1 = Instance.new(a1)
+        v1.Name = "AirAssault" .. a1
+        v1.Parent = Lighting
+
+        table.insert(u0, v1)
+
+        return v1
+    end
+
+    local u5 = Instance.new("ColorCorrectionEffect")
+    u5.Name = "AirAssaultColorCorrectionEffect"
+    u5.Parent = Lighting
+
+    table.insert(u0, u5)
+
+    local u15 = Instance.new("BloomEffect")
+    u15.Name = "AirAssaultBloomEffect"
+    u15.Parent = Lighting
+
+    table.insert(u0, u15)
+
+    local DepthOfFieldEffect = Instance.new("DepthOfFieldEffect")
+    DepthOfFieldEffect.Name = "AirAssaultDepthOfFieldEffect"
+    DepthOfFieldEffect.Parent = Lighting
+
+    table.insert(u0, DepthOfFieldEffect)
+
+    u15.Threshold = 0.88
+    u15.Size = 32
+    DepthOfFieldEffect.FarIntensity = 0.32
+    DepthOfFieldEffect.NearIntensity = 0.55
+    local Atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+
+    if not Atmosphere then
+        u44 = nil
+    else
+        u44 = {}
+        u44[1] = Atmosphere.Density
+        u44[2] = Atmosphere.Haze
+        u44[3] = Atmosphere.Color
+    end
+
+    if not Atmosphere then
+        local Atmosphere_2 = Instance.new("Atmosphere")
+        Atmosphere_2.Name = "AirAssaultAtmosphere"
+        Atmosphere_2.Parent = Lighting
+
+        table.insert(u0, Atmosphere_2)
+
+        Atmosphere = Atmosphere_2
+    end
+
+    local v1 = Color3.fromRGB(196, 184, 164)
+    Atmosphere.Density = 0.4
+    Atmosphere.Haze = 2.8
+    Atmosphere.Color = v1
+
+    return {
+        Apply = function(a1, a2) -- Line: 54; upvalues: u5 (val), u15 (val), DepthOfFieldEffect (val); types: a2: number
+            local g = a1.g
+            local tint = g.tint
+            local sat = g.sat
+            local v1 = g.con + a2 * 0.1
+            u5.TintColor = tint
+            u5.Saturation = sat
+            u5.Contrast = v1
+            u5.Brightness = g.bri + a2 * 0.22
+            u15.Intensity = g.bloom + a2 * 1.5
+            DepthOfFieldEffect.FocusDistance = math.clamp(a1.focus, 5, 500)
+            DepthOfFieldEffect.InFocusRadius = math.clamp(a1.focus * 0.4, 8, 140)
+            local v2 = a1.near or 0.55
+            local far = a1.far
+            DepthOfFieldEffect.NearIntensity = v2
+            DepthOfFieldEffect.FarIntensity = far or 0.32
+        end,
+        Hand = function(a1, a2) -- Line: 63; types: a1: number, a2: number
+            local v1 = a2 * 0.004
+            return CFrame.Angles(v1 * ((math.sin(a1 * 1.7)) + math.sin(a1 * 4.3 + 1) * 0.5), v1 * ((math.sin(a1 * 1.3 + 2)) + math.sin(a1 * 3.7) * 0.4), v1 * 0.5 * math.sin(a1 * 2.1 + 4))
+        end,
+        Stop = function() -- Line: 67; upvalues: u44 (val), Atmosphere (ref), u0 (val)
+            if u44 and Atmosphere then
+                local v1 = Atmosphere
+                local v2 = Atmosphere
+                local v3 = Atmosphere
+                local v4 = u44[1]
+                local v5 = u44[2]
+                local v6 = u44[3]
+                v1.Density = v4
+                v2.Haze = v5
+                v3.Color = v6
+            end
+
+            for i, j in u0 do
+                j:Destroy()
+            end
+        end,
+    }
+end
+
+u43.Skipped = false
+
+function u43.Play()
+    -- Line: 75
+    -- upvalues: u43 (val), TutorialGate (val), LocalPlayer (val), u45 (val), cast (val), lens (val), Parent (val)
+    -- upvalues: GamePause (val)
+    local Y
+
+    if not u43.Picked() then
+        return
+    end
+
+    u43.Skipped = false
+    local v1 = os.clock()
+
+    while not TutorialGate.Active(LocalPlayer) do
+        if not (os.clock() - v1 < 120) then
+            break
+        end
+
+        task.wait(0.2)
+    end
+
+    if not TutorialGate.Active(LocalPlayer) then
+        return
+    end
+
+    local Map = workspace:FindFirstChild("Map")
+    u45.FilterDescendantsInstances = if not Map then
+        {workspace.Terrain}
+    else
+        {Map, workspace.Terrain}
+    local v2 = workspace:Raycast(Vector3.new(-814, 600, 0), Vector3.new(0, -1000, 0), u45)
+
+    if v2 then
+        Y = v2.Position.Y
+
+        if v2.Material ~= Enum.Material.Water
+            and v2.Instance.Name:find("Pier") ~= nil then end
+    else
+        Y = nil
+    end
+
+    if not Y then
+        return
+    end
+
+    local function ground(a1, a2) -- Line: 86; upvalues: cast (upval), Y (val); types: a1: number, a2: number
+        return cast(a1, a2, Y + 60)
+    end
+
+    local function groundY(a1, a2) -- Line: 87; upvalues: cast (upval), Y (val); types: a1: number, a2: number
+        local v1 = cast(a1, a2, Y + 60)
+
+        if v1 and Y - 6 < v1 and v1 < Y + 20 then
+            return v1
+        end
+
+        return Y
+    end
+
+    local Folder = Instance.new("Folder")
+    Folder.Name = "IntroAirAssault"
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    Folder.Parent = ClientFX
+    local success, err = pcall((require((script:WaitForChild("WaterPin")))).On)
+    local u85 = nil
+    local u86 = nil
+    local u87 = nil
+    local success_2, err_2 = pcall(function()
+        -- Line: 96
+        -- upvalues: Folder (val), ground (val), Y (val), u85 (ref), groundY (val), u87 (ref), u86 (ref), lens (upval)
+        -- upvalues: Parent (upval), u43 (upval), GamePause (upval)
+        local u11 = require(script:WaitForChild("Horde")).Build(Folder, ground, Y)
+        local Air = require(script:WaitForChild("Air"))
+        u85 = Air.Build(Folder, Y, u11, groundY)
+        local u36 = require(script:WaitForChild("Shots")).Build(Y, u85.Pose)
+
+        pcall((require((script.Horde:WaitForChild("Lens")))).Clear, u11, u36, Air, ground)
+
+        u87 = require(script:WaitForChild("Thermal")).new(u11.model)
+        u86 = lens()
+        local BindableEvent = Instance.new("BindableEvent")
+        local u67 = false
+
+        if (require((Parent:WaitForChild("CinematicController")))).Play({
+            name = "AirAssault",
+            blendIn = 0,
+            blendOut = 0.3,
+            skippable = true,
+            maxTime = Air.LEN + 3,
+            update = function(a1, a2)
+                -- Line: 109
+                -- upvalues: Air (val), u36 (val), u11 (val), u85 (upval), u86 (upval), u87 (upval)
+                -- types: a1: number, a2: number
+                if not (Air.LEN <= a1) then
+                    local v1, v2 = Air.Sim(a1)
+                    local v3, v4, v5 = u36.Camera(a1, v1)
+
+                    u11.Step(v1, v3)
+                    u85.Step(v1, v2, v3)
+                    u86.Apply(v5, u85.flash)
+                    u87.Set(v5.thermal == true, a1)
+
+                    return v3 * u86.Hand(a1, v5.hand), v4
+                else
+                    return nil
+                end
+            end,
+            onDone = function() -- Line: 106; upvalues: u67 (ref), BindableEvent (val)
+                if not u67 then
+                    u67 = true
+                    BindableEvent:Fire()
+                end
+            end,
+            onSkip = function() -- Line: 119; upvalues: u43 (upval)
+                u43.Skipped = true
+            end,
+        }) then
+            task.spawn(function() -- Line: 121; upvalues: GamePause (upval), Air (val), u67 (ref), BindableEvent (val)
+                GamePause.Wait(Air.LEN + 8)
+
+                if not u67 then
+                    u67 = true
+                    BindableEvent:Fire()
+                end
+            end)
+
+            if not u67 then
+                BindableEvent.Event:Wait()
+            end
+        end
+    end)
+
+    if not success_2 then
+        warn("[IntroAirAssault] " .. tostring(err_2))
+    end
+
+    if u86 then
+        pcall(u86.Stop)
+    end
+
+    if u87 then
+        pcall(u87.Stop)
+    end
+
+    if u85 then
+        pcall(u85.Clear)
+    end
+
+    pcall(function() -- Line: 129
+        require(script.Air.Strikes:WaitForChild("Burn")).Land()
+    end)
+
+    Folder:Destroy()
+
+    if success and type(err) == "function" then
+        pcall(err)
+    end
+end
+
+return u43

@@ -1,0 +1,258 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroAirAssault.Air.Strikes.Burn
+-- Decompile time: 8.47 ms
+
+local Parent_4 = script.Parent.Parent.Parent.Parent
+local NapalmFX = require(Parent_4:WaitForChild("NapalmFX"))
+local u26 = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local v1 = {}
+local new = Vector3.new
+local u29 = {}
+
+function v1.Land() -- Line: 14; upvalues: u29 (val)
+    local e, e_2, v1, v2
+
+    for i, j in u29 do
+        if j.e.Parent then
+            e = j.e
+            e_2 = j.e
+            v1 = j.rate * 0.6
+            v2 = NumberRange.new(8, 12)
+            e.Rate = v1
+            e_2.Lifetime = v2
+            j.e.Transparency = NumberSequence.new(0.825, 1)
+        end
+    end
+
+    table.clear(u29)
+end
+
+function v1.new(a1) -- Line: 24; upvalues: u26 (val), new (val), NapalmFX (val), u29 (val)
+    local at = a1.at
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = workspace
+    end
+
+    local function piece(a1, a2, a3, a4, a5)
+        -- Line: 32
+        -- upvalues: ClientFX (val), u26 (upval)
+        -- types: a1: vector, a2: userdata, a3: CFrame, a5: number
+        local Part = Instance.new("Part")
+        Part.Shape = Enum.PartType.Cylinder
+        Part.Size = a1
+        Part.CFrame = a2
+        Part.Color = a3
+        Part.Material = a4
+        Part.Transparency = a5
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.Parent = ClientFX
+
+        task.spawn(function() -- Line: 37; upvalues: u26 (upval), Part (val)
+            u26.Wait(150)
+            Part:Destroy()
+        end)
+
+        return Part
+    end
+
+    local u11 = RaycastParams.new()
+    u11.FilterType = Enum.RaycastFilterType.Include
+
+    local function flat(a1, a2, a3)
+        -- Line: 44
+        -- upvalues: u11 (val), new (upval)
+        -- types: a1: number, a2: number, a3: number
+        local Map = workspace:FindFirstChild("Map")
+        u11.FilterDescendantsInstances = if not Map then
+            {workspace.Terrain}
+        else
+            {Map, workspace.Terrain}
+        local _workspace = workspace
+        local v1 = a3 + 12
+        local v2 = _workspace:Raycast(new(a1, v1, a2), Vector3.new(0, -30, 0), u11)
+
+        if v2
+            and v2.Material ~= Enum.Material.Water
+            and not (v2.Normal.Y < 0.9)
+            and not v2.Instance.Name:find("Pier") then
+            return v2.Position.Y
+        end
+
+        return nil
+    end
+
+    local function scorch(a1, a2, a3, a4, a5)
+        -- Line: 51
+        -- upvalues: NapalmFX (upval), new (upval), flat (val), piece (val), u26 (upval)
+        -- types: a1: vector, a2: number, a3: number, a4: number, a5: number
+        local X, Z, fromMatrix, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11
+
+        if a5 > 0 then
+            pcall(NapalmFX.Scorch, a1, Vector3.new(0, 0, -1), a2, a3, a5, 150)
+        end
+
+        local v12, v13, v14 = a3, a2, a1
+
+        for i = 1, a4 do
+            v10 = 2 + math.random() * 2
+            v2 = (math.random() - 0.5) * v12 * 0.6
+            v4 = ((math.random()) - 0.5) * v13 * 0.7
+            v11 = v14 + new(v2, 0, v4)
+            v1 = flat(v11.X, v11.Z, v14.Y)
+            v2 = {}
+            v6 = v10 / 2
+            v5 = new(v6, 0, 0)
+            v7 = -v10 / 2
+            v6 = new(v7, 0, 0)
+            v8 = v10 / 2
+            v7 = new(0, 0, v8)
+            v9 = -v10 / 2
+            v2[1] = v5
+            v2[2] = v6
+            v2[3] = v7
+            v2[4] = (new(0, 0, v9))
+            v3 = nil
+            v4 = nil
+
+            for j, k in v2, v3, v4 do
+                v7 = if not v1 then
+                    nil
+                else
+                    flat(v11.X + k.X, v11.Z + k.Z, v14.Y)
+
+                if not v1 or not v7 or not ((math.abs(v7 - v1)) < 0.3) then
+                    v1 = nil
+                end
+            end
+
+            if v1 then
+                v3 = new(0.16, v10, v10)
+                fromMatrix = CFrame.fromMatrix
+                X = v11.X
+                v7 = v1 + 0.08
+                Z = v11.Z
+                local u106 = piece(v3, fromMatrix(new(X, v7, Z), Vector3.new(0, 1, 0), (Vector3.new(0, 0, -1))), Color3.fromRGB(255, 104, 28), Enum.Material.Neon, 0.35)
+                local u110 = Instance.new("PointLight")
+                u110.Color = (Color3.fromRGB(255, 120, 40))
+                u110.Range = 9
+                u110.Brightness = 1.4
+                u110.Shadows = false
+                u110.Parent = u106
+                v11 = Instance.new("ParticleEmitter")
+                v11.Texture = "rbxasset://textures/particles/smoke_main.dds"
+                v11.Rate = 1.2
+                v11.LightEmission = 0
+                v11.LightInfluence = 0.6
+                v11.Color = ColorSequence.new(Color3.fromRGB(70, 66, 62), Color3.fromRGB(110, 106, 100))
+                v11.Size = NumberSequence.new(1.5, 7)
+                v11.Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0, 1),
+                    NumberSequenceKeypoint.new(0.2, 0.7),
+                    (NumberSequenceKeypoint.new(1, 1)),
+                })
+                v3 = NumberRange.new(4, 7)
+                v4 = NumberRange.new(2, 4)
+                v5 = Vector2.new(12, 12)
+                v11.Lifetime = v3
+                v11.Speed = v4
+                v11.SpreadAngle = v5
+                v11.EmissionDirection = Enum.NormalId.Right
+                v11.Parent = u106
+
+                task.spawn(function() -- Line: 74; upvalues: u106 (val), u26 (upval), u110 (val)
+                    while u106.Parent do
+                        if not u26.IsPaused() then
+                            u110.Brightness = 0.6 + math.random() * 1.6
+                            u106.Transparency = 0.25 + math.random() * 0.35
+                        end
+
+                        task.wait(0.09 + math.random() * 0.08)
+                    end
+                end)
+            end
+        end
+    end
+
+    return function(a1, a2)
+        -- Line: 85
+        -- upvalues: ClientFX (val), NapalmFX (upval), u29 (upval), scorch (val), at (val)
+        -- types: a1: vector, a2: number
+        local v1
+        local v2 = {}
+
+        for i, j in ClientFX:GetChildren() do
+            v2[j] = true
+        end
+
+        pcall(NapalmFX.Splash, a1, Vector3.new(0, 0, -1), 60)
+
+        local u153 = {}
+        local u155 = {}
+        local u157 = {}
+        local u159 = {}
+        local v3, v4 = a1, a2
+
+        for k, n in ClientFX:GetChildren() do
+            if not v2[n] then
+                if n:IsA("BasePart")
+                    and n.Material == Enum.Material.Neon
+                    and n.Shape == Enum.PartType.Cylinder then
+                    table.insert(u159, n)
+                end
+
+                for m, i5 in n:GetDescendants() do
+                    if i5:IsA("ParticleEmitter") then
+                        v1 = {e = i5, size = i5.Size, rate = i5.Rate}
+                        table.insert(if not (0.5 < i5.LightEmission) then u155 else u153, v1)
+
+                        if i5.LightEmission <= 0.5 then
+                            table.insert(u29, v1)
+                        end
+                    elseif i5:IsA("PointLight") then
+                        table.insert(u157, i5)
+                    end
+                end
+            end
+        end
+
+        pcall(scorch, v3, 70, 26, 3, 0)
+
+        for i6 = 1, 26 do
+            at(
+                v4 + 1.5 + i6 * 0.45,
+                function() -- Line: 103; upvalues: i6 (val), u153 (val), u155 (val), u157 (val), u159 (val)
+                    local Keypoints
+                    local v1 = i6 / 26
+                    local v2 = (1 - v1) ^ 1.6
+
+                    for i, j in u153 do
+                        j.e.Rate = 2 + (j.rate - 2) * v2
+                        Keypoints = j.size.Keypoints
+                        j.e.Size = NumberSequence.new(math.max(Keypoints[1].Value * (v2 * 0.85 + 0.15), 0.8), (math.max(Keypoints[#Keypoints].Value * (v2 * 0.7 + 0.3), 0.3)))
+                    end
+
+                    for k, n in u155 do
+                        n.e.Rate = n.rate * (1 - v1 * 0.4)
+                        n.e.Lifetime = NumberRange.new(v1 * 4 + 4, v1 * 5 + 7)
+                        n.e.Transparency = NumberSequence.new(v1 * 0.6 + 0.15, 1)
+                    end
+
+                    for m, i5 in u157 do
+                        i5.Range = (v2 * 0.85 + 0.15) * 60
+                    end
+
+                    for i62, i7 in u159 do
+                        i7.LocalTransparencyModifier = v1 * 0.75
+                    end
+                end
+            )
+        end
+    end, scorch
+end
+
+return v1

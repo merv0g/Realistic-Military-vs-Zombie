@@ -1,0 +1,62 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.ForcesMenu.Mount
+-- Decompile time: 1.71 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+local GameConfig = (ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")
+local InfantryVariants = require(GameConfig:WaitForChild("InfantryVariants"))
+local RosterConfig = require(GameConfig:WaitForChild("RosterConfig"))
+local u39 = ReplicatedStorage:WaitForChild("Remotes")
+local LocalPlayer = Players.LocalPlayer
+local v1 = {}
+
+local function typeOf(a1) -- Line: 18; upvalues: HttpService (val), LocalPlayer (val); types: a1: string
+    local success, err = pcall(HttpService.JSONDecode, HttpService, (tostring((LocalPlayer:GetAttribute("ContingentSquads")) or "[]")))
+
+    if success and type(err) == "table" then
+        for i, j in err do
+            if tostring(j.Id) == a1 then
+                return (tostring(j.Type))
+            end
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+function v1.Row(a1)
+    -- Line: 27
+    -- upvalues: typeOf (val), InfantryVariants (val), RosterConfig (val), LocalPlayer (val)
+    -- types: a1: string?
+    if not a1 then
+        return nil
+    end
+
+    local v1 = typeOf(a1)
+    local v2 = if not v1 then nil else InfantryVariants.Of(RosterConfig.Types[v1])
+
+    if v2 and v2.Mount == "Bradley" then
+        v2 = if LocalPlayer:GetAttribute("HasBradleyAshore") == true then
+            nil
+        else
+            "land your M2A3 Bradley first"
+        return {
+            "Bradley",
+            "M2A3 BRADLEY DISMOUNT",
+            v2,
+            v2 or "squad dismounts beside your Bradley ashore",
+            Color3.fromRGB(196, 176, 96),
+        }
+    end
+
+    return nil
+end
+
+function v1.Send(a1) -- Line: 36; upvalues: u39 (val); types: a1: string
+    (u39:WaitForChild("VariantRequest")):FireServer("Lift", a1, "Bradley")
+end
+
+return v1

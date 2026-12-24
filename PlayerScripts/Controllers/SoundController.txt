@@ -1,0 +1,523 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SoundController
+-- Decompile time: 12.51 ms
+
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local Sounds = SoundService:WaitForChild("Sounds")
+local u14 = {"ZombieGrowl1", "ZombieGrowl2", "ZombieGrowl3"}
+local u18 = {}
+local u19 = {}
+local u20 = {}
+local u21 = {}
+local u22 = 0
+
+local function template(a1) -- Line: 36; upvalues: Sounds (val); types: a1: string
+    local v1 = Sounds:FindFirstChild(a1)
+
+    if v1 and v1:IsA("Sound") then
+        return v1
+    end
+
+    return nil
+end
+
+function u18.CanPlay(a1) -- Line: 42; upvalues: Sounds (val), u19 (val); types: a1: string
+    local v1 = Sounds:FindFirstChild(a1)
+    local v2 = if not v1 then nil else if not v1:IsA("Sound") then nil else v1
+    local Attribute = v2 and v2:GetAttribute("Pool")
+
+    if v2 and typeof(Attribute) == "string" then
+        return (u19[Attribute] or 0) < (v2:GetAttribute("MaxConcurrent") or 8)
+    end
+
+    return v2 ~= nil
+end
+
+function u18.PlayAtPosition(a1, a2, a3, a4, a5)
+    -- Line: 51
+    -- upvalues: Sounds (val), u18 (val), u20 (val), u19 (val)
+    -- types: a1: string, a2: vector, a3: number?, a4: number?, a5: boolean?
+    local Attribute, Attribute_2, Attribute_3, Attribute_4, Attribute_5, Attribute_6, Magnitude, cleanup, u108, u116,
+        u295, v1, v2, v3, v4, v5
+    local v6 = Sounds:FindFirstChild(a1)
+
+    if not (if not v6 then nil else if not v6:IsA("Sound") then nil else v6) then
+        return nil
+    end
+
+    if not a5 and not u18.CanPlay(a1) then
+        return nil
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+
+    if v5.RollOffMaxDistance
+        < (if not CurrentCamera then 0 else (CurrentCamera.CFrame.Position - a2).Magnitude) then
+        return nil
+    end
+
+    v6 = v5:GetAttribute("AreaCell")
+
+    if v6 then
+        local u81
+        local u58 = a1
+            .. (math.floor(a2.X / v6)) .. "," .. math.floor(a2.Z / v6)
+        local v7 = u20[u58]
+        v1 = os.clock()
+
+        if not a5 and v7 then
+            local n = v7.n
+
+            if not ((v5:GetAttribute("AreaCap") or 3) <= n) then
+                v2 = v1 - v7.last
+
+                if not (v2 < (v5:GetAttribute("MinGap") or 0)) then
+                    u81 = v7
+
+                    if not u81 then
+                        u81 = {n = 0, last = 0}
+                    end
+
+                    u81.n = u81.n + 1
+                    u81.last = v1
+                    u20[u58] = u81
+
+                    task.delay(
+                        v5:GetAttribute("AreaHold") or 0.4,
+                        function() -- Line: 70; upvalues: u81 (val), u20 (upval), u58 (val)
+                            u81.n = u81.n - 1
+
+                            if u81.n <= 0 and u20[u58] == u81 then
+                                u20[u58] = nil
+                            end
+                        end
+                    )
+
+                    Attribute = v5:GetAttribute("Pool")
+                    u108 = Instance.new("Attachment")
+                    u108.WorldPosition = a2
+                    u108.Parent = workspace.Terrain
+                    u116 = v5:Clone()
+
+                    if a3 then
+                        u116.Volume = v5.Volume * a3
+                    end
+
+                    u18.Route(u116, true)
+
+                    v1 = v5:GetAttribute("FarFrom")
+                    Attribute_2 = v5:GetAttribute("MidFrom")
+                    Attribute_3 = (if not v1 then
+                        if not Attribute_2 then
+                            nil
+                        else
+                            if not (Attribute_2 < Magnitude) then nil else v5:GetAttribute("VariantsMid")
+                    else
+                        if not (v1 < Magnitude) then
+                            if not Attribute_2 then
+                                nil
+                            else
+                                if not (Attribute_2 < Magnitude) then nil else v5:GetAttribute("VariantsMid")
+                        else
+                            v5:GetAttribute("VariantsFar"))
+                        or v5:GetAttribute("Variants")
+
+                    if Attribute_3 then
+                        v2 = string.split(Attribute_3, ",")
+                        u116.SoundId = "rbxassetid://" .. v2[math.random(1, #v2)]
+                    end
+
+                    Attribute_4 = v5:GetAttribute("MuffleFrom")
+
+                    if Attribute_4 and Attribute_4 < Magnitude then
+                        v1 = Instance.new("EqualizerSoundEffect")
+                        v3 = -math.min((Magnitude - Attribute_4) / 10, 22)
+                        v4 = -math.min((Magnitude - Attribute_4) / 30, 6)
+                        v1.HighGain = v3
+                        v1.MidGain = v4
+                        v1.LowGain = 0
+                        v1.Parent = u116
+                    end
+
+                    v3 = v5:GetAttribute("PitchMin")
+                    Attribute_5 = v5:GetAttribute("PitchMax")
+
+                    if not v3 or not Attribute_5 then
+                        u116.PlaybackSpeed = v5.PlaybackSpeed
+                            * (1 + (math.random() * 2 - 1) * (a4 or 0))
+                    else
+                        u116.PlaybackSpeed = v5.PlaybackSpeed
+                            * (v3 + math.random() * (Attribute_5 - v3))
+                    end
+
+                    Attribute_6 = v5:GetAttribute("SliceLen")
+
+                    if Attribute_6 then
+                        u116.TimePosition = math.random() * (v5:GetAttribute("SliceJitter") or 0)
+                    end
+
+                    u116.Parent = u108
+
+                    if Attribute then
+                        u19[Attribute] = (u19[Attribute] or 0) + 1
+                    end
+
+                    u295 = false
+
+                    function cleanup() -- Line: 109; upvalues: u295 (ref), Attribute (ref), u19 (upval), u108 (val)
+                        if u295 then
+                            return
+                        end
+
+                        u295 = true
+
+                        if Attribute then
+                            local v1 = Attribute
+                            u19[v1] = (math.max(0, (u19[Attribute] or 1) - 1))
+                        end
+
+                        u108:Destroy()
+                    end
+
+                    u116.Ended:Once(cleanup)
+                    task.delay((math.max(v5.TimeLength, (v5:GetAttribute("MaxLen")) or 1)) / math.max(u116.PlaybackSpeed, 0.1) + 1, cleanup)
+
+                    if Attribute_6 then
+                        task.delay(
+                            Attribute_6 / math.max(u116.PlaybackSpeed, 0.1),
+                            function() -- Line: 123; upvalues: u116 (val), cleanup (val)
+                                (game:GetService("TweenService")):Create(
+                                    u116,
+                                    TweenInfo.new(0.09),
+                                    {Volume = 0}
+                                ):Play()
+
+                                task.delay(0.1, cleanup)
+                            end
+                        )
+                    end
+
+                    v4 = v5:GetAttribute("PoolHold")
+
+                    if v4 and Attribute then
+                        task.delay(
+                            v4,
+                            function() -- Line: 130; upvalues: u295 (ref), Attribute (ref), u19 (upval)
+                                if not u295 and Attribute then
+                                    local v1 = Attribute
+                                    u19[v1] = (math.max(0, (u19[Attribute] or 1) - 1))
+                                    Attribute = nil
+                                end
+                            end
+                        )
+                    end
+
+                    u116:Play()
+
+                    return u116
+                end
+            end
+
+            return nil
+        end
+
+        u81 = v7
+
+        if not u81 then
+            u81 = {n = 0, last = 0}
+        end
+
+        u81.n = u81.n + 1
+        u81.last = v1
+        u20[u58] = u81
+
+        task.delay(
+            v5:GetAttribute("AreaHold") or 0.4,
+            function() -- Line: 70; upvalues: u81 (val), u20 (upval), u58 (val)
+                u81.n = u81.n - 1
+
+                if u81.n <= 0 and u20[u58] == u81 then
+                    u20[u58] = nil
+                end
+            end
+        )
+    end
+
+    Attribute = v5:GetAttribute("Pool")
+    u108 = Instance.new("Attachment")
+    u108.WorldPosition = a2
+    u108.Parent = workspace.Terrain
+    u116 = v5:Clone()
+
+    if a3 then
+        u116.Volume = v5.Volume * a3
+    end
+
+    u18.Route(u116, true)
+
+    v1 = v5:GetAttribute("FarFrom")
+    Attribute_2 = v5:GetAttribute("MidFrom")
+    Attribute_3 = (if not v1 then
+        if not Attribute_2 then
+            nil
+        else
+            if not (Attribute_2 < Magnitude) then nil else v5:GetAttribute("VariantsMid")
+    else
+        if not (v1 < Magnitude) then
+            if not Attribute_2 then
+                nil
+            else
+                if not (Attribute_2 < Magnitude) then nil else v5:GetAttribute("VariantsMid")
+        else
+            v5:GetAttribute("VariantsFar"))
+        or v5:GetAttribute("Variants")
+
+    if Attribute_3 then
+        v2 = string.split(Attribute_3, ",")
+        u116.SoundId = "rbxassetid://" .. v2[math.random(1, #v2)]
+    end
+
+    Attribute_4 = v5:GetAttribute("MuffleFrom")
+
+    if Attribute_4 and Attribute_4 < Magnitude then
+        v1 = Instance.new("EqualizerSoundEffect")
+        v3 = -math.min((Magnitude - Attribute_4) / 10, 22)
+        v4 = -math.min((Magnitude - Attribute_4) / 30, 6)
+        v1.HighGain = v3
+        v1.MidGain = v4
+        v1.LowGain = 0
+        v1.Parent = u116
+    end
+
+    v3 = v5:GetAttribute("PitchMin")
+    Attribute_5 = v5:GetAttribute("PitchMax")
+
+    if not v3 or not Attribute_5 then
+        u116.PlaybackSpeed = v5.PlaybackSpeed * (1 + (math.random() * 2 - 1) * (a4 or 0))
+    else
+        u116.PlaybackSpeed = v5.PlaybackSpeed * (v3 + math.random() * (Attribute_5 - v3))
+    end
+
+    Attribute_6 = v5:GetAttribute("SliceLen")
+
+    if Attribute_6 then
+        u116.TimePosition = math.random() * (v5:GetAttribute("SliceJitter") or 0)
+    end
+
+    u116.Parent = u108
+
+    if Attribute then
+        u19[Attribute] = (u19[Attribute] or 0) + 1
+    end
+
+    u295 = false
+
+    function cleanup() -- Line: 109; upvalues: u295 (ref), Attribute (ref), u19 (upval), u108 (val)
+        if u295 then
+            return
+        end
+
+        u295 = true
+
+        if Attribute then
+            local v1 = Attribute
+            u19[v1] = (math.max(0, (u19[Attribute] or 1) - 1))
+        end
+
+        u108:Destroy()
+    end
+
+    u116.Ended:Once(cleanup)
+    task.delay((math.max(v5.TimeLength, (v5:GetAttribute("MaxLen")) or 1)) / math.max(u116.PlaybackSpeed, 0.1) + 1, cleanup)
+
+    if Attribute_6 then
+        task.delay(
+            Attribute_6 / math.max(u116.PlaybackSpeed, 0.1),
+            function() -- Line: 123; upvalues: u116 (val), cleanup (val)
+                (game:GetService("TweenService")):Create(
+                    u116,
+                    TweenInfo.new(0.09),
+                    {Volume = 0}
+                ):Play()
+
+                task.delay(0.1, cleanup)
+            end
+        )
+    end
+
+    v4 = v5:GetAttribute("PoolHold")
+
+    if v4 and Attribute then
+        task.delay(
+            v4,
+            function() -- Line: 130; upvalues: u295 (ref), Attribute (ref), u19 (upval)
+                if not u295 and Attribute then
+                    local v1 = Attribute
+                    u19[v1] = (math.max(0, (u19[Attribute] or 1) - 1))
+                    Attribute = nil
+                end
+            end
+        )
+    end
+
+    u116:Play()
+
+    return u116
+end
+
+function u18.Route(a1, a2) -- Line: 139; upvalues: SoundService (val); types: a1: userdata, a2: boolean?
+    if not a1.SoundGroup then
+        a1.SoundGroup = SoundService:FindFirstChild("SFX")
+    end
+
+    if a2 and game:GetService("Players").LocalPlayer:GetAttribute("InCinematic") == true then
+        a1.Volume = math.min(a1.Volume, 1.5)
+    end
+
+    return a1
+end
+
+function u18.PlayUI(a1, a2)
+    -- Line: 145
+    -- upvalues: u21 (val), Sounds (val), SoundService (val)
+    -- types: a1: string, a2: number?
+    local v1
+    local v2 = u21[a1]
+
+    if not v2 then
+        local v3
+        v1 = Sounds:FindFirstChild(a1)
+
+        if not (if not v1 then nil else if not v1:IsA("Sound") then nil else v1) then
+            return
+        end
+
+        v2 = v3:Clone()
+        v2.Parent = SoundService
+        u21[a1] = v2
+    end
+
+    v1 = Sounds:FindFirstChild(a1)
+    v2.Volume = (if not v1 then nil else if not v1:IsA("Sound") then nil else v1).Volume
+        * (a2 or 1)
+
+    SoundService:PlayLocalSound(v2)
+end
+
+function u18.AttachLoop(a1, a2) -- Line: 161; upvalues: Sounds (val); types: a1: string, a2: userdata
+    local v1
+    local v2 = Sounds:FindFirstChild(a1)
+
+    if not (if not v2 then nil else if not v2:IsA("Sound") then nil else v2) then
+        return nil
+    end
+
+    v2 = v1:Clone()
+    v2.Looped = true
+    v2.Parent = a2
+
+    v2:Play()
+
+    return v2
+end
+
+RunService.Heartbeat:Connect(function(a1) -- Line: 174; upvalues: u22 (ref), u18 (val), u14 (val); types: a1: number
+    u22 = u22 + a1
+
+    if u22 < 0.6 then
+        return
+    end
+
+    u22 = 0
+
+    if 0.35 < math.random() then
+        return
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+    local SwarmRenderer = script.Parent:FindFirstChild("SwarmRenderer")
+
+    if CurrentCamera and SwarmRenderer then
+        local v1, v2, v3 = require(SwarmRenderer).RandomNear(CurrentCamera.CFrame.Position, 170)
+
+        if v1 then
+            local v4 = v2 == "Brute"
+            local v5 = u18.PlayAtPosition(u14[math.random(1, #u14)], v1, if v3 ~= "Mother" then if v3 ~= "Brood" then if not v4 then 1 else 1.3 else 2 else 2.6, 0.12)
+
+            if v5 then
+                local PlaybackSpeed = v5.PlaybackSpeed
+                v5.PlaybackSpeed = PlaybackSpeed
+                    * (if v3 ~= "Mother" then
+                        if v3 ~= "Spitter" then
+                            if v3 ~= "Brood" then
+                                if not v4 then
+                                    if v3 ~= "Frenzy" then if v3 ~= "Armored" then 1 else 0.88 else 1.35
+                                else
+                                    0.75
+                            else
+                                0.5
+                        else
+                            1.18
+                    else
+                        0.36)
+            end
+        end
+    end
+end)
+
+local UIAudio = require(script:WaitForChild("UIAudio"))
+u18.SetMusic = UIAudio.SetMusic
+u18.IsMusicOn = UIAudio.IsMusicOn
+u18.OnMusicChanged = UIAudio.OnMusicChanged
+u18.Purchase = UIAudio.Purchase
+
+UIAudio.Init(u18)
+require(script:WaitForChild("VehicleEngine")).Init()
+
+u18.KillConfirm = require(script:WaitForChild("KillAudio")).Play
+local RadioVoice = require(script:WaitForChild("RadioVoice"))
+local u73 = false
+
+function u18.SetStoryPriority(a1) -- Line: 215; upvalues: u73 (ref); types: a1: boolean
+    u73 = a1
+end
+
+function u18.RadioVoice(a1, a2, a3, a4, a5)
+    -- Line: 218
+    -- upvalues: u73 (ref), RadioVoice (val), u18 (val)
+    -- types: a1: boolean, a2: number, a3: string?, a4: boolean?
+    if u73 and not a4 then
+        return
+    end
+
+    RadioVoice.Play(a1, a2, u18.PlayUI, a3, a5)
+end
+
+u18.IsRadioOnAir = RadioVoice.IsOnAir
+
+function u18.RadioChirp(a1) -- Line: 226; upvalues: u73 (ref), u18 (val); types: a1: boolean?
+    if u73 then
+        return
+    end
+
+    u18.PlayUI("RadioStatic")
+
+    task.delay(
+        0.12,
+        function() -- Line: 231; upvalues: u18 (upval), a1 (val)
+            local v1 = if not a1 then "RadioBeep" else "RadioNegative"
+            u18.PlayUI(v1)
+        end
+    )
+
+    if a1 then
+        task.delay(
+            0.32,
+            function() -- Line: 232; upvalues: u18 (upval)
+                u18.PlayUI("RadioNegative")
+            end
+        )
+    end
+end
+
+return u18

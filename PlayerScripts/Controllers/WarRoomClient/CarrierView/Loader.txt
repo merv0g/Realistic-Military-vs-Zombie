@@ -1,0 +1,180 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView.Loader
+-- Decompile time: 4.63 ms
+
+local ContentProvider = game:GetService("ContentProvider")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local C = UI.C
+
+return {
+    Watch = function(a1, a2)
+        -- Line: 17
+        -- upvalues: Players (val), UI (val), C (val), ReplicatedStorage (val), ContentProvider (val)
+        -- upvalues: TweenService (val)
+        -- types: a1: userdata, a2: function
+        local LocalPlayer = Players.LocalPlayer
+        local ScreenGui = Instance.new("ScreenGui")
+        ScreenGui.Name = "HubLoadingScreen"
+        ScreenGui.ResetOnSpawn = false
+        ScreenGui.IgnoreGuiInset = true
+        ScreenGui.DisplayOrder = 200
+        ScreenGui.ScreenInsets = Enum.ScreenInsets.None
+        ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+        local u35 = UI.Frame(ScreenGui, "HubLoading", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), Color3.fromRGB(8, 10, 12), 0)
+        u35.AnchorPoint = Vector2.zero
+        u35.BorderSizePixel = 0
+        u35.ClipsDescendants = false
+        u35.ZIndex = 90
+        u35.Visible = false
+        u35.Active = true
+        local u63 = UI.Label(u35, "RETURNING TO THE CARRIER", UDim2.new(1, 0, 0, 40), UDim2.new(0, 0, 0.5, -46), 30, C.Text, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+        local u84 = UI.Label(u35, "", UDim2.new(1, 0, 0, 20), UDim2.new(0, 0, 0.5, 2), 14, C.Muted, Enum.TextXAlignment.Center)
+        local v1, u104 = UI.Bar(u35, "Progress", UDim2.new(0.8, 0, 0, 6), UDim2.new(0.5, 0, 0.5, 34), C.Amber)
+        v1.AnchorPoint = Vector2.new(0.5, 0)
+        local UISizeConstraint = Instance.new("UISizeConstraint")
+        UISizeConstraint.MaxSize = Vector2.new(420, 6)
+        UISizeConstraint.Parent = v1
+        u63.ZIndex = 91
+        u84.ZIndex = 91
+        v1.ZIndex = 91
+        u104.ZIndex = 92
+        local u120 = 0
+
+        local function show()
+            -- Line: 37
+            -- upvalues: u120 (ref), u35 (val), ScreenGui (val), u63 (val), u84 (val), u104 (val), a2 (val)
+            -- upvalues: ReplicatedStorage (upval), ContentProvider (upval), TweenService (upval)
+            u120 = u120 + 1
+            local u61 = u120
+            local v1 = u35
+            local v2 = ScreenGui
+            u35.BackgroundTransparency = 0
+            v1.Visible = true
+            v2.Enabled = true
+            u63.TextTransparency = 0
+            u84.TextTransparency = 0
+            u104.Size = UDim2.fromScale(0, 1)
+            local v3 = os.clock()
+            local u20 = 0
+            local u21 = 1
+            local u63_2 = false
+
+            task.spawn(function()
+                -- Line: 45
+                -- upvalues: a2 (upval), ReplicatedStorage (upval), u21 (ref), u120 (upval), u61 (val)
+                -- upvalues: ContentProvider (upval), u20 (ref), u63_2 (ref)
+                local v1 = a2()
+                local u97 = {}
+                local v2 = {
+                    v1 and v1.model,
+                    ReplicatedStorage:FindFirstChild("Assets")
+                        and ReplicatedStorage.Assets:FindFirstChild("Vehicles"),
+                    (ReplicatedStorage.Assets:FindFirstChild("Units")),
+                }
+                local v3 = nil
+                local v4 = nil
+
+                for i, j in v2, v3, v4 do
+                    if j then
+                        for k, n in j:GetDescendants() do
+                            if n:IsA("MeshPart")
+                                or n:IsA("Decal")
+                                or n:IsA("Texture")
+                                or n:IsA("SpecialMesh") then
+                                table.insert(u97, n)
+                            end
+                        end
+                    end
+                end
+
+                u21 = math.max(#u97, 1)
+                v2 = #u97
+
+                for m = 1, v2, 40 do
+                    if u120 ~= u61 then
+                        return
+                    end
+
+                    pcall(function() -- Line: 54; upvalues: ContentProvider (upval), u97 (val), m (val)
+                        ContentProvider:PreloadAsync(
+                            (table.move(
+                                u97,
+                                m,
+                                math.min(m + 39, #u97),
+                                1,
+                                {}
+                            ))
+                        )
+                    end)
+
+                    u20 = math.min(m + 39, #u97)
+                end
+
+                u63_2 = true
+            end)
+
+            while u120 == u61 do
+                if not (os.clock() - v3 < 9) then
+                    break
+                end
+
+                if u63_2 and 1.4 < os.clock() - v3 then
+                    break
+                end
+
+                u104.Size = UDim2.fromScale(math.clamp(u20 / u21, 0, 1), 1)
+                u84.Text = ("Loading the task force   %d / %d"):format(u20, u21)
+
+                task.wait(0.1)
+            end
+
+            if u120 ~= u61 then
+                return
+            end
+
+            u104.Size = UDim2.fromScale(1, 1)
+            TweenService:Create(
+                u35,
+                TweenInfo.new(0.5),
+                {BackgroundTransparency = 1}
+            ):Play()
+
+            TweenService:Create(
+                u63,
+                TweenInfo.new(0.4),
+                {TextTransparency = 1}
+            ):Play()
+
+            TweenService:Create(
+                u84,
+                TweenInfo.new(0.4),
+                {TextTransparency = 1}
+            ):Play()
+
+            task.delay(
+                0.55,
+                function() -- Line: 69; upvalues: u120 (upval), u61 (val), u35 (upval), ScreenGui (upval)
+                    if u120 == u61 then
+                        u35.Visible = false
+                        ScreenGui.Enabled = false
+                    end
+                end
+            )
+        end
+
+        ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(function()
+            -- Line: 72
+            -- upvalues: LocalPlayer (val), show (val)
+            if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+                task.spawn(show)
+            end
+        end)
+
+        if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+            task.spawn(show)
+        end
+    end,
+}

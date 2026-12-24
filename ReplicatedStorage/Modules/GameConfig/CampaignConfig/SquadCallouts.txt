@@ -1,0 +1,61 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.CampaignConfig.SquadCallouts
+-- Decompile time: 0.32 ms
+
+return {
+    WeaponsFree = {
+        Speaker = "SQUAD LEADER",
+        Text = "Weapons free! Light 'em up!",
+        Voice = "rbxassetid://98644621546682",
+        Priority = "Low",
+        Cooldown = 60,
+    },
+    ManDown = {
+        Speaker = "SQUAD LEADER",
+        Text = "Man down! I need a medic!",
+        Voice = "rbxassetid://78213533677151",
+        Priority = "Low",
+        Cooldown = 15,
+    },
+    LowAmmo = {
+        Speaker = "SQUAD LEADER",
+        Text = "Low on ammo, we need resupply!",
+        Voice = "rbxassetid://114945994096751",
+        Priority = "Low",
+        Cooldown = 90,
+    },
+    BehindTank = {
+        Speaker = "SQUAD LEADER",
+        Text = "Get behind the tank and push forward!",
+        Voice = "rbxassetid://84657762598879",
+        Priority = "Low",
+        Cooldown = 90,
+    },
+    AreaClear = {
+        Speaker = "SQUAD LEADER",
+        Text = "Area clear. Nice work, Marines.",
+        Voice = "rbxassetid://88797705403409",
+        Priority = "Low",
+        Cooldown = 30,
+    },
+    SectorSecured = {
+        Speaker = "SQUAD LEADER",
+        Text = "Sector secured. Commander, awaiting orders.",
+        Voice = "rbxassetid://98613863764352",
+        Priority = "Low",
+        Cooldown = 20,
+    },
+    HQAttacked = {
+        Speaker = "SQUAD LEADER",
+        Text = "HQ is under attack! Fall back and defend the base!",
+        Voice = "rbxassetid://129150897018824",
+        Priority = "Low",
+        Cooldown = 60,
+    },
+    FallingBack = {
+        Speaker = "SQUAD LEADER",
+        Text = "We're being overrun, falling back!",
+        Voice = "rbxassetid://103508770632075",
+        Priority = "Low",
+        Cooldown = 30,
+    },
+}

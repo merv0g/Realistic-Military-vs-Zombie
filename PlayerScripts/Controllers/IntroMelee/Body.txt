@@ -1,0 +1,399 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroMelee.Body
+-- Decompile time: 14.71 ms
+
+local u0 = {}
+local new = CFrame.new
+local Angles = CFrame.Angles
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local u18 = nil
+
+function u0.FX() -- Line: 17; upvalues: u18 (ref)
+    if u18 == nil then
+        local ZombieFX = script.Parent.Parent:FindFirstChild("ZombieFX")
+
+        if ZombieFX then
+            local success, err = pcall(require, ZombieFX)
+            u18 = if not success then false else err
+        end
+    end
+
+    return u18 or nil
+end
+
+local u20 = {
+    "lean",
+    "twist",
+    "roll",
+    "nod",
+    "hy",
+    "tilt",
+    "aL",
+    "aR",
+    "aLz",
+    "aRz",
+    "lL",
+    "lR",
+    "lLz",
+    "lRz",
+    "bob",
+}
+
+function u0.Gait(a1, a2, a3, a4, a5) -- Line: 26; types: a1: string, a2: number, a3: number, a4: number, a5: number
+    local v1, v2
+    local v3 = math.sin(a2)
+    local v4 = math.cos(a2)
+    local v5 = {
+        lean = -0.12,
+        roll = 0,
+        nod = 0.1,
+        aL = 1.4,
+        aR = 1.4,
+        aLz = -0.05,
+        aRz = 0.05,
+        lLz = 0,
+        lRz = 0,
+        twist = v3 * 0.1 * a3,
+        hy = math.sin(a4 * 0.5 + a5) * 0.35,
+        tilt = math.sin(a4 * 1.1 + a5) * 0.15 + 0.15,
+    }
+    local v6 = 0.45
+    local v7 = 0.08
+
+    if a1 == "Runner" then
+        v6 = 0.95
+        v7 = 0.2
+        v5.lean = a3 * -0.5 - 0.15
+        v1 = v3 * a3 + 0.35
+        v2 = 0.35 - v3 * a3
+        v5.aL = v1
+        v5.aR = v2
+        v5.aLz = -0.12
+        v5.aRz = 0.12
+    elseif a1 ~= "Brute" then
+        v1 = math.sin(a4 * 1.7 + a5) * 0.18 + 1.35
+        v2 = (math.sin(a4 * 2.3 + a5 + 1)) * 0.15 + 1.45
+        v5.aL = v1
+        v5.aR = v2
+        v5.roll = math.sin(a2 + 0.6) * 0.12 * a3
+            + math.sin(a4 * 0.7 + a5) * 0.05
+
+        if math.floor(a5 * 13) % 3 == 1 then
+            v5.lean = v5.lean - 0.36
+            v5.nod = -0.2
+        end
+    else
+        v6 = 0.4
+        v7 = 0.22
+        v5.roll = -v3 * 0.14 * a3
+        v1 = 0.45 - v3 * 0.45 * a3
+        v2 = v3 * 0.45 * a3 + 0.45
+        v5.aL = v1
+        v5.aR = v2
+        v5.aLz = -0.35
+        v5.aRz = 0.35
+    end
+
+    v1 = -v3 * v6 * a3
+    local v8 = v3 * v6 * a3
+    v2 = v8 * (if a1 ~= "Walker" then 1 else 0.6)
+    v5.lL = v1
+    v5.lR = v2
+    v5.bob = math.abs(v4) * v7 * a3
+
+    return v5
+end
+
+function u0.Mix(a1, a2, a3) -- Line: 47; upvalues: u20 (val); types: a3: number
+    local v1, v2
+    local v3 = math.clamp(a3, 0, 1)
+    local v4 = {}
+
+    for i, j in u20 do
+        v1 = a1[j] or 0
+        v2 = a2[j] or 0
+        v4[j] = v1 + (v2 - (a1[j] or 0)) * v3
+    end
+
+    local reachL = if not (v3 > 0.5) then a1.reachL else a2.reachL
+    local reachR = if not (v3 > 0.5) then a1.reachR else a2.reachR
+    v4.reachL = reachL
+    v4.reachR = reachR
+
+    return v4
+end
+
+local function aim(a1, a2, a3) -- Line: 56; types: a1: userdata, a2: vector, a3: vector
+    local v1 = a1:VectorToObjectSpace(a3 - a1 * a2)
+
+    if v1.Magnitude < 0.05 then
+        return 1.5, 0
+    end
+
+    local Unit = v1.Unit
+
+    return (math.atan2(-Unit.Z, -Unit.Y)), (math.asin((math.clamp(Unit.X, -1, 1))))
+end
+
+function u0.Pose(a1, a2, a3, a4, a5)
+    -- Line: 63
+    -- upvalues: u18 (ref), GamePause (val), new (val), Angles (val)
+    -- types: a2: userdata, a4: table, a5: table
+    local v1, v2, v3, v4, v5, v6, v7, v8, v9, v10
+
+    if a1.burnT and u18 then
+        local err, success
+        success, err, v8, v9, v10, v1, v2, v3 = pcall(u18.Flail, a1, GamePause.Now(), a1.burnSeed or 0, a3.lean or 0, a3.roll or 0, a3.nod or 0, a3.aL or 1.4, a3.aR or 1.4, a3.aRz or 0, (Vector3.new(0, 0, 0)))
+
+        if success and err then
+            a3 = table.clone(a3)
+
+            if typeof(v3) == "Vector3" then
+                a2 = a2 + v3
+            end
+
+            v4 = -v2
+            a3.lean = err
+            a3.roll = v8
+            a3.nod = v9
+            a3.aL = v10
+            a3.aR = v1
+            a3.aRz = v2
+            a3.aLz = v4
+            a3.reachL = nil
+            a3.reachR = nil
+        end
+    end
+
+    if a1.panic then
+        a3 = table.clone(a3)
+        local v11 = GamePause.Now()
+        v7 = (a1.burnSeed or 0) * 3.7
+        v8 = math.sin(v11 * 13 + v7) * 0.45 + 2.75
+        v9 = (math.sin(v11 * 11.5 + v7 + 2)) * 0.45 + 2.75
+        a3.aL = v8
+        a3.aR = v9
+        v8 = -0.3 - math.sin(v11 * 9 + v7) * 0.2
+        v9 = (math.sin(v11 * 8 + v7)) * 0.2 + 0.3
+        a3.aLz = v8
+        a3.aRz = v9
+    end
+
+    local s = a1.s
+    v7 = a2 * new(0, (a3.bob or 0) * s, 0)
+    v8 = 2 * s
+    v9 = #a4
+    v10 = v9 + 1
+    v1 = v9 + 1
+    v2 = a1.parts[1]
+    v3 = v7 * new(-0.5 * s, v8, 0) * Angles(a3.lL or 0, 0, a3.lLz or 0)
+        * (new(0, -s, 0))
+    a4[v10] = v2
+    a5[v1] = v3
+    v10 = v9 + 2
+    v1 = v9 + 2
+    v2 = a1.parts[2]
+    v3 = v7 * new(0.5 * s, v8, 0) * Angles(a3.lR or 0, 0, a3.lRz or 0)
+        * (new(0, -s, 0))
+    a4[v10] = v2
+    a5[v1] = v3
+    v10 = v7 * new(0, v8, 0)
+        * Angles(a3.lean or 0, a3.twist or 0, a3.roll or 0)
+    v1 = v9 + 3
+    v2 = v9 + 3
+    v3 = a1.parts[3]
+    v4 = v10 * (new(0, s, 0))
+    a4[v1] = v3
+    a5[v2] = v4
+    v1 = v9 + 4
+    v2 = v9 + 4
+    v3 = a1.parts[4]
+    v4 = v10 * new(0, 2 * s, 0)
+        * Angles(a3.nod or 0, a3.hy or 0, a3.tilt or 0)
+        * (new(0, 0.6 * s, 0))
+    a4[v1] = v3
+    a5[v2] = v4
+    v1 = Vector3.new(-1.42 * s, 1.85 * s, 0)
+    v2 = Vector3.new(1.42 * s, 1.85 * s, 0)
+    v3 = a3.aL or 1.4
+    v4 = a3.aLz or 0
+    local v12 = a3.aR or 1.4
+    local v13 = a3.aRz or 0
+
+    if a3.reachL then
+        v8 = v10:VectorToObjectSpace(a3.reachL - v10 * v1)
+
+        if not (v8.Magnitude < 0.05) then
+            local Unit = v8.Unit
+            v5 = math.atan2(-Unit.Z, -Unit.Y)
+            v6 = math.asin((math.clamp(Unit.X, -1, 1)))
+        else
+            v5 = 1.5
+            v6 = 0
+        end
+
+        v3 = v5
+        v4 = v6
+    end
+
+    if a3.reachR then
+        v7 = v10:VectorToObjectSpace(a3.reachR - v10 * v2)
+
+        if not (v7.Magnitude < 0.05) then
+            local Unit_2 = v7.Unit
+            v5 = math.atan2(-Unit_2.Z, -Unit_2.Y)
+            v6 = math.asin((math.clamp(Unit_2.X, -1, 1)))
+        else
+            v5 = 1.5
+            v6 = 0
+        end
+
+        v12 = v5
+        v13 = v6
+    end
+
+    v5 = v9 + 5
+    v6 = v9 + 5
+    local v14 = a1.parts[5]
+    local v15 = v10 * new(v1) * Angles(v3, 0, v4) * (new(0, -0.9 * s, 0))
+    a4[v5] = v14
+    a5[v6] = v15
+    v5 = v9 + 6
+    v6 = v9 + 6
+    v14 = a1.parts[6]
+    v15 = v10 * new(v2) * Angles(v12, 0, v13) * (new(0, -0.9 * s, 0))
+    a4[v5] = v14
+    a5[v6] = v15
+
+    if a1.extra and workspace:GetAttribute("ZombieExtras") ~= "off" then
+        local part, v16, v17, v18
+
+        for i, j in a1.extra do
+            v16 = v9 + 6 + i
+            v17 = v9 + 6 + i
+            part = j.part
+            v18 = a5[v9 + j.host] * j.offset
+            a4[v16] = part
+            a5[v17] = v18
+        end
+    end
+end
+
+local function splay(a1, a2) -- Line: 99; types: a1: number, a2: boolean
+    local v1 = a1 * 7.7 % 1
+    return {
+        tilt = 0.3,
+        lLz = -0.28,
+        bob = 0,
+        lean = if not a2 then -0.1 else 0.12,
+        twist = (v1 - 0.5) * 0.5,
+        roll = (v1 - 0.5) * 0.3,
+        nod = if not a2 then -0.2 else 0.5,
+        hy = (v1 - 0.5) * 2.2,
+        aL = v1 * 0.6 + 2.6,
+        aR = v1 * 1.1 + 0.4,
+        aLz = -0.9 - v1 * 0.5,
+        aRz = v1 * 0.8 + 0.35,
+        lL = 0.15 - v1 * 0.3,
+        lR = v1 * 0.5 + -0.2,
+        lRz = v1 * 0.2 + 0.22,
+    }
+end
+
+local function flail(a1, a2) -- Line: 106; types: a1: number, a2: number
+    return {
+        lean = 0.35,
+        nod = 0.6,
+        hy = 0.4,
+        tilt = 0.4,
+        lLz = -0.25,
+        lRz = 0.25,
+        bob = 0,
+        twist = math.sin(a1 * 9 + a2) * 0.4,
+        roll = math.sin(a1 * 7 + a2 * 3) * 0.3,
+        aL = math.sin(a1 * 13 + a2) * 0.7 + 2.4,
+        aR = math.sin(a1 * 11 + a2 * 2) * 0.8 + 2,
+        aLz = math.sin(a1 * 10) * 0.3 + -0.9,
+        aRz = math.sin(a1 * 12 + 1) * 0.3 + 0.9,
+        lL = math.sin(a1 * 11 + a2) * 0.6,
+        lR = -math.sin(a1 * 9 + a2) * 0.6,
+    }
+end
+
+function u0.Fall(a1, a2)
+    -- Line: 114
+    -- upvalues: Angles (val), u0 (val), flail (val), new (val), splay (val)
+    -- types: a2: number
+    local v1, v2, v3, v4, v5, v6
+    local s = a1.s
+    local seed = a1.seed
+    local v7 = math.max(a2 - a1.t0, 0)
+    local v8 = Angles(0, a1.yaw, 0)
+    local dir = a1.dir
+    local v9 = Vector3.new(0, 1, 0):Cross(dir)
+    local Unit = if not (0.001 < v9.Magnitude) then Vector3.new(1, 0, 0) else v9.Unit
+    local v10 = 0 < v8:VectorToObjectSpace(dir).Z
+
+    if a1.kind ~= "throw" then
+        v2 = if a1.kind ~= "crumple" then 0.55 else 0.75
+        local v11 = if a1.kind ~= "crumple" then 0 else math.min(1, v7 / 0.25) * 0.9 * s
+        v3 = math.clamp((v7 - (if a1.kind ~= "crumple" then 0 else 0.2)) / (v2 - (if a1.kind ~= "crumple" then 0 else 0.2)), 0, 1)
+        v4 = (a1.vh or 2) * 0.35 * (1 - math.exp(-v7 * 3))
+        v1 = 1.5707963267948966 * v3 * v3
+
+        if v2 < v7 then
+            v1 = 1.5707963267948966
+                + math.exp(-(v7 - v2) * 7) * 0.18 * math.sin((v7 - v2) * 18)
+        end
+
+        v5 = a1.pos + dir * v4
+        v6 = (new(v5.X, (a1.ground(v5)) - v11 * (1 - v3) + 0.5 * s * math.sin((math.min(v1, 1.5707963267948966))), v5.Z))
+            * CFrame.fromAxisAngle(Unit, v1)
+            * v8
+        v5 = u0.Mix(a1.from or u0.Gait("Walker", 0, 0, a2, seed), splay(seed, v10), (math.min(1, v7 / (v2 + 0.35))))
+
+        if a1.kind == "crumple" then
+            v5.lean = (v5.lean or 0) - (1 - v3) * 0.6
+        end
+
+        return v6, v5
+    end
+
+    local vy = a1.vy
+    local vh = a1.vh
+    v4 = 2 * s + (a1.h or 0)
+    v5 = 0.55 * s
+    local v12 = (vy + math.sqrt(vy * vy + 140 * (v4 - v5))) / 70
+    local v13 = 1.5707963267948966 + (if not (vy > 20) then 0 else 1) * 2 * 3.141592653589793
+    v6 = math.min(v7, v12)
+    local v14 = vh * v6
+    local v15 = v14
+        + (if not (v12 < v7) then 0 else vh * 0.18 * (1 - math.exp(-(v7 - v12) * 5)))
+    v3 = if not (v7 < v12) then
+        v5
+            + 0.9 * s
+                * math.max(0, (math.sin(3.141592653589793 * (math.min((v7 - v12) / 0.3, 1)))))
+                * math.exp(-(v7 - v12) * 3)
+    else
+        v4 + vy * v7 - v7 * 70 * v7 / 2
+    v5 = a1.pos + dir * v15
+    local v16 = Vector3.new(v5.X, a1.ground(v5) + v3, v5.Z)
+    v1 = if not (v7 < v12) then
+        v13 + math.exp(-(v7 - v12) * 6) * 0.35 * math.sin((v7 - v12) * 15)
+    else
+        v13 * (v6 / v12)
+    local v17 = if not a1.from then
+        flail(v7, seed)
+    else
+        u0.Mix(a1.from, flail(v7, seed), (math.min(1, v7 / 0.12)))
+    local v18 = (new(v16)) * CFrame.fromAxisAngle(Unit, v1) * v8 * new(0, -2 * s, 0)
+    v16 = splay(seed, v10)
+    v2 = v18
+
+    if v7 < v12 then
+        return v2, v17
+    end
+
+    return v2, (u0.Mix(flail(v12, seed), v16, 1 - math.exp(-(v7 - v12) * 7)))
+end
+
+return u0

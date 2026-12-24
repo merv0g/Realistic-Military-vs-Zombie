@@ -1,0 +1,688 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionCine.Showcase.Shot
+-- Decompile time: 24.18 ms
+
+local u0 = {}
+u0.__index = u0
+
+local function ramp(a1, a2, a3) -- Line: 16; types: a1: number, a2: number, a3: number
+    return (math.clamp((a1 - a2) / (a3 - a2), 0, 1))
+end
+
+local function smooth(a1) -- Line: 17; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function out3(a1) -- Line: 18; types: a1: number
+    return 1 - (1 - math.clamp(a1, 0, 1)) ^ 3
+end
+
+function u0.New(a1, a2, a3) -- Line: 20; upvalues: u0 (val); types: a1: string, a2: string
+    local CommandBaseLobby = workspace:FindFirstChild("CommandBaseLobby")
+    local Outside = CommandBaseLobby and CommandBaseLobby:FindFirstChild("Outside")
+    local Elevator = Outside and Outside:FindFirstChild("Elevator")
+
+    if Outside and Elevator and Elevator:IsA("BasePart") then
+        local Position_2, v1, v2, v3
+        local v4 = false
+
+        if a1 == "B2" then
+            v4 = a2 == "fly"
+        end
+
+        if a1 == "AC130U" then
+            v3 = a2 == "fly"
+        else
+            v3 = false
+
+            if a1 == "AC130J" then
+                v3 = a2 == "fly"
+            end
+        end
+
+        local B2FLY = v4 and a3.Vehicle("B2FLY") or a3.Vehicle(a1)
+
+        if not B2FLY then
+            return nil
+        end
+
+        local ExtentsSize = B2FLY:GetExtentsSize()
+        local v5 = true
+
+        if a2 ~= "fly" then
+            v5 = a2 == "helo"
+        end
+
+        local v6 = if not v5 then
+            math.min(1, (Elevator.Size.X - 4) / math.max(ExtentsSize.X, 1), (Elevator.Size.Z - 8) / (math.max(ExtentsSize.Z, 1)))
+        else
+            1
+
+        if v6 < 0.999 then
+            B2FLY:ScaleTo((B2FLY:GetScale()) * v6)
+        end
+
+        v6 = Elevator.Position + Vector3.new(0, Elevator.Size.Y / 2, 0)
+        a3.Place(B2FLY, (CFrame.new(v6)) * CFrame.Angles(0, 3.141592653589793, 0))
+
+        if not v4 then
+            if v3 then
+                Position_2 = B2FLY:GetBoundingBox().Position
+                B2FLY:PivotTo((CFrame.new(Position_2)) * CFrame.Angles(0, 1.5707963267948966, 0) * CFrame.new(-Position_2) * (B2FLY:GetPivot()))
+            end
+        elseif B2FLY.Name == "Unit_B2FLY" or v3 then
+            Position_2 = B2FLY:GetBoundingBox().Position
+            B2FLY:PivotTo((CFrame.new(Position_2)) * CFrame.Angles(0, 1.5707963267948966, 0) * CFrame.new(-Position_2) * (B2FLY:GetPivot()))
+        end
+
+        B2FLY.Name = "UnitShowcase_" .. a1
+        local BoundingBox, BoundingBox_2 = B2FLY:GetBoundingBox()
+
+        if not v4 then
+            if v3 then
+                BoundingBox_2 = Vector3.new(BoundingBox_2.Z, BoundingBox_2.Y, BoundingBox_2.X)
+            end
+        elseif B2FLY.Name == "Unit_B2FLY" or v3 then
+            BoundingBox_2 = Vector3.new(BoundingBox_2.Z, BoundingBox_2.Y, BoundingBox_2.X)
+        end
+
+        local v7 = {
+            m = B2FLY,
+            kind = a2,
+            pivot = B2FLY:GetPivot(),
+            center = BoundingBox.Position,
+            size = BoundingBox_2,
+            hidden = {},
+            props = {},
+            extra = {},
+        }
+        v3 = setmetatable(v7, u0)
+
+        if v5 then
+            local v8 = Outside:FindFirstChild("HullSide")
+            local FlightDeckEdge = Outside:FindFirstChild("FlightDeckEdge")
+            local v9 = if not v8 or not v8:IsA("BasePart") then
+                1
+            else
+                if not (Elevator.Position.X < v8.Position.X) then 1 else -1
+            v8 = if not FlightDeckEdge then
+                v6.Y + 32
+            else
+                if not FlightDeckEdge:IsA("BasePart") then
+                    v6.Y + 32
+                else
+                    FlightDeckEdge.Position.Y + FlightDeckEdge.Size.Y / 2
+            v2 = if a2 ~= "helo" then 340 else 170
+            v3.ob = v9
+            v3.len = v2
+            v3.off = Vector3.new(v9 * (Elevator.Size.X / 2 + 26 + BoundingBox_2.X / 2), v8 - v6.Y + 12 + BoundingBox_2.Y / 2, 0)
+            v3.eye = v6 + Vector3.new(v9 * (Elevator.Size.X / 2 - 4), 5.5, 0)
+            v1 = a1
+        elseif a2 == "land" then
+            v1 = a1
+        else
+            local CFrame_2, X_5, X_6, v10, v11, v12, v13, v14, v15, v16
+
+            for i, j in {"Elevator", "ElevatorSide"} do
+                v4 = Outside:FindFirstChild(j)
+
+                if v4 and v4:IsA("BasePart") then
+                    v10 = v4:Clone()
+                    v10:ClearAllChildren()
+
+                    v10.Name = "UnitShowcaseLift"
+                    v10.Anchored = true
+                    v10.CanCollide = false
+                    v10.CanQuery = false
+                    v10.CanTouch = false
+                    v10.Parent = workspace
+
+                    table.insert(
+                        v3.props,
+                        {part = v10, cf = v4.CFrame}
+                    )
+
+                    v3.hidden[v4] = v4.LocalTransparencyModifier
+                    v4.LocalTransparencyModifier = 1
+                end
+            end
+
+            local CarrierShell = CommandBaseLobby and CommandBaseLobby:FindFirstChild("CarrierShell")
+            local FlightDeck = CarrierShell and CarrierShell:FindFirstChild("FlightDeck")
+            v2 = Elevator.Position.X - Elevator.Size.X / 2
+            local v17 = Elevator.Position.Z - Elevator.Size.Z / 2
+            local v18 = Elevator.Position.Z + Elevator.Size.Z / 2
+            v10 = if not FlightDeck then {} else FlightDeck:GetChildren()
+            local v19 = nil
+            local v20 = nil
+            v1 = a1
+
+            for k, n in v10, v19, v20 do
+                CFrame_2 = if not n:IsA("BasePart") then nil else n.CFrame
+
+                if CFrame_2
+                    and v17 < CFrame_2.Z
+                    and CFrame_2.Z < v18
+                    and Elevator.Position.Y < CFrame_2.Y
+                    and 0.5 < (math.abs(CFrame_2.RightVector.X)) then
+                    X_5 = n.Size.X
+                    X_6 = CFrame_2.RightVector.X
+                    v11 = (v2 - 0.3 - CFrame_2.X) / X_6
+                    v12 = if not (X_6 > 0) then math.max(v11, -X_5 / 2) else -X_5 / 2
+                    v13 = if not (X_6 > 0) then X_5 / 2 else math.min(v11, X_5 / 2)
+
+                    if 0.2 < v13 - v12 then
+                        v14 = n:Clone()
+                        v14:ClearAllChildren()
+
+                        v15 = Vector3.new(v13 - v12, n.Size.Y, n.Size.Z)
+                        v16 = CFrame_2 * CFrame.new((v12 + v13) / 2, 0, 0)
+                        v14.Name = "UnitShowcaseDeck"
+                        v14.Size = v15
+                        v14.CFrame = v16
+                        v14.Anchored = true
+                        v14.CanCollide = false
+                        v14.CanQuery = false
+                        v14.CanTouch = false
+                        v14.Parent = workspace
+
+                        table.insert(v3.extra, v14)
+                    end
+
+                    if if not (X_6 > 0) then -X_5 / 2 < v11 else v11 < X_5 / 2 then
+                        v3.hidden[n] = n.LocalTransparencyModifier
+                        n.LocalTransparencyModifier = 1
+                    end
+                end
+            end
+        end
+
+        B2FLY.Parent = workspace
+
+        if v5 then
+            v3.dur = 7
+            v3:Rig(v1)
+        end
+
+        v3:Step(0)
+
+        return v3
+    end
+
+    return nil
+end
+
+local u5 = {sat = -0.22, con = 0.18, bri = -0.05, bloom = 0.9}
+u5.tint = Color3.fromRGB(236, 212, 192)
+
+local function hand(a1, a2) -- Line: 92; types: a1: number, a2: number
+    local v1 = a2 * 0.004
+    return CFrame.Angles(v1 * ((math.sin(a1 * 1.7)) + math.sin(a1 * 4.3 + 1) * 0.5), v1 * ((math.sin(a1 * 1.3 + 2)) + math.sin(a1 * 3.7) * 0.4), 0)
+end
+
+function u0:Rig(a2) -- Line: 97; types: self: table, a2: string
+    local Part1, rotors_3, v1, v2, v3, v4, v5, v6, v7
+    local m = self.m
+    local u423 = {}
+
+    local function link(a1, a2) -- Line: 99; upvalues: u423 (val)
+        if a1 and a2 then
+            local v1 = u423[a1] or {}
+            u423[a1] = v1
+
+            table.insert(u423[a1], a2)
+
+            v1 = u423[a2] or {}
+            u423[a2] = v1
+
+            table.insert(u423[a2], a1)
+        end
+    end
+
+    local v8, v9 = self, a2
+
+    for i, j in m:GetDescendants() do
+        if j:IsA("Weld") or j:IsA("WeldConstraint") then
+            if not j.Name:find("RotorMotor") then
+                link(j.Part0, j.Part1)
+            end
+        elseif j:IsA("Motor6D") and not j.Name:find("RotorMotor") then
+            link(j.Part0, j.Part1)
+        end
+    end
+
+    v8.rotors = {}
+
+    for k, n in m:GetDescendants() do
+        v7 = false
+
+        if n.Name == "PropWeld" then
+            v7 = n:IsA("Weld")
+        end
+
+        if v7 then
+            if n.Part0 and n.Part1 then
+                Part1 = n.Part1
+                v1 = {[n.Part0] = true}
+                v2 = {}
+                v3 = {Part1}
+                v1[Part1] = true
+
+                while #v3 > 0 do
+                    if not (#v2 < 80) then
+                        break
+                    end
+
+                    v4 = table.remove(v3)
+                    table.insert(
+                        v2,
+                        {p = v4, rel = Part1.CFrame:ToObjectSpace(v4.CFrame)}
+                    )
+
+                    for m2, i5 in u423[v4] or {} do
+                        if not v1[i5] then
+                            v1[i5] = true
+                            table.insert(v3, i5)
+                        end
+                    end
+                end
+
+                if #v2 < 80 then
+                    rotors_3 = v8.rotors
+                    v5 = {
+                        j = n,
+                        list = v2,
+                        prop = v7,
+                        tail = n.Name:sub(1, 4) == "Tail",
+                        sign = if not n.Name:find("Rear") then 1 else -1,
+                    }
+                    v6 = not v7
+
+                    if v6 then
+                        v6 = false
+
+                        if n.Name:sub(1, 4) ~= "Tail" then
+                            v6 = 0.7
+                                < (math.abs((n.Part0.CFrame * n.C0).UpVector.Y))
+                        end
+                    end
+
+                    v5.y = v6
+                    table.insert(rotors_3, v5)
+                end
+            end
+        elseif n:IsA("Motor6D") and n.Name:find("RotorMotor") and n.Part0 and n.Part1 then
+            Part1 = n.Part1
+            v1 = {[n.Part0] = true}
+            v2 = {}
+            v3 = {Part1}
+            v1[Part1] = true
+
+            while #v3 > 0 do
+                if not (#v2 < 80) then
+                    break
+                end
+
+                v4 = table.remove(v3)
+                table.insert(
+                    v2,
+                    {p = v4, rel = Part1.CFrame:ToObjectSpace(v4.CFrame)}
+                )
+
+                for i6, i7 in u423[v4] or {} do
+                    if not v1[i7] then
+                        v1[i7] = true
+                        table.insert(v3, i7)
+                    end
+                end
+            end
+
+            if #v2 < 80 then
+                rotors_3 = v8.rotors
+                v5 = {
+                    j = n,
+                    list = v2,
+                    prop = v7,
+                    tail = n.Name:sub(1, 4) == "Tail",
+                    sign = if not n.Name:find("Rear") then 1 else -1,
+                }
+                v6 = not v7
+
+                if v6 then
+                    v6 = false
+
+                    if n.Name:sub(1, 4) ~= "Tail" then
+                        v6 = 0.7 < (math.abs((n.Part0.CFrame * n.C0).UpVector.Y))
+                    end
+                end
+
+                v5.y = v6
+                table.insert(rotors_3, v5)
+            end
+        end
+    end
+
+    local v10 = false
+    local v11 = nil
+    local v12 = nil
+
+    for i8, i9 in v8.rotors, v11, v12 do
+        v10 = v10 or i9.y
+    end
+
+    v12 = nil
+
+    for i10, i11 in v8.rotors, nil, v12 do
+        i11.v = v10
+    end
+
+    if v8.kind == "fly" then
+        for i12, i13 in m:GetDescendants() do
+            if i13:IsA("Model") then
+                v10 = true
+
+                if i13.Name ~= "Gear" then
+                    v10 = i13.Name == "Doors"
+                end
+            else
+                v10 = i13:IsA("Folder")
+
+                if v10 then
+                    v10 = true
+
+                    if i13.Name ~= "Gear" then
+                        v10 = i13.Name == "Doors"
+                    end
+                end
+            end
+
+            if v10 then
+                for i14, i15 in i13:GetDescendants() do
+                    if i15:IsA("BasePart") then
+                        i15.LocalTransparencyModifier = 1
+                    end
+                end
+            end
+
+            if i13:IsA("BasePart") then
+                if i13.Name:find("Gear") or i13.Name:find("Wheel") then
+                    i13.LocalTransparencyModifier = 1
+                end
+            end
+        end
+    elseif v9 == "MV22" then
+        for i16, i17 in m:GetDescendants() do
+            if i17:IsA("Model") then
+                v10 = true
+
+                if i17.Name ~= "Gear" then
+                    v10 = i17.Name == "Doors"
+                end
+            else
+                v10 = i17:IsA("Folder")
+
+                if v10 then
+                    v10 = true
+
+                    if i17.Name ~= "Gear" then
+                        v10 = i17.Name == "Doors"
+                    end
+                end
+            end
+
+            if v10 then
+                for i18, i19 in i17:GetDescendants() do
+                    if i19:IsA("BasePart") then
+                        i19.LocalTransparencyModifier = 1
+                    end
+                end
+            end
+
+            if i17:IsA("BasePart") then
+                if i17.Name:find("Gear") or i17.Name:find("Wheel") then
+                    i17.LocalTransparencyModifier = 1
+                end
+            end
+        end
+    end
+
+    local Sounds = (game:GetService("SoundService")):FindFirstChild("Sounds")
+    local v13 = Sounds
+        and Sounds:FindFirstChild(if v8.kind ~= "helo" then if v9 ~= "A10C" then "JetEngineF35" else "JetEngineA10" else "HeliRotor")
+    local PrimaryPart = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart", true)
+
+    if v13 and v13:IsA("Sound") and PrimaryPart then
+        local v14 = v13:Clone()
+        local InverseTapered = Enum.RollOffMode.InverseTapered
+        v14.Name = "ShowcasePass"
+        v14.Looped = true
+        v14.RollOffMode = InverseTapered
+        v14.RollOffMinDistance = 30
+        v14.RollOffMaxDistance = 900
+        v14.Volume = 0
+        v14.Parent = PrimaryPart
+        v14.TimePosition = (math.random()) * math.max(0, v14.TimeLength - 8)
+
+        v14:Play()
+
+        v12 = v13.Volume * 1.2
+        v8.snd = v14
+        v8.vol = v12
+        v8.last = nil
+    end
+
+    local success, err = pcall(function() -- Line: 138
+        return (require((script.Parent.Parent:WaitForChild("DefenseWin")):WaitForChild("Shots")))
+    end)
+
+    if success then
+        v8.lens = err.Lens()
+    end
+end
+
+function u0:Spin(a2) -- Line: 142; types: self: table, a2: number
+    local v1, v2
+    local v3 = {}
+    local v4 = {}
+    local rotors = self.rotors or {}
+    local v5 = nil
+    local v6 = nil
+    local v7 = a2
+
+    for i, j in rotors, v5, v6 do
+        v2 = if j.prop then
+            CFrame.Angles(v7 * 24, 0, 0)
+        else
+            if j.y then
+                CFrame.Angles(0, v7 * 26, 0)
+            else
+                if not j.tail then
+                    CFrame.Angles(v7 * 26.4 * j.sign, 0, 0)
+                else
+                    CFrame.Angles(v7 * (if not j.v then 44 else 70), 0, 0)
+        v1 = j.j.Part0.CFrame * j.j.C0 * v2 * j.j.C1:Inverse()
+
+        for k, n in j.list do
+            table.insert(v3, n.p)
+            table.insert(v4, v1 * n.rel)
+        end
+    end
+
+    if #v3 > 0 then
+        workspace:BulkMoveTo(v3, v4, Enum.BulkMoveMode.FireCFrameChanged)
+    end
+end
+
+function u0:Fly(a2, a3, a4)
+    -- Line: 152
+    -- upvalues: u5 (val)
+    -- types: self: table, a2: userdata, a3: number, a4: vector
+    local eye, v1, v2, v3, v4
+    local dur = self.dur
+    local ob = self.ob
+    local size = self.size
+
+    if a3 < 3.4 then
+        eye = self.eye
+        v3 = a4
+        local v5 = math.clamp(a3 / 3.4, 0, 1)
+        v4 = 56 - v5 * v5 * (3 - v5 * 2) * 8
+        v1 = 0.6
+    else
+        local v6
+
+        if not (a3 < 5.4) then
+            v2 = math.clamp((a3 - 5.4) / (math.max(dur - 5.4, 0.1)), 0, 1)
+            v6 = v2 * v2 * (3 - v2 * 2)
+            local pull = self.pull or a2.CFrame.Position
+            self.pull = pull
+            eye = self.pull + Vector3.new(ob * 8 * v6, v6 * 12, v6 * 6)
+            v3 = a4
+            v4 = v6 * 14 + 38
+            v1 = 0.8
+        else
+            v6 = (a3 - 3.4) / 2.0000000000000004
+            eye = a4
+                + Vector3.new(ob * (size.X * 0.5 + 34), 3 - v6 * 2, -(14 + size.Z * 0.5) + v6 * 5)
+            v3 = a4 + Vector3.new(0, 0, size.Z * 0.4)
+            v4 = 38
+            v1 = 1.4
+            self.pull = eye
+        end
+    end
+
+    a2.FieldOfView = v4
+    v2 = CFrame.lookAt(eye, v3)
+    v4 = v1 * 0.004
+    a2.CFrame = v2
+        * CFrame.Angles(v4 * ((math.sin(a3 * 1.7)) + math.sin(a3 * 4.3 + 1) * 0.5), v4 * ((math.sin(a3 * 1.3 + 2)) + math.sin(a3 * 3.7) * 0.4), 0)
+    local Magnitude = (eye - a4).Magnitude
+
+    if self.lens then
+        self.lens.Apply(
+            {
+                near = 0.5,
+                far = 0.35,
+                g = u5,
+                focus = Magnitude,
+                rad = math.max(size.X, size.Z) * 0.6 + 6,
+            },
+            0
+        )
+    end
+
+    local snd = self.snd
+
+    if snd then
+        v3 = if not self.lastT then nil else math.max(a3 - self.lastT, 0.001)
+        local v7 = if not v3 then
+            Vector3.new(0, 0, 0)
+        else
+            if not self.last then Vector3.new(0, 0, 0) else (a4 - self.last) / v3
+        self.last = a4
+        self.lastT = a3
+        snd.PlaybackSpeed = math.clamp(650 / math.max(650 - (v7:Dot((eye - a4).Unit)), 1), 0.7, 1.45)
+        snd.Volume = self.vol
+            * math.min(1, a3 / 0.4, (math.max(0, (dur - a3) / 0.6)))
+    end
+end
+
+function u0:Step(a2) -- Line: 183; types: self: table, a2: number
+    local v1, v2, v3
+    local v4 = 0
+    local v5 = 0
+    local v6 = 0
+
+    if self.off then
+        local center = self.center
+        v2 = self.off + Vector3.new(0, 0, self.len * (a2 * 2 / self.dur - 0.9))
+        local v7 = CFrame.new(center)
+        local Angles = CFrame.Angles
+        v3 = v7
+            * Angles(if self.kind ~= "helo" then 0 else 0.1, 0, if self.kind ~= "helo" then 0.12 * self.ob else 0)
+            * CFrame.new(-center)
+
+        self.m:PivotTo(CFrame.new(v2) * v3 * self.pivot)
+        self:Spin(a2)
+
+        return center + v2, self.size
+    end
+
+    if self.kind ~= "land" then
+        local v8 = if self.kind ~= "roll" then 2.5 else 2
+        v3 = math.clamp(math.clamp((a2 - 0.15) / (v8 - 0.15), 0, 1), 0, 1)
+        v1 = (1 - v3 * v3 * (3 - v3 * 2)) * 32
+
+        if self.kind == "roll" then
+            v3 = math.clamp(math.clamp((a2 - 2.3) / 1.9000000000000004, 0, 1), 0, 1)
+            v4 = (1 - v3 * v3 * (3 - v3 * 2)) * -12
+        end
+    else
+        local v9 = 1 - (1 - math.clamp(math.clamp((a2 - 0) / 2.9, 0, 1), 0, 1)) ^ 3
+        v1 = (1 - v9) * 40
+        v4 = (1 - v9) * -20
+        v5 = (1 - (1 - (1 - math.clamp(math.clamp((a2 - 0) / 3.2, 0, 1), 0, 1)) ^ 3)) * 0.7
+        v6 = math.sin(3.141592653589793 * (math.clamp((a2 - 1.4) / 1.7000000000000002, 0, 1)))
+            * -0.09
+    end
+
+    local center_2 = self.center
+    v2 = (CFrame.new(center_2)) * CFrame.Angles(v6, v5, 0)
+        * CFrame.new(-center_2)
+
+    self.m:PivotTo(CFrame.new(0, v1, v4) * v2 * self.pivot)
+
+    for i, j in self.props do
+        j.part.CFrame = j.cf + Vector3.new(0, 0, 0)
+    end
+
+    return center_2 + Vector3.new(0, v1, v4), self.size
+end
+
+function u0.Camera(a1, a2, a3, a4, a5)
+    -- Line: 209
+    -- types: a1: table, a2: userdata, a3: number, a4: number, a5: vector
+    if a1.eye then
+        return a1:Fly(a2, a3, a5)
+    end
+
+    local size = a1.size
+    local v1 = math.clamp(a3 / a4, 0, 1)
+    local v2 = v1 * v1 * (3 - v1 * 2)
+    v1 = (math.max(size.X, size.Z) * 0.85 + 18) * (1.12 - v2 * 0.12)
+    local v3 = 1.15 - v2 * 0.8
+    v2 = a1.center:Lerp(a5, 0.8)
+    local v4 = (a1.center:Lerp(a5, 0.55))
+        + Vector3.new(math.cos(v3) * v1, size.Y * 0.35 + v1 * 0.2, (math.sin(v3)) * v1)
+    a2.FieldOfView = 46
+    a2.CFrame = CFrame.lookAt(v4, v2)
+end
+
+function u0:Destroy() -- Line: 220
+    if self.lens then
+        self.lens.Stop()
+
+        self.lens = nil
+    end
+
+    self.m:Destroy()
+
+    for i, j in self.props do
+        j.part:Destroy()
+    end
+
+    for k, n in self.extra do
+        n:Destroy()
+    end
+
+    for m, i5 in self.hidden do
+        if m.Parent then
+            m.LocalTransparencyModifier = i5
+        end
+    end
+
+    self.props = {}
+    self.hidden = {}
+end
+
+return u0

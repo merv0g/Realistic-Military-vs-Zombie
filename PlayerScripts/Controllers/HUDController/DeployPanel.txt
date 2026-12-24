@@ -1,0 +1,371 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.DeployPanel
+-- Decompile time: 13.50 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Modules_2 = ReplicatedStorage_2:WaitForChild("Modules")
+local GameConfig = require(Modules_2:WaitForChild("GameConfig"))
+local LZRules = require(Modules_2:WaitForChild("LZRules"))
+local Keybinds = require(Modules_2:WaitForChild("Keybinds"))
+local v1 = ReplicatedStorage_2:WaitForChild("Remotes")
+local u71 = v1:WaitForChild("DeployVehicleRequest")
+local AirDropStatus = v1:WaitForChild("AirDropStatus")
+local Delivery = GameConfig.Delivery
+local u82 = Color3.fromRGB(255, 184, 0)
+local v2 = Color3.fromRGB(120, 200, 255)
+local v3 = Color3.fromRGB(196, 170, 255)
+local u99 = Color3.fromRGB(120, 128, 136)
+local u100 = {
+    {key = "LandingCraft", title = "LANDING CRAFT", color = u82},
+    {key = "Chinook", title = "CH-47 CHINOOK", ring = "SLING", color = v2},
+    {key = "C17", title = "C-17 AIRDROP", ring = "DROP", color = v3},
+}
+v3 = {}
+
+local function build(a1, a2, a3)
+    -- Line: 36
+    -- upvalues: Players (val), HttpService (val), Delivery (val), GamePause (val), GameConfig (val), u100 (val)
+    -- upvalues: u71 (val), LZRules (val), u99 (val), u82 (val), UserInputService (val), Keybinds (val)
+    -- upvalues: AirDropStatus (val), RunService (val)
+    -- types: a2: userdata, a3: userdata
+    local Left, Left_2, UIStroke, v1, v2, v3, v4, v5
+    local Parent = script.Parent.Parent
+    local LZTargeting = require(Parent:WaitForChild("LZTargeting"))
+    local CameraController = require(Parent:WaitForChild("CameraController"))
+    local SoundController = require(Parent:WaitForChild("SoundController"))
+    local Colors = a1.Colors
+    local LocalPlayer = Players.LocalPlayer
+    local u27 = {}
+    local u28 = nil
+    local u29 = nil
+
+    local function decode(a1) -- Line: 47; upvalues: LocalPlayer (val), HttpService (upval); types: a1: string
+        local Attribute = LocalPlayer:GetAttribute(a1)
+        local success, err = pcall(function() -- Line: 49; upvalues: HttpService (upval), Attribute (val)
+            return HttpService:JSONDecode(Attribute)
+        end)
+
+        if success and type(err) == "table" then
+            return err
+        end
+
+        return {}
+    end
+
+    local function stock(a1) -- Line: 52; upvalues: decode (val); types: a1: string
+        return tonumber((decode("Hangar"))[a1]) or 0
+    end
+
+    local function method(a1, a2)
+        -- Line: 56
+        -- upvalues: Delivery (upval), GamePause (upval), LocalPlayer (val), GameConfig (upval), decode (val)
+        -- types: a1: string, a2: string
+        local v1
+        local v2 = Delivery.Items[a1]
+
+        if not Delivery.Methods[a2][v2.Weight] then
+            return v2.Name .. " IS TOO HEAVY",
+                "too heavy  -  " .. string.lower(Delivery.WeightName[v2.Weight])
+        end
+
+        if a2 == "LandingCraft" then
+            return nil, "lands on the beach  -  default"
+        end
+
+        v2 = GamePause.ServerNow()
+
+        if a2 ~= "Chinook" then
+            if LocalPlayer:GetAttribute(GameConfig.C17.Grant) ~= true then
+                return "RESEARCH C-17 STRATEGIC AIRDROP", "research C-17 Strategic Airdrop"
+            end
+
+            local Attribute = LocalPlayer:GetAttribute("C17ReadyAt")
+            v1 = if type(Attribute) ~= "number" then 0 else Attribute - v2
+
+            if v1 > 0 then
+                return (("C-17 READY IN %ds"):format((math.ceil(v1)))),
+                    ("ready in %ds"):format((math.ceil(v1)))
+            end
+
+            return nil, "parachute drop  -  any drop zone"
+        end
+
+        if LocalPlayer:GetAttribute(GameConfig.Chinook.Grant) ~= true then
+            return "RESEARCH CHINOOK LOGISTICS", "research Chinook Logistics"
+        end
+
+        local Airframe = GameConfig.Chinook.Airframe
+        local v3 = tonumber((decode("Hangar"))[Airframe]) or 0
+        v1 = 0
+        local v4 = (1 / 0)
+
+        for i, j in decode("ChinookBusy") do
+            if type(j) == "number" and v2 < j then
+                v1 = v1 + 1
+                v4 = math.min(v4, j)
+            end
+        end
+
+        if v3 <= 0 then
+            return "NO CHINOOK IN THE HANGAR", "no Chinook in the hangar"
+        end
+
+        if v3 <= v1 then
+            return (("CHINOOK READY IN %ds"):format((math.ceil(v4 - v2)))),
+                ("0 / %d ready  -  next in %ds"):format(v3, (math.ceil(v4 - v2)))
+        end
+
+        return nil, ("%d / %d ready  -  any landing zone"):format(v3 - v1, v3)
+    end
+
+    local function say(a1, a2, a3, a4)
+        -- Line: 89
+        -- upvalues: u27 (val), Colors (val)
+        -- types: a1: string, a2: string, a3: boolean, a4: boolean?
+        local v1 = u27[a1]
+        local line = v1.line
+        local line_2 = v1.line
+        local Good = if not a3 then Colors.Bad else Colors.Good
+        line.Text = a2
+        line_2.TextColor3 = Good
+        v1.statusUntil = if not a4 then os.clock() + 2.5 else (1 / 0)
+    end
+
+    local u50 = a1.MakePanel(nil, "DeployMenu", UDim2.fromOffset(250, #u100 * 44 + 30), UDim2.new(), Vector2.new(0.5, 1))
+    u50.Visible = false
+    u50.ZIndex = 20
+    u50.Parent = a2
+    local u69 = a1.MakeLabel(u50, "", UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 5), 12, true, Colors.Muted)
+    local u70 = {}
+
+    local function close() -- Line: 101; upvalues: u28 (ref), u50 (val)
+        u28 = nil
+        u50.Visible = false
+    end
+
+    local function choose(a1, a2)
+        -- Line: 104
+        -- upvalues: method (val), say (val), u28 (ref), u50 (val), u29 (ref), LZTargeting (val), u71 (upval), u27 (val)
+        -- upvalues: Colors (val), LZRules (upval)
+        -- types: a1: string
+        local v1 = method(a1, a2.key)
+
+        if v1 then
+            return say(a1, v1, false)
+        end
+
+        u28 = nil
+        u50.Visible = false
+        u29 = a1
+
+        if LZTargeting.GetMode() then
+            LZTargeting.Cancel()
+        end
+
+        if a2.key == "LandingCraft" then
+            return u71:FireServer(a1, a2.key)
+        end
+
+        v1 = u27[a1]
+        local line = v1.line
+        local line_2 = v1.line
+        local Good = Colors.Good
+        line.Text = "SELECT ZONE  (RMB = CANCEL)"
+        line_2.TextColor3 = Good
+        v1.statusUntil = (1 / 0)
+        local Begin = LZTargeting.Begin
+        local v2 = {
+            mode = "Deploy",
+            diameter = 32,
+            label = a2.ring,
+            color = a2.color,
+            validate = LZRules.Validate,
+        }
+
+        Begin(
+            function(a1_2) -- Line: 118; upvalues: u27 (upval), a1 (val), u71 (upval), a2 (val); types: a1_2: vector
+                local v1 = u27[a1]
+                v1.statusUntil = 0
+
+                u71:FireServer(a1, a2.key, a1_2)
+            end,
+            v2
+        )
+    end
+
+    for i, j in u100 do
+        v1 = a1.MakeButton(u50, "", UDim2.new(1, -12, 0, 40), UDim2.fromOffset(6, 26 + (i - 1) * 44), Color3.fromRGB(18, 26, 32))
+        v1.ZIndex = 21
+        v2 = a1.MakeLabel(v1, j.title, UDim2.new(1, -12, 0, 18), UDim2.fromOffset(8, 3), 13, true, j.color)
+        v3 = a1.MakeLabel(v1, "", UDim2.new(1, -12, 0, 16), UDim2.fromOffset(8, 21), 11, false, Colors.Muted)
+        Left = Enum.TextXAlignment.Left
+        Left_2 = Enum.TextXAlignment.Left
+        v2.TextXAlignment = Left
+        v3.TextXAlignment = Left_2
+        v2.ZIndex = 22
+        v3.ZIndex = 22
+        v2.Name = "Title"
+        u70[i] = {b = v1, sub = v3}
+
+        v1.Activated:Connect(function() -- Line: 131; upvalues: u28 (ref), choose (val), j (val)
+            if u28 then
+                choose(u28, j)
+            end
+        end)
+    end
+
+    local function refreshMenu()
+        -- Line: 135
+        -- upvalues: u28 (ref), u27 (val), CameraController (val), close (val), u69 (val), Delivery (upval), a2 (val)
+        -- upvalues: u50 (val), u100 (upval), method (val), u70 (val), u99 (upval)
+        local v1 = u28
+        local v2 = v1 and u27[v1]
+
+        if v1
+            and v2
+            and v2.b.Visible
+            and v2.b.AbsoluteSize.X ~= 0
+            and CameraController.GetState() == "RTS" then
+            local Title, UIStroke, v3, v4
+            u69.Text = "DELIVER " .. Delivery.Items[v1].Name .. " BY"
+            local v5 = v2.b.AbsolutePosition - a2.AbsolutePosition
+            u50.Position = UDim2.fromOffset(v5.X + v2.b.AbsoluteSize.X / 2, v5.Y - 8)
+            local v6 = nil
+            local v7 = nil
+
+            for i, j in u100, v6, v7 do
+                v3, v4 = method(v1, j.key)
+                v5 = u70[i]
+                v5.sub.Text = v4
+                Title = v5.b:FindFirstChild("Title")
+                Title.TextColor3 = if not v3 then j.color else u99
+                UIStroke = v5.b:FindFirstChildOfClass("UIStroke")
+                UIStroke.Color = if not v3 then j.color else u99
+            end
+
+            u50.Visible = true
+
+            return
+        end
+
+        return close()
+    end
+
+    for k, n in Delivery.Order do
+        v2 = Delivery.Items[n]
+        v3 = a1.MakeButton(nil, "", UDim2.fromOffset(156, 66), UDim2.new(), Color3.fromRGB(22, 28, 22))
+        v4 = "Deploy_" .. n
+        v5 = 110 + k
+        v3.Name = v4
+        v3.LayoutOrder = v5
+        v3.Visible = false
+        UIStroke = v3:FindFirstChildOfClass("UIStroke")
+        UIStroke.Color = u82
+        UIStroke.Thickness = 2
+
+        a1.MakeLabel(v3, Delivery.WeightName[v2.Weight], UDim2.new(1, -12, 0, 18), UDim2.fromOffset(6, 4), 11, true, u82)
+
+        v5 = a1.MakeLabel(v3, v2.Name, UDim2.new(1, -12, 0, 22), UDim2.fromOffset(6, 20), 14, true)
+        v5.TextScaled = true
+        v4 = a1.MakeLabel(v3, "", UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 42), 12, true, Colors.Cash)
+        v4.TextScaled = true
+        u27[n] = {statusUntil = 0, b = v3, line = v4}
+        v3.Parent = a3
+
+        v3.Activated:Connect(function()
+            -- Line: 166
+            -- upvalues: u28 (ref), n (val), choose (val), u100 (upval), refreshMenu (val)
+            if u28 == n then
+                choose(n, u100[1])
+                return
+            end
+
+            u28 = n
+            refreshMenu()
+        end)
+    end
+
+    UserInputService.InputBegan:Connect(function(a1) -- Line: 176; upvalues: Keybinds (upval), u28 (ref), u50 (val)
+        if Keybinds.Click(a1, 2) or a1.KeyCode == Enum.KeyCode.Escape then
+            u28 = nil
+            u50.Visible = false
+        end
+    end)
+
+    AirDropStatus.OnClientEvent:Connect(function(a1, a2, a3)
+        -- Line: 181
+        -- upvalues: u29 (ref), u27 (val), Colors (val), SoundController (val)
+        if a3 == "Deploy" and u29 and typeof(a2) == "string" then
+            local v1 = u29
+            local v2 = a1 == true
+            local v3 = u27[v1]
+            local line = v3.line
+            local line_2 = v3.line
+            local Good = if not v2 then Colors.Bad else Colors.Good
+            line.Text = a2
+            line_2.TextColor3 = Good
+            v3.statusUntil = os.clock() + 2.5
+
+            if a1 == true then
+                SoundController.PlayUI("RadioConfirm")
+            end
+        end
+    end)
+
+    local u122 = 0
+    RunService.Heartbeat:Connect(function(a1)
+        -- Line: 188
+        -- upvalues: u122 (ref), LZTargeting (val), u27 (val), decode (val), LocalPlayer (val), Colors (val), u28 (ref)
+        -- upvalues: refreshMenu (val)
+        local Cash, line, line_2, v1, v2, v3
+        u122 = u122 + a1
+
+        if u122 < 0.15 then
+            return
+        end
+
+        u122 = 0
+        local v4 = LZTargeting.GetMode() == "Deploy"
+        local v5 = nil
+        local v6 = nil
+
+        for i, j in u27, v5, v6 do
+            v2 = tonumber((decode("Hangar"))[i]) or 0
+
+            if j.statusUntil == (1 / 0) and not v4 then
+                j.statusUntil = 0
+            end
+
+            v3 = os.clock() < j.statusUntil
+            j.b.Visible = if v2 > 0 then
+                LocalPlayer:GetAttribute("Mission") == "Replay"
+            else
+                v3 and LocalPlayer:GetAttribute("Mission") == "Replay"
+
+            if not v3 then
+                line = j.line
+                line_2 = j.line
+                v1 = ("x%d ON THE CARRIER"):format(v2)
+                Cash = Colors.Cash
+                line.Text = v1
+                line_2.TextColor3 = Cash
+            end
+        end
+
+        if u28 then
+            refreshMenu()
+        end
+    end)
+end
+
+function v3.Init(a1, a2) -- Line: 212; upvalues: build (val); types: a2: userdata
+    task.spawn(function() -- Line: 213; upvalues: build (upval), a1 (val), a2 (val)
+        build(a1, a2, a2:WaitForChild("RecruitDock"))
+    end)
+end
+
+return v3

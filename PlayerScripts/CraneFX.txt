@@ -1,0 +1,45 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.CraneFX
+-- Decompile time: 1.29 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Controllers = script.Parent:WaitForChild("Controllers")
+
+;((ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("CraneFall")).OnClientEvent:Connect(function(a1, a2)
+    -- Line: 7
+    -- upvalues: Controllers (val)
+    -- types: a1: vector, a2: number
+    local CurrentCamera = workspace.CurrentCamera
+
+    if not CurrentCamera then
+        return
+    end
+
+    local Magnitude = (CurrentCamera.CFrame.Position - a1).Magnitude
+
+    if Magnitude >= 700 then
+        return
+    end
+
+    local success, err = pcall(function() -- Line: 12; upvalues: Controllers (upval)
+        return require(Controllers:WaitForChild("ExplosionFX", 5))
+    end)
+
+    if success and err and err.Shake then
+        local u18 = (1 - Magnitude / 700) * 3.2 * (a2 or 1)
+        err.Shake(u18)
+
+        task.delay(
+            0.25,
+            function() -- Line: 16; upvalues: err (val), u18 (val)
+                err.Shake(u18 * 0.5)
+            end
+        )
+
+        task.delay(
+            0.6,
+            function() -- Line: 17; upvalues: err (val), u18 (val)
+                err.Shake(u18 * 0.25)
+            end
+        )
+    end
+end)

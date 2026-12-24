@@ -1,0 +1,20 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.HumanoidTuning
+-- Decompile time: 0.52 ms
+
+local u0 = {
+    Enum.HumanoidStateType.Climbing,
+    Enum.HumanoidStateType.Swimming,
+    Enum.HumanoidStateType.FallingDown,
+    Enum.HumanoidStateType.Ragdoll,
+    Enum.HumanoidStateType.Flying,
+    Enum.HumanoidStateType.GettingUp,
+}
+return table.freeze({
+    Apply = function(a1) -- Line: 19; upvalues: u0 (val); types: a1: userdata
+        for i, j in u0 do
+            a1:SetStateEnabled(j, false)
+        end
+
+        a1.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+    end,
+})

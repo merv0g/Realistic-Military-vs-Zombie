@@ -1,0 +1,127 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroAirAssault.WaterPin
+-- Decompile time: 3.45 ms
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local Parent = script.Parent.Parent
+local new = Vector3.new
+local u19 = {WaterReflectance = 1, WaterWaveSize = 0.3, WaterWaveSpeed = 12, WaterTransparency = 0.05}
+local u20 = {EnvironmentSpecularScale = 1}
+local u21 = {}
+u21[1] = (Vector3.new(-1180, 20, -40))
+u21[2] = (Vector3.new(-1000, 20, -20))
+u21[3] = (Vector3.new(-800, 20, 8))
+u21[4] = (Vector3.new(-985, 20, -150))
+u21[5] = (Vector3.new(-860, 20, -170))
+u21[6] = (Vector3.new(-800, 20, 180))
+
+return {
+    On = function()
+        -- Line: 24
+        -- upvalues: Players (val), u19 (val), Lighting (val), u20 (val), RunService (val), Parent (val), u21 (val)
+        local err_2, success_2
+        local LocalPlayer = Players.LocalPlayer
+        local u76 = {}
+        local u77 = {}
+        local v1 = {[workspace.Terrain] = u19, [Lighting] = u20}
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in v1, v2, v3 do
+            for k, n in j do
+                success_2, err_2 = pcall(function() -- Line: 30; upvalues: i (val), k (val)
+                    return i[k]
+                end)
+
+                if success_2 then
+                    table.insert(
+                        u76,
+                        {i, k, err_2}
+                    )
+
+                    table.insert(
+                        u77,
+                        {i, k, n}
+                    )
+
+                    pcall(function() -- Line: 34; upvalues: i (val), k (val), n (val)
+                        i[k] = n
+                    end)
+                end
+            end
+        end
+
+        local u25 = RunService.RenderStepped:Connect(function() -- Line: 38; upvalues: u77 (val)
+            for i, j in u77 do
+                if j[1][j[2]] ~= j[3] then
+                    j[1][j[2]] = j[3]
+                end
+            end
+        end)
+        LocalPlayer:SetAttribute("GFXPin", true)
+
+        local success, err = pcall(require, (Parent:WaitForChild("GraphicsQuality", 5)))
+        local u51 = false
+
+        if success and err and not err.IsManual() and not err.IsHigh() then
+            err.Set(true, true)
+
+            u51 = true
+        end
+
+        local u52 = true
+        task.spawn(function() -- Line: 51; upvalues: u21 (upval), u52 (ref), LocalPlayer (val)
+            local CurrentCamera
+
+            for i, j in u21 do
+                if not u52 then
+                    return
+                end
+
+                pcall(LocalPlayer.RequestStreamAroundAsync, LocalPlayer, j, 3)
+            end
+
+            while u52 do
+                task.wait(4)
+
+                CurrentCamera = workspace.CurrentCamera
+
+                if u52 and CurrentCamera then
+                    pcall(LocalPlayer.RequestStreamAroundAsync, LocalPlayer, CurrentCamera.Focus.Position, 3)
+                end
+            end
+        end)
+
+        local u57 = false
+
+        return function()
+            -- Line: 63
+            -- upvalues: u57 (ref), u52 (ref), u25 (val), u76 (val), LocalPlayer (val), u51 (ref), success (val)
+            -- upvalues: err (val)
+            if u57 then
+                return
+            end
+
+            u57 = true
+            u52 = false
+
+            u25:Disconnect()
+
+            for i = #u76, 1, -1 do
+                local u15 = u76[i]
+                pcall(function() -- Line: 69; upvalues: u15 (val)
+                    local v1 = u15[1]
+                    local v2 = u15[2]
+                    v1[v2] = u15[3]
+                end)
+            end
+
+            LocalPlayer:SetAttribute("GFXPin", nil)
+
+            if u51 and success and err and not err.IsManual() and err.IsHigh() then
+                err.Set(false, true)
+            end
+        end
+    end,
+}

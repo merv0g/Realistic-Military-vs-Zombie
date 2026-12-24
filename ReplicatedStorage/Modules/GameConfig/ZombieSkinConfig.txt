@@ -1,0 +1,18 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.ZombieSkinConfig
+-- Decompile time: 0.33 ms
+
+return {
+    Enabled = false,
+    Brute = 7,
+    TemplateFolder = "ZombieSkins",
+    Outfits = {
+        {Id = "rotter", Gore = 77074640425148, Clean = 77074640425148},
+        {Id = "office", Gore = 87586703788716, Clean = 87586703788716},
+        {Id = "marine", Gore = 138013341914938, Clean = 138013341914938},
+        {Id = "hazmat", Gore = 82274680106921, Clean = 82274680106921},
+        {Id = "medic", Gore = 74575900391383, Clean = 74575900391383},
+        {Id = "crew", Gore = 82341688421723, Clean = 82341688421723},
+        {Id = "inmate", Gore = 129225203803335, Clean = 129225203803335},
+    },
+    Common = {1, 2, 3, 4, 5, 6},
+}

@@ -1,0 +1,155 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.VeteranCrews
+-- Decompile time: 5.22 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UI = require((script.Parent:WaitForChild("WarRoomClient")):WaitForChild("UI"))
+local Card = require(script:WaitForChild("Card"))
+local Toast = require(script:WaitForChild("Toast"))
+local C = UI.C
+local LocalPlayer = Players.LocalPlayer
+local u43 = {}
+
+local function view() -- Line: 18; upvalues: LocalPlayer (val), HttpService (val)
+    local Attribute = LocalPlayer:GetAttribute("CrewView")
+    local success, err = pcall(function() -- Line: 20; upvalues: HttpService (upval), Attribute (val)
+        return HttpService:JSONDecode(if type(Attribute) ~= "string" then "{}" else Attribute)
+    end)
+
+    if success and type(err) == "table" then
+        return err
+    end
+
+    return {}
+end
+
+u43.View = view
+
+function u43.Init()
+    -- Line: 25
+    -- upvalues: ReplicatedStorage (val), LocalPlayer (val), Toast (val), UI (val), C (val), view (val), Card (val)
+    -- upvalues: u43 (val)
+    local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "VeteranCrews"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 12
+    ScreenGui.IgnoreGuiInset = false
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    local u20 = Toast.Build(ScreenGui)
+    local u38 = UI.Button(ScreenGui, "VETERAN CREWS", UDim2.fromOffset(176, 34), UDim2.new(0, 14, 1, -48), C.Panel, 13)
+    u38.Name = "CrewsButton"
+
+    UI.Stroke(u38, C.Amber, 1, 0.45)
+
+    local u66 = UI.Frame(ScreenGui, "CrewPanel", UDim2.fromOffset(392, 470), UDim2.new(0, 14, 1, -58), C.BG, UI.GLASS)
+    u66.AnchorPoint = Vector2.new(0, 1)
+    u66.Visible = false
+
+    UI.Corner(u66, 8)
+    UI.Glass(u66)
+    UI.Frame(u66, "Accent", UDim2.fromOffset(3, 20), UDim2.fromOffset(12, 12), C.Amber)
+
+    local u115 = UI.Label(u66, "VETERAN CREWS", UDim2.new(1, -70, 0, 22), UDim2.fromOffset(24, 11), 17, C.Text, nil, Enum.Font.GothamBlack)
+    local v1 = UI.Button(u66, "X", UDim2.fromOffset(28, 28), UDim2.new(1, -38, 0, 8), C.Btn, 14)
+    local u151 = UI.Label(u66, "", UDim2.new(1, -24, 0, 30), UDim2.fromOffset(12, 38), 11, C.Muted)
+    local u165 = UI.Scroll(u66, UDim2.new(1, -16, 1, -116), UDim2.fromOffset(10, 72))
+    local u185 = UI.Label(u66, "", UDim2.new(1, -24, 0, 34), UDim2.new(0, 12, 1, -40), 11, C.Muted)
+    local u186 = {}
+    local CrewRequest = Remotes:WaitForChild("CrewRequest")
+
+    local function onRename(a1, a2) -- Line: 52; upvalues: CrewRequest (val); types: a1: string, a2: string
+        CrewRequest:FireServer("Rename", a1, a2)
+    end
+
+    local function onLead(a1) -- Line: 53; upvalues: CrewRequest (val); types: a1: string
+        CrewRequest:FireServer("Lead", a1)
+    end
+
+    local function refresh()
+        -- Line: 55
+        -- upvalues: view (upval), u38 (val), u115 (val), u151 (val), u186 (val), Card (upval), u165 (val)
+        -- upvalues: onRename (val), onLead (val), u185 (val)
+        local c_2, v1
+        local v2 = view()
+        u38.Text = ("VETERAN CREWS  %d/%d"):format(
+            #(if type(v2.c) ~= "table" then {} else v2.c),
+            v2.max or 8
+        )
+        u115.Text = ("VETERAN CREWS  %d/%d"):format(#c_2, v2.max or 8)
+        u151.Text = if #c_2 ~= 0 then
+            "Crews ride their vehicle type into battle (LEAD first). A destroyed vehicle loses its crew for good."
+        else
+            "No crews yet. A vehicle that survives an operation with 25+ kills earns a named crew. +2% damage and armor per rank."
+        local v3 = nil
+        local v4 = nil
+
+        for i, j in c_2, v3, v4 do
+            v1 = u186[i] or Card.Build(u165, i, onRename, onLead)
+            u186[i] = v1
+            v1.Frame.Visible = true
+
+            v1.Set(j)
+        end
+
+        v4 = #c_2 + 1
+        local v5 = #u186
+
+        for k = v4, v5 do
+            u186[k].Frame.Visible = false
+        end
+
+        local last = v2.last
+        u185.Text = if not (0 < (v2.f or 0)) or type(last) ~= "table" then
+            "HONOR ROLL: no crew lost yet"
+        else
+            ("HONOR ROLL: %d fallen  ·  last: %s (%s, %s kills)"):format(v2.f, tostring(last.Name), tostring(last.Item), (Card.Num(last.Kills or 0)))
+    end
+
+    u38.Activated:Connect(function() -- Line: 81; upvalues: u66 (val), refresh (val), UI (upval)
+        if u66.Visible then
+            u66.Visible = false
+            return
+        end
+
+        refresh()
+        UI.Pop(u66)
+    end)
+
+    v1.Activated:Connect(function() -- Line: 84; upvalues: u66 (val)
+        u66.Visible = false
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("CrewView")):Connect(refresh)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(function()
+        -- Line: 76
+        -- upvalues: LocalPlayer (upval), u38 (val), u66 (val)
+        local v1
+        u38.Visible = LocalPlayer:GetAttribute("HubState") == "WarRoom"
+
+        if not v1 then
+            u66.Visible = false
+        end
+    end)
+
+    refresh()
+
+    u38.Visible = LocalPlayer:GetAttribute("HubState") == "WarRoom"
+
+    if not v1 then
+        u66.Visible = false
+    end
+
+    ;(Remotes:WaitForChild("CrewEvent")).OnClientEvent:Connect(function(a1, a2)
+        -- Line: 91
+        -- upvalues: u20 (val)
+        -- types: a1: string
+        u20(a1, a2)
+    end)
+
+    u43.Gui = ScreenGui
+end
+
+return u43

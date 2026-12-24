@@ -1,0 +1,164 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TankFX
+-- Decompile time: 5.71 ms
+
+local register
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+
+game:GetService("RunService")
+
+local TankRig = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("TankRig"))
+local u43 = require(script.Parent:WaitForChild("TankDrive"))
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local v1 = {}
+local u53 = {}
+
+function register(a1, a2)
+    -- Line: 27
+    -- upvalues: u53 (val), GamePause (val), register (val), SoundController (val)
+    -- types: a1: userdata, a2: number?
+    if a1:IsA("Model") and not u53[a1] and a1:GetAttribute("HeavyWeapon") == "TankCannon" then
+        local PrimaryPart = a1.PrimaryPart
+        local TurretMotor = PrimaryPart and PrimaryPart:FindFirstChild("TurretMotor")
+        local Turret = a1:FindFirstChild("Turret")
+        local GunMotor = Turret and Turret:FindFirstChild("GunMotor")
+
+        if PrimaryPart and TurretMotor and GunMotor then
+            local v1 = Instance.new("Attachment")
+            v1.Name = "DustAttachment"
+            v1.Position = Vector3.new(0, -2.799999952316284, 9)
+            v1.Parent = PrimaryPart
+            local ParticleEmitter = Instance.new("ParticleEmitter")
+            ParticleEmitter.Name = "TrackDust"
+            ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+            ParticleEmitter.Color = ColorSequence.new(Color3.fromRGB(170, 150, 115))
+            ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 2), (NumberSequenceKeypoint.new(1, 7))})
+            ParticleEmitter.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.55), (NumberSequenceKeypoint.new(1, 1))})
+            ParticleEmitter.Lifetime = NumberRange.new(1.2, 2)
+            ParticleEmitter.Speed = NumberRange.new(2, 5)
+            ParticleEmitter.SpreadAngle = Vector2.new(40, 20)
+            ParticleEmitter.EmissionDirection = Enum.NormalId.Back
+            ParticleEmitter.Rate = 0
+            ParticleEmitter.Parent = v1
+            v1 = SoundController.AttachLoop("TankEngine", PrimaryPart)
+            u53[a1] = {
+                topYaw = 0,
+                kick = 0,
+                model = a1,
+                hull = PrimaryPart,
+                tm = TurretMotor,
+                gm = GunMotor,
+                dust = ParticleEmitter,
+                engine = v1,
+                engineVol = if not v1 then 0 else v1.Volume,
+                yaw = a1:GetAttribute("TurretYaw") or 0,
+                pitch = a1:GetAttribute("GunPitch") or 0,
+            }
+
+            return
+        end
+
+        if (a2 or 0) < 6 then
+            GamePause.Delay(0.5, register, a1, (a2 or 0) + 1)
+        end
+    end
+end
+
+function v1.Kick(a1) -- Line: 65; upvalues: u53 (val); types: a1: userdata
+    local v1 = u53[a1]
+
+    if v1 then
+        v1.kick = 1
+    end
+end
+
+local function step(a1) -- Line: 72; upvalues: u53 (val), u43 (val), TankRig (val); types: a1: number
+    local AssemblyLinearVelocity, Attribute, Attribute_2, Magnitude, Turret, top, v1, v2, v3
+    local CurrentCamera = workspace.CurrentCamera
+    local Position = if not CurrentCamera then
+        Vector3.new(0, 0, 0)
+    else
+        CurrentCamera.CFrame.Position
+    local v4 = 1 - math.exp(a1 * -10)
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in u53, v5, v6 do
+        if not i.Parent then
+            u53[i] = nil
+        elseif j.hull.Parent then
+            v2, v3 = u43.GetAim(i)
+
+            if not v2 or not v3 then
+                Attribute = i:GetAttribute("TurretYaw") or j.yaw
+                Attribute_2 = i:GetAttribute("GunPitch") or j.pitch
+                j.yaw = TankRig.Wrap(j.yaw + TankRig.Wrap(Attribute - j.yaw) * v4)
+                j.pitch = j.pitch + (Attribute_2 - j.pitch) * v4
+            else
+                j.yaw = v2
+                j.pitch = v3
+            end
+
+            v1 = j.kick - a1 * 2.2
+            j.kick = math.max(0, v1)
+            AssemblyLinearVelocity = j.hull.AssemblyLinearVelocity
+            Magnitude = Vector3.new(AssemblyLinearVelocity.X, 0, AssemblyLinearVelocity.Z).Magnitude
+            j.dust.Rate = if not (Magnitude > 3) then 0 else math.min(40, Magnitude * 1.6)
+
+            if j.engine then
+                v3 = math.clamp(Magnitude / 20, 0, 1)
+                j.engine.Volume = j.engineVol * (v3 * 0.6 + 0.4)
+                j.engine.PlaybackSpeed = v3 * 0.32 + 0.78
+            end
+
+            if not (700 < (j.hull.Position - Position).Magnitude) then
+                j.tm.Transform = (CFrame.Angles(0, j.yaw, 0))
+                    * CFrame.Angles(j.kick ^ 3 * 0.03, 0, 0)
+                v2 = j.kick ^ 2 * 1.3
+                j.gm.Transform = (CFrame.Angles(j.pitch, 0, 0)) * CFrame.new(0, 0, v2)
+                v2 = i:GetAttribute("TopMGYaw")
+
+                if v2 then
+                    top = j.top
+
+                    if not top or not top.Parent then
+                        Turret = i:FindFirstChild("Turret")
+                        top = if not Turret then nil else Turret:FindFirstChild("TopMGMotor")
+                        j.top = top
+                    end
+
+                    if top then
+                        j.topYaw = TankRig.Wrap(j.topYaw + TankRig.Wrap(v2 - j.topYaw) * v4)
+                        top.Transform = CFrame.Angles(0, j.topYaw - j.yaw, 0)
+                    end
+                elseif j.top then
+                    j.top.Transform = CFrame.identity
+                    j.top = nil
+                    j.topYaw = 0
+                end
+            end
+        else
+            u53[i] = nil
+        end
+    end
+end
+
+function v1.Init() -- Line: 123; upvalues: register (val), u53 (val), GamePause (val), step (val)
+    local Units = workspace:WaitForChild("Units")
+
+    for i, j in Units:GetChildren() do
+        register(j)
+    end
+
+    Units.ChildAdded:Connect(function(a1) -- Line: 128; upvalues: register (upval)
+        register(a1)
+    end)
+
+    Units.ChildRemoved:Connect(function(a1) -- Line: 131; upvalues: u53 (upval)
+        u53[a1] = nil
+    end)
+
+    GamePause.PreSimulation:Connect(step)
+end
+
+return v1
