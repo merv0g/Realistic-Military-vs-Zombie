@@ -1,0 +1,358 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialBeats
+-- Decompile time: 7.97 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TutorialBeatsConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("TutorialBeatsConfig"))
+local TutorialGate = require(ReplicatedStorage.Modules:WaitForChild("TutorialGate"))
+local Parent = script.Parent
+local TutorialOverlayUI = require(Parent:WaitForChild("TutorialOverlayUI"))
+local SoftHighlight = require(Parent:WaitForChild("SoftHighlight"))
+local RadioBanner = require((Parent:WaitForChild("HUDController")):WaitForChild("RadioBanner"))
+local u60 = {
+    Cleanup = 1,
+    Siege = 2,
+    Financial = 3,
+    Failed = 3,
+    Evacuate = 4,
+    Done = 5,
+}
+local u61 = {}
+local LocalPlayer = Players.LocalPlayer
+local u63 = nil
+local u64 = {}
+local u65 = 1
+local u66 = -1
+local u67 = nil
+local u68 = nil
+local u69 = {}
+local u70 = nil
+local u71 = {}
+local u72 = nil
+local u73 = nil
+
+local function apply() -- Line: 36; upvalues: u71 (ref), u69 (ref), u73 (ref)
+    local v1 = table.clone(u71)
+
+    for i, j in u69 do
+        table.insert(v1, j)
+    end
+
+    u73(table.unpack(v1))
+end
+
+local function setText(a1) -- Line: 42; upvalues: u68 (ref), u72 (ref), u70 (ref); types: a1: string?
+    if a1 == u68 then
+        return
+    end
+
+    u68 = a1
+    u72(if not a1 then u70 else a1)
+end
+
+local function setPulse(a1) -- Line: 48; upvalues: u69 (ref), u71 (ref), u73 (ref); types: a1: table?
+    local v1 = {}
+
+    for i, j in a1 or {} do
+        if typeof(j) == "Instance" then
+            table.insert(v1, j)
+        end
+    end
+
+    local v2 = #v1 == #u69
+
+    for k, n in v1 do
+        if u69[k] ~= n then
+            v2 = false
+        end
+    end
+
+    if v2 then
+        return
+    end
+
+    v2 = table.clone(u71)
+
+    for m, i5 in v1 do
+        table.insert(v2, i5)
+    end
+
+    u73(table.unpack(v2))
+end
+
+function u61.Radio(a1) -- Line: 58; upvalues: TutorialBeatsConfig (val), RadioBanner (val); types: a1: number
+    local v1 = TutorialBeatsConfig.Lines[a1]
+
+    if v1 then
+        RadioBanner.Show(v1.Speaker, v1.Text, "info", v1.Voice, "High")
+    end
+end
+
+function u61.Fire(a1) -- Line: 63; upvalues: u63 (ref); types: a1: string
+    if u63 then
+        u63:FireServer(a1)
+    end
+end
+
+function u61.Current() -- Line: 67; upvalues: u64 (ref), u65 (ref), u66 (ref)
+    local v1 = u64[u65]
+
+    if v1 and u66 >= 0 then
+        return v1.id
+    end
+
+    return nil
+end
+
+local u80 = {t = 0, me = LocalPlayer, fire = u61.Fire, radio = u61.Radio}
+
+local function finish()
+    -- Line: 74
+    -- upvalues: u64 (ref), u65 (ref), u66 (ref), u80 (val), u68 (ref), u72 (ref), u70 (ref), setPulse (val)
+    local v1 = u64[u65]
+
+    if v1 and v1.stop and u66 >= 0 then
+        task.spawn(v1.stop, u80)
+    end
+
+    u66 = -1
+    u65 = u65 + 1
+
+    if u68 ~= nil then
+        u68 = nil
+        u72(u70)
+    end
+
+    setPulse(nil)
+end
+
+local function step()
+    -- Line: 83
+    -- upvalues: LocalPlayer (val), u67 (ref), u65 (ref), u66 (ref), u64 (ref), TutorialGate (val), u68 (ref), u72 (ref)
+    -- upvalues: u70 (ref), setPulse (val), u60 (val), u80 (val), u61 (val)
+    local Attribute = LocalPlayer:GetAttribute("TutorialStage")
+
+    if Attribute ~= u67 then
+        u67 = Attribute
+
+        if Attribute == "Landing" or Attribute == nil then
+            u65 = 1
+            u66 = -1
+        end
+    end
+
+    local v1 = u64[u65]
+
+    if TutorialGate.Active(LocalPlayer) and v1 then
+        local v2
+
+        if v1.stage and v1.stage ~= Attribute then
+            if not (u66 >= 0) then
+                v2 = u60[Attribute] or 0
+
+                if not ((u60[v1.stage] or 0) < v2) then
+                    if u68 ~= nil then
+                        u68 = nil
+                        u72(u70)
+                    end
+
+                    setPulse(nil)
+
+                    return
+                end
+            end
+
+            v2 = u64[u65]
+
+            if v2 and v2.stop and u66 >= 0 then
+                task.spawn(v2.stop, u80)
+            end
+
+            u66 = -1
+            u65 = u65 + 1
+
+            if u68 ~= nil then
+                u68 = nil
+                u72(u70)
+            end
+
+            setPulse(nil)
+
+            return
+        end
+
+        if u66 < 0 then
+            if v1.when and not v1.when(u80) then
+                return
+            end
+
+            u66 = os.clock()
+            u80.t = 0
+
+            if v1.line then
+                u61.Radio(v1.line)
+            end
+
+            if v1.start then
+                v1.start(u80)
+            end
+        end
+
+        u80.t = os.clock() - u66
+        u80.base = u70
+
+        if v1.done and v1.done(u80) then
+            local v3 = u64[u65]
+
+            if v3 and v3.stop and u66 >= 0 then
+                task.spawn(v3.stop, u80)
+            end
+
+            u66 = -1
+            u65 = u65 + 1
+
+            if u68 ~= nil then
+                u68 = nil
+                u72(u70)
+            end
+
+            setPulse(nil)
+
+            return
+        end
+
+        if v1.timeout and v1.timeout < u80.t then
+            if v1.expire then
+                v1.expire(u80)
+            end
+
+            v2 = u64[u65]
+
+            if v2 and v2.stop and u66 >= 0 then
+                task.spawn(v2.stop, u80)
+            end
+
+            u66 = -1
+            u65 = u65 + 1
+
+            if u68 ~= nil then
+                u68 = nil
+                u72(u70)
+            end
+
+            setPulse(nil)
+
+            return
+        end
+
+        v2 = if not v1.text then nil else v1.text(u80)
+
+        if v2 ~= u68 then
+            u68 = v2
+            u72(if not v2 then u70 else v2)
+        end
+
+        setPulse(if not v1.pulse then nil else v1.pulse(u80))
+
+        return
+    end
+
+    if u68 ~= nil then
+        u68 = nil
+        u72(u70)
+    end
+
+    setPulse(nil)
+end
+
+function u61.Init()
+    -- Line: 123
+    -- upvalues: TutorialBeatsConfig (val), u72 (ref), u73 (ref), TutorialOverlayUI (val), SoftHighlight (val)
+    -- upvalues: u70 (ref), u68 (ref), u71 (ref), u69 (ref), u63 (ref), ReplicatedStorage (val), u64 (ref), u61 (val)
+    -- upvalues: RunService (val), step (val), u65 (ref), u66 (ref), u80 (val), setPulse (val)
+    if not TutorialBeatsConfig.Enabled then
+        return
+    end
+
+    local Objective = TutorialOverlayUI.Objective
+    local Set = SoftHighlight.Set
+    u72 = Objective
+    u73 = Set
+
+    function TutorialOverlayUI.Objective(a1)
+        -- Line: 126
+        -- upvalues: u70 (upval), u68 (upval), u72 (upval)
+        -- types: a1: string?
+        u70 = a1
+
+        if u68 == nil then
+            u72(a1)
+        end
+    end
+
+    function SoftHighlight.Set(...) -- Line: 130; upvalues: u71 (upval), u69 (upval), u73 (upval)
+        local v1
+        u71 = {}
+
+        for i = 1, (select("#", ...)) do
+            v1 = select(i, ...)
+
+            if v1 then
+                table.insert(u71, v1)
+            end
+        end
+
+        local v2 = table.clone(u71)
+
+        for j, k in u69 do
+            table.insert(v2, k)
+        end
+
+        u73(table.unpack(v2))
+    end
+
+    task.spawn(function() -- Line: 138; upvalues: u63 (upval), ReplicatedStorage (upval)
+        u63 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("TutorialBeatsEvent", 30)
+    end)
+
+    u64 = require(script:WaitForChild("Acts")).Build(u61, TutorialBeatsConfig)
+    require(script:WaitForChild("Tour")).Init(u61, TutorialBeatsConfig)
+
+    local u35 = 0
+    RunService.Heartbeat:Connect(function(a1)
+        -- Line: 142
+        -- upvalues: u35 (ref), step (upval), u64 (upval), u65 (upval), u66 (upval), u80 (upval), u68 (upval)
+        -- upvalues: u72 (upval), u70 (upval), setPulse (upval)
+        u35 = u35 + a1
+
+        if u35 < 0.25 then
+            return
+        end
+
+        u35 = 0
+        local success, err = pcall(step)
+
+        if not success then
+            warn("[TutorialBeats] " .. tostring(err))
+
+            local v1 = u64[u65]
+
+            if v1 and v1.stop and u66 >= 0 then
+                task.spawn(v1.stop, u80)
+            end
+
+            u66 = -1
+            u65 = u65 + 1
+
+            if u68 ~= nil then
+                u68 = nil
+                u72(u70)
+            end
+
+            setPulse(nil)
+        end
+    end)
+end
+
+return u61

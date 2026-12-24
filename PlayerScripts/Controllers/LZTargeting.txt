@@ -1,0 +1,464 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.LZTargeting
+-- Decompile time: 10.80 ms
+
+local Keybinds = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Keybinds"))
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local LZRules = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("LZRules"))
+local v1 = Color3.fromRGB(60, 255, 90)
+local u50 = Color3.fromRGB(255, 70, 60)
+local u55 = CFrame.new(0, -10000, 0)
+local u60 = CFrame.Angles(0, 0, 1.5707963267948966)
+local u61 = {}
+local u62 = {
+    mode = "TroopDrop",
+    label = "LZ",
+    diameter = 17,
+    color = v1,
+    validate = LZRules.Validate,
+}
+local u64 = nil
+local u65 = nil
+local u66 = u62
+local u67 = false
+local u68 = nil
+local u69 = nil
+local u70 = nil
+local u71 = nil
+local u72 = nil
+local u73 = nil
+local u74 = nil
+local u82 = Color3.fromRGB(255, 170, 40)
+local u83 = 0
+local u84 = 0
+local u85 = Vector3.new(0, 0, 0)
+local u86 = nil
+local u87 = 0
+local u88 = Vector3.new(0, 0, 0)
+
+local function hotCount(a1) -- Line: 49; upvalues: u84 (ref), u85 (ref), u83 (ref), u86 (ref); types: a1: vector
+    if os.clock() - u84 < 0.2 and (a1 - u85).Magnitude < 2 then
+        return u83
+    end
+
+    local v1 = u86
+
+    if not v1 then
+        local success, err = pcall(require, (script.Parent:FindFirstChild("SwarmRenderer")))
+        v1 = if not success then false else err
+    end
+
+    u86 = v1
+    v1 = 0
+    local List = if not u86 then {} else if not u86.List then {} else u86.List
+    local v2 = nil
+    local v3 = nil
+    local v4 = a1
+
+    for i, j in List, v2, v3 do
+        v1 = v1
+            + (if not ((j.tx - v4.X) ^ 2 + (j.tz - v4.Z) ^ 2 <= 225) then 0 else 1)
+    end
+
+    local v5 = os.clock()
+    u83 = v1
+    u84 = v5
+    u85 = v4
+
+    return v1
+end
+
+local function hotOn() -- Line: 56; upvalues: u66 (ref), LZRules (val)
+    local v1 = true
+
+    if u66.validate ~= LZRules.Validate then
+        v1 = true
+
+        if u66.label ~= "DZ" then
+            v1 = u66.hot == true
+        end
+    end
+
+    return v1
+end
+
+u61.HotCount = hotCount
+
+local function flatPart(a1, a2, a3, a4)
+    -- Line: 58
+    -- upvalues: u55 (val)
+    -- types: a1: string, a2: number, a3: number, a4: userdata
+    local Part = Instance.new("Part")
+    Part.Name = a1
+    Part.Shape = Enum.PartType.Cylinder
+    Part.Size = Vector3.new(0.2, a2, a2)
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Material = Enum.Material.SmoothPlastic
+    Part.Transparency = a3
+    Part.CFrame = u55
+    Part.Parent = a4
+
+    return Part
+end
+
+local function buildPreview(a1)
+    -- Line: 75
+    -- upvalues: u70 (ref), u55 (val), u71 (ref), u74 (ref), u72 (ref), u73 (ref), u50 (val)
+    -- types: a1: userdata
+    local Part = Instance.new("Part")
+    Part.Name = "LZRing"
+    Part.Shape = Enum.PartType.Cylinder
+    Part.Size = Vector3.new(0.20000000298023224, 17, 17)
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Material = Enum.Material.SmoothPlastic
+    Part.Transparency = 0.45
+    Part.CFrame = u55
+    Part.Parent = a1
+    u70 = Part
+    local Part_2 = Instance.new("Part")
+    Part_2.Name = "LZRingInner"
+    Part_2.Shape = Enum.PartType.Cylinder
+    Part_2.Size = Vector3.new(0.20000000298023224, 13.800000190734863, 13.800000190734863)
+    Part_2.Anchored = true
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CanTouch = false
+    Part_2.CastShadow = false
+    Part_2.Material = Enum.Material.SmoothPlastic
+    Part_2.Transparency = 0.82
+    Part_2.CFrame = u55
+    Part_2.Parent = a1
+    Part_2.Color = Color3.fromRGB(10, 20, 10)
+    local BillboardGui = Instance.new("BillboardGui")
+    BillboardGui.Name = "LZLabel"
+    BillboardGui.Size = UDim2.fromOffset(320, 60)
+    BillboardGui.StudsOffsetWorldSpace = Vector3.new(0, 6, 0)
+    BillboardGui.AlwaysOnTop = true
+    BillboardGui.LightInfluence = 0
+    BillboardGui.Adornee = u70
+    BillboardGui.Enabled = false
+    BillboardGui.Parent = u70
+    u74 = BillboardGui
+    u72 = Instance.new("TextLabel")
+    u72.Size = UDim2.new(1, 0, 0, 34)
+    u72.BackgroundTransparency = 1
+    u72.Font = Enum.Font.GothamBlack
+    u72.TextSize = 30
+    u72.Text = "LZ"
+    u72.TextStrokeTransparency = 0.4
+    u72.Parent = BillboardGui
+    u73 = Instance.new("TextLabel")
+    u73.Size = UDim2.new(1, 0, 0, 20)
+    u73.Position = UDim2.fromOffset(0, 34)
+    u73.BackgroundTransparency = 1
+    u73.Font = Enum.Font.GothamBold
+    u73.TextSize = 14
+    u73.TextColor3 = u50
+    u73.TextStrokeTransparency = 0.4
+    u73.Text = ""
+    u73.Parent = BillboardGui
+end
+
+local function hidePreview() -- Line: 110; upvalues: u74 (ref), u70 (ref), u55 (val), u71 (ref)
+    u74.Enabled = false
+    u70.CFrame = u55
+    u71.CFrame = u55
+end
+
+local function mouseGround() -- Line: 116; upvalues: UserInputService (val)
+    local MouseLocation = UserInputService:GetMouseLocation()
+    local v1 = workspace.CurrentCamera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y)
+    local v2 = RaycastParams.new()
+    v2.FilterType = Enum.RaycastFilterType.Exclude
+    local v3 = {}
+    local v4 = {"Units", "Zombies", "Drops", "AirSupport", "ClientFX"}
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in v4, v5, v6 do
+        for k, n in workspace:GetChildren() do
+            if n.Name == j then
+                table.insert(v3, n)
+            end
+        end
+    end
+
+    v2.FilterDescendantsInstances = v3
+    v3 = workspace:Raycast(v1.Origin, v1.Direction * 2000, v2)
+
+    return v3 and v3.Position
+end
+
+local function update()
+    -- Line: 134
+    -- upvalues: u67 (ref), mouseGround (val), u69 (ref), u74 (ref), u70 (ref), u55 (val), u71 (ref), u66 (ref)
+    -- upvalues: u50 (val), u72 (ref), u73 (ref), LZRules (val), hotCount (val), u87 (ref), u88 (ref), u82 (val)
+    -- upvalues: u60 (val)
+    local v1, v2
+
+    if not u67 then
+        return
+    end
+
+    local v3 = mouseGround()
+
+    if not v3 then
+        u69 = nil
+        u74.Enabled = false
+        u70.CFrame = u55
+        u71.CFrame = u55
+
+        return
+    end
+
+    local v4, v5 = u66.validate(v3)
+    u69 = if not v4 then nil else if not v4 then v3 else v5
+    local color = if not v4 then u50 else u66.color
+    u70.Color = color
+    u72.TextColor3 = color
+    local v6 = u73
+    u73.Text = if not v4 then v5 else ""
+    v6.TextColor3 = u50
+
+    if not v4 then
+        v5 = 0
+    else
+        v2 = true
+
+        if u66.validate ~= LZRules.Validate then
+            v2 = true
+
+            if u66.label ~= "DZ" then
+                v2 = u66.hot == true
+            end
+        end
+
+        v5 = if not v2 then 0 else hotCount(v1)
+    end
+
+    if v5 >= 3 then
+        v2 = u73
+        v6 = if not (v5 >= 10) then
+            if not (v5 >= 10) then
+                ("HOT LZ  ·  %d ZOMBIES WITHIN 15 STUDS"):format(v5)
+            else
+                ("VERY HOT LZ  ·  %d ZOMBIES  ·  CLICK TWICE"):format(v5)
+        else
+            if not (os.clock() - u87 < 4) then
+                if not (v5 >= 10) then
+                    ("HOT LZ  ·  %d ZOMBIES WITHIN 15 STUDS"):format(v5)
+                else
+                    ("VERY HOT LZ  ·  %d ZOMBIES  ·  CLICK TWICE"):format(v5)
+            else
+                if not ((v1 - u88).Magnitude < 20) then
+                    if not (v5 >= 10) then
+                        ("HOT LZ  ·  %d ZOMBIES WITHIN 15 STUDS"):format(v5)
+                    else
+                        ("VERY HOT LZ  ·  %d ZOMBIES  ·  CLICK TWICE"):format(v5)
+                else
+                    ("%d ZOMBIES  ·  CLICK AGAIN TO INSERT ANYWAY"):format(v5)
+        v2.Text = v6
+        u73.TextColor3 = if not (v5 >= 10) then u82 else u50
+        v2 = u70
+        v6 = u72
+        local TextColor3 = u73.TextColor3
+        local TextColor3_2 = u73.TextColor3
+        v2.Color = TextColor3
+        v6.TextColor3 = TextColor3_2
+    end
+
+    u74.Enabled = true
+    u70.CFrame = (CFrame.new(v1 + Vector3.new(0, 0.15000000596046448, 0))) * u60
+    u71.CFrame = (CFrame.new(v1 + Vector3.new(0, 0.27000001072883606, 0))) * u60
+end
+
+local function setBlocked(a1) -- Line: 161; upvalues: u65 (ref); types: a1: boolean
+    u65.InputBlocked = a1
+end
+
+function u61.IsActive() -- Line: 165; upvalues: u67 (ref)
+    return u67
+end
+
+function u61.GetMode() -- Line: 169; upvalues: u67 (ref), u66 (ref)
+    if u67 then
+        return u66.mode
+    end
+
+    return nil
+end
+
+function u61.Cancel()
+    -- Line: 173
+    -- upvalues: u67 (ref), u68 (ref), u69 (ref), u74 (ref), u70 (ref), u55 (val), u71 (ref), u65 (ref)
+    u67 = false
+    u68 = nil
+    u69 = nil
+    u74.Enabled = false
+    u70.CFrame = u55
+    u71.CFrame = u55
+
+    task.delay(
+        0.05,
+        function() -- Line: 179; upvalues: u67 (upval), u65 (upval)
+            if not u67 then
+                u65.InputBlocked = false
+            end
+        end
+    )
+end
+
+local function confirm(a1) -- Line: 186; upvalues: u68 (ref), u61 (val); types: a1: vector
+    local v1 = u68
+    u61.Cancel()
+
+    if v1 then
+        v1(a1)
+    end
+end
+
+function u61.ConfirmHelipad() -- Line: 195; upvalues: LZRules (val), u68 (ref), u61 (val)
+    local v1 = LZRules.GetHelipad()
+
+    if not v1 then
+        u61.Cancel()
+        return
+    end
+
+    local v2 = u68
+    u61.Cancel()
+
+    if not v2 then
+        return
+    end
+
+    v2(v1)
+end
+
+function u61.Begin(a1, a2)
+    -- Line: 204
+    -- upvalues: u64 (ref), u66 (ref), u62 (val), u70 (ref), u71 (ref), u72 (ref), u87 (ref), u67 (ref), u68 (ref)
+    -- upvalues: u65 (ref), update (val)
+    -- types: a1: function, a2: table?
+    if u64.Suspended then
+        return
+    end
+
+    u66 = a2 or u62
+    u70.Size = Vector3.new(0.2, u66.diameter, u66.diameter)
+    u71.Size = Vector3.new(0.2, u66.diameter - 3.2, u66.diameter - 3.2)
+    u72.Text = u66.label
+    u87 = 0
+    u67 = true
+    u68 = a1
+    u65.InputBlocked = true
+
+    update()
+end
+
+function u61.Init(a1, a2)
+    -- Line: 215
+    -- upvalues: u64 (ref), u65 (ref), buildPreview (val), UserInputService (val), u67 (ref), u61 (val), Keybinds (val)
+    -- upvalues: update (val), u69 (ref), u66 (ref), LZRules (val), hotCount (val), u87 (ref), u88 (ref), u68 (ref)
+    -- upvalues: RunService (val)
+    u64 = a1
+    u65 = a2
+    local ClientFX = workspace:FindFirstChild("ClientFX") or Instance.new("Folder")
+    ClientFX.Name = "ClientFX"
+    ClientFX.Parent = workspace
+
+    buildPreview(ClientFX)
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 223
+        -- upvalues: u67 (upval), u64 (upval), u61 (upval), Keybinds (upval), update (upval), u69 (upval), u66 (upval)
+        -- upvalues: LZRules (upval), hotCount (upval), u87 (upval), u88 (upval), u68 (upval)
+        if not u67 then
+            return
+        end
+
+        if u64.GetState() ~= "RTS" or a1.KeyCode == Enum.KeyCode.Escape then
+            u61.Cancel()
+            return
+        end
+
+        if not a2 and Keybinds.Click(a1, 1) then
+            local v1
+            update()
+
+            local v2 = u69
+
+            if v2 then
+                v1 = true
+
+                if u66.validate ~= LZRules.Validate then
+                    v1 = true
+
+                    if u66.label ~= "DZ" then
+                        v1 = u66.hot == true
+                    end
+                end
+
+                if v1 then
+                    v1 = hotCount(v2)
+
+                    if v1 >= 10 then
+                        v1 = os.clock() - u87
+
+                        if v1 < 4 and (v2 - u88).Magnitude < 20 then
+                            if v2 then
+                                u87 = 0
+                                v1 = u68
+
+                                u61.Cancel()
+
+                                if v1 then
+                                    v1(v2)
+                                end
+                            end
+
+                            return
+                        end
+
+                        u87 = os.clock()
+                        u88 = v2
+
+                        return
+                    end
+                end
+            end
+
+            if v2 then
+                u87 = 0
+                v1 = u68
+
+                u61.Cancel()
+
+                if v1 then
+                    v1(v2)
+                end
+            end
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1)
+        -- Line: 241
+        -- upvalues: u67 (upval), Keybinds (upval), u64 (upval), u61 (upval)
+        if u67 and Keybinds.Click(a1, 2) and not u64.WasRightDrag() then
+            u61.Cancel()
+        end
+    end)
+
+    RunService.RenderStepped:Connect(update)
+end
+
+return u61

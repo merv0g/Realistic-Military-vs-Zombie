@@ -1,0 +1,248 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SampleController.SampleHint
+-- Decompile time: 5.06 ms
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local u10 = {Financial = true, Failed = true, Evacuate = true}
+local u15 = Color3.fromRGB(255, 214, 40)
+local v1 = {}
+local u17 = false
+local u18 = false
+local u19 = nil
+
+local function make(a1, a2, a3) -- Line: 21; types: a1: string, a2: table, a3: userdata
+    local v1 = Instance.new(a1)
+
+    for i, j in a2 do
+        v1[i] = j
+    end
+
+    v1.Parent = a3
+
+    return v1
+end
+
+local function build() -- Line: 28; upvalues: Players (val), u15 (val), TweenService (val)
+    local v1 = {
+        Name = "SampleHint",
+        AlwaysOnTop = true,
+        ResetOnSpawn = false,
+        MaxDistance = 2000,
+        Enabled = false,
+        Size = UDim2.fromOffset(200, 260),
+    }
+    local PlayerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+    local v2 = Instance.new("BillboardGui")
+
+    for i, j in v1 do
+        v2[i] = j
+    end
+
+    v2.Parent = PlayerGui
+    local v3 = {
+        BackgroundTransparency = 1,
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(64, 64),
+    }
+    v1 = Instance.new("Frame")
+
+    for k, n in v3 do
+        v1[k] = n
+    end
+
+    v1.Parent = v2
+    v3 = {CornerRadius = UDim.new(1, 0)}
+    local UICorner = Instance.new("UICorner")
+
+    for m, i5 in v3 do
+        UICorner[m] = i5
+    end
+
+    UICorner.Parent = v1
+    local UIStroke = Instance.new("UIStroke")
+
+    for i6, i7 in {Thickness = 4, Color = u15} do
+        UIStroke[i6] = i7
+    end
+
+    UIStroke.Parent = v1
+    TweenService:Create(
+        v1,
+        TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {Size = UDim2.fromOffset(84, 84)}
+    ):Play()
+
+    v3 = {
+        BackgroundTransparency = 1,
+        AnchorPoint = Vector2.new(0.5, 1),
+        Position = UDim2.new(0.5, 0, 0.5, -48),
+        Size = UDim2.fromOffset(40, 54),
+    }
+    v1 = Instance.new("Frame")
+
+    for i8, i9 in v3 do
+        v1[i8] = i9
+    end
+
+    v1.Parent = v2
+    v3 = {
+        BorderSizePixel = 0,
+        AnchorPoint = Vector2.new(0.5, 0),
+        Position = UDim2.fromScale(0.5, 0),
+        Size = UDim2.fromOffset(10, 34),
+        BackgroundColor3 = u15,
+    }
+    local Frame = Instance.new("Frame")
+
+    for i10, i11 in v3 do
+        Frame[i10] = i11
+    end
+
+    Frame.Parent = v1
+    v3 = {
+        Rotation = 45,
+        BorderSizePixel = 0,
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.new(0.5, 0, 1, -16),
+        Size = UDim2.fromOffset(22, 22),
+        BackgroundColor3 = u15,
+    }
+    local Frame_2 = Instance.new("Frame")
+
+    for i12, i13 in v3 do
+        Frame_2[i12] = i13
+    end
+
+    Frame_2.Parent = v1
+    TweenService:Create(
+        v1,
+        TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {Position = UDim2.new(0.5, 0, 0.5, -66)}
+    ):Play()
+
+    v3 = {
+        BackgroundTransparency = 1,
+        TextSize = 15,
+        Text = "CLICK TO COLLECT",
+        AnchorPoint = Vector2.new(0.5, 1),
+        Position = UDim2.new(0.5, 0, 0.5, -124),
+        Size = UDim2.fromOffset(200, 20),
+        Font = Enum.Font.GothamBlack,
+        TextColor3 = u15,
+    }
+    v1 = Instance.new("TextLabel")
+
+    for i14, i15 in v3 do
+        v1[i14] = i15
+    end
+
+    v1.Parent = v2
+    v3 = {Thickness = 1.5, Transparency = 0.3, Color = Color3.new(0, 0, 0)}
+    local UIStroke_2 = Instance.new("UIStroke")
+
+    for i16, i17 in v3 do
+        UIStroke_2[i16] = i17
+    end
+
+    UIStroke_2.Parent = v1
+
+    return v2
+end
+
+function v1.Clicked() -- Line: 50; upvalues: u17 (ref), u19 (ref)
+    u17 = true
+
+    if u19 then
+        u19:Destroy()
+
+        u19 = nil
+    end
+end
+
+function v1.Init(a1, a2)
+    -- Line: 58
+    -- upvalues: Players (val), u17 (ref), u19 (ref), u10 (val), u18 (ref), build (val)
+    -- types: a2: table
+    local LocalPlayer = Players.LocalPlayer
+    local RadioBanner = require((script.Parent.Parent:WaitForChild("HUDController")):WaitForChild("RadioBanner"))
+    local CinematicController = require(script.Parent.Parent:WaitForChild("CinematicController"))
+
+    function CinematicController.Gate() -- Line: 62; upvalues: RadioBanner (val)
+        return RadioBanner.BlockingActive()
+    end
+
+    task.spawn(function()
+        -- Line: 63
+        -- upvalues: u17 (upval), u19 (upval), a2 (val), LocalPlayer (val), a1 (val), u10 (upval)
+        -- upvalues: CinematicController (val), u18 (upval), RadioBanner (val), build (upval)
+        local Adornee, Magnitude, Position, v1, v2, v3
+
+        while not u17 do
+            task.wait(0.3)
+
+            v1 = u19
+            Adornee = v1 and v1.Adornee
+
+            if Adornee then
+                if not Adornee.Parent or not a2[Adornee] then
+                    Adornee = nil
+                end
+            end
+
+            v2 = false
+
+            if LocalPlayer:GetAttribute("TutorialActive") == true then
+                v2 = false
+
+                if a1.GetState() == "RTS" then
+                    v2 = false
+
+                    if u10[LocalPlayer:GetAttribute("TutorialStage")] == true then
+                        v2 = not CinematicController.IsPlaying()
+                    end
+                end
+            end
+
+            if v2 and not Adornee then
+                Position = workspace.CurrentCamera.Focus.Position
+                v3 = (1 / 0)
+
+                for i in a2 do
+                    Magnitude = (i.Position - Position).Magnitude
+
+                    if Magnitude < v3 then
+                        Adornee = i
+                        v3 = Magnitude
+                    end
+                end
+            end
+
+            if v2 and Adornee and not u18 then
+                if not RadioBanner.StoryBusy() then
+                    u18 = true
+                    RadioBanner.Show("COMMAND", "Commander, the infected are leaving tissue samples behind. Click the glowing canisters to recover them - Research Division needs every one to build us new gear.", "info", "rbxassetid://133926187055567", nil, true)
+                else
+                    v2 = false
+                end
+            end
+
+            if not v2 then
+                if v1 then
+                    v1.Adornee = Adornee
+                    v1.Enabled = false
+                end
+            elseif Adornee then
+                v1 = v1 or build()
+                u19 = v1
+                v1.Adornee = Adornee
+                v1.Enabled = true
+            elseif v1 then
+                v1.Adornee = Adornee
+                v1.Enabled = false
+            end
+        end
+    end)
+end
+
+return v1

@@ -1,0 +1,88 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroAirAssault.Air.Strikes.Gibs
+-- Decompile time: 2.65 ms
+
+local v1 = {}
+local new = Vector3.new
+local GoreFX = script.Parent.Parent.Parent.Parent:FindFirstChild("GoreFX")
+local u15 = if not GoreFX then nil else require(GoreFX)
+
+function v1.Pick(a1, a2, a3, a4)
+    -- Line: 14
+    -- upvalues: u15 (val), new (val)
+    -- types: a2: vector, a3: number, a4: number
+    local v1 = {}
+
+    if a4 <= 0 then
+        return v1
+    end
+
+    if u15 and not u15.IsOn() then
+        return v1
+    end
+
+    for i, j in a1.list do
+        if a4 <= #v1 then
+            break
+        end
+
+        if j.rig
+            and not j.f
+            and not j.stag
+            and not j.float
+            and not j.done
+            and new(j.pos.X - a2.X, 0, j.pos.Z - a2.Z).Magnitude < a3 then
+            table.insert(v1, j)
+        end
+    end
+
+    return v1
+end
+
+function v1.Throw(a1, a2, a3, a4, a5)
+    -- Line: 24
+    -- upvalues: new (val)
+    -- types: a2: table, a3: vector, a4: number, a5: number
+    local Position, v1, v2, v3, v4
+    local boom = a1.boom
+    local groundY = a1.groundY
+    local horde = a1.horde
+    local v5 = nil
+    local v6 = nil
+    local v7, v8, v9 = a5, a3, a4
+
+    for i, j in a2, v5, v6 do
+        v3 = {4, 5, 6}
+        v1 = j.rig.parts[v3[(v7 + i) % 3 + 1]]
+
+        if v1 and not (1 <= v1.LocalTransparencyModifier) then
+            Position = v1.Position
+            v1.LocalTransparencyModifier = 1
+            v2 = new(Position.X - v8.X, 0, Position.Z - v8.Z)
+            v3 = (if not (0.1 < v2.Magnitude) then Vector3.new(1, 0, 0) else v2.Unit)
+                * ((v7 + i) % 4 * 4 + 14)
+                + new(0, (v7 * 3 + i) % 3 * 8 + 30, 0)
+            v2 = Position + v3 * 1
+            v4 = boom:part(v1.Size, v1.Color, v1.Material)
+
+            if horde.model then
+                v4.Parent = horde.model
+            end
+
+            table.insert(
+                boom.live,
+                {
+                    kind = "chunk",
+                    life = 5,
+                    p = v4,
+                    s0 = v9,
+                    pos = Position,
+                    vel = v3,
+                    floor = (groundY(v2.X, v2.Z)) + v1.Size.Y * 0.3,
+                    spin = new(9 - v7 % 7 * 3, 7, v7 % 5 * 3 + -8),
+                }
+            )
+        end
+    end
+end
+
+return v1

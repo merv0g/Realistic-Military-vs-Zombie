@@ -1,0 +1,177 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ImpactMoment
+-- Decompile time: 4.70 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Lighting = game:GetService("Lighting")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local v1 = {}
+local u36 = (-1 / 0)
+
+local function effect(a1, a2, a3) -- Line: 20; types: a1: string, a2: string, a3: userdata
+    local v1 = a3:FindFirstChild(a2)
+
+    if not v1 then
+        v1 = Instance.new(a1)
+        v1.Name = a2
+        v1.Parent = a3
+    end
+
+    return v1
+end
+
+local function play(a1, a2)
+    -- Line: 30
+    -- upvalues: u36 (ref), Lighting (val), TweenService (val), SoundService (val)
+    -- types: a1: vector, a2: number
+    local CurrentCamera = workspace.CurrentCamera
+    local Magnitude = if not CurrentCamera then
+        0
+    else
+        (CurrentCamera.CFrame.Position - a1).Magnitude
+
+    if not (Magnitude > 650) then
+        local v1 = os.clock() - u36
+
+        if not (v1 < 14) then
+            local v2, v3, v4
+            u36 = os.clock()
+            local v5 = math.clamp((1 - Magnitude / 650 * 0.6) * a2, 0.6, 1)
+            local v6 = TweenInfo.new(1.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+            v1 = Lighting:FindFirstChild("ImpactBlur")
+
+            if not v1 then
+                v1 = Instance.new("BlurEffect")
+                v1.Name = "ImpactBlur"
+                v1.Parent = Lighting
+            end
+
+            v1.Size = v5 * 10
+            TweenService:Create(
+                v1,
+                v6,
+                {Size = 0}
+            ):Play()
+
+            v1 = Lighting:FindFirstChild("ImpactCC")
+
+            if not v1 then
+                v1 = Instance.new("ColorCorrectionEffect")
+                v1.Name = "ImpactCC"
+                v1.Parent = Lighting
+            end
+
+            local v7 = v5 * -0.5
+            local v8 = v5 * 0.25
+            local v9 = v5 * 0.06
+            v1.Saturation = v7
+            v1.Contrast = v8
+            v1.Brightness = v9
+
+            TweenService:Create(
+                v1,
+                v6,
+                {Saturation = 0, Contrast = 0, Brightness = 0}
+            ):Play()
+
+            v7 = {"SFX", "Music"}
+            v8 = nil
+            v9 = nil
+
+            for i, j in v7, v8, v9 do
+                v1 = SoundService:FindFirstChild(j)
+
+                if v1 and v1:IsA("SoundGroup") then
+                    if j ~= "Music" or not v1:FindFirstChild("IntroMix") then
+                        v6 = v1:FindFirstChild("ImpactMuffle")
+
+                        if not v6 then
+                            v6 = Instance.new("EqualizerSoundEffect")
+                            v6.Name = "ImpactMuffle"
+                            v6.Parent = v1
+                        end
+
+                        v2 = v5 * -30
+                        v3 = v5 * -9
+                        v4 = v5 * 2
+                        v6.HighGain = v2
+                        v6.MidGain = v3
+                        v6.LowGain = v4
+
+                        TweenService:Create(
+                            v6,
+                            TweenInfo.new(1.8300000000000003, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+                            {HighGain = 0, MidGain = 0, LowGain = 0}
+                        ):Play()
+                    end
+                end
+            end
+
+            local ClientFX = workspace:FindFirstChild("ClientFX")
+
+            if not ClientFX then
+                return
+            end
+
+            local u102 = {}
+
+            for k, n in ClientFX:GetDescendants() do
+                if n:IsA("ParticleEmitter") then
+                    n.TimeScale = (1 - v5) * 0.75 + 0.25
+                    table.insert(u102, n)
+                end
+            end
+
+            task.delay(
+                0.55,
+                function() -- Line: 60; upvalues: u102 (val)
+                    local v1
+
+                    for i = 1, 8 do
+                        v1 = i / 8 * 0.75 + 0.25
+
+                        for j, k in u102 do
+                            if k.Parent then
+                                k.TimeScale = math.max(k.TimeScale, v1)
+                            end
+                        end
+
+                        task.wait(0.1)
+                    end
+
+                    for n, m in u102 do
+                        if m.Parent then
+                            m.TimeScale = 1
+                        end
+                    end
+                end
+            )
+        end
+    end
+end
+
+function v1.Init() -- Line: 70; upvalues: ReplicatedStorage (val), play (val), GamePause (val)
+    local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+    ;(Remotes:WaitForChild("ExplosionFX")).OnClientEvent:Connect(function(a1, a2, a3)
+        -- Line: 73
+        -- upvalues: play (upval)
+        if typeof(a1) == "Vector3"
+            and typeof(a2) == "number"
+            and typeof(a3) == "string"
+            and a3 ~= "Napalm"
+            and a2 >= 40 then
+            task.delay(0.08, play, a1, 0.8)
+        end
+    end)
+
+    ;(Remotes:WaitForChild("BuildingCollapse")).OnClientEvent:Connect(function(a1, a2, a3, a4, a5, a6, a7)
+        -- Line: 79
+        -- upvalues: GamePause (upval), play (upval)
+        if typeof(a3) == "number" and typeof(a6) == "number" and typeof(a7) == "CFrame" then
+            task.delay(math.max(a6 + a3 - GamePause.ServerNow(), 0) + 0.1, play, a7.Position, 1)
+        end
+    end)
+end
+
+return v1

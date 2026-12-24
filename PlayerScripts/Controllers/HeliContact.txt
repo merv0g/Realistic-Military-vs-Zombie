@@ -1,0 +1,141 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HeliContact
+-- Decompile time: 4.57 ms
+
+local RunService = game:GetService("RunService")
+local u5 = {}
+local u7 = RaycastParams.new()
+u7.FilterType = Enum.RaycastFilterType.Include
+local u10 = OverlapParams.new()
+u10.FilterType = Enum.RaycastFilterType.Include
+local u12 = (-1 / 0)
+local u16 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local u17 = 0
+local u18 = 0
+
+local function refresh() -- Line: 25; upvalues: u12 (ref), u7 (val), u10 (val)
+    if 1 < os.clock() - u12 then
+        u12 = os.clock()
+        local Map = workspace:FindFirstChild("Map")
+        local v1 = if not Map then {workspace.Terrain} else {Map, workspace.Terrain}
+        u7.FilterDescendantsInstances = v1
+        u10.FilterDescendantsInstances = v1
+    end
+end
+
+local function hullSize(a1) -- Line: 35; types: a1: userdata
+    return a1.Size * Vector3.new(1.149999976158142, 1.149999976158142, 1.0800000429153442)
+        + Vector3.new(0.6000000238418579, 0.6000000238418579, 0.6000000238418579)
+end
+
+local function inside(a1, a2) -- Line: 40; upvalues: u10 (val); types: a1: userdata, a2: vector
+    local Unit, v1, v2
+
+    for i, j in (workspace:GetPartBoundsInBox(a1.CFrame, a2, u10)) do
+        if j.CanQuery then
+            if not j.CanCollide and not (j.Transparency < 0.9) then
+                continue
+            end
+
+            v2 = Vector3.new(a1.Position.X - j.Position.X, 0, a1.Position.Z - j.Position.Z)
+            Unit = if not (0.1 < v2.Magnitude) then Vector3.new(0, 1, 0) else v2.Unit
+            v2 = RaycastParams.new()
+            v2.FilterType = Enum.RaycastFilterType.Include
+            v2.FilterDescendantsInstances = {j}
+            v1 = a1.Position + Unit * (j.Size.Magnitude + a2.Magnitude)
+
+            return workspace:Raycast(v1, a1.Position - v1, v2)
+        end
+    end
+
+    return nil
+end
+
+function u5.Shake(a1) -- Line: 56; upvalues: u17 (ref), u18 (ref); types: a1: number
+    u17 = math.max(u17, (math.clamp(a1, 0, 1)))
+    u18 = os.clock()
+end
+
+function u5.Step(a1, a2, a3, a4, a5, a6)
+    -- Line: 61
+    -- upvalues: refresh (val), u7 (val), inside (val), u5 (val), u16 (val)
+    -- types: a1: userdata, a2: userdata, a3: vector, a4: vector, a5: number, a6: userdata
+    local v1
+    refresh()
+
+    local AssemblyLinearVelocity = a2.AssemblyLinearVelocity
+    local Magnitude = AssemblyLinearVelocity.Magnitude
+    local v2 = a2.Size * Vector3.new(1.149999976158142, 1.149999976158142, 1.0800000429153442)
+        + Vector3.new(0.6000000238418579, 0.6000000238418579, 0.6000000238418579)
+    local v3 = (if not (Magnitude > 0.5) then
+        nil
+    else
+        workspace:Blockcast(a2.CFrame, v2, AssemblyLinearVelocity.Unit * (Magnitude * math.min(a5, 0.1) * 1.5 + 0.8), u7))
+        or inside(a2, v2)
+
+    if not v3 then
+        return a3, a4
+    end
+
+    local Normal = v3.Normal
+    local v4 = math.max(0, -(AssemblyLinearVelocity:Dot(Normal)))
+    local Magnitude_2 = (AssemblyLinearVelocity - Normal * AssemblyLinearVelocity:Dot(Normal)).Magnitude
+
+    if 0.7 < Normal.Y and v4 < 6 then
+        return a3, a4
+    end
+
+    local v5 = a3 - a2.Position
+    local v6 = v5:Dot(Normal)
+
+    if v6 < 0 then
+        v5 = v5 - Normal * v6
+    end
+
+    local v7 = a2.Position + v5 + Normal * (v4 * 0.06 + 1.2)
+    v6 = a4:Dot(Normal)
+
+    if not (v6 < 0) then
+        v1 = a4
+    else
+        v1 = (a4 - Normal * v6 * 1.35) * 0.8
+        v1 = Vector3.new(v1.X, 0, v1.Z)
+    end
+
+    u5.Shake(v4 / 40 + 0.25)
+
+    v6 = os.clock()
+
+    if 0.25 <= v6 - (u16[a1] or (-1 / 0)) then
+        u16[a1] = v6
+        a6:FireServer("Contact", v3.Position, Normal, v4, Magnitude_2)
+    end
+
+    return v7, v1
+end
+
+RunService:BindToRenderStep(
+    "HeliContactShake",
+    Enum.RenderPriority.Camera.Value + 2,
+    function() -- Line: 99; upvalues: u17 (ref), u18 (ref)
+        if u17 <= 0.01 then
+            return
+        end
+
+        local v1 = u17 * math.max(0, 1 - ((os.clock()) - u18) / 0.5)
+
+        if v1 <= 0.005 then
+            u17 = 0
+            return
+        end
+
+        local CurrentCamera = workspace.CurrentCamera
+        local v2 = Random.new()
+        CurrentCamera.CFrame = CurrentCamera.CFrame
+            * CFrame.Angles(v2:NextNumber(-1, 1) * 0.02 * v1, v2:NextNumber(-1, 1) * 0.02 * v1, v2:NextNumber(-1, 1) * 0.035 * v1)
+    end
+)
+
+return u5

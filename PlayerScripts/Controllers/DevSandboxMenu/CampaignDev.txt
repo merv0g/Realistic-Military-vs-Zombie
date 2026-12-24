@@ -1,0 +1,114 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.DevSandboxMenu.CampaignDev
+-- Decompile time: 2.84 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+local v1 = {}
+
+local function decode(a1) -- Line: 12; upvalues: HttpService (val)
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local success, err = pcall(HttpService.JSONDecode, HttpService, a1)
+
+    if success then
+        return err
+    end
+
+    return nil
+end
+
+function v1.Build(a1, a2, a3)
+    -- Line: 18
+    -- upvalues: Players (val), HttpService (val), ReplicatedStorage (val)
+    -- types: a1: function, a2: function, a3: function
+    local LocalPlayer = Players.LocalPlayer
+    a1("CAMPAIGN (LIBERATE AMERICA, DEV)")
+
+    local u14 = a2("", a3("Campaign", "Status"))
+
+    local function show() -- Line: 22; upvalues: LocalPlayer (val), HttpService (upval), u14 (val)
+        local v1
+        local Attribute = LocalPlayer:GetAttribute("CampaignView")
+
+        if type(Attribute) == "string" then
+            local v2 = HttpService
+            local success, err = pcall(HttpService.JSONDecode, v2, Attribute)
+            v1 = if not success then nil else err
+        else
+            v1 = nil
+        end
+
+        if not v1 then
+            u14.Text = "No campaign view (flag off or no campaign) - tap for status"
+            return
+        end
+
+        local v3 = 0
+        local v4 = 0
+
+        for i, j in v1.Regions or {} do
+            if j.S == "L" then
+                v3 = v3 + 1
+            elseif j.S == "A" then
+                v4 = v4 + 1
+            end
+        end
+
+        u14.Text = ("DAY %d %s %s/%s - held %d, attacked %d, intel %d/%d"):format(v1.Day or 0, v1.Status or "?", v1.Difficulty or "?", v1.Commander or "?", v3, v4, v1.Intel or 0, v1.IntelNeed or 4)
+    end
+
+    ;(LocalPlayer:GetAttributeChangedSignal("CampaignView")):Connect(show)
+    show()
+    a2("Start campaign: Regular / Hale", a3("Campaign", "Start", "Regular:Hale"))
+    a2("Start campaign: Recruit / Price", a3("Campaign", "Start", "Recruit:Price"))
+
+    a2(
+        "Play the first open campaign offer",
+        function() -- Line: 34; upvalues: LocalPlayer (val), HttpService (upval), ReplicatedStorage (upval)
+            local v1
+            local Attribute = LocalPlayer:GetAttribute("MissionOffers")
+
+            if type(Attribute) == "string" then
+                local v2 = HttpService
+                local success, err = pcall(HttpService.JSONDecode, v2, Attribute)
+                v1 = if not success then nil else err
+            else
+                v1 = nil
+            end
+
+            if not v1 then
+                v1 = {}
+            end
+
+            for i, j in v1 do
+                if j.Campaign and not j.Locked then
+                    ReplicatedStorage.Remotes.WarRoomRequest:FireServer(
+                        "Launch",
+                        "",
+                        "USMCStrike",
+                        {},
+                        j.Key
+                    )
+                    return
+                end
+            end
+        end
+    )
+
+    a2("Win the running operation", a3("Campaign", "Win"))
+    a2("Lose the running operation", a3("Campaign", "Lose"))
+    a2("A day passes (no mission)", a3("Campaign", "Day"))
+    a2("HQ under attack (last stand)", a3("Campaign", "HQ"))
+    a2("Force front collapse", a3("Campaign", "Front"))
+    a2("Out of materiel", a3("Campaign", "Materiel"))
+    a2("UNLOCK ALL OPS + GROUND ZERO  [DEV, session only] (toggle)", a3("Campaign", "Unlock"))
+    a2("All intel (reveal Ground Zero)", a3("Campaign", "Intel"))
+    a2("Abandon the campaign", a3("Campaign", "Abandon"))
+    a2("Flags.Campaign ON (testing value)", a3("Campaign", "Flag", "on"))
+    a2("Flags.Campaign OFF (testing value)", a3("Campaign", "Flag", "off"))
+end
+
+return v1

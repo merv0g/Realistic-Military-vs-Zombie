@@ -1,0 +1,261 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GoreFX.Hits
+-- Decompile time: 9.48 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u20 = {hits = 36, bits = 2, drops = 7, ring = 7}
+local Perf = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Perf"))
+local u35 = {hits = 10, drops = 3, bits = Perf.GoreLowHitChunks, ring = Perf.GoreLowBreakRing}
+local fromRGB = Color3.fromRGB
+local u43 = fromRGB(112, 122, 94)
+local u44 = {}
+local v1 = fromRGB(72, 66, 56)
+local v2 = fromRGB(54, 60, 70)
+local v3 = fromRGB(88, 76, 58)
+u44[1] = v1
+u44[2] = v2
+u44[3] = v3
+u44[4] = fromRGB(60, 66, 48)
+local u65 = {Count = 0, Breaks = 0}
+local u66 = nil
+local u67 = nil
+local u68 = nil
+local u69 = nil
+local u70 = nil
+local u71 = nil
+local u72 = {}
+local u73 = -1
+local u74 = 0
+local u75 = 0
+local u76 = false
+
+local function key(a1, a2) -- Line: 31; types: a1: number, a2: number
+    return (a1 // 6 + 4096) * 8192 + (a2 // 6 + 4096)
+end
+
+local function rebuild(a1) -- Line: 35; upvalues: u73 (ref), u72 (val), u66 (ref); types: a1: number
+    if a1 - u73 < 0.12 then
+        return
+    end
+
+    u73 = a1
+    table.clear(u72)
+
+    local CurrentCamera = workspace.CurrentCamera
+    local List = u66.List
+
+    if CurrentCamera and List then
+        local tx, tz, v1, v2, v3, v4
+        local Position = CurrentCamera.CFrame.Position
+        local v5 = nil
+        local v6 = nil
+
+        for i, j in List, v5, v6 do
+            v4 = j.tx - Position.X
+            v2 = j.tz - Position.Z
+            v3 = v4 * v4 + v2 * v2
+
+            if v3 < 57600 then
+                tx = j.tx
+                tz = j.tz
+                v1 = (tx // 6 + 4096) * 8192 + (tz // 6 + 4096)
+                v3 = u72[v1]
+
+                if not v3 then
+                    u72[v1] = {}
+                end
+
+                table.insert(v3, j)
+            end
+        end
+    end
+end
+
+local function nearest(a1) -- Line: 57; upvalues: u72 (val); types: a1: vector
+    local v1, v2, v3, v4, v5, v6
+    local v7 = nil
+    local v8 = 9
+    local v9 = a1
+
+    for i = -1, 1 do
+        for j = -1, 1 do
+            v1 = v9.X + i * 6
+            v2 = v9.Z + j * 6
+            v6 = u72[(v1 // 6 + 4096) * 8192 + (v2 // 6 + 4096)]
+
+            if v6 then
+                for k, n in v6 do
+                    v3 = n.tx - v9.X
+                    v4 = n.tz - v9.Z
+                    v5 = v3 * v3 + v4 * v4
+
+                    if v5 < v8 then
+                        v7 = n
+                        v8 = v5
+                    end
+                end
+            end
+        end
+    end
+
+    return v7
+end
+
+local function colorOf(a1, a2) -- Line: 75; upvalues: u43 (val), u44 (val), u69 (ref); types: a2: number
+    local parts = a1.parts and a1.parts[a2]
+    local Color = if not parts then u43 else parts.Color
+
+    if 2.4 < Color.R + Color.G + Color.B then
+        Color = if not (a2 >= 4) then u44[math.random(1, #u44)] else u43
+    end
+
+    return u69.Limb(Color)
+end
+
+local function bits(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 88
+    -- upvalues: u68 (ref), colorOf (val)
+    -- types: a1: vector, a2: vector, a3: number, a4: number, a5: number, a7: number
+    local v1, v2
+
+    for i = 1, a4 do
+        v1 = (0.2 + math.random() * 0.28) * a3
+        v2 = (a2 + Vector3.new(math.random() - 0.5, 0, (math.random()) - 0.5) * 1.2)
+            * (a7 * (0.6 + math.random() * 0.7))
+            + Vector3.new(0, 7 + math.random() * 11, 0)
+
+        u68.Throw(a1, Vector3.new(v1, v1 * 0.7, v1 * 0.85), colorOf(a6, math.random(1, 6)), v2, a5, false, 2.5)
+    end
+end
+
+local function onTracers(a1)
+    -- Line: 97
+    -- upvalues: u70 (ref), GamePause (val), u74 (ref), u75 (ref), u71 (ref), u35 (val), u20 (val), rebuild (val)
+    -- upvalues: nearest (val), u65 (val), u67 (ref), bits (val)
+    if typeof(a1) == "table" and u70() then
+        local Unit, bits_2, parts, rig, v1, v2, v3, v4, v5
+        local v6 = GamePause.Now()
+
+        if 1 < v6 - u74 then
+            u74 = v6
+            u75 = 0
+        end
+
+        local v7 = if not u71() then u20 else u35
+        rebuild(v6)
+
+        local v8 = nil
+        local v9 = nil
+
+        for i, j in a1, v8, v9 do
+            if v7.hits <= u75 then
+                return
+            end
+
+            if typeof(j) == "table" then
+                v4 = j[1]
+                v5 = j[2]
+
+                if typeof(v4) == "Vector3" and typeof(v5) == "Vector3" then
+                    v1 = nearest(v5)
+                    rig = v1 and v1.rig
+
+                    if rig then
+                        v1 = v5 - v4
+
+                        if not (v1.Magnitude < 0.1) then
+                            Unit = v1.Unit
+                            rig.goreHits = (rig.goreT
+                                and v6 - rig.goreT < 1.6 and rig.goreHits
+                                or 0)
+                                + 1
+                            rig.goreT = v6
+                            u75 = u75 + 1
+                            u65.Count = u65.Count + 1
+                            v1 = rig.s or 1
+
+                            u67.Hit(v5, Unit, v7.drops)
+
+                            v2 = Vector3.new(Unit.X, 0, Unit.Z)
+                            bits_2 = v7.bits
+                            v3 = v5.Y - v1 * 3
+                            parts = rig.parts and rig.parts[1]
+
+                            bits(v5, v2, v1, bits_2, if not parts then v3 else parts.Position.Y - v1 * 1.1, rig, 9)
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+function u65.Break(a1, a2, a3, a4, a5)
+    -- Line: 126
+    -- upvalues: GamePause (val), u35 (val), u20 (val), u67 (ref), bits (val), u65 (val)
+    -- types: a1: vector, a2: number, a4: boolean, a5: number
+    local v1 = a3.goreHits or 0
+    local v2 = a3.goreT or -1
+    a3.goreHits = 0
+    a3.goreT = nil
+
+    if not (v1 < 3) and not (1.6 < GamePause.Now() - v2) then
+        u67.Burst(a1, a2 * 1.3, a4)
+
+        local ring = (if not a4 then u20 else u35).ring
+
+        for i = 1, ring do
+            v1 = i / v2.ring * 3.141592653589793 * 2 + math.random() * 0.6
+            bits(a1, Vector3.new(math.cos(v1), 0, (math.sin(v1))), a2, 1, a5, a3, 13)
+        end
+
+        u65.Breaks = u65.Breaks + 1
+
+        return true
+    end
+
+    return false
+end
+
+function u65.Init(a1, a2, a3, a4, a5)
+    -- Line: 140
+    -- upvalues: u67 (ref), u68 (ref), u69 (ref), u70 (ref), u71 (ref), u66 (ref), ReplicatedStorage (val)
+    -- upvalues: onTracers (val), u76 (ref)
+    -- types: a4: function, a5: function
+    u67 = a1
+    u68 = a2
+    u69 = a3
+    u70 = a4
+    u71 = a5
+    u66 = require(script.Parent.Parent:WaitForChild("SwarmRenderer"))
+
+    ;((ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("BulletTracerEvent")).OnClientEvent:Connect(function(a1)
+        -- Line: 144
+        -- upvalues: onTracers (upval), u76 (upval)
+        local success, err = pcall(onTracers, a1)
+
+        if not success and not u76 then
+            u76 = true
+            warn("[GoreFX/Hits] " .. tostring(err))
+        end
+    end)
+end
+
+function u65.Nearest(a1) -- Line: 154; upvalues: rebuild (val), GamePause (val), nearest (val); types: a1: vector
+    rebuild(GamePause.Now())
+    return (nearest(a1))
+end
+
+u65.Color = colorOf
+
+function u65.Floor(a1, a2, a3) -- Line: 82; types: a2: number, a3: number
+    local parts = a1.parts and a1.parts[1]
+
+    if parts then
+        return parts.Position.Y - a2 * 1.1
+    end
+
+    return a3
+end
+
+return u65

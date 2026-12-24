@@ -1,0 +1,416 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.LoadingScreenController.IntroMusicPick
+-- Decompile time: 13.52 ms
+
+local MarketplaceService = game:GetService("MarketplaceService")
+local v1 = {}
+local u11 = Color3.fromRGB(104, 128, 78)
+local u16 = Color3.fromRGB(232, 190, 70)
+local u22 = Color3.fromRGB(205, 214, 196)
+local u27 = Color3.fromRGB(34, 44, 30)
+local u28 = {
+    {"MELTDOWN", 1845092181, "Meltdown"},
+    {"RADIOACTIVE", 1842948977, "Radioactive"},
+    {"MARCHING OUT D", 9040414108, "Marching Out D"},
+    {"CITY SCORCHER", 9045195270, "City Scorcher"},
+}
+local u45 = {}
+
+local function nameOf(a1) -- Line: 13; upvalues: u45 (val), MarketplaceService (val)
+    local u1 = a1[2]
+
+    if not u1 then
+        return a1[3]
+    end
+
+    if not u45[u1] then
+        u45[u1] = a1[3]
+        task.spawn(function() -- Line: 18; upvalues: MarketplaceService (upval), u1 (val), u45 (upval)
+            local success, err = pcall(function() -- Line: 19; upvalues: MarketplaceService (upval), u1 (upval)
+                return MarketplaceService:GetProductInfo(u1, Enum.InfoType.Asset)
+            end)
+
+            if success and err and type(err.Name) == "string" and err.Name ~= "" then
+                u45[u1] = err.Name
+            end
+        end)
+    end
+
+    return u45[u1]
+end
+
+function v1.Build(a1)
+    -- Line: 26
+    -- upvalues: u27 (val), u22 (val), u11 (val), u28 (val), u45 (val), MarketplaceService (val), u16 (val)
+    -- types: a1: userdata
+    local TextButton_2, v1, v2
+    local Settings = require(script.Parent.Parent:WaitForChild("Settings"))
+    local TextButton = Instance.new("TextButton")
+    TextButton.Name = "IntroMusicPick"
+    local v3 = UDim2.fromOffset(0, 364)
+    local v4 = UDim2.fromOffset(160, 52)
+    TextButton.Position = v3
+    TextButton.Size = v4
+    TextButton.BackgroundColor3 = u27
+    TextButton.BorderSizePixel = 0
+    TextButton.AutoButtonColor = true
+    local GothamBold = Enum.Font.GothamBold
+    local v5 = u22
+    TextButton.Font = GothamBold
+    TextButton.TextSize = 13
+    TextButton.TextWrapped = true
+    TextButton.TextColor3 = v5
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u11
+    UIStroke.Thickness = 1
+    UIStroke.Parent = TextButton
+    local Frame = Instance.new("Frame")
+    local v6 = UDim2.fromOffset(0, 56)
+    v5 = UDim2.fromOffset(160, 204)
+    Frame.Name = "List"
+    Frame.Position = v6
+    Frame.Size = v5
+    Frame.BackgroundTransparency = 1
+    Frame.Visible = false
+    Frame.Parent = TextButton
+
+    local function cur() -- Line: 37; upvalues: Settings (val), u28 (upval)
+        local IntroMusic = Settings.Get("IntroMusic")
+
+        for i, j in u28 do
+            if j[1] == IntroMusic then
+                return j
+            end
+        end
+
+        return u28[1]
+    end
+
+    local u49 = {}
+
+    local function paint()
+        -- Line: 43
+        -- upvalues: TextButton (val), Settings (val), u28 (upval), u45 (upval), MarketplaceService (upval), Frame (val)
+        -- upvalues: u49 (val), u16 (upval), u22 (upval)
+        local IntroMusic, IntroMusic_2, IntroMusic_3, u22_2, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13,
+            v14, v15
+        local dispatch = 0
+
+        while true do
+            if dispatch < 9 then
+                if dispatch < 6 then
+                    if dispatch < 4 then
+                        v1 = TextButton
+                        v8 = "INTRO MUSIC:\n"
+                        IntroMusic = Settings.Get("IntroMusic")
+                        v12 = u28
+                        v13 = nil
+                        v14 = nil
+                        local dispatchExit = nil
+
+                        for i8, i9 in v12, v13, v14 do
+                            local dispatch2 = 1
+
+                            while true do
+                                if not (dispatch2 < 2) then
+                                    v10 = i9
+                                    dispatchExit = 5
+                                    break
+                                end
+
+                                if i9[1] ~= IntroMusic then
+                                    break
+                                else
+                                    dispatch2 = 2
+                                end
+                            end
+
+                            if dispatchExit then
+                                break
+                            end
+                        end
+
+                        dispatch = if dispatchExit == 5 then 5 else 4
+                    elseif dispatch < 5 then
+                        v10 = u28[1]
+                        dispatch = 5
+                    else
+                        u22_2 = v10[2]
+                        dispatch = if u22_2 then 7 else 6
+                    end
+                elseif dispatch < 7 then
+                    v9 = v10[3]
+                    dispatch = 10
+                elseif dispatch < 8 then
+                    dispatch = if u45[u22_2] then 9 else 8
+                else
+                    u45[u22_2] = v10[3]
+                    task.spawn(function() -- Line: 18; upvalues: MarketplaceService (upval), u22_2 (val), u45 (upval)
+                        local success, err = pcall(function()
+                            -- Line: 19
+                            -- upvalues: MarketplaceService (upval), u22_2 (upval)
+                            return MarketplaceService:GetProductInfo(u22_2, Enum.InfoType.Asset)
+                        end)
+
+                        if success
+                            and err
+                            and type(err.Name) == "string"
+                            and err.Name ~= "" then
+                            u45[u22_2] = err.Name
+                        end
+                    end)
+
+                    dispatch = 9
+                end
+            elseif dispatch < 12 then
+                if dispatch < 10 then
+                    v9 = u45[u22_2]
+                    dispatch = 10
+                elseif dispatch < 11 then
+                    dispatch = if not Frame.Visible then 12 else 11
+                else
+                    v10 = "  ^"
+                    dispatch = 13
+                end
+            elseif dispatch < 13 then
+                v10 = "  v"
+                dispatch = 13
+            else
+                if not (dispatch < 37) then
+                    return
+                end
+
+                v1.Text = v8 .. v9 .. v10
+                v1 = u28
+                v2 = nil
+                v8 = nil
+                local dispatchExit2 = nil
+
+                for i10, i11 in v1, v2, v8 do
+                    local u93
+                    local dispatch3 = 14
+
+                    while true do
+                        if dispatch3 < 25 then
+                            if dispatch3 < 21 then
+                                if dispatch3 < 19 then
+                                    if dispatch3 < 18 then
+                                        v11 = u49[i10]
+                                        v14 = i11[1]
+                                        IntroMusic_2 = Settings.Get("IntroMusic")
+                                        v5 = u28
+                                        v6 = nil
+                                        v7 = nil
+                                        local dispatchExit3 = nil
+
+                                        for i12, i13 in v5, v6, v7 do
+                                            local dispatch4 = 15
+
+                                            while true do
+                                                if not (dispatch4 < 16) then
+                                                    v3 = i13
+                                                    dispatchExit3 = 19
+                                                    break
+                                                end
+
+                                                if i13[1] ~= IntroMusic_2 then
+                                                    break
+                                                else
+                                                    dispatch4 = 16
+                                                end
+                                            end
+
+                                            if dispatchExit3 then
+                                                break
+                                            end
+                                        end
+
+                                        dispatch3 = if dispatchExit3 == 19 then 19 else 18
+                                    else
+                                        v3 = u28[1]
+                                        dispatch3 = 19
+                                    end
+                                elseif dispatch3 < 20 then
+                                    dispatch3 = if v14 ~= v3[1] then 21 else 20
+                                else
+                                    v13 = "> "
+                                    dispatch3 = 22
+                                end
+                            elseif dispatch3 < 23 then
+                                if dispatch3 < 22 then
+                                    v13 = ""
+                                    dispatch3 = 22
+                                else
+                                    u93 = i11[2]
+                                    dispatch3 = if u93 then 24 else 23
+                                end
+                            elseif dispatch3 < 24 then
+                                v14 = i11[3]
+                                dispatch3 = 27
+                            else
+                                dispatch3 = if u45[u93] then 26 else 25
+                            end
+                        elseif dispatch3 < 32 then
+                            if dispatch3 < 27 then
+                                if dispatch3 < 26 then
+                                    u45[u93] = i11[3]
+                                    task.spawn(
+                                        ((function(u93) -- upvalues: MarketplaceService (upval), u45 (upval)
+                                            return function()
+                                                -- Line: 18
+                                                -- upvalues: MarketplaceService (upval), u93 (val), u45 (upval)
+                                                local success, err = pcall(function()
+                                                    -- Line: 19
+                                                    -- upvalues: MarketplaceService (upval), u93 (upval)
+                                                    return MarketplaceService:GetProductInfo(u93, Enum.InfoType.Asset)
+                                                end)
+
+                                                if success
+                                                    and err
+                                                    and type(err.Name) == "string"
+                                                    and err.Name ~= "" then
+                                                    u45[u93] = err.Name
+                                                end
+                                            end
+                                        end)(u93))
+                                    )
+
+                                    dispatch3 = 26
+                                else
+                                    v14 = u45[u93]
+                                    dispatch3 = 27
+                                end
+                            elseif dispatch3 < 31 then
+                                v11.Text = v13 .. v14
+                                v13 = i11[1]
+                                IntroMusic_3 = Settings.Get("IntroMusic")
+                                v4 = u28
+                                v5 = nil
+                                v6 = nil
+                                local dispatchExit4 = nil
+
+                                for i14, i15 in v4, v5, v6 do
+                                    local dispatch5 = 28
+
+                                    while true do
+                                        if not (dispatch5 < 29) then
+                                            v15 = i15
+                                            dispatchExit4 = 32
+                                            break
+                                        end
+
+                                        if i15[1] ~= IntroMusic_3 then
+                                            break
+                                        else
+                                            dispatch5 = 29
+                                        end
+                                    end
+
+                                    if dispatchExit4 then
+                                        break
+                                    end
+                                end
+
+                                dispatch3 = if dispatchExit4 == 32 then 32 else 31
+                            else
+                                v15 = u28[1]
+                                dispatch3 = 32
+                            end
+                        elseif not (dispatch3 < 34) then
+                            if not (dispatch3 < 35) then
+                                v11.TextColor3 = v12
+                                break
+                            end
+
+                            v12 = u22
+                            dispatch3 = 35
+                        elseif dispatch3 < 33 then
+                            dispatch3 = if v13 ~= v15[1] then 34 else 33
+                        else
+                            v12 = u16
+                            dispatch3 = 35
+                        end
+                    end
+
+                    if dispatchExit2 then
+                        break
+                    end
+                end
+
+                dispatch = 37
+            end
+        end
+    end
+
+    for i, j in u28 do
+        TextButton_2 = Instance.new("TextButton")
+        v1 = UDim2.fromOffset(0, (i - 1) * 34)
+        v2 = UDim2.fromOffset(160, 32)
+        TextButton_2.Position = v1
+        TextButton_2.Size = v2
+        TextButton_2.BackgroundColor3 = u27
+        TextButton_2.BorderSizePixel = 0
+        TextButton_2.Font = Enum.Font.GothamBold
+        TextButton_2.TextSize = 13
+        TextButton_2.TextWrapped = true
+        TextButton_2.Parent = Frame
+        u49[i] = TextButton_2
+
+        TextButton_2.Activated:Connect(function()
+            -- Line: 57
+            -- upvalues: Settings (val), j (val), Frame (val), paint (val)
+            pcall(Settings.Set, "IntroMusic", j[1])
+
+            Frame.Visible = false
+            paint()
+        end)
+    end
+
+    TextButton.Activated:Connect(function() -- Line: 63; upvalues: Frame (val), paint (val)
+        Frame.Visible = not Frame.Visible
+        paint()
+    end)
+
+    Settings.Changed:Connect(paint)
+    paint()
+
+    task.spawn(function() -- Line: 66; upvalues: u28 (upval), u45 (upval), MarketplaceService (upval), paint (val)
+        local v1
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in u28, v2, v3 do
+            local u15 = j[2]
+
+            if u15 then
+                if not u45[u15] then
+                    u45[u15] = j[3]
+                    task.spawn(function() -- Line: 18; upvalues: MarketplaceService (upval), u15 (val), u45 (upval)
+                        local success, err = pcall(function()
+                            -- Line: 19
+                            -- upvalues: MarketplaceService (upval), u15 (upval)
+                            return MarketplaceService:GetProductInfo(u15, Enum.InfoType.Asset)
+                        end)
+
+                        if success
+                            and err
+                            and type(err.Name) == "string"
+                            and err.Name ~= "" then
+                            u45[u15] = err.Name
+                        end
+                    end)
+                end
+
+                v1 = u45[u15]
+            else
+                v1 = j[3]
+            end
+        end
+
+        task.wait(1.5)
+        paint()
+    end)
+
+    TextButton.Parent = a1
+end
+
+return v1

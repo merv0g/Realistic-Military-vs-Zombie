@@ -1,0 +1,575 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView.Armament
+-- Decompile time: 21.51 ms
+
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local Rig = require(script:WaitForChild("Rig"))
+local Presets = require(script:WaitForChild("Presets"))
+local JetStoresConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("JetStoresConfig"))
+local LoadoutRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("LoadoutRequest")
+local C = UI.C
+local LocalPlayer = Players.LocalPlayer
+local v1 = {}
+local Per = Rig.Per
+
+function v1.New(a1, a2)
+    -- Line: 29
+    -- upvalues: UI (val), C (val), LoadoutRequest (val), JetStoresConfig (val), Rig (val), Per (val)
+    -- upvalues: UserInputService (val), GuiService (val), RunService (val), LocalPlayer (val), Presets (val)
+    -- types: a1: userdata
+    local u2 = {Open = false}
+    local u3 = nil
+    local u4 = nil
+    local u5 = {}
+    local u19 = UI.Frame(a1, "Armament", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+    u19.Visible = false
+    u19.ZIndex = 30
+    local v1 = UI.Frame(u19, "Panel", UDim2.fromOffset(340, 296), UDim2.fromOffset(24, 96), C.Panel, 0)
+
+    UI.Corner(v1, 8)
+    UI.Stroke(v1, C.Amber, 1.5, 0.3)
+
+    local u70 = UI.Label(v1, "", UDim2.new(1, -24, 0, 22), UDim2.fromOffset(12, 10), 17, C.Text, nil, Enum.Font.GothamBlack)
+    local u90 = UI.Label(v1, "", UDim2.new(1, -24, 0, 30), UDim2.fromOffset(12, 34), 11, C.Muted, nil, Enum.Font.Gotham)
+    u90.TextWrapped = true
+    local u111 = UI.Label(v1, "", UDim2.new(1, -24, 0, 118), UDim2.fromOffset(12, 70), 12, C.Text, nil, Enum.Font.GothamBold)
+    local Top = Enum.TextYAlignment.Top
+    u111.RichText = true
+    u111.TextWrapped = true
+    u111.TextYAlignment = Top
+    local v2 = UI.Button(v1, "DEFAULT LOADOUT", UDim2.new(0.5, -16, 0, 34), UDim2.new(0, 12, 1, -92), C.Btn, 13)
+    local v3 = UI.Button(v1, "CLEAR ALL", UDim2.new(0.5, -16, 0, 34), UDim2.new(0.5, 4, 1, -92), C.Btn, 13)
+    local v4 = UI.Button(v1, "DONE  -  BACK TO THE DECK", UDim2.new(1, -24, 0, 38), UDim2.new(0, 12, 1, -50), C.BtnHot, 14)
+
+    for i, j in {v2, v3, v4} do
+        UI.Corner(j, 5)
+    end
+
+    v1 = UI.Label(u19, "Click a weapons station or the store hanging on it to change it.  [Esc] / right click = back", UDim2.new(1, 0, 0, 20), UDim2.new(0, 0, 1, -84), 13, C.Text, Enum.TextXAlignment.Center, Enum.Font.GothamMedium)
+    v1.TextStrokeTransparency = 0.4
+    local u227 = UI.Frame(u19, "Lines", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+    local u228 = {}
+    local u243 = UI.Frame(u19, "Dropdown", UDim2.fromOffset(300, 100), UDim2.new(), C.Panel, 0.02)
+    u243.Visible = false
+    u243.ZIndex = 40
+    u243.Active = true
+
+    UI.Corner(u243, 6)
+    UI.Stroke(u243, C.Amber, 1.5, 0.1)
+
+    local Highlight = Instance.new("Highlight")
+    local Amber = C.Amber
+    local Amber_2 = C.Amber
+    local AlwaysOnTop = Enum.HighlightDepthMode.AlwaysOnTop
+    Highlight.FillColor = Amber
+    Highlight.OutlineColor = Amber_2
+    Highlight.FillTransparency = 0.55
+    Highlight.DepthMode = AlwaysOnTop
+
+    local function closeDrop() -- Line: 61; upvalues: u243 (val)
+        u243.Visible = false
+
+        for i, j in u243:GetChildren() do
+            if j:IsA("GuiObject") then
+                j:Destroy()
+            end
+        end
+    end
+
+    local function openDrop(a1_2)
+        -- Line: 66
+        -- upvalues: closeDrop (val), u3 (ref), JetStoresConfig (upval), Rig (upval), UI (upval), u243 (val), C (upval)
+        -- upvalues: Per (upval), LoadoutRequest (upval), u228 (val), a1 (val)
+        -- types: a1_2: string
+        local Label_4, Line, v1, v2, v3, v4, v5
+        closeDrop()
+
+        u3.sel = a1_2
+        local v6 = JetStoresConfig.Airframes[u3.af]
+        local v7 = {""}
+
+        for i in JetStoresConfig.Stores do
+            if JetStoresConfig.Fits(i, u3.af, a1_2, Rig.Has) then
+                table.insert(v7, i)
+            end
+        end
+
+        table.sort(
+            v7,
+            function(a1, a2) -- Line: 74; upvalues: JetStoresConfig (upval)
+                return (if a1 ~= "" then JetStoresConfig.Stores[a1].Order else 0)
+                    < (if a2 ~= "" then JetStoresConfig.Stores[a2].Order else 0)
+            end
+        )
+
+        local v8 = UI.Label(u243, v6.StationName[a1_2], UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 8), 13, C.Amber, nil, Enum.Font.GothamBlack)
+        v8.ZIndex = 41
+        local u334 = UI.Label(u243, "", UDim2.new(1, -20, 0, 44), UDim2.new(0, 10, 0, #v7 * 34 + 34), 11, C.Muted, nil, Enum.Font.Gotham)
+        local Top = Enum.TextYAlignment.Top
+        u334.ZIndex = 41
+        u334.TextWrapped = true
+        u334.TextYAlignment = Top
+        local v9 = nil
+        local v10 = nil
+
+        for j, k in v7, v9, v10 do
+            local u166 = JetStoresConfig.Stores[k]
+            v1 = u3.L[a1_2] == k
+            v6 = Per(k, u3.af, a1_2)
+            v2 = if k ~= "" then
+                (JetStoresConfig.NameOf(k, u3.af))
+                    .. (if not (v6 > 1) then "" else ("  x%d"):format(v6))
+            else
+                "EMPTY STATION"
+            v6 = UI.Button(u243, "", UDim2.new(1, -20, 0, 30), UDim2.fromOffset(10, 30 + (j - 1) * 34), if not v1 then C.Card else Color3.fromRGB(16, 52, 74), 12)
+            v6.Name = if k ~= "" then k else "EMPTY"
+            v6.ZIndex = 41
+
+            UI.Corner(v6, 4)
+
+            v3 = UI.Label(v6, v2, UDim2.new(0.7, 0, 1, 0), UDim2.fromOffset(8, 0), 12, C.Text, nil, Enum.Font.GothamBold)
+            Label_4 = UI.Label
+            v4 = UDim2.new(0.3, -8, 1, 0)
+            v5 = UDim2.new(0.7, 0, 0, 0)
+            Line = if not v1 then C.Amber else C.Line
+            v2 = Label_4(v6, if not v1 then if not u166 then "" else string.upper(u166.Kind) else "EQUIPPED", v4, v5, 10, Line, Enum.TextXAlignment.Right, Enum.Font.GothamBold)
+            v3.ZIndex = 42
+            v2.ZIndex = 42
+
+            v6.MouseEnter:Connect(function() -- Line: 89; upvalues: u334 (val), u166 (val)
+                u334.Text = if not u166 then "Nothing on this station." else u166.Desc
+            end)
+
+            v6.Activated:Connect(function()
+                -- Line: 90
+                -- upvalues: u3 (upval), a1_2 (val), k (val), LoadoutRequest (upval), closeDrop (upval)
+                local v1 = table.clone(u3.L)
+                v1[a1_2] = k
+
+                LoadoutRequest:FireServer("Set", u3.af, u3.spot, v1)
+                closeDrop()
+            end)
+        end
+
+        u334.Text = if not JetStoresConfig.Stores[u3.L[a1_2]] then
+            if #v7 ~= 1 then
+                "Station empty."
+            else
+                "Nothing you own fits this station yet - research more stores in the Navy tree."
+        else
+            JetStoresConfig.Stores[u3.L[a1_2]].Desc
+        local v11 = #v7 * 34 + 84
+        v7 = u228[a1_2]
+        local AbsoluteSize = a1.AbsoluteSize
+        v10 = if not v7 then
+            AbsoluteSize.X / 2 - 150
+        else
+            v7.AbsolutePosition.X + v7.AbsoluteSize.X / 2 - 150
+        u243.Size = UDim2.fromOffset(300, v11)
+        u243.Position = UDim2.fromOffset(math.clamp(v10, 8, AbsoluteSize.X - 308), (math.clamp((if not v7 then AbsoluteSize.Y else v7.AbsolutePosition.Y) - v11 - 12, 8, AbsoluteSize.Y - v11 - 8)))
+        u243.Visible = true
+    end
+
+    local function render()
+        -- Line: 107
+        -- upvalues: JetStoresConfig (upval), u3 (ref), Rig (upval), u228 (val), Per (upval), C (upval), u111 (val)
+        -- upvalues: u4 (ref), u243 (val), openDrop (val)
+        local Kind, Short, Store, Store_2, Text, v1, v2, v3, v4, v5
+        local v6 = JetStoresConfig.Airframes[u3.af]
+        u3.L = Rig.Load(u3.af, u3.spot)
+        u3.stores = Rig.Dress(u3.model, u3.af, u3.L)
+        local v7 = {
+            Bomb = 0,
+            Rocket = 0,
+            Missile = 0,
+            HARM = 0,
+            Fuel = 0,
+            Gun = 0,
+        }
+        local v8 = {}
+        local v9 = false
+        local v10 = nil
+        local v11 = nil
+
+        for i, j in v6.Stations, v10, v11 do
+            v5 = u3.L[j]
+            v1 = JetStoresConfig.Stores[v5]
+            v2 = u228[j]
+
+            if v1 then
+                v3 = Per(v5, u3.af, j)
+                Kind = v1.Kind
+                v7[Kind] = v7[Kind] + v3
+
+                if v1.Kind == "Bomb" then
+                    v8[v1.Short] = (v8[v1.Short] or 0) + v3
+                end
+
+                if v6.External[j] then
+                    v9 = true
+                end
+            end
+
+            if v2 then
+                Store = v2.Store
+
+                if not v1 then
+                    v4 = "EMPTY"
+                else
+                    Short = v1.Short
+                    v4 = Short
+                        .. (if not (1 < (Per(v5, u3.af, j))) then
+                            ""
+                        else
+                            (" x%d"):format((Per(v5, u3.af, j))))
+                end
+
+                Store.Text = v4
+                Store_2 = v2.Store
+                Text = if not v1 then C.Grey else C.Text
+                Store_2.TextColor3 = Text
+            end
+        end
+
+        v6 = {}
+
+        for k, n in v8 do
+            table.insert(v6, (("%s x%d"):format(k, n)))
+        end
+
+        table.sort(v6)
+
+        v8 = {
+            ("BOMBS  %d%s"):format(v7.Bomb, if not (#v6 > 0) then "" else "  (" .. (table.concat(v6, ", ")) .. ")"),
+            ("ROCKETS  %d     MISSILES  %d" .. (if game:GetService("Players").LocalPlayer:GetAttribute("ADRevealed") ~= true then "" else "     HARM  %d")):format(v7.Rocket, v7.Missile, v7.HARM),
+            (("FUEL  +%d%%"):format((math.floor(v7.Fuel * 60 + 0.5)))),
+        }
+
+        if u3.af == "F35C" then
+            table.insert(v8, (("GUN  %s"):format(if not (0 < v7.Gun) then ("<font color=\"%s\">NONE - cannot strafe</font>"):format("#FF6464") else "GAU-22/A 25mm POD")))
+            table.insert(v8, if not v9 then ("<font color=\"%s\">STEALTH: SAM lock range -50%%</font>"):format("#00D4FF") else ("<font color=\"%s\">STEALTH LOST - pylons loaded</font>"):format("#FF6464"))
+        end
+
+        u111.Text = table.concat(v8, "\n")
+
+        if u4 then
+            u4.Refresh()
+        end
+
+        if u3.sel and u243.Visible then
+            openDrop(u3.sel)
+        end
+    end
+
+    local function buildTags()
+        -- Line: 140
+        -- upvalues: u227 (val), u228 (val), JetStoresConfig (upval), u3 (ref), UI (upval), u19 (val), C (upval)
+        -- upvalues: openDrop (val)
+        local Frame, v1, v2, v3
+        u227:ClearAllChildren()
+
+        for i, j in u228 do
+            j:Destroy()
+        end
+
+        table.clear(u228)
+
+        local v4 = JetStoresConfig.Airframes[u3.af]
+
+        for k, n in v4.Stations do
+            v2 = UI.Button(u19, "", UDim2.fromOffset(128, 50), UDim2.new(), C.Panel, 12)
+            v3 = Vector2.new(0.5, 0)
+            v2.Name = n
+            v2.AnchorPoint = v3
+            v2.ZIndex = 32
+
+            UI.Corner(v2, 5)
+            UI.Stroke(v2, C.Line, 1, 0.4)
+
+            v3 = UI.Label(v2, v4.StationName[n], UDim2.new(1, -8, 0, 22), UDim2.fromOffset(4, 3), 9, C.Muted, Enum.TextXAlignment.Center, Enum.Font.Code)
+            v3.TextWrapped = true
+            v3.ZIndex = 33
+            v3 = UI.Label(v2, "", UDim2.new(1, -8, 0, 20), UDim2.fromOffset(4, 26), 14, C.Text, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+            v3.Name = "Store"
+            v3.ZIndex = 33
+            Frame = UI.Frame
+            v1 = UDim2.fromOffset(2, 2)
+            v3 = Frame(u227, n, v1, UDim2.new(), C.Amber, 0.35)
+            v3.AnchorPoint = (Vector2.new(0.5, 0.5))
+            v3.ZIndex = 31
+
+            v2.Activated:Connect(function() -- Line: 156; upvalues: openDrop (upval), n (val)
+                openDrop(n)
+            end)
+
+            u228[n] = v2
+        end
+    end
+
+    local function step()
+        -- Line: 161
+        -- upvalues: u3 (ref), u2 (val), a1 (val), JetStoresConfig (upval), Rig (upval), u228 (val), u227 (val)
+        -- upvalues: u243 (val), C (upval), UserInputService (upval), Highlight (val)
+        local Panel, Visible, v1, v2, v3, v4, v5, v6, v7, v8
+
+        if not u3 then
+            return
+        end
+
+        if not u3.model.Parent then
+            return u2.Leave()
+        end
+
+        local CurrentCamera = workspace.CurrentCamera
+        local AbsoluteSize = a1.AbsoluteSize
+        local v9 = JetStoresConfig.Airframes[u3.af]
+        local Pivot = u3.model:GetPivot()
+        local v10 = #v9.Stations
+        local v11 = table.clone(v9.Stations)
+        local u241 = {}
+
+        for i, j in v11 do
+            v1 = {
+                CurrentCamera:WorldToViewportPoint(Pivot * Rig.POINTS[u3.af][j]),
+            }
+            u241[j] = v1
+        end
+
+        table.sort(
+            v11,
+            function(a1, a2) -- Line: 168; upvalues: u241 (val)
+                return u241[a1][1].X < u241[a2][1].X
+            end
+        )
+
+        local v12 = nil
+        local v13 = nil
+
+        for k, n in v11, v12, v13 do
+            v1 = u228[n]
+            v2 = u227:FindFirstChild(n)
+            v3 = u241[n][1]
+            v4 = u241[n][2]
+            v5 = AbsoluteSize.X * (0.16 + 0.68 * (k - 0.5) / v10)
+            v6 = AbsoluteSize.Y - 160
+            v1.Position = UDim2.fromOffset(v5, v6)
+            v7 = Vector2.new(v5, v6)
+            v8 = (Vector2.new(v3.X, v3.Y)) - u3.inset
+            v6 = v8 - v7
+            v2.Visible = v4
+            v2.Size = UDim2.fromOffset(v6.Magnitude, if u3.sel ~= n then 2 else if not u243.Visible then 2 else 3)
+            v2.Position = UDim2.fromOffset((v7.X + v8.X) / 2, (v7.Y + v8.Y) / 2)
+            v2.Rotation = math.deg((math.atan2(v6.Y, v6.X)))
+            Visible = false
+
+            if u3.sel == n then
+                Visible = u243.Visible
+            end
+
+            Panel = if not Visible then C.Panel else Color3.fromRGB(70, 48, 10)
+            v1.BackgroundColor3 = Panel
+        end
+
+        v11 = UserInputService:GetMouseLocation()
+        v10 = CurrentCamera:ViewportPointToRay(v11.X, v11.Y)
+        v11 = RaycastParams.new()
+        local Include = Enum.RaycastFilterType.Include
+        v12 = {u3.stores}
+        v11.FilterType = Include
+        v11.FilterDescendantsInstances = v12
+        local stores = u3.stores
+            and workspace:Raycast(v10.Origin, v10.Direction * 200, v11)
+        u3.hover = stores and stores.Instance.Parent:GetAttribute("Station")
+        local hover = u3.hover or u243.Visible and u3.sel or nil
+        Highlight.Adornee = hover and u3.stores and u3.stores:FindFirstChild(hover) or nil
+        Highlight.Enabled = Highlight.Adornee ~= nil
+    end
+
+    function u2.Option(a1, a2) -- Line: 193; upvalues: Rig (upval), u2 (val); types: a2: table
+        if a1.class == "Air"
+            and not a1.empty
+            and Rig.POINTS[a1.id]
+            and a1.group then
+            table.insert(
+                a2,
+                1,
+                {
+                    "ADJUST ARMAMENT",
+                    function() -- Line: 195; upvalues: u2 (upval), a1 (val)
+                        u2.Enter(a1)
+                    end,
+                    true,
+                }
+            )
+        end
+    end
+
+    function u2.Enter(a1_2)
+        -- Line: 199
+        -- upvalues: a1 (val), u3 (ref), GuiService (upval), u2 (val), u70 (val), JetStoresConfig (upval), UI (upval)
+        -- upvalues: u90 (val), buildTags (val), render (val), a2 (val), u19 (val), Highlight (val), u5 (val)
+        -- upvalues: RunService (upval), step (val), UserInputService (upval), openDrop (val), closeDrop (val)
+        local group = a1_2.group
+        local id = a1_2.id
+        local v1 = a1:FindFirstAncestorOfClass("ScreenGui")
+        local v2 = {e = a1_2, model = group, af = id, spot = a1_2.slot}
+        v2.inset = if not v1 then
+            Vector2.zero
+        else
+            if v1.IgnoreGuiInset then Vector2.zero else GuiService:GetGuiInset()
+        u3 = v2
+        v2 = u2
+        local Name = JetStoresConfig.Airframes[id].Name
+        v2.Open = true
+        u70.Text = Name
+
+        UI.Track("Set", "armament", "Armament")
+
+        local v3 = if not (a1_2.slot <= 2) then
+            ("DECK SPOT %d  -  parked: this loadout is used when it launches from this spot"):format(a1_2.slot)
+        else
+            ("DECK SPOT %d  -  CATAPULT %d: flies as JET-%d in every operation"):format(a1_2.slot, a1_2.slot, a1_2.slot)
+        u90.Text = v3
+
+        buildTags()
+        render()
+
+        v2 = group:GetExtentsSize()
+        local Pivot = group:GetPivot()
+        a2.goal = (CFrame.lookAt((Pivot * CFrame.new(0, -1.75, math.max(v2.X, 10) * 0.82 + 4)).Position, (Pivot * CFrame.new(0, -0.7, -1)).Position))
+        a2.zoomed = true
+        u19.Visible = true
+
+        if a1:FindFirstChild("ViewButtons") then
+            a1.ViewButtons.Visible = false
+        end
+
+        Highlight.Parent = u19
+        table.insert(u5, (RunService.RenderStepped:Connect(step)))
+
+        table.insert(
+            u5,
+            (UserInputService.InputBegan:Connect(function(a1, a2)
+                -- Line: 215
+                -- upvalues: u2 (upval), u3 (upval), openDrop (upval), closeDrop (upval)
+                -- types: a1: userdata, a2: boolean
+                if a1.KeyCode ~= Enum.KeyCode.Escape
+                    and a1.UserInputType ~= Enum.UserInputType.MouseButton2 then
+                    if not a2 and a1.UserInputType == Enum.UserInputType.MouseButton1 then
+                        if u3.hover then
+                            openDrop(u3.hover)
+                            return
+                        end
+
+                        closeDrop()
+
+                        return
+                    end
+
+                    return
+                end
+
+                return u2.Leave()
+            end))
+        )
+    end
+
+    function u2.Leave()
+        -- Line: 222
+        -- upvalues: u3 (ref), u5 (val), closeDrop (val), Highlight (val), u19 (val), u2 (val), a2 (val), UI (upval)
+        -- upvalues: a1 (val)
+        if not u3 then
+            return
+        end
+
+        for i, j in u5 do
+            j:Disconnect()
+        end
+
+        table.clear(u5)
+        closeDrop()
+
+        Highlight.Adornee = nil
+        Highlight.Enabled = false
+        u19.Visible = false
+        u2.Open = false
+        u3 = nil
+        a2.zoomed = false
+
+        UI.Track("Set", "armament", nil)
+
+        if a1:FindFirstChild("ViewButtons") then
+            a1.ViewButtons.Visible = true
+        end
+    end
+
+    ;(LocalPlayer:GetAttributeChangedSignal("JetLoadouts")):Connect(function()
+        -- Line: 232
+        -- upvalues: a2 (val), Rig (upval), u3 (ref), render (val)
+        local entries = a2.entries or {}
+        local v1 = nil
+        local v2 = nil
+
+        for i, j in entries, v1, v2 do
+            if j.class == "Air"
+                and j.group
+                and j.group.Parent
+                and Rig.POINTS[j.id] then
+                if not u3 or u3.model ~= j.group then
+                    Rig.Dress(j.group, j.id, Rig.Load(j.id, j.slot))
+                end
+            end
+        end
+
+        if u3 then
+            render()
+        end
+    end)
+
+    v2.Activated:Connect(function() -- Line: 238; upvalues: u3 (ref), JetStoresConfig (upval), LoadoutRequest (upval)
+        if u3 then
+            local v1 = table.clone(JetStoresConfig.Airframes[u3.af].Default)
+            LoadoutRequest:FireServer("Set", u3.af, u3.spot, v1)
+        end
+    end)
+
+    v3.Activated:Connect(function() -- Line: 239; upvalues: u3 (ref), JetStoresConfig (upval), LoadoutRequest (upval)
+        if not u3 then
+            return
+        end
+
+        local v1 = {}
+
+        for i, j in JetStoresConfig.Airframes[u3.af].Stations do
+            v1[j] = ""
+        end
+
+        LoadoutRequest:FireServer("Set", u3.af, u3.spot, v1)
+    end)
+
+    v4.Activated:Connect(function() -- Line: 245; upvalues: u2 (val)
+        u2.Leave()
+    end)
+
+    u4 = (Presets.New(
+        u19,
+        UI,
+        C,
+        JetStoresConfig,
+        Rig,
+        function() -- Line: 246; upvalues: u3 (ref)
+            return u3
+        end,
+        function(a1) -- Line: 57; upvalues: LoadoutRequest (upval), u3 (ref)
+            LoadoutRequest:FireServer("Set", u3.af, u3.spot, a1)
+        end
+    ))
+
+    return u2
+end
+
+return v1

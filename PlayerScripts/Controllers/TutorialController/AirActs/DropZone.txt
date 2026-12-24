@@ -1,0 +1,329 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialController.AirActs.DropZone
+-- Decompile time: 9.58 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local u15 = Color3.fromRGB(255, 210, 58)
+local u21 = Color3.fromRGB(255, 228, 40)
+local u26 = Color3.fromRGB(26, 20, 0)
+local LocalPlayer = Players.LocalPlayer
+local u28 = {}
+local u29 = nil
+
+local function frame(a1, a2, a3, a4, a5)
+    -- Line: 24
+    -- types: a1: userdata, a2: userdata, a3: userdata, a4: userdata, a5: number
+    local Frame = Instance.new("Frame")
+    Frame.Size = a2
+    Frame.Position = a3
+    Frame.BackgroundColor3 = a4
+    Frame.BackgroundTransparency = a5
+    Frame.BorderSizePixel = 0
+    Frame.Parent = a1
+
+    return Frame
+end
+
+local function glyph(a1, a2, a3) -- Line: 31; upvalues: u21 (val); types: a1: userdata, a2: userdata, a3: number
+    local TextLabel = Instance.new("TextLabel")
+    local GothamBlack = Enum.Font.GothamBlack
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = GothamBlack
+    TextLabel.TextScaled = true
+    TextLabel.TextColor3 = u21
+    TextLabel.Text = "▼"
+    TextLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+    local UIStroke = Instance.new("UIStroke")
+    local Round = Enum.LineJoinMode.Round
+    UIStroke.Color = a2
+    UIStroke.Transparency = a3
+    UIStroke.LineJoinMode = Round
+    UIStroke.Parent = TextLabel
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+function u28.Hide() -- Line: 42; upvalues: u29 (ref)
+    local v1 = u29
+    u29 = nil
+
+    if v1 then
+        v1.conn:Disconnect()
+        v1.part:Destroy()
+        v1.gui:Destroy()
+    end
+end
+
+local function line(a1, a2, a3, a4) -- Line: 52; types: a1: userdata, a2: userdata, a3: userdata, a4: number
+    local v1 = a3 - a2
+    local v2 = UDim2.fromOffset(v1.Magnitude, a4)
+    local v3 = UDim2.fromOffset((a2.X + a3.X) / 2, (a2.Y + a3.Y) / 2)
+    local v4 = math.deg((math.atan2(v1.Y, v1.X)))
+    a1.Size = v2
+    a1.Position = v3
+    a1.Rotation = v4
+end
+
+local function place(a1) -- Line: 57; upvalues: LocalPlayer (val), u28 (val), line (val)
+    local Unit, v1, v2, v3, v4
+
+    if LocalPlayer:GetAttribute("TutorialStage") ~= "Designate" then
+        return u28.Hide()
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+    local ViewportSize = CurrentCamera.ViewportSize
+    local v5 = math.clamp(90 * ViewportSize.Y / 1080, 60, 150)
+    local arrow = a1.arrow
+    local glow = a1.glow
+    local v6 = UDim2.fromOffset(v5 * 1.6, v5 * 1.6)
+    local v7 = UDim2.fromOffset(v5 * 1.6 * 1.12, v5 * 1.6 * 1.12)
+    arrow.Size = v6
+    glow.Size = v7
+    local v8 = (1 / 0)
+    v6 = true
+    v7 = true
+    local v9 = nil
+    local v10 = nil
+    local v11 = a1
+
+    for i, j in a1.offs, v9, v10 do
+        v3 = CurrentCamera:WorldToViewportPoint(v11.c + j)
+
+        if v3.Z <= 0 then
+            v6 = false
+        end
+
+        if v3.X < 0
+            or ViewportSize.X < v3.X
+            or v3.Y < 0
+            or ViewportSize.Y < v3.Y then
+            v7 = false
+        end
+
+        v8 = math.min(v8, v3.Y)
+        a1.q[i] = (Vector2.new(v3.X, v3.Y))
+    end
+
+    v10 = nil
+
+    for k, n in v11.lines, nil, v10 do
+        n.Visible = v6
+    end
+
+    v11.plate.Visible = v6 and v7
+
+    if v6 then
+        local q
+
+        for m = 1, 4 do
+            v1 = q[m]
+            v2 = q[m % 4 + 1]
+            v3 = q[(m + 2) % 4 + 1]
+
+            line(v11.lines[m], v1, v2, 3)
+            line(v11.lines[m * 2 + 4 - 1], v1, v1 + (v2 - v1) * 0.22, 7.5)
+            line(v11.lines[m * 2 + 4], v1, v1 + (v3 - v1) * 0.22, 7.5)
+        end
+    end
+
+    local v12 = CurrentCamera:WorldToViewportPoint(v11.c)
+    local v13 = v8
+        - (if not v11.plate.Visible then 0 else v11.plate.AbsoluteSize.Y + 10)
+    v11.plate.Position = UDim2.fromOffset(v12.X, v8 - 6)
+    v8 = (math.sin((os.clock()) * 2 * 3.141592653589793 / 1) * 0.5 + 0.5) * v5 * 0.35
+
+    if not v6 or not v7 then
+        v10 = ViewportSize / 2
+        v1 = Vector2.new(v12.X, v12.Y) - v10
+
+        if v12.Z <= 0 then
+            v1 = -v1
+        end
+
+        if v1.Magnitude < 1 then
+            v1 = Vector2.new(0, 1)
+        end
+
+        Unit = v1.Unit
+        v2 = v5 * 0.9
+        v3 = math.min((v10.X - v2) / math.max(math.abs(Unit.X), 0.001), (v10.Y - v2) / (math.max(math.abs(Unit.Y), 0.001)))
+
+        if v6 and v7 then
+            v3 = math.min(v3, v1.Magnitude - v5)
+        end
+
+        v4 = v10 + Unit * v3
+    else
+        v10 = v13 - v5 * 1.4
+
+        if not (v10 > 0) then
+            v10 = ViewportSize / 2
+            v1 = Vector2.new(v12.X, v12.Y) - v10
+
+            if v12.Z <= 0 then
+                v1 = -v1
+            end
+
+            if v1.Magnitude < 1 then
+                v1 = Vector2.new(0, 1)
+            end
+
+            Unit = v1.Unit
+            v2 = v5 * 0.9
+            v3 = math.min((v10.X - v2) / math.max(math.abs(Unit.X), 0.001), (v10.Y - v2) / (math.max(math.abs(Unit.Y), 0.001)))
+
+            if v6 and v7 then
+                v3 = math.min(v3, v1.Magnitude - v5)
+            end
+
+            v4 = v10 + Unit * v3
+        else
+            Unit = Vector2.new(0, 1)
+            v4 = Vector2.new(v12.X, v13 - v5 * 0.9)
+        end
+    end
+
+    v4 = v4 + Unit * v8
+    v7 = math.deg((math.atan2(Unit.Y, Unit.X))) - 90
+    local arrow_2 = v11.arrow
+    local glow_2 = v11.glow
+    v2 = UDim2.fromOffset(v4.X, v4.Y)
+    v3 = UDim2.fromOffset(v4.X, v4.Y)
+    arrow_2.Position = v2
+    glow_2.Position = v3
+    local arrow_3 = v11.arrow
+    local glow_3 = v11.glow
+    arrow_3.Rotation = v7
+    glow_3.Rotation = v7
+end
+
+function u28.Show(a1, a2)
+    -- Line: 106
+    -- upvalues: u28 (val), LocalPlayer (val), u15 (val), glyph (val), u21 (val), u26 (val), RunService (val), u29 (ref)
+    -- upvalues: place (val)
+    -- types: a1: vector, a2: number
+    local v1, v2, v3, v4
+    u28.Hide()
+
+    if LocalPlayer:GetAttribute("TutorialHintsOff") == true then
+        return
+    end
+
+    local v5 = a2 + 6
+    local Part = Instance.new("Part")
+    local v6 = Vector3.new(v5 * 2, 0.1, v5 * 2)
+    Part.Name = "TutorialDropZone"
+    Part.Transparency = 1
+    Part.Size = v6
+    Part.CFrame = CFrame.new(a1.X, 0.8, a1.Z)
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    local SurfaceGui = Instance.new("SurfaceGui")
+    SurfaceGui.Face = Enum.NormalId.Top
+    SurfaceGui.AlwaysOnTop = false
+    SurfaceGui.LightInfluence = 0
+    SurfaceGui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+    SurfaceGui.PixelsPerStud = 6
+    SurfaceGui.Parent = Part
+    local v7 = UDim2.fromScale(1, 1)
+    v6 = UDim2.new()
+    local Frame = Instance.new("Frame")
+    Frame.Size = v7
+    Frame.Position = v6
+    Frame.BackgroundColor3 = u15
+    Frame.BackgroundTransparency = 0.9
+    Frame.BorderSizePixel = 0
+    Frame.Parent = SurfaceGui
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    Part.Parent = ClientFX
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "TutorialDropZoneArrow"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.DisplayOrder = 60
+    v7 = {}
+
+    for i = 1, 12 do
+        v2 = UDim2.new()
+        v3 = UDim2.new()
+        v4 = Instance.new("Frame")
+        v4.Size = v2
+        v4.Position = v3
+        v4.BackgroundColor3 = u15
+        v4.BackgroundTransparency = 0
+        v4.BorderSizePixel = 0
+        v4.Parent = ScreenGui
+        v2 = Vector2.new(0.5, 0.5)
+        v3 = if i <= 4 then 1 else 2
+        v4.AnchorPoint = v2
+        v4.ZIndex = v3
+        v7[i] = v4
+    end
+
+    local v8 = UDim2.fromOffset(250, 34)
+    local v9 = UDim2.new()
+    v4 = Color3.fromRGB(14, 16, 14)
+    v6 = Instance.new("Frame")
+    v6.Size = v8
+    v6.Position = v9
+    v6.BackgroundColor3 = v4
+    v6.BackgroundTransparency = 0.15
+    v6.BorderSizePixel = 0
+    v6.Parent = ScreenGui
+    v6.AnchorPoint = (Vector2.new(0.5, 1))
+    v6.ZIndex = 3
+    v8 = Instance.new("UICorner", v6)
+    v8.CornerRadius = UDim.new(0, 6)
+    local TextLabel = Instance.new("TextLabel")
+    v9 = UDim2.fromScale(1, 1)
+    local GothamBlack = Enum.Font.GothamBlack
+    local v10 = Color3.new(1, 1, 1)
+    TextLabel.Size = v9
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = GothamBlack
+    TextLabel.TextSize = 18
+    TextLabel.TextColor3 = v10
+    TextLabel.Text = "DROP THE STRIKE HERE"
+    TextLabel.ZIndex = 4
+    TextLabel.Parent = v6
+    v8 = glyph(ScreenGui, u21, 0.55)
+    v8.TextTransparency = 0.45
+    v8.ZIndex = 5
+    v9 = glyph(ScreenGui, u26, 0)
+    v9.ZIndex = 6
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    local u171 = {
+        part = Part,
+        gui = ScreenGui,
+        arrow = v9,
+        glow = v8,
+        lines = v7,
+        plate = v6,
+    }
+    u171.c = Vector3.new(v1.X, 0.8, v1.Z)
+    u171.h = v5
+    u171.q = {}
+    u171.offs = {
+        Vector3.new(v5, 0, v5),
+        Vector3.new(-v5, 0, v5),
+        Vector3.new(-v5, 0, -v5),
+        (Vector3.new(v5, 0, -v5)),
+    }
+    u171.conn = RunService.RenderStepped:Connect(function()
+        -- Line: 142
+        -- upvalues: u29 (upval), u171 (val), place (upval)
+        if u29 == u171 then
+            place(u171)
+        end
+    end)
+    u29 = u171
+
+    place(u171)
+end
+
+return u28

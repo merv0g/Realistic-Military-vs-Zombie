@@ -1,0 +1,123 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GraphicsPresets
+-- Decompile time: 2.79 ms
+
+local Lighting = game:GetService("Lighting")
+local u5 = {}
+local u6 = {}
+local v1 = {name = "OVERCAST (default)", cc = {0, 0, 0, Color3.new(1, 1, 1)}}
+local v2 = {
+    name = "NIGHT SIEGE",
+    bloom = 0.9,
+    cc = {-0.12, 0.18, -0.35, Color3.fromRGB(190, 205, 255)},
+    atm = {0.35, Color3.fromRGB(70, 85, 110)},
+}
+local v3 = {
+    name = "QUARANTINE SEPIA",
+    bloom = 0.5,
+    cc = {0.02, 0.12, -0.5, Color3.fromRGB(255, 226, 170)},
+    atm = {0.3, Color3.fromRGB(150, 130, 100)},
+}
+local v4 = {name = "THERMAL HOT", bloom = 1.2, cc = {0.05, 0.25, 0.25, Color3.fromRGB(255, 190, 160)}}
+local v5 = {
+    name = "STORM FRONT",
+    bloom = 0.6,
+    cc = {-0.05, 0.3, -0.2, Color3.fromRGB(200, 215, 220)},
+    atm = {0.45, Color3.fromRGB(95, 105, 115)},
+}
+u6[1] = v1
+u6[2] = v2
+u6[3] = v3
+u6[4] = v4
+u6[5] = v5
+local u78 = 1
+local u79 = nil
+local u80 = nil
+local u81 = nil
+
+local function grade() -- Line: 26; upvalues: Lighting (val)
+    local DevGrade = Lighting:FindFirstChild("DevGrade")
+
+    if not DevGrade then
+        DevGrade = Instance.new("ColorCorrectionEffect")
+        DevGrade.Name = "DevGrade"
+        DevGrade.Parent = Lighting
+    end
+
+    return DevGrade
+end
+
+function u5.Name() -- Line: 36; upvalues: u6 (val), u78 (ref)
+    return u6[u78].name
+end
+
+function u5.Apply(a1)
+    -- Line: 40
+    -- upvalues: u78 (ref), u6 (val), Lighting (val), u79 (ref), u80 (ref), u81 (ref)
+    -- types: a1: number
+    u78 = (a1 - 1) % #u6 + 1
+    local v1 = u6[u78]
+    local DevGrade = Lighting:FindFirstChild("DevGrade")
+
+    if not DevGrade then
+        DevGrade = Instance.new("ColorCorrectionEffect")
+        DevGrade.Name = "DevGrade"
+        DevGrade.Parent = Lighting
+    end
+
+    local v2 = v1.cc[1]
+    local v3 = v1.cc[2]
+    local v4 = v1.cc[3]
+    local v5 = v1.cc[4]
+    DevGrade.Brightness = v2
+    DevGrade.Contrast = v3
+    DevGrade.Saturation = v4
+    DevGrade.TintColor = v5
+    local Atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+
+    if Atmosphere and u79 and u80 then
+        if not v1.atm then
+            v3 = u80
+            Atmosphere.Density = u79
+        else
+            v2 = v1.atm[1]
+            v3 = v1.atm[2]
+            Atmosphere.Density = v2
+        end
+
+        Atmosphere.Color = v3
+    end
+
+    local Bloom = Lighting:FindFirstChild("Bloom")
+
+    if Bloom and u81 then
+        local bloom = v1.bloom or u81
+        Bloom.Intensity = bloom
+    end
+
+    return v1.name
+end
+
+function u5.Cycle() -- Line: 60; upvalues: u5 (val), u78 (ref)
+    return u5.Apply(u78 + 1)
+end
+
+function u5.Init() -- Line: 64; upvalues: Lighting (val), u79 (ref), u80 (ref), u81 (ref), u5 (val)
+    local Atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+
+    if Atmosphere then
+        local Density = Atmosphere.Density
+        local Color = Atmosphere.Color
+        u79 = Density
+        u80 = Color
+    end
+
+    local Bloom = Lighting:FindFirstChild("Bloom")
+
+    if Bloom then
+        u81 = Bloom.Intensity
+    end
+
+    u5.Apply(1)
+end
+
+return u5

@@ -1,0 +1,211 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.HubShell.ProdCards
+-- Decompile time: 7.29 ms
+
+local v1
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local Silhouettes = require(script.Parent.Parent:WaitForChild("Silhouettes"))
+local RosterConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("RosterConfig"))
+local LocalPlayer = Players.LocalPlayer
+
+local function hex(a1) -- Line: 16; types: a1: string
+    return Color3.fromHex(a1)
+end
+
+local HeaderColors = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("HeaderColors"))
+
+local function style(a1, a2, a3, a4)
+    -- Line: 18
+    -- upvalues: HeaderColors (val), hex (val)
+    -- types: a1: string, a2: string, a3: string, a4: string
+    local Factory = HeaderColors[a1] or HeaderColors.Factory
+    local v1 = {}
+    local v2 = Color3.fromHex(Factory.Bg)
+    local v3 = Color3.fromHex(Factory.Text)
+    local v4 = Color3.fromHex(Factory.Sub)
+    v1[1] = a2
+    v1[2] = a3
+    v1[3] = a4
+    v1[4] = v2
+    v1[5] = v3
+    v1[6] = v4
+    v1[7] = hex(Factory.Sub)
+
+    return v1
+end
+
+local u64 = {}
+u64.Factory = style("Factory", "FACTORY", "Vehicles, aircraft, ships", "TANK")
+u64.Roster = style("Roster", "RECRUIT", "Train new infantry", "SQUAD+")
+u64.Squads = style("Squads", "YOUR SQUADS", "", "SQUAD")
+u64.PaintShop = style("PaintShop", "PAINT SHOP", "Vehicle camo skins", "TANK")
+
+local function squadLine() -- Line: 30; upvalues: HttpService (val), LocalPlayer (val), RosterConfig (val)
+    local success, err = pcall(function() -- Line: 31; upvalues: HttpService (upval), LocalPlayer (upval)
+        return HttpService:JSONDecode((LocalPlayer:GetAttribute("Roster")) or "[]")
+    end)
+    return ("%d of %d - level up, sell"):format(if not success then 0 else if type(err) ~= "table" then 0 else #err, RosterConfig.MaxSquads or 0)
+end
+
+return {
+    Build = function(a1, a2)
+        -- Line: 38
+        -- upvalues: UI (val), u64 (val), style (val), squadLine (val), Silhouettes (val), LocalPlayer (val)
+        -- types: a1: userdata, a2: function
+        local AtEnd, Border, TextButton, UIStroke, v1, v2, v3
+        local u19 = UI.Frame(a1, "HubTabs", UDim2.fromOffset(716, 58), UDim2.new(0.5, 0, 0, 30), Color3.new(), 1)
+        u19.AnchorPoint = (Vector2.new(0.5, 0))
+        u19.ZIndex = 20
+        u19.Visible = false
+        local u26 = {}
+        local u27 = {}
+        local u28 = 3
+
+        for i = 1, 4 do
+            TextButton = Instance.new("TextButton")
+            TextButton.Name = "Card" .. i
+            TextButton.Text = ""
+            TextButton.AutoButtonColor = false
+            TextButton.BorderSizePixel = 0
+            TextButton.ZIndex = 20
+            TextButton.Parent = u19
+
+            UI.Corner(TextButton, 6)
+
+            UIStroke = Instance.new("UIStroke")
+            Border = Enum.ApplyStrokeMode.Border
+            UIStroke.Thickness = 2
+            UIStroke.ApplyStrokeMode = Border
+            UIStroke.Enabled = false
+            UIStroke.Parent = TextButton
+            v1 = UI.Frame(TextButton, "Icon", UDim2.fromOffset(52, 40), UDim2.new(0, 12, 0.5, -20), Color3.new(), 1)
+            v1.ZIndex = 21
+            v2 = UI.Label(TextButton, "", UDim2.new(1, -80, 0, 22), UDim2.new(0, 74, 0.5, -22), 17, nil, Enum.TextXAlignment.Left, Enum.Font.GothamBlack)
+            v3 = UI.Label(TextButton, "", UDim2.new(1, -80, 0, 16), UDim2.new(0, 74, 0.5, 2), 12, nil, Enum.TextXAlignment.Left, Enum.Font.GothamMedium)
+            AtEnd = Enum.TextTruncate.AtEnd
+            v2.ZIndex = 21
+            v3.ZIndex = 21
+            v3.TextTruncate = AtEnd
+
+            TextButton.Activated:Connect(function() -- Line: 57; upvalues: u27 (val), i (val), a2 (val)
+                if u27[i] then
+                    a2(u27[i])
+                end
+            end)
+
+            u26[i] = {
+                b = TextButton,
+                stroke = UIStroke,
+                icon = v1,
+                title = v2,
+                sub = v3,
+            }
+        end
+
+        local function layout() -- Line: 60; upvalues: a1 (val), u28 (ref), u19 (val), u26 (val)
+            local b, b_2, v1, v2
+            local v3 = math.clamp(math.floor((a1.AbsoluteSize.X - 470) / u28) - 10, 150, 232)
+            u19.Size = UDim2.fromOffset(u28 * v3 + (u28 - 1) * 10, 58)
+
+            for i, j in u26 do
+                b = j.b
+                b_2 = j.b
+                v1 = UDim2.fromOffset(v3, 58)
+                v2 = UDim2.fromOffset((i - 1) * (v3 + 10), 0)
+                b.Size = v1
+                b_2.Position = v2
+            end
+        end
+
+        ;(a1:GetPropertyChangedSignal("AbsoluteSize")):Connect(layout)
+        layout()
+
+        local u151 = {frame = u19}
+        local u152 = nil
+        local u153 = nil
+
+        function u151.Set(a1, a2)
+            -- Line: 70
+            -- upvalues: u152 (ref), u153 (ref), u28 (ref), layout (val), u27 (val), u26 (val), u64 (upval)
+            -- upvalues: style (upval), squadLine (upval), Silhouettes (upval), UI (upval)
+            -- types: a1: table?, a2: string?
+            local stroke, stroke_2, sub, sub_2, title, title_2, v1, v2, v3, v4, v5
+            u152 = a1
+            u153 = a2
+
+            if a1 and #a1 ~= u28 then
+                u28 = math.clamp(#a1, 1, 4)
+                layout()
+            end
+
+            table.clear(u27)
+
+            local v6 = nil
+            local v7 = nil
+            local v8 = a1
+
+            for i, j in u26, v6, v7 do
+                v3 = v8 and v8[i]
+                j.b.Visible = v3 ~= nil
+
+                if v3 then
+                    u27[i] = v3[1]
+                    v4 = u64[v3[1]] or style("Factory", string.upper(v3[2]), "", "RADIO")
+                    j.b.BackgroundColor3 = v4[4]
+                    title = j.title
+                    title_2 = j.title
+                    v1 = v4[1]
+                    v2 = v4[5]
+                    title.Text = v1
+                    title_2.TextColor3 = v2
+                    sub = j.sub
+                    sub_2 = j.sub
+                    v1 = if v3[1] ~= "Squads" then v4[2] else squadLine()
+                    v2 = v4[6]
+                    sub.Text = v1
+                    sub_2.TextColor3 = v2
+                    stroke = j.stroke
+                    stroke_2 = j.stroke
+                    v1 = v4[7]
+                    v2 = v3[1] == v9
+                    stroke.Color = v1
+                    stroke_2.Enabled = v2
+
+                    if j.drawn ~= v4[3] then
+                        for k, n in j.icon:GetChildren() do
+                            n:Destroy()
+                        end
+
+                        v3 = string.gsub(v4[3], "%+$", "")
+                        Silhouettes.Draw(j.icon, v3, v4[5])
+
+                        j.drawn = v4[3]
+
+                        if v3 ~= v4[3] then
+                            v5 = UI.Label(j.icon, "+", UDim2.fromOffset(18, 18), UDim2.new(1, -16, 0, -6), 20, v4[5], Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+                            v5.Name = "Plus"
+                        end
+
+                        for m, i5 in j.icon:GetDescendants() do
+                            if i5:IsA("GuiObject") then
+                                i5.ZIndex = 22
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        ;(LocalPlayer:GetAttributeChangedSignal("Roster")):Connect(function()
+            -- Line: 96
+            -- upvalues: u19 (val), u152 (ref), u151 (val), u153 (ref)
+            if u19.Visible and u152 then
+                u151.Set(u152, u153)
+            end
+        end)
+
+        return u151
+    end,
+}

@@ -1,0 +1,32 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.MutationConfig
+-- Decompile time: 0.26 ms
+
+return {
+    APGrant = "AP_Rounds",
+    Tiers = {
+        {
+            Name = "ARMORED",
+            ArmoredShare = 0.25,
+            HP = 2.5,
+            SmallArmsMult = 0.5,
+            Desc = "1 in 4 Walkers grows armour plates: 2.5x health, small arms deal half damage. Answer: AP Rounds.",
+        },
+        {
+            Name = "FRENZY",
+            WalkerToRunner = 0.055,
+            Speed = 1.2,
+            Desc = "About 50% more Runners, and Runners in contact with your troops move 20% faster.",
+        },
+        {
+            Name = "BROOD",
+            Stars = 4,
+            Chance = 0.2,
+            MaxAlive = 2,
+            HP = 4,
+            Scale = 1.6,
+            Hatch = 12,
+            Desc = "4-5 star operations: Brood brutes (4x health, 1.6x size) burst into 12 Runners when they die.",
+        },
+    },
+    SmallArms = {Rifleman = true, DeltaOperator = true, HeavyGunner = true, Radioman = true},
+}

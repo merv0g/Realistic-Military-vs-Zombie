@@ -1,0 +1,528 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView.JointDeck
+-- Decompile time: 16.73 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local GameConfig = (game:GetService("ReplicatedStorage"):WaitForChild("Modules")):WaitForChild("GameConfig")
+local u29 = require(GameConfig:WaitForChild("DivisionConfig"))
+local RosterConfig = require(GameConfig:WaitForChild("RosterConfig"))
+local u44 = require(script.Parent:WaitForChild("Units"))
+local LocalPlayer = Players.LocalPlayer
+local u50 = u29.CarrierSlots.Air - (u29.CarrierHeloSpots or 0)
+local u55 = Color3.fromRGB(110, 110, 110)
+local u56 = {}
+u56.COLORS = {
+    Color3.fromRGB(70, 140, 235),
+    Color3.fromRGB(240, 140, 45),
+    Color3.fromRGB(90, 190, 90),
+    (Color3.fromRGB(170, 100, 220)),
+}
+local u78 = {
+    {"Air", "Planes", 0},
+    {"Air", "Helos", u50},
+    {"Ground", "Vehicles", 0},
+    {"Squad", "Squads", 0},
+    {"Base", "Runway", 0},
+}
+local u99 = nil
+
+function u56.Info() -- Line: 29; upvalues: LocalPlayer (val), HttpService (val), u56 (val)
+    local Attribute = LocalPlayer:GetAttribute("Party")
+
+    if type(Attribute) ~= "string" then
+        return nil
+    end
+
+    local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+
+    if success
+        and type(err) == "table"
+        and type(err.M) == "table"
+        and not (#err.M < 2)
+        and type(err.P) == "table"
+        and not err.P.St
+        and type(err.P.S) == "table" then
+        local v1
+        local C = nil
+
+        for i, j in err.M do
+            if j.U == LocalPlayer.UserId then
+                C = j.C
+            end
+        end
+
+        local v2 = {}
+        local v3 = nil
+        local v4 = nil
+
+        for k, n in err.M, v3, v4 do
+            if n.C == C then
+                table.insert(
+                    v2,
+                    {U = n.U, N = tostring(n.N), H = n.H == true, n = k}
+                )
+            end
+        end
+
+        v3 = nil
+        v4 = nil
+
+        for m, i5 in v2, v3, v4 do
+            v1 = u56.COLORS[i5.n] or u56.COLORS[1]
+            i5.color = v1
+        end
+
+        return {d = err, P = err.P, mates = v2, C = C}
+    end
+
+    return nil
+end
+
+local function ghost(a1, a2, a3) -- Line: 42; upvalues: RosterConfig (val), u29 (val); types: a2: string
+    if type(a1) == "string" and a1 ~= "" then
+        local v1
+
+        if a2 == "Squads" then
+            local v2, v3
+            v1, v2, v3 = a1:match("^(.-)|(%d+)|(.*)$")
+            local v4 = RosterConfig.Types[v1 or ""]
+
+            return {
+                kind = "Squad",
+                id = "",
+                name = a3.N .. ": " .. tostring(v3),
+                unit = if not v4 then "Rifleman" else v4.Unit,
+                n = tonumber(v2) or 8,
+            }
+        end
+
+        v1 = {id = a1}
+        local N = a3.N
+        v1.name = N
+            .. ": "
+                .. (if not u29.Items[a1] then
+                    a1
+                else
+                    if not u29.Items[a1].Short then a1 else u29.Items[a1].Short)
+
+        return v1
+    end
+
+    return false
+end
+
+function u56.Lay(a1)
+    -- Line: 52
+    -- upvalues: u99 (ref), u56 (val), u50 (val), u29 (val), u78 (val), LocalPlayer (val), ghost (val)
+    local Air, D, cls, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10
+    u99 = nil
+    local v11 = u56.Info()
+
+    if not v11 then
+        return a1
+    end
+
+    local v12 = {}
+    local v13 = {}
+    local v14 = {}
+    local v15 = {}
+    local v16 = {true, false}
+    local v17 = nil
+    local v18 = nil
+    local v19 = a1
+
+    for i, j in v16, v17, v18 do
+        v3 = u50 + 1
+        v1 = u50 + (u29.CarrierHeloSpots or 0)
+
+        for k = v3, v1 do
+            Air = v19.Air or {}
+
+            if not not Air[k] == j then
+                table.insert(v15, k)
+            end
+        end
+    end
+
+    v17 = nil
+    v18 = nil
+
+    for n2, m2 in u78, v17, v18 do
+        v1 = m2[3]
+        v3 = nil
+        v4 = nil
+
+        for i5, i6 in v11.mates, v3, v4 do
+            v10 = v11.P.S[tostring(i6.U)] or {}
+            v5 = tonumber(v10[m2[2]]) or 0
+
+            for i7 = 1, v5 do
+                v1 = v1 + 1
+                v8 = not (m2[2] ~= "Helos")
+                    and not (i6.U ~= LocalPlayer.UserId) and v15[i7]
+                    or m2[3] + i7
+                v9 = m2[1] .. v1
+                v12[v9] = {m = i6, k = i7, cls = m2[2], idx = v8}
+
+                if i6.U == LocalPlayer.UserId then
+                    v13[m2[1] .. v8] = true
+                end
+            end
+        end
+
+        v2 = m2[1]
+        v14[v2] = (math.max(v14[m2[1]] or 0, v1))
+    end
+
+    v15 = {
+        Air = {},
+        Ground = {},
+        Squad = {},
+        Base = {},
+        Parked = v19.Parked,
+    }
+    v16 = {}
+    v17 = {
+        Planes = 0,
+        Helos = 0,
+        Vehicles = 0,
+        Squads = 0,
+        Runway = 0,
+    }
+    local n = 1
+
+    for i8, i9 in v11.mates do
+        if i9.U == LocalPlayer.UserId then
+            n = i9.n
+        end
+    end
+
+    local v20 = {"Air", "Ground", "Squad", "Base"}
+    local v21 = nil
+    v1 = nil
+
+    for i10, i11 in v20, v21, v1 do
+        v4 = v19[i11] or {}
+
+        for i12 = 1, if i11 ~= "Base" then #v4 else math.max(#v4, v14.Base or 0) do
+            v6 = v12[i11 .. i12]
+
+            if not v6 then
+                v15[i11][i12] = false
+            elseif v6.m.U ~= LocalPlayer.UserId then
+                v7 = v15[i11]
+                D = v11.P.D or {}
+                v10 = D[tostring(v6.m.U)] or {}
+                v9 = v10[v6.cls]
+                    and v11.P.D[tostring(v6.m.U)][v6.cls][v6.k]
+                v7[i12] = (ghost(v9, v6.cls, v6.m))
+            else
+                v15[i11][i12] = v4[v6.idx] or false
+
+                if v15[i11][i12] then
+                    cls = v6.cls
+                    v17[cls] = v17[cls] + 1
+                end
+            end
+
+            v6 = v4[i12]
+
+            if v6 and not v13[i11 .. i12] then
+                v9 = {
+                    kind = if i11 ~= "Squad" then "Item" else "Squad",
+                    id = v6.id,
+                    name = v6.name,
+                    slot = i12,
+                    class = i11,
+                }
+                v10 = false
+
+                if i11 == "Air" then
+                    v10 = u50 < i12
+                end
+
+                v9.helo = v10
+                table.insert(v16, v9)
+            end
+        end
+    end
+
+    v14 = v11.P.S[tostring(LocalPlayer.UserId)] or {}
+    v20 = {
+        info = v11,
+        spots = v12,
+        hidden = v16,
+        my = v14,
+        count = v17,
+        n = n,
+    }
+    local Parked = v19.Parked or {}
+    v20.parked = #Parked
+    u99 = v20
+
+    return v15
+end
+
+local function pad(a1, a2, a3, a4) -- Line: 89; types: a2: userdata, a3: userdata, a4: string
+    local Part = Instance.new("Part")
+    Part.Name = "JointDeck"
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Size = Vector3.new(a2.Size.X, 0.3, a2.Size.Z)
+    Part.CFrame = a2.CFrame * CFrame.new(0, -a2.Size.Y / 2 + 0.4, 0)
+    local Neon = Enum.Material.Neon
+    Part.Color = a3
+    Part.Material = Neon
+    Part.Transparency = 0.55
+    local BillboardGui = Instance.new("BillboardGui")
+    local v1 = UDim2.fromOffset(120, 24)
+    local v2 = Vector3.new(0, a2.Size.Y + 2, 0)
+    BillboardGui.Size = v1
+    BillboardGui.StudsOffset = v2
+    BillboardGui.AlwaysOnTop = false
+    BillboardGui.MaxDistance = 900
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.Size = (UDim2.fromScale(1, 1))
+    TextLabel.BackgroundTransparency = 0.25
+    TextLabel.Text = a4
+    v2 = a3:Lerp(Color3.new(0, 0, 0), 0.55)
+    local v3 = Color3.new(1, 1, 1)
+    local GothamBold = Enum.Font.GothamBold
+    TextLabel.BackgroundColor3 = v2
+    TextLabel.TextColor3 = v3
+    TextLabel.Font = GothamBold
+    TextLabel.TextSize = 12
+    TextLabel.Parent = BillboardGui
+    BillboardGui.Parent = Part
+    Part.Parent = a1.stage.units
+end
+
+function u56.Paint(a1) -- Line: 105; upvalues: u99 (ref), LocalPlayer (val), u55 (val), pad (val)
+    if u99 and a1 and a1.stage and a1.stage.units then
+        local color, idx, m_2, spots, v1, v2
+        local entries = a1.entries or {}
+        local v3 = nil
+        local v4 = nil
+
+        for i, j in entries, v3, v4 do
+            if j.class == "Air" or j.class == "Ground" or j.class == "Squad" then
+                spots = u99.spots
+                v1 = spots[(if j.class ~= "Runway" then j.class else "Base") .. tostring(j.slot)]
+            elseif j.class ~= "Runway" then
+                v1 = nil
+            else
+                spots = u99.spots
+                v1 = spots[(if j.class ~= "Runway" then j.class else "Base") .. tostring(j.slot)]
+            end
+
+            color = nil
+            v2 = nil
+
+            if not v1 then
+                if v1 then
+                    m_2 = v1.m
+                    color = v1.m.color
+                    v2 = ("P%d  ·  %s"):format(v1.m.n, v1.m.N)
+                    j.partner = m_2
+                elseif j.class == "Air"
+                    or j.class == "Ground"
+                    or j.class == "Squad"
+                    or j.class == "Runway" then
+                    color = u55
+                    v2 = "NOT IN THIS OP"
+                    j.jdOut = true
+                end
+            elseif v1.m.U == LocalPlayer.UserId then
+                idx = v1.idx
+                color = v1.m.color
+                v2 = ("P%d  ·  YOU"):format(v1.m.n)
+                j.slot = idx
+                j.jd = v1
+            elseif v1 then
+                m_2 = v1.m
+                color = v1.m.color
+                v2 = ("P%d  ·  %s"):format(v1.m.n, v1.m.N)
+                j.partner = m_2
+            elseif j.class == "Air"
+                or j.class == "Ground"
+                or j.class == "Squad"
+                or j.class == "Runway" then
+                color = u55
+                v2 = "NOT IN THIS OP"
+                j.jdOut = true
+            end
+
+            if color and j.hit then
+                pad(a1, j.hit, color, v2)
+            end
+        end
+    end
+end
+
+function u56.Click(a1, a2, a3, a4, a5) -- Line: 121; upvalues: u99 (ref), u44 (val); types: a2: userdata
+    if not u99 then
+        return false
+    end
+
+    if a1.partner then
+        a3.Popup(
+            a2,
+            ("P%d  ·  %s"):format(a1.partner.n, (a1.partner.N:upper())),
+            "Read only - " .. a1.partner.N .. " fills this spot",
+            {
+                {
+                    "OK",
+                    function() -- Line: 124; upvalues: a3 (val)
+                        a3.HidePopup()
+                    end,
+                },
+            }
+        )
+        return true
+    end
+
+    if a1.jdOut then
+        a3.Popup(
+            a2,
+            "NOT IN THIS OPERATION",
+            "Past your share - read only in a joint operation",
+            {
+                {
+                    "OK",
+                    function() -- Line: 128; upvalues: a3 (val)
+                        a3.HidePopup()
+                    end,
+                },
+            }
+        )
+        return true
+    end
+
+    if a1.empty and a1.jd then
+        local helo
+        local v1 = {}
+        local hidden = u99.hidden
+        local v2 = nil
+        local v3 = nil
+        local v4, v5 = a5, a2
+
+        for i, j in hidden, v2, v3 do
+            if #v1 < 8 and j.class == a1.class then
+                if a1.class ~= "Air" then
+                    table.insert(
+                        v1,
+                        {
+                            j.name .. "  (aboard, outside your spots)",
+                            function() -- Line: 135; upvalues: a3 (val), a4 (val), j (val), a1 (val)
+                                a3.HidePopup()
+                                a4("Store", j.kind, j.id, nil, j.slot)
+
+                                task.delay(
+                                    0.3,
+                                    function() -- Line: 138; upvalues: a4 (upval), j (upval), a1 (upval)
+                                        a4("Equip", j.kind, j.id, nil, a1.slot)
+                                    end
+                                )
+                            end,
+                        }
+                    )
+                else
+                    helo = j.helo
+
+                    if helo == (a1.helo == true) then
+                        table.insert(
+                            v1,
+                            {
+                                j.name .. "  (aboard, outside your spots)",
+                                function() -- Line: 135; upvalues: a3 (val), a4 (val), j (val), a1 (val)
+                                    a3.HidePopup()
+                                    a4("Store", j.kind, j.id, nil, j.slot)
+
+                                    task.delay(
+                                        0.3,
+                                        function() -- Line: 138; upvalues: a4 (upval), j (upval), a1 (upval)
+                                            a4("Equip", j.kind, j.id, nil, a1.slot)
+                                        end
+                                    )
+                                end,
+                            }
+                        )
+                    end
+                end
+            end
+        end
+
+        if #v1 == 0 then
+            return false
+        end
+
+        local stored = v4.stored or {}
+        v2 = nil
+        v3 = nil
+
+        for k, n2 in stored, v2, v3 do
+            if #v1 < 8 and n2.unitClass == a1.class then
+                if a1.class ~= "Air"
+                    or u44.SPOT[n2.id] == "helo" == (a1.helo == true) then
+                    table.insert(
+                        v1,
+                        {
+                            n2.name,
+                            function() -- Line: 145; upvalues: a4 (val), n2 (val), a1 (val)
+                                a4("Equip", n2.kind, n2.id, nil, a1.slot)
+                            end,
+                        }
+                    )
+                end
+            end
+        end
+
+        a3.Popup(v5, ("YOUR EMPTY SPOT  (P%d)"):format(a1.jd.m.n), "Place one of your units here", v1)
+
+        return true
+    end
+
+    return false
+end
+
+function u56.Mine(a1) -- Line: 152; upvalues: u99 (ref), LocalPlayer (val)
+    if not u99 then
+        return true
+    end
+
+    local v1 = u99.spots[(tostring(a1.class)) .. tostring(a1.slot)]
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = v1.m.U == LocalPlayer.UserId
+    end
+
+    return v2
+end
+
+function u56.Note(a1) -- Line: 158; upvalues: u99 (ref); types: a1: string
+    if not u99 then
+        return nil
+    end
+
+    local count = u99.count
+    local my = u99.my
+
+    if a1 == "Air" then
+        return ("YOUR SPOTS (P%d)   JETS  %d / %d   ·   HELOS  %d / %d"):format(u99.n, count.Planes, tonumber(my.Planes) or 0, count.Helos, (tonumber(my.Helos)) or 0)
+    end
+
+    if a1 == "Ground" then
+        return ("YOUR SPOTS (P%d)   VEHICLES  %d / %d   ·   SQUADS  %d / %d"):format(u99.n, count.Vehicles, tonumber(my.Vehicles) or 0, count.Squads, (tonumber(my.Squads)) or 0)
+    end
+
+    if a1 == "Base" then
+        return ("YOUR RUNWAY  %d / %d   ·   PARKED  %d"):format(count.Runway, tonumber(my.Runway) or 0, u99.parked)
+    end
+
+    return nil
+end
+
+return u56

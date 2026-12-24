@@ -1,0 +1,210 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.PaladinFX
+-- Decompile time: 7.20 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local SoundService = game:GetService("SoundService")
+
+game:GetService("TweenService")
+
+local v1 = {}
+local u29 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+
+local function emitter(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
+    -- Line: 18
+    -- types: a1: userdata, a2: string, a3: string, a4: userdata, a5: userdata, a6: number, a7: number, a8: Color3
+    -- types: a9: Color3, a10: number
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Name = a2
+    ParticleEmitter.Texture = a3
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.Lifetime = a8
+    ParticleEmitter.Speed = a9
+    ParticleEmitter.Color = ColorSequence.new(a4, a5)
+    ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, a6), (NumberSequenceKeypoint.new(1, a7))})
+    ParticleEmitter.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.1),
+        NumberSequenceKeypoint.new(0.7, 0.55),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    local v1 = Vector2.new(a10, a10)
+    local v2 = NumberRange.new(0, 360)
+    local v3 = NumberRange.new(-40, 40)
+    ParticleEmitter.SpreadAngle = v1
+    ParticleEmitter.Rotation = v2
+    ParticleEmitter.RotSpeed = v3
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+local function rig(a1)
+    -- Line: 29
+    -- upvalues: u29 (val), emitter (val), SoundService (val), GamePause (val)
+    -- types: a1: userdata
+    if a1:IsA("Model") and not u29[a1] then
+        task.spawn(function()
+            -- Line: 31
+            -- upvalues: a1 (val), u29 (upval), emitter (upval), SoundService (upval), GamePause (upval)
+            local Root = a1:WaitForChild("Root", 10)
+            local Muzzle = Root and Root:WaitForChild("Muzzle", 5)
+
+            if Root and Muzzle and a1:GetAttribute("ConfigKey") == "PALADIN" and not u29[a1] then
+                u29[a1] = true
+                Muzzle.CFrame = CFrame.new(Muzzle.Position)
+                local u53 = emitter(Muzzle, "Flash", "rbxasset://textures/particles/fire_main.dds", Color3.fromRGB(255, 236, 170), Color3.fromRGB(255, 110, 30), 3.5, 0.6, NumberRange.new(0.08, 0.18), NumberRange.new(30, 60), 12)
+                u53.EmissionDirection = Enum.NormalId.Front
+                u53.LightEmission = 1
+                local u81 = emitter(Muzzle, "Smoke", "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(150, 142, 130), Color3.fromRGB(200, 194, 184), 3, 9, NumberRange.new(2, 3.5), NumberRange.new(8, 28), 25)
+                u81.EmissionDirection = Enum.NormalId.Front
+                u81.Drag = 2.2
+                u81.Acceleration = Vector3.new(0, 1.5, 0)
+                local Attachment = Instance.new("Attachment")
+                Attachment.Name = "Dust"
+                Attachment.Position = Vector3.new(0, -4.5, -2)
+                Attachment.Parent = Root
+                local u115 = emitter(Attachment, "Dust", "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(170, 150, 120), Color3.fromRGB(196, 182, 160), 4, 11, NumberRange.new(1.4, 2.6), NumberRange.new(14, 26), 85)
+                u115.Drag = 3
+                local u142 = emitter(Attachment, "Track", "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(160, 140, 110), Color3.fromRGB(190, 176, 150), 2, 6, NumberRange.new(1, 1.8), NumberRange.new(2, 5), 60)
+                local u146 = Instance.new("PointLight")
+                u146.Color = (Color3.fromRGB(255, 190, 110))
+                u146.Range = 40
+                u146.Brightness = 0
+                u146.Shadows = false
+                u146.Parent = Muzzle
+                local u184 = nil
+                local v1 = SoundService:FindFirstChild("Sounds")
+                    and SoundService.Sounds:FindFirstChild("TankCannonBoom")
+
+                if v1 and v1:IsA("Sound") then
+                    local v2 = v1:Clone()
+                    local v3 = math.max(v1.Volume, 1.4)
+                    v2.Name = "PaladinReport"
+                    v2.RollOffMaxDistance = 1100
+                    v2.Volume = v3
+                    v2.Parent = Root
+                    u184 = v2
+                end
+
+                ;(a1:GetAttributeChangedSignal("Firing")):Connect(function()
+                    -- Line: 57
+                    -- upvalues: u53 (val), u81 (val), u115 (val), u146 (val), GamePause (upval), u184 (ref)
+                    u53:Emit(14)
+                    u81:Emit(22)
+                    u115:Emit(30)
+
+                    u146.Brightness = 9
+                    GamePause.Tween(
+                        u146,
+                        TweenInfo.new(0.3),
+                        {Brightness = 0}
+                    ):Play()
+
+                    if u184 then
+                        u184.PlaybackSpeed = 0.72 + math.random() * 0.08
+                        u184:Play()
+                    end
+                end)
+
+                ;(a1:GetAttributeChangedSignal("Moving")):Connect(function()
+                    -- Line: 68
+                    -- upvalues: u142 (val), a1 (upval)
+                    u142.Rate = if a1:GetAttribute("Moving") ~= true then 0 else 14
+                end)
+
+                u142.Rate = if a1:GetAttribute("Moving") ~= true then 0 else 14
+            end
+        end)
+    end
+end
+
+function v1.Init() -- Line: 74; upvalues: u29 (val), emitter (val), SoundService (val), GamePause (val), rig (val)
+    local Artillery = workspace:WaitForChild("Artillery", 30)
+
+    if not Artillery then
+        return
+    end
+
+    for i, j in Artillery:GetChildren() do
+        if j:IsA("Model") and not u29[j] then
+            task.spawn(function()
+                -- Line: 31
+                -- upvalues: j (val), u29 (upval), emitter (upval), SoundService (upval), GamePause (upval)
+                local Root = j:WaitForChild("Root", 10)
+                local Muzzle = Root and Root:WaitForChild("Muzzle", 5)
+
+                if Root and Muzzle and j:GetAttribute("ConfigKey") == "PALADIN" and not u29[j] then
+                    u29[j] = true
+                    Muzzle.CFrame = CFrame.new(Muzzle.Position)
+                    local u53 = emitter(Muzzle, "Flash", "rbxasset://textures/particles/fire_main.dds", Color3.fromRGB(255, 236, 170), Color3.fromRGB(255, 110, 30), 3.5, 0.6, NumberRange.new(0.08, 0.18), NumberRange.new(30, 60), 12)
+                    u53.EmissionDirection = Enum.NormalId.Front
+                    u53.LightEmission = 1
+                    local u81 = emitter(Muzzle, "Smoke", "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(150, 142, 130), Color3.fromRGB(200, 194, 184), 3, 9, NumberRange.new(2, 3.5), NumberRange.new(8, 28), 25)
+                    u81.EmissionDirection = Enum.NormalId.Front
+                    u81.Drag = 2.2
+                    u81.Acceleration = Vector3.new(0, 1.5, 0)
+                    local Attachment = Instance.new("Attachment")
+                    Attachment.Name = "Dust"
+                    Attachment.Position = Vector3.new(0, -4.5, -2)
+                    Attachment.Parent = Root
+                    local u115 = emitter(Attachment, "Dust", "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(170, 150, 120), Color3.fromRGB(196, 182, 160), 4, 11, NumberRange.new(1.4, 2.6), NumberRange.new(14, 26), 85)
+                    u115.Drag = 3
+                    local u142 = emitter(Attachment, "Track", "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(160, 140, 110), Color3.fromRGB(190, 176, 150), 2, 6, NumberRange.new(1, 1.8), NumberRange.new(2, 5), 60)
+                    local u146 = Instance.new("PointLight")
+                    u146.Color = (Color3.fromRGB(255, 190, 110))
+                    u146.Range = 40
+                    u146.Brightness = 0
+                    u146.Shadows = false
+                    u146.Parent = Muzzle
+                    local u184 = nil
+                    local v1 = SoundService:FindFirstChild("Sounds")
+                        and SoundService.Sounds:FindFirstChild("TankCannonBoom")
+
+                    if v1 and v1:IsA("Sound") then
+                        local v2 = v1:Clone()
+                        local v3 = math.max(v1.Volume, 1.4)
+                        v2.Name = "PaladinReport"
+                        v2.RollOffMaxDistance = 1100
+                        v2.Volume = v3
+                        v2.Parent = Root
+                        u184 = v2
+                    end
+
+                    ;(j:GetAttributeChangedSignal("Firing")):Connect(function()
+                        -- Line: 57
+                        -- upvalues: u53 (val), u81 (val), u115 (val), u146 (val), GamePause (upval), u184 (ref)
+                        u53:Emit(14)
+                        u81:Emit(22)
+                        u115:Emit(30)
+
+                        u146.Brightness = 9
+                        GamePause.Tween(
+                            u146,
+                            TweenInfo.new(0.3),
+                            {Brightness = 0}
+                        ):Play()
+
+                        if u184 then
+                            u184.PlaybackSpeed = 0.72 + math.random() * 0.08
+                            u184:Play()
+                        end
+                    end)
+
+                    ;(j:GetAttributeChangedSignal("Moving")):Connect(function()
+                        -- Line: 68
+                        -- upvalues: u142 (val), j (upval)
+                        u142.Rate = if j:GetAttribute("Moving") ~= true then 0 else 14
+                    end)
+
+                    u142.Rate = if j:GetAttribute("Moving") ~= true then 0 else 14
+                end
+            end)
+        end
+    end
+
+    Artillery.ChildAdded:Connect(rig)
+end
+
+return v1

@@ -1,0 +1,713 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.DivisionSelect.Posters
+-- Decompile time: 20.15 ms
+
+game:GetService("CollectionService")
+
+local Units = require((script.Parent.Parent:WaitForChild("CarrierView")):WaitForChild("Units"))
+local fromRGB = Color3.fromRGB
+local new = Vector3.new
+local u20 = {}
+u20.DEF = {
+    NAVY = {
+        code = "NAVY",
+        motto = "FORGED BY THE SEA",
+        haze = false,
+        dir = Vector3.new(0.44999998807907104, -0.800000011920929, 0.30000001192092896),
+        color = fromRGB(240, 208, 112),
+        sky = {fromRGB(6, 14, 30), fromRGB(12, 34, 66), (fromRGB(20, 56, 100))},
+        sun = {0.5, 0.2, 0.001, fromRGB(255, 255, 255)},
+        ground = fromRGB(15, 48, 90),
+        light = fromRGB(255, 246, 226),
+        ambient = fromRGB(120, 136, 156),
+        cam = {
+            Vector3.new(0, 900, 122),
+            Vector3.new(0, 0, 122),
+            46,
+            (Vector3.new(0, 0, -1)),
+        },
+        cast = {
+            {"w", "", 0, 0.4, 390, 0, 380, 64},
+            {"c", "", 0, 14, 0, 0},
+            {"v", "FA18E", -12, 14.6, -98, 0},
+            {"v", "F35C", 12, 14.6, -98, 0},
+            {"v", "FA18E", 30, 14.6, -40, 45},
+            {"v", "AH1Z", 18, 14.6, 137, 0},
+            {"e", "", -122, 0, 70, 0, 1},
+            {"w", "", -122, 0.4, 232, 0, 190, 22},
+            {"e", "", 124, 0, 150, 0, 1},
+            {"w", "", 124, 0.4, 312, 0, 190, 22},
+            {"e", "", 96, 0, -230, 0, 0.8},
+            {"w", "", 96, 0.4, -100, 0, 150, 18},
+            {"v", "FA18E", -60, 250, -40, 0, 0, 0, 1.7},
+            {"v", "FA18E", -96, 244, 12, 0, 0, 0, 1.7},
+            {"v", "FA18E", -24, 244, 12, 0, 0, 0, 1.7},
+        },
+    },
+    USMC = {
+        code = "USMC",
+        motto = "FIRST TO FIGHT",
+        dir = Vector3.new(0.44999998807907104, -0.5, 0.7400000095367432),
+        color = fromRGB(222, 86, 66),
+        sky = {fromRGB(30, 10, 16), fromRGB(134, 40, 30), (fromRGB(244, 150, 66))},
+        sun = {0.66, 0.47, 0.7, fromRGB(255, 206, 128)},
+        ground = fromRGB(104, 78, 58),
+        sea = {30, fromRGB(92, 44, 44)},
+        light = fromRGB(255, 196, 150),
+        ambient = fromRGB(128, 78, 66),
+        cam = {Vector3.new(6, 3.200000047683716, -52), Vector3.new(0, 5.5, 0), 46},
+        cast = {
+            {"v", "LCRAFT", 0, 0, 40, 0},
+            {"s", "Rifleman", -4, 0, 8, 6},
+            {"s", "Rifleman", 5, 0, -1, -6},
+            {"s", "HeavyGunner", 0, 0, -14, 0},
+            {"s", "Rifleman", -9, 0, -8, 10},
+            {"s", "Rifleman", 9, 0, -11, -10},
+            {"s", "Rifleman", -14, 0, 2, 12},
+            {"s", "Rifleman", 13, 0, 6, -12},
+            {"v", "AH1Z", 5, 21, 14, 32, 10, -8},
+            {"v", "FA18E", -16, 34, 110, 10, -6, -24},
+            {"c", "", -260, 14, 1500, -70},
+        },
+    },
+    ARMY = {
+        code = "ARMY",
+        motto = "THIS WE'LL DEFEND",
+        skyline = 23,
+        dir = Vector3.new(-0.5, -0.5, 0.699999988079071),
+        color = fromRGB(150, 184, 84),
+        sky = {fromRGB(14, 20, 12), fromRGB(70, 92, 44), (fromRGB(226, 206, 126))},
+        sun = {0.3, 0.5, 0.6, fromRGB(255, 236, 170)},
+        ground = fromRGB(22, 26, 16),
+        light = fromRGB(240, 232, 190),
+        ambient = fromRGB(92, 104, 70),
+        cam = {Vector3.new(-5, 3.4000000953674316, -60), Vector3.new(0, 5.5, 0), 46},
+        cast = {
+            {"v", "M1A2", 0, 0, 0, 14},
+            {"v", "M1151", -15, 0, 22, 8},
+            {"v", "M1126", 15, 0, 30, -8},
+            {"s", "Rifleman", -11, 0, -12, 10},
+            {"s", "HeavyGunner", 10, 0, -15, -10},
+            {"s", "Rifleman", 14, 0, -6, -14},
+            {"v", "BLACKHAWK", 2, 24, 26, 26, 8, -6},
+            {"v", "CH47F", -34, 44, 170, 24, 4, 0},
+        },
+    },
+    USAF = {
+        code = "USAF",
+        motto = "AIM HIGH",
+        haze = false,
+        groundY = -420,
+        clouds = 7,
+        dir = Vector3.new(0.4000000059604645, -0.800000011920929, 0.30000001192092896),
+        color = fromRGB(96, 160, 236),
+        sky = {fromRGB(6, 16, 40), fromRGB(24, 80, 150), (fromRGB(60, 120, 190))},
+        sun = {0.5, 0.2, 0.001, fromRGB(255, 250, 232)},
+        ground = fromRGB(22, 66, 120),
+        light = fromRGB(255, 250, 240),
+        ambient = fromRGB(110, 130, 160),
+        cam = {
+            Vector3.new(0, 250, 44),
+            Vector3.new(0, 0, 44),
+            46,
+            (Vector3.new(0, 0, -1)),
+        },
+        cast = {
+            {"w", "", -7, -1, 146, 0, 260, 3},
+            {"w", "", 7, -1, 146, 0, 260, 3},
+            {"v", "B2", 0, 0, 0, 90},
+            {"v", "A10C", -30, -16, 50, 0},
+            {"v", "A10C", 30, -16, 50, 0},
+        },
+    },
+    DELTA = {
+        code = "DELTA",
+        motto = "CLASSIFIED",
+        skyline = 41,
+        dir = Vector3.new(-0.4000000059604645, -0.6000000238418579, 0.699999988079071),
+        color = fromRGB(122, 222, 150),
+        sky = {fromRGB(3, 5, 6), fromRGB(8, 22, 18), (fromRGB(34, 70, 52))},
+        sun = {0.28, 0.2, 0.26, fromRGB(206, 240, 214)},
+        ground = fromRGB(8, 12, 10),
+        light = fromRGB(170, 230, 190),
+        ambient = fromRGB(60, 96, 74),
+        tint = fromRGB(170, 240, 190),
+        cam = {
+            Vector3.new(2.5, 2.200000047683716, -31),
+            Vector3.new(0, 3.200000047683716, 0),
+            46,
+        },
+        cast = {
+            {"s", "Rifleman", 0, 0, -8, 0},
+            {"s", "Rifleman", -5.5, 0, -1, 6},
+            {"s", "Rifleman", 5.5, 0, -1, -6},
+            {"s", "HeavyGunner", -11, 0, 7, 10},
+            {"s", "Rifleman", 11, 0, 7, -10},
+            {"v", "BLACKHAWK", 2, 15, 34, 24, 8, -6},
+        },
+    },
+    DEFAULT = {
+        code = "",
+        motto = "",
+        skyline = 5,
+        dir = Vector3.new(0.4000000059604645, -0.5, 0.699999988079071),
+        color = fromRGB(232, 160, 44),
+        sky = {fromRGB(12, 14, 18), fromRGB(40, 46, 56), (fromRGB(120, 128, 140))},
+        sun = {0.6, 0.4, 0.5, fromRGB(230, 232, 236)},
+        ground = fromRGB(20, 22, 24),
+        light = fromRGB(240, 240, 240),
+        ambient = fromRGB(90, 94, 100),
+        cam = {Vector3.new(4, 3, -40), Vector3.new(0, 4, 0), 46},
+        cast = {{"s", "Rifleman", 0, 0, 0, 0}, {"s", "Rifleman", -6, 0, 6, 6}, {"s", "Rifleman", 6, 0, 6, -6}},
+    },
+}
+
+local function block(a1, a2, a3, a4, a5) -- Line: 59; types: a1: userdata, a2: vector, a3: userdata, a4: userdata
+    local Part = Instance.new("Part")
+    local SmoothPlastic = a5 or Enum.Material.SmoothPlastic
+    Part.Anchored = true
+    Part.Size = a2
+    Part.CFrame = a3
+    Part.Color = a4
+    Part.Material = SmoothPlastic
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+    Part.Parent = a1
+
+    return Part
+end
+
+local function layer(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 67
+    -- types: a1: userdata, a2: string, a3: CFrame, a4: CFrame, a5: userdata, a6: number, a7: number
+    local Frame = Instance.new("Frame")
+    Frame.Name = a2
+    Frame.Size = a3
+    Frame.Position = a4
+    Frame.BackgroundColor3 = a5
+    Frame.BackgroundTransparency = a6
+    Frame.BorderSizePixel = 0
+    Frame.ZIndex = a7
+    Frame.Parent = a1
+
+    return Frame
+end
+
+local function fade(a1, a2, a3) -- Line: 74; types: a1: userdata, a2: number, a3: table
+    local UIGradient = Instance.new("UIGradient")
+    UIGradient.Rotation = a2
+    local v1 = {}
+
+    for i, j in a3 do
+        table.insert(v1, (NumberSequenceKeypoint.new(j[1], j[2])))
+    end
+
+    UIGradient.Transparency = NumberSequence.new(v1)
+    UIGradient.Parent = a1
+end
+
+local Carriers = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Carriers"))
+
+local function carrier() -- Line: 85; upvalues: Carriers (val)
+    local A = Carriers.Get("A")
+
+    if A and A:IsA("Model") then
+        local v1 = A:Clone()
+
+        for i, j in v1:GetTags() do
+            v1:RemoveTag(j)
+        end
+
+        for k, n in v1:GetDescendants() do
+            for m, i5 in n:GetTags() do
+                n:RemoveTag(i5)
+            end
+
+            if n:IsA("LuaSourceContainer")
+                or n:IsA("Sound")
+                or n:IsA("ProximityPrompt")
+                or n:IsA("Light") then
+                n:Destroy()
+            end
+        end
+
+        return v1
+    end
+
+    return nil
+end
+
+local function escort(a1, a2, a3)
+    -- Line: 98
+    -- upvalues: fromRGB (val)
+    -- types: a1: userdata, a2: userdata, a3: number
+    local v1 = fromRGB(112, 120, 130)
+    local v2 = fromRGB(70, 76, 84)
+    local v3 = Vector3.new(24, 12, 170) * a3
+    local v4 = a2 * CFrame.new(0, a3 * 2, 0)
+    local v5 = Instance.new("Part")
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    v5.Anchored = true
+    v5.Size = v3
+    v5.CFrame = v4
+    v5.Color = v1
+    v5.Material = SmoothPlastic
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    v5.TopSurface = Smooth
+    v5.BottomSurface = Smooth_2
+    v5.Parent = a1
+    local SpecialMesh = Instance.new("SpecialMesh")
+    SpecialMesh.MeshType = Enum.MeshType.Sphere
+    SpecialMesh.Parent = v5
+    v4 = Vector3.new(15, 8, 60) * a3
+    local v6 = a2 * CFrame.new(0, a3 * 10, a3 * 6)
+    v3 = Instance.new("Part")
+    local SmoothPlastic_2 = Enum.Material.SmoothPlastic
+    v3.Anchored = true
+    v3.Size = v4
+    v3.CFrame = v6
+    v3.Color = v2
+    v3.Material = SmoothPlastic_2
+    local Smooth_3 = Enum.SurfaceType.Smooth
+    local Smooth_4 = Enum.SurfaceType.Smooth
+    v3.TopSurface = Smooth_3
+    v3.BottomSurface = Smooth_4
+    v3.Parent = a1
+    v4 = Vector3.new(11, 9, 22) * a3
+    v6 = a2 * CFrame.new(0, a3 * 17, a3 * -6)
+    v5 = Instance.new("Part")
+    local SmoothPlastic_3 = Enum.Material.SmoothPlastic
+    v5.Anchored = true
+    v5.Size = v4
+    v5.CFrame = v6
+    v5.Color = v1
+    v5.Material = SmoothPlastic_3
+    local Smooth_5 = Enum.SurfaceType.Smooth
+    local Smooth_6 = Enum.SurfaceType.Smooth
+    v5.TopSurface = Smooth_5
+    v5.BottomSurface = Smooth_6
+    v5.Parent = a1
+    v4 = Vector3.new(2, 20, 2) * a3
+    v6 = a2 * CFrame.new(0, a3 * 30, a3 * -2)
+    v1 = Instance.new("Part")
+    local SmoothPlastic_4 = Enum.Material.SmoothPlastic
+    v1.Anchored = true
+    v1.Size = v4
+    v1.CFrame = v6
+    v1.Color = v2
+    v1.Material = SmoothPlastic_4
+    local Smooth_7 = Enum.SurfaceType.Smooth
+    local Smooth_8 = Enum.SurfaceType.Smooth
+    v1.TopSurface = Smooth_7
+    v1.BottomSurface = Smooth_8
+    v1.Parent = a1
+    v4 = Vector3.new(7, 4, 7) * a3
+    v6 = a2 * CFrame.new(0, a3 * 9, a3 * -52)
+    local Part = Instance.new("Part")
+    local SmoothPlastic_5 = Enum.Material.SmoothPlastic
+    Part.Anchored = true
+    Part.Size = v4
+    Part.CFrame = v6
+    Part.Color = v2
+    Part.Material = SmoothPlastic_5
+    local Smooth_9 = Enum.SurfaceType.Smooth
+    local Smooth_10 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth_9
+    Part.BottomSurface = Smooth_10
+    Part.Parent = a1
+    v4 = Vector3.new(1.600000023841858, 1.600000023841858, 14) * a3
+    v6 = a2 * CFrame.new(0, a3 * 10, a3 * -60)
+    local Part_2 = Instance.new("Part")
+    local SmoothPlastic_6 = Enum.Material.SmoothPlastic
+    Part_2.Anchored = true
+    Part_2.Size = v4
+    Part_2.CFrame = v6
+    Part_2.Color = v2
+    Part_2.Material = SmoothPlastic_6
+    local Smooth_11 = Enum.SurfaceType.Smooth
+    local Smooth_12 = Enum.SurfaceType.Smooth
+    Part_2.TopSurface = Smooth_11
+    Part_2.BottomSurface = Smooth_12
+    Part_2.Parent = a1
+    v4 = Vector3.new(13, 1, 26) * a3
+    v6 = a2 * CFrame.new(0, a3 * 7.6, a3 * 62)
+    local Part_3 = Instance.new("Part")
+    local SmoothPlastic_7 = Enum.Material.SmoothPlastic
+    Part_3.Anchored = true
+    Part_3.Size = v4
+    Part_3.CFrame = v6
+    Part_3.Color = v2
+    Part_3.Material = SmoothPlastic_7
+    local Smooth_13 = Enum.SurfaceType.Smooth
+    local Smooth_14 = Enum.SurfaceType.Smooth
+    Part_3.TopSurface = Smooth_13
+    Part_3.BottomSurface = Smooth_14
+    Part_3.Parent = a1
+end
+
+local function stage(a1, a2)
+    -- Line: 113
+    -- upvalues: new (val), fromRGB (val), carrier (val), escort (val), Units (val)
+    -- types: a1: userdata
+    local SmoothPlastic_6, Smooth_10, Smooth_9, v1, v2, v3, v4, v5, v6, v7, v8
+    local Model = Instance.new("Model")
+    Model.Name = "Scene"
+
+    if a2.ground then
+        v4 = CFrame.new(0, (a2.groundY or 0) - 1, 300)
+        local ground = a2.ground
+        local Slate = Enum.Material.Slate
+        local Part = Instance.new("Part")
+        local SmoothPlastic = Slate or Enum.Material.SmoothPlastic
+        Part.Anchored = true
+        Part.Size = Vector3.new(4000, 2, 4000)
+        Part.CFrame = v4
+        Part.Color = ground
+        Part.Material = SmoothPlastic
+        local Smooth = Enum.SurfaceType.Smooth
+        local Smooth_2 = Enum.SurfaceType.Smooth
+        Part.TopSurface = Smooth
+        Part.BottomSurface = Smooth_2
+        Part.Parent = Model
+    end
+
+    if a2.sea then
+        v4 = CFrame.new(0, -0.3, a2.sea[1] + 1500)
+        v5 = a2.sea[2]
+        local SmoothPlastic_2 = Enum.Material.SmoothPlastic
+        local Part_2 = Instance.new("Part")
+        local SmoothPlastic_3 = SmoothPlastic_2 or Enum.Material.SmoothPlastic
+        Part_2.Anchored = true
+        Part_2.Size = Vector3.new(4000, 1, 3000)
+        Part_2.CFrame = v4
+        Part_2.Color = v5
+        Part_2.Material = SmoothPlastic_3
+        local Smooth_3 = Enum.SurfaceType.Smooth
+        local Smooth_4 = Enum.SurfaceType.Smooth
+        Part_2.TopSurface = Smooth_3
+        Part_2.BottomSurface = Smooth_4
+        Part_2.Parent = Model
+    end
+
+    if a2.skyline then
+        local Concrete, Part_3, SmoothPlastic_4, Smooth_5, Smooth_6
+        v4 = Random.new(a2.skyline)
+
+        for i = 1, 30 do
+            v6 = v4:NextNumber(12, 30)
+            v7 = v4:NextNumber(10, 46)
+            v8 = (CFrame.new(v4:NextNumber(-230, 230), v7 / 2 - 1, v4:NextNumber(170, 330)))
+                * CFrame.Angles(0, v4:NextNumber(-0.3, 0.3), v4:NextNumber(-0.05, 0.05))
+            v1 = new(v6, v7, v6)
+            v2 = a2.ground:Lerp(a2.sky[2], (v4:NextNumber(0.2, 0.55)))
+            Concrete = Enum.Material.Concrete
+            Part_3 = Instance.new("Part")
+            SmoothPlastic_4 = Concrete or Enum.Material.SmoothPlastic
+            Part_3.Anchored = true
+            Part_3.Size = v1
+            Part_3.CFrame = v8
+            Part_3.Color = v2
+            Part_3.Material = SmoothPlastic_4
+            Smooth_5 = Enum.SurfaceType.Smooth
+            Smooth_6 = Enum.SurfaceType.Smooth
+            Part_3.TopSurface = Smooth_5
+            Part_3.BottomSurface = Smooth_6
+            Part_3.Parent = Model
+        end
+    end
+
+    if a2.clouds then
+        local SmoothPlastic_5, Smooth_7, Smooth_8, SpecialMesh
+        v4 = Random.new(a2.clouds)
+
+        for j = 1, 26 do
+            v7 = new(v4:NextNumber(60, 130), v4:NextNumber(9, 18), v4:NextNumber(46, 100))
+            v8 = CFrame.new(v4:NextNumber(-190, 190), v4:NextNumber(-40, -24), v4:NextNumber(-30, 330))
+            v1, v2 = (fromRGB(240, 246, 252)):Lerp(a2.sky[3], (v4:NextNumber(0, 0.45)))
+            v6 = Instance.new("Part")
+            SmoothPlastic_5 = v2 or Enum.Material.SmoothPlastic
+            v6.Anchored = true
+            v6.Size = v7
+            v6.CFrame = v8
+            v6.Color = v1
+            v6.Material = SmoothPlastic_5
+            Smooth_7 = Enum.SurfaceType.Smooth
+            Smooth_8 = Enum.SurfaceType.Smooth
+            v6.TopSurface = Smooth_7
+            v6.BottomSurface = Smooth_8
+            v6.Parent = Model
+            SpecialMesh = Instance.new("SpecialMesh")
+            SpecialMesh.MeshType = Enum.MeshType.Sphere
+            SpecialMesh.Parent = v6
+        end
+    end
+
+    v5 = nil
+    local v9 = nil
+
+    for k, n in a2.cast, v5, v9 do
+        v7 = (CFrame.new(n[3], n[4], n[5]))
+            * CFrame.Angles(0, math.rad(n[6] or 0), 0)
+            * CFrame.Angles(math.rad(n[7] or 0), 0, (math.rad(n[8] or 0)))
+
+        if n[1] == "c" then
+            v8 = carrier()
+
+            if v8 then
+                v8:PivotTo(v7)
+
+                v8.Parent = Model
+            end
+        elseif n[1] == "e" then
+            escort(Model, v7, n[7] or 1)
+        elseif n[1] == "w" then
+            v1 = new(n[8], 0.4, n[7])
+            v2, v3 = fromRGB(236, 244, 250)
+            v8 = Instance.new("Part")
+            SmoothPlastic_6 = v3 or Enum.Material.SmoothPlastic
+            v8.Anchored = true
+            v8.Size = v1
+            v8.CFrame = v7
+            v8.Color = v2
+            v8.Material = SmoothPlastic_6
+            Smooth_9 = Enum.SurfaceType.Smooth
+            Smooth_10 = Enum.SurfaceType.Smooth
+            v8.TopSurface = Smooth_9
+            v8.BottomSurface = Smooth_10
+            v8.Parent = Model
+            v8.Transparency = 0.45
+        elseif n[1] ~= "s" then
+            v8 = Units.Vehicle(n[2])
+
+            if v8 then
+                if n[9] then
+                    v8:ScaleTo((v8:GetScale()) * n[9])
+                end
+
+                Units.Place(v8, v7)
+
+                v8.Parent = Model
+            end
+        else
+            v8 = Units.Soldier(n[2])
+
+            if v8 then
+                Units.Stand(v8, v7, k == 1, k)
+
+                v8.model.Parent = Model
+            end
+        end
+    end
+
+    Model.Parent = a1
+end
+
+function u20.Build(a1, a2)
+    -- Line: 166
+    -- upvalues: u20 (val), stage (val), fade (val), fromRGB (val)
+    -- types: a1: userdata, a2: string
+    local RelativeXX, v1, v2, v3, v4, v5, v6
+    local DEFAULT = u20.DEF[a2] or u20.DEF.DEFAULT
+    a1.ClipsDescendants = true
+    local v7 = UDim2.fromScale(1, 1)
+    local v8 = UDim2.new()
+    local v9 = Color3.new(1, 1, 1)
+    local v10 = Instance.new("Frame")
+    v10.Name = "Sky"
+    v10.Size = v7
+    v10.Position = v8
+    v10.BackgroundColor3 = v9
+    v10.BackgroundTransparency = 0
+    v10.BorderSizePixel = 0
+    v10.ZIndex = 1
+    v10.Parent = a1
+    local UIGradient = Instance.new("UIGradient")
+    UIGradient.Rotation = 90
+    UIGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, DEFAULT.sky[1]),
+        ColorSequenceKeypoint.new(0.3, DEFAULT.sky[2]),
+        ColorSequenceKeypoint.new(0.56, DEFAULT.sky[3]),
+        (ColorSequenceKeypoint.new(1, DEFAULT.sky[3])),
+    })
+    UIGradient.Parent = v10
+    v8 = {{2.6, 0.9}, {1.7, 0.8}, {1, 0.05}}
+
+    for i, j in v8 do
+        v1 = "Sun" .. i
+        v2 = UDim2.fromScale(DEFAULT.sun[3] * j[1], DEFAULT.sun[3] * j[1])
+        v3 = UDim2.fromScale(DEFAULT.sun[1], DEFAULT.sun[2])
+        v4 = DEFAULT.sun[4]
+        v5 = j[2]
+        v7 = Instance.new("Frame")
+        v7.Name = v1
+        v7.Size = v2
+        v7.Position = v3
+        v7.BackgroundColor3 = v4
+        v7.BackgroundTransparency = v5
+        v7.BorderSizePixel = 0
+        v7.ZIndex = 2
+        v7.Parent = a1
+        v1 = Vector2.new(0.5, 0.5)
+        RelativeXX = Enum.SizeConstraint.RelativeXX
+        v7.AnchorPoint = v1
+        v7.SizeConstraint = RelativeXX
+        v10 = Instance.new("UICorner")
+        v10.CornerRadius = UDim.new(1, 0)
+        v10.Parent = v7
+    end
+
+    local TextLabel = Instance.new("TextLabel")
+    local code = DEFAULT.code
+    TextLabel.Name = "Code"
+    TextLabel.Text = code
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.ZIndex = 2
+    TextLabel.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+    local v11 = Color3.new(1, 1, 1)
+    TextLabel.TextSize = 150
+    TextLabel.TextColor3 = v11
+    TextLabel.TextTransparency = 0.86
+    v9 = Vector2.new(0.5, 0.5)
+    local v12 = UDim2.fromOffset(620, 170)
+    local v13 = UDim2.new(0, 62, 0.34, 0)
+    TextLabel.AnchorPoint = v9
+    TextLabel.Rotation = -90
+    TextLabel.Size = v12
+    TextLabel.Position = v13
+    TextLabel.Parent = a1
+    local ViewportFrame = Instance.new("ViewportFrame")
+    v11 = UDim2.fromScale(1, 1)
+    ViewportFrame.Name = "Scene"
+    ViewportFrame.Size = v11
+    ViewportFrame.BackgroundTransparency = 1
+    ViewportFrame.ZIndex = 3
+    local light = DEFAULT.light
+    local ambient = DEFAULT.ambient
+    local dir = DEFAULT.dir
+    ViewportFrame.LightColor = light
+    ViewportFrame.Ambient = ambient
+    ViewportFrame.LightDirection = dir
+    local tint = DEFAULT.tint or Color3.new(1, 1, 1)
+    ViewportFrame.ImageColor3 = tint
+    local Camera = Instance.new("Camera")
+    v11 = CFrame.lookAt(DEFAULT.cam[1], DEFAULT.cam[2], DEFAULT.cam[4] or Vector3.new(0, 1, 0))
+    v12 = DEFAULT.cam[3]
+    Camera.CFrame = v11
+    Camera.FieldOfView = v12
+    Camera.Parent = ViewportFrame
+    ViewportFrame.CurrentCamera = Camera
+    ViewportFrame.Parent = a1
+
+    task.defer(stage, ViewportFrame, DEFAULT)
+
+    v11 = {0.2, 0.62}
+    v12 = nil
+    v13 = nil
+
+    for k, n in v11, v12, v13 do
+        v3 = "Shaft" .. k
+        v4 = UDim2.fromScale(0.34 - k * 0.08, 1.9)
+        v5 = UDim2.fromScale(n, 0.3)
+        v6 = DEFAULT.sun[4]
+        v9 = Instance.new("Frame")
+        v9.Name = v3
+        v9.Size = v4
+        v9.Position = v5
+        v9.BackgroundColor3 = v6
+        v9.BackgroundTransparency = 0
+        v9.BorderSizePixel = 0
+        v9.ZIndex = 4
+        v9.Parent = a1
+        v9.AnchorPoint = (Vector2.new(0.5, 0.5))
+        v9.Rotation = 27
+
+        fade(
+            v9,
+            0,
+            {{0, 1}, {0.5, 0.9}, {1, 1}}
+        )
+    end
+
+    if DEFAULT.haze ~= false then
+        v11 = UDim2.fromScale(1, 0.3)
+        v12 = UDim2.fromScale(0, 0.42)
+        v13 = DEFAULT.sky[3]
+        v8 = Instance.new("Frame")
+        v8.Name = "Haze"
+        v8.Size = v11
+        v8.Position = v12
+        v8.BackgroundColor3 = v13
+        v8.BackgroundTransparency = 0
+        v8.BorderSizePixel = 0
+        v8.ZIndex = 4
+        v8.Parent = a1
+
+        fade(
+            v8,
+            90,
+            {{0, 1}, {0.55, 0.78}, {1, 1}}
+        )
+    end
+
+    v12 = UDim2.fromScale(1, 0.2)
+    v13 = UDim2.new()
+    v1 = fromRGB(8, 9, 11)
+    v11 = Instance.new("Frame")
+    v11.Name = "TopShade"
+    v11.Size = v12
+    v11.Position = v13
+    v11.BackgroundColor3 = v1
+    v11.BackgroundTransparency = 0
+    v11.BorderSizePixel = 0
+    v11.ZIndex = 5
+    v11.Parent = a1
+
+    fade(
+        v11,
+        90,
+        {{0, 0.3}, {1, 1}}
+    )
+
+    v12 = UDim2.fromScale(1, 0.48)
+    v13 = UDim2.fromScale(0, 0.52)
+    v1 = fromRGB(8, 9, 11)
+    v11 = Instance.new("Frame")
+    v11.Name = "Scrim"
+    v11.Size = v12
+    v11.Position = v13
+    v11.BackgroundColor3 = v1
+    v11.BackgroundTransparency = 0
+    v11.BorderSizePixel = 0
+    v11.ZIndex = 5
+    v11.Parent = a1
+
+    fade(
+        v11,
+        90,
+        {{0, 1}, {0.3, 0.5}, {0.55, 0.06}, {1, 0}}
+    )
+
+    v12 = UDim2.fromScale(1, 1)
+    v13 = UDim2.new()
+    v1 = fromRGB(6, 7, 8)
+    local u283 = Instance.new("Frame")
+    u283.Name = "Locked"
+    u283.Size = v12
+    u283.Position = v13
+    u283.BackgroundColor3 = v1
+    u283.BackgroundTransparency = 1
+    u283.BorderSizePixel = 0
+    u283.ZIndex = 5
+    u283.Parent = a1
+
+    return {
+        def = DEFAULT,
+        SetLocked = function(a1) -- Line: 214; upvalues: u283 (val); types: a1: boolean
+            u283.BackgroundTransparency = if not a1 then 1 else 0.62
+        end,
+    }
+end
+
+return u20

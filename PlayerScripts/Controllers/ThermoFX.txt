@@ -1,0 +1,161 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ThermoFX
+-- Decompile time: 4.01 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+game:GetService("RunService")
+
+local Blast = require(script:WaitForChild("Blast"))
+local Pose = require(script:WaitForChild("Pose"))
+local Card = require(script:WaitForChild("Card"))
+local v1 = {}
+local u47 = {}
+local u48 = nil
+
+local function rocket() -- Line: 25
+    local Part = Instance.new("Part")
+    Part.Name = "SMAWRound"
+    Part.Size = Vector3.new(0.3199999928474426, 0.3199999928474426, 1.600000023841858)
+    Part.Color = Color3.fromRGB(96, 92, 66)
+    Part.Material = Enum.Material.Metal
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    local v1 = Instance.new("Attachment")
+    local Attachment = Instance.new("Attachment")
+    v1.Position = Vector3.new(0, 0.18000000715255737, 0.800000011920929)
+    Attachment.Position = Vector3.new(0, -0.18000000715255737, 0.800000011920929)
+    v1.Parent = Part
+    Attachment.Parent = Part
+    local Trail = Instance.new("Trail")
+    Trail.Attachment0 = v1
+    Trail.Attachment1 = Attachment
+    Trail.FaceCamera = true
+    Trail.Lifetime = 1.1
+    Trail.WidthScale = NumberSequence.new(1.4, 9)
+    Trail.Color = ColorSequence.new(Color3.fromRGB(235, 228, 214), Color3.fromRGB(150, 146, 138))
+    Trail.Transparency = NumberSequence.new(0.25, 1)
+    Trail.Parent = Part
+    local PointLight = Instance.new("PointLight")
+    PointLight.Color = (Color3.fromRGB(255, 176, 90))
+    PointLight.Range = 14
+    PointLight.Brightness = 3
+    PointLight.Parent = Part
+    local Part_2 = Instance.new("Part")
+    Part_2.Name = "Motor"
+    Part_2.Shape = Enum.PartType.Ball
+    Part_2.Size = Vector3.new(0.5, 0.5, 0.5)
+    local v2 = Color3.fromRGB(255, 196, 110)
+    local Neon = Enum.Material.Neon
+    Part_2.Color = v2
+    Part_2.Material = Neon
+    Part_2.Anchored = true
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CanTouch = false
+    Part_2.CastShadow = false
+    Part_2.Parent = Part
+
+    return Part
+end
+
+local function onEvent(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 55
+    -- upvalues: Pose (val), Blast (val), u48 (ref), rocket (val), u47 (val)
+    if a1 == "Launch"
+        and typeof(a3) == "Vector3"
+        and typeof(a4) == "Vector3"
+        and typeof(a5) == "number"
+        and typeof(a6) == "number" then
+        local Position = workspace.CurrentCamera.CFrame.Position
+
+        if 900 < (Position - a3).Magnitude and 900 < (Position - a4).Magnitude then
+            return
+        end
+
+        local v1 = if typeof(a7) ~= "number" then 0 else math.clamp(a7, 0, 1)
+        local v2 = if typeof(a8) ~= "number" then 24 else math.clamp(a8, 8, 40)
+
+        if typeof(a2) == "Instance" and a2:IsA("Model") then
+            Pose.Kick(a2)
+        end
+
+        Blast.Launch(u48, a3, a4)
+
+        local v3 = rocket()
+        v3.CFrame = CFrame.lookAt(a3, a4)
+        v3.Parent = u48
+
+        table.insert(
+            u47,
+            {
+                part = v3,
+                origin = a3,
+                impact = a4,
+                t0 = a5,
+                flight = math.max(a6, 0.02),
+                confine = v1,
+                radius = v2,
+            }
+        )
+    end
+end
+
+local function step() -- Line: 72; upvalues: u47 (val), GamePause (val), Blast (val), u48 (ref)
+    local Motor, v1, v2, v3
+
+    if #u47 == 0 then
+        return
+    end
+
+    local v4 = GamePause.ServerNow()
+
+    for i = #u47, 1, -1 do
+        v1 = u47[i]
+        v2 = (v4 - v1.t0) / v1.flight
+
+        if not (v2 >= 1) then
+            v3 = v1.origin:Lerp(v1.impact, (math.max(v2, 0)))
+            v1.part.CFrame = CFrame.lookAt(v3, v1.impact)
+            Motor = v1.part:FindFirstChild("Motor")
+
+            if Motor then
+                Motor.CFrame = v1.part.CFrame * CFrame.new(0, 0, 0.9)
+            end
+        else
+            table.remove(u47, i)
+            v1.part:Destroy()
+            Blast.Impact(u48, v1.impact, v1.radius, v1.confine)
+        end
+    end
+end
+
+function v1.Init()
+    -- Line: 91
+    -- upvalues: u48 (ref), ReplicatedStorage (val), onEvent (val), GamePause (val), step (val), Pose (val), Card (val)
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = Instance.new("Folder")
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = workspace
+    end
+
+    u48 = ClientFX
+    task.spawn(function() -- Line: 98; upvalues: ReplicatedStorage (upval), onEvent (upval)
+        local ThermoEvent = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("ThermoEvent", 60)
+
+        if ThermoEvent then
+            ThermoEvent.OnClientEvent:Connect(onEvent)
+        end
+    end)
+
+    GamePause.RenderStepped:Connect(step)
+    Pose.Init()
+    Card.Init()
+end
+
+return v1

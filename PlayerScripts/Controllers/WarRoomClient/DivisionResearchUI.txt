@@ -1,0 +1,85 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.DivisionResearchUI
+-- Decompile time: 2.29 ms
+
+local UI = require(script.Parent:WaitForChild("UI"))
+local Kit = require(script:WaitForChild("Kit"))
+
+return {
+    Build = function(a1, a2) -- Line: 14; upvalues: UI (val), Kit (val); types: a1: userdata
+        local u2 = nil
+        local u4 = nil
+        local u19 = UI.Frame(a1, "ResearchTree", UDim2.fromScale(1, 1), UDim2.new(), UI.C.BG, 0)
+        u19.Visible = false
+        u19.Active = true
+        u19.ZIndex = 31
+
+        ;(u19:GetPropertyChangedSignal("Visible")):Connect(function() -- Line: 18; upvalues: u19 (val), UI (upval)
+            if not u19.Visible then
+                UI.Track("Set", "division", nil)
+            end
+        end)
+
+        UI.Frame(u19, "TopFill", UDim2.new(1, 0, 0, 102), UDim2.fromOffset(0, -100), UI.C.BG, 0)
+
+        local u64 = (require((script:WaitForChild("Tree")))).Build(
+            u19,
+            {
+                pick = function(a1) -- Line: 21; upvalues: u4 (ref); types: a1: string
+                    u4.Show(a1)
+                end,
+                changed = function() -- Line: 22; upvalues: u4 (ref)
+                    if u4 then
+                        u4.Hide()
+                    end
+                end,
+                back = function() -- Line: 23; upvalues: u19 (val), u4 (ref), u2 (ref)
+                    u19.Visible = false
+                    u4.Hide()
+                    u2.Show()
+                end,
+            }
+        )
+        u4 = (require((script:WaitForChild("Panel")))).Build(
+            u19,
+            {
+                closed = function() -- Line: 29; upvalues: u64 (ref)
+                    u64.Select(nil)
+                end,
+            }
+        )
+        u2 = (require((script.Parent:WaitForChild("DivisionSelect")))).Build(
+            a1,
+            {
+                close = function() -- Line: 31; upvalues: a2 (val)
+                    a2.close()
+                end,
+                pick = function(a1) -- Line: 32; upvalues: u2 (ref), u19 (val), u4 (ref), u64 (ref); types: a1: string
+                    u2.Hide()
+
+                    u19.Visible = true
+                    u4.Hide()
+                    u64.Show(a1)
+                end,
+            }
+        )
+
+        Kit.Data.OnChange(function() -- Line: 39; upvalues: u19 (val), u64 (ref), u4 (ref)
+            if u19.Visible then
+                u64.Refresh()
+                u4.Refresh()
+            end
+        end)
+
+        return {
+            window = u19,
+            Open = function() -- Line: 47; upvalues: u19 (val), u2 (ref)
+                u19.Visible = false
+                u2.Show()
+            end,
+            Close = function() -- Line: 51; upvalues: u2 (ref), u4 (ref)
+                u2.Hide()
+                u4.Hide()
+            end,
+        }
+    end,
+}

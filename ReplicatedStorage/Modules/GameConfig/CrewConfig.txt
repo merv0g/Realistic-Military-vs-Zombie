@@ -1,0 +1,92 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.CrewConfig
+-- Decompile time: 1.30 ms
+
+local u0 = {
+    Max = 8,
+    FormKills = 25,
+    PerRank = 0.02,
+    MaxBonus = 0.1,
+    NameMax = 24,
+    FallenMax = 30,
+    CadreMaxRank = 3,
+    Ranks = {
+        {Title = "CREW", Kills = 0},
+        {Title = "BLOODED", Kills = 60},
+        {Title = "SEASONED", Kills = 200},
+        {Title = "VETERAN", Kills = 450},
+        {Title = "ELITE", Kills = 850},
+        {Title = "LEGEND", Kills = 1500},
+    },
+    Items = {
+        M1A2 = {Unit = "AbramsTank", Name = "M1A2 ABRAMS"},
+        M2A3 = {Unit = "Bradley", Name = "M2A3 BRADLEY"},
+        M1126 = {Unit = "Stryker", Name = "M1126 STRYKER"},
+        M1296 = {Unit = "Dragoon", Name = "M1296 DRAGOON"},
+        M1278 = {Unit = "JLTV", Name = "M1278 JLTV"},
+        M1151 = {Unit = "Humvee", Name = "M1151 HUMVEE"},
+    },
+    ByUnit = {},
+}
+
+for i, j in u0.Items do
+    u0.ByUnit[j.Unit] = i
+end
+
+u0.First = {
+    "IRON",
+    "STEEL",
+    "LUCKY",
+    "BLACK",
+    "RED",
+    "GHOST",
+    "THUNDER",
+    "DUSTY",
+    "ROLLING",
+    "WILD",
+    "SILENT",
+    "COLD",
+    "HARD",
+    "OLD",
+    "BIG",
+    "LAST",
+}
+u0.Second = {
+    "DUKE",
+    "RAIN",
+    "SEVEN",
+    "KNIGHT",
+    "HAMMER",
+    "WIDOW",
+    "MULE",
+    "ANVIL",
+    "BISON",
+    "LANTERN",
+    "COYOTE",
+    "MARGE",
+    "SAINT",
+    "BADGER",
+    "PREACHER",
+    "ROSIE",
+}
+
+function u0.RankOf(a1) -- Line: 47; upvalues: u0 (val); types: a1: number
+    local v1 = 0
+
+    for i, j in u0.Ranks do
+        if j.Kills <= a1 then
+            v1 = i - 1
+        end
+    end
+
+    return v1, u0.Ranks[v1 + 1]
+end
+
+function u0.Bonus(a1) -- Line: 55; upvalues: u0 (val); types: a1: number
+    return (math.min(u0.MaxBonus, a1 * u0.PerRank))
+end
+
+function u0.CapKills(a1) -- Line: 60; upvalues: u0 (val); types: a1: number
+    return (math.min(a1, u0.Ranks[u0.CadreMaxRank + 1].Kills))
+end
+
+return u0

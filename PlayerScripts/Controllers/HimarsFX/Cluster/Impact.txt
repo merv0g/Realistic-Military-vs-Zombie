@@ -1,0 +1,271 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HimarsFX.Cluster.Impact
+-- Decompile time: 7.11 ms
+
+local TweenService = game:GetService("TweenService")
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local u24 = CFrame.new(0, -5000, 0)
+local u29 = TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local v1 = {}
+local u31 = {}
+local u32 = {}
+local u33 = 1
+local u34 = 1
+local u35 = nil
+
+local function seq(a1, a2) -- Line: 30; types: a1: number, a2: number
+    return NumberSequence.new({NumberSequenceKeypoint.new(0, a1), (NumberSequenceKeypoint.new(1, a2))})
+end
+
+local function carrier(a1, a2, a3) -- Line: 34; upvalues: u24 (val); types: a1: userdata, a2: string, a3: vector
+    local Part = Instance.new("Part")
+    Part.Name = a2
+    Part.Size = a3
+    Part.Transparency = 1
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.CFrame = u24
+    Part.Parent = a1
+
+    return Part
+end
+
+local function pe(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 42
+    -- upvalues: seq (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: number, a6: number, a7: Color3, a8: Color3
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    local v1 = ColorSequence.new(a3, a4)
+    ParticleEmitter.Texture = a2
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.Color = v1
+    ParticleEmitter.Lifetime = a7
+    ParticleEmitter.Speed = a8
+    local v2 = seq(a5, a6)
+    v1 = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.1), (NumberSequenceKeypoint.new(1, 1))})
+    ParticleEmitter.Size = v2
+    ParticleEmitter.Transparency = v1
+    v2 = NumberRange.new(0, 360)
+    v1 = NumberRange.new(-60, 60)
+    ParticleEmitter.Rotation = v2
+    ParticleEmitter.RotSpeed = v1
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+local function build() -- Line: 51; upvalues: u35 (ref), u31 (val), u32 (val), u24 (val), pe (val)
+    local Ball, Disc, Glass, Outward, Outward_2, Part, Part_2, Part_3, PointLight, Sphere, Surface, Surface_2, Top,
+        v1, v2, v3, v4, v5, v6
+
+    if u35 and u35.Parent then
+        return
+    end
+
+    for i, j in u31 do
+        j.p:Destroy()
+    end
+
+    for k, n in u32 do
+        n.p:Destroy()
+        n.wave:Destroy()
+    end
+
+    table.clear(u31)
+    table.clear(u32)
+
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+
+    for m = 1, 16 do
+        Part = Instance.new("Part")
+        Part.Name = "ClusterImpact"
+        Part.Size = Vector3.new(9, 0.20000000298023224, 9)
+        Part.Transparency = 1
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.CFrame = u24
+        Part.Parent = ClientFX
+        v2 = pe(Part, "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(255, 226, 180), Color3.fromRGB(150, 136, 116), 3.5, 10, NumberRange.new(0.4, 0.6), NumberRange.new(85, 115))
+        v2.LightEmission = 0.35
+        v2.Drag = 4
+        Disc = Enum.ParticleEmitterShape.Disc
+        Surface = Enum.ParticleEmitterShapeStyle.Surface
+        Outward = Enum.ParticleEmitterShapeInOut.Outward
+        v2.Shape = Disc
+        v2.ShapeStyle = Surface
+        v2.ShapeInOut = Outward
+        v2.ShapePartial = 1
+        v2.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.15), (NumberSequenceKeypoint.new(1, 1))})
+        v3 = pe(Part, "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(92, 74, 54), Color3.fromRGB(138, 122, 98), 2.2, 6.5, NumberRange.new(0.8, 1.2), NumberRange.new(50, 85))
+        Top = Enum.NormalId.Top
+        v5 = Vector2.new(18, 18)
+        v3.EmissionDirection = Top
+        v3.SpreadAngle = v5
+        v3.Acceleration = Vector3.new(0, -120, 0)
+        v3.Drag = 0.6
+        v3.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.05),
+            NumberSequenceKeypoint.new(0.7, 0.4),
+            (NumberSequenceKeypoint.new(1, 1)),
+        })
+
+        table.insert(
+            u31,
+            {p = Part, ring = v2, dirt = v3}
+        )
+    end
+
+    for i5 = 1, 4 do
+        Part_2 = Instance.new("Part")
+        Part_2.Name = "ClusterAirburst"
+        Part_2.Size = Vector3.new(2, 2, 2)
+        Part_2.Transparency = 1
+        Part_2.Anchored = true
+        Part_2.CanCollide = false
+        Part_2.CanQuery = false
+        Part_2.CanTouch = false
+        Part_2.CastShadow = false
+        Part_2.CFrame = u24
+        Part_2.Parent = ClientFX
+        v2 = pe(Part_2, "rbxasset://textures/particles/fire_main.dds", Color3.fromRGB(255, 244, 200), Color3.fromRGB(255, 110, 30), 24, 8, NumberRange.new(0.16, 0.28), NumberRange.new(6, 22))
+        v4 = Vector2.new(180, 180)
+        v2.LightEmission = 1
+        v2.SpreadAngle = v4
+        v3 = pe(Part_2, "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(196, 186, 170), Color3.fromRGB(120, 114, 106), 9, 26, NumberRange.new(1.6, 2.4), NumberRange.new(28, 42))
+        Sphere = Enum.ParticleEmitterShape.Sphere
+        Surface_2 = Enum.ParticleEmitterShapeStyle.Surface
+        Outward_2 = Enum.ParticleEmitterShapeInOut.Outward
+        v3.Shape = Sphere
+        v3.ShapeStyle = Surface_2
+        v3.ShapeInOut = Outward_2
+        v3.Drag = 2.6
+        v4 = pe(Part_2, "rbxasset://textures/particles/sparkles_main.dds", Color3.fromRGB(255, 240, 200), Color3.fromRGB(255, 140, 40), 0.8, 0, NumberRange.new(0.4, 0.8), NumberRange.new(60, 110))
+        v6 = Vector2.new(180, 180)
+        v4.LightEmission = 1
+        v4.SpreadAngle = v6
+        v4.Acceleration = Vector3.new(0, -60, 0)
+        v4.Drag = 1
+        PointLight = Instance.new("PointLight")
+        PointLight.Color = (Color3.fromRGB(255, 190, 110))
+        PointLight.Range = 60
+        PointLight.Brightness = 8
+        PointLight.Enabled = false
+        PointLight.Parent = Part_2
+        Part_3 = Instance.new("Part")
+        Ball = Enum.PartType.Ball
+        Glass = Enum.Material.Glass
+        v1 = Color3.fromRGB(255, 236, 205)
+        Part_3.Name = "ClusterAirWave"
+        Part_3.Shape = Ball
+        Part_3.Material = Glass
+        Part_3.Color = v1
+        Part_3.Size = Vector3.new(6, 6, 6)
+        Part_3.Transparency = 1
+        Part_3.Anchored = true
+        Part_3.CanCollide = false
+        Part_3.CanQuery = false
+        Part_3.CanTouch = false
+        Part_3.CastShadow = false
+        Part_3.CFrame = u24
+        Part_3.Parent = ClientFX
+
+        table.insert(
+            u32,
+            {
+                p = Part_2,
+                flash = v2,
+                puff = v3,
+                sparks = v4,
+                light = PointLight,
+                wave = Part_3,
+            }
+        )
+    end
+
+    u35 = u31[1].p
+end
+
+function v1.Air(a1)
+    -- Line: 92
+    -- upvalues: build (val), u32 (val), u34 (ref), TweenService (val), u29 (val), GamePause (val), u24 (val)
+    -- types: a1: vector
+    build()
+
+    local u5 = u32[u34]
+    u34 = u34 % #u32 + 1
+    u5.p.CFrame = CFrame.new(a1)
+
+    u5.flash:Emit(10)
+    u5.puff:Emit(26)
+    u5.sparks:Emit(30)
+
+    u5.light.Enabled = true
+    local wave = u5.wave
+    local wave_2 = u5.wave
+    local wave_3 = u5.wave
+    wave.CFrame = (CFrame.new(a1))
+    wave_2.Size = Vector3.new(6, 6, 6)
+    wave_3.Transparency = 0.45
+
+    TweenService:Create(
+        u5.wave,
+        u29,
+        {Size = Vector3.new(95, 95, 95), Transparency = 1}
+    ):Play()
+
+    local u51 = os.clock()
+    u5.p:SetAttribute("T", u51)
+
+    GamePause.Delay(
+        0.14,
+        function() -- Line: 104; upvalues: u5 (val)
+            u5.light.Enabled = false
+        end
+    )
+
+    GamePause.Delay(
+        2.6,
+        function() -- Line: 105; upvalues: u5 (val), u51 (val), u24 (upval)
+            if (u5.p:GetAttribute("T")) == u51 then
+                local p = u5.p
+                local wave = u5.wave
+                local v1 = u24
+                p.CFrame = u24
+                wave.CFrame = v1
+            end
+        end
+    )
+end
+
+function v1.Hit(a1)
+    -- Line: 108
+    -- upvalues: build (val), u31 (val), u33 (ref), GamePause (val), u24 (val)
+    -- types: a1: vector
+    build()
+
+    local u5 = u31[u33]
+    u33 = u33 % #u31 + 1
+    u5.p.CFrame = CFrame.new(a1 + Vector3.new(0, 0.5, 0))
+
+    u5.ring:Emit(30)
+    u5.dirt:Emit(12)
+
+    local u27 = os.clock()
+    u5.p:SetAttribute("T", u27)
+
+    GamePause.Delay(
+        1.5,
+        function() -- Line: 116; upvalues: u5 (val), u27 (val), u24 (upval)
+            if (u5.p:GetAttribute("T")) == u27 then
+                u5.p.CFrame = u24
+            end
+        end
+    )
+end
+
+return v1

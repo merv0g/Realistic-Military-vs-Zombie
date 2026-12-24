@@ -1,0 +1,62 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.DevSandboxMenu.MusicTest
+-- Decompile time: 1.61 ms
+
+game:GetService("SoundService")
+
+local v1 = {}
+local u6 = {
+    {"A", "9045716190"},
+    {"B", "9045723676"},
+    {"C", "9039274743"},
+    {"D", "1841090240"},
+    {"E", "1843580014"},
+    {"F", "1836874316"},
+    {"G", "1837850243"},
+    {"H", "74278616618294"},
+    {"I (Delta)", "129118782171783"},
+    {"J (Electronic)", "9042018046"},
+    {"K (Electronic)", "9042020100"},
+}
+
+function v1.Build(a1, a2) -- Line: 18; upvalues: u6 (val); types: a1: function, a2: function
+    local UIAudio = require((script.Parent.Parent:WaitForChild("SoundController")):WaitForChild("UIAudio"))
+    a1("MUSIC TEST (replaces the current music)")
+
+    local u18 = nil
+
+    for i, j in u6 do
+        local u36 = nil
+        u36 = (a2(
+            ("Music %s  (%s)"):format(j[1], j[2]),
+            function() -- Line: 24; upvalues: UIAudio (val), j (val), u18 (ref), u36 (ref)
+                UIAudio.Preview(j[2])
+
+                if u18 then
+                    u18.Text = u18.Text:gsub("^>> ", "")
+                end
+
+                local v1 = u36
+                local v2 = ">> " .. u36.Text
+                local v3 = u36
+                v1.Text = v2
+                u18 = v3
+
+                print(("[MusicTest] playing %s = %s"):format(j[1], j[2]))
+            end
+        ))
+    end
+
+    a2(
+        "BACK TO NORMAL MUSIC",
+        function() -- Line: 31; upvalues: UIAudio (val), u18 (ref)
+            UIAudio.Preview(nil)
+
+            if u18 then
+                u18.Text = u18.Text:gsub("^>> ", "")
+                u18 = nil
+            end
+        end
+    )
+end
+
+return v1

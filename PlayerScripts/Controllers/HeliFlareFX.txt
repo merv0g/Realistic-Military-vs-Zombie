@@ -1,0 +1,400 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HeliFlareFX
+-- Decompile time: 11.81 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Remotes = (game:GetService("ReplicatedStorage")):WaitForChild("Remotes")
+local GFXBudget = require(script.Parent:WaitForChild("GFXBudget"))
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local u45 = Color3.fromRGB(255, 150, 50)
+local u50 = Color3.fromRGB(255, 95, 20)
+local u51 = {}
+local u52 = {}
+local u53 = nil
+local u55 = RaycastParams.new()
+local u56 = {}
+
+local function em(a1, a2) -- Line: 25; types: a1: userdata, a2: table
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    local tex = a2.tex
+    local life = a2.life
+    local speed = a2.speed or NumberRange.new(0)
+    ParticleEmitter.Texture = tex
+    ParticleEmitter.Lifetime = life
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.Speed = speed
+    local size = a2.size
+    local tr = a2.tr
+    local v1 = ColorSequence.new(a2.c1, a2.c2 or a2.c1)
+    ParticleEmitter.Size = size
+    ParticleEmitter.Transparency = tr
+    ParticleEmitter.Color = v1
+    local v2 = a2.le or 0
+    local v3 = a2.li or 0
+    v1 = a2.acc or Vector3.new(0, 0, 0)
+    local drag = a2.drag
+    ParticleEmitter.LightEmission = v2
+    ParticleEmitter.LightInfluence = v3
+    ParticleEmitter.Acceleration = v1
+    ParticleEmitter.Drag = drag or 0
+    local spread = a2.spread or Vector2.new(20, 20)
+    v3 = a2.locked or false
+    v1 = NumberRange.new(0, 360)
+    local v4 = NumberRange.new(-40, 40)
+    ParticleEmitter.SpreadAngle = spread
+    ParticleEmitter.LockedToPart = v3
+    ParticleEmitter.Rotation = v1
+    ParticleEmitter.RotSpeed = v4
+    ParticleEmitter.EmissionDirection = Enum.NormalId.Top
+    ParticleEmitter.Enabled = false
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+local function build() -- Line: 35; upvalues: u45 (val), em (val), u50 (val)
+    local Part = Instance.new("Part")
+    local Ball = Enum.PartType.Ball
+    local Neon = Enum.Material.Neon
+    Part.Name = "HeliFlare"
+    Part.Shape = Ball
+    Part.Size = Vector3.new(0.800000011920929, 0.800000011920929, 0.800000011920929)
+    Part.Material = Neon
+    Part.Color = u45
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    local v1 = Instance.new("Attachment")
+    local Attachment = Instance.new("Attachment")
+    v1.Position = Vector3.new(0, 0.4000000059604645, 0)
+    Attachment.Position = Vector3.new(0, -0.4000000059604645, 0)
+    v1.Parent = Part
+    Attachment.Parent = Part
+    local PointLight = Instance.new("PointLight")
+    PointLight.Color = (Color3.fromRGB(255, 140, 40))
+    PointLight.Range = 26
+    PointLight.Brightness = 0
+    PointLight.Shadows = false
+    PointLight.Enabled = false
+    PointLight.Parent = Part
+    local Trail = Instance.new("Trail")
+    Trail.Attachment0 = v1
+    Trail.Attachment1 = Attachment
+    Trail.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    Trail.Lifetime = 2.6
+    Trail.MinLength = 0.05
+    local v2 = NumberSequence.new({NumberSequenceKeypoint.new(0, 1.6), (NumberSequenceKeypoint.new(1, 5.5))})
+    Trail.FaceCamera = true
+    Trail.LightInfluence = 0.8
+    Trail.LightEmission = 0.15
+    Trail.WidthScale = v2
+    local v3 = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 160, 60)),
+        ColorSequenceKeypoint.new(0.18, Color3.fromRGB(240, 226, 212)),
+        (ColorSequenceKeypoint.new(1, Color3.fromRGB(205, 203, 198))),
+    })
+    local v4 = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.2),
+        NumberSequenceKeypoint.new(0.35, 0.45),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    Trail.Color = v3
+    Trail.Transparency = v4
+    Trail.Enabled = false
+    Trail.Parent = Part
+
+    return {
+        pos = Vector3.new(0, 0, 0),
+        vel = Vector3.new(0, 0, 0),
+        t0 = 0,
+        t1 = 0,
+        t2 = 0,
+        seed = 0,
+        lit = true,
+        landed = false,
+        off = true,
+        part = Part,
+        light = PointLight,
+        trail = Trail,
+        glow = em(
+            v1,
+            {
+                tex = "rbxasset://textures/particles/sparkles_main.dds",
+                le = 1,
+                locked = true,
+                life = NumberRange.new(0.1, 0.16),
+                size = NumberSequence.new(7, 4),
+                tr = NumberSequence.new(0.4, 1),
+                c1 = u45,
+                c2 = u50,
+            }
+        ),
+        sparks = em(
+            Attachment,
+            {
+                tex = "rbxasset://textures/particles/sparkles_main.dds",
+                le = 1,
+                acc = Vector3.new(0, -34, 0),
+                drag = 1,
+                life = NumberRange.new(0.5, 1.1),
+                speed = NumberRange.new(6, 16),
+                spread = Vector2.new(180, 180),
+                size = NumberSequence.new(0.45, 0),
+                tr = NumberSequence.new(0, 0.6),
+                c1 = Color3.fromRGB(255, 190, 90),
+                c2 = Color3.fromRGB(255, 100, 20),
+            }
+        ),
+        smoke = em(
+            Attachment,
+            {
+                tex = "rbxasset://textures/particles/smoke_main.dds",
+                li = 0.9,
+                drag = 0.8,
+                acc = Vector3.new(0, 1.2000000476837158, 0),
+                life = NumberRange.new(2.2, 3.4),
+                speed = NumberRange.new(0.5, 2),
+                spread = Vector2.new(180, 180),
+                size = NumberSequence.new({NumberSequenceKeypoint.new(0, 1.8), (NumberSequenceKeypoint.new(1, 9))}),
+                tr = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0, 0.35),
+                    (NumberSequenceKeypoint.new(1, 1)),
+                }),
+                c1 = Color3.fromRGB(240, 238, 232),
+                c2 = Color3.fromRGB(190, 188, 184),
+            }
+        ),
+        pop = em(
+            v1,
+            {
+                tex = "rbxasset://textures/particles/smoke_main.dds",
+                li = 0.6,
+                drag = 3,
+                life = NumberRange.new(0.9, 1.5),
+                speed = NumberRange.new(6, 14),
+                spread = Vector2.new(180, 180),
+                size = NumberSequence.new(2, 8),
+                tr = NumberSequence.new(0.2, 1),
+                c1 = Color3.fromRGB(250, 248, 244),
+            }
+        ),
+    }
+end
+
+local function release(a1) -- Line: 56; upvalues: u52 (val); types: a1: table
+    a1.off = true
+
+    for i, j in {a1.glow, a1.sparks, a1.smoke, a1.pop} do
+        j.Enabled = false
+    end
+
+    local trail = a1.trail
+    local light = a1.light
+    local part = a1.part
+    trail.Enabled = false
+    light.Enabled = false
+    part.Parent = nil
+
+    if #u52 < 32 then
+        table.insert(u52, a1)
+        return
+    end
+
+    a1.part:Destroy()
+end
+
+local function step(a1)
+    -- Line: 63
+    -- upvalues: GamePause (val), GFXBudget (val), u51 (val), release (val), u55 (val), u53 (ref)
+    -- types: a1: number
+    local glow, glow_2, light, light_3, lit, part, part_2, part_3, part_4, smoke, smoke_2, sparks, sparks_2, trail,
+        v1, v2, v3, v4, v5, v6, v7
+    local v8 = GamePause.ServerNow()
+    local v9 = GFXBudget.Scale()
+    local v10 = a1
+
+    for i = #u51, 1, -1 do
+        v4 = u51[i]
+        v5 = v8 - v4.t0
+
+        if v4.t2 <= v8 then
+            release(v4)
+            table.remove(u51, i)
+        elseif v5 >= 0 then
+            if v4.off then
+                v4.off = false
+                v4.part.CFrame = CFrame.new(v4.pos)
+                part = v4.part
+                part_2 = v4.part
+                trail = v4.trail
+                part.Parent = workspace
+                part_2.Transparency = 0
+                trail.Enabled = true
+                glow = v4.glow
+                sparks = v4.sparks
+                smoke = v4.smoke
+                light = v4.light
+                lit = v4.lit
+                glow.Enabled = true
+                sparks.Enabled = true
+                smoke.Enabled = true
+                light.Enabled = lit
+                glow_2 = v4.glow
+                sparks_2 = v4.sparks
+                smoke_2 = v4.smoke
+                v1 = math.floor((math.max(v9, 0.35)) * 34)
+                v2 = math.floor((math.max(v9, 0.35)) * 26)
+                glow_2.Rate = 38
+                sparks_2.Rate = v1
+                smoke_2.Rate = v2
+
+                v4.pop:Emit((math.max(2, (math.floor(5 * v9)))))
+            end
+
+            if v8 < v4.t1 then
+                if not v4.landed then
+                    v4.vel = v4.vel * math.max(0, 1 - v10 * 1.35)
+                        + Vector3.new(0, v10 * -36, 0)
+                    v6 = v4.pos + v4.vel * v10
+                    v7 = workspace:Raycast(v4.pos, v6 - v4.pos + v4.vel.Unit * 0.4, u55)
+
+                    if v7 then
+                        v6 = v7.Position + Vector3.new(0, 0.3499999940395355, 0)
+                        v4.landed = true
+                        v4.vel = Vector3.new(0, 0, 0)
+                        v4.trail.Enabled = false
+                    end
+
+                    v4.pos = v6
+                end
+
+                v6 = v4.t1 - v8
+                v7 = 0.78 + 0.22 * math.noise(v5 * 9, v4.seed)
+                    + math.sin(v5 * 37 + v4.seed) * 0.1
+                v4.light.Brightness = math.clamp(v5 / 0.12, 0, 1) * 7
+                    * math.clamp(v6 / 0.7, 0, 1)
+                    * v7
+                part_3 = v4.part
+                v3 = v6 / 0.5
+                part_3.Size = Vector3.new(1, 1, 1) * (math.clamp(v3, 0.35, 1) * 0.8)
+                v4.part.CFrame = CFrame.new(v4.pos)
+            elseif v4.glow.Enabled then
+                for j, k in {v4.glow, v4.sparks, v4.smoke} do
+                    k.Enabled = false
+                end
+
+                light_3 = v4.light
+                part_4 = v4.part
+                light_3.Enabled = false
+                part_4.Transparency = 1
+            end
+        end
+    end
+
+    if #u51 == 0 and u53 then
+        u53:Disconnect()
+
+        u53 = nil
+    end
+end
+
+function u56.Fire(a1, a2)
+    -- Line: 102
+    -- upvalues: GamePause (val), GFXBudget (val), u55 (val), u52 (val), build (val), u51 (val), u53 (ref), step (val)
+    -- upvalues: SoundController (val)
+    -- types: a1: userdata, a2: vector
+    if a1:IsA("Model") and typeof(a2) == "Vector3" then
+        local light, part, part_2, v1, v2, v3, v4, v5, v6, v7
+        local PrimaryPart = a1.PrimaryPart
+        local CurrentCamera = workspace.CurrentCamera
+
+        if not PrimaryPart then
+            return
+        end
+
+        if CurrentCamera
+            and 2500 < (CurrentCamera.CFrame.Position - PrimaryPart.Position).Magnitude then
+            return
+        end
+
+        local CFrame_2 = PrimaryPart.CFrame
+        local v8 = GamePause.ServerNow()
+        local v9 = GFXBudget.Low()
+        u55.FilterDescendantsInstances = {workspace:FindFirstChild("AirSupport"), (workspace:FindFirstChild("Aircraft"))}
+        local RightVector = CFrame_2.RightVector
+        local LookVector = CFrame_2.LookVector
+        local UpVector = CFrame_2.UpVector
+
+        for i = 1, 8 do
+            v1 = if i % 2 ~= 1 then -1 else 1
+            v2 = (i + 1) // 2
+            v7 = table.remove(u52) or build()
+            v3 = math.rad((v2 - 1) * 9 + 6 + (math.random()) * 5)
+            v4 = 60 + math.random() * 14
+            v7.pos = CFrame_2.Position + RightVector * v1 * 3.1 - UpVector * 1.6
+                - LookVector * 1.2
+            v7.vel = RightVector * v1 * math.cos(v3) * v4
+                - UpVector * math.sin(v3) * v4 * 0.8
+                - LookVector * (v2 * 3 + 8 + math.random() * 5)
+            v7.t0 = v8 + (v2 - 1) * 0.07 + math.random() * 0.02
+            v7.t1 = v7.t0 + 3 + math.random() * 1
+            v5 = v7.t1 + 2.8
+            v6 = math.random() * 20
+            v7.t2 = v5
+            v7.seed = v6
+            v7.landed = false
+            v7.off = true
+            v7.lit = not v9 or i % 3 == 1
+            light = v7.light
+            part = v7.part
+            part_2 = v7.part
+            light.Brightness = 0
+            part.Transparency = 1
+            part_2.Size = Vector3.new(0.800000011920929, 0.800000011920929, 0.800000011920929)
+
+            table.insert(u51, v7)
+        end
+
+        if not u53 then
+            u53 = GamePause.RenderStepped:Connect(step)
+        end
+
+        local v10 = CFrame_2.Position - UpVector * 1.5
+        local v11 = SoundController.PlayAtPosition("MortarLaunch", v10, 0.55, 0.1, true)
+
+        if v11 then
+            v11.PlaybackSpeed = 1.9
+        end
+
+        local Sounds = (game:GetService("SoundService")):FindFirstChild("Sounds")
+            and game:GetService("SoundService").Sounds:FindFirstChild("RadioStatic")
+
+        if Sounds and Sounds:IsA("Sound") then
+            if not CurrentCamera
+                or (CurrentCamera.CFrame.Position - v10).Magnitude < Sounds.RollOffMaxDistance then
+                local v12 = Instance.new("Attachment")
+                v12.WorldPosition = v10
+                v12.Parent = workspace.Terrain
+                v9 = Sounds:Clone()
+                v9.Volume = Sounds.Volume * 0.35
+                v9.Looped = true
+                v9.PlaybackSpeed = 1.6
+                v9.Parent = v12
+
+                v9:Play()
+                ;(game:GetService("Debris")):AddItem(v12, 3.6)
+            end
+        end
+    end
+end
+
+function u56.Init() -- Line: 136; upvalues: Remotes (val), u56 (val)
+    (Remotes:WaitForChild("HeliFlareFX")).OnClientEvent:Connect(function(a1, a2) -- Line: 138; upvalues: u56 (upval)
+        if typeof(a1) == "Instance" then
+            u56.Fire(a1, a2)
+        end
+    end)
+end
+
+return u56

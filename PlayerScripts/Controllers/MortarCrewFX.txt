@@ -1,0 +1,327 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MortarCrewFX
+-- Decompile time: 9.41 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+game:GetService("RunService")
+
+local Kit = require(script:WaitForChild("Kit"))
+local Drill = require(script:WaitForChild("Drill"))
+local Blast = require(script:WaitForChild("Blast"))
+local Mission = require(script:WaitForChild("Mission"))
+local u53 = {
+    Loader = true,
+    Spotter = true,
+    Baseplate = true,
+    Tube = true,
+    TubeLip = true,
+    BipodLeg = true,
+    BipodFoot = true,
+    Traverse = true,
+    Sight = true,
+    Sandbag = true,
+    AmmoCrate = true,
+    AmmoCrateLid = true,
+    Round = true,
+}
+local v1 = {}
+local u55 = {}
+local u56 = 0
+
+local function hideTemplate(a1, a2) -- Line: 32; upvalues: u53 (val); types: a1: userdata, a2: userdata
+    local Parent = a2
+
+    while Parent.Parent do
+        if Parent.Parent == a1 then
+            break
+        end
+
+        Parent = Parent.Parent
+    end
+
+    if not u53[Parent.Name] then
+        return
+    end
+
+    if a2:IsA("BasePart") then
+        a2.Transparency = 1
+        a2.CastShadow = false
+
+        return
+    end
+
+    if a2:IsA("Decal") or a2:IsA("Texture") then
+        a2.Transparency = 1
+    end
+end
+
+local function drop(a1) -- Line: 44; upvalues: u55 (val); types: a1: userdata
+    local v1 = u55[a1]
+
+    if not v1 then
+        return
+    end
+
+    u55[a1] = nil
+
+    for i, j in v1.markers or {} do
+        if j.outer.Parent then
+            j.outer:Destroy()
+            j.inner:Destroy()
+        end
+    end
+
+    if v1.folder.Parent then
+        v1.folder:Destroy()
+    end
+end
+
+local function attach(a1)
+    -- Line: 54
+    -- upvalues: u55 (val), Kit (val), hideTemplate (val), Mission (val)
+    -- types: a1: userdata
+    if a1:IsA("Model") and not u55[a1] and a1:GetAttribute("ConfigKey") == "MortarTeam" then
+        task.spawn(function()
+            -- Line: 56
+            -- upvalues: a1 (val), u55 (upval), Kit (upval), hideTemplate (upval), Mission (upval)
+            local HumanoidRootPart = a1:WaitForChild("HumanoidRootPart", 10)
+            local Humanoid = a1:WaitForChild("Humanoid", 10)
+
+            if HumanoidRootPart and Humanoid and not u55[a1] and a1.Parent then
+                local Folder = Instance.new("Folder")
+                Folder.Name = "MortarCrewFX"
+                local u24 = Kit.Team(Folder)
+                u24.unit = a1
+                u24.root = HumanoidRootPart
+                u24.hum = Humanoid
+                u24.folder = Folder
+                u24.u = 0
+                Folder.Parent = a1
+
+                for i, j in a1:GetDescendants() do
+                    hideTemplate(a1, j)
+                end
+
+                a1.DescendantAdded:Connect(function(a1_2)
+                    -- Line: 66
+                    -- upvalues: Folder (val), hideTemplate (upval), a1 (upval)
+                    if not a1_2:IsDescendantOf(Folder) then
+                        hideTemplate(a1, a1_2)
+                    end
+                end)
+
+                ;(a1:GetAttributeChangedSignal("MortarHang")):Connect(function()
+                    -- Line: 69
+                    -- upvalues: a1 (upval), u24 (val)
+                    local Attribute = a1:GetAttribute("MortarHang")
+
+                    if typeof(Attribute) == "number" then
+                        u24.hangAt = Attribute
+                    end
+                end)
+
+                if Mission.Own(a1) then
+                    Mission.Tag(u24)
+                end
+
+                u55[a1] = u24
+            end
+        end)
+    end
+end
+
+local function onFired(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 78
+    -- upvalues: Blast (val), u55 (val), GamePause (val), Mission (val)
+    if a1 ~= "Mortar" and a1 ~= "MortarIllum" then
+        return
+    end
+
+    if a1 == "MortarIllum"
+        and typeof(a3) == "Vector3"
+        and typeof(a4) == "Vector3"
+        and typeof(a5) == "Vector3"
+        and typeof(a6) == "number"
+        and typeof(a7) == "number" then
+        Blast.Illum(a3, a4, a5, a6, a7)
+    end
+
+    local v1 = false
+
+    if typeof(a2) == "Instance" then
+        v1 = u55[a2]
+    end
+
+    if not v1 then
+        return
+    end
+
+    v1.firedAt = GamePause.Now()
+    v1.hangAt = nil
+    v1.incr = false
+    v1.can = false
+
+    if v1.near then
+        Blast.Launch(v1)
+    end
+
+    if typeof(a4) == "Vector3" and typeof(a6) == "number" and typeof(a7) == "number" then
+        Mission.Shot(v1, a1, a4, a6, a7)
+    end
+end
+
+local function progress(a1, a2, a3, a4) -- Line: 93; types: a2: userdata, a3: number, a4: number
+    local Attribute = a2:GetAttribute("MortarState")
+
+    if Attribute == nil then
+        return (math.clamp(a1.u + (if not a1.moving then a3 / 3 else -a3 / 1.2), 0, 1))
+    end
+
+    if Attribute ~= "Emplacing" then
+        if Attribute == "Ready" then
+            return (math.min(1, a1.u + a3 * 2))
+        end
+
+        return (math.max(0, a1.u - a3 / 1.2))
+    end
+
+    local Attribute_2 = a2:GetAttribute("MortarStateDur")
+    local v1 = math.clamp((a4 - (a2:GetAttribute("MortarStateAt") or a4)) / math.max(Attribute_2 or 3, 0.1), 0, 1)
+
+    if v1 < a1.u then
+        return (math.max(v1, a1.u - a3 / 1.2))
+    end
+
+    return v1
+end
+
+local function step(a1)
+    -- Line: 107
+    -- upvalues: u56 (ref), Blast (val), GamePause (val), u55 (val), drop (val), Mission (val), progress (val)
+    -- upvalues: Drill (val)
+    -- types: a1: number
+    local AssemblyLinearVelocity, Attribute, CFrame_2, Frame, Magnitude, u, v1, v2, v3, v4, v5, v6, v7
+    u56 = u56 + 1
+
+    Blast.Step()
+
+    local CurrentCamera = workspace.CurrentCamera
+    local Position = if not CurrentCamera then
+        Vector3.new(0, 0, 0)
+    else
+        CurrentCamera.CFrame.Position
+    local v8 = GamePause.ServerNow()
+    local v9 = nil
+    local v10 = nil
+
+    for i, j in u55, v9, v10 do
+        if not i.Parent then
+            drop(i)
+        elseif j.root.Parent then
+            if j.tag then
+                Mission.Step(j)
+            end
+
+            if not (j.hum.Health <= 0) then
+                CFrame_2 = j.root.CFrame
+                Magnitude = (CFrame_2.Position - Position).Magnitude
+                v1 = Magnitude < 320
+                j.near = v1
+
+                if not (Magnitude > 700) or u56 % 6 == 0 then
+                    v1 = if not (Magnitude > 700) then v11 else v11 * 6
+                    AssemblyLinearVelocity = j.root.AssemblyLinearVelocity
+                    v2 = true
+
+                    if not (1.2
+                        < Vector3.new(AssemblyLinearVelocity.X, 0, AssemblyLinearVelocity.Z).Magnitude) then
+                        v2 = i:GetAttribute("Moving") == true
+                    end
+
+                    j.moving = v2
+                    j.u = progress(j, i, v1, v8)
+                    _, v3 = CFrame_2:ToEulerAnglesYXZ()
+                    v7 = (CFrame.new(CFrame_2.Position.X, CFrame_2.Position.Y - j.root.Size.Y / 2 - j.hum.HipHeight, CFrame_2.Position.Z))
+                        * CFrame.Angles(0, v3, 0)
+                    v3 = if not j.firedAt then nil else GamePause.Now() - j.firedAt
+
+                    if v3 and v3 > 4 then
+                        v3 = nil
+                        j.firedAt = nil
+                    end
+
+                    v2 = if not j.hangAt then nil else v8 - (j.hangAt - 1)
+
+                    if v2 then
+                        if v2 > 2.5 or j.u < 1 then
+                            v2 = nil
+                            j.hangAt = nil
+                        end
+                    end
+
+                    v4 = i:GetAttribute("Mag") or 1
+                    v5 = i:GetAttribute("Reserve") or 0
+                    Attribute = if not v2 then "HE" else i:GetAttribute("MortarRound")
+                    Frame = Drill.Frame
+                    u = j.u
+                    v6 = {ph = v2, lt = v3, kind = Attribute, ammo = 0 < v4 + v5}
+
+                    Frame(j, v7, u, v6, v1, j.near)
+
+                    if v3 and j.near and j.abHand then
+                        if v3 > 1.1 and not j.incr then
+                            j.incr = true
+                            Blast.Increments(j.abHand)
+                        end
+
+                        if v3 > 1.45 and not j.can then
+                            j.can = true
+                            Blast.Canister(j.abHand, -CFrame_2.LookVector)
+                        end
+                    end
+                end
+            end
+        else
+            drop(i)
+        end
+    end
+end
+
+function v1.Init()
+    -- Line: 145
+    -- upvalues: GamePause (val), attach (val), drop (val), ReplicatedStorage (val), onFired (val), step (val)
+    task.spawn(function()
+        -- Line: 146
+        -- upvalues: GamePause (upval), attach (upval), drop (upval), ReplicatedStorage (upval), onFired (upval)
+        -- upvalues: step (upval)
+        local Units = workspace:WaitForChild("Units", 60)
+
+        if not Units then
+            return
+        end
+
+        Units.ChildAdded:Connect(function(a1) -- Line: 149; upvalues: GamePause (upval), attach (upval)
+            if a1:GetAttribute("ConfigKey") == nil then
+                GamePause.Wait(0.2)
+            end
+
+            attach(a1)
+        end)
+
+        Units.ChildRemoved:Connect(function(a1) -- Line: 153; upvalues: drop (upval)
+            drop(a1)
+        end)
+
+        for i, j in Units:GetChildren() do
+            attach(j)
+        end
+
+        ;((ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("ShellFiredEvent")).OnClientEvent:Connect(onFired)
+
+        local v1 = step
+        GamePause.RenderStepped:Connect(v1)
+    end)
+end
+
+return v1

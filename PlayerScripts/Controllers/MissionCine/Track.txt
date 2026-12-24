@@ -1,0 +1,241 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionCine.Track
+-- Decompile time: 5.53 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local u10 = {}
+local LocalPlayer = Players.LocalPlayer
+local u12 = {radius = 75, units = {}}
+
+local function own(a1) -- Line: 21; upvalues: LocalPlayer (val); types: a1: userdata
+    if a1:IsA("Model")
+        and (a1:GetAttribute("OwnerUserId")) == LocalPlayer.UserId
+        and type((a1:GetAttribute("ConfigKey"))) == "string" then
+        return a1:FindFirstChildOfClass("Humanoid")
+    end
+
+    return nil
+end
+
+local function watch(a1, a2) -- Line: 26; types: a2: userdata
+    if a1.con then
+        a1.con:Disconnect()
+    end
+
+    a1.folder = a2
+    a1.con = a2.ChildRemoved:Connect(function(a1_2) -- Line: 29; upvalues: a1 (val); types: a1_2: userdata
+        local v1 = a1.units[a1_2]
+
+        if v1 and v1.alive then
+            local Humanoid = a1_2:FindFirstChildOfClass("Humanoid")
+
+            if Humanoid and Humanoid.Health <= 0 then
+                v1.alive = false
+                return
+            end
+
+            local success, err = pcall(function() -- Line: 34; upvalues: a1_2 (val)
+                return a1_2:GetPivot()
+            end)
+
+            if success then
+                v1.cf = err
+            end
+
+            v1.gone = os.clock()
+        end
+    end)
+end
+
+local function tick(a1) -- Line: 40; upvalues: LocalPlayer (val), own (val)
+    local v1, v2
+    local Map = workspace:FindFirstChild("Map")
+    local HQ = Map and Map:FindFirstChild("HQ")
+
+    if HQ and HQ:IsA("PVInstance") then
+        a1.hq = HQ:GetPivot().Position
+    end
+
+    local Attribute = LocalPlayer:GetAttribute("EvacZone")
+    local v3 = false
+
+    if LocalPlayer:GetAttribute("RetreatActive") == true then
+        v3 = typeof(Attribute) == "Vector3"
+    end
+
+    a1.retreat = v3
+
+    if a1.retreat then
+        local v4 = LocalPlayer:GetAttribute("EvacRadius")
+        v3 = if type(v4) ~= "number" then 75 else v4
+        a1.zone = Attribute
+        a1.radius = v3
+    end
+
+    local Units = workspace:FindFirstChild("Units")
+
+    if Units and a1.folder ~= Units then
+        if a1.con then
+            a1.con:Disconnect()
+        end
+
+        a1.folder = Units
+        a1.con = Units.ChildRemoved:Connect(function(a1_2) -- Line: 29; upvalues: a1 (val); types: a1_2: userdata
+            local v1 = a1.units[a1_2]
+
+            if v1 and v1.alive then
+                local Humanoid = a1_2:FindFirstChildOfClass("Humanoid")
+
+                if Humanoid and Humanoid.Health <= 0 then
+                    v1.alive = false
+                    return
+                end
+
+                local success, err = pcall(function() -- Line: 34; upvalues: a1_2 (val)
+                    return a1_2:GetPivot()
+                end)
+
+                if success then
+                    v1.cf = err
+                end
+
+                v1.gone = os.clock()
+            end
+        end)
+    end
+
+    v3 = if not Units then {} else Units:GetChildren()
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in v3, v5, v6 do
+        v1 = own(j)
+
+        if v1 then
+            v2 = a1.units[j]
+
+            if not v2 then
+                v2 = {key = j:GetAttribute("ConfigKey")}
+                a1.units[j] = v2
+            end
+
+            v2.alive = 0 < v1.Health
+
+            if v2.alive then
+                v2.cf = j:GetPivot()
+            end
+        end
+    end
+end
+
+local function run(a1) -- Line: 63; upvalues: tick (val)
+    local err, success
+
+    while a1.live do
+        success, err = pcall(tick, a1)
+
+        if not success and not a1.warned then
+            a1.warned = true
+            warn("[MissionCine] track: " .. tostring(err))
+        end
+
+        task.wait(0.25)
+    end
+
+    task.delay(
+        4,
+        function() -- Line: 69; upvalues: a1 (val)
+            if a1.con then
+                a1.con:Disconnect()
+
+                a1.con = nil
+            end
+        end
+    )
+end
+
+function u10.Start() -- Line: 72; upvalues: LocalPlayer (val), u12 (ref), run (val), RunService (val), u10 (val)
+    local function hub()
+        -- Line: 73
+        -- upvalues: LocalPlayer (upval), u12 (upval), run (upval), RunService (upval), u10 (upval)
+        if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+            if u12.live then
+                return
+            end
+
+            u12 = {radius = 75, live = true, units = {}}
+            task.spawn(run, u12)
+
+            return
+        end
+
+        if u12.live then
+            local v1 = u12
+            local v2 = u12
+            local v3 = os.clock()
+            v1.live = false
+            v2.ended = v3
+
+            if RunService:IsStudio() then
+                task.delay(
+                    0.5,
+                    function() -- Line: 80; upvalues: u10 (upval), LocalPlayer (upval)
+                        local v1 = u10.Get()
+                        LocalPlayer:SetAttribute("MissionTrackEnd", (("%d survivors, zone %s"):format(#v1.units, if not v1.zone then "none" else tostring(v1.zone))))
+                    end
+                )
+            end
+        end
+    end
+
+    ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(hub)
+    hub()
+end
+
+function u10.Get() -- Line: 90; upvalues: u12 (ref), tick (val)
+    local gone
+
+    if u12.live then
+        pcall(tick, u12)
+    end
+
+    local ended = u12.ended or os.clock()
+    local v1 = {hq = u12.hq}
+    v1.zone = if not u12.retreat then nil else u12.zone
+    v1.radius = u12.radius or 75
+    v1.units = {}
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in u12.units, v2, v3 do
+        if j.alive and j.cf then
+            if not j.gone then
+                table.insert(
+                    v1.units,
+                    {
+                        key = j.key,
+                        cf = j.cf,
+                        live = if not i.Parent then nil else i,
+                    }
+                )
+            else
+                gone = j.gone
+
+                if ended - 4 <= gone then
+                    table.insert(
+                        v1.units,
+                        {
+                            key = j.key,
+                            cf = j.cf,
+                            live = if not i.Parent then nil else i,
+                        }
+                    )
+                end
+            end
+        end
+    end
+
+    return v1
+end
+
+return u10

@@ -1,0 +1,676 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.RadioBanner
+-- Decompile time: 16.64 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local RadioCalloutEvent = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("RadioCalloutEvent")
+local GameConfig = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig"))
+local RadioCard = require(script.Parent:WaitForChild("RadioCard"))
+local RadioPriority = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("RadioPriority"))
+local AlertPing = require(script.Parent:WaitForChild("AlertPing"))
+local RadioShort = require(((ReplicatedStorage.Modules:WaitForChild("GameConfig")):WaitForChild("CampaignConfig")):WaitForChild("RadioShort"))
+local u69 = {}
+u69.ack = Color3.fromRGB(96, 206, 96)
+u69.negative = Color3.fromRGB(235, 80, 64)
+u69.info = Color3.fromRGB(255, 196, 70)
+u69.urgent = Color3.fromRGB(255, 52, 40)
+local u90 = {negative = "NEGATIVE", ack = "WILCO", urgent = "PRIORITY TRAFFIC", info = "STATUS"}
+local u91 = {}
+local u92 = nil
+local u93 = 0
+local u94 = -1
+local u95 = nil
+local u96 = 0
+local u97 = false
+local u98 = {}
+local u99 = {}
+local u100 = 0
+local u101 = 0
+local u102 = {}
+local u103 = {}
+local u104 = {untilT = 0, allow = {}}
+u91.IsStoryPriority = false
+
+local function storyOn() -- Line: 53; upvalues: u100 (ref), u97 (ref), u92 (ref)
+    local v1 = true
+
+    if not (os.clock() < u100) then
+        v1 = u97
+
+        if v1 then
+            v1 = false
+
+            if u92 ~= nil then
+                v1 = u92.IsRadioOnAir()
+            end
+        end
+    end
+
+    return v1
+end
+
+local function len(a1) -- Line: 57; types: a1: string
+    return utf8.len(a1) or #a1
+end
+
+local function show(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 61
+    -- upvalues: u93 (ref), u94 (ref), u69 (val), RadioCard (val), u90 (val), u95 (ref), u92 (ref), u97 (ref), u96 (ref)
+    -- types: a1: string, a2: string, a3: string, a4: string?, a5: boolean?, a6: boolean?
+    u93 = u93 + 1
+    local u9 = u93
+    u94 = if not a6 then -1 else u9
+    local info = u69[a3] or u69.info
+
+    RadioCard.Show(a1, u90[a3] or "STATUS", info, (math.max(2, (math.ceil((utf8.len(a2) or #a2) / 50)))))
+
+    local v1 = utf8.len(a2) or #a2
+    local v2 = math.clamp(v1 / 90 * 1.6, 1.4, 7)
+    u95 = {t = 0, text = a2, talkUntil = os.clock() + v2 + 0.15}
+
+    RadioCard.Talking(true)
+    u92.RadioVoice(a3 == "urgent", v2, a4, a5, a7)
+
+    if a3 == "negative" then
+        u92.PlayUI("RadioNegative")
+    end
+
+    local delay = task.delay
+    local v3 = utf8.len(a2) or #a2
+    local v4 = v3 / 90 + 4
+
+    delay(
+        math.max(if a3 == "negative" then 7 else if a3 ~= "urgent" then 4.5 else 7, v4),
+        function() -- Line: 75; upvalues: u93 (upval), u9 (val), a4 (val), u92 (upval), RadioCard (upval)
+            while u93 == u9 do
+                if not a4 or not u92.IsRadioOnAir() then
+                    break
+                end
+
+                task.wait(0.2)
+            end
+
+            if u93 == u9 then
+                RadioCard.Hide()
+            end
+        end
+    )
+
+    u97 = a4 ~= nil
+
+    if not a5 then
+        v4 = os.clock()
+        local v5 = utf8.len(a2) or #a2
+        v1 = v4 + (math.clamp(v5 / 90 + 1.2, 2, 3.5))
+        u96 = math.max(u96, v1)
+    end
+end
+
+local function channelBusy() -- Line: 89; upvalues: u96 (ref), u100 (ref), u97 (ref), u92 (ref), u95 (ref)
+    local v1 = true
+
+    if not (os.clock() < u96) then
+        v1 = true
+
+        if not (os.clock() < u100) then
+            v1 = u97
+
+            if v1 then
+                v1 = false
+
+                if u92 ~= nil then
+                    v1 = u92.IsRadioOnAir()
+                end
+            end
+        end
+
+        if not v1 then
+            v1 = true
+
+            if u95 == nil then
+                v1 = false
+
+                if u92 ~= nil then
+                    v1 = u92.IsRadioOnAir()
+                end
+            end
+        end
+    end
+
+    return v1
+end
+
+local function post(a1, a2, a3, a4, a5, a6)
+    -- Line: 94
+    -- upvalues: RadioPriority (val), u104 (val), show (val), u98 (val), u96 (ref), u100 (ref), u97 (ref), u92 (ref)
+    -- upvalues: u95 (ref)
+    -- types: a1: string, a2: string, a3: string, a4: string?, a5: number?, a6: boolean?
+    local v1, v2, v3
+    local Normal = a5 or RadioPriority.Normal
+
+    if os.clock() < u104.untilT then
+        if u104.allow[a1] then
+            show(a1, a2, a3, a4, true, a6)
+            return
+        end
+
+        if RadioPriority.Low < Normal and #u98 < 4 then
+            v3 = {}
+            v1 = if not a4 then u104.untilT + 6 else nil
+            v3[1] = a1
+            v3[2] = a2
+            v3[3] = a3
+            v3[4] = a4
+            v3[5] = Normal
+            v3[6] = v1
+            v3[7] = a6
+
+            table.insert(u98, v3)
+        end
+
+        return
+    end
+
+    if not (Normal <= RadioPriority.Low) then
+        if not (os.clock() < u96) then
+            v2 = true
+
+            if not (os.clock() < u100) then
+                v2 = u97
+
+                if v2 then
+                    v2 = false
+
+                    if u92 ~= nil then
+                        v2 = u92.IsRadioOnAir()
+                    end
+                end
+            end
+
+            if not v2 then
+                show(a1, a2, a3, a4, nil, a6)
+                return
+            end
+        end
+
+        v2 = #u98
+
+        if v2 < 4 then
+            v2 = #u98 + 1
+
+            for i, j in u98 do
+                if j[5] <= RadioPriority.Low then
+                    v2 = i
+                    break
+                end
+            end
+
+            local v4 = {
+                a1,
+                a2,
+                a3,
+                a4,
+                Normal,
+                if a6 then
+                    nil
+                else
+                    if a3 == "urgent" then nil else if not a4 then os.clock() + 10 else nil,
+            }
+            v4[7] = a6
+
+            table.insert(u98, v2, v4)
+
+            return
+        end
+
+        return
+    end
+
+    v2 = true
+
+    if not (os.clock() < u96) then
+        v2 = true
+
+        if not (os.clock() < u100) then
+            v2 = u97
+
+            if v2 then
+                v2 = false
+
+                if u92 ~= nil then
+                    v2 = u92.IsRadioOnAir()
+                end
+            end
+        end
+
+        if not v2 then
+            v2 = true
+
+            if u95 == nil then
+                v2 = false
+
+                if u92 ~= nil then
+                    v2 = u92.IsRadioOnAir()
+                end
+            end
+        end
+    end
+
+    if not v2 and not u98[1] then
+        show(a1, a2, a3, a4, nil, a6)
+        return
+    end
+
+    if not (#u98 < 4) then
+        return
+    end
+
+    v3 = {}
+    v1 = os.clock() + RadioPriority.LOW_WAIT
+    v3[1] = a1
+    v3[2] = a2
+    v3[3] = a3
+    v3[4] = a4
+    v3[5] = Normal
+    v3[6] = v1
+    v3[7] = a6
+
+    table.insert(u98, v3)
+end
+
+function u91.Sound(a1) -- Line: 121; upvalues: u100 (ref), u97 (ref), u92 (ref); types: a1: string
+    local v1 = true
+
+    if not (os.clock() < u100) then
+        v1 = u97
+
+        if v1 then
+            v1 = false
+
+            if u92 ~= nil then
+                v1 = u92.IsRadioOnAir()
+            end
+        end
+    end
+
+    if v1 then
+        return
+    end
+
+    local RadioChirp = u92.RadioChirp
+    local v2 = true
+
+    if a1 ~= "negative" then
+        v2 = a1 == "urgent"
+    end
+
+    RadioChirp(v2)
+end
+
+function u91.Show(a1, a2, a3, a4, a5, a6)
+    -- Line: 128
+    -- upvalues: post (val), RadioPriority (val)
+    -- types: a1: string, a2: string, a3: string, a4: string?, a6: boolean?
+    post(a1, a2, a3, a4, RadioPriority.Parse(a5, RadioPriority.Normal), a6)
+end
+
+function u91.BlockingActive() -- Line: 134; upvalues: u94 (ref), u93 (ref), u95 (ref), u92 (ref)
+    local v1 = false
+
+    if u94 == u93 then
+        v1 = true
+
+        if u95 == nil then
+            v1 = false
+
+            if u92 ~= nil then
+                v1 = u92.IsRadioOnAir()
+            end
+        end
+    end
+
+    return v1
+end
+
+function u91.StoryBusy() -- Line: 139; upvalues: u100 (ref), u97 (ref), u92 (ref), u99 (val), u101 (ref)
+    local v1 = true
+
+    if not (os.clock() < u100) then
+        v1 = u97
+
+        if v1 then
+            v1 = false
+
+            if u92 ~= nil then
+                v1 = u92.IsRadioOnAir()
+            end
+        end
+    end
+
+    if not v1 then
+        v1 = true
+
+        if u99[1] == nil then
+            v1 = os.clock() < u101
+        end
+    end
+
+    return v1
+end
+
+function u91.ChannelBusy()
+    -- Line: 144
+    -- upvalues: u96 (ref), u100 (ref), u97 (ref), u92 (ref), u95 (ref), u99 (val), u104 (val), u98 (val)
+    -- upvalues: RadioPriority (val)
+    local v1 = true
+
+    if not (os.clock() < u96) then
+        v1 = true
+
+        if not (os.clock() < u100) then
+            v1 = u97
+
+            if v1 then
+                v1 = false
+
+                if u92 ~= nil then
+                    v1 = u92.IsRadioOnAir()
+                end
+            end
+        end
+
+        if not v1 then
+            v1 = true
+
+            if u95 == nil then
+                v1 = false
+
+                if u92 ~= nil then
+                    v1 = u92.IsRadioOnAir()
+                end
+            end
+        end
+    end
+
+    if not v1 and u99[1] == nil and not (os.clock() < u104.untilT) then
+        for i, j in u98 do
+            if RadioPriority.Low < j[5] then
+                return true
+            end
+        end
+
+        return false
+    end
+
+    return true
+end
+
+function u91.HoldStory(a1) -- Line: 146; upvalues: u101 (ref); types: a1: number
+    u101 = math.max(u101, (os.clock()) + a1)
+end
+
+function u91.Now(a1, a2, a3, a4)
+    -- Line: 152
+    -- upvalues: show (val)
+    -- types: a1: string, a2: string, a3: string, a4: string?
+    show(a1, a2, a3, a4, true)
+end
+
+function u91.Exclusive(a1, a2) -- Line: 156; upvalues: u104 (val); types: a1: number, a2: table
+    u104.untilT = os.clock() + a1
+    u104.allow = {}
+
+    for i, j in a2 do
+        u104.allow[j] = true
+    end
+end
+
+function u91.HasPlayed(a1) -- Line: 158; upvalues: u102 (val); types: a1: number
+    return u102[a1] == true
+end
+
+function u91.HasFinished(a1) -- Line: 161; upvalues: u102 (val), u100 (ref), u97 (ref), u92 (ref); types: a1: number
+    local v1 = false
+
+    if u102[a1] == true then
+        local v2 = true
+
+        if not (os.clock() < u100) then
+            v2 = u97
+
+            if v2 then
+                v2 = false
+
+                if u92 ~= nil then
+                    v2 = u92.IsRadioOnAir()
+                end
+            end
+        end
+
+        v1 = not v2
+    end
+
+    return v1
+end
+
+local function playScript(a1)
+    -- Line: 166
+    -- upvalues: GameConfig (val), RadioPriority (val), RadioShort (val), post (val), u100 (ref), u97 (ref), u92 (ref)
+    -- upvalues: u104 (val), u99 (val), u102 (val), u91 (val), show (val), u96 (ref)
+    -- types: a1: number
+    local v1 = GameConfig.RadioScriptConfig[a1]
+
+    if v1 and not v1.Dropped then
+        local v2 = RadioPriority.Parse(v1.Priority, RadioPriority.High)
+        local v3, v4, v5 = RadioShort.Resolve(a1, v1)
+
+        if v2 < RadioPriority.High then
+            post(v1.Speaker, v3, if not v1.Urgent then "info" else "urgent", v4, v2)
+            return
+        end
+
+        local v6 = true
+
+        if not (os.clock() < u100) then
+            v6 = u97
+
+            if v6 then
+                v6 = false
+
+                if u92 ~= nil then
+                    v6 = u92.IsRadioOnAir()
+                end
+            end
+        end
+
+        if not v6 and not (os.clock() < u104.untilT) then
+            u102[a1] = true
+            u91.IsStoryPriority = true
+
+            u92.SetStoryPriority(true)
+            show(v1.Speaker, v3, if not v1.Urgent then "info" else "urgent", v4, true, nil, v5)
+
+            local v7 = os.clock()
+            local v8 = utf8.len(v3) or #v3
+            local v9 = v7 + v8 / 90
+            u100 = v9 + (if v5 then 1.2 else if v3 == v1.Text then 2.5 else 1.2)
+            u96 = u100
+
+            return
+        end
+
+        if #u99 < 6 then
+            table.insert(u99, a1)
+        end
+    end
+end
+
+function u91.PlayScript(a1) -- Line: 194; upvalues: u103 (val), playScript (val); types: a1: number
+    if os.clock() - (u103[a1] or (-1 / 0)) < 30 then
+        return
+    end
+
+    u103[a1] = (os.clock())
+    playScript(a1)
+end
+
+function u91.Init(a1, a2)
+    -- Line: 200
+    -- upvalues: u92 (ref), RadioCard (val), RunService (val), u97 (ref), u100 (ref), u91 (val), u98 (val), u104 (val)
+    -- upvalues: u99 (val), playScript (val), u96 (ref), RadioPriority (val), u95 (ref), show (val)
+    -- upvalues: RadioCalloutEvent (val), AlertPing (val), post (val)
+    -- types: a2: userdata
+    u92 = require(script.Parent.Parent:WaitForChild("SoundController"))
+    RadioCard.Init()
+
+    RunService.RenderStepped:Connect(function(a1)
+        -- Line: 203
+        -- upvalues: u97 (upval), u92 (upval), u100 (upval), u91 (upval), u98 (upval), u104 (upval), u99 (upval)
+        -- upvalues: playScript (upval), u96 (upval), RadioPriority (upval), u95 (upval), show (upval)
+        -- upvalues: RadioCard (upval)
+        local v1
+        local v2 = u97 and u92.IsRadioOnAir()
+        local v3 = true
+
+        if not (os.clock() < u100) then
+            v3 = u97
+
+            if v3 then
+                v3 = false
+
+                if u92 ~= nil then
+                    v3 = u92.IsRadioOnAir()
+                end
+            end
+        end
+
+        if v3 ~= u91.IsStoryPriority then
+            u91.IsStoryPriority = v3
+            u92.SetStoryPriority(v3)
+        end
+
+        while u98[1] do
+            if not u98[1][6] then
+                break
+            end
+
+            v1 = os.clock()
+
+            if not (u98[1][6] < v1) then
+                break
+            end
+
+            table.remove(u98, 1)
+        end
+
+        if not (os.clock() < u104.untilT) then
+            if v3 then
+                if not v3 and u98[1] then
+                    v1 = os.clock()
+
+                    if u96 <= v1 and not v2 then
+                        v1 = u98[1][5]
+
+                        if RadioPriority.Low < v1 or u95 == nil then
+                            v1 = table.remove(u98, 1)
+                            show(v1[1], v1[2], v1[3], v1[4], nil, v1[7])
+
+                            u96 = math.max(u96, (os.clock()) + 1.5)
+                        end
+                    end
+                end
+            elseif u99[1] then
+                playScript((table.remove(u99, 1)))
+            elseif not v3 and u98[1] then
+                v1 = os.clock()
+
+                if u96 <= v1 and not v2 then
+                    v1 = u98[1][5]
+
+                    if RadioPriority.Low < v1 or u95 == nil then
+                        v1 = table.remove(u98, 1)
+                        show(v1[1], v1[2], v1[3], v1[4], nil, v1[7])
+
+                        u96 = math.max(u96, (os.clock()) + 1.5)
+                    end
+                end
+            end
+        end
+
+        v3 = u95
+
+        if v3 then
+            v3.t = v3.t + a1
+            v1 = utf8.offset(v3.text, math.floor(v3.t * 90) + 1)
+
+            RadioCard.Text(if not v1 then v3.text else string.sub(v3.text, 1, v1 - 1))
+
+            if v3.talkUntil <= (os.clock()) and not v2 then
+                RadioCard.Talking(false)
+            end
+
+            if not v1 then
+                if v3.talkUntil <= (os.clock()) and not v2 then
+                    u95 = nil
+                end
+            elseif #v3.text < v1 and v3.talkUntil <= (os.clock()) and not v2 then
+                u95 = nil
+            end
+        end
+    end)
+
+    RadioCalloutEvent.OnClientEvent:Connect(function(a1, a2, a3, a4, a5, a6)
+        -- Line: 235
+        -- upvalues: u91 (upval), AlertPing (upval), post (upval), RadioPriority (upval)
+        local v1 = a1
+
+        if typeof(v1) == "number" then
+            u91.PlayScript(a1)
+            return
+        end
+
+        v1 = a1
+
+        if typeof(v1) == "string" and typeof(a2) == "string" then
+            local v2
+
+            if (if typeof(a3) ~= "string" then if a3 ~= true then "info" else "urgent" else a3) == "alert" then
+                task.spawn(pcall, AlertPing.Ping, a6)
+                task.spawn(pcall, AlertPing.Flash, a2)
+
+                return
+            end
+
+            if a6 ~= nil then
+                if v2 == "negative" or v2 == "urgent" then
+                    task.spawn(pcall, AlertPing.Ping, a6)
+                end
+            end
+
+            local success, err = pcall(function() -- Line: 242; upvalues: a1 (ref), a6 (val)
+                return require(script:WaitForChild("SquadTitle")).Get(a1, a6)
+            end)
+
+            if success and err then
+                a1 = err
+            end
+
+            local v3 = if typeof(a4) ~= "string" then
+                a4
+            else
+                if not a4:find("76042896280985", 1, true) then
+                    a4
+                else
+                    if not game:GetService("Players").LocalPlayer:GetAttribute("ReloadVOPlayed") then
+                        a4
+                    else
+                        nil
+            local v4 = post
+            local v5 = if typeof(v3) ~= "string" then nil else if v3 == "" then nil else v3
+
+            v4(a1, a2, v2, v5, RadioPriority.Parse(a5, RadioPriority.Normal))
+        end
+    end)
+end
+
+return u91

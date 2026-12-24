@@ -1,0 +1,64 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.U4
+-- Decompile time: 1.49 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u5 = {}
+
+function u5.On(a1) -- Line: 12; upvalues: ReplicatedStorage (val); types: a1: string
+    if workspace:GetAttribute("ForceU4" .. a1) == true then
+        return true
+    end
+
+    local LiveOps = ReplicatedStorage:FindFirstChild("LiveOps")
+    local v1 = false
+
+    if LiveOps ~= nil then
+        v1 = LiveOps:GetAttribute("Flags_U4" .. a1) == true
+    end
+
+    return v1
+end
+
+function u5.Changed(a1, a2) -- Line: 18; upvalues: ReplicatedStorage (val); types: a1: string, a2: function
+    (workspace:GetAttributeChangedSignal("ForceU4" .. a1)):Connect(a2)
+
+    task.spawn(function() -- Line: 20; upvalues: ReplicatedStorage (upval), a1 (val), a2 (val)
+        local LiveOps = ReplicatedStorage:WaitForChild("LiveOps", 30)
+
+        if LiveOps then
+            (LiveOps:GetAttributeChangedSignal("Flags_U4" .. a1)):Connect(a2)
+        end
+    end)
+end
+
+local u11 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+
+function u5.Patch(a1, a2) -- Line: 27; upvalues: u11 (val), u5 (val); types: a1: string
+    if a1 == "Difficulty" and type(a2) == "table" then
+        if not u11[a2] and u5.On("Ironman") then
+            u11[a2] = true
+
+            if type(a2.Ironman) == "table" then
+                a2.Ironman.Hidden = nil
+            end
+        end
+
+        u5.Changed(
+            "Ironman",
+            function() -- Line: 29; upvalues: u11 (upval), a2 (val), u5 (upval)
+                if not u11[a2] and u5.On("Ironman") then
+                    u11[a2] = true
+
+                    if type(a2.Ironman) == "table" then
+                        a2.Ironman.Hidden = nil
+                    end
+                end
+            end
+        )
+    end
+end
+
+return u5

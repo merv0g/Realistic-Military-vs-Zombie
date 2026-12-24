@@ -1,0 +1,204 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.OperationsPanel
+-- Decompile time: 9.80 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UI = require(script.Parent:WaitForChild("UI"))
+local TaskForcePanel = require(script.Parent:WaitForChild("TaskForcePanel"))
+local CampaignConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("CampaignConfig"))
+local C = UI.C
+local LocalPlayer = Players.LocalPlayer
+local u42 = {}
+
+function u42.Status(a1) -- Line: 15; upvalues: LocalPlayer (val)
+    local v1 = LocalPlayer:GetAttribute("CampaignProgress") or 0
+
+    if a1.Training then
+        return "TRAINING"
+    end
+
+    if a1.Locked then
+        return "CLASSIFIED"
+    end
+
+    if a1.Unlock < v1 then
+        return "LIBERATED"
+    end
+
+    if a1.Unlock <= v1 then
+        return "AVAILABLE"
+    end
+
+    return "LOCKED"
+end
+
+local u44 = {
+    TRAINING = C.Line,
+    CLASSIFIED = C.Muted,
+    LIBERATED = C.Good,
+    AVAILABLE = C.Amber,
+    LOCKED = C.Muted,
+}
+
+function u42.Build(a1, a2)
+    -- Line: 26
+    -- upvalues: UI (val), C (val), CampaignConfig (val), u42 (val), u44 (val), TaskForcePanel (val)
+    -- types: a1: userdata
+    local v1, v2, v3
+    local u394, v4 = UI.Window(
+        a1,
+        "OperationsWindow",
+        "STRATEGY MAP TABLE  //  US LIBERATION CAMPAIGN",
+        C.Line,
+        function() -- Line: 27; upvalues: a2 (val)
+            a2.close()
+        end
+    )
+    local u387 = "Beachhead"
+    local u13 = nil
+
+    UI.Label(v4, "OPERATIONS", UDim2.new(0.34, 0, 0, 20), UDim2.new(), 15, C.Line)
+
+    local v5 = UI.Scroll(v4, UDim2.new(0.34, 0, 1, -30), UDim2.fromOffset(0, 26))
+    local u384 = {}
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in CampaignConfig.Operations, v6, v7 do
+        v1 = UI.Button(v5, "", UDim2.new(1, -8, 0, 64), UDim2.new(), C.Card)
+        v1.LayoutOrder = i
+
+        UI.Frame(v1, "Stripe", UDim2.new(0, 5, 1, -12), UDim2.fromOffset(6, 6), j.Color or C.Line)
+        UI.Label(v1, j.Name, UDim2.new(1, -24, 0, 18), UDim2.fromOffset(18, 8), 14, C.Text)
+        UI.Label(v1, j.Region, UDim2.new(0.6, 0, 0, 16), UDim2.fromOffset(18, 30), 11, C.Muted)
+
+        v2 = UI.Label(v1, "", UDim2.new(0.4, -14, 0, 16), UDim2.new(0.6, 0, 0, 30), 11, C.Amber, Enum.TextXAlignment.Right)
+        v3 = UI.Stroke(v1, C.Line, 2, 1)
+        u384[j.Id] = {st = v2, sel = v3}
+
+        v1.Activated:Connect(function() -- Line: 43; upvalues: u387 (ref), j (val), a2 (val), u13 (ref)
+            u387 = j.Id
+            a2.selectOp(j.Id)
+            u13()
+        end)
+    end
+
+    v5 = UI.Frame(v4, "Briefing", UDim2.new(0.64, 0, 1, 0), UDim2.new(0.36, 0, 0, 0), C.Panel)
+    UI.Corner(v5, 6)
+
+    local u102 = UI.Label(v5, "", UDim2.new(1, -24, 0, 30), UDim2.fromOffset(14, 10), 24, C.Text, nil, Enum.Font.GothamBlack)
+    local u120 = UI.Label(v5, "", UDim2.new(1, -24, 0, 18), UDim2.fromOffset(14, 42), 13, C.Amber)
+    local u138 = UI.Label(v5, "", UDim2.new(1, -28, 0, 64), UDim2.fromOffset(14, 68), 14, C.Text)
+    local u158 = UI.Label(v5, "", UDim2.new(0.5, -14, 0, 90), UDim2.fromOffset(14, 140), 13, C.Muted, nil, Enum.Font.Code)
+    local v8 = UI.Frame(v5, "TaskForce", UDim2.new(1, -28, 0, 150), UDim2.new(0, 14, 1, -222), C.Card)
+
+    UI.Corner(v8, 4)
+    UI.Label(v8, "TASK FORCE", UDim2.new(0.5, 0, 0, 18), UDim2.fromOffset(10, 8), 13, C.Amber)
+
+    local u218 = UI.Label(v8, "", UDim2.new(1, -150, 1, -34), UDim2.fromOffset(10, 30), 12, C.Text)
+    ;(UI.Button(v8, "CONFIGURE\nTASK FORCE", UDim2.fromOffset(124, 48), UDim2.new(1, -134, 0, 10), C.Btn, 12)).Activated:Connect(function()
+        -- Line: 61
+        -- upvalues: a2 (val)
+        a2.open("Armory")
+    end)
+
+    local u262 = UI.Button(v5, "[ LAUNCH OPERATION ]", UDim2.new(1, -28, 0, 54), UDim2.new(0, 14, 1, -64), C.BtnHot, 20)
+    u262.Font = Enum.Font.GothamBlack
+
+    function u13()
+        -- Line: 65
+        -- upvalues: CampaignConfig (upval), u387 (ref), u384 (val), u42 (upval), u44 (upval), u102 (val), u120 (val)
+        -- upvalues: u138 (val), u158 (val), a2 (val), u218 (val), TaskForcePanel (upval), u262 (val), C (upval)
+        local v1, v2
+        local v3 = nil
+        local v4 = nil
+        local v5 = nil
+
+        for i, j in CampaignConfig.Operations, v4, v5 do
+            if j.Id == u387 then
+                v3 = j
+            end
+
+            v1 = u384[j.Id]
+            v2 = u42.Status(j)
+            v1.st.Text = v2
+            v1.st.TextColor3 = u44[v2]
+            v1.sel.Transparency = if j.Id ~= u387 then 1 else 0
+        end
+
+        local v6 = u42.Status(v3)
+        u102.Text = v3.Name
+        u120.Text = (v3.Region:upper()) .. "   //   " .. v6
+        u138.Text = v3.Brief
+        u158.Text = ("OBJECTIVE   %s\nTHREAT TIER %d\nREWARD      %s\nINSERTION   AMPHIBIOUS (HARBOR)"):format(if v3.Target ~= "All" then "LIBERATE " .. v3.Target:upper() else "LIBERATE THE CITY", v3.Tier, if not (0 < v3.Reward) then "NONE (TRAINING)" else v3.Reward .. " RESEARCH SAMPLES")
+        local loadout = a2.loadout
+        v4 = CampaignConfig.Detachments[loadout.detachment]
+        v5 = {}
+        local v7 = nil
+        v1 = nil
+
+        for k, n in loadout.picks, v7, v1 do
+            table.insert(v5, CampaignConfig.Contingent.Items[n.Id].Name .. (if not n.Ordnance then "" else " (" .. n.Ordnance .. ")"))
+        end
+
+        u218.Text = ("<b>%s</b>   %d / %d slots\n%s"):format(v4.Name, TaskForcePanel.Used(loadout), TaskForcePanel.Slots(), if not (#v5 > 0) then "<font color=\"#8ca0af\">No contingent assets - squad only.</font>" else table.concat(v5, ", "))
+        v5 = true
+
+        if v6 ~= "AVAILABLE" then
+            v5 = true
+
+            if v6 ~= "LIBERATED" then
+                v5 = v6 == "TRAINING"
+            end
+        end
+
+        u262.Text = if not v5 then
+            if v6 ~= "CLASSIFIED" then "LOCKED - LIBERATE PREVIOUS THEATRE" else "CLASSIFIED - FUTURE THEATRE"
+        else
+            "[ LAUNCH OPERATION ]"
+        local BtnHot = if not v5 then C.Locked else C.BtnHot
+        u262.BackgroundColor3 = BtnHot
+        u262.AutoButtonColor = v5
+    end
+
+    u262.Activated:Connect(function() -- Line: 97; upvalues: CampaignConfig (upval), u387 (ref), u42 (upval), a2 (val)
+        local v1 = nil
+
+        for i, j in CampaignConfig.Operations do
+            if j.Id == u387 then
+                v1 = j
+            end
+        end
+
+        local v2 = u42.Status(v1)
+
+        if v2 == "AVAILABLE" or v2 == "LIBERATED" or v2 == "TRAINING" then
+            a2.launch(v1.Id)
+        end
+    end)
+
+    return {
+        window = u394,
+        Refresh = u13,
+        Open = function(a1)
+            -- Line: 107
+            -- upvalues: CampaignConfig (upval), u42 (upval), u387 (ref), a2 (val), UI (upval), u394 (val), u13 (ref)
+            -- types: a1: string?
+            for i, j in CampaignConfig.Operations do
+                if u42.Status(j) == "AVAILABLE" then
+                    u387 = j.Id
+                end
+            end
+
+            if a1 then
+                u387 = a1
+            end
+
+            a2.selectOp(u387)
+            UI.Pop(u394)
+            u13()
+        end,
+    }
+end
+
+return u42

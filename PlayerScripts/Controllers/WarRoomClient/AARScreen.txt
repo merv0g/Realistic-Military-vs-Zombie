@@ -1,0 +1,413 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.AARScreen
+-- Decompile time: 14.92 ms
+
+local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local StoreRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("StoreRequest")
+local u31 = require(script.Parent:WaitForChild("UI"))
+local Anim = require(script:WaitForChild("Anim"))
+local Squads = require(script:WaitForChild("Squads"))
+local Roll = require(script:WaitForChild("Roll"))
+local C = u31.C
+local u54 = {}
+u54.Victory = {"VICTORY", "DISTRICTS LIBERATED", C.Good}
+u54.Defeat = {"DEFEAT", "FORWARD HQ LOST", C.Bad}
+u54.Withdrawn = {"WITHDRAWN", "TASK FORCE RECALLED TO THE WAR ROOM", C.Amber}
+local u67 = {"HOSTILES ELIMINATED", "WAR FUNDS", "RESEARCH SAMPLES", "SOLDIERS LOST", "PROMOTIONS"}
+local v1 = {}
+
+local function capText(a1, a2, a3) -- Line: 31; types: a1: userdata, a2: number, a3: number
+    a1.TextScaled = true
+    a1.TextWrapped = false
+    local UITextSizeConstraint = Instance.new("UITextSizeConstraint")
+    UITextSizeConstraint.MaxTextSize = a2
+    UITextSizeConstraint.MinTextSize = a3
+    UITextSizeConstraint.Parent = a1
+end
+
+function v1.Build(a1)
+    -- Line: 38
+    -- upvalues: Players (val), u31 (val), C (val), u67 (val), Squads (val), Roll (val), StoreRequest (val)
+    -- upvalues: TweenService (val), u54 (val), Anim (val)
+    -- types: a1: function
+    local Label_7, Label_8, u277, v1, v2, v3
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "AfterActionReport"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 80
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.Enabled = false
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+    local u31_2 = u31.Frame(ScreenGui, "Dim", UDim2.fromScale(1, 1), UDim2.new(), Color3.new(0, 0, 0), 0.35)
+    local u48 = u31.Frame(u31_2, "Card", UDim2.fromScale(0.9, 0.9), UDim2.fromScale(0.5, 0.5), C.BG, u31.GLASS)
+    u48.AnchorPoint = Vector2.new(0.5, 0.5)
+
+    u31.Corner(u48, 8)
+    u31.Glass(u48)
+
+    local UISizeConstraint = Instance.new("UISizeConstraint")
+    local v4 = Vector2.new(1080, 690)
+    local v5 = Vector2.new(640, 470)
+    UISizeConstraint.MaxSize = v4
+    UISizeConstraint.MinSize = v5
+    UISizeConstraint.Parent = u48
+    local u87 = u31.Frame(u48, "ResultStripe", UDim2.fromOffset(4, 66), UDim2.fromOffset(24, 20), C.Good)
+
+    u31.Corner(u87, 2)
+    u31.Label(u48, "AFTER-ACTION REPORT", UDim2.new(1, -80, 0, 16), UDim2.fromOffset(40, 18), 13, C.Muted, nil, Enum.Font.GothamBold)
+
+    local u132 = u31.Label(u48, "", UDim2.new(1, -80, 0, 38), UDim2.fromOffset(40, 36), 36, C.Good, nil, Enum.Font.GothamBlack)
+    u132.TextScaled = true
+    u132.TextWrapped = false
+    local UITextSizeConstraint = Instance.new("UITextSizeConstraint")
+    UITextSizeConstraint.MaxTextSize = 36
+    UITextSizeConstraint.MinTextSize = 14
+    UITextSizeConstraint.Parent = u132
+    local u157 = u31.Label(u48, "", UDim2.new(1, -80, 0, 18), UDim2.fromOffset(40, 76), 15, C.Text)
+    u157.TextScaled = true
+    u157.TextWrapped = false
+    local UITextSizeConstraint_2 = Instance.new("UITextSizeConstraint")
+    UITextSizeConstraint_2.MaxTextSize = 15
+    UITextSizeConstraint_2.MinTextSize = 9
+    UITextSizeConstraint_2.Parent = u157
+    local u165 = {}
+    local u166 = {}
+
+    for i, j in u67 do
+        v1 = u31.Frame(u48, "Tile" .. i, UDim2.new(0.2, -16, 0, 66), UDim2.new((i - 1) * 0.2, 24 - (i - 1) * 80 / 5 + (i - 1) * 8, 0, 106), C.Card, 0.05)
+        u31.Corner(v1, 6)
+
+        Label_7 = u31.Label
+        v2 = UDim2.new(1, -16, 0, 14)
+        v3 = UDim2.fromOffset(10, 8)
+
+        Label_7(v1, j, v2, v3, 11, C.Muted)
+
+        Label_8 = u31.Label
+        v2 = UDim2.new(1, -16, 0, 36)
+        v3 = UDim2.fromOffset(10, 24)
+        u165[i] = (Label_8(v1, "0", v2, v3, 30, C.Text, nil, Enum.Font.GothamBlack))
+        u166[i] = v1
+    end
+
+    local u191 = Squads.Build(u48, UDim2.new(0.58, -30, 1, -362), UDim2.fromOffset(24, 186))
+    local u207 = Roll.Build(u48, UDim2.new(0.42, -18, 1, -362), UDim2.new(0.58, 2, 0, 186))
+    local u228 = u31.Label(u48, "", UDim2.new(1, -48, 0, 18), UDim2.new(0, 24, 1, -168), 14, C.Line, Enum.TextXAlignment.Center)
+    u228.TextScaled = true
+    u228.TextWrapped = false
+    local UITextSizeConstraint_3 = Instance.new("UITextSizeConstraint")
+    UITextSizeConstraint_3.MaxTextSize = 14
+    UITextSizeConstraint_3.MinTextSize = 9
+    UITextSizeConstraint_3.Parent = u228
+    local u257 = u31.Label(u48, "", UDim2.new(1, -48, 0, 18), UDim2.new(0, 24, 1, -144), 14, C.Line, nil, Enum.Font.GothamBold)
+    _, u277 = u31.Bar(u48, "XPBar", UDim2.new(1, -48, 0, 8), UDim2.new(0, 24, 1, -122), C.Amber)
+    local u300 = u31.Label(u48, "", UDim2.new(1, -48, 0, 30), UDim2.new(0, 24, 1, -108), 12, C.Muted, nil, Enum.Font.Gotham)
+    u300.TextScaled = true
+    u300.TextWrapped = false
+    local UITextSizeConstraint_4 = Instance.new("UITextSizeConstraint")
+    UITextSizeConstraint_4.MaxTextSize = 12
+    UITextSizeConstraint_4.MinTextSize = 8
+    UITextSizeConstraint_4.Parent = u300
+    u300.TextWrapped = true
+    local u328 = u31.Button(u48, "[ RETURN TO WAR ROOM ]", UDim2.new(0.5, 0, 0, 48), UDim2.new(0.25, 0, 1, -64), C.BtnHot, 19)
+    local GothamBlack = Enum.Font.GothamBlack
+    u328.Name = "ReturnButton"
+    u328.Font = GothamBlack
+    local u353 = u31.Button(u48, "", UDim2.new(0.38, 0, 0, 48), UDim2.new(0.52, 0, 1, -64), Color3.fromRGB(28, 132, 70), 16)
+    local GothamBlack_2 = Enum.Font.GothamBlack
+    u353.Name = "RetryButton"
+    u353.Font = GothamBlack_2
+    u353.Visible = false
+
+    local function retryShown(a1) -- Line: 86; upvalues: u353 (val), u328 (val); types: a1: boolean
+        u353.Visible = a1
+        local v1 = if not a1 then UDim2.new(0.5, 0, 0, 48) else UDim2.new(0.38, 0, 0, 48)
+        local v2 = if not a1 then UDim2.new(0.25, 0, 1, -64) else UDim2.new(0.1, 0, 1, -64)
+        u328.Size = v1
+        u328.Position = v2
+    end
+
+    local u358 = 0
+
+    u353.Activated:Connect(function() -- Line: 91; upvalues: u353 (val), u358 (ref), StoreRequest (upval)
+        if u353.Visible and not (os.clock() - u358 < 1.5) then
+            u358 = os.clock()
+            StoreRequest:FireServer("Retry", "Retry")
+        end
+    end)
+
+    ;(Players.LocalPlayer:GetAttributeChangedSignal("RetryOffer")):Connect(function()
+        -- Line: 96
+        -- upvalues: Players (upval), retryShown (val)
+        if Players.LocalPlayer:GetAttribute("RetryOffer") ~= true then
+            retryShown(false)
+        end
+    end)
+
+    local u374 = nil
+    u328.Activated:Connect(function() -- Line: 101; upvalues: u374 (ref), u328 (val), a1 (val)
+        if not u374 then
+            return
+        end
+
+        u374 = nil
+        u328.Text = "RETURNING..."
+
+        a1()
+    end)
+
+    local function countUp(a1, a2, a3, a4)
+        -- Line: 108
+        -- upvalues: TweenService (upval)
+        -- types: a1: userdata, a2: number, a3: string, a4: number
+        local NumberValue = Instance.new("NumberValue")
+        NumberValue.Changed:Connect(function(a1_2) -- Line: 110; upvalues: a1 (val), a3 (val)
+            a1.Text = a3 .. tostring((math.floor(a1_2)))
+        end)
+
+        a1.Text = a3 .. "0"
+        task.delay(
+            a4,
+            function() -- Line: 112; upvalues: TweenService (upval), NumberValue (val), a2 (val)
+                TweenService:Create(
+                    NumberValue,
+                    TweenInfo.new(1.1, Enum.EasingStyle.Quad),
+                    {Value = a2}
+                ):Play()
+            end
+        )
+
+        task.delay(
+            a4 + 1.3,
+            function() -- Line: 113; upvalues: a1 (val), a3 (val), a2 (val), NumberValue (val)
+                a1.Text = a3 .. tostring(a2)
+                NumberValue:Destroy()
+            end
+        )
+    end
+
+    local function fundsNote(a1) -- Line: 116
+        local Funds, Level
+        local v1 = ("FUNDS: %s $%d%s  +  kills $%d  +  rank bonus $%d"):format(if a1.Result ~= "Victory" then "objectives" else "victory", a1.FundsBase or 0, if not a1.ObjText then "" else " (" .. a1.ObjText .. ")", a1.FundsKills or 0, a1.FundsRank or 0)
+
+        if 0 < (a1.FirstWin or 0) then
+            v1 = v1 .. ("  +  FIRST WIN OF THE DAY $%d"):format(a1.FirstWin)
+        end
+
+        if 0 < (tonumber(a1.WinMedals) or 0) then
+            local WinMedals_2 = a1.WinMedals
+            v1 = v1
+                .. ("  +  <font color=\"#e8a02c\">+%d %s ★</font>"):format(WinMedals_2, if a1.WinMedals ~= 1 then "MEDALS" else "MEDAL")
+        end
+
+        if type(a1.Career) == "string" then
+            v1 = v1 .. "  +  " .. a1.Career
+        end
+
+        if type(a1.Campaign) == "table" and 0 < (tonumber(a1.Campaign.Income) or 0) then
+            v1 = v1
+                .. ("   //   <font color=\"#e8a02c\">REGION INCOME +$%d</font>"):format(a1.Campaign.Income)
+        end
+
+        if type(a1.GuestIntel) == "string" then
+            v1 = v1 .. ("   //   <font color=\"#e8a02c\">%s</font>"):format(a1.GuestIntel)
+        end
+
+        local LevelUps = a1.LevelUps or {}
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in LevelUps, v2, v3 do
+            Level = j.Level
+            Funds = j.Funds
+            v1 = v1
+                .. ("   //   LEVEL UP %d: +$%d%s"):format(Level, Funds, if not (0 < j.Samples) then "" else (" +%d Sa"):format(j.Samples))
+        end
+
+        return v1
+    end
+
+    return {
+        Show = function(a1)
+            -- Line: 128
+            -- upvalues: u374 (ref), u54 (upval), u132 (val), u87 (val), u157 (val), u31 (upval), ScreenGui (val)
+            -- upvalues: u31_2 (val), TweenService (upval), Anim (upval), u48 (val), u191 (val), u207 (val), u165 (val)
+            -- upvalues: C (upval), u228 (val), retryShown (val), u353 (val), u257 (val), u300 (val), fundsNote (val)
+            -- upvalues: u328 (val), u166 (val), countUp (val), u277 (val)
+            local Fade, Fade_2, v1, v2, v3, v4, v5
+            u374 = a1
+            local Withdrawn = u54[a1.Result] or u54.Withdrawn
+            local v6 = type(a1.Evacuated) == "number"
+            local v7 = Withdrawn[1]
+            u132.Text = v7
+                .. "  -  "
+                    .. (if type(a1.Headline) ~= "string" then
+                        if not v6 then
+                            if a1.Emergency ~= true then
+                                Withdrawn[2]
+                            else
+                                "HQ OVERRUN - EMERGENCY EVACUATION"
+                        else
+                            if a1.Result ~= "Victory" then
+                                if a1.Emergency ~= true then
+                                    Withdrawn[2]
+                                else
+                                    "HQ OVERRUN - EMERGENCY EVACUATION"
+                            else
+                                "TASK FORCE EVACUATED"
+                    else
+                        a1.Headline)
+            v7 = Withdrawn[3]
+            local v8 = Withdrawn[3]
+            u132.TextColor3 = v7
+            u87.BackgroundColor3 = v8
+            u157.Text = (("%s   //   %s   //   %s"):format(a1.OpName or "", (a1.Region or ""):upper(), (u31.Clock(a1.Seconds or 0))))
+                .. (if not v6 then
+                    ""
+                else
+                    ("   //   %d EVACUATED, %d MIA"):format(a1.Evacuated, a1.MIA or 0))
+                    .. (if not a1.Stars then
+                        ""
+                    else
+                        "   //   " .. string.rep("★", a1.Stars))
+            ScreenGui.Enabled = true
+            u31_2.BackgroundTransparency = 1
+
+            TweenService:Create(
+                u31_2,
+                TweenInfo.new(0.35),
+                {BackgroundTransparency = 0.35}
+            ):Play()
+
+            Anim.Fade(u48, 0.35, 0, true)
+            Anim.Slide(u48, 0, 28, 0.45, 0)
+
+            v4, _, v7 = u191.Fill(a1.Squads, 0.55)
+            v8, v5 = u207.Fill(a1, 0.7)
+            local v9 = u165[4]
+            local Bad = if not (v4 > 0) then C.Text else C.Bad
+            v9.TextColor3 = Bad
+            v9 = u165[5]
+            local Amber = if not (v5 > 0) then C.Text else C.Amber
+            v9.TextColor3 = Amber
+            u228.Text = (if not (0 < (a1.Reward or 0)) then
+                ""
+            else
+                ("+%d RESEARCH SAMPLES CAMPAIGN REWARD"):format(a1.Reward))
+                .. (if not a1.Unlocked then "" else "   //   NEW OPERATION UNLOCKED: " .. a1.Unlocked)
+
+            if a1.Emergency == true and a1.Result ~= "Victory" then
+                u228.Text = "<font color=\"#dc5c50\">FORWARD HQ LOST</font>"
+                    .. (if u228.Text == "" then "" else "   //   " .. u228.Text)
+            end
+
+            local v10 = if a1.FactoryCounted == true then
+                "<font color=\"#74be86\">PRODUCTION +1 OP"
+                    .. (if (a1.FactoryOps or 0) ~= 0 then "" else " (no lines running)") .. "</font>"
+            else
+                if a1.FactoryCounted ~= false then
+                    ""
+                else
+                    "<font color=\"#dc5c50\">"
+                        .. (tostring(a1.FactoryWhy or "DID NOT COUNT")) .. "</font>"
+
+            if v10 ~= "" then
+                u228.Text = if u228.Text == "" then v10 else u228.Text .. "   //   " .. v10
+            end
+
+            local Engineers = a1.Engineers
+
+            if type(Engineers) == "table" then
+                v1 = tonumber(Engineers.Claymores) or 0
+                local v11 = tonumber(Engineers.Sandbags) or 0
+                local v12 = tonumber(Engineers.Demolitions) or 0
+                local v13 = tonumber(Engineers.Kills)
+                v6 = ("ENGINEERS  wire %d · claymores %d · sandbags %d · demolitions %d · %d kills"):format(tonumber(Engineers.Wire) or 0, v1, v11, v12, v13 or 0)
+                u228.Text = if u228.Text == "" then v6 else u228.Text .. "   //   " .. v6
+            end
+
+            retryShown(type(a1.RetryOffer) == "table")
+
+            if type(a1.RetryOffer) == "table" then
+                u353.Text = ("RETRY OPERATION  -  R$ %d"):format(a1.RetryOffer.Price or 0)
+            end
+
+            local u292 = 0
+
+            if not a1.Level then
+                u257.Text = ""
+                u300.Text = ""
+            else
+                u257.Text = ("COMMANDER LEVEL %d  -  %s   <font color=\"#e8a02c\">+%d XP</font>"):format(a1.Level, a1.Rank or "", a1.XP or 0)
+                u292 = math.clamp(((a1.XPTotal or 0) - (a1.XPBase or 0)) / math.max(1, (a1.XPNext or 1) - (a1.XPBase or 0)), 0, 1)
+                u300.Text = fundsNote(a1)
+            end
+
+            u328.Text = "[ RETURN TO WAR ROOM ]"
+
+            for i, j in u166 do
+                Anim.Pop(j, 0.85, 0.3, i * 0.07 + 0.15)
+            end
+
+            v10 = {}
+            local v14 = a1.Kills or 0
+            local v15 = (a1.Funds or 0)
+                + (type(a1.Campaign) == "table" and tonumber(a1.Campaign.Income) or 0)
+            v1 = (a1.Samples or 0) + (a1.Reward or 0)
+            v10[1] = v14
+            v10[2] = v15
+            v10[3] = v1
+            v10[4] = v4
+            v10[5] = v5
+            v15 = nil
+            v1 = nil
+
+            for k, n in u165, v15, v1 do
+                v2 = v10[k]
+                v3 = if k ~= 2 then if k ~= 3 then "" else "+" else "+$"
+
+                countUp(n, v2, v3, k * 0.07 + 0.2)
+            end
+
+            for m, i5 in v7 do
+                Fade_2 = Anim.Fade
+                v3 = 0.55 + (m - 1) * 0.07
+
+                Fade_2(i5, 0.3, v3, false)
+            end
+
+            for i6, i7 in v8 do
+                Fade = Anim.Fade
+                v3 = 0.7 + (i6 - 1) * 0.05
+
+                Fade(i7, 0.25, v3, false)
+            end
+
+            u277.Size = UDim2.fromScale(0, 1)
+            task.delay(
+                0.9,
+                function() -- Line: 172; upvalues: TweenService (upval), u277 (upval), u292 (ref)
+                    TweenService:Create(
+                        u277,
+                        TweenInfo.new(0.8, Enum.EasingStyle.Quad),
+                        {Size = UDim2.fromScale(u292, 1)}
+                    ):Play()
+                end
+            )
+
+            task.spawn(function() -- Line: 173; upvalues: u374 (upval), a1 (val), u207 (upval)
+                while u374 == a1 do
+                    u207.Tick()
+                    task.wait(1)
+                end
+            end)
+        end,
+        Hide = function() -- Line: 180; upvalues: u374 (ref), ScreenGui (val)
+            u374 = nil
+            ScreenGui.Enabled = false
+        end,
+    }
+end
+
+return v1

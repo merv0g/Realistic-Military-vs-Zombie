@@ -1,0 +1,481 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig
+-- Decompile time: 4.14 ms
+
+local v1, v2, v3, v4, v5
+local u0 = {
+    DamageLevel = {
+        DisplayName = "Ballistics Research",
+        Description = "+10% unit damage per level",
+        PerLevel = 0.1,
+        BaseCost = 3,
+        CostStep = 3,
+        Growth = 1,
+        MaxLevel = 10,
+        Order = 1,
+    },
+    HealthLevel = {
+        DisplayName = "Composite Armor",
+        Description = "+15% unit max health per level",
+        PerLevel = 0.15,
+        BaseCost = 3,
+        CostStep = 3,
+        Growth = 1,
+        MaxLevel = 10,
+        Order = 2,
+    },
+    IncomeLevel = {
+        DisplayName = "Field Salvage",
+        Description = "+10% War Funds from zombie kills per level",
+        PerLevel = 0.1,
+        BaseCost = 4,
+        CostStep = 4,
+        Growth = 1,
+        MaxLevel = 5,
+        Order = 3,
+    },
+    LogisticsLevel = {
+        DisplayName = "Deployment Logistics",
+        Description = "+1 War Room contingent slot per level",
+        PerLevel = 1,
+        BaseCost = 15,
+        CostStep = 30,
+        Growth = 15,
+        MaxLevel = 3,
+        Order = 4,
+    },
+}
+
+for i, j in require((script:WaitForChild("EconomyConfig")):WaitForChild("Prices")).Lab do
+    v3 = u0[i]
+
+    if v3 then
+        v4 = j[1]
+        v5 = j[2]
+        v1 = j[3]
+        v2 = j[4]
+        v3.BaseCost = v4
+        v3.CostStep = v5
+        v3.Growth = v1
+        v3.MaxLevel = v2
+    end
+end
+
+local CampaignConfig = require(script:WaitForChild("CampaignConfig"))
+local CombatConfig = require(script:WaitForChild("CombatConfig"))
+local FleetConfig = require(script:WaitForChild("FleetConfig"))
+local v6 = {"Rifleman", "Rifleman", "Rifleman", "Rifleman", "Rifleman", "Rifleman", "HeavyGunner", "Radioman"}
+local v7 = {
+    MaxUnits = 100000,
+    Units = {
+        Rifleman = {
+            DisplayName = "USMC Rifleman (M4A1)",
+            Cost = 0,
+            MaxHealth = 100,
+            WalkSpeed = 14,
+            Damage = 18,
+            FireRate = 0.25,
+            Range = 65,
+        },
+        DeltaOperator = {
+            DisplayName = "Delta Force Operator (M4A1 suppressed)",
+            Cost = 0,
+            MaxHealth = 125,
+            WalkSpeed = 16,
+            Damage = 20,
+            FireRate = 0.2,
+            Range = 80,
+        },
+        ThermoGunner = {
+            DisplayName = "USMC Assaultman (M4A1 + SMAW-NE thermobaric)",
+            Cost = 0,
+            MaxHealth = 115,
+            WalkSpeed = 13,
+            Damage = 15,
+            FireRate = 0.3,
+            Range = 60,
+        },
+        HeavyGunner = {
+            DisplayName = "USMC Automatic Rifleman (M249 SAW)",
+            Cost = 0,
+            MaxHealth = 160,
+            WalkSpeed = 11,
+            Damage = 20,
+            FireRate = 0.1,
+            Range = 85,
+            Spread = 4.5,
+            Pierce = 2,
+        },
+        Radioman = {
+            DisplayName = "USMC Field Radioman (PRC-117G)",
+            Cost = 0,
+            MaxHealth = 100,
+            WalkSpeed = 14,
+            Damage = 16,
+            FireRate = 0.28,
+            Range = 60,
+        },
+        Humvee = {
+            DisplayName = "M1151 Up-Armored Humvee (.50 Cal)",
+            Cost = 0,
+            MaxHealth = 650,
+            WalkSpeed = 30,
+            Damage = 42,
+            FireRate = 0.16,
+            Range = 110,
+            Spread = 3,
+            Pierce = 2,
+            BruteMult = 1.6,
+            Seats = 3,
+            SpawnClearance = 8,
+        },
+        JLTV = {
+            DisplayName = "M1278 JLTV (CROWS .50 Cal)",
+            Cost = 0,
+            MaxHealth = 850,
+            WalkSpeed = 50,
+            Damage = 42,
+            FireRate = 0.14,
+            Range = 125,
+            Spread = 2.5,
+            Pierce = 2,
+            BruteMult = 1.6,
+            Seats = 3,
+            SpawnClearance = 10,
+            Burst = {
+                Min = 5,
+                Max = 9,
+                Rate = 0.11,
+                PauseMin = 0.65,
+                PauseMax = 1,
+                Walk = 0.6,
+                WalkMax = 4.5,
+                TracerEvery = 4,
+                Damage = 84,
+            },
+        },
+        Stryker = {
+            DisplayName = "M1126 Stryker ICV (Protector RWS .50 Cal)",
+            Cost = 0,
+            MaxHealth = 950,
+            WalkSpeed = 26,
+            Damage = 42,
+            FireRate = 0.13,
+            Range = 130,
+            Spread = 2.5,
+            Pierce = 2,
+            BruteMult = 1.6,
+            Seats = 9,
+            SpawnClearance = 13,
+        },
+        Bradley = {
+            DisplayName = "M2A3 Bradley IFV (25 mm Bushmaster)",
+            Cost = 0,
+            MaxHealth = 1050,
+            WalkSpeed = 22,
+            Damage = 110,
+            FireRate = 0.3,
+            Range = 140,
+            Spread = 1.5,
+            BruteMult = 2,
+            Seats = 8,
+            SpawnClearance = 13,
+            Rounds = {AutoCluster = 3, AP = {Pierce = 1}, HE = {Direct = 0.55, Splash = 0.585, Radius = 10.5}},
+        },
+        Dragoon = {
+            DisplayName = "M1296 Stryker Dragoon (30 mm MCT-30)",
+            Cost = 0,
+            MaxHealth = 950,
+            WalkSpeed = 26,
+            Damage = 143,
+            FireRate = 0.3,
+            Range = 154,
+            Spread = 1.5,
+            BruteMult = 2,
+            Seats = 9,
+            SpawnClearance = 13,
+            Rounds = {
+                AutoCluster = 3,
+                AP = {Pierce = 1},
+                HE = {Direct = 0.55, Splash = 0.585, Radius = 10.5, FX = 1.2},
+            },
+        },
+        MortarTeam = {
+            DisplayName = "M252 81mm Mortar Squad",
+            Cost = 0,
+            MaxHealth = 110,
+            WalkSpeed = 10,
+            Damage = 95,
+            FireRate = 3.5,
+            Range = 160,
+            Weapon = "Mortar",
+            Splash = 22,
+            MinRange = 35,
+            SpawnClearance = 3,
+        },
+        AbramsTank = {
+            DisplayName = "M1A2 SEP v3 Abrams MBT",
+            Cost = 0,
+            MaxHealth = 1200,
+            WalkSpeed = 20,
+            Damage = 140,
+            FireRate = 2.4,
+            Range = 115,
+            Weapon = "TankCannon",
+            Splash = 18,
+            SpawnClearance = 18,
+            CoaxDamage = 22,
+            CoaxRate = 0.08,
+            CoaxRange = 160,
+        },
+        SupplyTruck = CombatConfig.SupplyTruck.Unit,
+        HEMTT = CombatConfig.SupplyTruck.HEMTTUnit,
+        HMGTeam = CombatConfig.HMG.Unit,
+    },
+    Zombies = {
+        Walker = {
+            MaxHealth = 80,
+            WalkSpeed = 10,
+            Damage = 15,
+            AttackRate = 1.2,
+            Reward = 25,
+            DropChance = 0.12,
+        },
+        Runner = {
+            MaxHealth = 50,
+            WalkSpeed = 19,
+            Damage = 12,
+            AttackRate = 0.9,
+            Reward = 35,
+            DropChance = 0.18,
+        },
+        Brute = {
+            MaxHealth = 400,
+            WalkSpeed = 8,
+            Damage = 45,
+            AttackRate = 1.8,
+            Reward = 100,
+            DropChance = 0.5,
+        },
+    },
+    Swarm = {
+        MaxAlive = 10000,
+        SimInterval = 0.1,
+        AggroRange = 45,
+        AttackRange = 4,
+        HQAttackRange = 6,
+        Separation = 2.2,
+        RewardMult = 0.6,
+        DropMult = 0.3,
+        HQDamageMult = 0.35,
+        HQMaxDPS = 25,
+        WaveBase = 51,
+        WaveGrowth = 1.18,
+        WaveMax = 340,
+        RaidInterval = 40,
+        FirstRaidDelay = 45,
+        SpawnPerSecond = 60,
+        Types = {"Walker", "Runner", "Brute", "Armored", "Frenzy", "Brood", "Spitter", "Mother"},
+        TypeBase = {
+            Armored = "Walker",
+            Frenzy = "Runner",
+            Brood = "Brute",
+            Spitter = "Walker",
+            Mother = "Brute",
+        },
+        Scale = {Walker = 1, Runner = 1, Brute = 1.5},
+    },
+    Landing = {
+        RelaunchDelay = 10,
+        HQDropTime = 5,
+        Squad = v6,
+        ArmySquad = {
+            "Rifleman",
+            "Rifleman",
+            "Rifleman",
+            "HeavyGunner",
+            "HeavyGunner",
+            "Radioman",
+            "Rifleman",
+            "Rifleman",
+        },
+    },
+    Districts = {
+        FirstSector = "Harbor",
+        RevealRadius = 110,
+        AggroRadius = 55,
+        ChaseRadius = 80,
+        AlertRadius = 110,
+        AlertDuration = 6,
+        StragglerCount = 10,
+        JetAlertHeight = 90,
+        WanderRadius = 10,
+        IdleSpeed = 0.3,
+        PackSize = 14,
+        SpawnPerSecond = 300,
+        VictoryCountdown = 30,
+        TierCountStep = 0.15,
+        TierCountMax = 1.3,
+        TierHPWaves = 4,
+        TierRewardStep = 0.5,
+        SafeZones = {{X = -800, Z = 0, R = 150}},
+        List = {
+            {
+                Id = "Harbor",
+                Zombies = 2000,
+                Runners = 0.05,
+                Brutes = 0,
+                Cash = 325,
+                Samples = 4,
+            },
+            {
+                Id = "Financial",
+                Zombies = 3000,
+                Runners = 0.15,
+                Brutes = 0,
+                Cash = 520,
+                Samples = 7,
+            },
+            {
+                Id = "Central",
+                Zombies = 2000,
+                Runners = 0.2,
+                Brutes = 0,
+                Cash = 715,
+                Samples = 10,
+            },
+            {
+                Id = "Industrial",
+                Zombies = 2000,
+                Runners = 0.25,
+                Brutes = 0,
+                Cash = 845,
+                Samples = 11,
+            },
+            {
+                Id = "Fortress",
+                Zombies = 2400,
+                Runners = 0.3,
+                Brutes = 0,
+                Cash = 1170,
+                Samples = 16,
+            },
+        },
+    },
+    Research = {
+        SampleLifetime = 45,
+        PickupRadius = 6,
+        VialScale = 1.4,
+        ClickRange = 150,
+        Upgrades = u0,
+    },
+    Outpost = {
+        SlotCost = 0,
+        MaxSlots = 3,
+        SecondsPerSamplePerUnit = 900,
+        MaxOfflineSeconds = 86400,
+        MinOfflineSeconds = 60,
+    },
+    AirSupport = {
+        TroopDrop = {DisplayName = "Black Hawk Squad Drop", Cost = 0, Cooldown = 25, Units = v6},
+        JetAirstrike = {DisplayName = "Jet Airstrike", Cost = 0, Cooldown = 30, Units = {}},
+        ReconScan = {DisplayName = "Radar Scan", Cost = 0, Cooldown = 20, Units = {}},
+        Resupply = {DisplayName = "Resupply Drop", Cost = 0, Cooldown = 0, Units = {}},
+    },
+    Jets = {
+        ParkedJets = 2,
+        RespawnTime = 75,
+        StrikeSpeed = 180,
+        StrikeBombs = 3,
+        StrikeBombSpacing = 22,
+        BombRadius = 25,
+        BombDamage = 260,
+        PilotBombCooldown = 1.2,
+        CannonInterval = 0.08,
+        CannonDamage = 26,
+        CannonSplash = 10,
+        CannonHEIDamage = 45,
+        CannonRange = 700,
+        CrashRadius = 22,
+        CrashDamage = 150,
+        MinSpeed = 80,
+        CruiseSpeed = 150,
+        MaxSpeed = 240,
+        CatapultSpeed = 120,
+    },
+    AirWing = {
+        LaunchCost = 0,
+        LoiterY = 215,
+        LoiterRadius = 280,
+        LoiterCenter = Vector3.new(-420, 0, 0),
+        LoiterSpeed = 120,
+        AttackSpeed = 170,
+        CatapultSpeed = 100,
+        BombY = 60,
+        StrafeY = 70,
+        Bombs = 6,
+        Cannon = 400,
+        CannonPerShot = 4,
+        BombSpacing = 22,
+        MinSpacing = 12,
+        MaxSpacing = 45,
+        StrafeLength = 120,
+        MinStrafe = 60,
+        MaxStrafe = 220,
+        CorridorRadius = 9,
+        RearmTime = 8,
+        AutoInterval = 3,
+        AutoCooldown = 10,
+        AutoRadius = 420,
+        AutoMinCluster = 6,
+        DangerClose = 35,
+    },
+    Recon = {
+        Radius = 220,
+        MarkerTime = 10,
+        TrackInterval = 1,
+        MaxTracked = 40,
+        ClusterRadius = 26,
+        MinCluster = 8,
+        MaxMarkers = 10,
+    },
+    PlayerFireRange = 1500,
+    RadioScriptConfig = CampaignConfig.RadioScriptConfig,
+    Tutorial = CampaignConfig.Tutorial,
+    Ammo = CombatConfig.Ammo,
+    AmmoCallouts = CombatConfig.AmmoCallouts,
+    FiringMove = CombatConfig.FiringMove,
+    Resupply = CombatConfig.Resupply,
+    Viper = CombatConfig.Viper,
+}
+local Apache = CombatConfig.Apache
+v4 = {__index = CombatConfig.Viper}
+v7.Apache = setmetatable(Apache, v4)
+local AH6 = CombatConfig.AH6
+v4 = {__index = CombatConfig.Viper}
+v7.AH6 = setmetatable(AH6, v4)
+local DAP = CombatConfig.DAP
+v4 = {__index = CombatConfig.Viper}
+v7.DAP = setmetatable(DAP, v4)
+v7.Chinook = CombatConfig.Chinook
+v7.Venom = CombatConfig.Venom
+v7.NavalGunfire = CombatConfig.NavalGunfire
+v7.Delivery = CombatConfig.Delivery
+v7.C17 = CombatConfig.C17
+v7.SupplyTruck = CombatConfig.SupplyTruck
+v7.Fleet = FleetConfig.Fleet
+v7.Carriers = FleetConfig.Carriers
+v7.Nations = FleetConfig.Nations
+v7.Aircraft = FleetConfig.Aircraft
+v7.Fuel = {GroundDrain = 0.15, AirDrain = 0.36, LowWarn = 20}
+
+function v7.UpgradeCost(a1, a2) -- Line: 244; upvalues: u0 (val); types: a1: string, a2: number
+    local v1 = u0[a1]
+
+    if v1 then
+        return v1.BaseCost + v1.CostStep * a2 + (v1.Growth or 0) * a2 * a2
+    end
+
+    return (1 / 0)
+end
+
+return table.freeze(v7)

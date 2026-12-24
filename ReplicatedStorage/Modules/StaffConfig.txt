@@ -1,0 +1,30 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.StaffConfig
+-- Decompile time: 0.75 ms
+
+local u0 = {Owner = {572477879}, Moderators = {2651695337}}
+u0.Styles = {
+    DEV = {Label = "DEVELOPER", Tag = "DEV", Color = Color3.fromRGB(80, 156, 255)},
+    MOD = {Label = "MODERATOR", Tag = "MOD", Color = Color3.fromRGB(235, 64, 52)},
+}
+
+function u0.Of(a1) -- Line: 16; upvalues: u0 (val)
+    if type(a1) ~= "number" then
+        return nil
+    end
+
+    for i, j in u0.Owner do
+        if j == a1 then
+            return u0.Styles.DEV
+        end
+    end
+
+    for k, n in u0.Moderators do
+        if n == a1 then
+            return u0.Styles.MOD
+        end
+    end
+
+    return nil
+end
+
+return u0

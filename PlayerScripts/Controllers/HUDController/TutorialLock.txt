@@ -1,0 +1,618 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.TutorialLock
+-- Decompile time: 12.56 ms
+
+local hidden
+local Players = game:GetService("Players")
+local GameConfig = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig"))
+local v1 = {
+    TechTree = {"SamplesPanel", "ResearchLab", "ResearchToggle", "OutpostToggle"},
+    Resupply = {"ResupplyButton", "ResupplyNote"},
+    HeavySupport = {"ViperPanel"},
+    AirWing = {"AirWingPanel", "JetCommandMenu"},
+    UnitOrders = {},
+    Dock = {"RecruitDock"},
+    AreaSweep = {"UnitCommandBar"},
+    Recon = {"ReconScan"},
+    AirSupport = {"JetAirstrike"},
+    TroopDrop = {"TroopDrop"},
+    Control = {"TakeControlBar"},
+    Reinforce = {"SquadBoat"},
+    Deploy = {"DeployMenu", "VenomCall", "LittleBirdCall", "NavalCall"},
+}
+
+for i, j in GameConfig.Delivery.Order do
+    table.insert(v1.Deploy, "Deploy_" .. j)
+end
+
+local IsDev = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("IsDev"))
+
+if IsDev then
+    IsDev = game:GetService("RunService"):IsStudio()
+
+    if not IsDev then
+        IsDev = false
+
+        if game.CreatorId ~= 0 then
+            IsDev = Players.LocalPlayer.UserId == game.CreatorId
+        end
+    end
+end
+
+for k in GameConfig.Units do
+    table.insert(v1.UnitOrders, k)
+end
+
+local u207 = {
+    Landing = {},
+    Beachhead = {},
+    RadioCall = {AirWing = true},
+    LaunchReady = {AirWing = true},
+    Catapult = {AirWing = true},
+    Ambush = {},
+    Designate = {AirWing = true},
+    BombRun = {},
+    ReconScan = {},
+    PilotJet = {},
+    Dogfight = {},
+    Cleanup = {AirWing = true, AreaSweep = true, Control = true},
+    Siege = {
+        AirWing = true,
+        AreaSweep = true,
+        Control = true,
+        TroopDrop = true,
+        Deploy = true,
+        Reinforce = true,
+        Resupply = true,
+    },
+}
+local TutorialGate = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("TutorialGate"))
+local v2 = {}
+local LocalPlayer = Players.LocalPlayer
+local u205 = {}
+
+for n, m in {
+    "DistrictTracker",
+    "SettingsGear",
+    "SettingsPanel",
+    "ArmorInbound",
+    "ContingentBar",
+    "VehiclePanel",
+    "SquadBar",
+    "HatchBar",
+    "OfflineOutpost",
+    "OutpostReport",
+    "CallInUI",
+    "AirSupportBox",
+} do
+    u205[m] = "VOnly"
+end
+
+local v3 = nil
+local v4 = nil
+
+for i5, i6 in v1, v3, v4 do
+    for i7, i8 in i6 do
+        u205[i8] = i5
+    end
+end
+
+local u177 = false
+local u178 = {}
+local u179 = {}
+
+local function prop(a1) -- Line: 73; types: a1: userdata
+    if a1:IsA("ScreenGui") then
+        return "Enabled"
+    end
+
+    return "Visible"
+end
+
+local function stageAllowed() -- Line: 77; upvalues: LocalPlayer (val), TutorialGate (val), u207 (val)
+    if LocalPlayer:GetAttribute("HasCompletedTutorial") == false and TutorialGate.Active(LocalPlayer) then
+        local Attribute = LocalPlayer:GetAttribute("TutorialStage")
+
+        if Attribute == nil then
+            return {}
+        end
+
+        return u207[Attribute]
+    end
+
+    return nil
+end
+
+function hidden(a1)
+    -- Line: 88
+    -- upvalues: u177 (ref), LocalPlayer (val), TutorialGate (val), IsDev (val), hidden (val), stageAllowed (val)
+    -- upvalues: u179 (ref)
+    -- types: a1: string
+    if not u177 and a1 ~= "VOnly" then
+        local v1, v2, v3, v4
+
+        if a1 ~= "UnitOrders" and a1 ~= "TroopDrop" then
+            v1 = LocalPlayer:GetAttribute("TutorialStage")
+            v2 = LocalPlayer:GetAttribute("HasCompletedTutorial") == false
+
+            if a1 ~= "Deploy" and a1 ~= "Reinforce" and a1 ~= "TroopDrop" then
+                if a1 ~= "Deploy" and a1 ~= "Reinforce" then
+                    if a1 == "Dock" then
+                        return hidden("UnitOrders")
+                            and hidden("Recon")
+                                and hidden("AirSupport")
+                                    and hidden("TroopDrop") and hidden("Deploy") and hidden("Reinforce")
+                    end
+
+                    if a1 == "HeavySupport"
+                        and LocalPlayer:GetAttribute("ViperStored") == true
+                        and LocalPlayer:GetAttribute("ApacheAboard") ~= true
+                        and LocalPlayer:GetAttribute("AH6Aboard") ~= true
+                        and LocalPlayer:GetAttribute("DAPAboard") ~= true then
+                        return true
+                    end
+
+                    if a1 == "HeavySupport"
+                        and (LocalPlayer:GetAttribute("CampaignProgress") or 0) < 1
+                        and LocalPlayer:GetAttribute("ViperUnlocked") ~= true then
+                        return true
+                    end
+
+                    v2 = stageAllowed()
+                    v3 = false
+
+                    if v2 ~= nil then
+                        v3 = not v2[a1] and not u179[a1]
+                    end
+
+                    return v3
+                end
+
+                if v2 and not IsDev and TutorialGate.Active(LocalPlayer) then
+                    v4 = true
+
+                    if v1 ~= "Siege" then
+                        v4 = true
+
+                        if v1 ~= "Financial" then
+                            v4 = true
+
+                            if v1 ~= "Failed" then
+                                v4 = v1 == "Evacuate"
+                            end
+                        end
+                    end
+
+                    return not v4
+                end
+
+                if a1 == "Dock" then
+                    return hidden("UnitOrders")
+                        and hidden("Recon")
+                            and hidden("AirSupport")
+                                and hidden("TroopDrop") and hidden("Deploy") and hidden("Reinforce")
+                end
+
+                if a1 == "HeavySupport"
+                    and LocalPlayer:GetAttribute("ViperStored") == true
+                    and LocalPlayer:GetAttribute("ApacheAboard") ~= true
+                    and LocalPlayer:GetAttribute("AH6Aboard") ~= true
+                    and LocalPlayer:GetAttribute("DAPAboard") ~= true then
+                    return true
+                end
+
+                if a1 == "HeavySupport"
+                    and (LocalPlayer:GetAttribute("CampaignProgress") or 0) < 1
+                    and LocalPlayer:GetAttribute("ViperUnlocked") ~= true then
+                    return true
+                end
+
+                v2 = stageAllowed()
+                v3 = false
+
+                if v2 ~= nil then
+                    v3 = not v2[a1] and not u179[a1]
+                end
+
+                return v3
+            end
+
+            if v1 == "Siege"
+                and TutorialGate.Active(LocalPlayer)
+                and LocalPlayer:GetAttribute("TutorialReinforce") ~= true then
+                return true
+            end
+
+            if a1 ~= "Deploy" and a1 ~= "Reinforce" then
+                if a1 == "Dock" then
+                    return hidden("UnitOrders")
+                        and hidden("Recon")
+                            and hidden("AirSupport")
+                                and hidden("TroopDrop") and hidden("Deploy") and hidden("Reinforce")
+                end
+
+                if a1 == "HeavySupport"
+                    and LocalPlayer:GetAttribute("ViperStored") == true
+                    and LocalPlayer:GetAttribute("ApacheAboard") ~= true
+                    and LocalPlayer:GetAttribute("AH6Aboard") ~= true
+                    and LocalPlayer:GetAttribute("DAPAboard") ~= true then
+                    return true
+                end
+
+                if a1 == "HeavySupport"
+                    and (LocalPlayer:GetAttribute("CampaignProgress") or 0) < 1
+                    and LocalPlayer:GetAttribute("ViperUnlocked") ~= true then
+                    return true
+                end
+
+                v2 = stageAllowed()
+                v3 = false
+
+                if v2 ~= nil then
+                    v3 = not v2[a1] and not u179[a1]
+                end
+
+                return v3
+            end
+
+            if v2 and not IsDev and TutorialGate.Active(LocalPlayer) then
+                v4 = true
+
+                if v1 ~= "Siege" then
+                    v4 = true
+
+                    if v1 ~= "Financial" then
+                        v4 = true
+
+                        if v1 ~= "Failed" then
+                            v4 = v1 == "Evacuate"
+                        end
+                    end
+                end
+
+                return not v4
+            end
+
+            if a1 == "Dock" then
+                return hidden("UnitOrders")
+                    and hidden("Recon")
+                        and hidden("AirSupport")
+                            and hidden("TroopDrop") and hidden("Deploy") and hidden("Reinforce")
+            end
+
+            if a1 == "HeavySupport"
+                and LocalPlayer:GetAttribute("ViperStored") == true
+                and LocalPlayer:GetAttribute("ApacheAboard") ~= true
+                and LocalPlayer:GetAttribute("AH6Aboard") ~= true
+                and LocalPlayer:GetAttribute("DAPAboard") ~= true then
+                return true
+            end
+
+            if a1 == "HeavySupport"
+                and (LocalPlayer:GetAttribute("CampaignProgress") or 0) < 1
+                and LocalPlayer:GetAttribute("ViperUnlocked") ~= true then
+                return true
+            end
+
+            v2 = stageAllowed()
+            v3 = false
+
+            if v2 ~= nil then
+                v3 = not v2[a1] and not u179[a1]
+            end
+
+            return v3
+        end
+
+        if LocalPlayer:GetAttribute("HubState") == "Deployed"
+            and LocalPlayer:GetAttribute("Mission") ~= "Replay" then
+            return true
+        end
+
+        v1 = LocalPlayer:GetAttribute("TutorialStage")
+        v2 = LocalPlayer:GetAttribute("HasCompletedTutorial") == false
+
+        if a1 ~= "Deploy" and a1 ~= "Reinforce" and a1 ~= "TroopDrop" then
+            if a1 ~= "Deploy" and a1 ~= "Reinforce" then
+                if a1 == "Dock" then
+                    return hidden("UnitOrders")
+                        and hidden("Recon")
+                            and hidden("AirSupport")
+                                and hidden("TroopDrop") and hidden("Deploy") and hidden("Reinforce")
+                end
+
+                if a1 == "HeavySupport"
+                    and LocalPlayer:GetAttribute("ViperStored") == true
+                    and LocalPlayer:GetAttribute("ApacheAboard") ~= true
+                    and LocalPlayer:GetAttribute("AH6Aboard") ~= true
+                    and LocalPlayer:GetAttribute("DAPAboard") ~= true then
+                    return true
+                end
+
+                if a1 == "HeavySupport"
+                    and (LocalPlayer:GetAttribute("CampaignProgress") or 0) < 1
+                    and LocalPlayer:GetAttribute("ViperUnlocked") ~= true then
+                    return true
+                end
+
+                v2 = stageAllowed()
+                v3 = false
+
+                if v2 ~= nil then
+                    v3 = not v2[a1] and not u179[a1]
+                end
+
+                return v3
+            end
+
+            if v2 and not IsDev and TutorialGate.Active(LocalPlayer) then
+                v4 = true
+
+                if v1 ~= "Siege" then
+                    v4 = true
+
+                    if v1 ~= "Financial" then
+                        v4 = true
+
+                        if v1 ~= "Failed" then
+                            v4 = v1 == "Evacuate"
+                        end
+                    end
+                end
+
+                return not v4
+            end
+
+            if a1 == "Dock" then
+                return hidden("UnitOrders")
+                    and hidden("Recon")
+                        and hidden("AirSupport")
+                            and hidden("TroopDrop") and hidden("Deploy") and hidden("Reinforce")
+            end
+
+            if a1 == "HeavySupport"
+                and LocalPlayer:GetAttribute("ViperStored") == true
+                and LocalPlayer:GetAttribute("ApacheAboard") ~= true
+                and LocalPlayer:GetAttribute("AH6Aboard") ~= true
+                and LocalPlayer:GetAttribute("DAPAboard") ~= true then
+                return true
+            end
+
+            if a1 == "HeavySupport"
+                and (LocalPlayer:GetAttribute("CampaignProgress") or 0) < 1
+                and LocalPlayer:GetAttribute("ViperUnlocked") ~= true then
+                return true
+            end
+
+            v2 = stageAllowed()
+            v3 = false
+
+            if v2 ~= nil then
+                v3 = not v2[a1] and not u179[a1]
+            end
+
+            return v3
+        end
+
+        if v1 == "Siege"
+            and TutorialGate.Active(LocalPlayer)
+            and LocalPlayer:GetAttribute("TutorialReinforce") ~= true then
+            return true
+        end
+
+        if a1 ~= "Deploy" and a1 ~= "Reinforce" then
+            if a1 == "Dock" then
+                return hidden("UnitOrders")
+                    and hidden("Recon")
+                        and hidden("AirSupport")
+                            and hidden("TroopDrop") and hidden("Deploy") and hidden("Reinforce")
+            end
+
+            if a1 == "HeavySupport"
+                and LocalPlayer:GetAttribute("ViperStored") == true
+                and LocalPlayer:GetAttribute("ApacheAboard") ~= true
+                and LocalPlayer:GetAttribute("AH6Aboard") ~= true
+                and LocalPlayer:GetAttribute("DAPAboard") ~= true then
+                return true
+            end
+
+            if a1 == "HeavySupport"
+                and (LocalPlayer:GetAttribute("CampaignProgress") or 0) < 1
+                and LocalPlayer:GetAttribute("ViperUnlocked") ~= true then
+                return true
+            end
+
+            v2 = stageAllowed()
+            v3 = false
+
+            if v2 ~= nil then
+                v3 = not v2[a1] and not u179[a1]
+            end
+
+            return v3
+        end
+
+        if v2 and not IsDev and TutorialGate.Active(LocalPlayer) then
+            v4 = true
+
+            if v1 ~= "Siege" then
+                v4 = true
+
+                if v1 ~= "Financial" then
+                    v4 = true
+
+                    if v1 ~= "Failed" then
+                        v4 = v1 == "Evacuate"
+                    end
+                end
+            end
+
+            return not v4
+        end
+
+        if a1 == "Dock" then
+            return hidden("UnitOrders")
+                and hidden("Recon")
+                    and hidden("AirSupport")
+                        and hidden("TroopDrop") and hidden("Deploy") and hidden("Reinforce")
+        end
+
+        if a1 == "HeavySupport"
+            and LocalPlayer:GetAttribute("ViperStored") == true
+            and LocalPlayer:GetAttribute("ApacheAboard") ~= true
+            and LocalPlayer:GetAttribute("AH6Aboard") ~= true
+            and LocalPlayer:GetAttribute("DAPAboard") ~= true then
+            return true
+        end
+
+        if a1 == "HeavySupport"
+            and (LocalPlayer:GetAttribute("CampaignProgress") or 0) < 1
+            and LocalPlayer:GetAttribute("ViperUnlocked") ~= true then
+            return true
+        end
+
+        v2 = stageAllowed()
+        v3 = false
+
+        if v2 ~= nil then
+            v3 = not v2[a1] and not u179[a1]
+        end
+
+        return v3
+    end
+
+    return u177
+end
+
+local function apply(a1, a2) -- Line: 115; upvalues: hidden (val)
+    a2.applied = if not hidden(a2.group) then a2.wanted else false
+    local v1 = if not a1:IsA("ScreenGui") then "Visible" else "Enabled"
+    a1[v1] = a2.applied
+end
+
+local function register(a1) -- Line: 120; upvalues: u205 (val), u178 (val), hidden (val); types: a1: userdata
+    local v1 = u205[a1.Name]
+
+    if v1 and not u178[a1] then
+        if not a1:IsA("GuiObject") and not a1:IsA("ScreenGui") then
+            return
+        end
+
+        local u14 = {group = v1}
+        u14.wanted = a1[if not a1:IsA("ScreenGui") then "Visible" else "Enabled"]
+        u178[a1] = u14
+
+        ;(a1:GetPropertyChangedSignal(if not a1:IsA("ScreenGui") then "Visible" else "Enabled")):Connect(function()
+            -- Line: 127
+            -- upvalues: a1 (val), u14 (val), hidden (upval)
+            local v1 = a1[if not a1:IsA("ScreenGui") then "Visible" else "Enabled"]
+
+            if v1 == u14.applied then
+                return
+            end
+
+            u14.wanted = v1
+            local v2 = a1
+            local v3 = u14
+            v3.applied = if not hidden(v3.group) then v3.wanted else false
+            local v4 = if not v2:IsA("ScreenGui") then "Visible" else "Enabled"
+            v2[v4] = v3.applied
+        end)
+
+        u14.applied = if not hidden(u14.group) then u14.wanted else false
+        local v2 = if not a1:IsA("ScreenGui") then "Visible" else "Enabled"
+        a1[v2] = u14.applied
+    end
+end
+
+local function refresh() -- Line: 138; upvalues: u178 (val), hidden (val)
+    local v1, wanted
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in u178, v2, v3 do
+        wanted = if not hidden(j.group) then j.wanted else false
+        j.applied = wanted
+        v1 = if not i:IsA("ScreenGui") then "Visible" else "Enabled"
+        i[v1] = j.applied
+    end
+end
+
+function v2.Set(a1) -- Line: 145; upvalues: u179 (ref), u178 (val), hidden (val); types: a1: table?
+    local v1, wanted
+    u179 = a1 or {}
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in u178, v2, v3 do
+        wanted = if not hidden(j.group) then j.wanted else false
+        j.applied = wanted
+        v1 = if not i:IsA("ScreenGui") then "Visible" else "Enabled"
+        i[v1] = j.applied
+    end
+end
+
+function v2.Init()
+    -- Line: 150
+    -- upvalues: LocalPlayer (val), register (val), refresh (val), u178 (val), hidden (val), u177 (ref)
+    local v1, wanted
+    local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+    PlayerGui.DescendantAdded:Connect(register)
+
+    for i, j in PlayerGui:GetDescendants() do
+        register(j)
+    end
+
+    for k, n in {
+        "HasCompletedTutorial",
+        "TutorialStage",
+        "CampaignProgress",
+        "ViperUnlocked",
+        "ViperStored",
+        "ApacheAboard",
+        "AH6Aboard",
+        "DAPAboard",
+        "Mission",
+        "HubState",
+        "TutorialActive",
+        "TutorialReinforce",
+    } do
+        (LocalPlayer:GetAttributeChangedSignal(n)):Connect(refresh)
+    end
+
+    local v2 = nil
+    local v3 = nil
+
+    for m, i5 in u178, v2, v3 do
+        wanted = if not hidden(i5.group) then i5.wanted else false
+        i5.applied = wanted
+        v1 = if not m:IsA("ScreenGui") then "Visible" else "Enabled"
+        m[v1] = i5.applied
+    end
+
+    task.spawn(function() -- Line: 160; upvalues: u177 (upval), u178 (upval), hidden (upval)
+        local v1, v2, v3, v4, wanted
+        local CameraController = require(script.Parent.Parent:WaitForChild("CameraController"))
+
+        while true do
+            task.wait(0.15)
+
+            v1 = CameraController.GetState() ~= "RTS"
+
+            if v1 ~= u177 then
+                u177 = v1
+                v2 = nil
+                v3 = nil
+
+                for i, j in u178, v2, v3 do
+                    wanted = if not hidden(j.group) then j.wanted else false
+                    j.applied = wanted
+                    v4 = if not i:IsA("ScreenGui") then "Visible" else "Enabled"
+                    i[v4] = j.applied
+                end
+            end
+        end
+    end)
+end
+
+return v2

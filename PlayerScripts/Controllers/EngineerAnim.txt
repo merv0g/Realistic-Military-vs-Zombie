@@ -1,0 +1,338 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.EngineerAnim
+-- Decompile time: 10.97 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("RunService")
+
+local v1 = {}
+local u21 = {}
+local u22 = false
+local u27 = CFrame.lookAt(Vector3.new(0.25, -0.44999998807907104, -0.949999988079071), Vector3.new(-0.3500000238418579, -1.1700000762939453, -1.2999999523162842), (Vector3.new(0, 0, -1)))
+
+local function smooth(a1) -- Line: 23; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function win(a1, a2, a3) -- Line: 27; types: a1: number, a2: number, a3: number
+    local v1 = math.clamp((a1 - a2) / (a3 - a2), 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function motor(a1, a2) -- Line: 28; types: a1: userdata?, a2: string
+    local v1 = a1 and a1:FindFirstChild(a2)
+
+    if v1 and v1:IsA("Motor6D") then
+        return v1
+    end
+
+    return nil
+end
+
+local function joints(a1) -- Line: 33; types: a1: userdata
+    local v1 = a1:FindFirstChild("HumanoidRootPart")
+    local Torso = a1:FindFirstChild("Torso")
+
+    if v1 and Torso then
+        local v2 = {}
+        local RootJoint = v1 and v1:FindFirstChild("RootJoint")
+        v2.root6 = if not RootJoint then nil else if not RootJoint:IsA("Motor6D") then nil else RootJoint
+        local Neck = Torso and Torso:FindFirstChild("Neck")
+        v2.neck = if not Neck then nil else if not Neck:IsA("Motor6D") then nil else Neck
+        local v3 = Torso and Torso:FindFirstChild("Right Shoulder")
+        v2.rs = if not v3 then nil else if not v3:IsA("Motor6D") then nil else v3
+        v3 = Torso and Torso:FindFirstChild("Left Shoulder")
+        v2.ls = if not v3 then nil else if not v3:IsA("Motor6D") then nil else v3
+        v3 = Torso and Torso:FindFirstChild("Right Hip")
+        v2.rh = if not v3 then nil else if not v3:IsA("Motor6D") then nil else v3
+        v3 = Torso and Torso:FindFirstChild("Left Hip")
+        v2.lh = if not v3 then nil else if not v3:IsA("Motor6D") then nil else v3
+        v3 = a1:FindFirstChild("Right Arm")
+        local GunGrip = v3 and v3:FindFirstChild("GunGrip")
+        v2.grip = if not GunGrip then nil else if not GunGrip:IsA("Motor6D") then nil else GunGrip
+
+        return v2
+    end
+
+    return nil
+end
+
+local function setRel(a1, a2) -- Line: 41; types: a1: userdata?, a2: userdata
+    if a1 then
+        a1.Transform = a1.C0:Inverse() * a2 * a1.C1
+    end
+end
+
+local function restRel(a1) -- Line: 42; types: a1: userdata
+    return a1.C0 * a1.C1:Inverse()
+end
+
+local function armAlong(a1, a2) -- Line: 44; types: a1: vector, a2: vector
+    local v1 = -a2.Unit
+    local v2 = Vector3.new(1, 0, 0) - v1 * Vector3.new(1, 0, 0):Dot(v1)
+
+    if v2.Magnitude < 0.2 then
+        v2 = Vector3.new(-0, -0, -1) - v1 * Vector3.new(-0, -0, -1):Dot(v1)
+    end
+
+    return CFrame.fromMatrix(a1 + a2.Unit, v2.Unit, v1)
+end
+
+local function arm(a1, a2, a3, a4)
+    -- Line: 51
+    -- upvalues: armAlong (val)
+    -- types: a1: userdata?, a2: vector, a3: vector, a4: number
+    if not a1 then
+        return nil
+    end
+
+    local v1 = (a1.C0 * a1.C1:Inverse()):Lerp(armAlong(a2, a3), a4)
+
+    if a1 then
+        a1.Transform = a1.C0:Inverse() * v1 * a1.C1
+    end
+
+    return v1
+end
+
+local function body(a1, a2, a3, a4) -- Line: 59; types: a1: table, a2: number, a3: number, a4: number
+    local root6 = a1.root6
+
+    if root6 then
+        local v1 = (CFrame.new(0, a2 * -1, 0)) * CFrame.Angles(a3, a4, 0)
+            * (root6.C0 * (root6.C1:Inverse()))
+
+        if root6 then
+            root6.Transform = root6.C0:Inverse() * v1 * root6.C1
+        end
+    end
+
+    if a1.rh then
+        a1.rh.Transform = CFrame.Angles(a2 * -1.05, 0, 0)
+    end
+
+    if a1.lh then
+        a1.lh.Transform = CFrame.Angles(a2 * 0.95, 0, 0)
+    end
+end
+
+local function sling(a1, a2, a3) -- Line: 66; upvalues: u27 (val); types: a1: table, a2: userdata?, a3: number
+    local grip = a1.grip
+
+    if grip and a2 then
+        grip.Transform = CFrame.identity:Lerp((grip.C0:Inverse()) * a2:Inverse() * u27 * grip.C1, a3)
+    end
+end
+
+local function apply(a1, a2, a3)
+    -- Line: 71
+    -- upvalues: body (val), armAlong (val), u27 (val)
+    -- types: a1: table, a2: number, a3: number
+    local v1, v2, v3, v4, v5, v6, v7
+    local r = a1.r
+    local pose = a1.pose
+    local v8 = 0
+
+    if pose == "Dig" then
+        v2 = math.sin(a2 * 3.4)
+        v6 = 0.3
+        v7 = v2 * 0.1 + -0.38
+        v1 = 0.25
+        v4 = Vector3.new(-0.15, v2 * 0.35 + -0.55, -0.8)
+        v5 = Vector3.new(0.35, v2 * 0.3 + -0.75, -0.55)
+    elseif pose == "Sandbag" then
+        v2 = a2 % 2.4 / 2.4
+        local v9 = math.clamp((v2 - 0.3) / 0.2, 0, 1)
+        v3 = v9 * v9 * (3 - v9 * 2)
+        local v10 = math.clamp((v2 - 0.72) / 0.13, 0, 1)
+        local v11 = v3 * (1 - v10 * v10 * (3 - v10 * 2))
+        local v12 = math.clamp((v2 - 0.72) / 0.13, 0, 1)
+        v9 = v12 * v12 * (3 - v12 * 2)
+        local v13 = math.clamp((v2 - 0.92) / 0.07999999999999996, 0, 1)
+        v3 = v9 * (1 - v13 * v13 * (3 - v13 * 2))
+        local v14 = math.clamp((v2 - 0.3) / 0.2, 0, 1)
+        v9 = (1 - v14 * v14 * (3 - v14 * 2)) * 0.7 + v3 * 0.35
+        v13 = math.clamp((v2 - 0.92) / 0.07999999999999996, 0, 1)
+        v6 = v9 + v13 * v13 * (3 - v13 * 2) * 0.7
+        v7 = v6 * -0.3 - 0.05
+        v1 = 0.2
+        v2 = (Vector3.new(0, -0.949999988079071, -0.30000001192092896):Lerp(Vector3.new(0, -0.25, -0.9700000286102295), v11)):Lerp(Vector3.new(0, -0.699999988079071, -0.699999988079071), v3)
+        v4 = Vector3.new(-0.14, v2.Y, v2.Z)
+        v5 = Vector3.new(0.14, v2.Y, v2.Z)
+    elseif pose ~= "Wire" then
+        v6 = 1
+        v7 = -0.22
+        v1 = 0.35
+        v4 = Vector3.new(-0.2, (math.sin(a2 * 9)) * 0.08 + -0.8, -0.55)
+        v5 = Vector3.new(0.20000000298023224, -0.800000011920929, -0.550000011920929)
+    else
+        v2 = (math.sin(a2 * 2.2) + 1) / 2
+        v6 = 0.25
+        v7 = -0.22
+        v8 = (v2 - 0.5) * 0.2
+        v1 = 0.2
+        v5 = Vector3.new(0.25, -0.6499999761581421, -0.699999988079071)
+        v4 = Vector3.new(-0.15000000596046448, -0.550000011920929, -0.800000011920929):Lerp(Vector3.new(-0.800000011920929, -0.44999998807907104, -0.10000000149011612), v2)
+    end
+
+    body(r, v6 * a3, v7 * a3, v8 * a3)
+
+    local rs = r.rs
+
+    if rs then
+        v7 = (rs.C0 * rs.C1:Inverse()):Lerp(armAlong(Vector3.new(1.5, 1, 0), v4), a3)
+
+        if rs then
+            rs.Transform = rs.C0:Inverse() * v7 * rs.C1
+        end
+
+        v8 = v7
+    else
+        v8 = nil
+    end
+
+    local ls = r.ls
+
+    if ls then
+        v3 = (ls.C0 * ls.C1:Inverse()):Lerp(armAlong(Vector3.new(-1.5, 1, 0), v5), a3)
+
+        if ls then
+            ls.Transform = ls.C0:Inverse() * v3 * ls.C1
+        end
+    end
+
+    local grip = r.grip
+
+    if grip and v8 then
+        grip.Transform = CFrame.identity:Lerp((grip.C0:Inverse()) * v8:Inverse() * u27 * grip.C1, a3)
+    end
+
+    if r.neck then
+        r.neck.Transform = CFrame.Angles(v1 * a3, 0, 0)
+    end
+end
+
+local function restore(a1, a2) -- Line: 105; types: a1: userdata, a2: table
+    local r = a2.r
+
+    for i, j in {r.root6, r.neck, r.rs, r.ls, r.rh, r.lh, r.grip} do
+        j.Transform = CFrame.identity
+    end
+
+    a1:SetAttribute("CinePose", nil)
+end
+
+function v1.Start()
+    -- Line: 113
+    -- upvalues: u22 (ref), GamePause (val), u21 (val), joints (val), restore (val), apply (val)
+    if u22 then
+        return
+    end
+
+    u22 = true
+    local u2 = 0
+
+    GamePause.RenderStepped:Connect(function()
+        -- Line: 117
+        -- upvalues: GamePause (upval), u2 (ref), u21 (upval), joints (upval), restore (upval), apply (upval)
+        local Attribute_2, HumanoidRootPart, v1, v2, v3, v4, v5
+        local v6 = GamePause.Now()
+
+        if u2 <= v6 then
+            local Attribute
+            u2 = v6 + 0.25
+            local Units = workspace:FindFirstChild("Units")
+
+            for i, j in if not Units then {} else Units:GetChildren() do
+                Attribute = j:GetAttribute("EngBuild")
+
+                if j:IsA("Model") and typeof(Attribute) == "string" and not u21[j] then
+                    v4 = joints(j)
+
+                    if v4 then
+                        j:SetAttribute("CinePose", true)
+
+                        u21[j] = {r = v4, t0 = v6, pose = Attribute}
+                    end
+                end
+            end
+        end
+
+        local CurrentCamera = workspace.CurrentCamera
+        local v7 = nil
+        local v8 = nil
+
+        for k, n in u21, v7, v8 do
+            Attribute_2 = if not k.Parent then nil else k:GetAttribute("EngBuild")
+
+            if typeof(Attribute_2) == "string" then
+                n.pose = Attribute_2
+                n.out = nil
+            elseif not n.out then
+                n.out = v6
+            end
+
+            if not k.Parent then
+                restore(k, n)
+
+                u21[k] = nil
+            elseif not n.out then
+                HumanoidRootPart = k:FindFirstChild("HumanoidRootPart")
+
+                if HumanoidRootPart
+                    and CurrentCamera
+                    and (HumanoidRootPart.Position - CurrentCamera.CFrame.Position).Magnitude
+                        < 320 then
+                    v2 = math.clamp((v6 - n.t0 - 0) / 0.35, 0, 1)
+                    v5 = v2 * v2 * (3 - v2 * 2)
+
+                    if not n.out then
+                        v1 = 1
+                    else
+                        v3 = math.clamp((v6 - n.out - 0) / 0.3, 0, 1)
+                        v1 = 1 - v3 * v3 * (3 - v3 * 2)
+                    end
+
+                    v4 = v5 * v1
+                    v5 = apply
+                    v2 = v6 - n.t0
+
+                    v5(n, v2, v4)
+                end
+            else
+                v4 = v6 - n.out
+
+                if not (v4 >= 0.3) then
+                    HumanoidRootPart = k:FindFirstChild("HumanoidRootPart")
+
+                    if HumanoidRootPart
+                        and CurrentCamera
+                        and (HumanoidRootPart.Position - CurrentCamera.CFrame.Position).Magnitude
+                            < 320 then
+                        v2 = math.clamp((v6 - n.t0 - 0) / 0.35, 0, 1)
+                        v5 = v2 * v2 * (3 - v2 * 2)
+
+                        if not n.out then
+                            v1 = 1
+                        else
+                            v3 = math.clamp((v6 - n.out - 0) / 0.3, 0, 1)
+                            v1 = 1 - v3 * v3 * (3 - v3 * 2)
+                        end
+
+                        v4 = v5 * v1
+                        v5 = apply
+                        v2 = v6 - n.t0
+
+                        v5(n, v2, v4)
+                    end
+                else
+                    restore(k, n)
+
+                    u21[k] = nil
+                end
+            end
+        end
+    end)
+end
+
+return v1

@@ -1,0 +1,404 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView.Airfield
+-- Decompile time: 14.37 ms
+
+local v1, v2
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Units = require(script.Parent:WaitForChild("Units"))
+local AirBase = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("DivisionConfig")).AirBase
+local u33 = {}
+local u38 = CFrame.new(-6000, 400, 14000)
+local u44 = Color3.fromRGB(92, 110, 72)
+local u50 = Color3.fromRGB(46, 48, 52)
+local u56 = Color3.fromRGB(132, 132, 128)
+local u62 = Color3.fromRGB(236, 236, 230)
+local u67 = Color3.fromRGB(232, 190, 70)
+local u73 = Color3.fromRGB(120, 128, 120)
+local u79 = Color3.fromRGB(70, 78, 82)
+local u84 = Color3.fromRGB(30, 32, 36)
+local u85 = {-210, -70, 70, 210}
+local u94 = CFrame.Angles(0, -1.5707963267948966, 0)
+local u95 = {}
+u95.B2 = CFrame.Angles(0, 1.5707963267948966, 0)
+u33.Parks = 10
+
+local function runwaySpot(a1, a2) -- Line: 25; types: a1: number, a2: number
+    return (Vector3.new(if not (a2 > 4) then (a1 - 1) * 130 + -195 else (a1 - 1) * 800 / (a2 - 1) + -400, 0.4, if a1 % 2 ~= 0 then -10 else 10))
+end
+
+u33.N = AirBase.Runway
+
+function u33.Cam(a1) -- Line: 27; upvalues: u33 (val); types: a1: Vector2
+    local v1 = if not (4 < u33.N) then
+        CFrame.lookAt(Vector3.new(0, 250, -150), (Vector3.new(0, 0, 115)))
+    else
+        CFrame.lookAt(Vector3.new(0, 360, -330), (Vector3.new(0, 0, 100)))
+    return a1 * v1
+end
+
+local function parkSpot(a1) -- Line: 28; upvalues: u85 (val); types: a1: number
+    if a1 <= #u85 then
+        return (Vector3.new(u85[a1], 0.4, 220)), true
+    end
+
+    local v1 = {-45, 45, -135, 135, -225, 225}
+
+    return (Vector3.new(v1[a1 - #u85] or 0, 0.4, 125)), false
+end
+
+function u33.Build(a1, a2)
+    -- Line: 33
+    -- upvalues: u38 (val), u44 (val), u50 (val), u62 (val), u67 (val), u56 (val), u85 (val), u73 (val), u79 (val)
+    -- upvalues: u33 (val), parkSpot (val), u84 (val), RunService (val)
+    local Neon, PointLight, v1, v2, v3, v4, v5, v6, v7, v8
+    local Model = Instance.new("Model")
+    Model.Name = "AirBase"
+    local u389 = u38
+
+    a2(Model, u389, "Ground", Vector3.new(2000, 2, 1400), Vector3.new(0, -1.2000000476837158, 100), u44, Enum.Material.Grass)
+    a2(Model, u389, "Runway", Vector3.new(900, 0.5, 74), Vector3.new(0, 0, 0), u50, Enum.Material.Asphalt)
+
+    for i = -400, 400, 50 do
+        v1 = Vector3.new(i, 0.3, 0)
+        a2(Model, u389, "CentreLine", Vector3.new(24, 0.07999999821186066, 1.399999976158142), v1, u62, Enum.Material.SmoothPlastic)
+    end
+
+    local v9 = {-1, 1}
+    local v10 = nil
+    local v11 = nil
+
+    for j, k in v9, v10, v11 do
+        for n = -3, 3 do
+            v4 = Vector3.new(k * 425, 0.3, n * 9)
+            a2(Model, u389, "Threshold", Vector3.new(30, 0.07999999821186066, 4), v4, u62, Enum.Material.SmoothPlastic)
+        end
+
+        v2 = Vector3.new(0, 0.3, k * 35)
+        a2(Model, u389, "EdgeLine", Vector3.new(900, 0.07999999821186066, 1.2000000476837158), v2, u62, Enum.Material.SmoothPlastic)
+    end
+
+    a2(Model, u389, "Taxiway", Vector3.new(860, 0.44999998807907104, 30), Vector3.new(0, 0, 60), u50, Enum.Material.Asphalt)
+
+    for m, i5 in {-380, 0, 380} do
+        v2 = Vector3.new(i5, 0, 42)
+        a2(Model, u389, "Connector", Vector3.new(36, 0.44999998807907104, 14), v2, u50, Enum.Material.Asphalt)
+    end
+
+    for i6 = -420, 420, 30 do
+        v1 = Vector3.new(i6, 0.28, 60)
+        a2(Model, u389, "TaxiLine", Vector3.new(15, 0.07999999821186066, 1), v1, u67, Enum.Material.SmoothPlastic)
+    end
+
+    a2(Model, u389, "Apron", Vector3.new(760, 0.5, 210), Vector3.new(0, 0, 180), u56, Enum.Material.Concrete)
+
+    v10 = nil
+    v11 = nil
+
+    for i7, i8 in u85, v10, v11 do
+        for i9, i10 in {-64, 64} do
+            v5 = Vector3.new(i8 + i10, 17, 225)
+            a2(Model, u389, "HangarWall", Vector3.new(2, 34, 90), v5, u73)
+        end
+
+        v2 = Vector3.new(i8, 17, 270)
+        a2(Model, u389, "HangarBack", Vector3.new(130, 34, 2), v2, u73)
+
+        for i11, i12 in {-1, 1} do
+            v5 = Vector3.new(i8 + i12 * 32, 39, 225)
+            v2 = a2(Model, u389, "HangarRoof", Vector3.new(70, 2, 94), v5, u79)
+            v2.CFrame = u389 * CFrame.new(i8 + i12 * 32, 39, 225)
+                * CFrame.Angles(0, 0, -i12 * 0.2)
+        end
+
+        v2 = Vector3.new(i8, 0.1, 225)
+        v3 = Color3.fromRGB(96, 98, 100)
+
+        a2(Model, u389, "HangarFloor", Vector3.new(126, 0.6000000238418579, 88), v2, v3, Enum.Material.Concrete)
+
+        v2 = Vector3.new(i8, 33, 225)
+        v3 = Color3.fromRGB(255, 240, 214)
+        v8 = a2(Model, u389, "HangarLamp", Vector3.new(20, 0.6000000238418579, 3), v2, v3, Enum.Material.Neon)
+        PointLight = Instance.new("PointLight")
+        PointLight.Range = 70
+        PointLight.Brightness = 1.4
+        PointLight.Shadows = false
+        PointLight.Parent = v8
+    end
+
+    v11 = #u85 + 1
+    local Parks = u33.Parks
+
+    for i13 = v11, Parks do
+        v1 = (parkSpot(i13)) + Vector3.new(0, -0.07999999821186066, 0)
+        a2(Model, u389, "Stand", Vector3.new(1.2000000476837158, 0.07999999821186066, 60), v1, u67, Enum.Material.SmoothPlastic)
+    end
+
+    a2(Model, u389, "TowerBase", Vector3.new(20, 50, 20), Vector3.new(340, 25, 215), u73, Enum.Material.Concrete)
+
+    local v12 = Color3.fromRGB(120, 170, 190)
+    v9 = a2(Model, u389, "TowerCab", Vector3.new(30, 12, 30), Vector3.new(340, 56, 215), v12, Enum.Material.Glass)
+    v9.Transparency = 0.35
+
+    a2(Model, u389, "TowerRoof", Vector3.new(34, 2, 34), Vector3.new(340, 63, 215), u84)
+    a2(Model, u389, "RadarMast", Vector3.new(1.399999976158142, 10, 1.399999976158142), Vector3.new(340, 69, 215), u84)
+
+    local u333 = a2(Model, u389, "RadarDish", Vector3.new(16, 4, 1.2000000476837158), Vector3.new(340, 75, 215), Color3.fromRGB(200, 204, 206))
+    local v13 = Color3.fromRGB(120, 255, 140)
+    local u337 = a2(Model, u389, "Beacon", Vector3.new(3, 3, 3), Vector3.new(340, 65.5, 197), v13, Enum.Material.Neon)
+
+    a2(Model, u389, "SockPole", Vector3.new(0.800000011920929, 16, 0.800000011920929), Vector3.new(300, 8, -60), u62)
+
+    v1 = Color3.fromRGB(255, 120, 40)
+    local u341 = a2(Model, u389, "Windsock", Vector3.new(1.600000023841858, 1.600000023841858, 9), Vector3.new(300, 15.5, -56), v1, Enum.Material.Fabric)
+    local u259 = {}
+
+    for i14 = -420, 420, 40 do
+        v13 = {}
+
+        for i15, i16 in {-38, 38} do
+            v6 = Vector3.new(i14, 0.9, i16)
+            v7 = Color3.fromRGB(255, 236, 180)
+            Neon = Enum.Material.Neon
+
+            table.insert(v13, (a2(Model, u389, "EdgeLight", Vector3.new(1.399999976158142, 1.399999976158142, 1.399999976158142), v6, v7, Neon)))
+        end
+
+        table.insert(u259, v13)
+    end
+
+    Model.Parent = a1.model
+    local u327 = 0
+
+    RunService.RenderStepped:Connect(function(a1)
+        -- Line: 81
+        -- upvalues: Model (val), u327 (ref), u333 (val), u389 (val), u337 (val), u259 (val), u341 (val)
+        -- types: a1: number
+        local v1, v2, v3
+
+        if not Model:IsDescendantOf(workspace) then
+            return
+        end
+
+        u327 = u327 + a1
+        u333.CFrame = u389 * CFrame.new(340, 75, 215) * CFrame.Angles(0, u327 * 1.6, 0)
+        local v4 = if math.floor(u327 * 1.5) % 2 ~= 0 then
+            Color3.fromRGB(255, 255, 255)
+        else
+            Color3.fromRGB(120, 255, 140)
+        u337.Color = v4
+        local v5 = (math.floor(u327 * 14)) % (#u259 + 6)
+        local v6 = nil
+        local v7 = nil
+
+        for i, j in u259, v6, v7 do
+            v2 = true
+
+            if i ~= v5 then
+                v2 = i == v5 - 1
+            end
+
+            v3 = nil
+            v1 = nil
+
+            for k, n in j, v3, v1 do
+                n.Transparency = if not v2 then 0.55 else 0
+            end
+        end
+
+        u341.CFrame = u389 * CFrame.new(300, 15.5, -60)
+            * CFrame.Angles(0, math.sin(u327 * 0.7) * 0.35 + 0.5, 0)
+            * CFrame.new(0, 0, 4)
+    end)
+
+    return u389
+end
+
+local function plane(a1, a2, a3, a4, a5)
+    -- Line: 96
+    -- upvalues: Units (val), u95 (val)
+    -- types: a3: Vector2, a4: vector, a5: Vector2
+    local id = a2.id and Units.Vehicle(a2.id)
+    local v1 = Vector3.new(70, 18, 70)
+
+    if id then
+        Units.Place(id, a3 * (u95[a2.id] or CFrame.identity))
+
+        id.Parent = a1.units
+        a2.group = id
+        local ExtentsSize = id:GetExtentsSize()
+        local v2 = math.max(ExtentsSize.X, ExtentsSize.Z) * 0.9 + 6
+        v1 = Vector3.new(v2, ExtentsSize.Y + 6, v2)
+    end
+
+    require(script.Parent:WaitForChild("Stage")).Spot(a1, a2, a1.airfield, a4, v1, select(2, a5:ToEulerAnglesYXZ()))
+end
+
+function u33.Populate(a1, a2, a3)
+    -- Line: 111
+    -- upvalues: u33 (val), AirBase (val), plane (val), u94 (val), parkSpot (val)
+    -- types: a3: table
+    local Base_2, N_2, identity, v1, v2, v3, v4, v5, v6
+    local airfield = a1.airfield
+    u33.N = math.max(
+        #(a2.Base or {}),
+        AirBase.Runway
+    )
+    local v7 = a2
+
+    for i = 1, u33.N do
+        Base_2 = v7.Base and v7.Base[i]
+        v5 = {
+            class = "Runway",
+            kind = "Item",
+            slot = i,
+            empty = not Base_2,
+            id = Base_2 and Base_2.id,
+            name = Base_2 and Base_2.name,
+        }
+        N_2 = u33.N
+        v4 = Vector3.new(if not (N_2 > 4) then (i - 1) * 130 + -195 else (i - 1) * 800 / (N_2 - 1) + -400, 0.4, if i % 2 ~= 0 then -10 else 10)
+        v2 = airfield * CFrame.new(v4) * u94
+
+        plane(v8, v5, v2, v4, u94)
+        table.insert(v9, v5)
+    end
+
+    for j, k in v7.Parked or {} do
+        if u33.Parks < j then
+            break
+        end
+
+        v6 = parkSpot(j)
+        identity = CFrame.identity
+        v1 = {
+            class = "Parked",
+            kind = "Item",
+            slot = j,
+            id = k.id,
+            name = k.name,
+        }
+        v3 = airfield * CFrame.new(v6) * identity
+
+        plane(v8, v1, v3, v6, identity)
+        table.insert(v9, v1)
+    end
+end
+
+local function sorties(a1) -- Line: 131; upvalues: AirBase (val); types: a1: string
+    local v1 = AirBase.Sorties[a1] or 1
+    return ("%d sortie%s per operation"):format(v1, if v1 ~= 1 then "s" else "")
+end
+
+local SellUnit = require(script.Parent.Parent:WaitForChild("SellUnit"))
+
+function u33.Menu(a1, a2, a3, a4, a5)
+    -- Line: 138
+    -- upvalues: AirBase (val), SellUnit (val)
+    -- types: a2: userdata, a5: table
+    if a1.class ~= "Runway" and a1.class ~= "Parked" then
+        return false
+    end
+
+    local function pick(a1_2) -- Line: 140; upvalues: a5 (val), a4 (val), a1 (val); types: a1_2: boolean
+        local v1 = {}
+        local v2 = {}
+
+        for i, j in a5 do
+            if not v2[j.id] and #v1 < 8 then
+                v2[j.id] = true
+                table.insert(
+                    v1,
+                    {
+                        j.name,
+                        function() -- Line: 145; upvalues: a1_2 (val), a4 (upval), a1 (upval), j (val)
+                            if a1_2 then
+                                a4("Swap", "Item", a1.id, j.id, a1.slot)
+                                return
+                            end
+
+                            a4("Equip", "Item", j.id, nil, a1.slot)
+                        end,
+                    }
+                )
+            end
+        end
+
+        if #v1 == 0 then
+            table.insert(
+                v1,
+                {
+                    "No plane parked",
+                    function() -- Line: 150
+                    end,
+                }
+            )
+        end
+
+        return v1
+    end
+
+    if a1.class == "Parked" then
+        local Popup = a3.Popup
+        local name = a1.name
+        local v1 = AirBase.Sorties[a1.id] or 1
+
+        Popup(
+            a2,
+            name,
+            "Parked  -  " .. ("%d sortie%s per operation"):format(v1, if v1 ~= 1 then "s" else ""),
+            SellUnit.Option(
+                {
+                    {
+                        "SEND TO RUNWAY",
+                        function() -- Line: 154; upvalues: a4 (val), a1 (val)
+                            a4("Equip", "Item", a1.id)
+                        end,
+                        true,
+                    },
+                },
+                a1,
+                "Storage"
+            )
+        )
+    elseif not a1.empty then
+        local v2 = {}
+
+        if #a5 > 0 then
+            table.insert(
+                v2,
+                {
+                    "SWITCH",
+                    function() -- Line: 159; upvalues: a3 (val), a2 (val), a1 (val), pick (val)
+                        a3.Popup(a2, "SWITCH " .. a1.name, "Pick the parked plane that takes this spot", (pick(true)))
+                    end,
+                    true,
+                }
+            )
+        end
+
+        local v3 = {}
+        local v4 = #a5 == 0
+        v3[1] = "BACK TO HANGAR"
+
+        v3[2] = function() -- Line: 160; upvalues: a4 (val), a1 (val)
+            a4("Store", "Item", a1.id, nil, a1.slot)
+        end
+
+        v3[3] = v4
+
+        table.insert(v2, v3)
+        SellUnit.Option(v2, a1, "Hangar")
+
+        local Popup_3 = a3.Popup
+        local name_2 = a1.name
+        local v5 = AirBase.Sorties[a1.id] or 1
+
+        Popup_3(a2, name_2, "On the runway  -  flies the next operation, " .. ("%d sortie%s per operation"):format(v5, if v5 ~= 1 then "s" else ""), v2)
+    else
+        a3.Popup(a2, "EMPTY RUNWAY SPOT", "Pick a parked plane for the next operation", (pick(false)))
+    end
+
+    return true
+end
+
+return u33

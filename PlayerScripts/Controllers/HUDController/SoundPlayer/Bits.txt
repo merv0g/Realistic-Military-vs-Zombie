@@ -1,0 +1,85 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.SoundPlayer.Bits
+-- Decompile time: 2.21 ms
+
+local SoundService = game:GetService("SoundService")
+local UserInputService = game:GetService("UserInputService")
+
+return {
+    Fmt = function(a1) -- Line: 8; types: a1: number
+        local v1 = math.max(0, (math.floor(a1)))
+        return ("%d:%02d"):format(v1 // 60, v1 % 60)
+    end,
+    Burst = function(a1, a2) -- Line: 14; upvalues: SoundService (val); types: a1: string, a2: number
+        for i = 1, 3 do
+            task.delay(
+                (i - 1) * 0.16,
+                function() -- Line: 16; upvalues: a1 (val), a2 (val), SoundService (upval)
+                    local Sound = Instance.new("Sound")
+                    Sound.SoundId = "rbxassetid://" .. a1
+                    Sound.Volume = a2
+                    Sound.PlaybackSpeed = 0.97 + math.random() * 0.09
+                    Sound.SoundGroup = SoundService:FindFirstChild("SFX")
+                    Sound.Parent = SoundService
+
+                    Sound:Play()
+                    task.delay(6, Sound.Destroy, Sound)
+                end
+            )
+        end
+    end,
+    Seek = function(a1, a2) -- Line: 29; types: a1: userdata, a2: number
+        if 0 < a1.TimeLength then
+            a1.TimePosition = math.clamp(a1.TimePosition + a2, 0, (math.max(0, a1.TimeLength - 0.1)))
+        end
+    end,
+    Drag = function(a1, a2) -- Line: 34; upvalues: UserInputService (val); types: a1: userdata, a2: function
+        local u2 = false
+
+        local function isPress(a1) -- Line: 36; types: a1: userdata
+            local v1 = true
+
+            if a1.UserInputType ~= Enum.UserInputType.MouseButton1 then
+                v1 = a1.UserInputType == Enum.UserInputType.Touch
+            end
+
+            return v1
+        end
+
+        a1.InputBegan:Connect(function(a1) -- Line: 39; upvalues: u2 (ref), a2 (val); types: a1: userdata
+            local v1 = true
+
+            if a1.UserInputType ~= Enum.UserInputType.MouseButton1 then
+                v1 = a1.UserInputType == Enum.UserInputType.Touch
+            end
+
+            if v1 then
+                u2 = true
+                a2(a1.Position.X)
+            end
+        end)
+
+        UserInputService.InputChanged:Connect(function(a1)
+            -- Line: 40
+            -- upvalues: u2 (ref), a2 (val)
+            -- types: a1: userdata
+            if u2 then
+                if a1.UserInputType == Enum.UserInputType.MouseMovement
+                    or a1.UserInputType == Enum.UserInputType.Touch then
+                    a2(a1.Position.X)
+                end
+            end
+        end)
+
+        UserInputService.InputEnded:Connect(function(a1) -- Line: 43; upvalues: u2 (ref); types: a1: userdata
+            local v1 = true
+
+            if a1.UserInputType ~= Enum.UserInputType.MouseButton1 then
+                v1 = a1.UserInputType == Enum.UserInputType.Touch
+            end
+
+            if v1 then
+                u2 = false
+            end
+        end)
+    end,
+}

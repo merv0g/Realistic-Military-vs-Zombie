@@ -1,0 +1,212 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CinematicController.CinematicUI
+-- Decompile time: 4.93 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local TutorialGate = require(game:GetService("ReplicatedStorage").Modules:WaitForChild("TutorialGate"))
+local u31 = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local u37 = Color3.fromRGB(255, 196, 70)
+local u42 = Color3.fromRGB(255, 70, 56)
+local v1 = {}
+local u44 = nil
+local u45 = nil
+local u46 = nil
+local u47 = nil
+local u48 = nil
+local u49 = nil
+local u50 = nil
+local u51 = 0
+
+local function bar(a1, a2) -- Line: 32; upvalues: u44 (ref); types: a1: string, a2: number
+    local Frame = Instance.new("Frame")
+    Frame.Name = a1
+    Frame.BackgroundColor3 = Color3.new(0, 0, 0)
+    Frame.BorderSizePixel = 0
+    Frame.AnchorPoint = Vector2.new(0, a2)
+    Frame.Position = UDim2.fromScale(0, a2)
+    Frame.Size = UDim2.fromScale(1, 0)
+    Frame.ZIndex = 1
+    Frame.Parent = u44
+
+    return Frame
+end
+
+local function text(a1, a2, a3, a4, a5) -- Line: 45; types: a1: userdata, a2: number, a4: number, a5: number
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = a3
+    TextLabel.TextSize = a2
+    TextLabel.TextColor3 = Color3.fromRGB(235, 238, 228)
+    TextLabel.TextStrokeTransparency = 0.6
+    TextLabel.TextWrapped = true
+    TextLabel.AnchorPoint = Vector2.new(0.5, 0)
+    TextLabel.Position = UDim2.new(0.5, 0, a4, 0)
+    TextLabel.Size = UDim2.new(0.7, 0, a5, 0)
+    TextLabel.Text = ""
+    TextLabel.ZIndex = 3
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+function v1.Init(a1)
+    -- Line: 62
+    -- upvalues: u44 (ref), u45 (ref), bar (val), u46 (ref), u48 (ref), text (val), u49 (ref), u47 (ref), Players (val)
+    -- upvalues: RunService (val), u50 (ref)
+    -- types: a1: function
+    u44 = Instance.new("ScreenGui")
+    u44.Name = "CinematicGui"
+    u44.ResetOnSpawn = false
+    u44.IgnoreGuiInset = true
+    u44.DisplayOrder = 50
+    u44.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    u44.Enabled = false
+    u45 = bar("TopBar", 0)
+    u46 = bar("BottomBar", 1)
+    u48 = text(u46, 15, Enum.Font.GothamBlack, 0.1, 0.28)
+    u49 = text(u46, 17, Enum.Font.Code, 0.38, 0.58)
+    u49.TextYAlignment = Enum.TextYAlignment.Top
+    u47 = Instance.new("TextButton")
+    u47.Name = "SkipCinematic"
+    u47.Text = "[Skip Cinematic]"
+    u47.Font = Enum.Font.GothamBold
+    u47.TextSize = 13
+    u47.TextColor3 = Color3.fromRGB(205, 210, 196)
+    u47.BackgroundColor3 = Color3.fromRGB(20, 22, 20)
+    u47.BackgroundTransparency = 0.55
+    u47.BorderSizePixel = 0
+    u47.AnchorPoint = Vector2.new(1, 1)
+    u47.Position = UDim2.new(1, -16, 1, -14)
+    u47.Size = UDim2.fromOffset(136, 28)
+    u47.ZIndex = 10
+    u47.AutoButtonColor = true
+    u47.Visible = false
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 5)
+    UICorner.Parent = u47
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = Color3.fromRGB(96, 118, 74)
+    UIStroke.Transparency = 0.5
+    UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    UIStroke.Parent = u47
+
+    u47.MouseEnter:Connect(function() -- Line: 99; upvalues: u47 (upval)
+        u47.BackgroundTransparency = 0.2
+    end)
+
+    u47.MouseLeave:Connect(function() -- Line: 102; upvalues: u47 (upval)
+        u47.BackgroundTransparency = 0.55
+    end)
+
+    u47.Activated:Connect(a1)
+
+    u47.Parent = u44
+    u44.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+    RunService.RenderStepped:Connect(function(a1) -- Line: 109; upvalues: u50 (upval), u49 (upval)
+        local v1 = u50
+
+        if not v1 then
+            return
+        end
+
+        v1.t = v1.t + a1
+        local v2 = utf8.offset(v1.text, math.floor(v1.t * 90) + 1)
+        local v3 = u49
+        local text_3 = if not v2 then v1.text else string.sub(v1.text, 1, v2 - 1)
+        v3.Text = text_3
+
+        if not v2 or #v1.text < v2 then
+            u50 = nil
+        end
+    end)
+end
+
+local function style(a1) -- Line: 123; upvalues: u47 (ref); types: a1: boolean
+    u47.Text = if not a1 then "[Skip Cinematic]" else "SKIP CUTSCENE  >>"
+    u47.TextSize = if not a1 then 13 else 22
+    local v1 = u47
+    local v2 = if not a1 then UDim2.fromOffset(136, 28) else UDim2.fromOffset(280, 54)
+    v1.Size = v2
+    v1 = u47
+    v2 = if not a1 then UDim2.new(1, -16, 1, -14) else UDim2.new(1, -28, 1, -26)
+    v1.Position = v2
+    u47.BackgroundTransparency = if not a1 then 0.55 else 0.25
+end
+
+function v1.Show(a1, a2)
+    -- Line: 131
+    -- upvalues: u51 (ref), u44 (ref), u48 (ref), u49 (ref), u50 (ref), style (val), u47 (ref), TutorialGate (val)
+    -- upvalues: Players (val), TweenService (val), u45 (ref), u31 (val), u46 (ref)
+    -- types: a1: boolean, a2: boolean?
+    local v1
+    u51 = u51 + 1
+    local u4 = u51
+
+    if a1 then
+        u44.Enabled = true
+        v1 = u49
+        u48.Text = ""
+        v1.Text = ""
+        u50 = nil
+    end
+
+    if a1 then
+        style(a2 == true)
+    end
+
+    local v2 = u47
+    v1 = a1
+
+    if v1 then
+        v1 = true
+
+        if a2 ~= true then
+            v1 = not TutorialGate.Active(Players.LocalPlayer)
+        end
+    end
+
+    v2.Visible = v1
+    v2 = UDim2.fromScale(1, if not a1 then 0 else 0.105)
+
+    TweenService:Create(
+        u45,
+        u31,
+        {Size = v2}
+    ):Play()
+
+    TweenService:Create(
+        u46,
+        u31,
+        {Size = v2}
+    ):Play()
+
+    if not a1 then
+        local v3 = u49
+        u48.Text = ""
+        v3.Text = ""
+        u50 = nil
+
+        task.delay(
+            u31.Time,
+            function() -- Line: 145; upvalues: u51 (upval), u4 (val), u44 (upval)
+                if u51 == u4 then
+                    u44.Enabled = false
+                end
+            end
+        )
+    end
+end
+
+function v1.Subtitle(a1, a2, a3)
+    -- Line: 153
+    -- upvalues: u48 (ref), u42 (val), u37 (val), u49 (ref), u50 (ref)
+    -- types: a1: string, a2: string, a3: boolean?
+    u48.Text = ("[RADIO]  %s%s"):format(a1, if not a3 then "" else "  //  PRIORITY TRAFFIC")
+    u48.TextColor3 = if not a3 then u37 else u42
+    u49.Text = ""
+    u50 = {t = 0, text = a2}
+end
+
+return v1

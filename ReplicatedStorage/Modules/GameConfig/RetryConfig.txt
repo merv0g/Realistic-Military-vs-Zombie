@@ -1,0 +1,12 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.RetryConfig
+-- Decompile time: 0.13 ms
+
+return {
+    Key = "Retry",
+    Id = 3743286177,
+    Price = 49,
+    Name = "RETRY OPERATION",
+    Window = 300,
+    GameOver = 30,
+    HoldCap = 90,
+}

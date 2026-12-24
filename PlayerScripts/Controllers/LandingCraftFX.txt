@@ -1,0 +1,217 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.LandingCraftFX
+-- Decompile time: 6.77 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Modules_2 = ReplicatedStorage_2:WaitForChild("Modules")
+local u40 = require(Modules_2:WaitForChild("LandingCraftPath"))
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local TroopBay = require(script:WaitForChild("TroopBay"))
+local v1 = {}
+local u57 = {}
+local u58 = nil
+local u59 = false
+
+;(Players.LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(function()
+    -- Line: 35
+    -- upvalues: Players (val), u59 (ref)
+    if Players.LocalPlayer:GetAttribute("HubState") == "Deployed" then
+        if u59 or Players.LocalPlayer:GetAttribute("HasCompletedIntro") == true then
+            require(script.Parent:WaitForChild("CameraController")).SetFocus((Vector3.new(-745, 0, 0)))
+        end
+    end
+end)
+
+local function track(a1)
+    -- Line: 41
+    -- upvalues: u57 (val), u40 (val), Players (val), u59 (ref), TroopBay (val), SoundController (val)
+    -- types: a1: userdata
+    if a1:IsA("Model") and not u57[a1] then
+        local v1 = u40.FromModel(a1)
+        local Hull = a1:WaitForChild("Hull", 5)
+
+        if v1 and Hull then
+            local u16 = {mine = false, model = a1, plan = v1}
+            u16.motor = Hull:FindFirstChild("RampMotor")
+            u16.emitters = {}
+            u16.dummies = {}
+
+            if (a1:GetAttribute("OwnerUserId")) == Players.LocalPlayer.UserId
+                and not a1:GetAttribute("ArmorCraft")
+                and not u59
+                and Players.LocalPlayer:GetAttribute("HasCompletedIntro") ~= true then
+                u59 = true
+                u16.mine = true
+            end
+
+            for i, j in Hull:GetDescendants() do
+                if j:IsA("ParticleEmitter") then
+                    table.insert(u16.emitters, j)
+                end
+            end
+
+            if not a1:GetAttribute("ArmorCraft") then
+                TroopBay.Fill(u16.model, u16.dummies)
+            end
+
+            ;(a1:GetAttributeChangedSignal("CraftStart")):Connect(function()
+                -- Line: 63
+                -- upvalues: u16 (val), u40 (upval), a1 (val)
+                local plan = u40.FromModel(a1) or u16.plan
+                u16.plan = plan
+            end)
+
+            local v2 = {}
+
+            for k, n in a1:GetDescendants() do
+                if n:IsA("BasePart") then
+                    table.insert(v2, n)
+                end
+            end
+
+            u16.parts = v2
+            u16.engine = SoundController.AttachLoop("HeliRotor", Hull)
+
+            if u16.engine then
+                u16.engine.PlaybackSpeed = 0.42
+            end
+
+            u57[a1] = u16
+        end
+    end
+end
+
+local function update(a1)
+    -- Line: 76
+    -- upvalues: GamePause (val), u57 (val), u40 (val), Players (val), u58 (ref)
+    -- types: a1: number
+    local PlayerGui, v1, v2, v3, v4, v5, v6, v7, v8, v9
+    local v10 = GamePause.ServerNow()
+    local v11 = nil
+    local v12 = nil
+    local v13 = a1
+
+    for i, j in u57, v11, v12 do
+        if i.Parent then
+            v7 = v10 - j.plan.start
+            v8, v9, v1 = u40.Pose(j.plan, (math.max(v7, 0)))
+
+            i:PivotTo(v8)
+
+            v2 = if not (0 < (j.plan.hold or 0)) then
+                9
+            else
+                if v9 ~= "Reverse" then 9 else u40.Times(j.plan).Done - v7
+
+            if v2 < 1.5 then
+                for k, n in j.parts do
+                    n.LocalTransparencyModifier = 1 - math.max(v2, 0) / 1.5
+                end
+            end
+
+            if j.motor then
+                j.motor.Transform = CFrame.Angles(-math.rad(v1), 0, 0)
+            end
+
+            v2 = if not j.last then
+                0
+            else
+                if not (v13 > 0) then 0 else (v8.Position - j.last).Magnitude / v13
+            j.last = v8.Position
+            v1 = math.clamp(v2 / u40.CRUISE, 0, 1.2)
+            v4 = nil
+            v5 = nil
+
+            for m, i5 in j.emitters, v4, v5 do
+                v6 = if not (v7 > 0) then 0 else v1 * 45
+                i5.Rate = v6
+            end
+
+            if j.engine then
+                j.engine.PlaybackSpeed = v1 * 0.14 + 0.32
+                PlayerGui = Players.LocalPlayer:FindFirstChild("PlayerGui")
+                    and Players.LocalPlayer.PlayerGui:FindFirstChild("LoadingScreen")
+                v3 = false
+
+                if Players.LocalPlayer:GetAttribute("HubState") == "Deployed" then
+                    v3 = false
+
+                    if v7 > 0 then
+                        v3 = false
+
+                        if v9 ~= "Done" then
+                            v3 = not (PlayerGui and PlayerGui.Enabled)
+                        end
+                    end
+                end
+
+                if j.engine.Playing ~= v3 then
+                    j.engine.Playing = v3
+                end
+            end
+
+            v1 = true
+
+            if i:GetAttribute("TroopsAboard") ~= true then
+                v1 = true
+
+                if v9 ~= "Unload" then
+                    v1 = true
+
+                    if v9 ~= "Retract" then
+                        v1 = true
+
+                        if v9 ~= "Reverse" then
+                            v1 = v9 == "Done"
+                        end
+                    end
+                end
+            end
+
+            if v1 and #j.dummies > 0 then
+                for i6, i7 in j.dummies do
+                    i7:Destroy()
+                end
+
+                table.clear(j.dummies)
+            end
+
+            if j.mine and u58 and u58.GetState() == "RTS" then
+                v1 = u40.Times(j.plan)
+
+                if v7 < v1.Unload then
+                    u58.SetFocus(v8.Position + j.plan.dir * 28, 75)
+                elseif v7 < v1.Unload + 3.5 then
+                    v9 = i:GetAttribute("CraftBeach")
+                    u58.SetFocus(v9 + j.plan.dir * 45, 55)
+                end
+            end
+        else
+            u57[i] = nil
+        end
+    end
+end
+
+function v1.Init(a1) -- Line: 122; upvalues: u58 (ref), track (val), RunService (val), update (val)
+    u58 = a1
+    local LandingCraft = workspace:WaitForChild("LandingCraft", 30)
+
+    if not LandingCraft then
+        warn("[LandingCraftFX] no workspace.LandingCraft")
+        return
+    end
+
+    LandingCraft.ChildAdded:Connect(function(a1) -- Line: 129; upvalues: track (upval)
+        task.spawn(track, a1)
+    end)
+
+    for i, j in LandingCraft:GetChildren() do
+        task.spawn(track, j)
+    end
+
+    RunService:BindToRenderStep("LandingCraftFX", Enum.RenderPriority.Camera.Value - 1, update)
+end
+
+return v1

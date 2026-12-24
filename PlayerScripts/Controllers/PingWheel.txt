@@ -1,0 +1,463 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.PingWheel
+-- Decompile time: 10.86 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TutorialGate = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("TutorialGate"))
+local Markers = require(script:WaitForChild("Markers"))
+local Keybinds = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("Keybinds"))
+local u47 = {ACTION = "Ping"}
+local u49 = {}
+local v1 = Vector2.new(0, -1)
+local v2 = Vector2.new(1, 0)
+local v3 = Vector2.new(0, 1)
+u49[1] = v1
+u49[2] = v2
+u49[3] = v3
+u49[4] = Vector2.new(-1, 0)
+local LocalPlayer = Players.LocalPlayer
+local u67 = nil
+local u68 = nil
+local u69 = nil
+local u70 = {}
+local u71 = nil
+local u72 = nil
+local u73 = nil
+
+local function allowed() -- Line: 33; upvalues: LocalPlayer (val), TutorialGate (val), u67 (ref)
+    if LocalPlayer:GetAttribute("HubState") == "Deployed" and not TutorialGate.Active(LocalPlayer) then
+        local v1 = true
+
+        if u67 ~= nil then
+            v1 = true
+
+            if type(u67.GetState) == "function" then
+                v1 = u67.GetState() == "RTS"
+            end
+        end
+
+        return v1
+    end
+
+    return false
+end
+
+local function ground(a1) -- Line: 38; upvalues: Players (val); types: a1: userdata
+    local v1
+    local CurrentCamera = workspace.CurrentCamera
+    local v2 = CurrentCamera:ViewportPointToRay(a1.X, a1.Y)
+    local v3 = {CurrentCamera}
+
+    for i, j in {"Units", "Zombies", "ClientFX"} do
+        v1 = workspace:FindFirstChild(j)
+
+        if v1 then
+            table.insert(v3, v1)
+        end
+    end
+
+    for k, n in Players:GetPlayers() do
+        if n.Character then
+            table.insert(v3, n.Character)
+        end
+    end
+
+    local v4 = RaycastParams.new()
+    v4.FilterType = Enum.RaycastFilterType.Exclude
+    v4.FilterDescendantsInstances = v3
+    v3 = workspace:Raycast(v2.Origin, v2.Direction * 4000, v4)
+
+    if v3 then
+        return v3.Position
+    end
+
+    return nil
+end
+
+local function build()
+    -- Line: 55
+    -- upvalues: Markers (val), u49 (val), u70 (val), LocalPlayer (val), u68 (ref), u69 (ref)
+    local Border, GothamBlack_2, GothamBlack_3, Icon, Id, Label, TextLabel_2, TextLabel_3, v1, v2, v3, v4
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "PingWheel"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.DisplayOrder = 80
+    ScreenGui.Enabled = false
+    local Frame = Instance.new("Frame")
+    local v5 = Vector2.new(0.5, 0.5)
+    local v6 = UDim2.fromOffset(260, 260)
+    Frame.Name = "Wheel"
+    Frame.AnchorPoint = v5
+    Frame.Size = v6
+    Frame.Active = true
+    Frame.BackgroundColor3 = (Color3.fromRGB(10, 14, 18))
+    Frame.BackgroundTransparency = 0.45
+    local v7 = Instance.new("UICorner", Frame)
+    v7.CornerRadius = UDim.new(1, 0)
+    Frame.Parent = ScreenGui
+    local TextLabel = Instance.new("TextLabel")
+    v6 = Vector2.new(0.5, 0.5)
+    local v8 = UDim2.fromScale(0.5, 0.5)
+    local v9 = UDim2.fromOffset(56, 56)
+    TextLabel.Name = "Cancel"
+    TextLabel.AnchorPoint = v6
+    TextLabel.Position = v8
+    TextLabel.Size = v9
+    TextLabel.BackgroundColor3 = (Color3.new(0, 0, 0))
+    TextLabel.BackgroundTransparency = 0.35
+    TextLabel.Text = "✕"
+    v5 = Color3.new(1, 1, 1)
+    local GothamBlack = Enum.Font.GothamBlack
+    TextLabel.TextColor3 = v5
+    TextLabel.TextSize = 18
+    TextLabel.Font = GothamBlack
+    v5 = Instance.new("UICorner", TextLabel)
+    v5.CornerRadius = UDim.new(1, 0)
+    TextLabel.Parent = Frame
+
+    for i, j in Markers.KINDS do
+        v7 = Instance.new("Frame")
+        Id = j.Id
+        v4 = Vector2.new(0.5, 0.5)
+        v1 = UDim2.fromOffset(74, 74)
+        v7.Name = Id
+        v7.AnchorPoint = v4
+        v7.Size = v1
+        v7.Position = UDim2.new(0.5, u49[i].X * 80, 0.5, u49[i].Y * 80)
+        v7.BackgroundColor3 = j.Color
+        v7.BackgroundTransparency = 0.35
+        v3 = Instance.new("UICorner", v7)
+        v3.CornerRadius = UDim.new(1, 0)
+        v3 = Instance.new("UIStroke", v7)
+        v4 = Color3.new(1, 1, 1)
+        Border = Enum.ApplyStrokeMode.Border
+        v3.Color = v4
+        v3.Thickness = 2
+        v3.ApplyStrokeMode = Border
+
+        Instance.new("UIScale", v7)
+
+        TextLabel_2 = Instance.new("TextLabel")
+        v1 = UDim2.new(1, 0, 0.62, 0)
+        v2 = UDim2.fromScale(0, 0.04)
+        TextLabel_2.Name = "Icon"
+        TextLabel_2.Size = v1
+        TextLabel_2.Position = v2
+        TextLabel_2.BackgroundTransparency = 1
+        Icon = j.Icon
+        v1 = Color3.new(1, 1, 1)
+        GothamBlack_2 = Enum.Font.GothamBlack
+        TextLabel_2.Text = Icon
+        TextLabel_2.TextColor3 = v1
+        TextLabel_2.TextSize = 28
+        TextLabel_2.Font = GothamBlack_2
+        TextLabel_2.Parent = v7
+        TextLabel_3 = Instance.new("TextLabel")
+        v1 = UDim2.new(1, 44, 0, 14)
+        v2 = UDim2.new(0, -22, 0.64, 0)
+        TextLabel_3.Name = "Label"
+        TextLabel_3.Size = v1
+        TextLabel_3.Position = v2
+        TextLabel_3.BackgroundTransparency = 1
+        Label = j.Label
+        v1 = Color3.new(1, 1, 1)
+        GothamBlack_3 = Enum.Font.GothamBlack
+        TextLabel_3.Text = Label
+        TextLabel_3.TextColor3 = v1
+        TextLabel_3.TextSize = 11
+        TextLabel_3.Font = GothamBlack_3
+        v1 = Color3.new(0, 0, 0)
+        TextLabel_3.TextStrokeTransparency = 0.2
+        TextLabel_3.TextStrokeColor3 = v1
+        TextLabel_3.Parent = v7
+        v7.Parent = Frame
+        u70[i] = v7
+    end
+
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    u68 = ScreenGui
+    u69 = Frame
+end
+
+local function pickAt(a1, a2) -- Line: 94; types: a1: table, a2: userdata
+    local v1 = a2 - a1.centre
+
+    if v1.Magnitude < 28 then
+        return nil
+    end
+
+    local v2 = math.abs(v1.X)
+
+    if math.abs(v1.Y) < v2 then
+        if 0 < v1.X then
+            return 2
+        end
+
+        return 4
+    end
+
+    if v1.Y < 0 then
+        return 1
+    end
+
+    return 3
+end
+
+local function close() -- Line: 101; upvalues: u71 (ref), u68 (ref), u72 (ref)
+    u71 = nil
+
+    if u68 then
+        u68.Enabled = false
+    end
+
+    if u72 then
+        u72:Disconnect()
+
+        u72 = nil
+    end
+end
+
+local function step()
+    -- Line: 107
+    -- upvalues: u71 (ref), LocalPlayer (val), TutorialGate (val), u67 (ref), u68 (ref), u72 (ref)
+    -- upvalues: UserInputService (val), u70 (val)
+    local v1, v2, v3
+    local v4 = u71
+
+    if not v4 then
+        return
+    end
+
+    if LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+        v1 = false
+    elseif not TutorialGate.Active(LocalPlayer) then
+        v1 = true
+
+        if u67 ~= nil then
+            v1 = true
+
+            if type(u67.GetState) == "function" then
+                v1 = u67.GetState() == "RTS"
+            end
+        end
+    else
+        v1 = false
+    end
+
+    if not v1 then
+        u71 = nil
+
+        if u68 then
+            u68.Enabled = false
+        end
+
+        if u72 then
+            u72:Disconnect()
+
+            u72 = nil
+        end
+
+        return
+    end
+
+    local v5 = UserInputService:GetMouseLocation() - v4.centre
+
+    if not (v5.Magnitude < 28) then
+        v2 = math.abs(v5.X)
+        v1 = if not (math.abs(v5.Y) < v2) then
+            if not (v5.Y < 0) then 3 else 1
+        else
+            if not (0 < v5.X) then 4 else 2
+    else
+        v1 = nil
+    end
+
+    v4.pick = v1
+    v5 = nil
+    v2 = nil
+
+    for i, j in u70, v5, v2 do
+        v3 = if i ~= v1 then 0.35 else 0
+        j.BackgroundTransparency = v3
+        v4 = j:FindFirstChildOfClass("UIScale")
+
+        if v4 then
+            v4.Scale = if i ~= v1 then 1 else 1.15
+        end
+    end
+end
+
+local function begin()
+    -- Line: 120
+    -- upvalues: u71 (ref), LocalPlayer (val), TutorialGate (val), u67 (ref), UserInputService (val), ground (val)
+    -- upvalues: u68 (ref), build (val), u69 (ref), step (val), u72 (ref), RunService (val)
+    if not u71 then
+        local v1
+
+        if LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+            v1 = false
+        elseif not TutorialGate.Active(LocalPlayer) then
+            v1 = true
+
+            if u67 ~= nil then
+                v1 = true
+
+                if type(u67.GetState) == "function" then
+                    v1 = u67.GetState() == "RTS"
+                end
+            end
+        else
+            v1 = false
+        end
+
+        if v1 then
+            local MouseLocation = UserInputService:GetMouseLocation()
+            local v2 = ground(MouseLocation)
+
+            if not v2 then
+                return
+            end
+
+            if not u68 then
+                build()
+            end
+
+            u69.Position = UDim2.fromOffset(MouseLocation.X, MouseLocation.Y)
+            u71 = {centre = MouseLocation, pos = v2}
+            u68.Enabled = true
+
+            step()
+
+            u72 = RunService.RenderStepped:Connect(step)
+        end
+    end
+end
+
+local function finish() -- Line: 133; upvalues: u71 (ref), u68 (ref), u72 (ref), UserInputService (val), u73 (ref)
+    local v1
+    local v2 = u71
+    u71 = nil
+
+    if u68 then
+        u68.Enabled = false
+    end
+
+    if u72 then
+        u72:Disconnect()
+
+        u72 = nil
+    end
+
+    if not v2 then
+        return
+    end
+
+    local v3 = UserInputService:GetMouseLocation() - v2.centre
+
+    if not (v3.Magnitude < 28) then
+        local v4 = math.abs(v3.X)
+        v1 = if not (math.abs(v3.Y) < v4) then
+            if not (v3.Y < 0) then 3 else 1
+        else
+            if not (0 < v3.X) then 4 else 2
+    else
+        v1 = nil
+    end
+
+    if v1 and u73 then
+        u73:FireServer(v1, v2.pos)
+    end
+end
+
+function u47.IsOpen() -- Line: 141; upvalues: u71 (ref)
+    return u71 ~= nil
+end
+
+function u47.Init(a1)
+    -- Line: 143
+    -- upvalues: u67 (ref), Markers (val), u73 (ref), ReplicatedStorage (val), UserInputService (val), u71 (ref)
+    -- upvalues: u68 (ref), u72 (ref), Keybinds (val), u47 (val), begin (val), close (val)
+    u67 = a1
+    Markers.Init()
+
+    task.spawn(function() -- Line: 146; upvalues: u73 (upval), ReplicatedStorage (upval)
+        u73 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("PingEvent")
+    end)
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 147
+        -- upvalues: u71 (upval), u68 (upval), u72 (upval), Keybinds (upval), u47 (upval), UserInputService (upval)
+        -- upvalues: begin (upval)
+        -- types: a1: userdata, a2: boolean
+        if u71 and a1.KeyCode == Enum.KeyCode.Escape then
+            u71 = nil
+
+            if u68 then
+                u68.Enabled = false
+            end
+
+            if u72 then
+                u72:Disconnect()
+
+                u72 = nil
+            end
+
+            return
+        end
+
+        if not a2
+            and Keybinds.Is(a1, u47.ACTION)
+            and not UserInputService:GetFocusedTextBox() then
+            begin()
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1)
+        -- Line: 152
+        -- upvalues: u71 (upval), Keybinds (upval), u47 (upval), u68 (upval), u72 (upval), UserInputService (upval)
+        -- upvalues: u73 (upval)
+        -- types: a1: userdata
+        if u71 and Keybinds.Is(a1, u47.ACTION) then
+            local v1
+            local v2 = u71
+            u71 = nil
+
+            if u68 then
+                u68.Enabled = false
+            end
+
+            if u72 then
+                u72:Disconnect()
+
+                u72 = nil
+            end
+
+            if not v2 then
+                return
+            end
+
+            local v3 = UserInputService:GetMouseLocation() - v2.centre
+
+            if not (v3.Magnitude < 28) then
+                local v4 = math.abs(v3.X)
+                v1 = if not (math.abs(v3.Y) < v4) then
+                    if not (v3.Y < 0) then 3 else 1
+                else
+                    if not (0 < v3.X) then 4 else 2
+            else
+                v1 = nil
+            end
+
+            if v1 and u73 then
+                u73:FireServer(v1, v2.pos)
+            end
+        end
+    end)
+
+    UserInputService.WindowFocusReleased:Connect(close)
+end
+
+return u47

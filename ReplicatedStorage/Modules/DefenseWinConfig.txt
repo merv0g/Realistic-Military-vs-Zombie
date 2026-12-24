@@ -1,0 +1,18 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.DefenseWinConfig
+-- Decompile time: 0.20 ms
+
+return {
+    Pick = "Random",
+    Takes = {
+        DWa = {
+            Speaker = "COMMAND",
+            Text = "Good job, Commander. Glad our cleanup duty is of a different kind.",
+            Voice = "rbxassetid://71434549913610",
+        },
+        DWb = {
+            Speaker = "COMMAND",
+            Text = "I wanted to say that was the hard part... but maybe the really hard part starts now. All soldiers on cleanup duty!",
+            Voice = "rbxassetid://117196835819896",
+        },
+    },
+}

@@ -1,0 +1,142 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView.RecruitTags
+-- Decompile time: 3.63 ms
+
+local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+local v1 = {}
+local u17 = {}
+local u18 = nil
+
+local function screen() -- Line: 17; upvalues: u18 (ref), LocalPlayer (val)
+    if u18 and u18.Parent then
+        return u18
+    end
+
+    local CarrierWindow = ((LocalPlayer:WaitForChild("PlayerGui")):WaitForChild("WarRoomHUD")):WaitForChild("CarrierWindow")
+    local Frame = Instance.new("Frame")
+    local v1 = UDim2.fromScale(1, 1)
+    Frame.Name = "RecruitTags"
+    Frame.Size = v1
+    Frame.BackgroundTransparency = 1
+    Frame.Active = false
+    Frame.ZIndex = 2
+    Frame.Parent = CarrierWindow
+    u18 = Frame
+
+    return Frame
+end
+
+local function button(a1) -- Line: 27; upvalues: screen (val)
+    local TextButton = Instance.new("TextButton")
+    local v1 = UDim2.fromOffset(104, 26)
+    local v2 = Vector2.new(0.5, 0.5)
+    TextButton.Name = "Recruit"
+    TextButton.Size = v1
+    TextButton.AnchorPoint = v2
+    TextButton.Text = "+ RECRUIT"
+    TextButton.AutoButtonColor = true
+    TextButton.Visible = false
+    TextButton.ZIndex = 2
+    local Roster = require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("HeaderColors")).Roster
+    v1 = Color3.fromHex(Roster.Bg)
+    v2 = Color3.fromHex(Roster.Text)
+    local GothamBlack = Enum.Font.GothamBlack
+    TextButton.BackgroundColor3 = v1
+    TextButton.TextColor3 = v2
+    TextButton.Font = GothamBlack
+    TextButton.TextSize = 13
+    TextButton.BorderSizePixel = 0
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 6)
+    UICorner.Parent = TextButton
+    local UIStroke = Instance.new("UIStroke")
+    v2 = Color3.fromHex(Roster.Sub)
+    local Border = Enum.ApplyStrokeMode.Border
+    UIStroke.Color = v2
+    UIStroke.Thickness = 2
+    UIStroke.ApplyStrokeMode = Border
+    UIStroke.Parent = TextButton
+
+    TextButton.Activated:Connect(function() -- Line: 34; upvalues: a1 (val)
+        a1.open("Roster")
+    end)
+
+    TextButton.Parent = screen()
+
+    return TextButton
+end
+
+local u21 = false
+
+function v1.Paint(a1, a2)
+    -- Line: 40
+    -- upvalues: u17 (val), button (val), u21 (ref), RunService (val), u18 (ref), GuiService (val)
+    for i, j in u17 do
+        j.b:Destroy()
+    end
+
+    table.clear(u17)
+
+    for k, n in a1.entries or {} do
+        if n.class == "Squad"
+            and n.empty
+            and n.hit
+            and require(script.Parent:WaitForChild("JointDeck")).Mine(n) then
+            table.insert(
+                u17,
+                {b = button(a2), hit = n.hit}
+            )
+        end
+    end
+
+    if u21 then
+        return
+    end
+
+    u21 = true
+    RunService.RenderStepped:Connect(function()
+        -- Line: 48
+        -- upvalues: u17 (upval), a1 (val), u18 (upval), GuiService (upval)
+        local v1, v2, v3, v4
+
+        if #u17 == 0 then
+            return
+        end
+
+        local v5 = false
+
+        if a1.open == true then
+            v5 = a1.mode == "Ground"
+        end
+
+        local CurrentCamera = workspace.CurrentCamera
+        local v6 = u18 and u18:FindFirstAncestorOfClass("ScreenGui")
+        local GuiInset = if not v6 then
+            Vector2.zero
+        else
+            if v6.IgnoreGuiInset then Vector2.zero else GuiService:GetGuiInset()
+        local v7 = nil
+        local v8 = nil
+
+        for i, j in u17, v7, v8 do
+            v4 = Vector3.new(0, 0, 0)
+            v1 = false
+
+            if v5 and j.hit.Parent then
+                v2, v3 = CurrentCamera:WorldToViewportPoint(j.hit.Position)
+                v4 = v2
+                v1 = v3 and 0 < v2.Z
+            end
+
+            j.b.Visible = v1
+
+            if v1 then
+                j.b.Position = UDim2.fromOffset(v4.X - GuiInset.X, v4.Y - GuiInset.Y)
+            end
+        end
+    end)
+end
+
+return v1

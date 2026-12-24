@@ -1,0 +1,288 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ToppleFX
+-- Decompile time: 10.54 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("RunService")
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ToppleSpec = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("ToppleSpec"))
+local GameFeel = require(script.Parent:WaitForChild("GameFeel"))
+local GFXBudget = require(script.Parent:WaitForChild("GFXBudget"))
+local DustCloud = require(script.Parent:WaitForChild("DustCloud"))
+local Chunks = require(script:WaitForChild("Chunks"))
+local Zone = require(script:WaitForChild("Zone"))
+local u73 = {}
+
+local function shake(a1, a2) -- Line: 26; upvalues: GameFeel (val); types: a1: vector, a2: number
+    local Magnitude
+    local CurrentCamera = workspace.CurrentCamera
+    local v1 = math.clamp(1 - (if not CurrentCamera then 0 else (CurrentCamera.CFrame.Position - a1).Magnitude) / 1600, 0.08, 1)
+
+    GameFeel.Kick(a2 * v1)
+
+    return v1, Magnitude
+end
+
+function u73.Sound(a1, a2, a3, a4, a5)
+    -- Line: 34
+    -- upvalues: DustCloud (val)
+    -- types: a1: string, a2: vector, a3: number, a4: number, a5: number
+    local v1 = DustCloud.Holder(a2, a5)
+    local Sound = Instance.new("Sound")
+    Sound.SoundId = a1
+    Sound.Volume = a3
+    Sound.PlaybackSpeed = a4
+    Sound.RollOffMinDistance = 150
+    Sound.RollOffMaxDistance = 2400
+    Sound.Parent = v1
+
+    require(script.Parent:WaitForChild("SoundController")).Route(Sound, true)
+    Sound:Play()
+end
+
+local function animate(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 43
+    -- upvalues: GamePause (val), ToppleSpec (val), GameFeel (val), Chunks (val)
+    -- types: a1: string, a2: userdata, a3: number, a4: number, a5: number, a6: number, a7: boolean
+    local Y, v1
+    local Map = workspace:FindFirstChild("Map")
+    local BuildingDebris = Map and Map:FindFirstChild("BuildingDebris")
+    local u138 = BuildingDebris
+
+    if u138 then
+        u138 = BuildingDebris:WaitForChild(a1, 1.5)
+    end
+
+    local v2 = {}
+
+    if not u138 then
+        return v2
+    end
+
+    local u139 = {}
+    local u140 = {}
+    local u104 = {}
+
+    for i, j in u138:GetDescendants() do
+        if j:IsA("BasePart") then
+            v1 = a2:ToObjectSpace(j.CFrame)
+            table.insert(u139, j)
+            table.insert(u140, v1)
+
+            Y = v1.Y
+            table.insert(u104, a5 * 0.62 < Y)
+
+            if 30 < j.Size.Magnitude and #v2 < 6 then
+                table.insert(v2, j.Color)
+            end
+        end
+    end
+
+    local u46 = Random.new(a6)
+    local u52 = (u46:NextNumber() * 2 - 1) * 0.06
+    local u58 = (u46:NextNumber() * 2 - 1) * 0.08
+    local u64 = CFrame.new(0, a5 * 0.62, 0)
+    local u65 = 0
+    local u66 = 0
+    local u67 = nil
+    u67 = (GamePause.RenderStepped:Connect(function()
+        -- Line: 65
+        -- upvalues: GamePause (upval), a4 (val), u138 (val), a3 (val), u67 (ref), ToppleSpec (upval), a2 (val)
+        -- upvalues: u52 (val), a7 (val), u64 (val), u58 (val), u139 (val), u140 (val), u104 (val), u65 (ref)
+        -- upvalues: GameFeel (upval), u66 (ref), Chunks (upval), u46 (val), a5 (val)
+        local v1 = GamePause.ServerNow() - a4
+
+        if u138.Parent and not (a3 <= v1) then
+            local v2
+            local v3 = ToppleSpec.Angle(v1, a3)
+            local v4 = if not (v1 < a3 * ToppleSpec.CREAK) then
+                0
+            else
+                math.sin(v1 * 47) * 0.0025
+            v1 = a2 * CFrame.Angles(-v3 - v4, 0, u52 * v3)
+            v4 = if not a7 then
+                v1 * u64
+                    * CFrame.Angles(math.clamp((v3 - 0.8377580409572782) / (ToppleSpec.LAND - 0.8377580409572782), 0, 1) * 0.2792526803190927, u58 * v3, 0)
+                    * u64:Inverse()
+            else
+                nil
+            local v5 = table.create(#u139)
+            local v6 = nil
+            local v7 = nil
+
+            for i, j in u140, v6, v7 do
+                v2 = if not v4 then v1 else if not u104[i] then v1 else v4
+                v5[i] = v2 * j
+            end
+
+            workspace:BulkMoveTo(u139, v5, Enum.BulkMoveMode.FireCFrameChanged)
+
+            v5 = GamePause.Now()
+
+            if u65 <= v5 then
+                u65 = v5 + 0.25
+                local Position = a2.Position
+                v6 = 0.12 + 0.45 * v3 / ToppleSpec.LAND
+                local CurrentCamera = workspace.CurrentCamera
+                v4 = math.clamp(1 - (if not CurrentCamera then 0 else (CurrentCamera.CFrame.Position - Position).Magnitude) / 1600, 0.08, 1)
+
+                GameFeel.Kick(v6 * v4)
+            end
+
+            if not a7 and u66 <= v5 and v3 > 0.15 then
+                u66 = v5 + 0.35
+                Chunks.Shed(v1 * CFrame.new((u46:NextNumber() * 2 - 1) * 12, a5 * (0.3 + u46:NextNumber() * 0.65), 0))
+            end
+
+            return
+        end
+
+        u67:Disconnect()
+    end))
+
+    return v2
+end
+
+local function onTopple(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 88
+    -- upvalues: GFXBudget (val), animate (val), GamePause (val), u73 (val), ToppleSpec (val), DustCloud (val)
+    -- upvalues: Chunks (val), GameFeel (val)
+    -- types: a1: string, a2: userdata, a3: number, a4: number, a5: number, a6: number, a7: number, a8: number
+    local v1
+    local u10 = GFXBudget.Low()
+    local u11 = {}
+
+    task.spawn(function()
+        -- Line: 91
+        -- upvalues: u11 (ref), animate (upval), a1 (val), a2 (val), a3 (val), a4 (val), a5 (val), a8 (val), u10 (val)
+        u11 = animate(a1, a2, a3, a4, a5, a8, u10)
+    end)
+
+    local v2 = GamePause.ServerNow()
+    local Position = a2.Position
+
+    u73.Sound(ToppleSpec.SOUND.Creak, Position + Vector3.new(0, 30, 0), 2.2, 0.55, 14)
+    u73.Sound(ToppleSpec.SOUND.Groan, Position + Vector3.new(0, 20, 0), 2.6, 0.6, 14)
+
+    local v3 = DustCloud.Holder(Position, 10)
+    local v4 = if not u10 then 90 else 40
+    local v5 = GFXBudget.Grant(v4, 8)
+
+    for i = -2, 2 do
+        v1 = a2 * Vector3.new(i * a6 / 5, 0, 0)
+        DustCloud.Puff(
+            v3,
+            v1,
+            a2.LookVector + Vector3.new(0, 0.30000001192092896, 0),
+            math.max(1, (math.floor(9 * v5))),
+            {18, 40},
+            {6, 18, 34},
+            {3, 5},
+            Vector2.new(30, 15),
+            2
+        )
+    end
+
+    GamePause.Delay(
+        math.max(a4 + a3 * 0.45 - v2, 0),
+        function() -- Line: 104; upvalues: u73 (upval), ToppleSpec (upval), a2 (val), a5 (val)
+            u73.Sound(ToppleSpec.SOUND.Groan, a2 * Vector3.new(0, a5 * 0.5, 0), 3, 0.42, 12)
+        end
+    )
+
+    GamePause.Delay(
+        math.max(a4 + a3 - v2, 0),
+        function()
+            -- Line: 107
+            -- upvalues: Position (val), a2 (val), a5 (val), Chunks (upval), a6 (val), a7 (val), u11 (ref), a8 (val)
+            -- upvalues: u10 (val), u73 (upval), ToppleSpec (upval), GFXBudget (upval), DustCloud (upval)
+            -- upvalues: GameFeel (upval)
+            local Magnitude, Puff, v1, v2
+            local v3 = CFrame.lookAt(Vector3.new(Position.X, Position.Y, Position.Z), Position + a2.LookVector)
+            local v4 = v3 * Vector3.new(0, 0, -a5)
+
+            Chunks.Impact(v3, a5, a6, a7, u11, a8, u10)
+            u73.Sound(ToppleSpec.SOUND.Boom, v4, 3, 0.45, 12)
+            u73.Sound(ToppleSpec.SOUND.Impact, v3 * Vector3.new(0, 0, -a5 * 0.5), 3, 0.5, 14)
+            u73.Sound(ToppleSpec.SOUND.Groan, v3 * Vector3.new(0, 0, -a5 * 0.3), 2.5, 0.5, 14)
+
+            local v5 = if not u10 then 420 else 160
+            local u83 = GFXBudget.Grant(v5, 11)
+            local u96 = DustCloud.Holder(v3 * Vector3.new(0, 0, -a5 / 2), 24)
+            local v6 = v3 - Vector3.new(0, 6, 0)
+            local Rect = DustCloud.Rect
+            local v7 = a6 / 2 + 8
+            local v8 = math.max(6, (math.floor((if not u10 then 34 else 14) * u83)))
+
+            Rect(
+                v6,
+                -4,
+                a5 + 8,
+                v7,
+                v8,
+                function(a1, a2) -- Line: 117; upvalues: DustCloud (upval), u96 (val), u83 (val)
+                    DustCloud.Puff(
+                        u96,
+                        a1,
+                        a2,
+                        math.max(2, (math.floor(9 * u83))),
+                        {55, 130},
+                        {14, 50, 95},
+                        {7, 12},
+                        Vector2.new(30, 8),
+                        3
+                    )
+                end
+            )
+
+            for i = 1, if not u10 then 8 else 3 do
+                v1 = -a5 * (i - 0.5)
+                v6 = v3 * Vector3.new(0, -2, v1 / (if not u10 then 8 else 3))
+                Puff = DustCloud.Puff
+                v1 = math.max(2, (math.floor(8 * u83)))
+                v2 = Vector2.new(35, 35)
+
+                Puff(
+                    u96,
+                    v6,
+                    Vector3.new(0, 1, 0),
+                    v1,
+                    {12, 36},
+                    {24, 75, 130},
+                    {9, 15},
+                    v2,
+                    2.5
+                )
+            end
+
+            DustCloud.Puff(
+                u96,
+                v4,
+                v3.LookVector + Vector3.new(0, 0.10000000149011612, 0),
+                math.max(3, (math.floor(16 * u83))),
+                {90, 170},
+                {18, 60, 110},
+                {6, 10},
+                Vector2.new(40, 10),
+                2
+            )
+
+            local v9 = v3 * (Vector3.new(0, 0, -a5 / 2))
+            local CurrentCamera = workspace.CurrentCamera
+            v4 = math.clamp(1 - (if not CurrentCamera then 0 else (CurrentCamera.CFrame.Position - v9).Magnitude) / 1600, 0.08, 1)
+
+            GameFeel.Kick(v4 * 3.4)
+
+            if Magnitude < 700 then
+                GameFeel.Punch(v4 * 3)
+            end
+        end
+    )
+end
+
+function u73.Init() -- Line: 130; upvalues: ReplicatedStorage (val), onTopple (val), Zone (val), u73 (val)
+    ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("BuildingTopple").OnClientEvent:Connect(onTopple)
+    Zone.Init(u73.Sound)
+end
+
+return u73

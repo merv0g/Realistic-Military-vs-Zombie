@@ -1,0 +1,105 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ExplosionFX
+-- Decompile time: 3.41 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local ExplosionFX = (game:GetService("ReplicatedStorage"):WaitForChild("Remotes")):WaitForChild("ExplosionFX")
+local u36 = require(script.Parent:WaitForChild("SoundController"))
+local BombFX = require(script:WaitForChild("BombFX"))
+local BlastExtras = require(script:WaitForChild("BlastExtras"))
+local ThermalBloom = require(script:WaitForChild("ThermalBloom"))
+local DustCloud = require(script.Parent:WaitForChild("DustCloud"))
+local Shockwave = require(script:WaitForChild("Shockwave"))
+local GFXBlast = require(script:WaitForChild("GFXBlast"))
+local GameFeel = require(script.Parent:WaitForChild("GameFeel"))
+local u88 = 0
+local u89 = {}
+local u90 = nil
+
+local function explode(a1, a2, a3)
+    -- Line: 30
+    -- upvalues: u36 (val), ThermalBloom (val), u90 (ref), DustCloud (val), GamePause (val), u88 (ref), Shockwave (val)
+    -- upvalues: GameFeel (val), BombFX (val), u89 (val), GFXBlast (val), BlastExtras (val)
+    if typeof(a1) == "Vector3" and typeof(a2) == "number" then
+        local v1 = math.clamp(a2, 2, 60)
+        local v2 = typeof(a3) == "string"
+        local v3 = u36.PlayAtPosition("Explosion", a1, math.clamp(v1 / 25, 0.6, 1.3), 0.08)
+
+        if v3 then
+            if v1 > 20 or v2 then
+                v3.PlaybackSpeed = v3.PlaybackSpeed * (if not v2 then 0.85 else 0.78)
+            end
+        end
+
+        local Magnitude = (workspace.CurrentCamera.CFrame.Position - a1).Magnitude
+        v3 = ThermalBloom.On()
+
+        if (if not v3 then 900 else 1600) < Magnitude then
+            return
+        end
+
+        if v3 then
+            ThermalBloom.Play(u90, a1, v1)
+        end
+
+        if not v2 then
+            if not v2 and v1 >= 24 then
+                DustCloud.Blast(a1, v1)
+
+                if 0.25 < GamePause.Now() - u88 then
+                    u88 = GamePause.Now()
+                    Shockwave.Play(u90, a1, v1)
+                end
+
+                if Magnitude < 140 then
+                    GameFeel.Punch(4 * (1 - Magnitude / 140))
+                end
+            end
+        elseif a3 ~= "Napalm" or not v2 and v1 >= 24 then
+            DustCloud.Blast(a1, v1)
+
+            if 0.25 < GamePause.Now() - u88 then
+                u88 = GamePause.Now()
+                Shockwave.Play(u90, a1, v1)
+            end
+
+            if Magnitude < 140 then
+                GameFeel.Punch(4 * (1 - Magnitude / 140))
+            end
+        end
+
+        if v2 then
+            return BombFX.Play(u90, a1, v1, a3, Magnitude, u89.Shake)
+        end
+
+        GFXBlast.Play(u90, a1, v1)
+
+        v3 = BlastExtras.Begin()
+        BlastExtras.Sparks(u90, a1, v1, (math.clamp(math.floor(v1 * 1.2), 8, 30)))
+        BlastExtras.Flash(Magnitude, v1)
+
+        if v3 and v1 >= 6 then
+            BlastExtras.Scorch(u90, a1, v1)
+            BlastExtras.Dust(u90, a1, v1)
+        end
+
+        if Magnitude < 220 then
+            GameFeel.Kick((1 - Magnitude / 220) * v1 * 0.05)
+        end
+    end
+end
+
+function u89.Shake(a1) -- Line: 73; upvalues: GameFeel (val); types: a1: number
+    GameFeel.Kick(a1)
+end
+
+function u89.Init() -- Line: 77; upvalues: u90 (ref), ExplosionFX (val), explode (val)
+    u90 = workspace:FindFirstChild("ClientFX") or Instance.new("Folder")
+    u90.Name = "ClientFX"
+    u90.Parent = workspace
+
+    ExplosionFX.OnClientEvent:Connect(explode)
+end
+
+u89.Local = explode
+
+return u89

@@ -1,0 +1,83 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.EngineerConfig
+-- Decompile time: 0.81 ms
+
+return {
+    Grant = "Tech_Engineers",
+    Callsign = "SAPPER",
+    Order = {"Wire", "Claymore", "Charge"},
+    Label = {Wire = "WIRE", Claymore = "CLAYMORE", Sandbags = "SANDBAGS", Charge = "DEMOLISH"},
+    Hint = {
+        Wire = "Concertina line across the street: zombies crawl through at 35 % speed and bleed. Brutes tear it up.",
+        Claymore = "Directional mine, faces away from the squad: a horde walking into its 60 deg cone triggers it.",
+        Sandbags = "Sandbag position: your infantry inside it take half damage.",
+        Charge = "Click a building, then the side it should FALL to. Rigged -> hit DETONATE over it. The collapse draws the horde.",
+    },
+    Kit = {Wire = 4, Claymore = 6, Charge = 2},
+    Build = {Wire = 9, Claymore = 3, Sandbags = 12, Charge = 8},
+    Pose = {Wire = "Wire", Claymore = "Plant", Sandbags = "Dig", Charge = "Plant"},
+    Ring = {Wire = 26, Claymore = 7, Sandbags = 10, Charge = 14},
+    Color = {
+        Wire = Color3.fromRGB(205, 205, 200),
+        Claymore = Color3.fromRGB(140, 210, 90),
+        Sandbags = Color3.fromRGB(222, 196, 132),
+        Charge = Color3.fromRGB(255, 128, 60),
+    },
+    Range = 150,
+    Reach = 7,
+    WalkMax = 45,
+    Climb = 6,
+    Wire = {
+        Length = 26,
+        Depth = 4,
+        Slow = 0.35,
+        Bleed = 3,
+        Wear = 240,
+        BruteWear = 4,
+    },
+    Claymore = {
+        Arm = 2.5,
+        Trigger = 9,
+        Range = 26,
+        Arc = 60,
+        Damage = 320,
+        Edge = 0.45,
+    },
+    Sandbags = {Radius = 8, Mult = 0.5},
+    Demo = {
+        Fuse = 3,
+        Find = 18,
+        Radius = 26,
+        Damage = 500,
+        DangerClose = 16,
+        Friendly = 45,
+        Retreat = 45,
+    },
+    VO = {
+        Fuse = "Charges set! Hit DETONATE over the building when you are clear - %d-second fuse.",
+        Torn = "Brutes tore through our wire!",
+        NoKit = "We're out of %s, Commander.",
+        NoSite = "Can't build there, Commander - too far or up on a roof.",
+        NoBuilding = "Nothing to blow there, Commander. Point us at a building.",
+        Lost = "Can't reach the site - standing down.",
+        Cancel = "Copy, dropping the job.",
+        Start = {
+            Wire = {"Unrolling concertina - cover us!", "Wire team moving, keep 'em off our backs."},
+            Claymore = {"Setting a Claymore.", "Mine going in, stand by."},
+            Sandbags = {"Digging in - filling bags.", "Shovels out, building a position."},
+            Charge = {"Moving to the building - setting charges.", "Charges going on the load-bearing walls."},
+        },
+        Done = {
+            Wire = {
+                "Wire's down. Let 'em try crawling through that.",
+                "Concertina's up, they'll be slow as hell.",
+            },
+            Claymore = {"Claymore armed. Front toward enemy.", "Mine's live - nobody walk out there."},
+            Sandbags = {"Sandbag position ready. Get in the bags!", "Position built. Half the bites, Marines."},
+        },
+        Boom = {"Claymore! Took a bunch of 'em!", "Claymore went off - that thinned 'em out."},
+        Down = {
+            "Building's down! Every zombie in the city heard that.",
+            "Demolition complete. Here they come - to the rubble.",
+        },
+    },
+}

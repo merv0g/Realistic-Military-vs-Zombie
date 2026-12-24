@@ -1,0 +1,95 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.Story3HUD
+-- Decompile time: 2.52 ms
+
+local Players = game:GetService("Players")
+local GameState = game:GetService("ReplicatedStorage"):WaitForChild("GameState")
+
+return {
+    Init = function() -- Line: 11; upvalues: Players (val), GameState (val)
+        local ScreenGui = Instance.new("ScreenGui")
+        ScreenGui.Name = "Story3HUD"
+        ScreenGui.ResetOnSpawn = false
+        ScreenGui.DisplayOrder = 6
+        ScreenGui.Enabled = false
+        local Frame = Instance.new("Frame")
+        local v1 = Vector2.new(0.5, 0)
+        local v2 = UDim2.new(0.5, 0, 0, 96)
+        local v3 = UDim2.fromOffset(460, 54)
+        Frame.AnchorPoint = v1
+        Frame.Position = v2
+        Frame.Size = v3
+        Frame.BackgroundColor3 = (Color3.fromRGB(12, 16, 22))
+        Frame.BackgroundTransparency = 0.25
+        Frame.BorderSizePixel = 0
+        Frame.Parent = ScreenGui
+        local TextLabel = Instance.new("TextLabel")
+        v2 = UDim2.new(1, -16, 0, 24)
+        v3 = UDim2.fromOffset(8, 4)
+        TextLabel.Size = v2
+        TextLabel.Position = v3
+        TextLabel.BackgroundTransparency = 1
+        local GothamBold = Enum.Font.GothamBold
+        local v4 = Color3.fromRGB(255, 214, 120)
+        local Left = Enum.TextXAlignment.Left
+        TextLabel.Font = GothamBold
+        TextLabel.TextSize = 15
+        TextLabel.TextColor3 = v4
+        TextLabel.TextXAlignment = Left
+        TextLabel.Parent = Frame
+        local Frame_2 = Instance.new("Frame")
+        v3 = UDim2.new(1, -16, 0, 14)
+        v4 = UDim2.fromOffset(8, 32)
+        local v5 = Color3.fromRGB(40, 44, 50)
+        Frame_2.Size = v3
+        Frame_2.Position = v4
+        Frame_2.BackgroundColor3 = v5
+        Frame_2.BorderSizePixel = 0
+        Frame_2.Parent = Frame
+        local u75 = Instance.new("Frame")
+        v3 = UDim2.fromScale(1, 1)
+        v4 = Color3.fromRGB(90, 170, 255)
+        u75.Size = v3
+        u75.BackgroundColor3 = v4
+        u75.BorderSizePixel = 0
+        u75.Parent = Frame_2
+        local TextLabel_2 = Instance.new("TextLabel")
+        v4 = UDim2.fromScale(1, 1)
+        local GothamBold_2 = Enum.Font.GothamBold
+        TextLabel_2.Size = v4
+        TextLabel_2.BackgroundTransparency = 1
+        TextLabel_2.Font = GothamBold_2
+        TextLabel_2.TextSize = 11
+        TextLabel_2.TextColor3 = Color3.new(1, 1, 1)
+        TextLabel_2.Parent = Frame_2
+        ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+        local function refresh()
+            -- Line: 33
+            -- upvalues: ScreenGui (val), GameState (upval), Players (upval), TextLabel (val), u75 (val)
+            -- upvalues: TextLabel_2 (val)
+            local v1 = false
+
+            if GameState:GetAttribute("Story3") == true then
+                v1 = Players.LocalPlayer:GetAttribute("HubState") == "Deployed"
+            end
+
+            ScreenGui.Enabled = v1
+            TextLabel.Text = "STORY  //  " .. tostring((GameState:GetAttribute("Story3Text")) or "")
+            local v2 = tonumber((GameState:GetAttribute("Story3FOB"))) or 0
+            u75.Size = UDim2.fromScale(math.clamp(v2, 0, 100) / 100, 1)
+            local v3 = if not (v2 < 35) then
+                Color3.fromRGB(90, 170, 255)
+            else
+                Color3.fromRGB(220, 80, 70)
+            u75.BackgroundColor3 = v3
+            TextLabel_2.Text = if not (v2 < 0) then ("FOB LANCER  %d%%"):format(v2) else "FOB LANCER - OVERRUN"
+        end
+
+        for i, j in {"Story3", "Story3Text", "Story3FOB"} do
+            (GameState:GetAttributeChangedSignal(j)):Connect(refresh)
+        end
+
+        ;(Players.LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(refresh)
+        refresh()
+    end,
+}

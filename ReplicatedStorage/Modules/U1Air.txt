@@ -1,0 +1,230 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.U1Air
+-- Decompile time: 4.77 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u5 = {
+    Jets = {
+        EA18G = {
+            Key = "EA18G",
+            Variant = "EA18G",
+            Model = "FighterJet",
+            Name = "EA-18G GROWLER",
+            Callsign = "ZAPPER 1",
+            Spoken = "Zapper One",
+            Gun = "20MM",
+            Node = "NAVY_GROWLER",
+            Menu = "STORES %d  |  MISSILES %d  |  -  %d  |  M61A1 20MM %d  |  ALQ-249 JAMMING ON ORBIT",
+            Card = {"EA18G", "EA-18G GROWLER", "Jammer - Grid radars dark around its orbit", 0, 450},
+        },
+        F35A = {
+            Key = "F35A",
+            Variant = "F35A",
+            Model = "F35C",
+            Name = "F-35A LIGHTNING II",
+            Callsign = "PANTHER 1",
+            Spoken = "Panther One",
+            Gun = "25MM",
+            Node = "USAF_F35A",
+            Menu = "BAY BOMBS %d  |  MISSILES %d  |  -  %d  |  GAU-22 25MM %d  |  STEALTH",
+            Card = {"F35A", "F-35A LIGHTNING II", "Stealth strike - Grid locks at 35% range", 0, 540},
+        },
+    },
+    JetOrder = {"EA18G", "F35A"},
+}
+local u24 = {
+    Id = "SeadStrike",
+    Name = "OP. IRON KEY (SEAD STRIKE)",
+    Reward = 14,
+    Sead = true,
+    U1 = true,
+    Difficulty = "Hard",
+    Brief = "The Quarantine Grid runs off one command uplink. Land, push in and destroy the GRID C2 NODE in the deepest sector - every SAM, Patriot and sentry goes dark with it. Jam and HARM your way through the umbrella first.",
+}
+local u25 = {
+    Order = 3,
+    Op = "SeadStrike",
+    Name = "SEAD STRIKE",
+    Goal = "DESTROY THE GRID C2 NODE",
+    Desc = "A full Quarantine Grid guards its command uplink. Silence the umbrella (Growler, HARMs, artillery) and destroy the C2 node.",
+    Looks = {"City", "Suburb", "Port", "Village"},
+}
+local u31 = {}
+local u32 = {}
+
+function u5.On() -- Line: 35; upvalues: ReplicatedStorage (val)
+    if workspace:GetAttribute("ForceU1Air") == true then
+        return true
+    end
+
+    local LiveOps = ReplicatedStorage:FindFirstChild("LiveOps")
+    local v1 = false
+
+    if LiveOps ~= nil then
+        v1 = LiveOps:GetAttribute("Flags_U1Air") == true
+    end
+
+    return v1
+end
+
+local u34 = {}
+
+function u34.Division(a1) -- Line: 42
+    local Nodes
+    local v1 = {"NAVY_GROWLER", "USAF_F35A"}
+    local v2 = nil
+    local v3 = nil
+    local v4 = a1
+
+    for i, j in v1, v2, v3 do
+        Nodes = v4.Nodes and v4.Nodes[j]
+
+        if Nodes then
+            Nodes.Planned = nil
+        end
+    end
+end
+
+function u34.LandJets(a1) -- Line: 48; upvalues: u5 (val)
+    local Spec, v1, v2
+    local v3 = a1.Spec.A10C.Index - 1
+
+    for i, j in u5.JetOrder do
+        if not a1.Spec[j] then
+            v1 = u5.Jets[j]
+            table.insert(a1.Order, j)
+
+            Spec = a1.Spec
+            v2 = {
+                Index = v3 + #a1.Order,
+                Key = v1.Key,
+                Variant = v1.Variant,
+                Model = v1.Model,
+                Name = v1.Name,
+                Callsign = v1.Callsign,
+                Spoken = v1.Spoken,
+                Gun = v1.Gun,
+                Menu = v1.Menu,
+            }
+            Spec[j] = v2
+        end
+    end
+
+    a1.Count = #a1.Order
+end
+
+function u34.Envelope(a1) -- Line: 60
+    local EA18G = a1.EA18G or a1.FA18E
+    a1.EA18G = EA18G
+    local F35A = a1.F35A or a1.F35C
+    a1.F35A = F35A
+end
+
+function u34.AirDefense(a1) -- Line: 64
+    a1.MaxTier = math.max(a1.MaxTier or 3, 4)
+end
+
+function u34.Board(a1) -- Line: 67; upvalues: u25 (val)
+    local SeadStrike = a1.SeadStrike or u25
+    a1.SeadStrike = SeadStrike
+end
+
+function u34.Ops(a1) -- Line: 70; upvalues: u24 (val)
+    for i, j in a1 do
+        if j.Id == "SeadStrike" then
+            return
+        end
+    end
+
+    local v1 = nil
+
+    for k, n in a1 do
+        if n.Id == "RailYard" then
+            v1 = n
+        end
+    end
+
+    local v2 = table.clone(
+        v1 or {}
+    )
+
+    for m, i5 in u24 do
+        v2[m] = i5
+    end
+
+    table.insert(a1, v2)
+end
+
+local function run() -- Line: 80; upvalues: u5 (val), u31 (val), u32 (val), u34 (val)
+    local err, success
+
+    if not u5.On() then
+        return
+    end
+
+    for i, j in u31 do
+        if not u32[i] then
+            u32[i] = true
+            success, err = pcall(u34[i], j)
+
+            if not success then
+                warn("[U1Air] patch " .. i .. ": " .. tostring(err))
+            end
+        end
+    end
+end
+
+local u42 = false
+
+local function watch() -- Line: 92; upvalues: u42 (ref), run (val), ReplicatedStorage (val)
+    if u42 then
+        return
+    end
+
+    u42 = true
+    ;(workspace:GetAttributeChangedSignal("ForceU1Air")):Connect(run)
+
+    local function hook(a1) -- Line: 96; upvalues: run (upval); types: a1: userdata
+        (a1:GetAttributeChangedSignal("Flags_U1Air")):Connect(run)
+        run()
+    end
+
+    local LiveOps = ReplicatedStorage:FindFirstChild("LiveOps")
+
+    if LiveOps then
+        (LiveOps:GetAttributeChangedSignal("Flags_U1Air")):Connect(run)
+        run()
+    end
+
+    ReplicatedStorage.ChildAdded:Connect(function(a1) -- Line: 99; upvalues: run (upval)
+        if a1.Name == "LiveOps" then
+            (a1:GetAttributeChangedSignal("Flags_U1Air")):Connect(run)
+            run()
+        end
+    end)
+end
+
+function u5.Patch(a1, a2) -- Line: 102; upvalues: u34 (val), u31 (val), watch (val), run (val); types: a1: string
+    if u34[a1] and type(a2) == "table" then
+        u31[a1] = a2
+        watch()
+        run()
+    end
+end
+
+function u5.Cards() -- Line: 109; upvalues: u5 (val)
+    local v1 = {}
+
+    if u5.On() then
+        for i, j in u5.JetOrder do
+            table.insert(v1, u5.Jets[j].Card)
+        end
+    end
+
+    return v1
+end
+
+function u5.Applied(a1) -- Line: 115; upvalues: u32 (val); types: a1: string
+    return u32[a1] == true
+end
+
+return u5

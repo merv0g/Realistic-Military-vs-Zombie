@@ -1,0 +1,352 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CameraController
+-- Decompile time: 9.98 ms
+
+local Keybinds = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Keybinds"))
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local JetCamera = require(script.Parent:WaitForChild("JetCamera"))
+local CameraOrbit = require(script.Parent:WaitForChild("CameraOrbit"))
+local PlayBounds = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("PlayBounds"))
+local u57 = {Suspended = false}
+local u59 = "RTS"
+local u60 = nil
+local u61 = Vector3.new(0, 0, 0)
+local u62 = Vector3.new(0, 0, 0)
+local u63 = 0
+local u64 = 0
+local u65 = 70
+local u66 = 70
+local u67 = 0
+local u68 = 0
+local u69 = nil
+local u70 = 1
+local u72 = RaycastParams.new()
+u72.FilterType = Enum.RaycastFilterType.Exclude
+local u74 = false
+local u75 = 0
+local u76 = true
+local u77 = false
+
+local function beginBlend() -- Line: 51; upvalues: u69 (ref), u70 (ref)
+    u69 = workspace.CurrentCamera.CFrame
+    u70 = 0
+end
+
+local function keyDown(a1) -- Line: 56; upvalues: UserInputService (val)
+    return UserInputService:IsKeyDown(a1)
+end
+
+local function clampFocus(a1) -- Line: 57; upvalues: PlayBounds (val); types: a1: vector
+    local v1 = PlayBounds.Get()
+
+    if 1500 < a1.X then
+        return (Vector3.new(a1.X, 0, a1.Z))
+    end
+
+    return (Vector3.new(math.clamp(a1.X, if not (v1.Min.X <= -790) then v1.Min.X else -1350, (math.min(800, v1.Max.X))), 0, (math.clamp(a1.Z, math.max(-800, v1.Min.Y), (math.min(800, v1.Max.Y))))))
+end
+
+local function updateRTS(a1, a2)
+    -- Line: 61
+    -- upvalues: UserInputService (val), Keybinds (val), u63 (ref), u76 (ref), u77 (ref), u74 (ref), u75 (ref)
+    -- upvalues: u57 (val), u65 (ref), u61 (ref), clampFocus (val), CameraOrbit (val), u62 (ref), u64 (ref), u66 (ref)
+    -- types: a1: number, a2: userdata
+    local v1
+    local v2 = UserInputService:GetFocusedTextBox() ~= nil
+    local v3 = Vector3.new(0, 0, 0)
+
+    if not v2 then
+        if UserInputService:IsKeyDown((Keybinds.Key("Forward"))) then
+            v3 = v3 + Vector3.new(0, 0, -1)
+        end
+
+        if UserInputService:IsKeyDown((Keybinds.Key("Back"))) then
+            v3 = v3 + Vector3.new(0, 0, 1)
+        end
+
+        if UserInputService:IsKeyDown((Keybinds.Key("Left"))) then
+            v3 = v3 + Vector3.new(-1, 0, 0)
+        end
+
+        if UserInputService:IsKeyDown((Keybinds.Key("Right"))) then
+            v3 = v3 + Vector3.new(1, 0, 0)
+        end
+
+        if UserInputService:IsKeyDown((Keybinds.Key("RotateLeft"))) then
+            u63 = u63 + a1 * 1.7453292519943295
+        end
+
+        if UserInputService:IsKeyDown((Keybinds.Key("RotateRight"))) then
+            u63 = u63 - a1 * 1.7453292519943295
+        end
+    end
+
+    if u76 and u77 and not u74 and game.Players.LocalPlayer:GetAttribute("EdgePan") ~= false then
+        v2 = UserInputService:GetMouseLocation()
+        local ViewportSize = a2.ViewportSize
+
+        if v2.X <= 12 then
+            v3 = v3 + Vector3.new(-1, 0, 0)
+        end
+
+        local X = v2.X
+
+        if ViewportSize.X - 12 <= X then
+            v3 = v3 + Vector3.new(1, 0, 0)
+        end
+
+        if v2.Y <= 12 then
+            v3 = v3 + Vector3.new(0, 0, -1)
+        end
+
+        local Y = v2.Y
+
+        if ViewportSize.Y - 12 <= Y then
+            v3 = v3 + Vector3.new(0, 0, 1)
+        end
+    end
+
+    if u74 then
+        local MouseDelta = UserInputService:GetMouseDelta()
+        u75 = u75 + ((math.abs(MouseDelta.X)) + math.abs(MouseDelta.Y))
+
+        if not u57.DragLock then
+            u63 = u63
+                - MouseDelta.X * 0.006
+                    * (game.Players.LocalPlayer:GetAttribute("CamSens") or 1)
+        end
+    end
+
+    if 0 < v3.Magnitude then
+        v1 = (u65 * 0.9 + 30) * ((game.Players.LocalPlayer:GetAttribute("PanSpeed")) or 1)
+        local v4 = (CFrame.Angles(0, u63, 0)):VectorToWorldSpace(v3.Unit) * v1 * a1
+        u61 = clampFocus(u61 + v4)
+    end
+
+    u63 = u63 + CameraOrbit.Step(0.9599310885968813)
+    v3 = 1 - math.exp(a1 * -10)
+    u62 = u62:Lerp(u61, v3)
+    u64 = u64 + (u63 - u64) * v3
+    u66 = u66 + (u65 - u66) * v3
+    v3 = CameraOrbit.Pitch(0.9599310885968813)
+    v1 = u66 / math.sin(v3)
+
+    return (CFrame.new(u62)) * CFrame.fromEulerAnglesYXZ(-v3, u64, 0)
+        * CFrame.new(0, 0, v1)
+end
+
+local function updatePossessed(a1)
+    -- Line: 106
+    -- upvalues: u60 (ref), UserInputService (val), u67 (ref), u68 (ref), u72 (val)
+    -- types: a1: userdata
+    local PrimaryPart = u60 and u60.PrimaryPart
+
+    if not PrimaryPart then
+        return a1.CFrame
+    end
+
+    local MouseDelta = UserInputService:GetMouseDelta()
+    local v1 = 0.0011 * (game.Players.LocalPlayer:GetAttribute("CamSens") or 1)
+    u67 = u67 - MouseDelta.X * v1
+    u68 = math.clamp(u68 - MouseDelta.Y * v1, -1.2217304763960306, 1.0471975511965976)
+    v1 = CFrame.fromEulerAnglesYXZ(u68, u67, 0)
+    local v2 = PrimaryPart.Position + Vector3.new(0, u60:GetAttribute("CamPivot") or 1.5, 0)
+    local Position_2 = (CFrame.new(v2) * v1 * CFrame.new(u60:GetAttribute("CamOffset") or Vector3.new(2.25, 0.5, 8))).Position
+    local v3 = Position_2 - v2
+    local v4 = workspace:Raycast(v2, v3, u72)
+
+    if v4 then
+        Position_2 = v4.Position - v3.Unit * 0.5
+    end
+
+    return CFrame.new(Position_2) * v1
+end
+
+local function onRender(a1)
+    -- Line: 128
+    -- upvalues: u57 (val), u59 (ref), updateRTS (val), JetCamera (val), u60 (ref), updatePossessed (val), u70 (ref)
+    -- upvalues: u69 (ref), UserInputService (val), u74 (ref), CameraOrbit (val)
+    -- types: a1: number
+    if u57.Suspended then
+        return
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+    CurrentCamera.CameraType = Enum.CameraType.Scriptable
+    local v1 = if u59 ~= "RTS" then
+        if u59 ~= "Jet" then
+            updatePossessed(CurrentCamera)
+        else
+            JetCamera.Update(a1, CurrentCamera, u60)
+    else
+        updateRTS(a1, CurrentCamera)
+
+    if u70 < 1 and u69 then
+        u70 = math.min(1, u70 + a1 / 0.45)
+        local v2 = 1 - (1 - u70) ^ 3
+        v1 = u69:Lerp(v1, v2)
+    end
+
+    CurrentCamera.CFrame = v1
+
+    if u59 ~= "RTS" then
+        UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+        return
+    end
+
+    if u74 and not u57.DragLock then
+        UserInputService.MouseBehavior = Enum.MouseBehavior.LockCurrentPosition
+        return
+    end
+
+    if CameraOrbit.Held() then
+        UserInputService.MouseBehavior = Enum.MouseBehavior.LockCurrentPosition
+        return
+    end
+
+    UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+end
+
+function u57.WasRightDrag() -- Line: 154; upvalues: u75 (ref)
+    return u75 > 6
+end
+
+function u57.GetState() -- Line: 158; upvalues: u59 (ref)
+    return u59
+end
+
+function u57.GetLookYaw() -- Line: 163; upvalues: u67 (ref)
+    return u67
+end
+
+function u57.EnterPossessed(a1)
+    -- Line: 167
+    -- upvalues: u60 (ref), u72 (val), u59 (ref), u74 (ref), u67 (ref), u68 (ref), u69 (ref), u70 (ref)
+    -- types: a1: userdata
+    local v1
+    local PrimaryPart = a1.PrimaryPart
+
+    if not PrimaryPart then
+        return
+    end
+
+    u60 = a1
+    u72.FilterDescendantsInstances = {a1}
+    u59 = "Possessed"
+    u74 = false
+    _, v1 = PrimaryPart.CFrame:ToEulerAnglesYXZ()
+    u67 = v1
+    u68 = -0.17453292519943295
+    u69 = workspace.CurrentCamera.CFrame
+    u70 = 0
+end
+
+function u57.EnterJet(a1)
+    -- Line: 182
+    -- upvalues: u60 (ref), u59 (ref), u74 (ref), JetCamera (val), u69 (ref), u70 (ref)
+    -- types: a1: userdata
+    u60 = a1
+    u59 = "Jet"
+    u74 = false
+
+    JetCamera.Reset()
+
+    u69 = workspace.CurrentCamera.CFrame
+    u70 = 0
+end
+
+function u57.EnterRTS()
+    -- Line: 190
+    -- upvalues: u59 (ref), u60 (ref), u61 (ref), clampFocus (val), u62 (ref), JetCamera (val), u67 (ref), u63 (ref)
+    -- upvalues: u64 (ref), u69 (ref), u70 (ref)
+    if u59 == "RTS" then
+        return
+    end
+
+    local PrimaryPart = u60 and u60.PrimaryPart
+
+    if PrimaryPart then
+        u61 = clampFocus(PrimaryPart.Position)
+        u62 = u61
+    end
+
+    if u59 == "Jet" then
+        JetCamera.Restore(workspace.CurrentCamera)
+
+        u67 = 0
+    end
+
+    local v1 = u67
+    u63 = u67
+    u64 = v1
+    u60 = nil
+    u59 = "RTS"
+    u69 = workspace.CurrentCamera.CFrame
+    u70 = 0
+end
+
+function u57.SetFocus(a1, a2)
+    -- Line: 210
+    -- upvalues: u61 (ref), clampFocus (val), u65 (ref)
+    -- types: a1: vector, a2: number?
+    u61 = clampFocus(a1)
+    u65 = if not a2 then u65 else math.clamp(a2, 20, 260)
+end
+
+function u57.Init(a1)
+    -- Line: 215
+    -- upvalues: u61 (ref), u62 (ref), CameraOrbit (val), UserInputService (val), Keybinds (val), u59 (ref), u57 (val)
+    -- upvalues: u74 (ref), u75 (ref), u77 (ref), u65 (ref), u76 (ref), RunService (val), onRender (val)
+    -- types: a1: vector
+    u61 = Vector3.new(a1.X, 0, a1.Z)
+    u62 = u61
+
+    CameraOrbit.Init()
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 220
+        -- upvalues: Keybinds (upval), u59 (upval), u57 (upval), u74 (upval), u75 (upval)
+        if not a2 and Keybinds.Click(a1, 2) and u59 == "RTS" and not u57.Suspended then
+            u74 = true
+            u75 = 0
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1) -- Line: 226; upvalues: Keybinds (upval), u74 (upval)
+        if Keybinds.Click(a1, 2) then
+            u74 = false
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(a1, a2)
+        -- Line: 231
+        -- upvalues: u77 (upval), u59 (upval), u57 (upval), CameraOrbit (upval), u65 (upval)
+        if a1.UserInputType == Enum.UserInputType.MouseMovement then
+            u77 = true
+        end
+
+        if u59 == "RTS"
+            and not u57.Suspended
+            and a1.UserInputType == Enum.UserInputType.MouseWheel then
+            if not a2 or CameraOrbit.WheelThrough() then
+                u65 = math.clamp(u65 - a1.Position.Z * 8, 20, 260)
+            end
+        end
+    end)
+
+    UserInputService.WindowFocused:Connect(function() -- Line: 239; upvalues: u76 (upval)
+        u76 = true
+    end)
+
+    UserInputService.WindowFocusReleased:Connect(function()
+        -- Line: 240
+        -- upvalues: u76 (upval), u77 (upval), u74 (upval)
+        u76 = false
+        u77 = false
+        u74 = false
+    end)
+
+    RunService:BindToRenderStep("CommanderCamera", Enum.RenderPriority.Camera.Value + 1, onRender)
+end
+
+return u57

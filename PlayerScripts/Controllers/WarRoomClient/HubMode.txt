@@ -1,0 +1,236 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.HubMode
+-- Decompile time: 4.94 ms
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local UserInputService = game:GetService("UserInputService")
+local HoloMap = require(script.Parent:WaitForChild("HoloMap"))
+local u23 = {
+    MissionAssembling = true,
+    MPAlpha = true,
+    DevSandbox = true,
+    WarRoomHUD = true,
+    AfterActionReport = true,
+    WarRoomFade = true,
+    LoadingScreen = true,
+    FirstHints = true,
+    CinematicGui = true,
+    MissionCineGui = true,
+    CampaignCineGui = true,
+    UnitShowcaseGui = true,
+    PhotoModeGui = true,
+}
+local u24 = {
+    MilitaryHUD = true,
+    RTSSelectionGui = true,
+    CrosshairGui = true,
+    KillFeedback = true,
+    TutorialOverlay = true,
+    CallInUI = true,
+    ArtilleryAimUI = true,
+    NavalAimUI = true,
+    GunPanelUI = true,
+}
+local u25 = {"ResearchLab"}
+local u27 = {}
+local LocalPlayer = Players.LocalPlayer
+local u33 = LocalPlayer:WaitForChild("PlayerGui")
+local u34 = false
+local u35 = {}
+local u36 = {}
+local u37 = {}
+local u38 = nil
+local u39 = nil
+local u40 = nil
+
+function u27.HideGuis(a1)
+    -- Line: 26
+    -- upvalues: u33 (val), u23 (val), u35 (val), u24 (val), u37 (val)
+    -- types: a1: boolean
+    local Enabled, v1
+
+    if not a1 then
+        for i, j in u37 do
+            j:Disconnect()
+        end
+
+        table.clear(u37)
+
+        for k, n in u35 do
+            k.Enabled = n
+        end
+
+        table.clear(u35)
+
+        return
+    end
+
+    for m, i5 in u33:GetChildren() do
+        if i5:IsA("ScreenGui") and not u23[i5.Name] and u35[i5] == nil then
+            v1 = u35
+            Enabled = i5.Enabled or u24[i5.Name] == true
+            v1[i5] = Enabled
+            i5.Enabled = false
+
+            table.insert(
+                u37,
+                ((i5:GetPropertyChangedSignal("Enabled")):Connect(function()
+                    -- Line: 32
+                    -- upvalues: i5 (val), u35 (upval)
+                    if i5.Enabled and u35[i5] ~= nil then
+                        i5.Enabled = false
+                    end
+                end))
+            )
+        end
+    end
+end
+
+local function borrow(a1) -- Line: 43; upvalues: u33 (val), u25 (val), u36 (val), u40 (ref); types: a1: boolean
+    local MilitaryHUD = u33:FindFirstChild("MilitaryHUD")
+
+    if a1 and MilitaryHUD then
+        local v1
+
+        for i, j in u25 do
+            v1 = MilitaryHUD:FindFirstChild(j)
+
+            if v1 and v1:IsA("GuiObject") then
+                u36[v1] = MilitaryHUD
+                v1.Parent = u40
+            end
+        end
+
+        return
+    end
+
+    for k, n in u36 do
+        k.Parent = n
+    end
+
+    table.clear(u36)
+end
+
+local function subject() -- Line: 56; upvalues: LocalPlayer (val)
+    local CurrentCamera = workspace.CurrentCamera
+    local Character = LocalPlayer.Character
+        and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    local Character_2 = LocalPlayer.Character
+        and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+
+    if Character_2 and Character_2:IsA("BasePart") then
+        local LookVector = Character_2.CFrame.LookVector
+        CurrentCamera.CFrame = CFrame.lookAt(Character_2.Position - LookVector * 12 + Vector3.new(0, 4, 0), Character_2.Position + LookVector * 12)
+    end
+
+    CurrentCamera.CameraType = Enum.CameraType.Custom
+
+    if Character then
+        CurrentCamera.CameraSubject = Character
+    end
+end
+
+function u27.Active() -- Line: 68; upvalues: u34 (ref)
+    return u34
+end
+
+function u27.Set(a1)
+    -- Line: 70
+    -- upvalues: u34 (ref), u27 (val), borrow (val), u39 (ref), HoloMap (val), u40 (ref), Lighting (val)
+    -- upvalues: UserInputService (val), subject (val), u38 (ref)
+    -- types: a1: boolean
+    if a1 == u34 then
+        return
+    end
+
+    u34 = a1
+    u27.HideGuis(a1)
+    borrow(a1)
+
+    u39.Suspended = a1
+    HoloMap.SetActive(a1)
+
+    u40.Enabled = a1
+    local QuarantineGrade = Lighting:FindFirstChild("QuarantineGrade")
+
+    if QuarantineGrade then
+        QuarantineGrade.Enabled = not a1
+    end
+
+    if not a1 then
+        if u38 then
+            u38:Destroy()
+
+            u38 = nil
+        end
+
+        return
+    end
+
+    UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+    subject()
+
+    local ColorCorrectionEffect = Instance.new("ColorCorrectionEffect")
+    ColorCorrectionEffect.Name = "WarRoomGrade"
+    ColorCorrectionEffect.TintColor = Color3.fromRGB(220, 235, 255)
+    ColorCorrectionEffect.Contrast = 0.12
+    ColorCorrectionEffect.Saturation = -0.05
+    ColorCorrectionEffect.Parent = Lighting
+    u38 = ColorCorrectionEffect
+
+    HoloMap.Refresh()
+end
+
+function u27.Reveal(a1, a2)
+    -- Line: 98
+    -- upvalues: u33 (val), u35 (val), u27 (val), u34 (ref)
+    -- types: a1: string, a2: boolean
+    local v1 = u33:FindFirstChild(a1)
+
+    if not v1 then
+        return
+    end
+
+    if a2 and u35[v1] ~= nil then
+        u27._rv = u35[v1]
+        u35[v1] = nil
+        v1.Enabled = true
+
+        return
+    end
+
+    if not a2 and u34 and u35[v1] == nil and u27._rv ~= nil then
+        u35[v1] = u27._rv
+        u27._rv = nil
+        v1.Enabled = false
+    end
+end
+
+function u27.Init(a1, a2)
+    -- Line: 105
+    -- upvalues: u39 (ref), u40 (ref), u33 (val), u34 (ref), u35 (val), u23 (val), LocalPlayer (val), subject (val)
+    -- types: a2: userdata
+    u39 = a1
+    u40 = a2
+
+    u33.ChildAdded:Connect(function(a1) -- Line: 107; upvalues: u34 (upval), u35 (upval), u23 (upval)
+        if u34 then
+            if a1:IsA("ScreenGui") and not u23[a1.Name] then
+                u35[a1] = a1.Enabled
+                a1.Enabled = false
+            end
+        elseif next(u35) ~= nil and a1:IsA("ScreenGui") and not u23[a1.Name] then
+            u35[a1] = a1.Enabled
+            a1.Enabled = false
+        end
+    end)
+
+    LocalPlayer.CharacterAdded:Connect(function(a1) -- Line: 113; upvalues: u34 (upval), subject (upval)
+        if u34 then
+            a1:WaitForChild("Humanoid", 5)
+            subject()
+        end
+    end)
+end
+
+return u27

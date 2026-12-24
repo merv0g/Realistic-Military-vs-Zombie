@@ -1,0 +1,350 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GapSFX
+-- Decompile time: 8.79 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local u38 = {Strike = true, Piloted = true, Wing = true}
+local u39 = {Played = {}}
+local u41 = {}
+
+local function ready(a1, a2) -- Line: 22; upvalues: GamePause (val), u41 (val); types: a1: string, a2: number
+    local v1 = GamePause.Now()
+
+    if v1 - (u41[a1] or (-1 / 0)) < a2 then
+        return false
+    end
+
+    u41[a1] = v1
+
+    return true
+end
+
+local function at(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 29
+    -- upvalues: u39 (val), SoundController (val), GamePause (val)
+    -- types: a1: string, a2: vector, a3: number, a4: number, a5: number?, a6: number?, a7: number?
+    u39.Played[a1] = (u39.Played[a1] or 0) + 1
+    local u20 = SoundController.PlayAtPosition(a1, a2, a3, a4)
+
+    if u20 then
+        if a5 then
+            u20.PlaybackSpeed = u20.PlaybackSpeed * a5
+        end
+
+        if a6 then
+            u20.RollOffMaxDistance = math.max(u20.RollOffMaxDistance, a6)
+        end
+
+        if a7 then
+            GamePause.Delay(
+                a7,
+                function() -- Line: 35; upvalues: u20 (val)
+                    if u20.Parent then
+                        u20:Destroy()
+                    end
+                end
+            )
+        end
+    end
+end
+
+local function after(a1, a2) -- Line: 39; upvalues: GamePause (val); types: a1: number, a2: function
+    if a1 <= 0 then
+        a2()
+        return
+    end
+
+    GamePause.Delay(a1, a2)
+end
+
+function u39.OnCollapse(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
+    -- Line: 43
+    -- upvalues: GamePause (val), at (val), u39 (val), SoundController (val)
+    if typeof(a2) == "CFrame"
+        and typeof(a7) == "CFrame"
+        and type(a3) == "number"
+        and type(a6) == "number" then
+        local v1
+        local v2 = GamePause.ServerNow()
+        local u40 = a7 * Vector3.new(0, 0, -((if type(a10) ~= "number" then 0 else a10) / 2))
+        local v3 = a6 - v2
+
+        if not (v3 <= 0) then
+            GamePause.Delay(
+                v3,
+                function() -- Line: 47; upvalues: at (upval), a2 (val)
+                    at("CollapseRumble", a2.Position, 1, 0.04, nil, 2200, 18)
+                end
+            )
+        else
+            at("CollapseRumble", a2.Position, 1, 0.04, nil, 2200, 18)
+        end
+
+        v3 = a6 + a3 * 0.72 - v2
+
+        if not (v3 <= 0) then
+            GamePause.Delay(
+                v3,
+                function() -- Line: 48; upvalues: u40 (val), u39 (upval), SoundController (upval)
+                    u39.Played.CollapseCrash = (u39.Played.CollapseCrash or 0) + 1
+                    local v1 = SoundController.PlayAtPosition("CollapseCrash", u40, 1, 0.05)
+
+                    if v1 then
+                        v1.RollOffMaxDistance = math.max(v1.RollOffMaxDistance, 1800)
+                    end
+                end
+            )
+        else
+            u39.Played.CollapseCrash = (u39.Played.CollapseCrash or 0) + 1
+            v1 = SoundController.PlayAtPosition("CollapseCrash", u40, 1, 0.05)
+
+            if v1 then
+                v1.RollOffMaxDistance = math.max(v1.RollOffMaxDistance, 1800)
+            end
+        end
+
+        v3 = a6 + a3 - v2
+
+        if not (v3 <= 0) then
+            GamePause.Delay(
+                v3,
+                function() -- Line: 49; upvalues: u40 (val), u39 (upval), SoundController (upval)
+                    u39.Played.CollapseCrash = (u39.Played.CollapseCrash or 0) + 1
+                    local v1 = SoundController.PlayAtPosition("CollapseCrash", u40, 1.2, 0.04)
+
+                    if v1 then
+                        v1.PlaybackSpeed = v1.PlaybackSpeed * 0.72
+                        v1.RollOffMaxDistance = math.max(v1.RollOffMaxDistance, 2400)
+                    end
+
+                    u39.Played.CollapseDebris = (u39.Played.CollapseDebris or 0) + 1
+                    v1 = SoundController.PlayAtPosition("CollapseDebris", u40, 1, 0.05)
+
+                    if v1 then
+                        v1.RollOffMaxDistance = math.max(v1.RollOffMaxDistance, 1500)
+                    end
+                end
+            )
+            return
+        end
+
+        u39.Played.CollapseCrash = (u39.Played.CollapseCrash or 0) + 1
+        v1 = SoundController.PlayAtPosition("CollapseCrash", u40, 1.2, 0.04)
+
+        if v1 then
+            v1.PlaybackSpeed = v1.PlaybackSpeed * 0.72
+            v1.RollOffMaxDistance = math.max(v1.RollOffMaxDistance, 2400)
+        end
+
+        u39.Played.CollapseDebris = (u39.Played.CollapseDebris or 0) + 1
+        v1 = SoundController.PlayAtPosition("CollapseDebris", u40, 1, 0.05)
+
+        if not v1 then
+            return
+        end
+
+        v1.RollOffMaxDistance = math.max(v1.RollOffMaxDistance, 1500)
+    end
+end
+
+function u39.OnTracers(a1) -- Line: 55; upvalues: GamePause (val), u41 (val), u39 (val), SoundController (val)
+    local v1, v2, v3, v4, v5
+
+    if typeof(a1) ~= "table" then
+        return
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+
+    if not CurrentCamera then
+        return
+    end
+
+    local Position = CurrentCamera.CFrame.Position
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in a1, v6, v7 do
+        if typeof(j) == "table" then
+            v4 = j[1]
+            v5 = j[2]
+
+            if typeof(v4) == "Vector3" and typeof(v5) == "Vector3" then
+                v1 = v5 - v4
+                v5 = v1:Dot(v1)
+
+                if not (v5 < 1) then
+                    v2 = v4 + v1 * math.clamp((Position - v4):Dot(v1) / v5, 0, 1)
+
+                    if (v2 - Position).Magnitude <= 14 then
+                        v5 = GamePause.Now()
+
+                        if not (v5 - (u41.whiz or (-1 / 0)) < 0.3) then
+                            u41.whiz = v5
+                            v3 = true
+                        else
+                            v3 = false
+                        end
+
+                        if v3 then
+                            v3 = "BulletWhiz" .. math.random(3)
+                            u39.Played[v3] = (u39.Played[v3] or 0) + 1
+
+                            return
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+local u47 = {}
+
+local function watchJet(a1)
+    -- Line: 76
+    -- upvalues: u47 (val), GamePause (val), u41 (val), u39 (val), SoundController (val), u38 (val)
+    -- types: a1: userdata
+    if not u47[a1] and a1:IsA("Model") then
+        u47[a1] = true
+        local Attribute = a1:GetAttribute("JetState")
+
+        ;(a1:GetAttributeChangedSignal("JetState")):Connect(function()
+            -- Line: 80
+            -- upvalues: a1 (val), Attribute (ref), GamePause (upval), u41 (upval), u39 (upval), SoundController (upval)
+            -- upvalues: u38 (upval)
+            local v1 = a1:GetAttribute("JetState")
+            local v2 = Attribute
+            Attribute = v1
+            local PrimaryPart = a1.PrimaryPart
+
+            if PrimaryPart then
+                local v3
+                local v4 = GamePause.Now()
+
+                if not (v4 - (u41.cat or (-1 / 0)) < 1.5) then
+                    u41.cat = v4
+                    v3 = true
+                else
+                    v3 = false
+                end
+
+                if v3 then
+                    if v1 == "Trapped" then
+                        local Position = PrimaryPart.Position
+                        u39.Played.CatapultClank = (u39.Played.CatapultClank or 0) + 1
+                        v4 = SoundController.PlayAtPosition("CatapultClank", Position, 1.1, 0.06)
+
+                        if not v4 then
+                            return
+                        end
+
+                        v4.PlaybackSpeed = v4.PlaybackSpeed * 0.9
+
+                        return
+                    end
+
+                    if u38[v1] then
+                        if v2 == "Parked" or v2 == nil then
+                            local Position_2 = PrimaryPart.Position
+                            u39.Played.CatapultClank = (u39.Played.CatapultClank or 0) + 1
+                            v4 = SoundController.PlayAtPosition("CatapultClank", Position_2, 1.3, 0.05)
+
+                            if v4 then
+                                v4.PlaybackSpeed = v4.PlaybackSpeed * 0.55
+                            end
+                        end
+                    end
+                end
+            end
+        end)
+    end
+end
+
+local u49 = false
+
+function u39.Init()
+    -- Line: 94
+    -- upvalues: u49 (ref), ReplicatedStorage (val), u39 (val), CollectionService (val), watchJet (val)
+    -- upvalues: UserInputService (val), GamePause (val), u41 (val), SoundController (val)
+    if u49 then
+        return
+    end
+
+    u49 = true
+    local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+
+    ;(Remotes:WaitForChild("BuildingCollapse")).OnClientEvent:Connect(function(...) -- Line: 98; upvalues: u39 (upval)
+        pcall(u39.OnCollapse, ...)
+    end)
+
+    ;(Remotes:WaitForChild("BulletTracerEvent")).OnClientEvent:Connect(function(a1) -- Line: 99; upvalues: u39 (upval)
+        pcall(u39.OnTracers, a1)
+    end)
+
+    for i, j in CollectionService:GetTagged("FighterJet") do
+        watchJet(j)
+    end
+
+    ;(CollectionService:GetInstanceAddedSignal("FighterJet")):Connect(watchJet)
+
+    task.spawn(function()
+        -- Line: 104
+        -- upvalues: UserInputService (upval), GamePause (upval), u41 (upval), u39 (upval), SoundController (upval)
+        local SelectionController = require(script.Parent:WaitForChild("SelectionController"))
+        local u8 = ""
+
+        local function signature() -- Line: 107; upvalues: SelectionController (val)
+            local v1 = {}
+
+            for i, j in SelectionController.GetSelected() do
+                table.insert(v1, j.Name)
+            end
+
+            return table.concat(v1, "|")
+        end
+
+        UserInputService.InputEnded:Connect(function(a1)
+            -- Line: 112
+            -- upvalues: GamePause (upval), signature (val), u8 (ref), u41 (upval), u39 (upval), SoundController (upval)
+            -- types: a1: userdata
+            if a1.UserInputType ~= Enum.UserInputType.MouseButton1 then
+                return
+            end
+
+            GamePause.Delay(
+                0.06,
+                function()
+                    -- Line: 114
+                    -- upvalues: signature (upval), u8 (upval), GamePause (upval), u41 (upval), u39 (upval)
+                    -- upvalues: SoundController (upval)
+                    local v1 = signature()
+
+                    if v1 ~= u8 and v1 ~= "" then
+                        local v2
+                        local v3 = GamePause.Now()
+
+                        if not (v3 - (u41.select or (-1 / 0)) < 0.12) then
+                            u41.select = v3
+                            v2 = true
+                        else
+                            v2 = false
+                        end
+
+                        if v2 then
+                            u39.Played.Select = (u39.Played.Select or 0) + 1
+                            SoundController.PlayUI("Click", 0.35)
+                        end
+                    end
+
+                    u8 = v1
+                end
+            )
+        end)
+    end)
+end
+
+return u39

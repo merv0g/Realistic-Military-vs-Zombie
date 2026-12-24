@@ -1,0 +1,362 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView.Aerofleet
+-- Decompile time: 11.36 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local SellUnit = require(script.Parent.Parent:WaitForChild("SellUnit"))
+local AirBase = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("DivisionConfig")).AirBase
+local C = UI.C
+local u39 = {
+    Aero = {
+        {
+            id = "UH60",
+            name = "UH-60 BLACK HAWK",
+            model = "BlackHawk",
+            carries = "1 squad  -  or 1 ammo resupply drop",
+            note = "Medium transport. Flies troop drops and every ammo resupply crate.",
+        },
+        {
+            id = "UH1Y",
+            name = "UH-1Y VENOM",
+            model = "UH1Y",
+            carries = "1 squad  +  door-gun orbit",
+            note = "Armed utility helicopter: drops a squad, then circles with its door guns.",
+        },
+        {
+            id = "MV22",
+            name = "MV-22B OSPREY",
+            model = "MV22",
+            carries = "1 squad  -  twice helicopter speed",
+            note = "Tiltrotor: the fastest troop lift, back on call sooner.",
+        },
+        {
+            id = "CH47F",
+            name = "CH-47F CHINOOK",
+            model = "Chinook",
+            carries = "1 squad  -  or 1 light vehicle (sling load)  -  or a HEAVY ammo crate (Chinook Resupply)",
+            note = "Heavy lift: Humvee, supply truck, M777 or HIMARS under the belly.",
+        },
+        {
+            id = "MH6",
+            name = "MH-6 LITTLE BIRD",
+            model = "MH6",
+            carries = "Delta Force operators",
+            ready = "DELTA FORCE INSERTION",
+            note = "Flies the Delta team in, immune to air defences: AH-6 gun run + mini Discombobulator on the LZ.",
+        },
+        {
+            id = "HH60M",
+            name = "HH-60M DUSTOFF",
+            model = "HH60M",
+            carries = "3 combat medics (fast-rope)",
+            ready = "MEDIC CALL-IN",
+            note = "Medevac Black Hawk: hovers over your LZ and 3 medics fast-rope down. Max 5 in the fleet.",
+        },
+    },
+}
+u39.Base = {
+    {
+        id = "A10C",
+        name = "A-10C THUNDERBOLT II",
+        carries = "gun + rocket runs",
+        note = "Close air support along a line you draw.",
+    },
+    {
+        id = "F15E",
+        name = "F-15E STRIKE EAGLE",
+        carries = "precision bombs",
+        note = "Heavy strike on one target area.",
+    },
+    {
+        id = "F16CJ",
+        name = if game:GetService("Players").LocalPlayer:GetAttribute("ADRevealed") ~= true then
+            "CLASSIFIED"
+        else
+            "F-16CJ WILD WEASEL",
+        carries = if game:GetService("Players").LocalPlayer:GetAttribute("ADRevealed") ~= true then
+            "-"
+        else
+            "HARM missiles",
+        note = if game:GetService("Players").LocalPlayer:GetAttribute("ADRevealed") ~= true then
+            "Classified."
+        else
+            "Hunts down enemy air defence sites.",
+    },
+    {
+        id = "MQ9",
+        name = "MQ-9 REAPER",
+        carries = "Hellfire missiles",
+        note = "Loitering drone over the battlefield.",
+    },
+    {
+        id = "MH60D",
+        name = "MH-60 DISCOMBOBULATOR",
+        carries = "special weapon",
+        note = "Special-ops helicopter call-in.",
+    },
+    {
+        id = "AC130U",
+        name = "AC-130U SPOOKY",
+        carries = "25mm Gatling + 40mm + 105mm orbit",
+        note = if game:GetService("Players").LocalPlayer:GetAttribute("ADRevealed") ~= true then
+            "Gunship orbit."
+        else
+            "Gunship orbit; SAM sites can hit it.",
+    },
+    {
+        id = "AC130J",
+        name = "AC-130J GHOSTRIDER",
+        carries = "30mm + 105mm + Griffin + SDB orbit",
+        note = if game:GetService("Players").LocalPlayer:GetAttribute("ADRevealed") ~= true then
+            "Gunship orbit."
+        else
+            "Gunship orbit; SAM sites can hit it.",
+    },
+    {id = "B2", name = "B-2 SPIRIT", carries = "carpet bombs / MOAB", note = "Stealth bomber strike."},
+    {id = "B1B", name = "B-1B LANCER", carries = "bomb line", note = "Fast low bombing run."},
+    {
+        id = "B52",
+        name = "B-52H STRATOFORTRESS",
+        carries = "12 GBU-31 on call",
+        note = "Circles a kill box, bombs on demand.",
+    },
+}
+u39.Base = require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Release")).Strip(u39.Base)
+local u177 = {
+    Aero = {
+        "AEROFLEET  -  TRANSPORT HELICOPTERS",
+        "Each airframe flies ONE lift at a time: one squad, one vehicle or one ammo drop. More helicopters = more lifts at once. Build more in the factory.",
+    },
+    Base = {
+        "AIR BASE  -  LAND-BASED AIRCRAFT",
+        "These aircraft cannot fly from a carrier: they are stationed at an allied air base on land, nothing to equip. Each airframe flies a fixed number of sorties per operation (more airframes = more sorties); the ramp limits how many you can own - heavies take 2 spaces.",
+    },
+}
+local v1 = {}
+
+local function preview(a1, a2) -- Line: 49; upvalues: ReplicatedStorage (val); types: a1: userdata, a2: string
+    local v1 = ((ReplicatedStorage:WaitForChild("Assets")):WaitForChild("Vehicles")):FindFirstChild(a2)
+
+    if v1 and v1:IsA("Model") then
+        local v2 = v1:Clone()
+        local v3 = a1
+
+        for i, j in v2:GetDescendants() do
+            if j:IsA("LuaSourceContainer") or j:IsA("Sound") or j:IsA("ParticleEmitter") then
+                j:Destroy()
+            end
+        end
+
+        v2:PivotTo((CFrame.new()))
+
+        local BoundingBox, BoundingBox_2 = v2:GetBoundingBox()
+        v2.Parent = v3
+        v2 = Instance.new("Camera")
+        v2.FieldOfView = 30
+        v1 = BoundingBox_2.Magnitude * 1.05
+        v2.CFrame = CFrame.lookAt(BoundingBox.Position + Vector3.new(v1 * 0.78, v1 * 0.42, -v1 * 0.95), BoundingBox.Position)
+        v2.Parent = v3
+        v3.CurrentCamera = v2
+    end
+end
+
+function v1.New(a1, a2)
+    -- Line: 67
+    -- upvalues: u39 (val), UI (val), C (val), u177 (val), preview (val), SellUnit (val), AirBase (val)
+    -- types: a1: userdata, a2: string?
+    local Frame_2, Top, Top_2, UITextSizeConstraint, UITextSizeConstraint_2, UITextSizeConstraint_3,
+        UITextSizeConstraint_4, ViewportFrame, v1, v2, v3, v4, v5, v6, v7, v8
+    local u483 = u39[if a2 ~= "Base" then "Aero" else "Base"]
+    local u173 = v7 == "Base"
+    local u486 = UI.Frame(a1, if not u173 then "Aerofleet" else "AirBase", UDim2.fromOffset(980, 430), UDim2.new(0.5, -490, 1, -470), C.BG, 1)
+    u486.Visible = false
+    local u488 = UI.Label(u486, u177[v7][1], UDim2.new(1, 0, 0, 26), UDim2.new(), 20, C.Text, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+    u488.TextStrokeTransparency = 0.4
+    local v9 = UI.Label(u486, u177[v7][2], UDim2.new(1, -40, 0, 34), UDim2.fromOffset(20, 28), 13, C.Muted, Enum.TextXAlignment.Center)
+    v9.TextWrapped = true
+    v9.TextStrokeTransparency = 0.5
+    v9 = math.floor((980 - (#u483 - 1) * 12) / #u483)
+
+    local function fit(a1, a2) -- Line: 77; types: a1: userdata, a2: number
+        a1.TextScaled = true
+        a1.TextWrapped = true
+        local UITextSizeConstraint = Instance.new("UITextSizeConstraint")
+        UITextSizeConstraint.MaxTextSize = a2
+        UITextSizeConstraint.MinTextSize = 8
+        UITextSizeConstraint.Parent = a1
+
+        return a1
+    end
+
+    local u285 = {}
+    local v10 = nil
+    local v11 = nil
+
+    for i, j in u483, v10, v11 do
+        v1 = (i - 1) % 5
+        v2 = (i - 1) // 5
+        Frame_2 = UI.Frame
+        v5 = "Card_" .. j.id
+        v8 = if not u173 then
+            UDim2.fromOffset((i - 1) * (v9 + 12), 72)
+        else
+            UDim2.fromOffset(v1 * 198, 72 + v2 * 180)
+        v3 = Frame_2(u486, v5, if not u173 then UDim2.fromOffset(v9, 352) else UDim2.fromOffset(186, 170), v8, C.Panel, 0.12)
+
+        UI.Corner(v3, 10)
+
+        v2 = UI.Glass(v3, C.Line, 0.6)
+
+        if not u173 then
+            ViewportFrame = Instance.new("ViewportFrame")
+            v6 = UDim2.new(1, -16, 0, 120)
+            v8 = UDim2.fromOffset(8, 8)
+            ViewportFrame.Name = "Preview"
+            ViewportFrame.Size = v6
+            ViewportFrame.Position = v8
+            ViewportFrame.BackgroundColor3 = (Color3.fromRGB(20, 26, 32))
+            ViewportFrame.BackgroundTransparency = 0.2
+            v5 = Color3.fromRGB(150, 150, 150)
+            v6 = Color3.fromRGB(255, 244, 228)
+            ViewportFrame.Ambient = v5
+            ViewportFrame.LightColor = v6
+            ViewportFrame.LightDirection = Vector3.new(-0.4000000059604645, -1, -0.6000000238418579)
+            ViewportFrame.Parent = v3
+
+            UI.Corner(ViewportFrame, 8)
+            preview(ViewportFrame, j.model)
+
+            v4 = UI.Label(v3, "x0", UDim2.fromOffset(80, 34), UDim2.new(1, -90, 0, 92), 28, C.Amber, Enum.TextXAlignment.Right, Enum.Font.GothamBlack)
+            v4.TextStrokeTransparency = 0.3
+            v5 = UI.Label(v3, j.name, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 134), 16, C.Text, nil, Enum.Font.GothamBlack)
+            v5.TextScaled = true
+            v5.TextWrapped = true
+            UITextSizeConstraint = Instance.new("UITextSizeConstraint")
+            UITextSizeConstraint.MaxTextSize = 16
+            UITextSizeConstraint.MinTextSize = 8
+            UITextSizeConstraint.Parent = v5
+            v5 = UI.Label(v3, "CARRIES: " .. j.carries:upper(), UDim2.new(1, -20, 0, 50), UDim2.fromOffset(10, 160), 11, C.Good, nil, Enum.Font.GothamBold)
+            v5.TextScaled = true
+            v5.TextWrapped = true
+            UITextSizeConstraint_2 = Instance.new("UITextSizeConstraint")
+            UITextSizeConstraint_2.MaxTextSize = 11
+            UITextSizeConstraint_2.MinTextSize = 8
+            UITextSizeConstraint_2.Parent = v5
+            v5 = UI.Label(v3, j.note, UDim2.new(1, -20, 0, 60), UDim2.fromOffset(10, 214), 12, C.Muted)
+            v5.TextScaled = true
+            v5.TextWrapped = true
+            UITextSizeConstraint_3 = Instance.new("UITextSizeConstraint")
+            UITextSizeConstraint_3.MaxTextSize = 12
+            UITextSizeConstraint_3.MinTextSize = 8
+            UITextSizeConstraint_3.Parent = v5
+            Top_2 = Enum.TextYAlignment.Top
+            v5.TextWrapped = true
+            v5.TextYAlignment = Top_2
+            v5 = UI.Label(v3, "", UDim2.new(1, -20, 0, 54), UDim2.fromOffset(10, 284), 13, C.Text, nil, Enum.Font.GothamBold)
+            v5.TextScaled = true
+            v5.TextWrapped = true
+            UITextSizeConstraint_4 = Instance.new("UITextSizeConstraint")
+            UITextSizeConstraint_4.MaxTextSize = 13
+            UITextSizeConstraint_4.MinTextSize = 8
+            UITextSizeConstraint_4.Parent = v5
+            v5.TextWrapped = true
+            v6 = SellUnit.Button(v3, UDim2.fromOffset(120, 28), UDim2.new(1, -132, 0, 16))
+
+            v6.Activated:Connect(function() -- Line: 117; upvalues: SellUnit (upval), j (val)
+                SellUnit.Ask("Item", j.id, j.name, "Hangar")
+            end)
+
+            u285[j.id] = {
+                card = v3,
+                count = v4,
+                state = v5,
+                stroke = v2,
+                sell = v6,
+            }
+        else
+            v1 = UI.Label(v3, "x0", UDim2.fromOffset(60, 30), UDim2.new(1, -68, 0, 6), 24, C.Amber, Enum.TextXAlignment.Right, Enum.Font.GothamBlack)
+            v4 = UI.Label(v3, j.name, UDim2.new(1, -76, 0, 36), UDim2.fromOffset(10, 8), 13, C.Text, nil, Enum.Font.GothamBlack)
+            v4.TextWrapped = true
+
+            UI.Label(v3, j.carries:upper(), UDim2.new(1, -20, 0, 16), UDim2.fromOffset(10, 50), 11, C.Good, nil, Enum.Font.GothamBold)
+
+            v4 = UI.Label(v3, j.note, UDim2.new(1, -20, 0, 36), UDim2.fromOffset(10, 70), 11, C.Muted)
+            Top = Enum.TextYAlignment.Top
+            v4.TextWrapped = true
+            v4.TextYAlignment = Top
+            v4 = UI.Label(v3, "", UDim2.new(1, -20, 0, 50), UDim2.fromOffset(10, 112), 11, C.Text, nil, Enum.Font.GothamBold)
+            v4.TextWrapped = true
+            u285[j.id] = {card = v3, count = v1, state = v4, stroke = v2}
+        end
+    end
+
+    return {
+        Show = function(a1) -- Line: 122; upvalues: u486 (val); types: a1: boolean
+            u486.Visible = a1
+        end,
+        Refresh = function(a1)
+            -- Line: 123
+            -- upvalues: u173 (val), u483 (val), AirBase (upval), u488 (val), u177 (upval), u285 (val), C (upval)
+            -- upvalues: SellUnit (upval)
+            -- types: a1: table
+            local Amber, Good, count, sell, state_2, v1, v2, v3
+            local v4 = 0
+            local v5 = 0
+
+            if u173 then
+                for i, j in u483 do
+                    v5 = v5 + (a1[j.id] or 0) * (AirBase.Ramp[j.id] or 1)
+                end
+
+                u488.Text = ("%s     RAMP %d / %d"):format(u177.Base[1], v5, AirBase.Slots)
+            end
+
+            local v6 = nil
+            local v7 = nil
+
+            for k, n in u483, v6, v7 do
+                v2 = a1[n.id] or 0
+                v3 = u285[n.id]
+                v4 = v4 + v2
+                v3.count.Text = "x" .. v2
+                count = v3.count
+                Amber = if not (v2 > 0) then C.Grey else C.Amber
+                count.TextColor3 = Amber
+                v3.state.Text = if v2 <= 0 then
+                    "NONE OWNED  -  research it, then build it in the factory"
+                else
+                    if u173 then
+                        ("x%d = %d SORTIE%s PER OPERATION%s"):format(v2, v2 * (AirBase.Sorties[n.id] or 1), if v2 * (AirBase.Sorties[n.id] or 1) ~= 1 then "S" else "", if not (1 < (AirBase.Ramp[n.id] or 1)) then "" else "  (2 ramp spaces each)")
+                    else
+                        if not n.ready then
+                            ("%d READY  -  %d LIFT%s AT ONCE"):format(v2, v2, if v2 ~= 1 then "S" else "")
+                        else
+                            ("%d READY  -  %s"):format(v2, n.ready)
+                state_2 = v3.state
+                Good = if not (v2 > 0) then C.Muted else C.Good
+                state_2.TextColor3 = Good
+                v3.card.BackgroundTransparency = if not (v2 > 0) then 0.4 else 0.12
+
+                if v3.sell then
+                    v5 = SellUnit.Price("Item", n.id)
+                    sell = v3.sell
+                    v1 = false
+
+                    if v2 > 0 then
+                        v1 = v5 ~= nil
+                    end
+
+                    sell.Visible = v1
+
+                    if v5 then
+                        v3.sell.Text = SellUnit.Label(v5)
+                    end
+                end
+            end
+
+            return v4
+        end,
+    }
+end
+
+return v1

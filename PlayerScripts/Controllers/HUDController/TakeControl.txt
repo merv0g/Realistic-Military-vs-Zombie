@@ -1,0 +1,135 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.TakeControl
+-- Decompile time: 3.92 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Keybinds = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("Keybinds"))
+
+return {
+    Init = function(a1, a2)
+        -- Line: 13
+        -- upvalues: ReplicatedStorage (val), Keybinds (val), RunService (val)
+        -- types: a2: userdata
+        local Parent = script.Parent.Parent
+        local u5 = nil
+        local u6 = nil
+        local u7 = nil
+
+        task.spawn(function()
+            -- Line: 17
+            -- upvalues: u5 (ref), Parent (val), u6 (ref), u7 (ref), ReplicatedStorage (upval)
+            u5 = require(Parent:WaitForChild("SelectionController"))
+            u6 = require(Parent:WaitForChild("CameraController"))
+            u7 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("PossessUnitRequest")
+        end)
+
+        local u28 = a1.MakePanel(a2, "TakeControlBar", UDim2.fromOffset(300, 46), UDim2.new(0.5, 0, 1, -196), Vector2.new(0.5, 1))
+        u28.Visible = false
+        local u48 = a1.MakeButton(u28, "", UDim2.new(1, -8, 1, -8), UDim2.fromOffset(4, 4), Color3.fromRGB(30, 74, 38))
+        u48.Name = "TakeControl"
+        u48.TextSize = 17
+        u48.Text = ("[ TAKE CONTROL (%s) ]"):format((Keybinds.Short("Possess")))
+
+        local function target() -- Line: 30; upvalues: u5 (ref), u6 (ref)
+            if u5 and u6 and u6.GetState() == "RTS" then
+                local v1 = u5.GetFirst()
+                local LocalPlayer = game:GetService("Players").LocalPlayer
+
+                if LocalPlayer:GetAttribute("TutorialStage") ~= "RadioCall"
+                    and LocalPlayer:GetAttribute("InCinematic") ~= true then
+                    if v1 and v1:GetAttribute("CinematicHold") == true then
+                        return nil
+                    end
+
+                    if v1 and v1.Parent then
+                        if v1:GetAttribute("ConfigKey") ~= "HMGTeam" then
+                            return v1
+                        end
+
+                        if v1:GetAttribute("Gun") == "M134" and v1:GetAttribute("HMGState") == "Ready" then
+                            return v1
+                        end
+
+                        return nil
+                    end
+
+                    return nil
+                end
+
+                return nil
+            end
+
+            return nil
+        end
+
+        local function place() -- Line: 44; upvalues: a2 (val), u28 (val)
+            local Offset, Offset_2
+            local v1 = -196
+
+            for i, j in a2:GetChildren() do
+                if j ~= u28
+                    and j:IsA("GuiObject")
+                    and j.Visible
+                    and string.sub(j.Name, -4) == "Card"
+                    and j.AnchorPoint.Y == 1
+                    and j.Position.Y.Scale == 1 then
+                    Offset = j.Size.Y.Offset
+                    Offset_2 = j.Position.Y.Offset
+
+                    if -196 - Offset < Offset_2 and j.Position.Y.Offset - Offset < -196 then
+                        v1 = math.min(v1, j.Position.Y.Offset - Offset - 36)
+                    end
+                end
+            end
+
+            if u28.Position.Y.Offset ~= v1 then
+                u28.Position = UDim2.new(0.5, 0, 1, v1)
+            end
+        end
+
+        local u61 = 0
+
+        RunService.Heartbeat:Connect(function(a1)
+            -- Line: 56
+            -- upvalues: u61 (ref), target (val), u28 (val), place (val), u48 (val), Keybinds (upval)
+            u61 = u61 + a1
+
+            if u61 < 0.2 then
+                return
+            end
+
+            u61 = 0
+            local v1 = target()
+            u28.Visible = v1 ~= nil
+
+            if v1 then
+                place()
+            end
+
+            u48.Text = (if not v1 then if not v1 then "[ TAKE CONTROL (%s) ]" else if v1:GetAttribute("ConfigKey") ~= "MortarTeam" then "[ TAKE CONTROL (%s) ]" else "[ FIRE CONTROL (%s) ]" else if v1:GetAttribute("UnitType") ~= "MQ9" then if not v1 then "[ TAKE CONTROL (%s) ]" else if v1:GetAttribute("ConfigKey") ~= "MortarTeam" then "[ TAKE CONTROL (%s) ]" else "[ FIRE CONTROL (%s) ]" else "[ SENSOR VIEW (%s) ]"):format((Keybinds.Short("Possess")))
+        end)
+
+        u48.Activated:Connect(function() -- Line: 67; upvalues: target (val), Parent (val), u7 (ref)
+            local v1 = target()
+
+            if v1 and v1:GetAttribute("UnitType") == "MQ9" then
+                require(Parent:WaitForChild("ReaperView")).Open()
+                return
+            end
+
+            if v1 and v1:GetAttribute("ConfigKey") == "MortarTeam" then
+                require(Parent:WaitForChild("MortarAim")).Toggle()
+                return
+            end
+
+            if v1 and v1:GetAttribute("Gun") == "M134" then
+                require(Parent:WaitForChild("M134Gunner")).Toggle(v1)
+                return
+            end
+
+            if v1 and u7 then
+                u7:FireServer(v1)
+            end
+        end)
+    end,
+}

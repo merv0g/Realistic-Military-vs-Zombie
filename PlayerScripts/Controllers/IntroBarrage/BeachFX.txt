@@ -1,0 +1,383 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroBarrage.BeachFX
+-- Decompile time: 12.13 ms
+
+local v1
+local RunService = game:GetService("RunService")
+local Debris = game:GetService("Debris")
+local v2 = {}
+local fromRGB = Color3.fromRGB
+local new = NumberSequence.new
+local new_2 = NumberSequenceKeypoint.new
+local u14 = {}
+local v3 = fromRGB(150, 146, 136)
+local v4 = fromRGB(196, 176, 132)
+local v5 = fromRGB(122, 104, 80)
+local v6 = fromRGB(70, 68, 66)
+u14[1] = v3
+u14[2] = v4
+u14[3] = v5
+u14[4] = v6
+u14[5] = fromRGB(176, 170, 158)
+local u40 = {}
+local u41 = nil
+
+local function fx() -- Line: 23
+    return workspace:FindFirstChild("ClientFX") or workspace
+end
+
+local u44 = RaycastParams.new()
+u44.FilterType = Enum.RaycastFilterType.Include
+
+local function groundY(a1, a2) -- Line: 26; upvalues: u44 (val); types: a1: number, a2: number
+    local Map = workspace:FindFirstChild("Map")
+    u44.FilterDescendantsInstances = if not Map then
+        {workspace.Terrain}
+    else
+        {Map, workspace.Terrain}
+    local v1 = workspace:Raycast(Vector3.new(a1, 60, a2), Vector3.new(0, -120, 0), u44)
+
+    if v1 then
+        return v1.Position.Y
+    end
+
+    if a1 < -802 then
+        return -4
+    end
+
+    return 0.2
+end
+
+local function holder(a1) -- Line: 33; types: a1: vector
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Transparency = 1
+    Part.Size = Vector3.new(1, 1, 1)
+    Part.Position = a1
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    Part.Parent = ClientFX
+
+    return Part
+end
+
+local function emitter(a1, a2) -- Line: 41; types: a1: userdata, a2: table
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+
+    for i, j in a2 do
+        ParticleEmitter[i] = j
+    end
+
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+local function step() -- Line: 48; upvalues: u40 (val), Debris (val), groundY (val), u41 (ref)
+    local Position, Rotation, Trail, v1, v2, v3
+    local v4 = os.clock()
+    local v5 = {}
+    local v6 = {}
+
+    for i = #u40, 1, -1 do
+        v1 = u40[i]
+        v2 = v4 - v1.t0
+
+        if v1.life < v2 then
+            if v1.p.Parent then
+                for j, k in v1.p:GetChildren() do
+                    if k:IsA("ParticleEmitter") or k:IsA("Trail") then
+                        k.Enabled = false
+                    end
+                end
+
+                Debris:AddItem(v1.p, if v1.kind ~= "dust" then 1.6 else 4)
+            end
+
+            table.remove(u40, i)
+        elseif v1.p.Parent then
+            v2 = math.min(v4 - (v1.last or v1.t0), 0.05)
+            v1.last = v4
+            Position = v1.p.Position
+
+            if v1.kind == "dust" then
+                v1.v = v1.v * (1 - v2 * 0.6)
+                Position = Position + v1.v * v2
+            elseif v1.landed then
+                v3 = v4 - v1.landed
+
+                if v1.life - 2.2 < v3 then
+                    Position = Position - Vector3.new(0, v2 * 0.8, 0)
+                end
+            else
+                v1.v = v1.v + Vector3.new(0, v2 * -120, 0)
+                Position = Position + v1.v * v2
+                v3 = (groundY(Position.X, Position.Z)) + v1.p.Size.Y / 2
+
+                if Position.Y <= v3 then
+                    Position = Vector3.new(Position.X, v3, Position.Z)
+                    v1.landed = v4
+                    Trail = v1.p:FindFirstChildOfClass("Trail")
+
+                    if Trail then
+                        Trail.Enabled = false
+                    end
+                end
+            end
+
+            Rotation = if not v1.landed then
+                v1.p.CFrame.Rotation
+                    * CFrame.Angles(v1.spin.X * v2, v1.spin.Y * v2, v1.spin.Z * v2)
+            else
+                v1.p.CFrame.Rotation
+            table.insert(v5, v1.p)
+            table.insert(v6, (CFrame.new(Position)) * Rotation)
+        else
+            if v1.p.Parent then
+                for n, m in v1.p:GetChildren() do
+                    if m:IsA("ParticleEmitter") or m:IsA("Trail") then
+                        m.Enabled = false
+                    end
+                end
+
+                Debris:AddItem(v1.p, if v1.kind ~= "dust" then 1.6 else 4)
+            end
+
+            table.remove(u40, i)
+        end
+    end
+
+    if #v5 > 0 then
+        workspace:BulkMoveTo(v5, v6, Enum.BulkMoveMode.FireCFrameChanged)
+    end
+
+    if #u40 == 0 and u41 then
+        u41:Disconnect()
+
+        u41 = nil
+    end
+end
+
+local function add(a1) -- Line: 84; upvalues: u40 (val), u41 (ref), RunService (val), step (val); types: a1: table
+    table.insert(u40, a1)
+
+    if not u41 then
+        u41 = RunService.RenderStepped:Connect(step)
+    end
+end
+
+local function dustWall(a1, a2)
+    -- Line: 89
+    -- upvalues: fromRGB (val), new (val), new_2 (val), u40 (val), u41 (ref), RunService (val), step (val)
+    -- types: a1: vector, a2: number
+    local ClientFX, ParticleEmitter, v1, v2, v3
+    local v4, v5 = a2, a1
+
+    for i = 0, 5 do
+        v1 = i * 3.141592653589793 / 3 + math.random() * 0.4
+        v2 = Vector3.new(math.cos(v1), 0, (math.sin(v1)))
+        v3 = v5 + v2 * (v4 * 0.35) + Vector3.new(0, 3, 0)
+        v1 = Instance.new("Part")
+        v1.Anchored = true
+        v1.CanCollide = false
+        v1.CanQuery = false
+        v1.CanTouch = false
+        v1.Transparency = 1
+        v1.Size = Vector3.new(1, 1, 1)
+        v1.Position = v3
+        ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+        v1.Parent = ClientFX
+        v3 = {
+            Texture = "rbxasset://textures/particles/smoke_main.dds",
+            Rate = 38,
+            Acceleration = Vector3.new(0, 1.2000000476837158, 0),
+            Drag = 1.2,
+            LightInfluence = 0.9,
+            Lifetime = NumberRange.new(2.2, 3.4),
+            Speed = NumberRange.new(3, 7),
+            SpreadAngle = Vector2.new(50, 20),
+            Color = ColorSequence.new(fromRGB(206, 186, 146), fromRGB(150, 136, 112)),
+            Size = new({new_2(0, 7), new_2(0.4, 16), (new_2(1, 24))}),
+            Transparency = new({new_2(0, 0.25), new_2(0.6, 0.55), (new_2(1, 1))}),
+            Rotation = NumberRange.new(0, 360),
+            RotSpeed = NumberRange.new(-20, 20),
+        }
+        ParticleEmitter = Instance.new("ParticleEmitter")
+
+        for j, k in v3 do
+            ParticleEmitter[j] = k
+        end
+
+        ParticleEmitter.Parent = v1
+        table.insert(
+            u40,
+            {
+                spin = Vector3.new(0, 0, 0),
+                life = 2.1,
+                kind = "dust",
+                p = v1,
+                v = v2 * (30 + math.random() * 10),
+                t0 = os.clock(),
+            }
+        )
+
+        if not u41 then
+            u41 = RunService.RenderStepped:Connect(step)
+        end
+    end
+end
+
+local function debris(a1)
+    -- Line: 103
+    -- upvalues: u14 (val), fromRGB (val), new (val), u40 (val), u41 (ref), RunService (val), step (val)
+    -- types: a1: vector
+    local Attachment, ClientFX, Part, Trail, v1, v2, v3, v4, v5
+
+    for i = 1, 18 do
+        v2 = 0.5 + math.random() ^ 2 * 1.9
+        Part = Instance.new("Part")
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.Size = Vector3.new(v2, v2 * (0.5 + math.random() * 0.6), v2 * (0.6 + (math.random()) * 0.7))
+        Part.Color = u14[math.random(1, #u14)]
+        Part.Material = if not (math.random() < 0.5) then
+            Enum.Material.Sand
+        else
+            Enum.Material.Concrete
+        Part.CFrame = (CFrame.new(v6 + Vector3.new(0, 2, 0)))
+            * CFrame.Angles(math.random() * 6, math.random() * 6, 0)
+
+        if math.random() < 0.35 then
+            v3 = Instance.new("Attachment")
+            Attachment = Instance.new("Attachment")
+            v4 = Vector3.new(0, v2 * 0.3, 0)
+            v5 = Vector3.new(0, -v2 * 0.3, 0)
+            v3.Position = v4
+            Attachment.Position = v5
+            v3.Parent = Part
+            Attachment.Parent = Part
+            Trail = Instance.new("Trail")
+            Trail.Attachment0 = v3
+            Trail.Attachment1 = Attachment
+            Trail.Lifetime = 0.9
+            Trail.Color = ColorSequence.new(fromRGB(60, 56, 52), fromRGB(120, 116, 110))
+            v5 = new(0.3, 1)
+            v1 = new(1, 3)
+            Trail.Transparency = v5
+            Trail.WidthScale = v1
+            Trail.Parent = Part
+        end
+
+        ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+        Part.Parent = ClientFX
+        v2 = math.random() * 2 * 3.141592653589793
+
+        table.insert(
+            u40,
+            {
+                kind = "chunk",
+                p = Part,
+                v = (Vector3.new(math.cos(v2), 0, (math.sin(v2))))
+                    * (25 + math.random() * 50)
+                    + Vector3.new(0, 45 + math.random() * 60, 0),
+                spin = Vector3.new(math.random() * 10 - 5, math.random() * 10 - 5, (math.random()) * 10 - 5),
+                t0 = os.clock(),
+                life = 55 + math.random() * 10,
+            }
+        )
+
+        if not u41 then
+            u41 = RunService.RenderStepped:Connect(step)
+        end
+    end
+end
+
+local function column(a1)
+    -- Line: 130
+    -- upvalues: groundY (val), fromRGB (val), new (val), new_2 (val), Debris (val)
+    -- types: a1: vector
+    local v1 = Vector3.new(a1.X, groundY(a1.X, a1.Z) + 1.5, a1.Z)
+    local u13 = Instance.new("Part")
+    u13.Anchored = true
+    u13.CanCollide = false
+    u13.CanQuery = false
+    u13.CanTouch = false
+    u13.Transparency = 1
+    u13.Size = Vector3.new(1, 1, 1)
+    u13.Position = v1
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    u13.Parent = ClientFX
+    local v2 = {
+        Texture = "rbxasset://textures/particles/smoke_main.dds",
+        Rate = 9,
+        Acceleration = Vector3.new(3.5, 1.5, 2),
+        Drag = 0.25,
+        LightInfluence = 0.8,
+        Lifetime = NumberRange.new(7, 10),
+        Speed = NumberRange.new(11, 17),
+        EmissionDirection = Enum.NormalId.Top,
+        SpreadAngle = Vector2.new(10, 10),
+        Color = ColorSequence.new(fromRGB(34, 32, 30), fromRGB(96, 92, 88)),
+        Size = new({new_2(0, 7), new_2(0.5, 22), (new_2(1, 36))}),
+        Transparency = new({new_2(0, 0.15), new_2(0.7, 0.55), (new_2(1, 1))}),
+        Rotation = NumberRange.new(0, 360),
+        RotSpeed = NumberRange.new(-12, 12),
+    }
+    local u95 = Instance.new("ParticleEmitter")
+
+    for i, j in v2 do
+        u95[i] = j
+    end
+
+    u95.Parent = u13
+    local v3 = {
+        Texture = "rbxasset://textures/particles/fire_main.dds",
+        Rate = 30,
+        LightEmission = 1,
+        Lifetime = NumberRange.new(0.35, 0.7),
+        Speed = NumberRange.new(2, 6),
+        EmissionDirection = Enum.NormalId.Top,
+        SpreadAngle = Vector2.new(35, 35),
+        Color = ColorSequence.new(fromRGB(255, 214, 140), fromRGB(255, 92, 30)),
+        Size = new({new_2(0, 4.5), (new_2(1, 1))}),
+        Transparency = new(0.1, 1),
+    }
+    local u152 = Instance.new("ParticleEmitter")
+
+    for k, n in v3 do
+        u152[k] = n
+    end
+
+    u152.Parent = u13
+    local PointLight = Instance.new("PointLight")
+    PointLight.Color = (fromRGB(255, 130, 60))
+    PointLight.Range = 22
+    PointLight.Brightness = 2.2
+    PointLight.Parent = u13
+
+    task.delay(
+        70,
+        function() -- Line: 144; upvalues: u95 (val), u152 (val), PointLight (val), Debris (upval), u13 (val)
+            u95.Enabled = false
+            u152.Enabled = false
+            PointLight.Enabled = false
+
+            Debris:AddItem(u13, 11)
+        end
+    )
+end
+
+function v2.Impact(a1, a2)
+    -- Line: 150
+    -- upvalues: dustWall (val), debris (val), column (val)
+    -- types: a1: vector, a2: number
+    pcall(dustWall, a1, a2)
+    pcall(debris, a1)
+    pcall(column, a1)
+    pcall((require((script.Parent:WaitForChild("Spectacle")))).Geyser, a1, a2)
+end
+
+return v2

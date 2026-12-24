@@ -1,0 +1,42 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.BombBallistics
+-- Decompile time: 1.31 ms
+
+local u0 = {GRAVITY = 120}
+
+function u0.Position(a1, a2, a3) -- Line: 13; upvalues: u0 (val); types: a1: vector, a2: vector, a3: number
+    return a1 + a2 * a3 + Vector3.new(0, -0.5 * u0.GRAVITY * a3 * a3, 0)
+end
+
+function u0.Velocity(a1, a2) -- Line: 17; upvalues: u0 (val); types: a1: vector, a2: number
+    return a1 + Vector3.new(0, -u0.GRAVITY * a2, 0)
+end
+
+function u0.FallTime(a1) -- Line: 22; upvalues: u0 (val); types: a1: number
+    return (math.sqrt(math.max(a1, 0) * 2 / u0.GRAVITY))
+end
+
+function u0.Predict(a1, a2, a3) -- Line: 27; upvalues: u0 (val); types: a1: vector, a2: vector, a3: userdata
+    local v1, v2
+    local v3 = a1
+    local v4 = 0
+
+    while v4 < 8 do
+        v4 = v4 + 0.08
+        v1 = u0.Position(a1, a2, v4)
+        v2 = workspace:Raycast(v3, v1 - v3, a3)
+
+        if v2 then
+            return v2.Position
+        end
+
+        if v1.Y < -20 then
+            return nil
+        end
+
+        v3 = v1
+    end
+
+    return nil
+end
+
+return u0

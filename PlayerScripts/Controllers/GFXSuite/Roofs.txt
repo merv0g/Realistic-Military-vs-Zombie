@@ -1,0 +1,718 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXSuite.Roofs
+-- Decompile time: 23.61 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u10 = {City = true, Port = true, Default = true}
+local v1 = {}
+local u12 = nil
+local LocalPlayer = Players.LocalPlayer
+local u14 = nil
+local u15 = {}
+local u17 = RaycastParams.new()
+u17.FilterType = Enum.RaycastFilterType.Include
+
+local function part(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 24
+    -- types: a1: userdata, a2: vector, a3: userdata, a4: CFrame, a6: boolean?
+    local Part = Instance.new("Part")
+    local v1 = a6 == true
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = v1
+    Part.Size = a2
+    Part.CFrame = a3
+    Part.Color = a4
+    Part.Material = a5
+
+    if a7 then
+        Part.Shape = a7
+    end
+
+    Part.Parent = a1
+
+    return Part
+end
+
+local function shade(a1, a2) -- Line: 33; types: a1: CFrame, a2: number
+    return Color3.new(math.clamp(a1.R * a2, 0, 1), math.clamp(a1.G * a2, 0, 1), (math.clamp(a1.B * a2, 0, 1)))
+end
+
+local function free(a1, a2, a3, a4)
+    -- Line: 38
+    -- upvalues: u17 (val)
+    -- types: a1: userdata, a2: userdata, a3: number, a4: number
+    local v1 = a2 * CFrame.new(a3, 0, a4)
+    local v2 = workspace:Raycast(v1.Position + Vector3.new(0, 30, 0), Vector3.new(0, -34, 0), u17)
+    local v3 = false
+
+    if v2 ~= nil then
+        v3 = v2.Instance == a1
+    end
+
+    return v3
+end
+
+local function dress(a1, a2)
+    -- Line: 44
+    -- upvalues: u17 (val), u14 (ref), u15 (val)
+    -- types: a1: userdata, a2: boolean
+    local X = a1.Size.X
+    local Y = a1.Size.Y
+    local Z = a1.Size.Z
+    local u610 = a1.CFrame * CFrame.new(0, Y / 2, 0)
+    local v1 = u610 * CFrame.new(0, 0, 0)
+    local _workspace = workspace
+    local v2 = v1.Position + Vector3.new(0, 30, 0)
+    local v3 = u17
+    local v4 = _workspace:Raycast(v2, Vector3.new(0, -34, 0), v3)
+    local v5 = false
+
+    if v4 ~= nil then
+        v5 = v4.Instance == a1
+    end
+
+    if not v5 then
+        return
+    end
+
+    local u612 = Random.new((math.floor(a1.Position.X * 7 + a1.Position.Z * 13)))
+    local Folder = Instance.new("Folder")
+    Folder.Name = "Roof"
+    local Color = a1.Color
+    local v6 = 0.7
+    v2 = u612:NextNumber(0.9, 1.6)
+    local v7 = Color3.new(math.clamp(Color.R * 0.82, 0, 1), math.clamp(Color.G * 0.82, 0, 1), (math.clamp(Color.B * 0.82, 0, 1)))
+    v3 = Vector3.new(X, v2, v6)
+    local v8 = u610 * CFrame.new(0, v2 / 2, -Z / 2 + 0.35)
+    local Material = a1.Material
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = true
+    Part.Size = v3
+    Part.CFrame = v8
+    Part.Color = v7
+    Part.Material = Material
+    Part.Parent = Folder
+    v3 = Vector3.new(X, v2, v6)
+    v8 = u610 * CFrame.new(0, v2 / 2, Z / 2 - 0.35)
+    local Material_2 = a1.Material
+    local Part_2 = Instance.new("Part")
+    Part_2.Anchored = true
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CanTouch = false
+    Part_2.CastShadow = true
+    Part_2.Size = v3
+    Part_2.CFrame = v8
+    Part_2.Color = v7
+    Part_2.Material = Material_2
+    Part_2.Parent = Folder
+    v3 = Vector3.new(v6, v2, Z - 1.4)
+    v8 = u610 * CFrame.new(-X / 2 + 0.35, v2 / 2, 0)
+    local Material_3 = a1.Material
+    local Part_3 = Instance.new("Part")
+    Part_3.Anchored = true
+    Part_3.CanCollide = false
+    Part_3.CanQuery = false
+    Part_3.CanTouch = false
+    Part_3.CastShadow = true
+    Part_3.Size = v3
+    Part_3.CFrame = v8
+    Part_3.Color = v7
+    Part_3.Material = Material_3
+    Part_3.Parent = Folder
+    v3 = Vector3.new(v6, v2, Z - 1.4)
+    v8 = u610 * CFrame.new(X / 2 - 0.35, v2 / 2, 0)
+    local Material_4 = a1.Material
+    local Part_4 = Instance.new("Part")
+    Part_4.Anchored = true
+    Part_4.CanCollide = false
+    Part_4.CanQuery = false
+    Part_4.CanTouch = false
+    Part_4.CastShadow = true
+    Part_4.Size = v3
+    Part_4.CFrame = v8
+    Part_4.Color = v7
+    Part_4.Material = Material_4
+    Part_4.Parent = Folder
+    v3 = {
+        Color3.fromRGB(58, 58, 60),
+        Color3.fromRGB(74, 72, 68),
+        Color3.fromRGB(88, 86, 80),
+        (Color3.fromRGB(64, 66, 70)),
+    }
+    v7 = v3[u612:NextInteger(1, 4)]
+    v3 = Vector3.new(X - 1.4, 0.08, Z - 1.4)
+    v8 = u610 * CFrame.new(0, 0.04, 0)
+    local Slate = if not ((u612:NextNumber()) < 0.5) then
+        Enum.Material.Concrete
+    else
+        Enum.Material.Slate
+    v2 = Instance.new("Part")
+    v2.Anchored = true
+    v2.CanCollide = false
+    v2.CanQuery = false
+    v2.CanTouch = false
+    v2.CastShadow = false
+    v2.Size = v3
+    v2.CFrame = v8
+    v2.Color = v7
+    v2.Material = Slate
+    v2.Parent = Folder
+
+    if not a2 then
+        local Cylinder, Cylinder_2, DiamondPlate, Fabric, Metal, Metal_3, Metal_5, Metal_6, Part_10, Part_14, Part_15,
+            Part_16, Part_5, Part_6, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18
+        local u230 = X / 2 - 0.7 - 2.5
+        local u234 = Z / 2 - 0.7 - 2.5
+
+        local function spot(a1_2, a2)
+            -- Line: 63
+            -- upvalues: u612 (val), u230 (val), u234 (val), a1 (val), u610 (val), u17 (upval)
+            -- types: a1_2: number, a2: number
+            local _workspace, v1, v2, v3, v4, v5, v6, v7
+            local v8, v9 = a1_2, a2
+
+            for i = 1, 6 do
+                v5 = u612:NextNumber(-u230 + v8 / 2, u230 - v8 / 2)
+                v6 = u612:NextNumber(-u234 + v9 / 2, u234 - v9 / 2)
+                v1 = u610 * CFrame.new(v5, 0, v6)
+                _workspace = workspace
+                v3 = v1.Position + Vector3.new(0, 30, 0)
+                v4 = u17
+                v2 = _workspace:Raycast(v3, Vector3.new(0, -34, 0), v4)
+                v7 = false
+
+                if v2 ~= nil then
+                    v7 = v2.Instance == a1
+                end
+
+                if v7 then
+                    return v5, v6
+                end
+            end
+
+            return nil, nil
+        end
+
+        local v19 = Color3.fromRGB(168, 170, 168)
+        local v20 = u612:NextInteger(1, if not (900 < X * Z) then 2 else 3)
+
+        for i = 1, v20 do
+            v11 = u612:NextNumber(3, 5)
+            v12 = u612:NextNumber(2.5, 4)
+            v13, v14 = spot(v11, v12)
+
+            if v13 and v14 then
+                v15 = u610 * CFrame.new(v13, 1, v14)
+                    * CFrame.Angles(0, u612:NextInteger(0, 1) * 3.141592653589793 / 2, 0)
+                v16 = Vector3.new(v11, 2, v12)
+                v18 = u612:NextNumber(0.8, 1)
+                v17 = Color3.new(math.clamp(v19.R * v18, 0, 1), math.clamp(v19.G * v18, 0, 1), (math.clamp(v19.B * v18, 0, 1)))
+                DiamondPlate = Enum.Material.DiamondPlate
+                Part_5 = Instance.new("Part")
+                Part_5.Anchored = true
+                Part_5.CanCollide = false
+                Part_5.CanQuery = false
+                Part_5.CanTouch = false
+                Part_5.CastShadow = true
+                Part_5.Size = v16
+                Part_5.CFrame = v15
+                Part_5.Color = v17
+                Part_5.Material = DiamondPlate
+                Part_5.Parent = Folder
+                v16 = Vector3.new(0.15, v12 * 0.7, v12 * 0.7)
+                v17 = v15 * CFrame.new(0, 1.05, 0) * CFrame.Angles(0, 0, 1.5707963267948966)
+                v18 = Color3.fromRGB(40, 42, 44)
+                Metal = Enum.Material.Metal
+                Cylinder = Enum.PartType.Cylinder
+                Part_6 = Instance.new("Part")
+                Part_6.Anchored = true
+                Part_6.CanCollide = false
+                Part_6.CanQuery = false
+                Part_6.CanTouch = false
+                Part_6.CastShadow = false
+                Part_6.Size = v16
+                Part_6.CFrame = v17
+                Part_6.Color = v18
+                Part_6.Material = Metal
+
+                if Cylinder then
+                    Part_6.Shape = Cylinder
+                end
+
+                Part_6.Parent = Folder
+            end
+        end
+
+        if 380 < X * Z then
+            v20 = u612:NextNumber(5, 7)
+            v9 = u612:NextNumber(5, 7)
+            v10 = u612:NextNumber(4, 6)
+            v11, v12 = spot(v20, v9)
+
+            if v11 and v12 then
+                v19 = u610 * CFrame.new(v11, v10 / 2, v12)
+                v13 = Vector3.new(v20, v10, v9)
+                v14 = Color3.new(math.clamp(Color.R * 0.92, 0, 1), math.clamp(Color.G * 0.92, 0, 1), (math.clamp(Color.B * 0.92, 0, 1)))
+                local Material_5 = a1.Material
+                local Part_7 = Instance.new("Part")
+                Part_7.Anchored = true
+                Part_7.CanCollide = false
+                Part_7.CanQuery = false
+                Part_7.CanTouch = false
+                Part_7.CastShadow = true
+                Part_7.Size = v13
+                Part_7.CFrame = v19
+                Part_7.Color = v14
+                Part_7.Material = Material_5
+                Part_7.Parent = Folder
+                v13 = v19 * CFrame.new(0, -v10 / 2 + 1.7, -v9 / 2 - 0.05)
+                v14 = Color3.fromRGB(38, 36, 34)
+                local Metal_2 = Enum.Material.Metal
+                local Part_8 = Instance.new("Part")
+                Part_8.Anchored = true
+                Part_8.CanCollide = false
+                Part_8.CanQuery = false
+                Part_8.CanTouch = false
+                Part_8.CastShadow = false
+                Part_8.Size = Vector3.new(2.200000047683716, 3.4000000953674316, 0.10000000149011612)
+                Part_8.CFrame = v13
+                Part_8.Color = v14
+                Part_8.Material = Metal_2
+                Part_8.Parent = Folder
+                v13 = Vector3.new(v20 + 0.4, 0.3, v9 + 0.4)
+                v14 = v19 * CFrame.new(0, v10 / 2 + 0.15, 0)
+                local Slate_2 = Enum.Material.Slate
+                local Part_9 = Instance.new("Part")
+                Part_9.Anchored = true
+                Part_9.CanCollide = false
+                Part_9.CanQuery = false
+                Part_9.CanTouch = false
+                Part_9.CastShadow = false
+                Part_9.Size = v13
+                Part_9.CFrame = v14
+                Part_9.Color = v7
+                Part_9.Material = Slate_2
+                Part_9.Parent = Folder
+            end
+        end
+
+        for j = 1, (u612:NextInteger(1, 3)) do
+            v11, v12 = spot(1, 1)
+
+            if v11 and v12 then
+                v13 = u612:NextNumber(1.2, 2.6)
+                v14 = Vector3.new(v13, 0.7, 0.7)
+                v15 = u610 * CFrame.new(v11, v13 / 2, v12)
+                    * CFrame.Angles(0, 0, 1.5707963267948966)
+                v16 = Color3.fromRGB(120, 118, 112)
+                Metal_3 = Enum.Material.Metal
+                Cylinder_2 = Enum.PartType.Cylinder
+                Part_10 = Instance.new("Part")
+                Part_10.Anchored = true
+                Part_10.CanCollide = false
+                Part_10.CanQuery = false
+                Part_10.CanTouch = false
+                Part_10.CastShadow = false
+                Part_10.Size = v14
+                Part_10.CFrame = v15
+                Part_10.Color = v16
+                Part_10.Material = Metal_3
+
+                if Cylinder_2 then
+                    Part_10.Shape = Cylinder_2
+                end
+
+                Part_10.Parent = Folder
+            end
+        end
+
+        v20 = u612:NextNumber()
+
+        if not (v20 < 0.3) then
+            if v20 < 0.5 then
+                v9, v10 = spot(1, 1)
+
+                if v9 and v10 then
+                    v11 = u612:NextNumber(8, 16)
+                    v12 = Vector3.new(0.35, v11, 0.35)
+                    v13 = u610 * CFrame.new(v9, v11 / 2, v10)
+                    v14 = Color3.fromRGB(90, 92, 94)
+                    Metal_5 = Enum.Material.Metal
+                    Part_14 = Instance.new("Part")
+                    Part_14.Anchored = true
+                    Part_14.CanCollide = false
+                    Part_14.CanQuery = false
+                    Part_14.CanTouch = false
+                    Part_14.CastShadow = true
+                    Part_14.Size = v12
+                    Part_14.CFrame = v13
+                    Part_14.Color = v14
+                    Part_14.Material = Metal_5
+                    Part_14.Parent = Folder
+                    v12 = u610 * CFrame.new(v9, v11 * 0.8, v10)
+                    v13 = Color3.fromRGB(90, 92, 94)
+                    Metal_6 = Enum.Material.Metal
+                    Part_15 = Instance.new("Part")
+                    Part_15.Anchored = true
+                    Part_15.CanCollide = false
+                    Part_15.CanQuery = false
+                    Part_15.CanTouch = false
+                    Part_15.CastShadow = false
+                    Part_15.Size = Vector3.new(2.4000000953674316, 0.15000000596046448, 0.15000000596046448)
+                    Part_15.CFrame = v12
+                    Part_15.Color = v13
+                    Part_15.Material = Metal_6
+                    Part_15.Parent = Folder
+                end
+            elseif v20 < 0.62 then
+                v9, v10 = spot(7, 7)
+
+                if v9 and v10 then
+                    for k = 0, 6 do
+                        v14 = k / 7 * 3.141592653589793 * 2
+                        v15 = u610
+                            * CFrame.new(v9 + math.cos(v14) * 2.8, 0.45, v10 + math.sin(v14) * 2.8)
+                            * CFrame.Angles(0, -v14 + 1.5707963267948966, 0)
+                        v16 = Color3.fromRGB(150, 132, 98)
+                        Fabric = Enum.Material.Fabric
+                        Part_16 = Instance.new("Part")
+                        Part_16.Anchored = true
+                        Part_16.CanCollide = false
+                        Part_16.CanQuery = false
+                        Part_16.CanTouch = false
+                        Part_16.CastShadow = true
+                        Part_16.Size = Vector3.new(2.200000047683716, 0.8999999761581421, 1.100000023841858)
+                        Part_16.CFrame = v15
+                        Part_16.Color = v16
+                        Part_16.Material = Fabric
+                        Part_16.Parent = Folder
+                    end
+                end
+            end
+        elseif Y > 30 then
+            v9, v10 = spot(6, 6)
+
+            if v9 and v10 then
+                v11 = u610 * CFrame.new(v9, 0.8, v10)
+                v12 = Color3.fromRGB(60, 52, 44)
+                local Wood = Enum.Material.Wood
+                local Part_11 = Instance.new("Part")
+                Part_11.Anchored = true
+                Part_11.CanCollide = false
+                Part_11.CanQuery = false
+                Part_11.CanTouch = false
+                Part_11.CastShadow = true
+                Part_11.Size = Vector3.new(5.5, 1.600000023841858, 5.5)
+                Part_11.CFrame = v11
+                Part_11.Color = v12
+                Part_11.Material = Wood
+                Part_11.Parent = Folder
+                v11 = u610 * CFrame.new(v9, 4.4, v10)
+                    * CFrame.Angles(0, 0, 1.5707963267948966)
+                v12 = Color3.fromRGB(104, 82, 60)
+                local WoodPlanks = Enum.Material.WoodPlanks
+                local Cylinder_3 = Enum.PartType.Cylinder
+                local Part_12 = Instance.new("Part")
+                Part_12.Anchored = true
+                Part_12.CanCollide = false
+                Part_12.CanQuery = false
+                Part_12.CanTouch = false
+                Part_12.CastShadow = true
+                Part_12.Size = Vector3.new(5, 5.599999904632568, 5.599999904632568)
+                Part_12.CFrame = v11
+                Part_12.Color = v12
+                Part_12.Material = WoodPlanks
+
+                if Cylinder_3 then
+                    Part_12.Shape = Cylinder_3
+                end
+
+                Part_12.Parent = Folder
+                v11 = u610 * CFrame.new(v9, 7.35, v10)
+                    * CFrame.Angles(0, 0, 1.5707963267948966)
+                v12 = Color3.fromRGB(70, 62, 54)
+                local Metal_4 = Enum.Material.Metal
+                local Cylinder_4 = Enum.PartType.Cylinder
+                local Part_13 = Instance.new("Part")
+                Part_13.Anchored = true
+                Part_13.CanCollide = false
+                Part_13.CanQuery = false
+                Part_13.CanTouch = false
+                Part_13.CastShadow = false
+                Part_13.Size = Vector3.new(0.4000000059604645, 6, 6)
+                Part_13.CFrame = v11
+                Part_13.Color = v12
+                Part_13.Material = Metal_4
+
+                if Cylinder_4 then
+                    Part_13.Shape = Cylinder_4
+                end
+
+                Part_13.Parent = Folder
+            end
+        elseif v20 < 0.5 then
+            v9, v10 = spot(1, 1)
+
+            if v9 and v10 then
+                v11 = u612:NextNumber(8, 16)
+                v12 = Vector3.new(0.35, v11, 0.35)
+                v13 = u610 * CFrame.new(v9, v11 / 2, v10)
+                v14 = Color3.fromRGB(90, 92, 94)
+                Metal_5 = Enum.Material.Metal
+                Part_14 = Instance.new("Part")
+                Part_14.Anchored = true
+                Part_14.CanCollide = false
+                Part_14.CanQuery = false
+                Part_14.CanTouch = false
+                Part_14.CastShadow = true
+                Part_14.Size = v12
+                Part_14.CFrame = v13
+                Part_14.Color = v14
+                Part_14.Material = Metal_5
+                Part_14.Parent = Folder
+                v12 = u610 * CFrame.new(v9, v11 * 0.8, v10)
+                v13 = Color3.fromRGB(90, 92, 94)
+                Metal_6 = Enum.Material.Metal
+                Part_15 = Instance.new("Part")
+                Part_15.Anchored = true
+                Part_15.CanCollide = false
+                Part_15.CanQuery = false
+                Part_15.CanTouch = false
+                Part_15.CastShadow = false
+                Part_15.Size = Vector3.new(2.4000000953674316, 0.15000000596046448, 0.15000000596046448)
+                Part_15.CFrame = v12
+                Part_15.Color = v13
+                Part_15.Material = Metal_6
+                Part_15.Parent = Folder
+            end
+        elseif v20 < 0.62 then
+            v9, v10 = spot(7, 7)
+
+            if v9 and v10 then
+                for n = 0, 6 do
+                    v14 = n / 7 * 3.141592653589793 * 2
+                    v15 = u610
+                        * CFrame.new(v9 + math.cos(v14) * 2.8, 0.45, v10 + math.sin(v14) * 2.8)
+                        * CFrame.Angles(0, -v14 + 1.5707963267948966, 0)
+                    v16 = Color3.fromRGB(150, 132, 98)
+                    Fabric = Enum.Material.Fabric
+                    Part_16 = Instance.new("Part")
+                    Part_16.Anchored = true
+                    Part_16.CanCollide = false
+                    Part_16.CanQuery = false
+                    Part_16.CanTouch = false
+                    Part_16.CastShadow = true
+                    Part_16.Size = Vector3.new(2.200000047683716, 0.8999999761581421, 1.100000023841858)
+                    Part_16.CFrame = v15
+                    Part_16.Color = v16
+                    Part_16.Material = Fabric
+                    Part_16.Parent = Folder
+                end
+            end
+        end
+    end
+
+    Folder.Parent = u14
+    u15[a1] = {f = Folder, cf = a1.CFrame, size = a1.Size}
+end
+
+local function candidates() -- Line: 126
+    local v1 = {}
+    local Map = workspace:FindFirstChild("Map")
+    local Environment = Map
+        and Map:FindFirstChild("Environment") and Map.Environment:FindFirstChild("Procedural")
+
+    if not Environment then
+        return v1
+    end
+
+    for i, j in Environment:GetChildren() do
+        for k, n in j:GetChildren() do
+            if n.Name == "Building"
+                and n:IsA("BasePart")
+                and 0.999 < (math.abs(n.CFrame.UpVector.Y))
+                and 14 <= n.Size.X
+                and 14 <= n.Size.Z
+                and 12 <= n.Size.Y
+                and n:GetAttribute("BuildingState") ~= "Destroyed" then
+                table.insert(v1, n)
+            end
+        end
+    end
+
+    return v1
+end
+
+local function clear() -- Line: 142; upvalues: u14 (ref), u15 (val)
+    if u14 then
+        u14:Destroy()
+    end
+
+    u14 = nil
+    table.clear(u15)
+end
+
+local function theme() -- Line: 148; upvalues: ReplicatedStorage (val)
+    local GameState = ReplicatedStorage:FindFirstChild("GameState")
+    return GameState and GameState:GetAttribute("MissionMapTheme") or "Default"
+end
+
+local function build()
+    -- Line: 153
+    -- upvalues: u14 (ref), u15 (val), LocalPlayer (ref), u12 (ref), u10 (val), ReplicatedStorage (val)
+    -- upvalues: candidates (val), u17 (val), dress (val)
+    if u14 then
+        u14:Destroy()
+    end
+
+    u14 = nil
+    table.clear(u15)
+
+    if LocalPlayer and LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+        return
+    end
+
+    if not u12.Off() then
+        local v1 = u10
+        local GameState = ReplicatedStorage:FindFirstChild("GameState")
+        local v2 = GameState and GameState:GetAttribute("MissionMapTheme") or "Default"
+
+        if v1[v2] then
+            local err, success
+            local Folder = Instance.new("Folder")
+            Folder.Name = "GFXRoofs"
+            Folder.Parent = workspace
+            v1 = candidates()
+            u17.FilterDescendantsInstances = {(workspace:FindFirstChild("Map"))}
+            v2 = u12.Low()
+            local v3 = nil
+            local v4 = nil
+
+            for i, j in v1, v3, v4 do
+                success, err = pcall(dress, j, v2)
+
+                if not success then
+                    warn("[GFXRoofs] " .. tostring(err))
+                end
+
+                if i % 20 == 0 then
+                    task.wait()
+
+                    if Folder ~= Folder then
+                        return
+                    end
+                end
+            end
+        end
+    end
+end
+
+local function sync() -- Line: 174; upvalues: u15 (val)
+    local v1 = nil
+    local v2 = nil
+
+    for i, j in u15, v1, v2 do
+        if not i.Parent
+            or i:GetAttribute("BuildingState") == "Destroyed"
+            or i.Size ~= j.size
+            or 0.05 < (i.Position - j.cf.Position).Magnitude
+            or (i.CFrame.UpVector:Dot(j.cf.UpVector)) < 0.9999 then
+            j.f:Destroy()
+
+            u15[i] = nil
+        end
+    end
+end
+
+function v1.Preview(a1) -- Line: 183; upvalues: u12 (ref), LocalPlayer (ref), build (val), u14 (ref)
+    u12 = a1
+    LocalPlayer = nil
+
+    build()
+
+    return u14
+end
+
+function v1.Count() -- Line: 190; upvalues: u14 (ref)
+    local v1 = 0
+
+    if u14 then
+        for i, j in u14:GetDescendants() do
+            if j:IsA("BasePart") then
+                v1 = v1 + 1
+            end
+        end
+    end
+
+    return v1
+end
+
+function v1.Init(a1)
+    -- Line: 196
+    -- upvalues: u12 (ref), ReplicatedStorage (val), LocalPlayer (ref), u14 (ref), u15 (val), build (val), sync (val)
+    u12 = a1
+    local u1 = ""
+    local u2 = false
+
+    local function refresh()
+        -- Line: 199
+        -- upvalues: u2 (ref), ReplicatedStorage (upval), LocalPlayer (upval), u12 (upval), u1 (ref), u14 (upval)
+        -- upvalues: u15 (upval), build (upval)
+        if u2 then
+            return
+        end
+
+        u2 = true
+        local GameState = ReplicatedStorage:FindFirstChild("GameState")
+        local v1 = tostring((LocalPlayer:GetAttribute("HubState")))
+        local v2 = tostring(GameState and GameState:GetAttribute("MissionMapSeed"))
+        local GameState_2 = ReplicatedStorage:FindFirstChild("GameState")
+        local v3 = v1
+            .. "/"
+                .. v2
+                    .. "/"
+                        .. (GameState_2 and GameState_2:GetAttribute("MissionMapTheme") or "Default")
+                            .. "/" .. (tostring((u12.Low()))) .. "/" .. tostring((u12.Off()))
+
+        if v3 ~= u1 then
+            u1 = v3
+
+            if u14 then
+                u14:Destroy()
+            end
+
+            u14 = nil
+            table.clear(u15)
+            task.wait(3)
+            build()
+        end
+
+        u2 = false
+    end
+
+    task.spawn(function() -- Line: 212; upvalues: sync (upval), refresh (val)
+        local err, success
+
+        while true do
+            task.wait(1)
+
+            success, err = pcall(sync)
+
+            if not success then
+                warn("[GFXRoofs] " .. tostring(err))
+            end
+
+            task.spawn(refresh)
+        end
+    end)
+end
+
+return v1

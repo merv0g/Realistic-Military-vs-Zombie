@@ -1,0 +1,54 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.PlayBounds
+-- Decompile time: 1.82 ms
+
+local GameState = (game:GetService("ReplicatedStorage")):WaitForChild("GameState")
+local u9 = {}
+u9.FULL = Rect.new(-800, -800, 800, 800)
+u9.MAPS = {
+    Approach = Rect.new(-800, -560, 300, 560),
+    Crossroads = Rect.new(-620, -620, 620, 620),
+    Ring = Rect.new(-520, -520, 520, 520),
+    Holdout = Rect.new(-800, -800, -160, 800),
+}
+
+function u9.Get() -- Line: 17; upvalues: GameState (val), u9 (val)
+    local Attribute = GameState:GetAttribute("PlayBounds")
+
+    if typeof(Attribute) == "Rect" then
+        return Attribute
+    end
+
+    return u9.FULL
+end
+
+function u9.Set(a1) -- Line: 22; upvalues: GameState (val), u9 (val); types: a1: string?
+    GameState:SetAttribute("PlayBounds", if not a1 then nil else u9.MAPS[a1])
+end
+
+function u9.Inside(a1, a2, a3) -- Line: 26; upvalues: u9 (val); types: a1: number, a2: number, a3: userdata?
+    local v1 = a3 or u9.Get()
+    local v2 = false
+
+    if v1.Min.X <= a1 then
+        v2 = false
+
+        if a1 <= v1.Max.X then
+            v2 = false
+
+            if v1.Min.Y <= a2 then
+                v2 = a2 <= v1.Max.Y
+            end
+        end
+    end
+
+    return v2
+end
+
+function u9.Clamp(a1, a2) -- Line: 31; upvalues: u9 (val); types: a1: vector, a2: number?
+    local v1 = u9.Get()
+    local v2 = a2 or 0
+
+    return (Vector3.new(math.clamp(a1.X, v1.Min.X + v2, v1.Max.X - v2), a1.Y, (math.clamp(a1.Z, v1.Min.Y + v2, v1.Max.Y - v2))))
+end
+
+return u9

@@ -1,0 +1,365 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.StarterPackOffer
+-- Decompile time: 10.03 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local u15 = {}
+local u21 = Color3.fromRGB(214, 162, 64)
+local u27 = Color3.fromRGB(255, 214, 120)
+local u32 = Color3.fromRGB(20, 16, 8)
+
+local function comma(a1) -- Line: 14; types: a1: number
+    return (tostring((math.floor(a1))):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
+end
+
+local function label(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 19
+    -- types: a1: userdata, a2: string, a3: number, a4: userdata, a5: userdata, a6: userdata
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Position = a4
+    TextLabel.Size = a5
+    TextLabel.Text = a2
+    TextLabel.TextSize = a3
+    TextLabel.TextColor3 = a6
+    TextLabel.Font = a7
+    TextLabel.TextWrapped = true
+    TextLabel.ZIndex = 53
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+local function button(a1, a2, a3, a4, a5, a6)
+    -- Line: 27
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: userdata, a6: userdata
+    local TextButton = Instance.new("TextButton")
+    TextButton.Position = a3
+    TextButton.Size = a4
+    TextButton.Text = a2
+    TextButton.BackgroundColor3 = a5
+    TextButton.TextColor3 = a6
+    TextButton.Font = Enum.Font.GothamBlack
+    TextButton.TextSize = 18
+    TextButton.BorderSizePixel = 0
+    TextButton.ZIndex = 53
+    TextButton.AutoButtonColor = true
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 6)
+    UICorner.Parent = TextButton
+    TextButton.Parent = a1
+
+    return TextButton
+end
+
+function u15.Show(a1, a2, a3)
+    -- Line: 36
+    -- upvalues: Players (val), u21 (val), u27 (val), ReplicatedStorage (val), button (val), u32 (val)
+    -- upvalues: TweenService (val)
+    -- types: a2: userdata, a3: userdata
+    local GothamBold_2, v1, v2, v3, v4
+    local LocalPlayer = Players.LocalPlayer
+    local WarRoomHUD = LocalPlayer.PlayerGui:FindFirstChild("WarRoomHUD")
+
+    if not WarRoomHUD then
+        return
+    end
+
+    local TextButton = Instance.new("TextButton")
+    local v5 = UDim2.fromScale(1, 1)
+    local v6 = UDim2.new()
+    TextButton.Name = "StarterPackModal"
+    TextButton.Size = v5
+    TextButton.Position = v6
+    TextButton.Text = ""
+    TextButton.AutoButtonColor = false
+    TextButton.BackgroundColor3 = (Color3.new(0, 0, 0))
+    TextButton.BackgroundTransparency = 1
+    TextButton.BorderSizePixel = 0
+    TextButton.ZIndex = 50
+    TextButton.Parent = WarRoomHUD
+    local v7 = Instance.new("Frame")
+    v5 = Vector2.new(0.5, 0.5)
+    v6 = UDim2.fromScale(0.5, 0.5)
+    local v8 = UDim2.fromOffset(480, 360)
+    v7.Name = "Card"
+    v7.AnchorPoint = v5
+    v7.Position = v6
+    v7.Size = v8
+    v7.BackgroundColor3 = (Color3.fromRGB(16, 18, 21))
+    v7.BorderSizePixel = 0
+    v7.ZIndex = 51
+    v7.Parent = TextButton
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 10)
+    UICorner.Parent = v7
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u21
+    UIStroke.Thickness = 2
+    UIStroke.Parent = v7
+    local UIScale = Instance.new("UIScale")
+    UIScale.Scale = 0.85
+    UIScale.Parent = v7
+    v5 = UDim2.fromOffset(0, 18)
+    v6 = UDim2.new(1, 0, 0, 34)
+    local GothamBlack = Enum.Font.GothamBlack
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Position = v5
+    TextLabel.Size = v6
+    TextLabel.Text = "STARTER PACK"
+    TextLabel.TextSize = 30
+    TextLabel.TextColor3 = u27
+    TextLabel.Font = GothamBlack
+    TextLabel.TextWrapped = true
+    TextLabel.ZIndex = 53
+    TextLabel.Parent = v7
+    v5 = UDim2.fromOffset(0, 54)
+    v6 = UDim2.new(1, 0, 0, 16)
+    v8 = Color3.fromRGB(170, 176, 184)
+    local GothamBold = Enum.Font.GothamBold
+    local TextLabel_2 = Instance.new("TextLabel")
+    TextLabel_2.BackgroundTransparency = 1
+    TextLabel_2.Position = v5
+    TextLabel_2.Size = v6
+    TextLabel_2.Text = "ONE-TIME OFFER  //  ONE PER ACCOUNT"
+    TextLabel_2.TextSize = 12
+    TextLabel_2.TextColor3 = v8
+    TextLabel_2.Font = GothamBold
+    TextLabel_2.TextWrapped = true
+    TextLabel_2.ZIndex = 53
+    TextLabel_2.Parent = v7
+    local VetSquad = a1.VetSquad
+        and require(ReplicatedStorage.Modules.GameConfig:WaitForChild("RosterConfig")).Types[a1.VetSquad.Key]
+
+    for i, j in {
+        ("%dx B-2 CLUSTER STRIKE"):format(a1.MoabCredits or 0),
+        ("+$%s WAR FUNDS"):format((tostring((math.floor(a1.Funds or 0))):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))),
+        ("+%d RESEARCH SAMPLES"):format(a1.Samples or 0),
+        if not a1.VetSquad then
+            nil
+        else
+            ("VETERAN %s  (LV %d)"):format(VetSquad and VetSquad.Name or a1.VetSquad.Key, a1.VetSquad.Level),
+    } do
+        v1 = "★  " .. j
+        v2 = UDim2.fromOffset(40, 88 + (i - 1) * 34)
+        v3 = UDim2.new(1, -80, 0, 28)
+        v4 = Color3.fromRGB(235, 238, 242)
+        GothamBold_2 = Enum.Font.GothamBold
+        v5 = Instance.new("TextLabel")
+        v5.BackgroundTransparency = 1
+        v5.Position = v2
+        v5.Size = v3
+        v5.Text = v1
+        v5.TextSize = 18
+        v5.TextColor3 = v4
+        v5.Font = GothamBold_2
+        v5.TextWrapped = true
+        v5.ZIndex = 53
+        v5.Parent = v7
+        v5.TextXAlignment = Enum.TextXAlignment.Left
+    end
+
+    v6 = button(v7, ("BUY  -  R$ %d"):format(a1.Price or 0), UDim2.new(0.5, -200, 1, -96), UDim2.fromOffset(250, 46), u21, u32)
+    v8 = button(v7, "NOT NOW", UDim2.new(0.5, 60, 1, -96), UDim2.fromOffset(140, 46), Color3.fromRGB(38, 41, 46), Color3.fromRGB(200, 204, 210))
+    local v9 = UDim2.new(0, 0, 1, -38)
+    local v10 = UDim2.new(1, 0, 0, 16)
+    local v11 = Color3.fromRGB(130, 136, 144)
+    local Gotham = Enum.Font.Gotham
+    local TextLabel_3 = Instance.new("TextLabel")
+    TextLabel_3.BackgroundTransparency = 1
+    TextLabel_3.Position = v9
+    TextLabel_3.Size = v10
+    TextLabel_3.Text = "Stays in the R$ STORE (SUPPLIES) until you buy it."
+    TextLabel_3.TextSize = 11
+    TextLabel_3.TextColor3 = v11
+    TextLabel_3.Font = Gotham
+    TextLabel_3.TextWrapped = true
+    TextLabel_3.ZIndex = 53
+    TextLabel_3.Parent = v7
+
+    TweenService:Create(
+        TextButton,
+        TweenInfo.new(0.25),
+        {BackgroundTransparency = 0.45}
+    ):Play()
+
+    TweenService:Create(
+        UIScale,
+        TweenInfo.new(0.25, Enum.EasingStyle.Back),
+        {Scale = 1}
+    ):Play()
+
+    a2:FireServer("StarterShown")
+    LocalPlayer:SetAttribute("OfferModal", true)
+
+    local u321 = false
+    v8.Activated:Connect(function() -- Line: 72; upvalues: u321 (ref), LocalPlayer (val), TextButton (val)
+        if u321 then
+            return
+        end
+
+        u321 = true
+        LocalPlayer:SetAttribute("OfferModal", nil)
+        TextButton:Destroy()
+    end)
+
+    local u328 = 0
+    v6.Activated:Connect(function() -- Line: 75; upvalues: u328 (ref), a3 (val)
+        if os.clock() < u328 then
+            return
+        end
+
+        u328 = os.clock() + 3
+        a3:FireServer("Buy", "Starter", "Modal")
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("StarterPackBought")):Connect(function()
+        -- Line: 80
+        -- upvalues: LocalPlayer (val), u321 (ref), TextButton (val)
+        if LocalPlayer:GetAttribute("StarterPackBought") == true then
+            if u321 then
+                return
+            end
+
+            u321 = true
+            LocalPlayer:SetAttribute("OfferModal", nil)
+            TextButton:Destroy()
+        end
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(function()
+        -- Line: 81
+        -- upvalues: LocalPlayer (val), u321 (ref), TextButton (val)
+        if LocalPlayer:GetAttribute("HubState") ~= "WarRoom" then
+            if u321 then
+                return
+            end
+
+            u321 = true
+            LocalPlayer:SetAttribute("OfferModal", nil)
+            TextButton:Destroy()
+        end
+    end)
+end
+
+function u15.Init() -- Line: 84; upvalues: Players (val), ReplicatedStorage (val), u15 (val)
+    task.spawn(function() -- Line: 85; upvalues: Players (upval), ReplicatedStorage (upval), u15 (upval)
+        local FirstHints, HintCard, LoadingScreen, v1, v2
+        local LocalPlayer = Players.LocalPlayer
+        local _require = require
+        local v3 = nil
+
+        for i, j in (_require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("MonetizationConfig"))).Products do
+            if j.Key == "Starter" then
+                v3 = j
+            end
+        end
+
+        local v4 = ReplicatedStorage:WaitForChild("Remotes")
+        local OfferEvent = v4:WaitForChild("OfferEvent", 30)
+        local StoreRequest = v4:WaitForChild("StoreRequest")
+        v4 = require((script.Parent.Parent:WaitForChild("HUDController")):WaitForChild("RadioBanner"))
+
+        local function has(a1) -- Line: 94; upvalues: LocalPlayer (val); types: a1: string
+            return table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), a1)
+                ~= nil
+        end
+
+        local v5 = 0
+
+        while v3 do
+            if not OfferEvent then
+                break
+            end
+
+            task.wait(0.5)
+
+            if table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "starter")
+                    ~= nil
+                or LocalPlayer:GetAttribute("StarterPackBought") == true then
+                break
+            end
+
+            LoadingScreen = LocalPlayer.PlayerGui:FindFirstChild("LoadingScreen")
+            FirstHints = LocalPlayer.PlayerGui:FindFirstChild("FirstHints")
+            HintCard = FirstHints and FirstHints:FindFirstChild("HintCard")
+            v2 = LocalPlayer:GetAttribute("HubMenu")
+            v1 = table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "starter_due")
+                ~= nil
+
+            if v1 then
+                v1 = not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "firstloss_due")
+                    ~= nil
+                    and not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "firstloss")
+                        ~= nil))
+
+                if v1 then
+                    if 0 < v3.Id then
+                        v1 = false
+
+                        if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+                            v1 = not (LoadingScreen and LoadingScreen.Enabled)
+
+                            if v1 then
+                                v1 = false
+
+                                if LocalPlayer:GetAttribute("CinematicGateBound") ~= true then
+                                    if v2 == nil then
+                                        v1 = not (HintCard and HintCard.Visible)
+                                            and not v4.ChannelBusy()
+                                    else
+                                        v1 = false
+
+                                        if v2 == "" then
+                                            v1 = not (HintCard and HintCard.Visible)
+                                                and not v4.ChannelBusy()
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    else
+                        v1 = false
+
+                        if LocalPlayer:GetAttribute("StoreMock") == true then
+                            v1 = false
+
+                            if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+                                v1 = not (LoadingScreen and LoadingScreen.Enabled)
+
+                                if v1 then
+                                    v1 = false
+
+                                    if LocalPlayer:GetAttribute("CinematicGateBound") ~= true then
+                                        if v2 == nil then
+                                            v1 = not (HintCard and HintCard.Visible)
+                                                and not v4.ChannelBusy()
+                                        else
+                                            v1 = false
+
+                                            if v2 == "" then
+                                                v1 = not (HintCard and HintCard.Visible)
+                                                    and not v4.ChannelBusy()
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+
+            v5 = if not v1 then 0 else v5 + 0.5
+
+            if v5 >= 6 then
+                u15.Show(v3, OfferEvent, StoreRequest)
+                return
+            end
+        end
+    end)
+end
+
+return u15

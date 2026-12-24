@@ -1,0 +1,127 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.Landing.Marker
+-- Decompile time: 4.53 ms
+
+local TweenService = game:GetService("TweenService")
+local UI = require(script.Parent.Parent.Parent:WaitForChild("UI"))
+local Icons = require(script.Parent:WaitForChild("Icons"))
+local C = UI.C
+local fromRGB = Color3.fromRGB
+
+return {
+    W = 128,
+    H = 30,
+    Build = function(a1, a2, a3, a4)
+        -- Line: 16
+        -- upvalues: UI (val), C (val), TweenService (val), fromRGB (val), Icons (val)
+        -- types: a1: userdata, a3: number, a4: function
+        local v1, v2, v3
+        local v4 = a2.Locked == true
+        local u13 = math.clamp(a2.Stars or 1, 1, 5)
+        local u17 = false
+
+        if u13 >= 4 then
+            u17 = not v4
+        end
+
+        local u38 = UI.Frame(a1, a2.Key, UDim2.new(), UDim2.fromScale((a2.X or 500) / 1000, (a2.Y or 280) / 560), C.BG, 1)
+        u38.ZIndex = u13 + 2
+
+        if u17 then
+            v3 = UI.Frame(u38, "Halo", UDim2.fromOffset(16, 16), UDim2.new(), C.Amber, 1)
+            v3.AnchorPoint = Vector2.new(0.5, 0.5)
+
+            UI.Corner(v3, 40)
+
+            local UIStroke = Instance.new("UIStroke")
+            UIStroke.Color = C.Amber
+            UIStroke.Thickness = 1.5
+            UIStroke.Transparency = 0.15
+            UIStroke.Parent = v3
+            v1 = TweenInfo.new(1.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, -1)
+
+            TweenService:Create(
+                v3,
+                v1,
+                {Size = UDim2.fromOffset(46, 46)}
+            ):Play()
+
+            TweenService:Create(
+                UIStroke,
+                v1,
+                {Transparency = 1}
+            ):Play()
+        end
+
+        v3 = UI.Frame(u38, "Pin", UDim2.fromOffset(11, 11), UDim2.new(), if not v4 then if not u17 then C.Text else C.Amber else C.Grey, 0)
+        v3.AnchorPoint = (Vector2.new(0.5, 0.5))
+        v3.Rotation = 45
+
+        UI.Stroke(v3, fromRGB(8, 9, 11), 1.5, 0)
+
+        v3 = if not ((a2.Side or 1) < 0) then 0.2 else 0.8
+        local TextButton = Instance.new("TextButton")
+        TextButton.Name = "Tag"
+        TextButton.Text = ""
+        TextButton.AutoButtonColor = false
+        TextButton.Size = UDim2.fromOffset(128, 30)
+
+        if a3 ~= 1 then
+            v1 = Vector2.new(v3, 1)
+            v2 = UDim2.fromOffset(0, -11 - (if not (a3 >= 2) then 0 else 36))
+        else
+            v1 = Vector2.new(v3, 0)
+            v2 = UDim2.fromOffset(0, 11)
+        end
+
+        TextButton.AnchorPoint = v1
+        TextButton.Position = v2
+        TextButton.BackgroundColor3 = (fromRGB(14, 16, 18))
+        TextButton.BackgroundTransparency = if not v4 then 0.06 else 0.3
+        TextButton.Parent = u38
+
+        UI.Corner(TextButton, 6)
+
+        local u221 = Instance.new("UIStroke")
+        u221.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        u221.Parent = TextButton
+        local Muted = if not v4 then C.Text else C.Muted
+
+        Icons.Icon(TextButton, Icons.Mode(a2), 18, Muted, UDim2.fromOffset(8, 6))
+
+        v2 = UI.Label(TextButton, Icons.Stars(u13), UDim2.fromOffset(66, 18), UDim2.fromOffset(32, 7), 13, if not v4 then C.Amber else C.Muted, nil, Enum.Font.GothamBold)
+        v2.Name = "Stars"
+        v2.TextWrapped = false
+        local v5 = UI.Label(TextButton, Icons.Weather(a2), UDim2.fromOffset(20, 20), UDim2.new(1, -26, 0, 5), 15, Muted, Enum.TextXAlignment.Center, Enum.Font.GothamBold)
+        v5.Name = "Weather"
+        v5.TextWrapped = false
+
+        if v4 then
+            UI.Corner(UI.Frame(TextButton, "LockBar", UDim2.new(1, -16, 0, 2), UDim2.new(0, 8, 1, -4), C.Bad, 0.2), 1)
+        end
+
+        TextButton.Activated:Connect(a4)
+
+        v2 = {
+            root = u38,
+            tag = TextButton,
+            Select = function(a1)
+                -- Line: 66
+                -- upvalues: u221 (val), u17 (val), C (upval), TextButton (val), fromRGB (upval), u38 (val), u13 (val)
+                -- types: a1: boolean
+                local Amber = if not a1 then
+                    if not u17 then C.Line else C.Amber
+                else
+                    Color3.new(1, 1, 1)
+                u221.Color = Amber
+                u221.Thickness = if not a1 then if not u17 then 1 else 1.5 else 2
+                u221.Transparency = if not a1 then if not u17 then 0.72 else 0.1 else 0
+                local v1 = if not a1 then fromRGB(14, 16, 18) else fromRGB(40, 44, 49)
+                TextButton.BackgroundColor3 = v1
+                u38.ZIndex = if not a1 then u13 + 2 else 20
+            end,
+        }
+        v2.Select(false)
+
+        return v2
+    end,
+}

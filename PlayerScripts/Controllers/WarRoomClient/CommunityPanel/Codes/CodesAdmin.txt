@@ -1,0 +1,261 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CommunityPanel.Codes.CodesAdmin
+-- Decompile time: 9.17 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UI = require(script.Parent.Parent.Parent:WaitForChild("UI"))
+local C = UI.C
+local v1 = {}
+local u17 = {
+    {"Code", "CODE"},
+    {"Funds", "FUNDS"},
+    {"Samples", "SAMPLES"},
+    {"B2", "B-2 CREDITS"},
+    {"VetKey", "VET SQUAD KEY"},
+    {"VetLevel", "VET LEVEL"},
+    {"Days", "EXPIRES IN DAYS"},
+    {"MaxUses", "MAX USES"},
+}
+local u42 = {}
+
+for i, j in require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("MonetizationConfig")).Passes do
+    if not j.Hidden then
+        table.insert(u42, j)
+    end
+end
+
+local u75 = math.ceil(#u42 / 4) * 28 + 104 + 4
+local u76 = u75 + 246
+
+local function req(a1, a2) -- Line: 18; upvalues: ReplicatedStorage (val); types: a1: string
+    local PromoRequest = (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("PromoRequest")
+
+    if PromoRequest then
+        PromoRequest:FireServer(a1, a2)
+    end
+end
+
+function v1.Build(a1)
+    -- Line: 23
+    -- upvalues: UI (val), u76 (val), C (val), u17 (val), u42 (val), u75 (val), ReplicatedStorage (val)
+    -- types: a1: userdata
+    local AtEnd, BtnHot, GothamBold, Muted, Text, TextBox, v1, v2, v3, v4, v5
+    local u223 = UI.Frame(a1, "Card_CodesAdmin", UDim2.new(1, -12, 0, u76), UDim2.fromOffset(6, 0), C.Panel, 0.1)
+
+    UI.Corner(u223, 8)
+    UI.Stroke(u223, C.Bad, 1, 0.4)
+    UI.Label(u223, "ADMIN: CODES   (only you see this)", UDim2.new(1, -20, 0, 20), UDim2.fromOffset(10, 8), 15, C.Bad, nil, Enum.Font.GothamBlack)
+
+    local u226 = {}
+
+    for i, j in u17 do
+        v4 = (i - 1) % 4
+        v5 = (i - 1) // 4
+        TextBox = Instance.new("TextBox")
+        v1 = "F_" .. j[1]
+        v2 = UDim2.new(0.25, -10, 0, 28)
+        v3 = UDim2.new(v4 * 0.25, 6, 0, 34 + v5 * 34)
+        TextBox.Name = v1
+        TextBox.Size = v2
+        TextBox.Position = v3
+        TextBox.BackgroundColor3 = C.Card
+        TextBox.BackgroundTransparency = 0.1
+        TextBox.BorderSizePixel = 0
+        GothamBold = Enum.Font.GothamBold
+        Text = C.Text
+        TextBox.Font = GothamBold
+        TextBox.TextSize = 12
+        TextBox.TextColor3 = Text
+        TextBox.Text = ""
+        v1 = j[2]
+        Muted = C.Muted
+        TextBox.PlaceholderText = v1
+        TextBox.PlaceholderColor3 = Muted
+        TextBox.ClearTextOnFocus = false
+        TextBox.Parent = u223
+
+        UI.Corner(TextBox, 4)
+
+        u226[j[1]] = TextBox
+    end
+
+    local u227 = {}
+    local u229 = {}
+
+    local function tick(a1) -- Line: 42; upvalues: u229 (val), u227 (val), C (upval)
+        local v1 = u229[a1.Key]
+        v1.Text = (if not u227[a1.Key] then "[  ] " else "[X] ") .. a1.Name
+        local BtnHot = if not u227[a1.Key] then C.Card else C.BtnHot
+        v1.BackgroundColor3 = BtnHot
+    end
+
+    local v6 = nil
+    v4 = nil
+
+    for k, n in u42, v6, v4 do
+        v1 = UI.Button(u223, "", UDim2.new(0.25, -10, 0, 24), UDim2.new((k - 1) % 4 * 0.25, 6, 0, 104 + (k - 1) // 4 * 28), C.Card, 10)
+        v2 = "P_" .. n.Key
+        AtEnd = Enum.TextTruncate.AtEnd
+        v1.Name = v2
+        v1.TextTruncate = AtEnd
+        u229[n.Key] = v1
+
+        v1.Activated:Connect(function() -- Line: 47; upvalues: u227 (val), n (val), u229 (val), C (upval)
+            u227[n.Key] = not u227[n.Key]
+            local v1 = n
+            local v2 = u229[v1.Key]
+            v2.Text = (if not u227[v1.Key] then "[  ] " else "[X] ") .. v1.Name
+            local BtnHot = if not u227[v1.Key] then C.Card else C.BtnHot
+            v2.BackgroundColor3 = BtnHot
+        end)
+
+        v1 = u229[n.Key]
+        v1.Text = (if not u227[n.Key] then "[  ] " else "[X] ") .. n.Name
+        BtnHot = if not u227[n.Key] then C.Card else C.BtnHot
+        v1.BackgroundColor3 = BtnHot
+    end
+
+    local v7 = UI.Button(u223, "CREATE CODE", UDim2.fromOffset(150, 28), UDim2.fromOffset(10, u75), C.BtnHot, 13)
+    v7.Name = "Create"
+    local u111 = UI.Label(u223, "", UDim2.new(1, -180, 0, 30), UDim2.fromOffset(170, u75), 12, C.Muted)
+    u111.Name = "Status"
+
+    UI.Label(u223, "ACTIVE CODES", UDim2.new(1, -20, 0, 16), UDim2.fromOffset(10, u75 + 36), 12, C.Amber, nil, Enum.Font.GothamBlack)
+
+    local u150 = UI.Scroll(u223, UDim2.new(1, -20, 1, -(u75 + 62)), UDim2.fromOffset(10, u75 + 54))
+    u150.Name = "List"
+
+    v7.Activated:Connect(function()
+        -- Line: 57
+        -- upvalues: u17 (upval), u226 (val), u42 (upval), u227 (val), u111 (val), C (upval), ReplicatedStorage (upval)
+        local v1 = {}
+
+        for i, j in u17 do
+            v1[j[1]] = u226[j[1]].Text
+        end
+
+        v1.Passes = {}
+
+        for k, n in u42 do
+            if u227[n.Key] then
+                table.insert(v1.Passes, n.Key)
+            end
+        end
+
+        local Muted = C.Muted
+        u111.Text = "Creating..."
+        u111.TextColor3 = Muted
+        local PromoRequest = (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("PromoRequest")
+
+        if PromoRequest then
+            PromoRequest:FireServer("Create", v1)
+        end
+    end)
+
+    local function paint(a1)
+        -- Line: 64
+        -- upvalues: u150 (val), UI (upval), C (upval), u111 (val), ReplicatedStorage (upval)
+        -- types: a1: table
+        local v1, v2, v3, v4
+
+        for i, j in u150:GetChildren() do
+            if j:IsA("GuiObject") then
+                j:Destroy()
+            end
+        end
+
+        if #a1 == 0 then
+            UI.Label(u150, "No active codes", UDim2.new(1, -8, 0, 18), UDim2.new(), 12, C.Muted)
+        end
+
+        local v5 = nil
+        local v6 = nil
+
+        for k, n in a1, v5, v6 do
+            if type(n) == "table" and type(n.Code) == "string" then
+                v1 = UI.Frame(u150, "Row_" .. n.Code, UDim2.new(1, -8, 0, 46), UDim2.new(), C.Card, 0.2)
+                v1.LayoutOrder = k
+
+                UI.Corner(v1, 4)
+
+                v2 = if not n.Expires then
+                    "no expiry"
+                else
+                    ("expires %s UTC"):format((os.date("!%Y-%m-%d", n.Expires)))
+                v3 = if not n.MaxUses then
+                    ("%d uses"):format(n.Uses or 0)
+                else
+                    ("%d / %d uses"):format(n.Uses or 0, n.MaxUses)
+                v4 = UI.Label(v1, ("%s   <font color=\"#8C949C\">%s  |  %s</font>\n%s"):format(n.Code, v3, v2, (tostring(n.Text or ""))), UDim2.new(1, -116, 1, -4), UDim2.fromOffset(8, 3), 11, C.Text)
+                v4.TextTruncate = Enum.TextTruncate.AtEnd
+                v4.TextWrapped = true
+
+                ;(UI.Button(v1, "DEACTIVATE", UDim2.fromOffset(96, 24), UDim2.new(1, -102, 0, 5), C.Btn, 11)).Activated:Connect(function()
+                    -- Line: 77
+                    -- upvalues: u111 (upval), n (val), C (upval), ReplicatedStorage (upval)
+                    local v1 = u111
+                    local v2 = u111
+                    local v3 = "Deactivating " .. n.Code .. "..."
+                    local Muted = C.Muted
+                    v1.Text = v3
+                    v2.TextColor3 = Muted
+                    local Code = n.Code
+                    local PromoRequest = (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("PromoRequest")
+
+                    if PromoRequest then
+                        PromoRequest:FireServer("Deactivate", Code)
+                    end
+                end)
+            end
+        end
+    end
+
+    return {
+        Place = function(a1) -- Line: 81; upvalues: u223 (val), u76 (upval); types: a1: number
+            u223.Position = UDim2.fromOffset(6, a1)
+            return a1 + u76 + 10
+        end,
+        Open = function() -- Line: 82; upvalues: ReplicatedStorage (upval)
+            local PromoRequest = (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("PromoRequest")
+
+            if PromoRequest then
+                PromoRequest:FireServer("List", nil)
+            end
+        end,
+        Result = function(a1, a2, a3, a4)
+            -- Line: 83
+            -- upvalues: u111 (val), C (upval), paint (val), u226 (val), u227 (val), u42 (upval), u229 (val)
+            -- types: a2: boolean, a3: string
+            if a3 ~= "" then
+                local Good = if not a2 then C.Bad else C.Good
+                u111.Text = a3
+                u111.TextColor3 = Good
+            end
+
+            if type(a4) == "table" then
+                paint(a4)
+            end
+
+            if a2 and a1 == "Create" then
+                local BtnHot, v1
+
+                for i, j in u226 do
+                    j.Text = ""
+                end
+
+                table.clear(u227)
+
+                local v2 = nil
+                local v3 = nil
+
+                for k, n in u42, v2, v3 do
+                    v1 = u229[n.Key]
+                    v1.Text = (if not u227[n.Key] then "[  ] " else "[X] ") .. n.Name
+                    BtnHot = if not u227[n.Key] then C.Card else C.BtnHot
+                    v1.BackgroundColor3 = BtnHot
+                end
+            end
+        end,
+    }
+end
+
+return v1

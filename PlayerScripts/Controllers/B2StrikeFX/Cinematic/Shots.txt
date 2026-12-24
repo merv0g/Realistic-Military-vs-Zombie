@@ -1,0 +1,254 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.B2StrikeFX.Cinematic.Shots
+-- Decompile time: 10.31 ms
+
+local v1
+local B2CarpetSpec = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("B2CarpetSpec"))
+local v2 = {}
+local u17 = RaycastParams.new()
+u17.FilterType = Enum.RaycastFilterType.Include
+
+local function offTrack(a1, a2, a3, a4) -- Line: 30; types: a1: vector, a2: vector, a3: vector, a4: number
+    local v1 = a1:Dot(a3)
+
+    if a4 <= math.abs(v1) then
+        return a1
+    end
+
+    return a1 + a3 * ((if not (v1 >= 0) then -1 else 1) * a4 - v1)
+end
+
+local function groundCam(a1, a2) -- Line: 37; upvalues: u17 (val); types: a1: vector, a2: vector
+    local v1, v2
+    local Map = workspace:FindFirstChild("Map")
+    u17.FilterDescendantsInstances = if not Map then
+        {workspace.Terrain}
+    else
+        {Map, workspace.Terrain}
+    local v3 = a1 - a2 * 430
+    local v4 = workspace:Raycast(v3 + Vector3.new(0, 1500, 0), Vector3.new(-0, -3000, -0), u17)
+    local Y = if not v4 then a1.Y else v4.Position.Y
+    v4 = a1 + Vector3.new(0, 30, 0)
+
+    for i, j in {12, 40, 85, 150} do
+        v1 = Vector3.new(v3.X, Y + j, v3.Z)
+        v2 = workspace:Raycast(v1, v4 - v1, u17)
+
+        if v2 and not ((v2.Position - v4).Magnitude < 60) then
+            continue
+        end
+
+        return v1, v4
+    end
+
+    return (Vector3.new(v3.X, Y + 150, v3.Z)), v4
+end
+
+local function topCam(a1, a2, a3, a4)
+    -- Line: 54
+    -- upvalues: B2CarpetSpec (val)
+    -- types: a2: vector, a3: vector, a4: vector
+    local v1, v2, v3
+    local target = a1.target
+    local v4 = (1 / 0)
+    local v5 = (-1 / 0)
+    local v6 = (1 / 0)
+    local v7 = (-1 / 0)
+    local v8 = nil
+    local v9 = nil
+
+    for i, j in a1.bombs, v8, v9 do
+        for k, n in j.subs or {j.center or target} do
+            v1 = n - target
+            v2 = v1:Dot(v10)
+            v3 = v1:Dot(v11)
+            v4 = math.min(v4, v2)
+            v5 = math.max(v5, v2)
+            v6 = math.min(v6, v3)
+            v7 = math.max(v7, v3)
+        end
+    end
+
+    if v5 < v4 then
+        v4 = -216
+        v5 = 216
+        v6 = -120
+        v7 = 120
+    end
+
+    local v12 = target + v10 * ((v4 + v5) / 2) + v11 * ((v6 + v7) / 2)
+    local Y = target.Y
+    local CurrentCamera = workspace.CurrentCamera
+    local ViewportSize = if not CurrentCamera then
+        Vector2.new(16, 9)
+    else
+        CurrentCamera.ViewportSize
+    local v13 = 0.6248693519093275 * ViewportSize.X / math.max(ViewportSize.Y, 1)
+    local v14 = (v5 - v4) / 2 + 34
+    local v15 = (v7 - v6) / 2 + 34
+    v9 = math.max(v14 / v13, v15 * 1.3 / 0.6248693519093275)
+    v7 = math.max(v15 / v13, v14 * 1.3 / 0.6248693519093275)
+    v15 = math.max(220, (math.min(v9, v7, 440, B2CarpetSpec.CLOUDS - 220 - Y)))
+    v14 = if not (v7 < v9) then
+        if not (0 <= (v11:Dot(v16))) then -v11 else v11
+    else
+        if not (0 <= (v10:Dot(v16))) then -v10 else v10
+    v9 = Vector3.new(v12.X, Y + v15, v12.Z)
+
+    return (CFrame.lookAt(v9, v9 - Vector3.new(0, 1, 0), v14)), v15
+end
+
+function v2.Context(a1, a2)
+    -- Line: 80
+    -- upvalues: B2CarpetSpec (val), groundCam (val), topCam (val)
+    -- types: a2: vector
+    local dir = a1.dir
+    local Unit = dir:Cross((Vector3.new(0, 1, 0))).Unit
+    local v1 = Vector3.new(a2.X, 0, a2.Z)
+    local v2 = if not (0.05 < v1.Magnitude) then -Unit else -v1.Unit
+    local tr = a1.bombs[1].tr
+    local v3 = B2CarpetSpec.FallTime()
+    local v4 = tr
+
+    for i, j in a1.bombs do
+        v4 = math.max(v4, j.tr)
+    end
+
+    local v5 = tr + v3
+    local v6, v7 = groundCam(a1.target, v2)
+    local v8, v9 = topCam(a1, dir, Unit, v2)
+    local v10 = v5 + 0.35
+    local v11 = {
+        plan = a1,
+        dir = dir,
+        side = Unit,
+        away = v2,
+        first = tr,
+        ground = v6,
+        aim = v7,
+        top = v8,
+        topH = v9,
+        land = v5 + B2CarpetSpec.BOMBLET_FALL,
+        lastLand = v4 + v3 + B2CarpetSpec.BOMBLET_FALL,
+    }
+    local v12 = -v2 * 300
+    local v13 = v12:Dot(Unit)
+    v11.silCam = if not (180 <= (math.abs(v13))) then
+        v12 + Unit * ((if not (v13 >= 0) then -1 else 1) * 180 - v13)
+    else
+        v12
+    v12 = -v2 * 90
+    v13 = v12:Dot(Unit)
+    v11.strCam = if not (55 <= (math.abs(v13))) then
+        v12 + Unit * ((if not (v13 >= 0) then -1 else 1) * 55 - v13)
+    else
+        v12
+    v11.T = {
+        bay = tr + 1,
+        string = tr + 3,
+        fall = tr + 4.6,
+        split = v5,
+        rise = v10,
+        done = math.max(v4 + v3 + B2CarpetSpec.BOMBLET_FALL + 1.6, v10 + 1.5 + 1.2),
+    }
+
+    return v11
+end
+
+local function bomber(a1, a2) -- Line: 102; upvalues: B2CarpetSpec (val); types: a2: number
+    return a1.plan.entry + a1.dir * B2CarpetSpec.SPEED * a2
+end
+
+local function canisters(a1, a2, a3) -- Line: 107; upvalues: B2CarpetSpec (val); types: a2: number, a3: number
+    local v1
+    local v2 = Vector3.new(0, 0, 0)
+    local v3 = 0
+
+    for i = 1, (math.min(a3, #a1.plan.bombs)) do
+        v1 = a1.plan.bombs[i]
+
+        if v1.tr <= a2 then
+            v2 = v2 + B2CarpetSpec.Pos(v1.p0, v1.v0, a2 - v1.tr)
+            v3 = v3 + 1
+        end
+    end
+
+    local v4 = if not (v3 > 0) then
+        a1.plan.entry + a1.dir * B2CarpetSpec.SPEED * a2
+    else
+        v2 / v3
+
+    return v4, v3
+end
+
+local function street(a1, a2) -- Line: 116; types: a2: number
+    return CFrame.lookAt(a1.ground + (a1.aim - a1.ground).Unit * (a2 * 40), a1.aim + Vector3.new(0, 1, 0) * (40 - a2 * 30))
+end
+
+local function ease(a1) -- Line: 121; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+function v2.Frame(a1, a2) -- Line: 126; upvalues: B2CarpetSpec (val), canisters (val); types: a2: number
+    local v1, v2
+    local T = a1.T
+    local dir = a1.dir
+
+    if a2 < 2.6 then
+        v1 = a2 / 2.6
+        return (CFrame.lookAt(a1.plan.entry + a1.dir * B2CarpetSpec.SPEED * 1.5 + a1.silCam - Vector3.new(0, 120, 0) + dir * (a2 * 70), a1.plan.entry + a1.dir * B2CarpetSpec.SPEED * a2)),
+            24 - v1 * 5, "high"
+    end
+
+    if a2 < T.bay then
+        v1 = (a2 - 2.6) / math.max(T.bay - 2.6, 0.1)
+        v2 = a1.plan.entry + a1.dir * B2CarpetSpec.SPEED * a2
+
+        return (CFrame.lookAt(v2 - a1.away * 24 - Vector3.new(0, 1, 0) * (v1 * 6 + 24) + dir * (6 - v1 * 22), v2 - Vector3.new(0, 1, 0) * (v1 * 10 + 1) + dir * 2)),
+            58 - v1 * 8, "high"
+    end
+
+    if a2 < T.string then
+        v1 = (a2 - T.bay) / (T.string - T.bay)
+        v2 = a1.plan.entry + a1.dir * B2CarpetSpec.SPEED * a2
+
+        return (CFrame.lookAt(v2 + a1.strCam - Vector3.new(0, 1, 0) * (120 - 12 * v1) - dir * (18 * v1), v2 - Vector3.new(0, 1, 0) * (20 + 70 * v1))),
+            64, "high"
+    end
+
+    if a2 < T.fall then
+        v1 = canisters(a1, a2, 10)
+        return (CFrame.lookAt(v1 - dir * 50 + a1.side * 24 + Vector3.new(0, 30, 0), v1 + dir * 20 - Vector3.new(0, 60, 0))),
+            62, "fall"
+    end
+
+    if a2 < T.rise then
+        local v3 = (a2 - T.fall) / (T.rise - T.fall)
+        return (CFrame.lookAt(a1.ground + (a1.aim - a1.ground).Unit * (v3 * 40), a1.aim + Vector3.new(0, 1, 0) * (40 - v3 * 30))),
+            50 - 6 * v3, "ground"
+    end
+
+    if not (a2 < T.done) then
+        return nil, 70, ""
+    end
+
+    v1 = math.clamp((a2 - T.rise) / 1.5, 0, 1)
+    v2 = CFrame.lookAt(a1.ground + (a1.aim - a1.ground).Unit * 40, a1.aim + Vector3.new(0, 10, 0))
+    local top = a1.top
+    local v4 = math.clamp(v1, 0, 1)
+    local v5 = v4 * v4 * (3 - v4 * 2)
+    local v6 = 1 - (1 - v1) ^ 3
+    local Position = v2.Position
+    local Position_2 = top.Position
+    local v7 = Vector3.new(Position.X + (Position_2.X - Position.X) * v5, Position.Y + (Position_2.Y - Position.Y) * v6, Position.Z + (Position_2.Z - Position.Z) * v5)
+    local v8 = a1.topH * 0.012 * (math.max(a2 - T.rise - 1.5, 0))
+    v7 = v7 + Vector3.new(0, 1, 0) * v8
+    local v9 = CFrame.new(v7)
+    local Rotation = v2.Rotation
+    local Rotation_2 = top.Rotation
+    local v10 = math.clamp((v1 - 0.12) / 0.88, 0, 1)
+
+    return v9 * Rotation:Lerp(Rotation_2, v10 * v10 * (3 - v10 * 2)), v5 * 20 + 44, "top"
+end
+
+return v2

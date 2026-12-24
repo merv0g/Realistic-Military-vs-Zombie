@@ -1,0 +1,161 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.WorldMap
+-- Decompile time: 13.34 ms
+
+local Players = game:GetService("Players")
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local Art = require(script.Parent:WaitForChild("Art"))
+local C = Art.C
+local LocalPlayer = Players.LocalPlayer
+local u24 = {}
+local v1 = {id = "US", name = "Mainland U.S.", img = Art.Maps.US, rect = {160, 115, 310, 175}}
+local v2 = {id = "EU", name = "Europe", img = Art.Maps.EU, rect = {478, 55, 600, 150}}
+local v3 = {id = "RU", name = "Russia", img = Art.Maps.RU, rect = {615, 40, 900, 100}}
+local v4 = {id = "AS", name = "China", img = Art.Maps.AS, rect = {715, 112, 860, 185}}
+u24[1] = v1
+u24[2] = v2
+u24[3] = v3
+u24[4] = v4
+
+local function liberation(a1) -- Line: 18; upvalues: LocalPlayer (val); types: a1: string
+    if a1 ~= "US" then
+        return 0
+    end
+
+    return (math.clamp(math.max(0, ((LocalPlayer:GetAttribute("CampaignProgress")) or 0) - 1) * 4 + 1, 1, 100))
+end
+
+return {
+    Build = function(a1, a2, a3, a4)
+        -- Line: 25
+        -- upvalues: UI (val), C (val), Art (val), u24 (val), LocalPlayer (val)
+        -- types: a1: userdata
+        local TextButton, u307, v1
+        local u17 = UI.Frame(a1, "WorldMap", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+
+        Art.Head(u17, "MOVE OUT // STRATEGY MAP", "Liberate America")
+
+        local v2 = UI.Frame(u17, "Map", UDim2.fromScale(0.66, 0.5), UDim2.new(0, 40, 0, 110), Color3.fromRGB(7, 18, 34), 0)
+        UI.Stroke(v2, C.Line, 1, 0)
+
+        local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint")
+        local Width = Enum.DominantAxis.Width
+        UIAspectRatioConstraint.AspectRatio = 2
+        UIAspectRatioConstraint.DominantAxis = Width
+        UIAspectRatioConstraint.Parent = v2
+
+        Art.Image(v2, Art.Maps.World, UDim2.fromScale(1, 1), UDim2.new())
+
+        local u71 = {}
+
+        local function select(a1) -- Line: 36; upvalues: a2 (val), u17 (val); types: a1: string
+            a2.region = a1
+            u17:SetAttribute("Refresh", (os.clock()))
+        end
+
+        for i, j in u24 do
+            v1 = Art.Image(v2, j.img, UDim2.fromScale(1, 1), UDim2.new())
+            v1.ImageTransparency = 1
+            u71[j.id] = v1
+            TextButton = Instance.new("TextButton")
+            TextButton.Name = j.id .. "Hit"
+            TextButton.BackgroundTransparency = 1
+            TextButton.Text = ""
+            TextButton.Position = UDim2.fromScale(j.rect[1] / 1000, j.rect[2] / 500)
+            TextButton.Size = UDim2.fromScale((j.rect[3] - j.rect[1]) / 1000, (j.rect[4] - j.rect[2]) / 500)
+            TextButton.Parent = v2
+
+            TextButton.Activated:Connect(function() -- Line: 50; upvalues: j (val), a2 (val), u17 (val)
+                a2.region = j.id
+                u17:SetAttribute("Refresh", (os.clock()))
+            end)
+        end
+
+        for k, n in u24 do
+            v1 = UI.Label(v2, n.name:upper(), UDim2.fromScale(0.16, 0.05), UDim2.fromScale(n.rect[1] / 1000, (n.rect[2] - 14) / 500), 12, C.Hot, nil, Enum.Font.GothamBlack)
+            v1.Active = false
+        end
+
+        v2 = UI.Frame(u17, "Liberation", UDim2.new(0.3, -20, 0.5, 0), UDim2.new(0.66, 70, 0, 110), C.Panel, 0)
+        UI.Stroke(v2, C.Line, 1, 0)
+        UI.Label(v2, "LIBERATION", UDim2.new(1, -24, 0, 18), UDim2.fromOffset(14, 12), 12, C.Muted, nil, Enum.Font.Code)
+
+        local u165 = UI.Label(v2, "", UDim2.new(1, -24, 0, 30), UDim2.fromOffset(14, 34), 24, Color3.new(1, 1, 1), nil, Enum.Font.GothamBlack)
+        local u185 = UI.Label(v2, "", UDim2.new(1, -24, 0, 80), UDim2.fromOffset(14, 66), 64, C.Blue, nil, Enum.Font.GothamBlack)
+        local v3, u203 = UI.Bar(v2, "Meter", UDim2.new(1, -28, 0, 14), UDim2.fromOffset(14, 156), C.Blue)
+        v3.BackgroundColor3 = C.Card
+
+        UI.Label(v2, "ALL REGIONS", UDim2.new(1, -24, 0, 18), UDim2.new(0, 14, 1, -128), 12, C.Muted, nil, Enum.Font.Code)
+
+        local u228 = {}
+
+        for m, i5 in u24 do
+            UI.Label(v2, i5.name, UDim2.new(0.6, 0, 0, 18), UDim2.new(0, 14, 1, -108 + (m - 1) * 24), 14, C.Text, nil, Enum.Font.Gotham)
+
+            u228[i5.id] = (UI.Label(v2, "", UDim2.new(0.3, 0, 0, 18), UDim2.new(0.7, -14, 1, -108 + (m - 1) * 24), 14, C.Hot, Enum.TextXAlignment.Right))
+        end
+
+        v2 = UI.Frame(u17, "Commander", UDim2.fromOffset(330, 62), UDim2.new(1, -370, 0, 26), C.Panel, 0)
+        UI.Stroke(v2, C.Line, 1, 0)
+
+        local u289 = UI.Label(v2, "", UDim2.new(1, -20, 0, 20), UDim2.fromOffset(10, 7), 14, Color3.new(1, 1, 1), nil, Enum.Font.GothamBlack)
+        _, u307 = UI.Bar(v2, "XP", UDim2.new(1, -20, 0, 8), UDim2.fromOffset(10, 32), C.Blue)
+        local u328 = UI.Label(v2, "", UDim2.new(1, -20, 0, 14), UDim2.fromOffset(10, 44), 11, C.Muted, nil, Enum.Font.Code)
+        local v4, u335 = Art.Footer(u17, "BACK", "OPERATIONS MAP  ›")
+
+        v4.Activated:Connect(a3.home)
+
+        v4.Visible = false
+        u335.Activated:Connect(function() -- Line: 79; upvalues: a2 (val), a4 (val), a3 (val)
+            if a2.region ~= "US" then
+                return a4.toast("No theatres briefed for this region yet.")
+            end
+
+            a3.go("Landing")
+        end)
+
+        local function refresh()
+            -- Line: 84
+            -- upvalues: u24 (upval), u71 (val), a2 (val), u228 (val), LocalPlayer (upval), u165 (val), u185 (val)
+            -- upvalues: u203 (val), u335 (val), u289 (val), u307 (val), u328 (val)
+            local v1, v2
+            local v3 = nil
+            local v4 = nil
+
+            for i, j in u24, v3, v4 do
+                v2 = u71[j.id]
+                v2.ImageTransparency = if j.id ~= a2.region then 1 else 0
+                v2 = u228[j.id]
+                v2.Text = (if j.id == "US" then
+                    math.clamp(math.max(0, ((LocalPlayer:GetAttribute("CampaignProgress")) or 0) - 1) * 4 + 1, 1, 100)
+                else
+                    0)
+                    .. "%"
+
+                if j.id == a2.region then
+                    u165.Text = j.name
+                end
+            end
+
+            u185.Text = (if a2.region == "US" then
+                math.clamp(math.max(0, ((LocalPlayer:GetAttribute("CampaignProgress")) or 0) - 1) * 4 + 1, 1, 100)
+            else
+                0)
+                .. "%"
+            u203.Size = UDim2.fromScale(v1 / 100, 1)
+            u335.BackgroundTransparency = if a2.region ~= "US" then 0.6 else 0
+            v3 = LocalPlayer:GetAttribute("CommanderXP") or 0
+            v4 = LocalPlayer:GetAttribute("CommanderBase") or 0
+            local v5 = LocalPlayer:GetAttribute("CommanderNext") or 1
+            local Attribute_2 = LocalPlayer:GetAttribute("CommanderRank")
+            u289.Text = ("LVL %d   %s"):format(LocalPlayer:GetAttribute("CommanderLevel") or 1, Attribute_2 or "RECRUIT COMMANDER")
+            u307.Size = UDim2.fromScale(math.clamp((v3 - v4) / math.max(1, v5 - v4), 0, 1), 1)
+            u328.Text = ("%d / %d XP"):format(v3 - v4, v5 - v4)
+        end
+
+        ;(u17:GetAttributeChangedSignal("Refresh")):Connect(refresh)
+        ;(LocalPlayer:GetAttributeChangedSignal("CampaignProgress")):Connect(refresh)
+        ;(LocalPlayer:GetAttributeChangedSignal("CommanderXP")):Connect(refresh)
+
+        return {frame = u17, Open = refresh}
+    end,
+}

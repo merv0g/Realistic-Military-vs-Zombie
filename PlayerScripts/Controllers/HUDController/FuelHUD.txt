@@ -1,0 +1,60 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.FuelHUD
+-- Decompile time: 2.11 ms
+
+local RunService = game:GetService("RunService")
+return {
+    Init = function(a1, a2) -- Line: 10; upvalues: RunService (val); types: a2: userdata
+        local SelectionController = require(script.Parent.Parent:WaitForChild("SelectionController"))
+        local u28 = a1.MakePanel(a2, "FuelReadout", UDim2.fromOffset(210, 30), UDim2.new(0.5, 0, 1, -196), Vector2.new(0.5, 1))
+        u28.Visible = false
+        local Frame_2 = Instance.new("Frame")
+        local v1 = UDim2.new(1, -12, 0, 8)
+        local v2 = UDim2.fromOffset(6, 19)
+        Frame_2.Size = v1
+        Frame_2.Position = v2
+        Frame_2.BackgroundColor3 = (Color3.fromRGB(8, 10, 8))
+        Frame_2.BorderSizePixel = 0
+        Frame_2.Parent = u28
+        local Frame = Instance.new("Frame")
+        Frame.Name = "Fill"
+        Frame.Size = (UDim2.fromScale(1, 1))
+        Frame.BorderSizePixel = 0
+        Frame.Parent = Frame_2
+        local u74 = a1.MakeLabel(u28, "", UDim2.new(1, 0, 0, 18), UDim2.fromOffset(0, 1), 13, true)
+        local u75 = 0
+
+        RunService.Heartbeat:Connect(function(a1_2)
+            -- Line: 24
+            -- upvalues: u75 (ref), SelectionController (val), u28 (val), u74 (val), Frame (val), a1 (val)
+            local Attribute
+            u75 = u75 + a1_2
+
+            if u75 < 0.2 then
+                return
+            end
+
+            u75 = 0
+            local v1 = nil
+
+            for i, j in SelectionController.GetSelected() do
+                Attribute = j:GetAttribute("Fuel")
+
+                if type(Attribute) == "number" and j:GetAttribute("JetState") == nil then
+                    v1 = Attribute
+                    break
+                end
+            end
+
+            u28.Visible = v1 ~= nil
+
+            if v1 then
+                u74.Text = ("Fuel: %d%%"):format((math.floor(v1 + 0.5)))
+                Frame.Size = UDim2.fromScale(math.clamp(v1 / 100, 0, 1), 1)
+                local Bad = if not (v1 < 20) then a1.Colors.Good else a1.Colors.Bad
+                local Text = if not (v1 < 20) then a1.Colors.Text else Bad
+                Frame.BackgroundColor3 = Bad
+                u74.TextColor3 = Text
+            end
+        end)
+    end,
+}

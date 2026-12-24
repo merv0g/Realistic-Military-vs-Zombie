@@ -1,0 +1,356 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.JetHUD
+-- Decompile time: 8.85 ms
+
+local Players = game:GetService("Players")
+local Modules = game:GetService("ReplicatedStorage"):WaitForChild("Modules")
+local u20 = require(Modules:WaitForChild("BombBallistics"))
+local LZRules = require(Modules:WaitForChild("LZRules"))
+local u32 = Color3.fromRGB(110, 255, 140)
+local u37 = Color3.fromRGB(255, 80, 60)
+local u42 = CFrame.new(0, -10000, 0)
+local u47 = CFrame.Angles(0, 0, 1.5707963267948966)
+local v1 = {}
+local u49 = nil
+local u50 = nil
+local u51 = nil
+local u52 = nil
+local u53 = nil
+local u54 = nil
+local u55 = nil
+local u56 = nil
+local u58 = RaycastParams.new()
+u58.FilterType = Enum.RaycastFilterType.Exclude
+
+local function text(a1, a2, a3, a4, a5)
+    -- Line: 33
+    -- types: a1: userdata, a2: userdata, a3: userdata, a4: number, a5: userdata
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.AnchorPoint = Vector2.new(0.5, 1)
+    TextLabel.Size = a2
+    TextLabel.Position = a3
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = Enum.Font.GothamBold
+    TextLabel.TextSize = a4
+    TextLabel.TextColor3 = a5
+    TextLabel.TextStrokeTransparency = 0.4
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+function v1.Init(a1)
+    -- Line: 47
+    -- upvalues: u49 (ref), u50 (ref), u32 (val), u51 (ref), u52 (ref), u54 (ref), u37 (val), u53 (ref), Players (val)
+    -- upvalues: u55 (ref), u42 (val), u56 (ref)
+    -- types: a1: userdata
+    u49 = Instance.new("ScreenGui")
+    u49.Name = "JetHUD"
+    u49.IgnoreGuiInset = true
+    u49.ResetOnSpawn = false
+    u49.Enabled = false
+    u50 = Instance.new("Frame")
+    u50.Name = "Gunsight"
+    u50.AnchorPoint = Vector2.new(0.5, 0.5)
+    u50.Size = UDim2.fromOffset(38, 38)
+    u50.BackgroundTransparency = 1
+    u50.Parent = u49
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u32
+    UIStroke.Thickness = 2
+    UIStroke.Parent = u50
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(1, 0)
+    UICorner.Parent = u50
+    local Frame = Instance.new("Frame")
+    Frame.AnchorPoint = Vector2.new(0.5, 0.5)
+    Frame.Position = UDim2.fromScale(0.5, 0.5)
+    Frame.Size = UDim2.fromOffset(4, 4)
+    Frame.BackgroundColor3 = u32
+    Frame.BorderSizePixel = 0
+    Frame.Parent = u50
+    local v1 = u49
+    local v2 = UDim2.fromOffset(900, 30)
+    local v3 = UDim2.new(0.5, 0, 1, -190)
+    local v4 = Instance.new("TextLabel")
+    v4.AnchorPoint = Vector2.new(0.5, 1)
+    v4.Size = v2
+    v4.Position = v3
+    v4.BackgroundTransparency = 1
+    v4.Font = Enum.Font.GothamBold
+    v4.TextSize = 22
+    v4.TextColor3 = u32
+    v4.TextStrokeTransparency = 0.4
+    v4.Parent = v1
+    u51 = v4
+    v1 = u49
+    v2 = UDim2.fromOffset(1000, 22)
+    v3 = UDim2.new(0.5, 0, 1, -164)
+    local v5 = Color3.fromRGB(220, 230, 215)
+    v4 = Instance.new("TextLabel")
+    v4.AnchorPoint = Vector2.new(0.5, 1)
+    v4.Size = v2
+    v4.Position = v3
+    v4.BackgroundTransparency = 1
+    v4.Font = Enum.Font.GothamBold
+    v4.TextSize = 14
+    v4.TextColor3 = v5
+    v4.TextStrokeTransparency = 0.4
+    v4.Parent = v1
+    u52 = v4
+    v1 = u49
+    v2 = UDim2.fromOffset(200, 44)
+    v3 = UDim2.new()
+    v4 = Instance.new("TextLabel")
+    v4.AnchorPoint = Vector2.new(0.5, 1)
+    v4.Size = v2
+    v4.Position = v3
+    v4.BackgroundTransparency = 1
+    v4.Font = Enum.Font.GothamBold
+    v4.TextSize = 16
+    v4.TextColor3 = u37
+    v4.TextStrokeTransparency = 0.4
+    v4.Parent = v1
+    v4.Visible = false
+    v1 = u49
+    v2 = UDim2.fromOffset(700, 34)
+    v3 = UDim2.new(0.5, 0, 0.3, 0)
+    v5 = Color3.fromRGB(255, 200, 70)
+    v4 = Instance.new("TextLabel")
+    v4.AnchorPoint = Vector2.new(0.5, 1)
+    v4.Size = v2
+    v4.Position = v3
+    v4.BackgroundTransparency = 1
+    v4.Font = Enum.Font.GothamBold
+    v4.TextSize = 24
+    v4.TextColor3 = v5
+    v4.TextStrokeTransparency = 0.4
+    v4.Parent = v1
+    u53 = v4
+    u49.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+    u55 = Instance.new("Part")
+    u55.Name = "BombReticle"
+    u55.Shape = Enum.PartType.Cylinder
+    u55.Size = Vector3.new(0.20000000298023224, 12, 12)
+    u55.Material = Enum.Material.Neon
+    u55.Color = u37
+    u55.Transparency = 0.45
+    u55.Anchored = true
+    u55.CanCollide = false
+    u55.CanQuery = false
+    u55.CanTouch = false
+    u55.CastShadow = false
+    u55.CFrame = u42
+    u55.Parent = a1
+    local BillboardGui = Instance.new("BillboardGui")
+    BillboardGui.Size = UDim2.fromOffset(120, 24)
+    BillboardGui.StudsOffsetWorldSpace = Vector3.new(0, 5, 0)
+    BillboardGui.AlwaysOnTop = true
+    BillboardGui.MaxDistance = 3000
+    BillboardGui.LightInfluence = 0
+    BillboardGui.Parent = u55
+    u56 = Instance.new("TextLabel")
+    u56.Size = UDim2.fromScale(1, 1)
+    u56.BackgroundTransparency = 1
+    u56.Font = Enum.Font.GothamBlack
+    u56.TextSize = 16
+    u56.TextColor3 = u37
+    u56.TextStrokeTransparency = 0.3
+    u56.Text = ""
+    u56.Parent = BillboardGui
+end
+
+function v1.Show(a1) -- Line: 114; upvalues: u49 (ref), u54 (ref), u55 (ref), u42 (val); types: a1: boolean
+    u49.Enabled = a1
+
+    if not a1 then
+        u54.Visible = false
+        u55.CFrame = u42
+    end
+end
+
+local u63 = {}
+u63.approach = {"CARRIER APPROACH - REDUCE SPEED TO LAND", Color3.fromRGB(255, 200, 70)}
+u63.ready = {"SPEED OK - DESCEND ONTO THE DECK", u32}
+u63.trapped = {"ARRESTOR WIRE CAUGHT - TAXIING TO CATAPULT", u32}
+
+local function pointer(a1, a2) -- Line: 134; upvalues: u54 (ref); types: a1: userdata, a2: vector
+    local v1, v2
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+    local TutorialMarker = ClientFX and ClientFX:FindFirstChild("TutorialMarker")
+    local v3 = TutorialMarker and TutorialMarker:FindFirstChildOfClass("Part")
+
+    if not v3 then
+        u54.Visible = false
+        return
+    end
+
+    local ViewportSize = a1.ViewportSize
+    local v4 = a1.CFrame:PointToObjectSpace(v3.Position)
+    local v5 = a1:WorldToViewportPoint(v3.Position)
+    local X = v5.X
+    local Y = v5.Y
+    v5 = false
+
+    if v4.Z < 0 then
+        v5 = false
+
+        if X > 90 then
+            v5 = false
+
+            if X < ViewportSize.X - 90 then
+                v5 = false
+
+                if Y > 90 then
+                    v5 = Y < ViewportSize.Y - 210
+                end
+            end
+        end
+    end
+
+    if not v5 then
+        v2 = Vector2.new(v4.X, -v4.Y)
+        local Unit = if not (v2.Magnitude < 0.001) then v2.Unit else Vector2.new(0, 1)
+        local v6 = math.min((ViewportSize.X / 2 - 110) / math.max(math.abs(Unit.X), 0.001), (ViewportSize.Y / 2 - 220) / (math.max(math.abs(Unit.Y), 0.001)))
+        X = ViewportSize.X / 2 + Unit.X * v6
+        Y = ViewportSize.Y / 2 + Unit.Y * v6
+    end
+
+    u54.Visible = true
+    u54.Position = UDim2.fromOffset(X, Y)
+    v2 = u54
+
+    if not v5 then
+        local v7 = math.abs(v4.X)
+        v1 = if not (math.abs(v4.Y) < v7) then
+            if not (0 < v4.Y) then "▼" else "▲"
+        else
+            if not (0 < v4.X) then "◀" else "▶"
+    else
+        v1 = "▼"
+    end
+
+    v2.Text = (("%s TARGETS  %d"):format(v1, (v3.Position - a2).Magnitude))
+        .. (if not (0 < v4.Z) then "" else "  (BEHIND YOU)")
+end
+
+local function loadout(a1) -- Line: 159; types: a1: userdata
+    local Parent = a1
+
+    while Parent do
+        if Parent:GetAttribute("JetState") ~= nil then
+            break
+        end
+
+        Parent = Parent.Parent
+    end
+
+    if not Parent then
+        return ""
+    end
+
+    return ("      %s %d   BOMBS %d   FUEL %d%%"):format(if Parent:GetAttribute("Variant") ~= "A10C" then "20MM" else "30MM", Parent:GetAttribute("Cannon") or 0, Parent:GetAttribute("Bombs") or 0, (math.floor((Parent:GetAttribute("Fuel")) or 100)))
+end
+
+function v1.Update(a1)
+    -- Line: 166
+    -- upvalues: pointer (val), u63 (val), u53 (ref), u50 (ref), u51 (ref), loadout (val), u52 (ref), u55 (ref)
+    -- upvalues: u42 (val), u58 (val), LZRules (val), u20 (val), u47 (val), u56 (ref)
+    -- types: a1: table
+    local v1
+    local CurrentCamera = workspace.CurrentCamera
+    local CFrame_2 = a1.root.CFrame
+
+    pointer(CurrentCamera, CFrame_2.Position)
+
+    local approach = a1.approach and u63[a1.approach]
+    local v2 = u53
+    local v3 = false
+
+    if approach ~= nil then
+        v3 = true
+
+        if a1.approach == "approach" then
+            v3 = os.clock() % 0.8 < 0.55
+        end
+    end
+
+    v2.Visible = v3
+
+    if approach then
+        v2 = u53
+        v3 = u53
+        v1 = approach[1]
+        local v4 = approach[2]
+        v2.Text = v1
+        v3.TextColor3 = v4
+    end
+
+    v2, v3 = CurrentCamera:WorldToViewportPoint(CFrame_2.Position + CFrame_2.LookVector * 400)
+    u50.Visible = v3 and not a1.onDeck
+    u50.Position = UDim2.fromOffset(v2.X, v2.Y)
+    v3 = false
+
+    if a1.root.Parent ~= nil then
+        v3 = a1.root.Parent:GetAttribute("Variant") == "A10C"
+    end
+
+    v2 = if not a1.onDeck then
+        if not (0.8 < a1.burner) then
+            if not (a1.burner < 0.25) then "MIL" else "AIRBRAKE"
+        else
+            if not v3 then "AFTERBURNER" else "MAX POWER"
+    else
+        if a1.launched then
+            if not (0.8 < a1.burner) then
+                if not (a1.burner < 0.25) then "MIL" else "AIRBRAKE"
+            else
+                if not v3 then "AFTERBURNER" else "MAX POWER"
+        else
+            "STANDBY"
+    u51.Text = (("SPD %d   ALT %d   %s"):format(math.floor(a1.speed + 0.5), math.floor(CFrame_2.Position.Y + 0.5), v2))
+        .. loadout(a1.root)
+
+    if a1.approach == "trapped" then
+        u52.Text = "[V] Return to command"
+        u50.Visible = false
+        u55.CFrame = u42
+
+        return
+    end
+
+    if a1.onDeck then
+        u52.Text = if not a1.launched then
+            "[W] Full throttle - catapult launch    [V] Leave jet"
+        else
+            "CATAPULT LAUNCH!"
+        u55.CFrame = u42
+
+        return
+    end
+
+    u52.Text = if not v3 then
+        "[Mouse / Arrows] Pitch & bank   [A/D] Turn   [W] Afterburner   [S] Airbrake   [LMB] 20mm   [1-8] Weapon   [RMB/Space] Fire   [V] Back to command"
+    else
+        "[Mouse / Arrows] Pitch & bank   [A/D] Turn   [W] Max power   [S] Airbrake   [LMB] GAU-8 30mm   [1-8] Weapon   [RMB/Space] Fire   [V] Back to command"
+    u58.FilterDescendantsInstances = LZRules.RuntimeExclude()
+    local Parent = a1.root.Parent
+    v1 = Parent:GetAttribute("PilotWeapon")
+    local Attribute = Parent:GetAttribute("PilotWeaponText")
+
+    if not (if v1 == nil then
+        u20.Predict(CFrame_2.Position - CFrame_2.UpVector * 2, a1.velocity, u58)
+    else
+        if v1 ~= "Bomb" then
+            nil
+        else
+            u20.Predict(CFrame_2.Position - CFrame_2.UpVector * 2, a1.velocity, u58)) then
+        u55.CFrame = u42
+        return
+    end
+
+    v1 = if type(Attribute) ~= "string" then "BOMB" else if Attribute == "" then "BOMB" else Attribute
+    u55.CFrame = (CFrame.new(v3 + Vector3.new(0, 0.20000000298023224, 0))) * u47
+    u56.Text = if not (0 < a1.bombReadyIn) then v1 else ("%s %.1fs"):format(v1, a1.bombReadyIn)
+end
+
+return v1

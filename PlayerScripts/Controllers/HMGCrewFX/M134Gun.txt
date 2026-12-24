@@ -1,0 +1,295 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HMGCrewFX.M134Gun
+-- Decompile time: 9.84 ms
+
+local Parent = script.Parent.Parent
+local M134Config = require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("M134Config"))
+local Gun = require(script.Parent:WaitForChild("Gun"))
+local Kit = require((Parent:WaitForChild("MortarCrewFX")):WaitForChild("Kit"))
+local u47 = require(script:WaitForChild("Crew"))
+local u53 = Color3.fromRGB(24, 25, 25)
+local u59 = Color3.fromRGB(40, 42, 42)
+local u65 = Color3.fromRGB(62, 64, 64)
+local u70 = Color3.fromRGB(70, 76, 52)
+local Metal = Enum.Material.Metal
+local Cylinder = Enum.PartType.Cylinder
+local u77 = CFrame.Angles(0, 1.5707963267948966, 0)
+local u78 = {}
+u78.LocalTrav = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local u86 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+
+local function smooth(a1) -- Line: 30; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function bare(a1, a2, a3, a4)
+    -- Line: 35
+    -- upvalues: Metal (val)
+    -- types: a1: userdata, a2: string, a3: vector, a4: CFrame
+    local Part = Instance.new("Part")
+    Part.Name = a2
+    Part.Size = a3
+    Part.Color = a4
+    Part.Material = Metal
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+    Part.Parent = a1
+
+    return Part
+end
+
+local function emitter(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 44
+    -- types: a1: userdata, a2: string, a3: CFrame, a4: number, a5: Color3, a6: Color3, a7: vector
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Name = a2
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.Enabled = true
+    local v1 = ColorSequence.new(a3)
+    local v2 = NumberSequence.new(a4)
+    ParticleEmitter.Color = v1
+    ParticleEmitter.Size = v2
+    ParticleEmitter.Speed = a5
+    ParticleEmitter.Lifetime = a6
+    ParticleEmitter.Acceleration = a7
+    v2 = Vector2.new(25, 25)
+    ParticleEmitter.LightInfluence = 1
+    ParticleEmitter.SpreadAngle = v2
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+function u78.Team(a1)
+    -- Line: 53
+    -- upvalues: Gun (val), Kit (val), u59 (val), u53 (val), u77 (val), Metal (val), Cylinder (val), u65 (val)
+    -- upvalues: emitter (val), u70 (val), u78 (val), M134Config (val)
+    -- types: a1: userdata
+    local Add_2, Smooth, Smooth_2, chute, v1, v2, v3
+    local v4 = Gun.Team(a1)
+
+    v4.gun:Destroy()
+
+    for i, j in v4.bags:GetDescendants() do
+        if j:IsA("Weld") and 1.6 < (math.abs(j.C0.X)) and j.Parent then
+            j.Parent:Destroy()
+        end
+    end
+
+    local v5 = Kit.Prop(a1, "M134", Vector3.new(0.46000000834465027, 0.46000000834465027, 1.2999999523162842), u59)
+    local Add = Kit.Add
+    local v6 = (CFrame.new(0.3, 0.14, 0.2)) * u77
+
+    Add(v5, "Motor", Vector3.new(0.5, 0.25999999046325684, 0.25999999046325684), u53, v6, Metal, Cylinder)
+    Kit.Add(v5, "Chute", Vector3.new(0.20000000298023224, 0.20000000298023224, 0.5), u53, CFrame.new(-0.33, 0.06, -0.1))
+    Kit.Add(v5, "GripL", Vector3.new(0.10000000149011612, 0.41999998688697815, 0.10000000149011612), u53, CFrame.new(-0.2, -0.02, 0.85))
+    Kit.Add(v5, "GripR", Vector3.new(0.10000000149011612, 0.41999998688697815, 0.10000000149011612), u53, CFrame.new(0.2, -0.02, 0.85))
+    Kit.Add(v5, "Trigger", Vector3.new(0.4399999976158142, 0.05999999865889549, 0.05999999865889549), u65, CFrame.new(0, 0.16, 0.85))
+    Kit.Add(v5, "Cradle", Vector3.new(0.30000001192092896, 0.18000000715255737, 0.699999988079071), u53, CFrame.new(0, -0.3, 0))
+
+    local Attachment = Instance.new("Attachment")
+    Attachment.Name = "M134Brass"
+    Attachment.Position = Vector3.new(0.25, -0.25, -0.3499999940395355)
+    Attachment.Orientation = Vector3.new(0, 0, -60)
+    Attachment.Parent = v5.PrimaryPart
+    v4.brass = emitter(Attachment, "Brass", Color3.fromRGB(210, 170, 70), 0.09, NumberRange.new(5, 9), NumberRange.new(0.45, 0.7), (Vector3.new(0, -60, 0)))
+    v4.gun = v5
+    local v7 = Kit.Prop(a1, "Barrels", Vector3.new(3.0999999046325684, 0.11999999731779099, 0.11999999731779099), u53, Metal, Cylinder)
+
+    for k = 0, 5 do
+        v5 = k * 3.141592653589793 / 3
+        Add_2 = Kit.Add
+        v3 = "Barrel" .. k
+        v2 = CFrame.new(0, math.cos(v5) * 0.14, math.sin(v5) * 0.14)
+
+        Add_2(v7, v3, Vector3.new(3.0999999046325684, 0.08500000089406967, 0.08500000089406967), u65, v2, Metal, Cylinder)
+    end
+
+    local Add_3 = Kit.Add
+    v3 = CFrame.new(1.2, 0, 0)
+
+    Add_3(v7, "ClampF", Vector3.new(0.07999999821186066, 0.41999998688697815, 0.41999998688697815), u53, v3, Metal, Cylinder)
+
+    local Add_4 = Kit.Add
+    v3 = CFrame.new(-1.1, 0, 0)
+
+    Add_4(v7, "ClampR", Vector3.new(0.11999999731779099, 0.4399999976158142, 0.4399999976158142), u53, v3, Metal, Cylinder)
+
+    local Attachment_2 = Instance.new("Attachment")
+    Attachment_2.Name = "M134Muzzle"
+    Attachment_2.Position = Vector3.new(1.600000023841858, 0, 0)
+    Attachment_2.Parent = v7.PrimaryPart
+    v4.smoke = emitter(Attachment_2, "Smoke", Color3.fromRGB(170, 170, 165), 0.6, NumberRange.new(1, 2), NumberRange.new(1, 1.6), (Vector3.new(0, 3, 0)))
+    v4.smoke.Transparency = NumberSequence.new(0.6, 1)
+    v4.barrels = v7
+    v4.box = Kit.Prop(a1, "AmmoBox", Vector3.new(0.6000000238418579, 0.6200000047683716, 1.0499999523162842), u70)
+
+    Kit.Add(v4.box, "Lid", Vector3.new(0.6200000047683716, 0.05999999865889549, 1.0700000524520874), u59, CFrame.new(0, 0.34, 0))
+
+    v4.bat = Kit.Prop(a1, "Battery", Vector3.new(0.36000001430511475, 0.30000001192092896, 0.5), u59)
+    Kit.Add(v4.bat, "Cable", Vector3.new(0.05000000074505806, 0.05000000074505806, 0.6000000238418579), u53, CFrame.new(-0.12, 0.1, -0.5))
+
+    v4.chute = {}
+
+    for n = 1, 5 do
+        chute = v4.chute
+        v1 = "Chute" .. n
+        v3 = Instance.new("Part")
+        v3.Name = v1
+        v3.Size = Vector3.new(0.20000000298023224, 0.11999999731779099, 0.30000001192092896)
+        v3.Color = u53
+        v3.Material = Metal
+        v3.Anchored = true
+        v3.CanCollide = false
+        v3.CanQuery = false
+        v3.CanTouch = false
+        v3.CastShadow = false
+        Smooth = Enum.SurfaceType.Smooth
+        Smooth_2 = Enum.SurfaceType.Smooth
+        v3.TopSurface = Smooth
+        v3.BottomSurface = Smooth_2
+        v3.Parent = a1
+        chute[n] = v3
+    end
+
+    v4.ang = 0
+    v4.spd = 0
+    v4.fireT = 0
+    v4.smokeT = 0
+    local Range = M134Config.Unit.Range
+    v4.Mod = u78
+    v4.range = Range
+
+    return v4
+end
+
+function u78.Spin(a1) -- Line: 97; upvalues: u86 (val); types: a1: userdata
+    return u86[a1] or 0
+end
+
+function u78.Frame(a1, a2, a3, a4, a5, a6)
+    -- Line: 99
+    -- upvalues: u78 (val), u47 (val), M134Config (val), u86 (val), Kit (val), u77 (val)
+    -- types: a2: userdata, a3: number, a5: number, a6: boolean
+    local unit = a1.unit and u78.LocalTrav[a1.unit]
+
+    if not unit then
+        local trav = if not a1.tr then
+            a4.trav
+        else
+            a1.tr + (a4.trav - a1.tr) * math.min(1, a5 * 14)
+        a1.tr = trav
+    else
+        a1.tr = unit
+    end
+
+    a4.trav = a1.tr
+    u47.Frame(a1, a2, a3, a4, a5, a6)
+
+    if a1.g and a1.ag and a1.ab then
+        local Magnitude, v1, v2, v3
+        local CFrame_2 = a1.gun.PrimaryPart.CFrame
+        local Attribute = if not a1.unit then 0 else a1.unit:GetAttribute("Rotary_M134Muzzle")
+
+        if Attribute == 1 then
+            a1.spd = math.min(45, a1.spd + 45 / M134Config.SpinUp * a5)
+        elseif Attribute ~= 2 then
+            a1.spd = math.max(0, a1.spd - 45 / M134Config.SpinDown * a5)
+        else
+            a1.spd = math.min(45, a1.spd + 45 / M134Config.SpinUp * a5)
+        end
+
+        if a1.unit then
+            u86[a1.unit] = a1.spd / 45
+        end
+
+        a1.ang = (a1.ang + a1.spd * a5) % 6.283185307179586
+        Kit.Place(a1.barrels, CFrame_2 * CFrame.new(0, 0.02, -2.3) * CFrame.Angles(0, 0, a1.ang) * u77)
+
+        local v4 = if not (Attribute == 2) then 0 else 70
+        a1.brass.Rate = v4
+
+        if v3 then
+            a1.fireT = a1.fireT + a5
+        elseif 0 < a1.fireT then
+            if 2 < a1.fireT then
+                a1.smokeT = 1.8
+            end
+
+            a1.fireT = 0
+        end
+
+        a1.smokeT = math.max(0, a1.smokeT - a5)
+        a1.smoke.Rate = if not (0 < a1.smokeT) then 0 else 9
+        local v5 = math.clamp((a3 - 0.55) / 0.45, 0, 1)
+        local v6 = v5 * v5 * (3 - v5 * 2)
+
+        Kit.Show(a1.box, v6 > 0.02)
+        Kit.Show(a1.bat, v6 > 0.02)
+
+        local chute = a1.chute
+        v4 = nil
+        local v7 = nil
+        local v8, v9, v10 = a2, a4, a1
+
+        for i, j in chute, v4, v7 do
+            v1 = if not (v6 > 0.9) then 1 else 0
+            j.Transparency = v1
+        end
+
+        if v6 <= 0.02 then
+            return
+        end
+
+        v5 = v8 * CFrame.new(0, 0, -1.2) * CFrame.new(0, 1.15, 0)
+            * CFrame.Angles(0, v9.trav or 0, 0)
+        v4 = CFrame.new(0, (1 - v6) * -0.9, 0)
+        v7 = v5 * v4 * CFrame.new(-0.85, -0.2, 0.3)
+
+        Kit.Place(v10.box, v7)
+        Kit.Place(v10.bat, v5 * v4 * CFrame.new(0.6, -0.45, 0.55))
+
+        if v6 <= 0.9 then
+            return
+        end
+
+        v4 = v7 * Vector3.new(0.10000000149011612, 0.36000001430511475, -0.10000000149011612)
+        v7 = CFrame_2 * Vector3.new(-0.33000001311302185, 0.05999999865889549, -0.10000000149011612)
+        local v11 = (v4 + v7) / 2 + Vector3.new(0, 0.2800000011920929, 0)
+        v5 = v11
+            + (if not v3 then
+                Vector3.new(0, 0, 0)
+            else
+                Vector3.new(0, (math.random() - 0.5) * 0.04, 0))
+        v3 = v4
+
+        for k = 1, 5 do
+            v6 = k / 5
+            v2 = v4 * (1 - v6) ^ 2 + v5 * 2 * v6 * (1 - v6) + v7 * v6 * v6
+            v6 = v10.chute[k]
+            Magnitude = (v2 - v3).Magnitude
+
+            if Magnitude > 0.01 then
+                v6.Size = Vector3.new(0.2, 0.12, Magnitude + 0.04)
+                v6.CFrame = CFrame.lookAt((v3 + v2) / 2, v2)
+            end
+
+            v3 = v2
+        end
+    end
+end
+
+return u78

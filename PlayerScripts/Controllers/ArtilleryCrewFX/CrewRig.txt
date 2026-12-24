@@ -1,0 +1,476 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ArtilleryCrewFX.CrewRig
+-- Decompile time: 11.97 ms
+
+local Units = (game:GetService("ReplicatedStorage"):WaitForChild("Assets")):WaitForChild("Units")
+local u18 = Color3.fromRGB(86, 94, 60)
+local u24 = Color3.fromRGB(196, 160, 60)
+local u29 = Color3.fromRGB(128, 98, 62)
+local u35 = Color3.fromRGB(222, 190, 60)
+local u41 = Color3.fromRGB(70, 82, 54)
+local u46 = Color3.fromRGB(64, 66, 68)
+local v1 = {}
+
+local function motor(a1, a2) -- Line: 21; types: a1: userdata?, a2: string
+    local v1 = a1 and a1:FindFirstChild(a2)
+
+    if v1 and v1:IsA("Motor6D") then
+        return v1
+    end
+
+    return nil
+end
+
+local function inert(a1) -- Line: 26; types: a1: userdata
+    a1.Anchored = false
+    a1.CanCollide = false
+    a1.CanQuery = false
+    a1.CanTouch = false
+    a1.Massless = true
+end
+
+local function man(a1, a2) -- Line: 30; upvalues: Units (val); types: a1: userdata, a2: string
+    local Rifleman = Units:FindFirstChild("Rifleman")
+
+    if Rifleman and Rifleman.PrimaryPart then
+        local Part1
+        local v1 = Rifleman:Clone()
+        v1.Name = a2
+
+        for i, j in v1:GetTags() do
+            v1:RemoveTag(j)
+        end
+
+        for k in v1:GetAttributes() do
+            v1:SetAttribute(k, nil)
+        end
+
+        local v2 = v1:FindFirstChild("Gun")
+        local v3 = {}
+
+        for n, m in v1:GetDescendants() do
+            if m:IsA("Humanoid") or m:IsA("LuaSourceContainer") then
+                table.insert(v3, m)
+            elseif not m:IsA("WeldConstraint") or not v2 then
+                if m:IsA("BasePart") then
+                    m.Anchored = false
+                    m.CanCollide = false
+                    m.CanQuery = false
+                    m.CanTouch = false
+                    m.Massless = true
+
+                    if m.Name == "Backpack" or m.Name == "BedRoll" then
+                        table.insert(v3, m)
+                    end
+                end
+            elseif m.Part0 == v2 or m.Part1 == v2 then
+                Part1 = if m.Part0 ~= v2 then m.Part0 else m.Part1
+
+                if Part1 then
+                    table.insert(v3, Part1)
+                end
+            elseif m:IsA("BasePart") then
+                m.Anchored = false
+                m.CanCollide = false
+                m.CanQuery = false
+                m.CanTouch = false
+                m.Massless = true
+
+                if m.Name == "Backpack" or m.Name == "BedRoll" then
+                    table.insert(v3, m)
+                end
+            end
+        end
+
+        if v2 then
+            table.insert(v3, v2)
+        end
+
+        for i5, i6 in v3 do
+            i6:Destroy()
+        end
+
+        local PrimaryPart = v1.PrimaryPart
+        PrimaryPart.Anchored = true
+        v2 = v1:FindFirstChild("Torso")
+        local v4 = v2 and v2:FindFirstChild("Left Shoulder")
+        local v5 = if not v4 then nil else if not v4:IsA("Motor6D") then nil else v4
+
+        if v5 then
+            v5.C0 = CFrame.new(v5.C0.Position)
+        end
+
+        v1.Parent = v6
+        v4 = {model = v1, root = PrimaryPart}
+        local RootJoint = PrimaryPart and PrimaryPart:FindFirstChild("RootJoint")
+        v4.root6 = if not RootJoint then nil else if not RootJoint:IsA("Motor6D") then nil else RootJoint
+        local Neck = v2 and v2:FindFirstChild("Neck")
+        v4.neck = if not Neck then nil else if not Neck:IsA("Motor6D") then nil else Neck
+        local v7 = v2 and v2:FindFirstChild("Right Shoulder")
+        v4.rs = if not v7 then nil else if not v7:IsA("Motor6D") then nil else v7
+        v4.ls = v5
+        v7 = v2 and v2:FindFirstChild("Right Hip")
+        v4.rh = if not v7 then nil else if not v7:IsA("Motor6D") then nil else v7
+        v7 = v2 and v2:FindFirstChild("Left Hip")
+        v4.lh = if not v7 then nil else if not v7:IsA("Motor6D") then nil else v7
+        v4.phase = math.random() * 6
+
+        return v4
+    end
+
+    return nil
+end
+
+local function block(a1, a2, a3, a4, a5, a6)
+    -- Line: 73
+    -- types: a1: userdata, a2: string, a3: vector, a4: CFrame, a6: boolean?
+    local Part = Instance.new("Part")
+    Part.Name = a2
+    Part.Size = a3
+    Part.Color = a4
+    Part.Material = a5
+
+    if a6 then
+        Part.Shape = Enum.PartType.Cylinder
+    end
+
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    Part.TopSurface = Smooth
+    Part.BottomSurface = Smooth_2
+    Part.Anchored = false
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Massless = true
+    Part.Parent = a1
+
+    return Part
+end
+
+local function fix(a1, a2, a3) -- Line: 83; types: a1: userdata, a2: userdata, a3: userdata
+    local Weld = Instance.new("Weld")
+    Weld.Part0 = a1
+    Weld.Part1 = a2
+    Weld.C0 = a3
+    Weld.Parent = a2
+end
+
+local function round(a1, a2)
+    -- Line: 90
+    -- upvalues: u18 (val), u24 (val), u35 (val)
+    -- types: a1: userdata, a2: boolean
+    local Metal = Enum.Material.Metal
+    local v1 = Instance.new("Part")
+    v1.Name = "Shell155"
+    v1.Size = Vector3.new(1.5, 0.5600000023841858, 0.5600000023841858)
+    v1.Color = u18
+    v1.Material = Metal
+    v1.Shape = Enum.PartType.Cylinder
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    v1.TopSurface = Smooth
+    v1.BottomSurface = Smooth_2
+    v1.Anchored = false
+    v1.CanCollide = false
+    v1.CanQuery = false
+    v1.CanTouch = false
+    v1.Massless = true
+    v1.Parent = a1
+    v1.Anchored = a2
+    local Metal_2 = Enum.Material.Metal
+    local v2 = Instance.new("Part")
+    v2.Name = "Ogive"
+    v2.Size = Vector3.new(0.5, 0.4000000059604645, 0.4000000059604645)
+    v2.Color = u18
+    v2.Material = Metal_2
+    v2.Shape = Enum.PartType.Cylinder
+    local Smooth_3 = Enum.SurfaceType.Smooth
+    local Smooth_4 = Enum.SurfaceType.Smooth
+    v2.TopSurface = Smooth_3
+    v2.BottomSurface = Smooth_4
+    v2.Anchored = false
+    v2.CanCollide = false
+    v2.CanQuery = false
+    v2.CanTouch = false
+    v2.Massless = true
+    v2.Parent = a1
+    local v3 = CFrame.new(0.98, 0, 0)
+    local Weld = Instance.new("Weld")
+    Weld.Part0 = v1
+    Weld.Part1 = v2
+    Weld.C0 = v3
+    Weld.Parent = v2
+    local Metal_3 = Enum.Material.Metal
+    v2 = Instance.new("Part")
+    v2.Name = "Fuze"
+    v2.Size = Vector3.new(0.23999999463558197, 0.20000000298023224, 0.20000000298023224)
+    v2.Color = u24
+    v2.Material = Metal_3
+    v2.Shape = Enum.PartType.Cylinder
+    local Smooth_5 = Enum.SurfaceType.Smooth
+    local Smooth_6 = Enum.SurfaceType.Smooth
+    v2.TopSurface = Smooth_5
+    v2.BottomSurface = Smooth_6
+    v2.Anchored = false
+    v2.CanCollide = false
+    v2.CanQuery = false
+    v2.CanTouch = false
+    v2.Massless = true
+    v2.Parent = a1
+    v3 = CFrame.new(1.33, 0, 0)
+    local Weld_2 = Instance.new("Weld")
+    Weld_2.Part0 = v1
+    Weld_2.Part1 = v2
+    Weld_2.C0 = v3
+    Weld_2.Parent = v2
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    v2 = Instance.new("Part")
+    v2.Name = "Band"
+    v2.Size = Vector3.new(0.14000000059604645, 0.5799999833106995, 0.5799999833106995)
+    v2.Color = u35
+    v2.Material = SmoothPlastic
+    v2.Shape = Enum.PartType.Cylinder
+    local Smooth_7 = Enum.SurfaceType.Smooth
+    local Smooth_8 = Enum.SurfaceType.Smooth
+    v2.TopSurface = Smooth_7
+    v2.BottomSurface = Smooth_8
+    v2.Anchored = false
+    v2.CanCollide = false
+    v2.CanQuery = false
+    v2.CanTouch = false
+    v2.Massless = true
+    v2.Parent = a1
+    v3 = CFrame.new(0.3, 0, 0)
+    local Weld_3 = Instance.new("Weld")
+    Weld_3.Part0 = v1
+    Weld_3.Part1 = v2
+    Weld_3.C0 = v3
+    Weld_3.Parent = v2
+    local Metal_4 = Enum.Material.Metal
+    v2 = Instance.new("Part")
+    v2.Name = "DrivingBand"
+    v2.Size = Vector3.new(0.10000000149011612, 0.6000000238418579, 0.6000000238418579)
+    v2.Color = u24
+    v2.Material = Metal_4
+    v2.Shape = Enum.PartType.Cylinder
+    local Smooth_9 = Enum.SurfaceType.Smooth
+    local Smooth_10 = Enum.SurfaceType.Smooth
+    v2.TopSurface = Smooth_9
+    v2.BottomSurface = Smooth_10
+    v2.Anchored = false
+    v2.CanCollide = false
+    v2.CanQuery = false
+    v2.CanTouch = false
+    v2.Massless = true
+    v2.Parent = a1
+    v3 = CFrame.new(-0.6, 0, 0)
+    local Weld_4 = Instance.new("Weld")
+    Weld_4.Part0 = v1
+    Weld_4.Part1 = v2
+    Weld_4.C0 = v3
+    Weld_4.Parent = v2
+
+    return v1
+end
+
+function v1.Along(a1, a2) -- Line: 100; types: a1: vector, a2: vector
+    return (CFrame.lookAt(a1, a1 + a2)) * CFrame.Angles(0, 1.5707963267948966, 0)
+end
+
+function v1.Section(a1)
+    -- Line: 104
+    -- upvalues: man (val), round (val), u29 (val), u46 (val), u41 (val)
+    -- types: a1: userdata
+    local Smooth_7, Smooth_8, Weld_2, Weld_3, Wood_2, v1, v2
+    local v3 = {}
+
+    for i, j in {"gunner", "ag", "loader", "rammer", "chief"} do
+        v3[j] = (man(a1, "Crew_" .. j))
+    end
+
+    v3.shell = round(a1, true)
+    local Wood = Enum.Material.Wood
+    local v4 = Instance.new("Part")
+    v4.Name = "RammerStaff"
+    v4.Size = Vector3.new(7, 0.18000000715255737, 0.18000000715255737)
+    v4.Color = u29
+    v4.Material = Wood
+    v4.Shape = Enum.PartType.Cylinder
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    v4.TopSurface = Smooth
+    v4.BottomSurface = Smooth_2
+    v4.Anchored = false
+    v4.CanCollide = false
+    v4.CanQuery = false
+    v4.CanTouch = false
+    v4.Massless = true
+    v4.Parent = a1
+    v4.Anchored = true
+    local Metal = Enum.Material.Metal
+    local v5 = Instance.new("Part")
+    v5.Name = "RammerHead"
+    v5.Size = Vector3.new(0.3400000035762787, 0.46000000834465027, 0.46000000834465027)
+    v5.Color = u46
+    v5.Material = Metal
+    v5.Shape = Enum.PartType.Cylinder
+    local Smooth_3 = Enum.SurfaceType.Smooth
+    local Smooth_4 = Enum.SurfaceType.Smooth
+    v5.TopSurface = Smooth_3
+    v5.BottomSurface = Smooth_4
+    v5.Anchored = false
+    v5.CanCollide = false
+    v5.CanQuery = false
+    v5.CanTouch = false
+    v5.Massless = true
+    v5.Parent = a1
+    local v6 = CFrame.new(3.5, 0, 0)
+    local Weld = Instance.new("Weld")
+    Weld.Part0 = v4
+    Weld.Part1 = v5
+    Weld.C0 = v6
+    Weld.Parent = v5
+    v3.staff = v4
+    local WoodPlanks = Enum.Material.WoodPlanks
+    v4 = Instance.new("Part")
+    v4.Name = "AmmoPallet"
+    v4.Size = Vector3.new(3.4000000953674316, 0.30000001192092896, 2.5999999046325684)
+    v4.Color = u29
+    v4.Material = WoodPlanks
+    local Smooth_5 = Enum.SurfaceType.Smooth
+    local Smooth_6 = Enum.SurfaceType.Smooth
+    v4.TopSurface = Smooth_5
+    v4.BottomSurface = Smooth_6
+    v4.Anchored = false
+    v4.CanCollide = false
+    v4.CanQuery = false
+    v4.CanTouch = false
+    v4.Massless = true
+    v4.Parent = a1
+    v4.Anchored = true
+
+    for k = 0, 5 do
+        v1 = round(a1, false)
+        v2 = (CFrame.new(k % 3 * 0.75 + -1.2, 0.9, k // 3 * 0.75 + -0.55))
+            * CFrame.Angles(0, 0, 1.5707963267948966)
+        Weld_2 = Instance.new("Weld")
+        Weld_2.Part0 = v4
+        Weld_2.Part1 = v1
+        Weld_2.C0 = v2
+        Weld_2.Parent = v1
+    end
+
+    for n = 0, 1 do
+        Wood_2 = Enum.Material.Wood
+        v1 = Instance.new("Part")
+        v1.Name = "ChargeCrate"
+        v1.Size = Vector3.new(1.5, 0.800000011920929, 0.8999999761581421)
+        v1.Color = u41
+        v1.Material = Wood_2
+        Smooth_7 = Enum.SurfaceType.Smooth
+        Smooth_8 = Enum.SurfaceType.Smooth
+        v1.TopSurface = Smooth_7
+        v1.BottomSurface = Smooth_8
+        v1.Anchored = false
+        v1.CanCollide = false
+        v1.CanQuery = false
+        v1.CanTouch = false
+        v1.Massless = true
+        v1.Parent = a1
+        v2 = (CFrame.new(1.05, n * 0.82 + 0.55, 0.5 - n * 0.1))
+            * CFrame.Angles(0, n * 0.2, 0)
+        Weld_3 = Instance.new("Weld")
+        Weld_3.Part0 = v4
+        Weld_3.Part1 = v1
+        Weld_3.C0 = v2
+        Weld_3.Parent = v1
+    end
+
+    v3.stack = v4
+
+    return v3
+end
+
+local function pointArm(a1, a2, a3, a4) -- Line: 129; types: a1: userdata?, a2: userdata, a3: vector?, a4: userdata
+    local v1
+
+    if not a1 then
+        return
+    end
+
+    if not a3 then
+        a1.Transform = a4
+        return
+    end
+
+    local Position = a1.C0.Position
+    local v2 = (a1.C1:Inverse()) * Vector3.new(0, -1, 0)
+    local v3 = a2:PointToObjectSpace(a3) - Position
+    local v4 = v3.Magnitude - v2.Magnitude
+    local Unit = (v3 - (if not (v4 > 0) then Vector3.new(0, 0, 0) else v3.Unit * math.min(v4, 0.7))).Unit
+    local Unit_2 = v2.Unit
+    v2 = Unit_2:Cross(Unit)
+    local identity = if not (v2.Magnitude < 0.0001) then
+        CFrame.fromAxisAngle(v2.Unit, (math.acos((math.clamp(Unit_2:Dot(Unit), -1, 1)))))
+    else
+        CFrame.identity
+    a1.Transform = CFrame.new(v1) * identity
+end
+
+function v1.Pose(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 150
+    -- upvalues: pointArm (val)
+    -- types: a2: userdata, a3: number, a4: number, a5: number, a7: number
+    if not a1 then
+        return
+    end
+
+    local v1 = a6.crouch or 0
+    local v2 = a6.lean or 0
+    local v3 = a2 * CFrame.new(a3, 0, a4)
+
+    if a7 <= 0 then
+        a1.at = v3 * CFrame.Angles(0, a1.yaw or a5, 0)
+            * CFrame.new(0, 3 - v1 * 0.55, 0)
+        return
+    end
+
+    local v4 = (a5 - (a1.yaw or a5) + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+    a1.yaw = (a1.yaw or a5) + v4 * math.min(1, a7 * 9)
+    local Magnitude = if not a1.last then 0 else (v3.Position - a1.last).Magnitude
+    a1.last = v3.Position
+    local v5 = math.clamp(Magnitude / math.max(a7, 0.001) / 3, 0, 1)
+    a1.phase = a1.phase + math.min(Magnitude, 1) * 1.5
+    v4 = math.sin(a1.phase)
+    local v6 = v3 * CFrame.Angles(0, a1.yaw, 0) * CFrame.new(0, 3 - v1 * 0.55, 0)
+    a1.root.CFrame = v6
+    a1.at = v6
+    v3 = (CFrame.new(0, math.abs((math.cos(a1.phase))) * 0.12 * v5, 0))
+        * CFrame.Angles(-v2 - v5 * 0.08, a6.twist or 0, 0)
+
+    if a1.root6 then
+        a1.root6.Transform = v3
+    end
+
+    local v7 = v4 * 0.75 * v5
+
+    if a1.rh then
+        a1.rh.Transform = CFrame.Angles(v7 + v1 * 0.95 + v2, 0, 0)
+    end
+
+    if a1.lh then
+        a1.lh.Transform = CFrame.Angles(-v7 - v1 * 0.6 + v2, 0, 0)
+    end
+
+    v7 = v6 * v3
+    v6 = v4 * 0.6 * v5
+
+    pointArm(a1.rs, v7, a6.r, CFrame.Angles(-v6, 0, 0))
+    pointArm(a1.ls, v7, a6.l, CFrame.Angles(v6, 0, 0))
+
+    if a1.neck then
+        a1.neck.Transform = CFrame.Angles(a6.nod or 0, a6.look or 0, 0)
+    end
+end
+
+return v1

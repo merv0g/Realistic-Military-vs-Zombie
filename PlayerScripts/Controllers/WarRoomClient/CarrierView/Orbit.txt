@@ -1,0 +1,73 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView.Orbit
+-- Decompile time: 2.06 ms
+
+local UserInputService = game:GetService("UserInputService")
+local v1 = {}
+local u6 = 0.3787364476827695
+local u7 = 0.4415683007545654
+local u8 = 323
+local u9 = false
+
+function v1.Reset() -- Line: 12; upvalues: u6 (ref), u7 (ref), u8 (ref), u9 (ref)
+    u6 = 0.3787364476827695
+    u7 = 0.4415683007545654
+    u8 = 323
+    u9 = false
+end
+
+function v1.Goal(a1) -- Line: 16; upvalues: u7 (ref), u8 (ref), u6 (ref); types: a1: userdata
+    local v1 = (math.cos(u7)) * u8
+    local v2 = -math.sin(u6) * v1
+    local v3 = (math.sin(u7)) * u8
+    local v4 = -(math.cos(u6)) * v1
+
+    return a1
+        * CFrame.lookAt(Vector3.new(-4, 0, 20) + Vector3.new(v2, v3, v4), (Vector3.new(-4, 0, 20)))
+end
+
+function v1.Connect(a1)
+    -- Line: 22
+    -- upvalues: UserInputService (val), u9 (ref), u6 (ref), u7 (ref), u8 (ref)
+    -- types: a1: function
+    return {
+        UserInputService.InputBegan:Connect(function(a1_2)
+            -- Line: 24
+            -- upvalues: a1 (val), u9 (upval), UserInputService (upval)
+            -- types: a1_2: userdata
+            if a1_2.UserInputType == Enum.UserInputType.MouseButton3 and a1() then
+                u9 = true
+                UserInputService.MouseBehavior = Enum.MouseBehavior.LockCurrentPosition
+            end
+        end),
+        UserInputService.InputEnded:Connect(function(a1)
+            -- Line: 30
+            -- upvalues: u9 (upval), UserInputService (upval)
+            -- types: a1: userdata
+            if a1.UserInputType == Enum.UserInputType.MouseButton3 then
+                u9 = false
+                UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+            end
+        end),
+        (UserInputService.InputChanged:Connect(function(a1_2, a2)
+            -- Line: 36
+            -- upvalues: a1 (val), u9 (upval), u6 (upval), u7 (upval), u8 (upval)
+            -- types: a1_2: userdata, a2: boolean
+            if not a1() then
+                return
+            end
+
+            if a1_2.UserInputType == Enum.UserInputType.MouseMovement and u9 then
+                u6 = u6 - a1_2.Delta.X * 0.006
+                u7 = math.clamp(u7 + a1_2.Delta.Y * 0.005, 0.20943951023931956, 1.3962634015954636)
+
+                return
+            end
+
+            if a1_2.UserInputType == Enum.UserInputType.MouseWheel and not a2 then
+                u8 = math.clamp(u8 - a1_2.Position.Z * 24, 150, 520)
+            end
+        end)),
+    }
+end
+
+return v1

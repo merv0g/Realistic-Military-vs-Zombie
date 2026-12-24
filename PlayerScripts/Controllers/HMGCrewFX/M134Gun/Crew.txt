@@ -1,0 +1,126 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HMGCrewFX.M134Gun.Crew
+-- Decompile time: 6.19 ms
+
+local Parent = script.Parent.Parent.Parent
+local Kit = require((Parent:WaitForChild("MortarCrewFX")):WaitForChild("Kit"))
+local Pose = require(Parent.MortarCrewFX:WaitForChild("Pose"))
+local v1 = {}
+
+local function smooth(a1) -- Line: 26; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function yawTo(a1, a2) -- Line: 31; types: a1: vector, a2: vector
+    local v1 = a2 - a1
+    return (math.atan2(-v1.X, -v1.Z))
+end
+
+function v1.Frame(a1, a2, a3, a4, a5, a6)
+    -- Line: 36
+    -- upvalues: Pose (val), Kit (val)
+    -- types: a2: userdata, a3: number, a5: number, a6: boolean
+    if a1.g and a1.ag and a1.ab then
+        local v1
+        local v2 = math.clamp(a3 / 0.45, 0, 1)
+        local v3 = v2 * v2 * (3 - v2 * 2)
+        v2 = math.clamp((a3 - 0.3) / 0.45, 0, 1)
+        local v4 = v2 * v2 * (3 - v2 * 2)
+        v2 = math.clamp((a3 - 0.55) / 0.45, 0, 1)
+        local v5 = v2 * v2 * (3 - v2 * 2)
+        local v6 = a4.trav or 0
+        local v7 = math.clamp((a3 - 0.85) / 0.15, 0, 1)
+        v2 = v6 * (v7 * v7 * (3 - v7 * 2))
+        v6 = a2 * CFrame.new(0, 0, -1.2)
+        local v8 = v6 * CFrame.new(0, 1.15, 0) * CFrame.Angles(0, v2, 0)
+        v7 = os.clock()
+        local v9 = Vector3.new(math.sin(v2) * 1.9, 0, (math.cos(v2)) * 1.9 + -1.2)
+        local v10 = Vector3.new(2, 0, -0.4000000059604645):Lerp(v9, v4)
+        local v11 = Vector3.new(-3.299999952316284, 0, -1.4500000476837158)
+            + Vector3.new(0.30000001192092896, 0, 0.550000011920929) * (v2 / 0.6981317007977318)
+        v9 = Vector3.new(-2, 0, 1.399999976158142):Lerp(v11, v3)
+        local v12 = Vector3.new(4, 0, 2.5999999046325684):Lerp(Vector3.new(4.199999809265137, 0, 2), v5)
+        local v13 = v8 * CFrame.new(-0.85, -0.2 - (1 - v5) * 0.9, 0.3)
+        v11 = a2:PointToObjectSpace(v13.Position)
+        local v14 = {crouch = v4 * 1.4}
+        v14.lean = (if not a4.belt then 0.22 else -0.15) * v4
+        local v15 = {crouch = v3 * 1, lean = v5 * 0.3}
+        local v16 = {crouch = v5 * 1}
+        v16.look = if not (v5 > 0.9) then 0 else math.sin(v7 * 0.6) * 0.45
+        local v17 = v2 * v4
+        local v18 = v11 - v9
+        local v19 = math.atan2(-v18.X, -v18.Z) * v3
+        local v20 = v5 * -0.9
+
+        Pose.Man(a1.g, a2, v10.X, v10.Z, v17, v14, 0, a6)
+        Pose.Man(a1.ag, a2, v9.X, v9.Z, v19, v15, 0, a6)
+        Pose.Man(a1.ab, a2, v12.X, v12.Z, v20, v16, 0, a6)
+
+        local identity = if not a4.fire or not (v4 >= 1) then
+            CFrame.identity
+        else
+            CFrame.new((math.random() - 0.5) * 0.04, (math.random() - 0.5) * 0.04, math.random() * 0.1)
+        local v21 = (a1.g.at * CFrame.new(0.85, 1.45, 0.25) * (CFrame.Angles(0.13962634015954636, 0, 0))):Lerp(v8 * CFrame.new(0, 0.3, 0.2), v4)
+            * identity
+
+        Kit.Place(a1.gun, v21)
+
+        v8 = (a1.ag.at * CFrame.new(0, 0.55, 0.8) * (CFrame.Angles(2.8797932657906435, 0, 0))):Lerp(v6 * CFrame.new(0, 1.15, 0), v3)
+        Kit.Place(a1.tri, v8)
+
+        v11 = a1.ab.at * CFrame.new(1.05, -1.25, 0)
+        v2 = a1.ab.at * CFrame.new(-1.05, -1.25, 0)
+
+        Kit.Place(a1.cans[1], v11:Lerp(a2 * CFrame.new((Vector3.new(4.400000095367432, 0.30000001192092896, 0.25))) * CFrame.Angles(0, 0.4, 0), v5))
+        Kit.Place(a1.cans[2], v2:Lerp(a2 * CFrame.new((Vector3.new(5.099999904632568, 0.30000001192092896, 0.75))) * CFrame.Angles(0, -0.3, 0), v5))
+        Kit.Show(a1.bags, v5 > 0.02)
+
+        if v5 > 0.02 then
+            Kit.Place(a1.bags, v6 * CFrame.new(0, 0.27 - (1 - v5) * 0.9, -2.6))
+        end
+
+        if a5 <= 0 then
+            return
+        end
+
+        v18 = if not (v4 < 0.5) then
+            v21 * Vector3.new(0.20000000298023224, 0, 0.8500000238418579)
+        else
+            v21 * Vector3.new(0, -0.25, 0.550000011920929)
+        v14.r = v18
+        v14.l = if not (v4 < 0.5) then
+            v21 * Vector3.new(-0.20000000298023224, 0, 0.8500000238418579)
+        else
+            nil
+
+        if not (v3 > 0.05) then
+            if v5 > 0.5 then
+                v15.r = v13
+                    * Vector3.new(0.1, (if not a4.belt then 0 else math.sin(v7 * 9) * 0.12) + 0.4, -0.2)
+                v15.l = v13 * Vector3.new(-0.30000001192092896, 0.20000000298023224, 0.20000000298023224)
+            end
+        elseif v3 < 1 then
+            v18 = v8 * Vector3.new(0.30000001192092896, 0, 0)
+            v1 = v8 * Vector3.new(-0.30000001192092896, 0, 0)
+            v15.r = v18
+            v15.l = v1
+        elseif v5 > 0.5 then
+            v15.r = v13
+                * Vector3.new(0.1, (if not a4.belt then 0 else math.sin(v7 * 9) * 0.12) + 0.4, -0.2)
+            v15.l = v13 * Vector3.new(-0.30000001192092896, 0.20000000298023224, 0.20000000298023224)
+        end
+
+        if v5 < 0.5 then
+            v18 = v11.Position + Vector3.new(0, 0.3499999940395355, 0)
+            v1 = v2.Position + Vector3.new(0, 0.3499999940395355, 0)
+            v16.r = v18
+            v16.l = v1
+        end
+
+        Pose.Man(a1.g, a2, v10.X, v10.Z, v17, v14, a5, a6)
+        Pose.Man(a1.ag, a2, v9.X, v9.Z, v19, v15, a5, a6)
+        Pose.Man(a1.ab, a2, v12.X, v12.Z, v20, v16, a5, a6)
+    end
+end
+
+return v1

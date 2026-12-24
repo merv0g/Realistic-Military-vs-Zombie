@@ -1,0 +1,697 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXSuite.WarScreens
+-- Decompile time: 17.91 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local v1 = {}
+local u11 = nil
+local LocalPlayer = Players.LocalPlayer
+local u18 = Color3.fromRGB(0, 212, 255)
+local u24 = Color3.fromRGB(255, 184, 0)
+local u30 = Color3.fromRGB(90, 255, 140)
+local u35 = Color3.fromRGB(70, 110, 130)
+local Code = Enum.Font.Code
+local u37 = nil
+local u38 = {}
+
+local function clear() -- Line: 22; upvalues: u37 (ref), u38 (val)
+    if u37 then
+        u37:Destroy()
+    end
+
+    u37 = nil
+    table.clear(u38)
+end
+
+local function el(a1, a2, a3) -- Line: 28; types: a1: string, a2: userdata, a3: table
+    local v1 = Instance.new(a1)
+
+    for i, j in a3 do
+        v1[i] = j
+    end
+
+    v1.Parent = a2
+
+    return v1
+end
+
+local function label(a1, a2, a3, a4, a5, a6)
+    -- Line: 35
+    -- upvalues: Code (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: userdata
+    local v1 = {
+        BackgroundTransparency = 1,
+        TextScaled = true,
+        Text = a2,
+        Position = a3,
+        Size = a4,
+        TextColor3 = a5,
+        Font = Code,
+        TextXAlignment = a6 or Enum.TextXAlignment.Left,
+    }
+    local v2 = Instance.new("TextLabel")
+
+    for i, j in v1 do
+        v2[i] = j
+    end
+
+    v2.Parent = a1
+
+    return v2
+end
+
+local function surface(a1, a2, a3) -- Line: 41; types: a1: userdata, a2: userdata, a3: userdata?
+    local LookVector = a2.CFrame.LookVector
+    local v1 = if not a3 then
+        LookVector
+    else
+        if not ((LookVector:Dot(a2.Position - a3.Position)) < 0) then
+            LookVector
+        else
+            -LookVector
+    local v2 = Instance.new("Part")
+    v2.Name = "Screen"
+    v2.Anchored = true
+    v2.CanCollide = false
+    v2.CanQuery = false
+    v2.CanTouch = false
+    v2.CastShadow = false
+    local v3 = Vector3.new(a2.Size.X, a2.Size.Y, 0.05)
+    v2.Transparency = 1
+    v2.Size = v3
+    local v4 = a2.Position + v1 * (a2.Size.Z / 2 + 0.03)
+    v2.CFrame = CFrame.lookAt(v4, v4 + v1, a2.CFrame.UpVector)
+    v2.Parent = a1
+    v3 = {
+        PixelsPerStud = 60,
+        LightInfluence = 0,
+        Brightness = 1.6,
+        ClipsDescendants = true,
+        Face = Enum.NormalId.Front,
+        SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
+    }
+    v4 = Instance.new("SurfaceGui")
+
+    for i, j in v3 do
+        v4[i] = j
+    end
+
+    v4.Parent = v2
+    v3 = {
+        BackgroundTransparency = 0.15,
+        BorderSizePixel = 0,
+        Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = Color3.fromRGB(4, 14, 22),
+    }
+    v1 = Instance.new("Frame")
+
+    for k, n in v3 do
+        v1[k] = n
+    end
+
+    v1.Parent = v4
+
+    return v2, v4
+end
+
+local function deck(a1, a2, a3)
+    -- Line: 57
+    -- upvalues: surface (val), u18 (val), Code (val), u24 (val), u30 (val), u35 (val), u38 (val)
+    -- types: a1: userdata, a2: userdata, a3: userdata?
+    local UICorner_2, UICorner_3, UIStroke_2, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10
+    local v11, v12 = surface(a1, a2, a3)
+    local v13 = {
+        BackgroundTransparency = 1,
+        Text = "CVN-77  CAG DECK STATUS",
+        TextScaled = true,
+        Position = UDim2.fromScale(0.03, 0.03),
+        Size = UDim2.fromScale(0.6, 0.11),
+        TextColor3 = u18,
+        Font = Code,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }
+    local v14 = Instance.new("TextLabel")
+
+    for i, j in v13 do
+        v14[i] = j
+    end
+
+    v14.Parent = v12
+    local v15 = {
+        BackgroundTransparency = 1,
+        Text = "",
+        TextScaled = true,
+        Position = UDim2.fromScale(0.65, 0.03),
+        Size = UDim2.fromScale(0.32, 0.11),
+        TextColor3 = u24,
+        Font = Code,
+        TextXAlignment = Enum.TextXAlignment.Right or Enum.TextXAlignment.Left,
+    }
+    local u666 = Instance.new("TextLabel")
+    local v16 = nil
+    local v17 = nil
+
+    for k, n in v15, v16, v17 do
+        u666[k] = n
+    end
+
+    u666.Parent = v12
+    local v18 = {
+        BackgroundTransparency = 0.2,
+        Position = UDim2.fromScale(0.03, 0.18),
+        Size = UDim2.fromScale(0.3, 0.68),
+        BackgroundColor3 = Color3.fromRGB(0, 40, 50),
+    }
+    local v19 = Instance.new("Frame")
+
+    for m, i5 in v18 do
+        v19[m] = i5
+    end
+
+    v19.Parent = v12
+    local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint")
+
+    for i6, i7 in {AspectRatio = 1} do
+        UIAspectRatioConstraint[i6] = i7
+    end
+
+    UIAspectRatioConstraint.Parent = v19
+    v18 = {CornerRadius = UDim.new(0.5, 0)}
+    local UICorner = Instance.new("UICorner")
+
+    for i8, i9 in v18 do
+        UICorner[i8] = i9
+    end
+
+    UICorner.Parent = v19
+    local UIStroke = Instance.new("UIStroke")
+
+    for i10, i11 in {Thickness = 1.5, Transparency = 0.3, Color = u18} do
+        UIStroke[i10] = i11
+    end
+
+    UIStroke.Parent = v19
+    v18 = {0.33, 0.66}
+    v14 = nil
+    v13 = nil
+
+    for i12, i13 in v18, v14, v13 do
+        v17 = {
+            BackgroundTransparency = 1,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromScale(i13, i13),
+        }
+        v16 = Instance.new("Frame")
+
+        for i14, i15 in v17 do
+            v16[i14] = i15
+        end
+
+        v16.Parent = v19
+        v17 = {CornerRadius = UDim.new(0.5, 0)}
+        UICorner_3 = Instance.new("UICorner")
+
+        for i16, i17 in v17 do
+            UICorner_3[i16] = i17
+        end
+
+        UICorner_3.Parent = v16
+        UIStroke_2 = Instance.new("UIStroke")
+
+        for i18, i19 in {Thickness = 1, Transparency = 0.7, Color = u18} do
+            UIStroke_2[i18] = i19
+        end
+
+        UIStroke_2.Parent = v16
+    end
+
+    v14 = {
+        BorderSizePixel = 0,
+        AnchorPoint = Vector2.new(0, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.new(0.5, 0, 0, 2),
+        BackgroundColor3 = u18,
+    }
+    v18 = Instance.new("Frame")
+
+    for i20, i21 in v14 do
+        v18[i20] = i21
+    end
+
+    v18.Parent = v19
+    v13 = {
+        BackgroundTransparency = 1,
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromScale(1, 1),
+    }
+    local u560 = Instance.new("Frame")
+    v16 = nil
+
+    for i22, i23 in v13, nil, v16 do
+        u560[i22] = i23
+    end
+
+    u560.Parent = v19
+    v18.Parent = u560
+    local u559 = {}
+
+    for i24 = 1, 5 do
+        v17 = {
+            BorderSizePixel = 0,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Size = UDim2.fromOffset(6, 6),
+            BackgroundColor3 = if i24 ~= 5 then u18 else u24,
+        }
+        v16 = Instance.new("Frame")
+
+        for i25, i26 in v17 do
+            v16[i25] = i26
+        end
+
+        v16.Parent = v19
+        v17 = {CornerRadius = UDim.new(0.5, 0)}
+        UICorner_2 = Instance.new("UICorner")
+
+        for i27, i28 in v17 do
+            UICorner_2[i27] = i28
+        end
+
+        UICorner_2.Parent = v16
+        v17 = math.random() * 3.141592653589793 * 2
+        v2 = 0.15 + math.random() * 0.3
+        v16.Position = UDim2.fromScale(0.5 + math.cos(v17) * v2, 0.5 + math.sin(v17) * v2)
+        v3 = {f = v16, a = math.deg(v17) % 360}
+        u559[i24] = v3
+    end
+
+    local u561 = {{"READY", u18}, {"ARMING", u24}, {"ON CAT 2", u24}, {"AIRBORNE", u30}, {"RECOVERY", u35}}
+    local u562 = {}
+    local v20 = {"201  F/A-18E", "204  F/A-18E", "211  F-35C", "602  EA-18G", "700  E-2D"}
+    v16 = nil
+    v17 = nil
+
+    for i29, i30 in v20, v16, v17 do
+        v4 = 0.18 + (i29 - 1) * 0.13
+        v5 = UDim2.fromScale(0.38, v4)
+        v6 = UDim2.fromScale(0.34, 0.1)
+        v7, v8 = Color3.fromRGB(200, 225, 235)
+        v10 = {
+            BackgroundTransparency = 1,
+            TextScaled = true,
+            Text = i30,
+            Position = v5,
+            Size = v6,
+            TextColor3 = v7,
+            Font = Code,
+            TextXAlignment = v8 or Enum.TextXAlignment.Left,
+        }
+        v9 = Instance.new("TextLabel")
+
+        for i31, i32 in v10 do
+            v9[i31] = i32
+        end
+
+        v9.Parent = v12
+        v10 = {
+            BackgroundTransparency = 1,
+            Text = "",
+            TextScaled = true,
+            Position = UDim2.fromScale(0.74, v4),
+            Size = UDim2.fromScale(0.23, 0.1),
+            TextColor3 = u18,
+            Font = Code,
+            TextXAlignment = Enum.TextXAlignment.Right or Enum.TextXAlignment.Left,
+        }
+        v5 = Instance.new("TextLabel")
+
+        for i33, i34 in v10 do
+            v5[i33] = i34
+        end
+
+        v5.Parent = v12
+        u562[i29] = v5
+    end
+
+    v2 = {
+        BackgroundTransparency = 1,
+        Text = "",
+        TextScaled = true,
+        Position = UDim2.fromScale(0, 0.88),
+        Size = UDim2.fromScale(2.4, 0.09),
+        TextColor3 = u35,
+        Font = Code,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }
+    local u378 = Instance.new("TextLabel")
+
+    for i35, i36 in v2 do
+        u378[i35] = i36
+    end
+
+    u378.Parent = v12
+    u378.TextScaled = false
+    u378.TextSize = 0.09 * v1.Size.Y * 60
+    u378.Text = "WIND 18 KTS 270  //  SEA STATE 3  //  DECK CYCLE 1420Z  //  CAT 1-2 GREEN  //  JBD UP  //  BINGO 3.2  //  MOTHER 140 FOR 5  //"
+
+    table.insert(
+        u38,
+        {
+            part = v11,
+            tick = function(a1)
+                -- Line: 95
+                -- upvalues: u560 (val), u559 (val), u562 (val), u561 (val), u666 (val), u378 (val)
+                -- types: a1: number
+                local v1, v2, v3
+                u560.Rotation = a1 * 90 % 360
+
+                for i, j in u559 do
+                    v1 = (a1 * 90 - j.a) % 360
+                    j.f.BackgroundTransparency = math.clamp(v1 / 300, 0, 0.95)
+                end
+
+                for k, n in u562 do
+                    v1 = u561[(math.floor(a1 / 4 + k * 1.7)) % #u561 + 1]
+                    v2 = v1[1]
+                    v3 = v1[2]
+                    n.Text = v2
+                    n.TextColor3 = v3
+                end
+
+                u666.Text = string.format("%02d:%02d:%02dZ", math.floor(a1 / 3600) % 24, math.floor(a1 / 60) % 60, math.floor(a1) % 60)
+                u378.Position = UDim2.new(0, -(a1 * 40 % (u378.AbsoluteSize.X * 0.5 + 1)), 0.88, 0)
+            end,
+        }
+    )
+end
+
+local function lab(a1, a2, a3)
+    -- Line: 110
+    -- upvalues: surface (val), u30 (val), Code (val), u24 (val), u35 (val), u38 (val)
+    -- types: a1: userdata, a2: userdata, a3: userdata?
+    local Frame
+    local v1, v2 = surface(a1, a2, a3)
+    local v3 = {
+        BackgroundTransparency = 1,
+        Text = "SPECIMEN Z-7  //  LIVE SCAN",
+        TextScaled = true,
+        Position = UDim2.fromScale(0.03, 0.03),
+        Size = UDim2.fromScale(0.94, 0.13),
+        TextColor3 = u30,
+        Font = Code,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }
+    local v4 = Instance.new("TextLabel")
+
+    for i, j in v3 do
+        v4[i] = j
+    end
+
+    v4.Parent = v2
+    v3 = {
+        BackgroundTransparency = 1,
+        Text = "",
+        TextScaled = true,
+        Position = UDim2.fromScale(0.03, 0.18),
+        Size = UDim2.fromScale(0.6, 0.13),
+        TextColor3 = u24,
+        Font = Code,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }
+    local u296 = Instance.new("TextLabel")
+    local v5 = v3
+    local v6 = nil
+    local v7 = nil
+
+    for k, n in v5, v6, v7 do
+        u296[k] = n
+    end
+
+    u296.Parent = v2
+    local u302 = {}
+
+    for m = 1, 48 do
+        v6 = {
+            BorderSizePixel = 0,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Size = UDim2.new(0.020833333333333332, 1, 0, 3),
+            BackgroundColor3 = u30,
+            Position = UDim2.fromScale((m - 0.5) / 48 * 0.62 + 0.03, 0.6),
+        }
+        v5 = Instance.new("Frame")
+
+        for i5, i6 in v6 do
+            v5[i5] = i6
+        end
+
+        v5.Parent = v2
+        u302[m] = v5
+    end
+
+    local u117 = {}
+
+    for i7 = 1, 3 do
+        v6 = {
+            BorderSizePixel = 0,
+            Position = UDim2.fromScale((i7 - 1) * 0.09 + 0.7, 0.3),
+            Size = UDim2.fromScale(0.06, 0.55),
+            BackgroundColor3 = Color3.fromRGB(10, 40, 24),
+        }
+        Frame = Instance.new("Frame")
+
+        for i8, i9 in v6 do
+            Frame[i8] = i9
+        end
+
+        Frame.Parent = v2
+        v7 = {
+            BorderSizePixel = 0,
+            AnchorPoint = Vector2.new(0, 1),
+            Position = UDim2.fromScale((i7 - 1) * 0.09 + 0.7, 0.85),
+            Size = UDim2.fromScale(0.06, 0.3),
+            BackgroundColor3 = if i7 ~= 2 then u30 else u24,
+        }
+        v6 = Instance.new("Frame")
+
+        for i10, i11 in v7 do
+            v6[i10] = i11
+        end
+
+        v6.Parent = v2
+        u117[i7] = v6
+    end
+
+    v7 = {
+        BackgroundTransparency = 1,
+        Text = "HR    CELL   VIR",
+        TextScaled = true,
+        Position = UDim2.fromScale(0.69, 0.88),
+        Size = UDim2.fromScale(0.29, 0.09),
+        TextColor3 = u35,
+        Font = Code,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }
+    v6 = Instance.new("TextLabel")
+
+    for i12, i13 in v7 do
+        v6[i12] = i13
+    end
+
+    v6.Parent = v2
+    v7 = {
+        BackgroundTransparency = 1,
+        Text = "CONTAINMENT NOMINAL",
+        TextScaled = true,
+        Position = UDim2.fromScale(0.03, 0.88),
+        Size = UDim2.fromScale(0.6, 0.09),
+        TextColor3 = u35,
+        Font = Code,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }
+    v6 = Instance.new("TextLabel")
+
+    for i14, i15 in v7 do
+        v6[i14] = i15
+    end
+
+    v6.Parent = v2
+    table.insert(
+        u38,
+        {
+            part = v1,
+            tick = function(a1) -- Line: 128; upvalues: u302 (val), u117 (val), u296 (val); types: a1: number
+                local fromScale, fromScale_2, v1, v2, v3, v4, v5
+                local v6 = nil
+                local v7 = nil
+                local v8 = a1
+
+                for i, j in u302, v6, v7 do
+                    v3 = v8 * 1.4 - i / 48 * 2.2
+                    v4 = v3 % 1
+                    v1 = if v4 < 0.06 then
+                        v4 * 6
+                    else
+                        if not (v4 < 0.12) then
+                            math.sin(v3 * 9) * 0.02
+                        else
+                            (0.12 - v4) * 9 - 0.2
+                    v5 = 0.6 - v1 * 0.6
+                    fromScale_2 = UDim2.fromScale
+                    v1 = (i - 0.5) / 48 * 0.62 + 0.03
+                    j.Position = fromScale_2(v1, (math.clamp(v5, 0.32, 0.84)))
+                    j.BackgroundTransparency = i / 48 * 0.7
+                end
+
+                for k, n in u117 do
+                    fromScale = UDim2.fromScale
+                    v2 = v8 * (0.7 + k * 0.45) + k
+                    n.Size = fromScale(0.06, (math.sin(v2) * 0.5 + 0.5) * 0.27 + 0.25)
+                end
+
+                u296.Text = string.format("MUTATION INDEX %.1f%%", math.sin(v8 * 0.3) * 1.5 + 37 + math.noise(v8 * 2) * 0.4)
+            end,
+        }
+    )
+end
+
+local function build() -- Line: 141; upvalues: u37 (ref), u38 (val), deck (val), lab (val)
+    local Display, Screen, v1, v2
+
+    if u37 then
+        u37:Destroy()
+    end
+
+    u37 = nil
+    table.clear(u38)
+
+    local CommandBaseLobby = workspace:FindFirstChild("CommandBaseLobby")
+
+    if not CommandBaseLobby then
+        return
+    end
+
+    local Folder = Instance.new("Folder")
+    Folder.Name = "GFXWarScreens"
+    local v3 = {DeckControl = deck, ResearchLab = lab}
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in v3, v4, v5 do
+        v2 = CommandBaseLobby:FindFirstChild(i)
+        Display = v2 and v2:FindFirstChild("Display")
+
+        if Display and Display:IsA("BasePart") then
+            Screen = v2:FindFirstChild("Screen") or v2:FindFirstChild("Monitor")
+            v1 = if not Screen then nil else if not Screen:IsA("BasePart") then nil else Screen
+
+            j(Folder, Display, v1)
+        end
+    end
+
+    Folder.Parent = workspace
+    u37 = Folder
+end
+
+local function step(a1) -- Line: 159; upvalues: u38 (val); types: a1: number
+    local CurrentCamera = workspace.CurrentCamera
+    local Position = if not CurrentCamera then
+        Vector3.new(0, 0, 0)
+    else
+        CurrentCamera.CFrame.Position
+
+    for i, j in u38 do
+        if (j.part.Position - Position).Magnitude < 90 then
+            j.tick(a1)
+        end
+    end
+end
+
+function v1.Preview(a1) -- Line: 167; upvalues: u11 (ref), build (val), u38 (val)
+    u11 = a1
+    build()
+
+    for i, j in u38 do
+        j.tick(os.clock())
+    end
+end
+
+function v1.Clear() -- Line: 173; upvalues: u37 (ref), u38 (val)
+    if u37 then
+        u37:Destroy()
+    end
+
+    u37 = nil
+    table.clear(u38)
+end
+
+function v1.Count() -- Line: 177; upvalues: u38 (val)
+    return #u38
+end
+
+function v1.Init(a1)
+    -- Line: 181
+    -- upvalues: u11 (ref), RunService (val), u38 (val), step (val), u37 (ref), LocalPlayer (val), build (val)
+    u11 = a1
+    local u1 = ""
+    local u2 = 0
+
+    RunService.Heartbeat:Connect(function(a1) -- Line: 184; upvalues: u2 (ref), u38 (upval), step (upval), u37 (upval)
+        u2 = u2 + a1
+
+        if not (u2 < 0.06666666666666667) and #u38 ~= 0 then
+            u2 = 0
+            local success, err = pcall(step, (os.clock()))
+
+            if not success then
+                warn("[GFXWarScreens] " .. tostring(err))
+
+                if u37 then
+                    u37:Destroy()
+                end
+
+                u37 = nil
+                table.clear(u38)
+            end
+        end
+    end)
+
+    task.spawn(function()
+        -- Line: 191
+        -- upvalues: LocalPlayer (upval), u11 (upval), u1 (ref), build (upval), u37 (upval), u38 (upval)
+        local err, success, v1, v2
+
+        while true do
+            v1 = false
+
+            if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+                v1 = not u11.Off()
+            end
+
+            v2 = tostring(v1)
+
+            if v2 ~= u1 then
+                u1 = v2
+
+                if not v1 then
+                    if u37 then
+                        u37:Destroy()
+                    end
+
+                    u37 = nil
+                    table.clear(u38)
+                else
+                    success, err = pcall(build)
+
+                    if not success then
+                        warn("[GFXWarScreens] " .. tostring(err))
+                    end
+                end
+            end
+
+            task.wait(1)
+        end
+    end)
+end
+
+return v1

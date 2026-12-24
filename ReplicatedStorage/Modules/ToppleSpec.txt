@@ -1,0 +1,73 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.ToppleSpec
+-- Decompile time: 1.80 ms
+
+local u0 = {MIN_H = 130, SLENDER = 2.4, GEN_MIN_H = 60, GEN_SLENDER = 1.8}
+
+function u0.EligibleGen(a1) -- Line: 15; upvalues: u0 (val); types: a1: vector
+    local v1 = false
+
+    if u0.GEN_MIN_H <= a1.Y then
+        v1 = u0.GEN_SLENDER
+            <= a1.Y / math.max(math.min(a1.X, a1.Z), 1)
+    end
+
+    return v1
+end
+
+u0.CREAK = 0.16
+u0.CREAK_ANG = 0.04363323129985824
+u0.LAND = 1.5795229730548683
+u0.POW = 2.3
+u0.SOUND = {
+    Creak = "rbxassetid://9113969771",
+    Groan = "rbxassetid://120212342534790",
+    Boom = "rbxassetid://9116889970",
+    Impact = "rbxassetid://9116476627",
+}
+
+function u0.Eligible(a1) -- Line: 27; upvalues: u0 (val); types: a1: vector
+    local v1 = false
+
+    if u0.MIN_H <= a1.Y then
+        v1 = u0.SLENDER <= a1.Y / math.max(math.min(a1.X, a1.Z), 1)
+    end
+
+    return v1
+end
+
+function u0.Duration(a1) -- Line: 31; types: a1: number
+    return (math.clamp(a1 * 0.018 + 1.2, 3, 5))
+end
+
+function u0.Angle(a1, a2) -- Line: 35; upvalues: u0 (val); types: a1: number, a2: number
+    local v1 = math.clamp(a1 / a2, 0, 1)
+
+    if v1 < u0.CREAK then
+        return u0.CREAK_ANG * v1 / u0.CREAK
+    end
+
+    local v2 = (v1 - u0.CREAK) / (1 - u0.CREAK)
+
+    return u0.CREAK_ANG + (u0.LAND - u0.CREAK_ANG) * v2 ^ u0.POW
+end
+
+function u0.TimeAt(a1, a2) -- Line: 44; upvalues: u0 (val); types: a1: number, a2: number
+    if a1 <= u0.CREAK_ANG then
+        return a2 * u0.CREAK * math.max(a1, 0) / u0.CREAK_ANG
+    end
+
+    return a2
+        * (u0.CREAK
+            + (((math.min(a1, u0.LAND)) - u0.CREAK_ANG)
+                / (u0.LAND - u0.CREAK_ANG))
+                ^ (1 / u0.POW)
+                * (1 - u0.CREAK))
+end
+
+u0.RADIO = {
+    Speaker = "COMMAND",
+    Voice = "rbxassetid://106630969256082",
+    Text = "Commander, property damage is pre-approved. Drop that tower, every zombie will hear it. Just keep our boys out of the fall line.",
+}
+
+return u0

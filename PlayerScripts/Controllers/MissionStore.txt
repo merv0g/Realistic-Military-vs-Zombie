@@ -1,0 +1,223 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionStore
+-- Decompile time: 5.03 ms
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local Parent = script.Parent
+local LocalPlayer = Players.LocalPlayer
+local u13 = {}
+local TutorialGate = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("TutorialGate"))
+
+local function deployed() -- Line: 19; upvalues: LocalPlayer (val), TutorialGate (val)
+    local v1 = false
+
+    if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+        v1 = false
+
+        if LocalPlayer:GetAttribute("InLobby") ~= true then
+            v1 = not TutorialGate.Active(LocalPlayer)
+        end
+    end
+
+    return v1
+end
+
+function u13.Init()
+    -- Line: 23
+    -- upvalues: Parent (val), LocalPlayer (val), TutorialGate (val), UserInputService (val), u13 (val)
+    local WarRoomClient = Parent:WaitForChild("WarRoomClient")
+    local UI = require(WarRoomClient:WaitForChild("UI"))
+    local ArmoryShopUI = require(WarRoomClient:WaitForChild("ArmoryShopUI"))
+    local u24 = require(Parent:WaitForChild("SelectionController"))
+    local MilitaryHUD = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("MilitaryHUD")
+    local ScreenGui = Instance.new("ScreenGui")
+    local Sibling = Enum.ZIndexBehavior.Sibling
+    ScreenGui.Name = "MissionStore"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 40
+    ScreenGui.ZIndexBehavior = Sibling
+    ScreenGui.IgnoreGuiInset = if not MilitaryHUD then
+        false
+    else
+        if not MilitaryHUD:IsA("ScreenGui") then false else MilitaryHUD.IgnoreGuiInset
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    local u58 = Instance.new("TextButton")
+    u58.Name = "Veil"
+    u58.Text = ""
+    u58.AutoButtonColor = false
+    u58.Visible = false
+    u58.ZIndex = 0
+    local v1 = UDim2.new(1, 0, 1, 80)
+    local v2 = UDim2.fromOffset(0, -40)
+    local v3 = Color3.new(0, 0, 0)
+    u58.Size = v1
+    u58.Position = v2
+    u58.BackgroundColor3 = v3
+    u58.BackgroundTransparency = 0.45
+    u58.Parent = ScreenGui
+    local u80 = false
+    local u81 = false
+    local u82 = nil
+    local u104 = UI.Button(ScreenGui, "X  CLOSE", UDim2.fromOffset(156, 48), UDim2.new(1, -172, 0, 12), Color3.fromRGB(22, 26, 32), 20)
+    local GothamBlack = Enum.Font.GothamBlack
+    local v4 = Color3.new(1, 1, 1)
+    u104.Name = "StoreClose"
+    u104.ZIndex = 100
+    u104.Visible = false
+    u104.Font = GothamBlack
+    u104.TextColor3 = v4
+
+    local function close() -- Line: 41; upvalues: u80 (ref), u82 (ref), u58 (val), u104 (val), u81 (ref), u24 (val)
+        if not u80 then
+            return
+        end
+
+        u80 = false
+        u82.window.Visible = false
+        u58.Visible = false
+        u104.Visible = false
+
+        if u81 then
+            u81 = false
+            u24.InputBlocked = false
+        end
+    end
+
+    u82 = ArmoryShopUI.Build(
+        ScreenGui,
+        {mission = true, close = close}
+    )
+    u82.window.ZIndex = 5
+    local v5 = u82.window:FindFirstChild("TitleBar")
+        and u82.window.TitleBar:FindFirstChild("Close")
+
+    if v5 then
+        v5.Visible = false
+    end
+
+    v5 = require(Parent:WaitForChild("HUDController"))
+    local u168 = v5.MakePanel(ScreenGui, "StoreBar", UDim2.fromOffset(210, 52), UDim2.new(1, -12, 0.52, -32), Vector2.new(1, 1))
+    local v6 = v5.MakeButton(u168, "[ R$ STORE ]", UDim2.new(1, -8, 1, -8), UDim2.fromOffset(4, 4), Color3.fromRGB(110, 82, 18))
+    v6.Name = "StoreButton"
+    v6.TextSize = 18
+    local v7 = false
+
+    if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+        v7 = false
+
+        if LocalPlayer:GetAttribute("InLobby") ~= true then
+            v7 = not TutorialGate.Active(LocalPlayer)
+        end
+    end
+
+    u168.Visible = v7
+
+    local function openStore()
+        -- Line: 56
+        -- upvalues: u80 (ref), close (val), LocalPlayer (upval), TutorialGate (upval), u58 (val), u104 (val), u24 (val)
+        -- upvalues: u81 (ref), u82 (ref)
+        if u80 then
+            return close()
+        end
+
+        local v1 = false
+
+        if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+            v1 = false
+
+            if LocalPlayer:GetAttribute("InLobby") ~= true then
+                v1 = not TutorialGate.Active(LocalPlayer)
+            end
+        end
+
+        if not v1 then
+            return
+        end
+
+        u80 = true
+        u58.Visible = true
+        u104.Visible = true
+
+        if not u24.InputBlocked then
+            u81 = true
+            u24.InputBlocked = true
+        end
+
+        u82.Open()
+    end
+
+    v6.Activated:Connect(openStore)
+    u104.Activated:Connect(close)
+
+    UserInputService.InputBegan:Connect(function(a1)
+        -- Line: 66
+        -- upvalues: u80 (ref), u82 (ref), u58 (val), u104 (val), u81 (ref), u24 (val)
+        -- types: a1: userdata
+        if u80 then
+            if a1.KeyCode ~= Enum.KeyCode.Escape
+                and a1.KeyCode ~= Enum.KeyCode.ButtonB then
+                return
+            end
+
+            if not u80 then
+                return
+            end
+
+            u80 = false
+            u82.window.Visible = false
+            u58.Visible = false
+            u104.Visible = false
+
+            if u81 then
+                u81 = false
+                u24.InputBlocked = false
+            end
+        end
+    end)
+
+    local function sync()
+        -- Line: 69
+        -- upvalues: u168 (val), LocalPlayer (upval), TutorialGate (upval), u80 (ref), u82 (ref), u58 (val), u104 (val)
+        -- upvalues: u81 (ref), u24 (val)
+        local v1 = false
+
+        if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+            v1 = false
+
+            if LocalPlayer:GetAttribute("InLobby") ~= true then
+                v1 = not TutorialGate.Active(LocalPlayer)
+            end
+        end
+
+        u168.Visible = v1
+
+        if not u168.Visible then
+            if not u80 then
+                return
+            end
+
+            u80 = false
+            u82.window.Visible = false
+            u58.Visible = false
+            u104.Visible = false
+
+            if u81 then
+                u81 = false
+                u24.InputBlocked = false
+            end
+        end
+    end
+
+    ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(sync)
+    ;(LocalPlayer:GetAttributeChangedSignal("InLobby")):Connect(sync)
+    TutorialGate.Changed(LocalPlayer, sync)
+
+    u13.Open = openStore
+    u13.Close = close
+
+    function u13.IsOpen() -- Line: 76; upvalues: u80 (ref)
+        return u80
+    end
+end
+
+return u13

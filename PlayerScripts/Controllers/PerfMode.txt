@@ -1,0 +1,162 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.PerfMode
+-- Decompile time: 4.04 ms
+
+local Players = game:GetService("Players")
+local Perf = require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Perf"))
+local u24 = {}
+local LocalPlayer = Players.LocalPlayer
+local u26 = "AUTO"
+local u27 = "OPTIMIZED"
+local u28 = false
+
+local function apply() -- Line: 18; upvalues: u26 (ref), u27 (ref), Perf (val), LocalPlayer (val)
+    local v1
+
+    for i, j in if (if u26 ~= "AUTO" then u26 else u27) ~= "FULL DETAIL" then
+        Perf.Modes.Optimized
+    else
+        Perf.Modes.Full do
+        Perf[i] = j
+    end
+
+    LocalPlayer:SetAttribute("PerfMode", v1)
+end
+
+function u24.SetChoice(a1) -- Line: 24; upvalues: u26 (ref), u27 (ref), Perf (val), LocalPlayer (val)
+    if a1 ~= "OPTIMIZED" and a1 ~= "FULL DETAIL" then
+        a1 = "AUTO"
+    end
+
+    if a1 ~= u26 then
+        local v1
+        u26 = a1
+
+        for i, j in if (if u26 ~= "AUTO" then u26 else u27) ~= "FULL DETAIL" then
+            Perf.Modes.Optimized
+        else
+            Perf.Modes.Full do
+            Perf[i] = j
+        end
+
+        LocalPlayer:SetAttribute("PerfMode", v1)
+    end
+end
+
+function u24.MissionStart() -- Line: 29; upvalues: u27 (ref), u28 (ref), LocalPlayer (val), u26 (ref), Perf (val)
+    local v1
+    u27 = "OPTIMIZED"
+    u28 = false
+
+    LocalPlayer:SetAttribute("PerfAuto", "mission start: OPTIMIZED")
+
+    for i, j in if (if u26 ~= "AUTO" then u26 else u27) ~= "FULL DETAIL" then
+        Perf.Modes.Optimized
+    else
+        Perf.Modes.Full do
+        Perf[i] = j
+    end
+
+    LocalPlayer:SetAttribute("PerfMode", v1)
+end
+
+function u24.WindowLen() -- Line: 36; upvalues: u26 (ref), u28 (ref), u27 (ref), Perf (val)
+    if u26 == "AUTO" and not u28 then
+        if u27 == "OPTIMIZED" then
+            return Perf.AutoUpWindow
+        end
+
+        return Perf.AutoDownWindow
+    end
+
+    return nil
+end
+
+function u24.Window(a1)
+    -- Line: 41
+    -- upvalues: u26 (ref), u28 (ref), u27 (ref), Perf (val), LocalPlayer (val)
+    -- types: a1: number
+    if u26 == "AUTO" and not u28 then
+        local v1
+
+        if u27 ~= "OPTIMIZED" then
+            if a1 < Perf.AutoDownFps then
+                u27 = "OPTIMIZED"
+                u28 = true
+
+                LocalPlayer:SetAttribute("PerfAuto", (("OPTIMIZED (locked this mission): %d fps"):format((math.floor(a1 + 0.5)))))
+
+                for i, j in if (if u26 ~= "AUTO" then u26 else u27) ~= "FULL DETAIL" then
+                    Perf.Modes.Optimized
+                else
+                    Perf.Modes.Full do
+                    Perf[i] = j
+                end
+
+                LocalPlayer:SetAttribute("PerfMode", v1)
+            end
+
+            return
+        end
+
+        if Perf.AutoUpFps <= a1 and LocalPlayer:GetAttribute("GraphicsQuality") ~= "LOW" then
+            u27 = "FULL DETAIL"
+            LocalPlayer:SetAttribute("PerfAuto", (("FULL DETAIL: %d fps"):format((math.floor(a1 + 0.5)))))
+
+            for k, n in if (if u26 ~= "AUTO" then u26 else u27) ~= "FULL DETAIL" then
+                Perf.Modes.Optimized
+            else
+                Perf.Modes.Full do
+                Perf[k] = n
+            end
+
+            LocalPlayer:SetAttribute("PerfMode", v1)
+
+            return
+        end
+
+        LocalPlayer:SetAttribute("PerfAuto", (("OPTIMIZED: %d fps"):format((math.floor(a1 + 0.5)))))
+    end
+end
+
+local u34 = nil
+
+local function onHub() -- Line: 59; upvalues: LocalPlayer (val), u34 (ref), u24 (val)
+    local Attribute = LocalPlayer:GetAttribute("Mission")
+
+    if LocalPlayer:GetAttribute("HubState") == "Deployed" and Attribute ~= u34 then
+        u34 = Attribute
+        u24.MissionStart()
+
+        return
+    end
+
+    if LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+        u34 = nil
+    end
+end
+
+;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(onHub)
+;(LocalPlayer:GetAttributeChangedSignal("Mission")):Connect(onHub)
+
+local v1 = if u26 ~= "AUTO" then u26 else u27
+
+for i, j in if v1 ~= "FULL DETAIL" then Perf.Modes.Optimized else Perf.Modes.Full do
+    Perf[i] = j
+end
+
+LocalPlayer:SetAttribute("PerfMode", v1)
+
+local Attribute = LocalPlayer:GetAttribute("Mission")
+
+if LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+    if LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+        u34 = nil
+    end
+elseif Attribute ~= u34 then
+    u34 = Attribute
+    u24.MissionStart()
+elseif LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+    u34 = nil
+end
+
+return u24
