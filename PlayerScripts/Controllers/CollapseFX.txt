@@ -1,0 +1,186 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CollapseFX
+-- Decompile time: 5.62 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("RunService")
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ExplosionFX = require(script.Parent:WaitForChild("ExplosionFX"))
+local DustCloud = require(script.Parent:WaitForChild("DustCloud"))
+local Holder = DustCloud.Holder
+local Puff = DustCloud.Puff
+local Rect = DustCloud.Rect
+local v1 = {}
+
+local function shake(a1, a2) -- Line: 19; upvalues: ExplosionFX (val); types: a1: vector, a2: number
+    local CurrentCamera = workspace.CurrentCamera
+    ExplosionFX.Shake(a2 * (math.clamp(1 - (if not CurrentCamera then 0 else (CurrentCamera.CFrame.Position - a1).Magnitude) / 1400, 0.15, 1)))
+end
+
+local function animate(a1, a2, a3, a4, a5, a6)
+    -- Line: 26
+    -- upvalues: GamePause (val), ExplosionFX (val)
+    -- types: a1: string, a2: userdata, a3: number, a4: number, a5: number, a6: number
+    local Map = workspace:FindFirstChild("Map")
+    local BuildingDebris = Map and Map:FindFirstChild("BuildingDebris")
+    local u24 = BuildingDebris
+
+    if u24 then
+        u24 = BuildingDebris:WaitForChild(a1, 1.5)
+    end
+
+    if not u24 then
+        return
+    end
+
+    local u26 = {}
+    local u27 = {}
+
+    for i, j in u24:GetDescendants() do
+        if j:IsA("BasePart") then
+            table.insert(u26, j)
+            table.insert(u27, (a2:ToObjectSpace(j.CFrame)))
+        end
+    end
+
+    local u40 = nil
+    u40 = (GamePause.RenderStepped:Connect(function()
+        -- Line: 39
+        -- upvalues: u24 (val), u40 (ref), GamePause (upval), a6 (val), a3 (val), a2 (val), a5 (val), a4 (val)
+        -- upvalues: u26 (val), u27 (val), ExplosionFX (upval)
+        if not u24.Parent then
+            u40:Disconnect()
+            return
+        end
+
+        local v1 = math.clamp((GamePause.ServerNow() - a6) / a3, 0, 1)
+        local v2 = v1 * v1
+        local v3 = a2 * CFrame.new(0, -a5 * v2, 0)
+            * CFrame.Angles(-a4 * v2, 0, 0)
+        local v4 = table.create(#u26)
+        local v5 = nil
+
+        for i, j in u27, v5 do
+            v4[i] = v3 * j
+        end
+
+        workspace:BulkMoveTo(u26, v4, Enum.BulkMoveMode.FireCFrameChanged)
+
+        if v1 < 1 then
+            local Position = a2.Position
+            v5 = v2 * 0.5 + 0.18
+            local CurrentCamera = workspace.CurrentCamera
+            v4 = math.clamp(1 - (if not CurrentCamera then 0 else (CurrentCamera.CFrame.Position - Position).Magnitude) / 1400, 0.15, 1)
+
+            ExplosionFX.Shake(v5 * v4)
+        end
+    end))
+end
+
+local function onCollapse(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
+    -- Line: 51
+    -- upvalues: animate (val), GamePause (val), Holder (val), Rect (val), Puff (val), ExplosionFX (val)
+    -- types: a1: string, a2: userdata, a3: number, a4: number, a5: number, a6: number, a7: userdata, a8: number
+    -- types: a9: number, a10: number
+    task.spawn(animate, a1, a2, a3, a4, a5, a6)
+
+    local v1 = GamePause.ServerNow()
+    local u28 = a7 * Vector3.new(0, 0, -(a10 / 2))
+
+    GamePause.Delay(
+        math.max(a6 + a3 * 0.72 - v1, 0),
+        function()
+            -- Line: 55
+            -- upvalues: Holder (upval), u28 (val), Rect (upval), a7 (val), a8 (val), a9 (val), Puff (upval)
+            -- upvalues: ExplosionFX (upval)
+            local u3 = Holder(u28, 16)
+            Rect(
+                a7,
+                -a8,
+                a8,
+                a9,
+                16,
+                function(a1, a2) -- Line: 57; upvalues: Puff (upval), u3 (val)
+                    Puff(
+                        u3,
+                        a1,
+                        a2,
+                        5,
+                        {30, 60},
+                        {10, 26, 40},
+                        {4, 6},
+                        Vector2.new(25, 10),
+                        2
+                    )
+                end
+            )
+
+            local CurrentCamera = workspace.CurrentCamera
+            local v1 = math.clamp(1 - (if not CurrentCamera then 0 else (CurrentCamera.CFrame.Position - u28).Magnitude) / 1400, 0.15, 1)
+
+            ExplosionFX.Shake(v1 * 1.4)
+        end
+    )
+
+    GamePause.Delay(
+        math.max(a6 + a3 - v1, 0),
+        function()
+            -- Line: 60
+            -- upvalues: Holder (upval), u28 (val), Rect (upval), a7 (val), a8 (val), a10 (val), a9 (val), Puff (upval)
+            -- upvalues: ExplosionFX (upval)
+            local v1, v2, v3
+            local u3 = Holder(u28, 22)
+
+            Rect(
+                a7,
+                -a8 - 6,
+                a8 + a10,
+                a9 + 6,
+                30,
+                function(a1, a2) -- Line: 62; upvalues: Puff (upval), u3 (val)
+                    Puff(
+                        u3,
+                        a1,
+                        a2,
+                        9,
+                        {55, 120},
+                        {14, 46, 85},
+                        {7, 11},
+                        Vector2.new(30, 8),
+                        3
+                    )
+                end
+            )
+
+            for i = 1, 8 do
+                v2 = a7
+                    * Vector3.new((math.random() * 2 - 1) * a9, 4, -(math.random() * (a8 + a10 * 0.6) - a8 * 0.5))
+                v3 = Puff
+                v1 = Vector2.new(35, 35)
+
+                v3(
+                    u3,
+                    v2,
+                    Vector3.new(0, 1, 0),
+                    8,
+                    {12, 34},
+                    {24, 70, 120},
+                    {9, 14},
+                    v1,
+                    2.5
+                )
+            end
+
+            local CurrentCamera = workspace.CurrentCamera
+            local v4 = math.clamp(1 - (if not CurrentCamera then 0 else (CurrentCamera.CFrame.Position - u28).Magnitude) / 1400, 0.15, 1)
+
+            ExplosionFX.Shake(v4 * 3.2)
+        end
+    )
+end
+
+function v1.Init() -- Line: 71; upvalues: ReplicatedStorage (val), onCollapse (val)
+    (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("BuildingCollapse").OnClientEvent:Connect(onCollapse)
+end
+
+return v1

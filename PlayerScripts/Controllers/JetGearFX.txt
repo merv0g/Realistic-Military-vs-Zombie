@@ -1,0 +1,205 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.JetGearFX
+-- Decompile time: 5.54 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local CollectionService = game:GetService("CollectionService")
+
+game:GetService("RunService")
+
+local u25 = {Parked = true, Rearming = true, Trapped = true}
+local u31 = CFrame.new(0, -1.1, -10.5)
+local u36 = CFrame.new(0, -1.2, 1.7)
+local v1 = {}
+local u38 = {}
+local u39 = nil
+local u40 = {}
+local u41 = 0
+
+local function track(a1) -- Line: 29; upvalues: u38 (val), u31 (val), u36 (val); types: a1: userdata
+    if a1:IsA("Model") and not u38[a1] and a1:IsDescendantOf(workspace) then
+        local PrimaryPart = a1.PrimaryPart
+        local Gear = a1:FindFirstChild("Gear")
+
+        if PrimaryPart and Gear then
+            local Weld, v1
+            local v2 = {}
+            local v3 = {}
+            local v4 = {}
+
+            for i, j in Gear:GetDescendants() do
+                if j:IsA("BasePart") then
+                    table.insert(v3, j)
+                    table.insert(v4, j.Transparency)
+
+                    Weld = j:FindFirstChildOfClass("Weld")
+
+                    if Weld and Weld.Part0 == PrimaryPart then
+                        v1 = true
+
+                        if j.Name:sub(1, 4) ~= "Nose" then
+                            v1 = j.Name == "LaunchBar"
+                        end
+
+                        table.insert(
+                            v2,
+                            {
+                                weld = Weld,
+                                c0 = Weld.C0,
+                                hinge = if not v1 then u36 else u31,
+                                swing = if not v1 then -1.6057029118347832 else 1.6580627893946132,
+                            }
+                        )
+                    end
+                end
+            end
+
+            u38[a1] = {
+                t = 0,
+                shown = -1,
+                root = PrimaryPart,
+                legs = v2,
+                parts = v3,
+                solid = v4,
+                last = PrimaryPart.Position,
+            }
+        end
+    end
+end
+
+local function wantDown(a1, a2, a3)
+    -- Line: 52
+    -- upvalues: u39 (ref), u25 (val), u40 (val)
+    -- types: a1: userdata, a2: table, a3: number
+    local v1
+    local Attribute = a1:GetAttribute("JetState")
+    local Position = a2.root.Position
+    local v2 = (Position - a2.last) / math.max(a3, 0.001)
+    a2.last = Position
+
+    if Attribute == "Parked" then
+        u39 = Position.Y
+    end
+
+    if u25[Attribute] then
+        return true
+    end
+
+    local v3 = nil
+    local v4 = (1 / 0)
+
+    for i, j in u40 do
+        v1 = (j.X - Position.X) ^ 2 + (j.Z - Position.Z) ^ 2
+
+        if v1 < v4 then
+            v4 = v1
+            v3 = j
+        end
+    end
+
+    if not v3 then
+        return false
+    end
+
+    v4 = Vector3.new(v3.X - Position.X, 0, v3.Z - Position.Z)
+
+    if (if not u39 then (1 / 0) else Position.Y - u39) < 2.5 and v4.Magnitude < 320 then
+        return true
+    end
+
+    if Attribute ~= "Returning" and Attribute ~= "Piloted" then
+        return false
+    end
+
+    if v4.Magnitude < 160 then
+        return a2.t < 0.5
+    end
+
+    local v5 = false
+
+    if v4.Magnitude < 650 then
+        v5 = false
+
+        if v3 < 130 then
+            v5 = false
+
+            if 5 < v2.Magnitude then
+                v5 = 0 < (v4:Dot(v2))
+            end
+        end
+    end
+
+    return v5
+end
+
+local Carriers = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Carriers"))
+
+local function step(a1)
+    -- Line: 86
+    -- upvalues: u38 (val), GamePause (val), u41 (ref), u40 (val), Carriers (val), wantDown (val)
+    -- types: a1: number
+    local v1, v2, v3, v4
+
+    if next(u38) == nil then
+        return
+    end
+
+    local v5 = GamePause.Now()
+
+    if 2 < v5 - u41 then
+        u41 = v5
+        table.clear(u40)
+
+        for i, j in Carriers.All() do
+            if j:IsA("Model") then
+                table.insert(u40, (j:GetPivot()).Position)
+            end
+        end
+    end
+
+    local v6 = nil
+    local v7 = nil
+
+    for k, n in u38, v6, v7 do
+        if k.Parent then
+            v5 = if not wantDown(k, n, a1) then 1 else 0
+            v2 = if not (n.t < v5) then
+                math.max(v5, n.t - a1 / 1.5)
+            else
+                math.min(1, n.t + a1 / 1.5)
+            n.t = v2
+
+            if n.t ~= n.shown then
+                n.shown = n.t
+                v5 = n.t * n.t * (3 - n.t * 2)
+
+                for m, i5 in n.legs do
+                    i5.weld.C0 = i5.hinge * CFrame.Angles(i5.swing * v5, 0, 0)
+                        * i5.hinge:Inverse()
+                        * i5.c0
+                end
+
+                v3 = nil
+                v4 = nil
+
+                for i6, i7 in n.parts, v3, v4 do
+                    v1 = if not (1 <= n.t) then n.solid[i6] else 1
+                    i7.Transparency = v1
+                end
+            end
+        else
+            u38[k] = nil
+        end
+    end
+end
+
+function v1.Init() -- Line: 119; upvalues: CollectionService (val), track (val), GamePause (val), step (val)
+    (CollectionService:GetInstanceAddedSignal("FighterJet")):Connect(track)
+
+    for i, j in CollectionService:GetTagged("FighterJet") do
+        track(j)
+    end
+
+    GamePause.RenderStepped:Connect(step)
+end
+
+return v1

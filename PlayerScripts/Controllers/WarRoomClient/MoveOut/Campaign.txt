@@ -1,0 +1,164 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.Campaign
+-- Decompile time: 4.26 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+local GameConfig = (ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")
+local LocalPlayer = Players.LocalPlayer
+local u24 = {}
+u24.Diff = require(GameConfig:WaitForChild("DifficultyConfig"))
+u24.Cmd = require(GameConfig:WaitForChild("CommanderConfig"))
+u24.Div = require(GameConfig:WaitForChild("DivisionConfig"))
+u24.Rules = require(GameConfig:WaitForChild("CampaignRules"))
+u24.T = require(GameConfig:WaitForChild("TheaterConfig")).Get("USA")
+u24.WHY = {
+    HQ = "HQ OVERRUN",
+    Front = "FRONT COLLAPSED",
+    Materiel = "OUT OF MATERIEL",
+    Abandoned = "ABANDONED",
+    GroundZero = "GROUND ZERO DESTROYED",
+}
+u24.RESULT = {Lost = "CAMPAIGN LOST", Won = "AMERICA LIBERATED", Abandoned = "CAMPAIGN ABANDONED"}
+
+function u24.On() -- Line: 24; upvalues: ReplicatedStorage (val)
+    local LiveOps = ReplicatedStorage:FindFirstChild("LiveOps")
+    local v1 = false
+
+    if LiveOps ~= nil then
+        v1 = LiveOps:GetAttribute("Flags_Campaign") == true
+    end
+
+    return v1
+end
+
+function u24.View() -- Line: 29; upvalues: LocalPlayer (val), HttpService (val)
+    local Attribute = LocalPlayer:GetAttribute("CampaignView")
+
+    if type(Attribute) ~= "string" then
+        return nil
+    end
+
+    local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+
+    if success and type(err) == "table" then
+        return err
+    end
+
+    return nil
+end
+
+function u24.Entry() -- Line: 36; upvalues: u24 (val)
+    local v1
+
+    if not (if not u24.On() then nil else u24.View()) then
+        return "WorldMap"
+    end
+
+    if v1.Status == "Active" then
+        return "Landing"
+    end
+
+    if v1.Status == "None" then
+        return "CampStart"
+    end
+
+    return "CampEnd"
+end
+
+local u63 = false
+
+function u24.Ask(a1, a2, a3, a4, a5)
+    -- Line: 45
+    -- upvalues: ReplicatedStorage (val), u63 (ref), LocalPlayer (val)
+    -- types: a1: string, a4: function?, a5: string?
+    local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+        and ReplicatedStorage.Remotes:FindFirstChild("CampaignRequest")
+
+    if Remotes and not u63 then
+        u63 = true
+        local Attribute = LocalPlayer:GetAttribute("CampaignResult")
+
+        Remotes:FireServer(a1, a2, a3, a5)
+
+        task.spawn(function() -- Line: 51; upvalues: LocalPlayer (upval), Attribute (val), u63 (upval), a4 (val)
+            local v1 = os.clock()
+
+            while true do
+                if (LocalPlayer:GetAttribute("CampaignResult")) ~= Attribute
+                    or not (os.clock() - v1 < 4) then
+                    break
+                end
+
+                task.wait(0.05)
+            end
+
+            u63 = false
+            v1 = tostring((LocalPlayer:GetAttribute("CampaignResult")) or "")
+            local v2 = v1:match("^(.-)|") or v1
+            local v3 = false
+
+            if v2 ~= "" then
+                v3 = false
+
+                if v2:sub(1, 2) ~= "! " then
+                    v3 = v1 ~= tostring(Attribute)
+                end
+            end
+
+            v1 = if v2:sub(1, 2) ~= "! " then if v2 ~= "" then v2 else "No answer" else v2:sub(3)
+
+            if a4 then
+                a4(v3, v1)
+            end
+        end)
+    end
+end
+
+function u24.NodeName(a1) -- Line: 63; upvalues: u24 (val); types: a1: string
+    local v1 = u24.Div.Nodes[a1]
+    return string.upper(if not v1 then a1 else v1.Item or v1.Name or a1)
+end
+
+function u24.DiffName(a1) -- Line: 68; upvalues: u24 (val); types: a1: string?
+    local v1 = a1 and u24.Diff[a1]
+
+    if v1 then
+        return v1.Name
+    end
+
+    return (string.upper(a1 or ""))
+end
+
+function u24.CmdName(a1) -- Line: 73; upvalues: u24 (val); types: a1: string?
+    local v1 = a1 and u24.Cmd[a1]
+
+    if v1 then
+        return v1.Name
+    end
+
+    return (string.upper(a1 or ""))
+end
+
+function u24.HallRank(a1, a2) -- Line: 78; types: a2: string?
+    local v1 = table.clone(
+        a1.Hall or {}
+    )
+    table.sort(
+        v1,
+        function(a1, a2) -- Line: 80
+            local v1 = a1.Medals or 0
+            return (a2.Medals or 0) < v1
+        end
+    )
+
+    for i, j in v1 do
+        if j.Id == a2 then
+            return i
+        end
+    end
+
+    return nil
+end
+
+return u24

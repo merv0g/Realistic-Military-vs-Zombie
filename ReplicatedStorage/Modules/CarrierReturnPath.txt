@@ -1,0 +1,303 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.CarrierReturnPath
+-- Decompile time: 11.39 ms
+
+game:GetService("CollectionService")
+
+local u5 = {
+    DECK_Y = 22.5,
+    GEAR_HEIGHT = 3,
+    CATCH_HEIGHT = 18,
+    APPROACH_HEIGHT = 45,
+    LANDING_SPEED = 75,
+    APPROACH_MIN_SPEED = 55,
+}
+
+local function bezier(a1, a2, a3, a4, a5)
+    -- Line: 30
+    -- types: a1: vector, a2: vector, a3: vector, a4: vector, a5: number
+    local v1 = 1 - a5
+    return a1 * (v1 * v1 * v1) + a2 * (v1 * 3 * v1 * a5)
+        + a3 * (v1 * 3 * a5 * a5)
+        + a4 * (a5 * a5 * a5)
+end
+
+local function leg(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 35
+    -- types: a1: vector, a2: vector, a3: vector, a4: vector, a5: number, a6: number, a7: string, a8: boolean
+    local v1, v2, v3
+    local v4 = {a1}
+    local v5 = {0}
+    local v6 = 0
+
+    for i = 1, 48 do
+        v2 = i / 48
+        v3 = 1 - v2
+        v1 = a1 * (v3 * v3 * v3) + a2 * (v3 * 3 * v3 * v2)
+            + a3 * (v3 * 3 * v2 * v2)
+            + a4 * (v2 * v2 * v2)
+        v6 = v6 + (v1 - v4[i]).Magnitude
+        v2 = i + 1
+        v3 = i + 1
+        v4[v2] = v1
+        v5[v3] = v6
+    end
+
+    return {
+        pts = v4,
+        len = v5,
+        total = v6,
+        v0 = a5,
+        v1 = a6,
+        dur = v6 * 2 / math.max(a5 + a6, 1),
+        phase = a7,
+        bank = a8,
+    }
+end
+
+local function at(a1, a2) -- Line: 47; types: a1: table, a2: number
+    local v1
+    local v2 = math.clamp(a2, 0, a1.total)
+    local v3 = 1
+    local v4 = #a1.len
+    local v5 = a1
+
+    while 1 < v4 - v3 do
+        v1 = (v3 + v4) // 2
+
+        if not (v5.len[v1] <= v2) then
+            v4 = v1
+        else
+            v3 = v1
+        end
+    end
+
+    v1 = v5.len[v4] - v5.len[v3]
+    local v6 = if not (v1 > 0) then 0 else (v2 - v5.len[v3]) / v1
+    v1 = v5.pts[v4] - v5.pts[v3]
+    local v7 = v5.pts[v3]:Lerp(v5.pts[v4], v6)
+
+    if 0.001 < v1.Magnitude then
+        return v7, v1.Unit
+    end
+
+    return v7, (Vector3.new(0, 0, 1))
+end
+
+local function finish(a1, a2) -- Line: 60; types: a1: table, a2: userdata
+    local v1 = 0
+
+    for i, j in a1 do
+        v1 = v1 + j.dur
+    end
+
+    return {legs = a1, duration = v1, final = a2}
+end
+
+function u5.BuildReturn(a1, a2, a3) -- Line: 70; upvalues: leg (val); types: a1: userdata, a2: number, a3: userdata
+    local v1, v2, v3, v4
+    local Unit = Vector3.new(a3.LookVector.X, 0, a3.LookVector.Z).Unit
+    local v5 = a3.Position - Unit * 250
+    local v6 = (Vector3.new(v5.X, 45, v5.Z)) - Unit * 220
+    local Position = a1.Position
+    local v7 = Unit:Cross((Vector3.new(0, 1, 0)))
+    local v8 = v7 * (if not (0 <= ((Position - v6):Dot(v7))) then -1 else 1)
+    local u42 = v6 + v8 * 480 + Vector3.new(0, 60, 0)
+    v7 = v6 + v8 * 240 - Unit * 240 + Vector3.new(0, 30, 0)
+    local LookVector_3 = a1.LookVector
+    local Unit_2 = Vector3.new(LookVector_3.X, 0, LookVector_3.Z).Unit
+    local v9 = {}
+    local u130 = Position
+    local v10 = math.max(a2, 90)
+
+    local function chord() -- Line: 85; upvalues: u42 (val), u130 (ref)
+        local v1 = u42 - u130
+        return Vector3.new(v1.X, 0, v1.Z).Unit
+    end
+
+    local v11 = u42 - u130
+    local v12 = if not (0
+        <= Unit_2:Cross((Vector3.new(v11.X, 0, v11.Z)).Unit).Y) then
+        -1
+    else
+        1
+
+    for i = 1, 2 do
+        v2 = u42 - u130
+
+        if 0.6 <= (Unit_2:Dot((Vector3.new(v2.X, 0, v2.Z)).Unit)) then
+            break
+        end
+
+        v11 = Vector3.new(0, 1, 0):Cross(Unit_2) * v12
+        v1 = u130 + Unit_2 * 240 + v11 * 240
+        v3 = u130 + Unit_2 * 132.552
+        v4 = v1 - v11 * 132.552
+
+        table.insert(v9, (leg(u130, v3, v4, v1, v10, 120, "Return", true)))
+
+        u130 = v1
+        Unit_2 = v11
+        v10 = 120
+    end
+
+    local Magnitude = (u42 - u130).Magnitude
+    local v13 = Magnitude * 0.4
+    local v14 = u130 + Unit_2 * math.max(v13, 132.552)
+    v11 = u42 + Unit * Magnitude * 0.35
+
+    table.insert(v9, (leg(u130, v14, v11, u42, v10, 120, "Return", true)))
+
+    v12 = leg(u42, u42 - Unit * 132.552, v7 + v8 * 132.552, v7, 120, 120, "Return", true)
+    v10 = leg(v7, v7 - v8 * 132.552, v6 - Unit * 132.552, v6, 120, 120, "Return", true)
+    local v15 = leg(v6, v6 + Unit * 99, v5 - Unit * 99, v5, 120, 60, "Final", true)
+    v8 = leg(v5, v5:Lerp(a3.Position, 0.5), v5:Lerp(a3.Position, 0.85), a3.Position, 60, 0, "Rollout", false)
+
+    table.insert(v9, v12)
+    table.insert(v9, v10)
+    table.insert(v9, v15)
+    table.insert(v9, v8)
+
+    v12 = 0
+
+    for j, k in v9 do
+        v12 = v12 + k.dur
+    end
+
+    return {legs = v9, duration = v12, final = a3}
+end
+
+function u5.BuildTrap(a1, a2, a3) -- Line: 114; upvalues: leg (val); types: a1: userdata, a2: number, a3: userdata
+    local v1 = Vector3.new(a1.Position.X, a3.Position.Y, a1.Position.Z)
+    local v2 = Vector3.new(a1.LookVector.X, 0, a1.LookVector.Z)
+    local Unit = if not (0.1 < v2.Magnitude) then a3.LookVector else v2.Unit
+    local v3 = math.max((a3.Position - v1).Magnitude * 0.35, 8)
+    local v4 = math.clamp(a2, 20, 50)
+    local v5 = {
+        (leg(v1, v1 + Unit * v3, a3.Position - a3.LookVector * v3, a3.Position, v4, 0, "Trap", false)),
+    }
+    local v6 = 0
+
+    for i, j in v5 do
+        v6 = v6 + j.dur
+    end
+
+    return {legs = v5, duration = v6, final = a3}
+end
+
+local function sample(a1, a2) -- Line: 125; upvalues: at (val); types: a1: table, a2: number
+    local Unit, v1, v2, v3, v4
+    local v5 = a2
+
+    for i, j in a1.legs do
+        if not (v5 <= j.dur) and i ~= #a1.legs then
+            v5 = v5 - j.dur
+            continue
+        end
+
+        if j.dur <= v5 then
+            return a1.final.Position, a1.final.LookVector, j.phase, true
+        end
+
+        v2 = math.max(v5, 0)
+        v3 = j.v0 * v2 + (j.v1 - j.v0) * v2 * v2 / (j.dur * 2)
+        v4, Unit = at(j, v3)
+
+        if j.phase == "Rollout" or j.phase == "Trap" then
+            v1 = Vector3.new(Unit.X, 0, Unit.Z)
+            Unit = if not (0.001 < v1.Magnitude) then a1.final.LookVector else v1.Unit
+        end
+
+        return v4, Unit, j.phase, false
+    end
+
+    return a1.final.Position, a1.final.LookVector, "Done", true
+end
+
+function u5.Pose(a1, a2) -- Line: 147; upvalues: sample (val); types: a1: table, a2: number
+    local v1, v2, v3, v4 = sample(a1, a2)
+
+    if v4 then
+        return a1.final, v3, true
+    end
+
+    v4 = CFrame.lookAt(v1, v1 + v2)
+
+    if v3 == "Return" or v3 == "Final" then
+        local v5
+        _, v5 = sample(a1, a2 + 0.5)
+        local Y = (v2:Cross(v5)).Y
+        v5 = math.clamp(a2 / 1.5, 0, 1)
+        v4 = v4
+            * CFrame.Angles(0, 0, math.clamp(Y * 2.4, -0.9, 0.9) * v5 * v5 * (3 - v5 * 2))
+    end
+
+    return v4, v3, false
+end
+
+function u5.FromModel(a1) -- Line: 163; upvalues: u5 (val); types: a1: userdata
+    local v1 = a1:GetAttribute("ReturnKind")
+    local v2 = a1:GetAttribute("ReturnFrom")
+    local Attribute = a1:GetAttribute("ReturnSpeed")
+    local v3 = a1:GetAttribute("ReturnSpot")
+    local Attribute_2 = a1:GetAttribute("ReturnStart")
+
+    if typeof(v2) == "CFrame"
+        and typeof(v3) == "CFrame"
+        and typeof(Attribute) == "number"
+        and typeof(Attribute_2) == "number" then
+        local v4 = if v1 ~= "Trap" then
+            u5.BuildReturn(v2, Attribute, v3)
+        else
+            u5.BuildTrap(v2, Attribute, v3)
+        return v4, Attribute_2
+    end
+
+    return nil, nil
+end
+
+local u21 = {}
+local Carriers = require(script.Parent:WaitForChild("Carriers"))
+
+function u5.OverDeck(a1, a2)
+    -- Line: 176
+    -- upvalues: u21 (val), Carriers (val), u5 (val)
+    -- types: a1: vector, a2: string?
+    local v1, v2, v3
+    local v4 = if a2 ~= "B" then "A" else "B"
+
+    if u21[v4] then
+        v1 = u21[v4][1]
+        v2 = u21[v4][2]
+        v4 = v1:PointToObjectSpace(a1)
+        v1 = a1.Y - u5.GEAR_HEIGHT - u5.DECK_Y
+        v3 = false
+
+        if (math.abs(v4.X)) <= v2.X then
+            v3 = (math.abs(v4.Z)) <= v2.Z
+        end
+
+        return v3, v1
+    end
+
+    v1 = Carriers.Get(v4)
+
+    if v1 and v1:IsA("Model") then
+        local BoundingBox, BoundingBox_2 = v1:GetBoundingBox()
+        u21[v4] = {BoundingBox, BoundingBox_2 / 2 - Vector3.new(4, 0, 6)}
+        v1 = u21[v4][1]
+        v2 = u21[v4][2]
+        v4 = v1:PointToObjectSpace(a1)
+        v1 = a1.Y - u5.GEAR_HEIGHT - u5.DECK_Y
+        v3 = false
+
+        if (math.abs(v4.X)) <= v2.X then
+            v3 = (math.abs(v4.Z)) <= v2.Z
+        end
+
+        return v3, v1
+    end
+
+    return false, (1 / 0)
+end
+
+return u5

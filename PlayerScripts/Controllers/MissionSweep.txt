@@ -1,0 +1,99 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionSweep
+-- Decompile time: 2.32 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local v1 = {}
+local u6 = {}
+
+local function ctl(...) -- Line: 16
+    local Parent = script.Parent
+    local v1 = {...}
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in v1, v2, v3 do
+        Parent = Parent and Parent:FindFirstChild(j)
+    end
+
+    v3 = "missing controller " .. (table.concat(
+        {...},
+        "/"
+    ))
+    assert(Parent and Parent:IsA("ModuleScript"), v3)
+
+    return (require(Parent))
+end
+
+function v1.Own(a1, a2) -- Line: 23; upvalues: u6 (val); types: a1: string, a2: function
+    table.insert(
+        u6,
+        {name = a1, run = a2}
+    )
+end
+
+v1.Own(
+    "ToppleZones",
+    function() -- Line: 27; upvalues: ctl (val)
+        return ctl("ToppleFX", "Zone").Clear()
+    end
+)
+
+v1.Own(
+    "ReconMarkers",
+    function() -- Line: 28; upvalues: ctl (val)
+        return ctl("ReconFX").Clear()
+    end
+)
+
+v1.Own(
+    "PauseQueue",
+    function() -- Line: 29; upvalues: ReplicatedStorage (val)
+        local Queue = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GamePause")):WaitForChild("Queue"))
+        local v1 = Queue.Count()
+
+        if v1 > 0 then
+            Queue.Clear()
+        end
+
+        return v1
+    end
+)
+
+v1.Own(
+    "LZPicker",
+    function() -- Line: 35; upvalues: ctl (val)
+        local LZTargeting = ctl("LZTargeting")
+
+        if not LZTargeting.IsActive() then
+            return 0
+        end
+
+        LZTargeting.Cancel()
+
+        return 1
+    end
+)
+
+v1.Own(
+    "TutorialMarker",
+    function() -- Line: 41; upvalues: ctl (val)
+        ctl("TutorialOverlayUI").Marker(nil)
+        return 0
+    end
+)
+
+function v1.Run(a1) -- Line: 43; upvalues: u6 (val); types: a1: string
+    local err, success
+
+    for i, j in u6 do
+        success, err = pcall(j.run)
+
+        if not success then
+            warn(("[MissionSweep] %s failed: %s"):format(j.name, (tostring(err))))
+        elseif type(err) == "number" and err > 0 then
+            print(("[MissionSweep] %s: %d cleared (%s)"):format(j.name, err, a1))
+        end
+    end
+end
+
+return v1

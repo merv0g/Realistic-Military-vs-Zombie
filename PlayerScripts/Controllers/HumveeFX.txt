@@ -1,0 +1,100 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HumveeFX
+-- Decompile time: 3.66 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("RunService")
+
+local HumveeDrive = require(script.Parent:WaitForChild("HumveeDrive"))
+local TurretSlew = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("TurretSlew"))
+local v1 = {}
+local u44 = {}
+
+local function track(a1) -- Line: 23; upvalues: u44 (val), GamePause (val), TurretSlew (val); types: a1: userdata
+    if a1:IsA("Model") and a1:GetAttribute("AutoGunner") == true and not u44[a1] then
+        local Roof = a1:WaitForChild("Roof", 5)
+        local TurretMotor = Roof and Roof:WaitForChild("TurretMotor", 5)
+
+        if TurretMotor and TurretMotor:IsA("Motor6D") then
+            local v1 = {
+                yaw = 0,
+                lastGoal = 0,
+                vel = 0,
+                motor = TurretMotor,
+                lastChange = GamePause.Now(),
+            }
+            local SPECS = TurretSlew.SPECS
+            local Attribute = a1:GetAttribute("ConfigKey") or a1.Name
+            v1.spec = SPECS[Attribute]
+            u44[a1] = v1
+        end
+    end
+end
+
+local function step(a1)
+    -- Line: 34
+    -- upvalues: GamePause (val), u44 (val), HumveeDrive (val), TurretSlew (val)
+    -- types: a1: number
+    local PrimaryPart, v1, v2, v3, v4, v5, v6, yaw
+    local v7 = GamePause.Now()
+    local v8 = nil
+    local v9 = nil
+    local v10 = a1
+
+    for i, j in u44, v8, v9 do
+        if i.Parent then
+            v4 = i:GetAttribute("TurretYaw") or 0
+            PrimaryPart = i.PrimaryPart
+
+            if not PrimaryPart then
+                if v4 ~= j.lastGoal then
+                    j.lastGoal = v4
+                    j.lastChange = v7
+                elseif 4 < v7 - j.lastChange and not j.spec then
+                    v4 = 0
+                end
+            elseif i == HumveeDrive.GetDriven() then
+                v6 = PrimaryPart.CFrame:VectorToObjectSpace(workspace.CurrentCamera.CFrame.LookVector)
+                v4 = math.atan2(-v6.X, -v6.Z)
+                j.lastGoal = v4
+                j.lastChange = v7
+            elseif v4 ~= j.lastGoal then
+                j.lastGoal = v4
+                j.lastChange = v7
+            elseif 4 < v7 - j.lastChange and not j.spec then
+                v4 = 0
+            end
+
+            if not j.spec then
+                v5 = (v4 - j.yaw + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+                yaw = j.yaw
+                v2 = v10 * -2.6179938779914944
+                v3 = v10 * 2.6179938779914944
+                j.yaw = yaw + math.clamp(v5, v2, v3)
+            else
+                v6, v1 = TurretSlew.Axis(j.yaw, j.vel, v4, j.spec.Yaw, j.spec.YawAcc, v10, true)
+                j.yaw = v6
+                j.vel = v1
+            end
+
+            j.motor.Transform = CFrame.Angles(0, j.yaw, 0)
+        else
+            u44[i] = nil
+        end
+    end
+end
+
+function v1.Init() -- Line: 63; upvalues: track (val), GamePause (val), step (val)
+    local Units = workspace:WaitForChild("Units")
+
+    for i, j in Units:GetChildren() do
+        task.spawn(track, j)
+    end
+
+    Units.ChildAdded:Connect(function(a1) -- Line: 68; upvalues: track (upval)
+        task.spawn(track, a1)
+    end)
+
+    GamePause.PreSimulation:Connect(step)
+end
+
+return v1

@@ -1,0 +1,254 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.HeliFlightPath
+-- Decompile time: 21.59 ms
+
+local u0 = {CRUISE_Y = 95, HOVER_HEIGHT = 14, ORBIT_R = 70, ORBIT_H = 38}
+
+local function flat(a1) -- Line: 53; types: a1: vector
+    return (Vector3.new(a1.X, 0, a1.Z))
+end
+
+local function yawOf(a1) -- Line: 57; types: a1: vector
+    return (math.atan2(-a1.X, -a1.Z))
+end
+
+local function smooth(a1) -- Line: 61; types: a1: number
+    return a1 * a1 * (3 - a1 * 2)
+end
+
+local function smoother(a1) -- Line: 66; types: a1: number
+    return a1 * a1 * a1 * (a1 * (a1 * 6 - 15) + 10)
+end
+
+local function ringAngle(a1, a2) -- Line: 70; upvalues: u0 (val); types: a1: table, a2: number
+    local v1 = 24 / u0.ORBIT_R
+    local orbit = a1.orbit
+
+    if a2 < 3 then
+        return a1.theta0 + v1 * a2 * a2 / 6, a2 / 3
+    end
+
+    if a2 < orbit - 3 then
+        return a1.theta0 + v1 * (a2 - 1.5), 1
+    end
+
+    local v2 = math.max(orbit - a2, 0)
+
+    return a1.theta0 + v1 * (orbit - 3) - v1 * v2 * v2 / 6, v2 / 3
+end
+
+local function ringPoint(a1, a2) -- Line: 81; upvalues: u0 (val); types: a1: table, a2: number
+    local ORBIT_R = u0.ORBIT_R
+    return (Vector3.new(a1.lz.X + ORBIT_R * math.cos(a2), a1.lz.Y + (a1.orbitH or u0.ORBIT_H), a1.lz.Z + ORBIT_R * (math.sin(a2))))
+end
+
+local function tangentYaw(a1) -- Line: 86; types: a1: number
+    local v1 = Vector3.new(-math.sin(a1), 0, (math.cos(a1)))
+    return (math.atan2(-v1.X, -v1.Z))
+end
+
+function u0.Build(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 90
+    -- upvalues: u0 (val), ringAngle (val)
+    -- types: a1: vector, a2: vector, a3: number?, a4: number?, a5: number?, a6: number?, a7: number?
+    local Unit, v1
+    local v2 = math.max(u0.CRUISE_Y, a1.Y)
+    local v3 = math.clamp((v2 - a2.Y - (a3 or u0.HOVER_HEIGHT)) / 80, 1, 2.5)
+    local v4 = (Vector3.new(a2.X, 0, a2.Z)) - Vector3.new(a1.X, 0, a1.Z)
+    local Magnitude = v4.Magnitude
+    local v5 = math.clamp(a5 or 1, 0.5, 4) * 75
+    local v6 = math.max(Magnitude / v5, 4)
+    local v7 = math.atan2(-(if not (Magnitude > 0.001) then Vector3.new(1, 0, 0) else v4.Unit).X, -Unit.Z)
+    local v8 = -Unit
+    v4 = math.atan2(-v8.X, -v8.Z)
+    v8 = (v4 - v7 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+    local v9 = v6 + v3 * 3.5
+    local v10 = v9 + (a7 or 2.5)
+
+    if not ((if not a4 then 0 else if not (a4 > 6) then 0 else a4) > 0) then
+        return {
+            orbit = 0,
+            theta0 = 0,
+            thetaEnd = 0,
+            origin = Vector3.new(a1.X, v2, a1.Z),
+            cruiseY = v2,
+            lz = a2,
+            hover = a3 or u0.HOVER_HEIGHT,
+            leg = v6,
+            inYaw = v7,
+            outYaw = v4,
+            turn = if not ((math.abs(v8)) < 0.001) then v8 else 3.141592653589793,
+            hoverStart = v9,
+            hoverEnd = v10,
+            total = v10 + v3 * 3 + v6,
+            descent = v3,
+            exit = a2,
+            orbitStart = v10,
+            orbitEnd = v10,
+        }
+    end
+
+    local v11 = math.atan2(-Unit.X, Unit.Z)
+    local v12 = ringAngle(
+        {lz = a2, orbit = v1, theta0 = v11},
+        v1
+    )
+    local v13 = Vector3.new(a2.X + u0.ORBIT_R * math.cos(v12), a2.Y, a2.Z + u0.ORBIT_R * (math.sin(v12)))
+    local v14 = (Vector3.new(a1.X, 0, a1.Z))
+        - Vector3.new(v13.X, 0, v13.Z)
+    local v15 = math.max(v14.Magnitude / v5, 4)
+    local Unit_2 = if not (0.001 < v14.Magnitude) then -Unit else v14.Unit
+    local v16 = math.atan2(-Unit_2.X, -Unit_2.Z)
+    local v17 = Vector3.new(-math.sin(v12), 0, (math.cos(v12)))
+    v14 = (v16 - math.atan2(-v17.X, -v17.Z) + 3.141592653589793) % 6.283185307179586
+        - 3.141592653589793
+    local v18 = math.max(u0.ORBIT_H, a6 or 0)
+    local v19 = v10 + math.sqrt((math.clamp(v18 / u0.ORBIT_H, 1, 4))) * 4
+
+    return {
+        origin = Vector3.new(a1.X, v2, a1.Z),
+        cruiseY = v2,
+        lz = a2,
+        hover = a3 or u0.HOVER_HEIGHT,
+        leg = v6,
+        inYaw = v7,
+        outYaw = v16,
+        turn = if not ((math.abs(v14)) < 0.001) then v14 else 0.001,
+        hoverStart = v9,
+        hoverEnd = v10,
+        total = v19 + v1 + v3 * 3 + v15,
+        descent = v3,
+        orbit = v1,
+        orbitH = v18,
+        theta0 = v11,
+        thetaEnd = v12,
+        exit = v13,
+        orbitStart = v19,
+        orbitEnd = v19 + v1,
+    }
+end
+
+local function cruise(a1, a2, a3, a4) -- Line: 140; types: a1: vector, a2: vector, a3: number, a4: number
+    local v1 = a1:Lerp(a2, a3 * a3 * a3 * (a3 * (a3 * 6 - 15) + 10))
+    local v2 = a3 * 16 * a3 * (1 - a3) * (1 - a3)
+    local v3 = a3 * 60 * (1 - a3) * (1 - a3 * 2) / 5.774
+    local v4 = v2 * -0.19198621771937624 - v3 * 0.13962634015954636
+
+    return (CFrame.new(v1)) * CFrame.Angles(0, a4, 0) * CFrame.Angles(v4, 0, 0)
+end
+
+function u0.Pose(a1, a2)
+    -- Line: 149
+    -- upvalues: cruise (val), u0 (val), ringAngle (val)
+    -- types: a1: table, a2: number
+    local v1, v2, v3, v4, v5, v6, v7, v8
+    local cruiseY = a1.cruiseY
+    local v9 = a1.lz.Y + a1.hover
+    local v10 = Vector3.new(a1.lz.X, cruiseY, a1.lz.Z)
+
+    if a2 < a1.leg then
+        return (cruise(a1.origin, v10, (math.max(a2, 0)) / a1.leg, a1.inYaw)), "Inbound"
+    end
+
+    if a2 < a1.hoverStart then
+        v4 = (a2 - a1.leg) / (a1.hoverStart - a1.leg)
+        v5 = cruiseY + (v9 - cruiseY) * (v4 * v4 * (3 - v4 * 2))
+        v6 = (math.sin(3.141592653589793 * v4)) * 0.05235987755982989
+
+        return (CFrame.new(a1.lz.X, v5, a1.lz.Z))
+            * CFrame.Angles(0, a1.inYaw, 0)
+            * CFrame.Angles(v6, 0, 0), "Descend"
+    end
+
+    if a2 < a1.hoverEnd then
+        v4 = a2 - a1.hoverStart
+        v5 = math.sin(3.141592653589793 * (math.min(v4 / (a1.hoverEnd - a1.hoverStart), 1)))
+        v6 = v9 + v5 * 0.3 * math.sin(v4 * 2.6)
+        v7 = v5 * 0.020943951023931952 * math.sin(v4 * 2.1)
+        v8 = v5 * 0.013962634015954637 * math.sin(v4 * 1.7)
+
+        return (CFrame.new(a1.lz.X, v6, a1.lz.Z))
+            * CFrame.Angles(0, a1.inYaw, 0)
+            * CFrame.Angles(v8, 0, v7), "Hover"
+    end
+
+    local inYaw = a1.inYaw
+    v5 = v9
+    local lz_3 = a1.lz
+
+    if 0 < a1.orbit then
+        if a2 < a1.orbitStart then
+            v7 = (a2 - a1.hoverEnd) / (a1.orbitStart - a1.hoverEnd)
+            v8 = Vector3.new(a1.lz.X, v9, a1.lz.Z)
+            local theta0 = a1.theta0
+            local ORBIT_R = u0.ORBIT_R
+            v1 = Vector3.new(a1.lz.X + ORBIT_R * math.cos(theta0), a1.lz.Y + (a1.orbitH or u0.ORBIT_H), a1.lz.Z + ORBIT_R * (math.sin(theta0)))
+            local v11 = math.clamp((v7 - 0.3) / 0.7, 0, 1)
+            v2 = v11 * v11 * v11 * (v11 * (v11 * 6 - 15) + 10)
+            v11 = math.min(v7 / 0.7, 1)
+            v3 = v11 * v11 * v11 * (v11 * (v11 * 6 - 15) + 10)
+
+            return (CFrame.new((Vector3.new(v8.X + (v1.X - v8.X) * v2, v8.Y + (v1.Y - v8.Y) * v3, v8.Z + (v1.Z - v8.Z) * v2))))
+                * CFrame.Angles(0, a1.inYaw, 0)
+                * CFrame.Angles(0, 0, math.sin(3.141592653589793 * v7) * -0.13962634015954636), "Rise"
+        end
+
+        if a2 < a1.orbitEnd then
+            v7, v8 = ringAngle(a1, a2 - a1.orbitStart)
+            local new = CFrame.new
+            local ORBIT_R_2 = u0.ORBIT_R
+            v3 = new((Vector3.new(a1.lz.X + ORBIT_R_2 * math.cos(v7), a1.lz.Y + (a1.orbitH or u0.ORBIT_H), a1.lz.Z + ORBIT_R_2 * (math.sin(v7)))))
+            local Angles_2 = CFrame.Angles
+            local v12 = Vector3.new(-math.sin(v7), 0, (math.cos(v7)))
+
+            return v3 * Angles_2(0, math.atan2(-v12.X, -v12.Z), 0)
+                * CFrame.Angles(-0.10471975511965978 * v8, 0, -0.2617993877991494 * v8), "Orbit"
+        end
+
+        local thetaEnd = a1.thetaEnd
+        v8 = Vector3.new(-math.sin(thetaEnd), 0, (math.cos(thetaEnd)))
+        inYaw = math.atan2(-v8.X, -v8.Z)
+        local Y_3 = a1.lz.Y
+        local orbitH_3 = a1.orbitH or u0.ORBIT_H
+        v5 = Y_3 + orbitH_3
+        lz_3 = a1.exit
+        v10 = Vector3.new(lz_3.X, cruiseY, lz_3.Z)
+    end
+
+    local orbitEnd = if not (0 < a1.orbit) then a1.hoverEnd else a1.orbitEnd
+    v7 = orbitEnd + a1.descent * 3
+
+    if not (a2 < v7) then
+        v6 = a1.total - v7
+
+        if a2 < a1.total then
+            return (cruise(v10, a1.origin, (a2 - v7) / v6, inYaw + a1.turn)), "Outbound"
+        end
+
+        return (CFrame.new(a1.origin)) * CFrame.Angles(0, inYaw + a1.turn, 0), "Done"
+    end
+
+    v8 = (a2 - orbitEnd) / (a1.descent * 3)
+    v1 = v5 + (cruiseY - v5) * (v8 * v8 * (3 - v8 * 2))
+    v2 = inYaw + a1.turn * (v8 * v8 * (3 - v8 * 2))
+    v3 = math.sin(3.141592653589793 * v8) * 0.24434609527920614 * math.sign(a1.turn)
+
+    return (CFrame.new(lz_3.X, v1, lz_3.Z)) * CFrame.Angles(0, v2, 0)
+        * CFrame.Angles(0, 0, v3), "Climb"
+end
+
+function u0.FromModel(a1) -- Line: 203; upvalues: u0 (val); types: a1: userdata
+    local Attribute = a1:GetAttribute("FlightOrigin")
+    local Attribute_2 = a1:GetAttribute("FlightLZ")
+    local Attribute_3 = a1:GetAttribute("FlightStart")
+
+    if typeof(Attribute) == "Vector3"
+        and typeof(Attribute_2) == "Vector3"
+        and typeof(Attribute_3) == "number" then
+        return (u0.Build(Attribute, Attribute_2, a1:GetAttribute("FlightHover"), a1:GetAttribute("FlightOrbit"), a1:GetAttribute("FlightSpeed"), a1:GetAttribute("FlightOrbitH"), (a1:GetAttribute("FlightHoverTime")))),
+            Attribute_3
+    end
+
+    return nil, nil
+end
+
+return u0

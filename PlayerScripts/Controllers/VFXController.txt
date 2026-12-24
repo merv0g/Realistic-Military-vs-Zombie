@@ -1,0 +1,756 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.VFXController
+-- Decompile time: 19.20 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local BulletTracerEvent = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("BulletTracerEvent")
+local HelicopterFX = require(script.Parent:WaitForChild("HelicopterFX"))
+local HeavyGunFX = require(script.Parent:WaitForChild("HeavyGunFX"))
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local ImpactFX = require(script:WaitForChild("ImpactFX"))
+local HitFX = require(script:WaitForChild("HitFX"))
+local FiftyCalFX = require(script.Parent:WaitForChild("FiftyCalFX"))
+local Lighting = game:GetService("Lighting")
+local u69 = 1
+local Perf = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Perf"))
+local u92 = require(script.Parent:WaitForChild("ShotEcho"))
+local GunVoices = require(script:WaitForChild("GunVoices"))
+local u100 = Vector3.new(0, 0, 1)
+local u101 = {gs25 = 0.9, gs30 = 0.8, gs40 = 1.1, gs105 = 1.4}
+local GunshipSFX = require(script.Parent:WaitForChild("GunshipSFX"))
+local u114 = Color3.fromRGB(255, 220, 80)
+local u119 = CFrame.new(0, -10000, 0)
+local v1 = {}
+local u121 = nil
+local u122 = {}
+local u123 = {}
+local u125 = {}
+local u129 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local u133 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+
+local function newPart(a1, a2) -- Line: 52; upvalues: u119 (val), u121 (ref); types: a2: CFrame
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Material = Enum.Material.Neon
+    Part.Color = a2
+    Part.Shape = a1
+    Part.Transparency = 1
+    Part.CFrame = u119
+    Part.Parent = u121
+
+    return Part
+end
+
+local function spawnFx(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 68
+    -- upvalues: u119 (val), u121 (ref), u125 (val)
+    -- types: a1: table, a3: CFrame, a4: vector, a5: userdata, a6: number, a7: number
+    local Part = table.remove(a1)
+
+    if not Part then
+        Part = Instance.new("Part")
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.Material = Enum.Material.Neon
+        Part.Color = a3
+        Part.Shape = a2
+        Part.Transparency = 1
+        Part.CFrame = u119
+        Part.Parent = u121
+    end
+
+    Part.Size = a4
+    Part.CFrame = a5
+    Part.Transparency = 0
+    local v1 = {
+        part = Part,
+        born = a6,
+        life = a7,
+        pool = a1,
+        light = Part:FindFirstChildOfClass("PointLight"),
+    }
+
+    table.insert(u125, v1)
+
+    return v1
+end
+
+local function muzzleOf(a1, a2, a3) -- Line: 79; upvalues: u129 (val), u133 (val); types: a2: vector
+    if typeof(a1) == "Instance" and a1:IsA("Model") and a1:IsDescendantOf(workspace) then
+        local v1, v2
+
+        if type(a3) == "string" and string.sub(a3, 1, 2) == "gs" then
+            v2 = a1:GetAttribute("M_" .. a3)
+            local PrimaryPart = a1.PrimaryPart
+
+            if typeof(v2) == "Vector3" and PrimaryPart then
+                return (PrimaryPart.CFrame:PointToWorldSpace(v2))
+            end
+
+            return nil
+        end
+
+        v2 = 8
+
+        if a3 == "coax" then
+            v1 = a1:FindFirstChild("CoaxMuzzle", true)
+        elseif a1:GetAttribute("UnitType") ~= "FighterJet" then
+            local v3 = u133[a1]
+
+            if v3 == nil then
+                local TurretGun = a1:FindFirstChild("TurretGun")
+                local Muzzle = TurretGun and TurretGun:FindFirstChild("Muzzle")
+                    or a1:FindFirstChild("Muzzle", true)
+                u133[a1] = Muzzle or false
+            end
+
+            v1 = v3 or nil
+
+            if a1:GetAttribute("AttackHelo") == true then
+                v2 = 60
+            end
+        else
+            local PrimaryPart_2 = a1.PrimaryPart
+            local v4 = not u129[a1]
+            u129[a1] = v4
+            v1 = PrimaryPart_2
+                and PrimaryPart_2:FindFirstChild(if not v4 then "RightMuzzle" else "LeftMuzzle")
+            v2 = 60
+        end
+
+        if v1 and v1:IsA("Attachment") and v1.Parent then
+            local WorldPosition = v1.WorldPosition
+
+            if (WorldPosition - a2).Magnitude <= v2 then
+                return WorldPosition
+            end
+
+            return nil
+        end
+
+        return nil
+    end
+
+    return nil
+end
+
+local GFXMuzzle = require(script.Parent:WaitForChild("GFXMuzzle"))
+
+local function muzzleFlash(a1, a2, a3, a4, a5)
+    -- Line: 112
+    -- upvalues: GFXMuzzle (val)
+    -- types: a1: vector, a2: vector, a3: number, a4: boolean, a5: boolean?
+    GFXMuzzle.Flash(a1, a2, if not a5 then if not a4 then 1 else 3 else 2)
+end
+
+local u150 = Color3.fromRGB(255, 110, 40)
+
+local function drawTracer(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 117
+    -- upvalues: Perf (val), u100 (ref), GFXMuzzle (val), u125 (val), spawnFx (val), u122 (val), u114 (val), u119 (val)
+    -- upvalues: u150 (val), u123 (val)
+    -- types: a1: vector, a2: vector, a3: vector, a4: number, a5: boolean, a6: boolean?, a7: boolean?, a8: number?
+    local Block_2, Unit, lookAt, part, part_2, v1, v2, v3, v4, v5
+    local Magnitude = (a1 - a3).Magnitude
+    local Magnitude_2 = (a2 - a1).Magnitude
+
+    if Magnitude_2 >= 0.1 and Magnitude <= 300 and not a7 then
+        if Magnitude <= Perf.FlashNear then
+            v3 = if not (a6 == true) then if not a5 then 1 else 3 else 2
+            GFXMuzzle.Flash(a1, (a2 - a1) / Magnitude_2, v3)
+        else
+            v1 = (a1 - a3):Dot(u100)
+
+            if Magnitude * Perf.FlashViewCos <= v1 then
+                v3 = if not (a6 == true) then if not a5 then 1 else 3 else 2
+                GFXMuzzle.Flash(a1, (a2 - a1) / Magnitude_2, v3)
+            end
+        end
+    end
+
+    if #u125 >= 156 then
+        return
+    end
+
+    if Magnitude > 500 and 500 < (a2 - a3).Magnitude then
+        return
+    end
+
+    local Magnitude_3 = (a2 - a1).Magnitude
+
+    if Magnitude_3 < 0.1 then
+        return
+    end
+
+    local v6 = (CFrame.lookAt(a1, a2)) * CFrame.new(0, 0, -Magnitude_3 / 2)
+    v1 = if a6 then 0.192 else if not a8 then 0.08 else (if not (a8 > 1) then 1.8 else 3.5) * 0.08
+
+    if a8 ~= nil then
+        if Magnitude_3 > 7 then
+            v2 = spawnFx(u122, Enum.PartType.Block, u114, Vector3.new(v1, v1, 7), u119, a4, a8 or Magnitude_3 / 950)
+            part = v2.part
+            Unit = (a2 - a1).Unit
+            lookAt = CFrame.lookAt
+            v4 = a2 - a1
+            v3 = lookAt(Vector3.new(0, 0, 0), v4)
+            part.Color = u114
+            v2.from = a1
+            v2.dir = Unit
+            v2.dist = Magnitude_3
+            v2.rot = v3
+
+            return
+        end
+
+        Block_2 = Enum.PartType.Block
+        v5 = if not a6 then 0.1 else 0.18000000000000002
+        part_2 = spawnFx(u122, Block_2, u114, Vector3.new(v1, v1, Magnitude_3), v6, a4, v5).part
+        part_2.Color = if not a6 then u114 else u150
+
+        if a6 then
+            spawnFx(u123, Enum.PartType.Ball, Color3.fromRGB(255, 226, 150), Vector3.new(1, 1, 1) * (0.7 + math.random() * 0.4), CFrame.new(a2), a4, 0.09)
+        end
+
+        return
+    end
+
+    if not a6 and not a5 and Magnitude_3 > 7 then
+        v2 = spawnFx(u122, Enum.PartType.Block, u114, Vector3.new(v1, v1, 7), u119, a4, a8 or Magnitude_3 / 950)
+        part = v2.part
+        Unit = (a2 - a1).Unit
+        lookAt = CFrame.lookAt
+        v4 = a2 - a1
+        v3 = lookAt(Vector3.new(0, 0, 0), v4)
+        part.Color = u114
+        v2.from = a1
+        v2.dir = Unit
+        v2.dist = Magnitude_3
+        v2.rot = v3
+
+        return
+    end
+
+    Block_2 = Enum.PartType.Block
+    v5 = if not a6 then 0.1 else 0.18000000000000002
+    part_2 = spawnFx(u122, Block_2, u114, Vector3.new(v1, v1, Magnitude_3), v6, a4, v5).part
+    part_2.Color = if not a6 then u114 else u150
+
+    if a6 then
+        spawnFx(u123, Enum.PartType.Ball, Color3.fromRGB(255, 226, 150), Vector3.new(1, 1, 1) * (0.7 + math.random() * 0.4), CFrame.new(a2), a4, 0.09)
+    end
+end
+
+local u152 = {tpl = "Cannon", vol = 1.4, roll = 35}
+
+local function gunSound(a1, a2, a3, a4, a5)
+    -- Line: 150
+    -- upvalues: GunshipSFX (val), SoundController (val), HeavyGunFX (val), u152 (val), GunVoices (val), u92 (val)
+    -- types: a1: vector, a3: boolean, a5: boolean?
+    if type(a4) == "string" and string.sub(a4, 1, 2) == "gs" then
+        if not GunshipSFX.Fire(a4, a2) then
+            local PlayAtPosition = SoundController.PlayAtPosition
+            local v1 = if a4 ~= "gs105" then 1 else 1.6
+
+            PlayAtPosition(if a4 ~= "gs40" then if a4 ~= "gs105" then "Cannon" else "TankCannonBoom" else "Bushmaster", a1, v1, 0.05)
+        end
+
+        return
+    end
+
+    if a4 ~= "minigun" and a4 ~= "gau8" then
+        local v2, v3, v4, v5
+
+        if a4 == "coax" then
+            if not HeavyGunFX.Shot(a2, 0.9) then
+                SoundController.PlayAtPosition("CoaxMG", a1, 1, 0.06)
+            end
+
+            return
+        end
+
+        if a3 then
+            if typeof(a2) == "Instance"
+                and a2:GetAttribute("UnitType") == "AH1Z"
+                and HeavyGunFX.Shot(a2, 1, u152) then
+                return
+            end
+
+            SoundController.PlayAtPosition("Cannon", a1, 1, 0.05)
+
+            return
+        end
+
+        local Attribute = if typeof(a2) ~= "Instance" then
+            nil
+        else
+            a2:GetAttribute("ConfigKey") or a2.Name
+
+        if Attribute ~= "Humvee" and Attribute ~= "JLTV" and Attribute ~= "Stryker" then
+            v4 = false
+
+            if typeof(a2) == "Instance" then
+                v4 = (a2:GetAttribute("PossessedBy")) == game:GetService("Players").LocalPlayer.UserId
+            end
+
+            v5 = if typeof(a2) ~= "Instance" then
+                if typeof(a2) ~= "Instance" then
+                    if Attribute == "Bradley" then
+                        "Bushmaster"
+                    else
+                        if Attribute ~= "Dragoon" then
+                            if Attribute == "Humvee" then
+                                "HeavyMG"
+                            else
+                                if Attribute == "JLTV" then
+                                    "HeavyMG"
+                                else
+                                    if Attribute ~= "Stryker" then
+                                        if Attribute ~= "HeavyGunner" then "Rifle" else "SAW"
+                                    else
+                                        "HeavyMG"
+                        else
+                            "Bushmaster"
+                else
+                    if a2:GetAttribute("Suppressed") == true then
+                        "Suppressed"
+                    else
+                        if a2:GetAttribute("Silent") ~= true then
+                            if Attribute == "Bradley" then
+                                "Bushmaster"
+                            else
+                                if Attribute ~= "Dragoon" then
+                                    if Attribute == "Humvee" then
+                                        "HeavyMG"
+                                    else
+                                        if Attribute == "JLTV" then
+                                            "HeavyMG"
+                                        else
+                                            if Attribute ~= "Stryker" then
+                                                if Attribute ~= "HeavyGunner" then "Rifle" else "SAW"
+                                            else
+                                                "HeavyMG"
+                                else
+                                    "Bushmaster"
+                        else
+                            "Suppressed"
+            else
+                if a2:GetAttribute("SniperRole") ~= true then
+                    if typeof(a2) ~= "Instance" then
+                        if Attribute == "Bradley" then
+                            "Bushmaster"
+                        else
+                            if Attribute ~= "Dragoon" then
+                                if Attribute == "Humvee" then
+                                    "HeavyMG"
+                                else
+                                    if Attribute == "JLTV" then
+                                        "HeavyMG"
+                                    else
+                                        if Attribute ~= "Stryker" then
+                                            if Attribute ~= "HeavyGunner" then "Rifle" else "SAW"
+                                        else
+                                            "HeavyMG"
+                            else
+                                "Bushmaster"
+                    else
+                        if a2:GetAttribute("Suppressed") == true then
+                            "Suppressed"
+                        else
+                            if a2:GetAttribute("Silent") ~= true then
+                                if Attribute == "Bradley" then
+                                    "Bushmaster"
+                                else
+                                    if Attribute ~= "Dragoon" then
+                                        if Attribute == "Humvee" then
+                                            "HeavyMG"
+                                        else
+                                            if Attribute == "JLTV" then
+                                                "HeavyMG"
+                                            else
+                                                if Attribute ~= "Stryker" then
+                                                    if Attribute ~= "HeavyGunner" then "Rifle" else "SAW"
+                                                else
+                                                    "HeavyMG"
+                                    else
+                                        "Bushmaster"
+                            else
+                                "Suppressed"
+                else
+                    "HeavyMG"
+
+            if not v4 and GunVoices.Gap(a2) then
+                return
+            end
+
+            if v4 and not a5 and u92.Skip(a2) then
+                return
+            end
+
+            v2 = if v4 then true else false
+            GunVoices.Play(v5, a1, if not v4 then 1 else if v5 ~= "Rifle" then 1.15 else 1.6, 0.08, v2)
+
+            if v5 == "Rifle" then
+                GunVoices.Play("RifleBody", a1, v3, 0.05, if v4 then true else false)
+            end
+
+            return true
+        end
+
+        if HeavyGunFX.Shot(a2) then
+            return
+        end
+
+        v4 = false
+
+        if typeof(a2) == "Instance" then
+            v4 = (a2:GetAttribute("PossessedBy")) == game:GetService("Players").LocalPlayer.UserId
+        end
+
+        v5 = if typeof(a2) ~= "Instance" then
+            if typeof(a2) ~= "Instance" then
+                if Attribute == "Bradley" then
+                    "Bushmaster"
+                else
+                    if Attribute ~= "Dragoon" then
+                        if Attribute == "Humvee" then
+                            "HeavyMG"
+                        else
+                            if Attribute == "JLTV" then
+                                "HeavyMG"
+                            else
+                                if Attribute ~= "Stryker" then
+                                    if Attribute ~= "HeavyGunner" then "Rifle" else "SAW"
+                                else
+                                    "HeavyMG"
+                    else
+                        "Bushmaster"
+            else
+                if a2:GetAttribute("Suppressed") == true then
+                    "Suppressed"
+                else
+                    if a2:GetAttribute("Silent") ~= true then
+                        if Attribute == "Bradley" then
+                            "Bushmaster"
+                        else
+                            if Attribute ~= "Dragoon" then
+                                if Attribute == "Humvee" then
+                                    "HeavyMG"
+                                else
+                                    if Attribute == "JLTV" then
+                                        "HeavyMG"
+                                    else
+                                        if Attribute ~= "Stryker" then
+                                            if Attribute ~= "HeavyGunner" then "Rifle" else "SAW"
+                                        else
+                                            "HeavyMG"
+                            else
+                                "Bushmaster"
+                    else
+                        "Suppressed"
+        else
+            if a2:GetAttribute("SniperRole") ~= true then
+                if typeof(a2) ~= "Instance" then
+                    if Attribute == "Bradley" then
+                        "Bushmaster"
+                    else
+                        if Attribute ~= "Dragoon" then
+                            if Attribute == "Humvee" then
+                                "HeavyMG"
+                            else
+                                if Attribute == "JLTV" then
+                                    "HeavyMG"
+                                else
+                                    if Attribute ~= "Stryker" then
+                                        if Attribute ~= "HeavyGunner" then "Rifle" else "SAW"
+                                    else
+                                        "HeavyMG"
+                        else
+                            "Bushmaster"
+                else
+                    if a2:GetAttribute("Suppressed") == true then
+                        "Suppressed"
+                    else
+                        if a2:GetAttribute("Silent") ~= true then
+                            if Attribute == "Bradley" then
+                                "Bushmaster"
+                            else
+                                if Attribute ~= "Dragoon" then
+                                    if Attribute == "Humvee" then
+                                        "HeavyMG"
+                                    else
+                                        if Attribute == "JLTV" then
+                                            "HeavyMG"
+                                        else
+                                            if Attribute ~= "Stryker" then
+                                                if Attribute ~= "HeavyGunner" then "Rifle" else "SAW"
+                                            else
+                                                "HeavyMG"
+                                else
+                                    "Bushmaster"
+                        else
+                            "Suppressed"
+            else
+                "HeavyMG"
+
+        if not v4 and GunVoices.Gap(a2) then
+            return
+        end
+
+        if v4 and not a5 and u92.Skip(a2) then
+            return
+        end
+
+        v2 = if v4 then true else false
+        GunVoices.Play(v5, a1, if not v4 then 1 else if v5 ~= "Rifle" then 1.15 else 1.6, 0.08, v2)
+
+        if v5 == "Rifle" then
+            GunVoices.Play("RifleBody", a1, v3, 0.05, if v4 then true else false)
+        end
+
+        return true
+    end
+end
+
+local function step() -- Line: 175; upvalues: u125 (val), spawnFx (val), u123 (val), u119 (val), u69 (ref)
+    local Ball, v1, v2, v3, v4, v5
+    local v6 = os.clock()
+    local v7 = 1
+
+    while v7 <= #u125 do
+        v2 = u125[v7]
+        v3 = (v6 - v2.born) / v2.life
+
+        if v3 >= 1 and v2.dir and v2.dist then
+            v4 = v2.from + v2.dir * v2.dist
+            v2.dir = nil
+
+            if (v4 - workspace.CurrentCamera.CFrame.Position).Magnitude < 300 then
+                Ball = Enum.PartType.Ball
+                v5 = Color3.fromRGB(255, 236, 180)
+                v1 = CFrame.new(v4)
+
+                spawnFx(u123, Ball, v5, Vector3.new(0.3499999940395355, 0.3499999940395355, 0.3499999940395355), v1, v6, 0.07)
+            end
+        end
+
+        if v3 >= 1 then
+            v2.part.Transparency = 1
+            v2.part.CFrame = u119
+
+            if v2.light then
+                v2.light.Enabled = false
+            end
+
+            table.insert(v2.pool, v2.part)
+
+            u125[v7] = u125[#u125]
+            u125[#u125] = nil
+        else
+            if not v2.dir then
+                v2.part.Transparency = v3
+
+                if v2.light then
+                    v2.light.Brightness = u69 * 3 * (1 - v3)
+                end
+            else
+                v4 = v3 * v2.dist
+                v2.part.CFrame = (CFrame.new(v2.from + v2.dir * (math.max(v4, 7) - 3.5)))
+                    * v2.rot
+                v2.part.Transparency = 0.05
+            end
+
+            v7 = v7 + 1
+        end
+    end
+end
+
+function v1.Init()
+    -- Line: 210
+    -- upvalues: u92 (val), gunSound (val), u121 (ref), BulletTracerEvent (val), u100 (ref), GunVoices (val)
+    -- upvalues: Lighting (val), u69 (ref), muzzleOf (val), FiftyCalFX (val), drawTracer (val), u101 (val)
+    -- upvalues: ImpactFX (val), GunshipSFX (val), HitFX (val), RunService (val), step (val), HelicopterFX (val)
+    u92.Bind(gunSound)
+
+    u121 = workspace:FindFirstChild("ClientFX") or Instance.new("Folder")
+    local v1 = u121
+    local v2 = u121
+    local _workspace = workspace
+    v1.Name = "ClientFX"
+    v2.Parent = _workspace
+
+    BulletTracerEvent.OnClientEvent:Connect(function(a1)
+        -- Line: 215
+        -- upvalues: u100 (upval), GunVoices (upval), Lighting (upval), u69 (upval), muzzleOf (upval)
+        -- upvalues: FiftyCalFX (upval), drawTracer (upval), u101 (upval), gunSound (upval), ImpactFX (upval)
+        -- upvalues: GunshipSFX (upval), HitFX (upval)
+        local Attribute, Hit, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10
+
+        if typeof(a1) ~= "table" then
+            return
+        end
+
+        local CFrame_2 = workspace.CurrentCamera.CFrame
+        local Position = CFrame_2.Position
+        u100 = CFrame_2.LookVector
+
+        GunVoices.SetCamera(Position)
+
+        local v11 = os.clock()
+        local ClockTime = Lighting.ClockTime
+        u69 = if ClockTime < 6.4 then 1.9 else if not (ClockTime > 17.6) then 1 else 1.9
+        local v12 = nil
+        local v13 = nil
+
+        for i, j in a1, v12, v13 do
+            if typeof(j) == "table" then
+                v3 = j[1]
+
+                if typeof(v3) == "Vector3" then
+                    v3 = j[2]
+
+                    if typeof(v3) == "Vector3" then
+                        v10 = j[3]
+
+                        if typeof(v10) ~= "Instance" then
+                            v1 = false
+
+                            if v10 == nil then
+                                v1 = 15 < j[1].Y
+                            end
+                        else
+                            v1 = true
+
+                            if v10:GetAttribute("UnitType") ~= "FighterJet" then
+                                v1 = true
+
+                                if v10:GetAttribute("AttackHelo") ~= true then
+                                    v1 = false
+
+                                    if v10 == nil then
+                                        v1 = 15 < j[1].Y
+                                    end
+                                end
+                            end
+                        end
+
+                        v2 = muzzleOf(v10, j[1], j[4]) or j[1]
+                        v3 = false
+
+                        if type(j[4]) == "string" then
+                            v3 = string.sub(j[4], 1, 2) == "gs"
+                        end
+
+                        if j[4] == "m2" then
+                            FiftyCalFX.Round(v2, j[2], v10, j[4] == "m2", Position)
+                        elseif j[4] ~= "m2b" then
+                            Attribute = if typeof(v10) ~= "Instance" then
+                                nil
+                            else
+                                if j[4] ~= nil then
+                                    nil
+                                else
+                                    v10:GetAttribute("ConfigKey") or v10.Name
+                            v4 = drawTracer
+                            v6 = j[2]
+                            v8 = true
+
+                            if Attribute ~= "Humvee" then
+                                v8 = true
+
+                                if Attribute ~= "JLTV" then
+                                    v8 = true
+
+                                    if Attribute ~= "Stryker" then
+                                        v8 = true
+
+                                        if Attribute ~= "Bradley" then
+                                            v8 = true
+
+                                            if Attribute ~= "Dragoon" then
+                                                v8 = false
+
+                                                if typeof(v10) == "Instance" then
+                                                    v8 = v10:GetAttribute("SniperRole") == true
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+
+                            v9 = false
+
+                            if typeof(v10) == "Instance" then
+                                v9 = true
+
+                                if v10:GetAttribute("Suppressed") ~= true then
+                                    v9 = v10:GetAttribute("Silent") == true
+                                end
+                            end
+
+                            v4(v2, v6, Position, v11, v1 or v3, v8, v9, u101[j[4]])
+                            gunSound(v2, v10, v1, j[4])
+
+                            if v3 then
+                                if j[4] == "gs25" or j[4] == "gs30" then
+                                    task.delay(u101[j[4]], ImpactFX.Pop, j[2])
+                                end
+
+                                task.delay(u101[j[4]], GunshipSFX.Impact, j[4], j[2], v10)
+                            elseif j[4] == "hei" or j[4] == "gau8" then
+                                ImpactFX.Pop(j[2])
+                            elseif not v1 then
+                                Hit = HitFX.Hit
+                                v5 = j[2]
+                                v7 = true
+
+                                if Attribute ~= "Humvee" then
+                                    v7 = true
+
+                                    if Attribute ~= "JLTV" then
+                                        v7 = true
+
+                                        if Attribute ~= "Stryker" then
+                                            v7 = true
+
+                                            if Attribute ~= "Bradley" then
+                                                v7 = Attribute == "Dragoon"
+                                            end
+                                        end
+                                    end
+                                end
+
+                                Hit(v5, v2, v7)
+                            end
+                        else
+                            FiftyCalFX.Round(v2, j[2], v10, j[4] == "m2", Position)
+                        end
+                    end
+                end
+            end
+        end
+    end)
+
+    RunService.RenderStepped:Connect(step)
+    HelicopterFX.Init(u121)
+    require(script.Parent:WaitForChild("FlyoverFX")).Init()
+    require(script.Parent:WaitForChild("AirDefenseFX")).Init()
+    require(script.Parent:WaitForChild("JetGearFX")).Init()
+    ImpactFX.Init(u121)
+    HitFX.Init(u121)
+end
+
+return v1

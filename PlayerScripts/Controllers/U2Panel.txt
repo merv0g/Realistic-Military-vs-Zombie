@@ -1,0 +1,529 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.U2Panel
+-- Decompile time: 13.33 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local U2 = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("U2"))
+local Fob = require((ReplicatedStorage.Modules:WaitForChild("GameConfig")):WaitForChild("U2Config")).Fob
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u44 = Color3.fromRGB(230, 170, 60)
+local u50 = Color3.fromRGB(18, 22, 26)
+local u55 = Color3.fromRGB(225, 228, 230)
+local u56 = nil
+local u57 = nil
+local u58 = nil
+local u59 = nil
+local u60 = nil
+local u61 = "FOB"
+
+local function el(a1, a2, a3) -- Line: 20; types: a1: string, a2: table, a3: userdata?
+    local v1 = Instance.new(a1)
+
+    for i, j in a2 do
+        v1[i] = j
+    end
+
+    if a3 then
+        v1.Parent = a3
+    end
+
+    return v1
+end
+
+local function label(a1, a2, a3, a4)
+    -- Line: 27
+    -- upvalues: u55 (val)
+    -- types: a1: string, a2: number, a3: userdata, a4: userdata?
+    local v1 = {
+        BackgroundTransparency = 1,
+        Text = a1,
+        TextSize = a2,
+        Font = Enum.Font.GothamBold,
+        TextColor3 = a4 or u55,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        Size = UDim2.new(1, 0, 0, a2 + 6),
+    }
+    local v2 = Instance.new("TextLabel")
+
+    for i, j in v1 do
+        v2[i] = j
+    end
+
+    if a3 then
+        v2.Parent = a3
+    end
+
+    return v2
+end
+
+local function btn(a1, a2, a3, a4)
+    -- Line: 32
+    -- upvalues: u50 (val), u44 (val)
+    -- types: a1: string, a2: userdata, a3: number, a4: function
+    local v1 = {
+        TextSize = 13,
+        AutoButtonColor = true,
+        Text = a1,
+        Font = Enum.Font.GothamBold,
+        TextColor3 = u50,
+        BackgroundColor3 = u44,
+        Size = UDim2.fromOffset(a3, 24),
+    }
+    local v2 = Instance.new("TextButton")
+
+    for i, j in v1 do
+        v2[i] = j
+    end
+
+    if a2 then
+        v2.Parent = a2
+    end
+
+    v1 = {CornerRadius = UDim.new(0, 4)}
+    local UICorner = Instance.new("UICorner")
+
+    for k, n in v1 do
+        UICorner[k] = n
+    end
+
+    if v2 then
+        UICorner.Parent = v2
+    end
+
+    v2.Activated:Connect(a4)
+
+    return v2
+end
+
+local function send(a1, a2, a3) -- Line: 40; upvalues: ReplicatedStorage (val); types: a1: string
+    local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+        and ReplicatedStorage.Remotes:FindFirstChild("U2Request")
+
+    if Remotes then
+        Remotes:FireServer(a1, a2, a3)
+    end
+end
+
+local function decode(a1) -- Line: 45; upvalues: HttpService (val)
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local success, err = pcall(HttpService.JSONDecode, HttpService, a1)
+
+    if success then
+        return err
+    end
+
+    return nil
+end
+
+local function fobTab()
+    -- Line: 51
+    -- upvalues: LocalPlayer (val), HttpService (val), label (val), U2 (val), u59 (ref), u44 (val), Fob (val), btn (val)
+    -- upvalues: ReplicatedStorage (val)
+    local UICorner, v1, v2, v3, v4, v5, v6, v7, v8
+    local Attribute = LocalPlayer:GetAttribute("FobView")
+
+    if type(Attribute) == "string" then
+        local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+        v1 = if not success then nil else err
+    else
+        v1 = nil
+    end
+
+    if not v1 then
+        label(if not U2.On("Base") then "FOB building arrives with Update 2." else "Start a Liberate America campaign to build FOBs.", 15, u59)
+        return
+    end
+
+    label(("FORWARD OPERATING BASES  -  DAY %d%s"):format(v1.Day or 0, if not v1.Eng then "" else "  -  ENGINEERS -25 %"), 16, u59, u44)
+
+    local v9 = nil
+    local v10 = nil
+
+    for i, j in v1.Regions, v9, v10 do
+        v6 = {
+            BackgroundColor3 = Color3.fromRGB(30, 36, 42),
+            Size = UDim2.new(1, -8, 0, 64),
+        }
+        v7 = u59
+        v5 = Instance.new("Frame")
+
+        for k, n in v6 do
+            v5[k] = n
+        end
+
+        if v7 then
+            v5.Parent = v7
+        end
+
+        v6 = {CornerRadius = UDim.new(0, 4)}
+        UICorner = Instance.new("UICorner")
+
+        for m, i5 in v6 do
+            UICorner[m] = i5
+        end
+
+        if v5 then
+            UICorner.Parent = v5
+        end
+
+        v6 = label(("%s%s  -  %d / %d SLOTS  -  PRESSURE %d %%"):format(j.Name, if not j.HQ then "" else " (HQ)", #j.F, j.Slots, j.P), 14, v5)
+        v6.Position = UDim2.fromOffset(8, 4)
+        v7 = {
+            BackgroundTransparency = 1,
+            Position = UDim2.fromOffset(8, 30),
+            Size = UDim2.new(1, -16, 0, 28),
+        }
+        v6 = Instance.new("Frame")
+
+        for i6, i7 in v7 do
+            v6[i6] = i7
+        end
+
+        if v5 then
+            v6.Parent = v5
+        end
+
+        v7 = {FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 4)}
+        v5 = Instance.new("UIListLayout")
+
+        for i8, i9 in v7 do
+            v5[i8] = i9
+        end
+
+        if v6 then
+            v5.Parent = v6
+        end
+
+        v8 = nil
+        v2 = nil
+
+        for i10, i11 in Fob.Order, v8, v2 do
+            v3 = Fob.Structures[i11]
+
+            if table.find(j.F, i11) ~= nil then
+                u210 = true
+            else
+                local u210 = false
+            end
+
+            v4 = btn(
+                if not u210 then ("%s $%d"):format(v3.Name, v1.Costs[i11] or v3.Cost) else v3.Name .. " - DEMOLISH",
+                v6,
+                126,
+                function() -- Line: 68; upvalues: u210 (val), j (val), i11 (val), ReplicatedStorage (upval)
+                    local v1 = if not u210 then "Build" else "Demolish"
+                    local Id = j.Id
+                    local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+                        and ReplicatedStorage.Remotes:FindFirstChild("U2Request")
+
+                    if Remotes then
+                        Remotes:FireServer(v1, Id, i11)
+                    end
+                end
+            )
+            v4.TextSize = 10
+            v4.TextWrapped = true
+            v4.BackgroundColor3 = if not u210 then
+                if not v3.Engineers then
+                    u44
+                else
+                    if v1.Eng then u44 else Color3.fromRGB(80, 80, 80)
+            else
+                Color3.fromRGB(90, 160, 90)
+        end
+    end
+end
+
+local function hallTab()
+    -- Line: 78
+    -- upvalues: ReplicatedStorage (val), label (val), LocalPlayer (val), u59 (ref), u44 (val), HttpService (val)
+    local Attribute_2, err, success, v1
+    local U2Hall = ReplicatedStorage:FindFirstChild("U2Hall")
+
+    label(("GLOBAL HALL OF FAME  -  YOUR BEST %d"):format((tonumber((LocalPlayer:GetAttribute("U2HallBest")))) or 0), 16, u59, u44)
+
+    local v2 = {{"All", "ALL-TIME"}, {"Week", "THIS WEEK"}}
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in v2, v3, v4 do
+        label(j[2], 14, u59)
+
+        Attribute_2 = U2Hall and U2Hall:GetAttribute(j[1])
+
+        if type(Attribute_2) == "string" then
+            success, err = pcall(HttpService.JSONDecode, HttpService, Attribute_2)
+            v1 = if not success then nil else err
+        else
+            v1 = nil
+        end
+
+        if not v1 then
+            v1 = {}
+        end
+
+        if #v1 == 0 then
+            label("  no entries yet - finish a campaign", 13, u59)
+        end
+
+        for k, n in v1 do
+            if k > 10 then
+                break
+            end
+
+            label(("  %2d.  %-20s  %d"):format(n.R, tostring(n.N), n.S), 13, u59)
+        end
+    end
+end
+
+local function render() -- Line: 92; upvalues: u58 (ref), u59 (ref), u61 (ref), fobTab (val), hallTab (val)
+    if u58 and u58.Visible then
+        for i, j in u59:GetChildren() do
+            if not j:IsA("UIListLayout") then
+                j:Destroy()
+            end
+        end
+
+        if u61 == "FOB" then
+            fobTab()
+            return
+        end
+
+        hallTab()
+    end
+end
+
+local function build()
+    -- Line: 98
+    -- upvalues: u56 (ref), LocalPlayer (val), u57 (ref), btn (val), u58 (ref), ReplicatedStorage (val), render (val)
+    -- upvalues: u50 (val), u61 (ref), u60 (ref), label (val), u44 (val), u59 (ref)
+    local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+    local v1 = Instance.new("ScreenGui")
+
+    for i, j in {Name = "U2Gui", ResetOnSpawn = false, DisplayOrder = 6, Enabled = true} do
+        v1[i] = j
+    end
+
+    if PlayerGui then
+        v1.Parent = PlayerGui
+    end
+
+    u56 = v1
+    u57 = btn(
+        "FOB & HALL",
+        u56,
+        130,
+        function() -- Line: 100; upvalues: u58 (upval), ReplicatedStorage (upval), render (upval)
+            u58.Visible = not u58.Visible
+
+            if u58.Visible then
+                local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+                    and ReplicatedStorage.Remotes:FindFirstChild("U2Request")
+
+                if Remotes then
+                    Remotes:FireServer("View", nil, nil)
+                end
+
+                local Remotes_2 = ReplicatedStorage:FindFirstChild("Remotes")
+                    and ReplicatedStorage.Remotes:FindFirstChild("U2Request")
+
+                if Remotes_2 then
+                    Remotes_2:FireServer("Hall", nil, nil)
+                end
+            end
+
+            render()
+        end
+    )
+    u57.Position = UDim2.new(0, 16, 1, -104)
+    u57.Visible = false
+    local v2 = {
+        BackgroundTransparency = 0.05,
+        Visible = false,
+        BackgroundColor3 = u50,
+        Size = UDim2.fromOffset(820, 460),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+    }
+    local v3 = u56
+    v1 = Instance.new("Frame")
+
+    for k, n in v2 do
+        v1[k] = n
+    end
+
+    if v3 then
+        v1.Parent = v3
+    end
+
+    u58 = v1
+    v1 = {CornerRadius = UDim.new(0, 6)}
+    v2 = u58
+    local UICorner = Instance.new("UICorner")
+
+    for m, i5 in v1 do
+        UICorner[m] = i5
+    end
+
+    if v2 then
+        UICorner.Parent = v2
+    end
+
+    v2 = {
+        BackgroundTransparency = 1,
+        Size = UDim2.new(1, -16, 0, 30),
+        Position = UDim2.fromOffset(8, 8),
+    }
+    v3 = u58
+    v1 = Instance.new("Frame")
+
+    for i6, i7 in v2 do
+        v1[i6] = i7
+    end
+
+    if v3 then
+        v1.Parent = v3
+    end
+
+    v2 = {FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6)}
+    local UIListLayout = Instance.new("UIListLayout")
+
+    for i8, i9 in v2 do
+        UIListLayout[i8] = i9
+    end
+
+    if v1 then
+        UIListLayout.Parent = v1
+    end
+
+    btn(
+        "FOB",
+        v1,
+        90,
+        function() -- Line: 112; upvalues: u61 (upval), render (upval)
+            u61 = "FOB"
+            render()
+        end
+    )
+
+    btn(
+        "HALL OF FAME",
+        v1,
+        130,
+        function() -- Line: 113; upvalues: u61 (upval), ReplicatedStorage (upval), render (upval)
+            u61 = "HALL"
+            local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+                and ReplicatedStorage.Remotes:FindFirstChild("U2Request")
+
+            if Remotes then
+                Remotes:FireServer("Hall", nil, nil)
+            end
+
+            render()
+        end
+    )
+
+    btn(
+        "CLOSE",
+        v1,
+        80,
+        function() -- Line: 114; upvalues: u58 (upval)
+            u58.Visible = false
+        end
+    )
+
+    u60 = label("", 13, u58, u44)
+    u60.Position = UDim2.new(0, 12, 1, -26)
+    v3 = {
+        BackgroundTransparency = 1,
+        ScrollBarThickness = 6,
+        Position = UDim2.fromOffset(8, 46),
+        Size = UDim2.new(1, -16, 1, -78),
+        CanvasSize = UDim2.new(),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    }
+    local v4 = u58
+    v2 = Instance.new("ScrollingFrame")
+
+    for i10, i11 in v3 do
+        v2[i10] = i11
+    end
+
+    if v4 then
+        v2.Parent = v4
+    end
+
+    u59 = v2
+    v2 = {Padding = UDim.new(0, 4)}
+    v3 = u59
+    v1 = Instance.new("UIListLayout")
+
+    for i12, i13 in v2 do
+        v1[i12] = i13
+    end
+
+    if v3 then
+        v1.Parent = v3
+    end
+end
+
+local function refresh()
+    -- Line: 122
+    -- upvalues: U2 (val), LocalPlayer (val), u57 (ref), u58 (ref), u61 (ref), render (val)
+    local Hall = if U2.On("Base") then
+        LocalPlayer:GetAttribute("HubState") == "WarRoom"
+    else
+        U2.On("Hall") and LocalPlayer:GetAttribute("HubState") == "WarRoom"
+    u57.Visible = Hall
+
+    if not Hall then
+        u58.Visible = false
+    end
+
+    u57.Text = if not U2.On("Base") then "HALL OF FAME" else "FOB & HALL"
+
+    if not U2.On("Base") then
+        u61 = "HALL"
+    end
+
+    render()
+end
+
+v1.Refresh = refresh
+
+function v1.Init()
+    -- Line: 132
+    -- upvalues: build (val), LocalPlayer (val), refresh (val), u60 (ref), U2 (val), ReplicatedStorage (val)
+    build()
+
+    for i, j in {"HubState", "FobView", "U2HallBest"} do
+        (LocalPlayer:GetAttributeChangedSignal(j)):Connect(refresh)
+    end
+
+    ;(LocalPlayer:GetAttributeChangedSignal("U2Result")):Connect(function()
+        -- Line: 135
+        -- upvalues: u60 (upval), LocalPlayer (upval)
+        u60.Text = tostring((LocalPlayer:GetAttribute("U2Result")) or ""):match("^(.-)|") or ""
+    end)
+
+    for k, n in {"Base", "Hall"} do
+        U2.Changed(n, refresh)
+    end
+
+    task.spawn(function() -- Line: 139; upvalues: ReplicatedStorage (upval), refresh (upval)
+        local U2Hall = ReplicatedStorage:WaitForChild("U2Hall", 600)
+
+        if U2Hall then
+            U2Hall.AttributeChanged:Connect(refresh)
+        end
+    end)
+
+    refresh()
+end
+
+return v1

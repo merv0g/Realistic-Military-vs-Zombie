@@ -1,0 +1,197 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXSuite.NavLights
+-- Decompile time: 4.43 ms
+
+local CollectionService = game:GetService("CollectionService")
+local RunService = game:GetService("RunService")
+local v1 = {}
+local u11 = nil
+local u12 = {}
+local u13 = {}
+
+local function add(a1) -- Line: 19; upvalues: u12 (val), u13 (val); types: a1: userdata
+    if not u12[a1] and a1:IsDescendantOf(workspace) then
+        if not a1:IsA("Attachment") and not a1:IsA("BasePart") then
+            return
+        end
+
+        local v1 = a1:FindFirstAncestorWhichIsA("Model") or a1
+        local v2 = u13[v1]
+
+        if not v2 then
+            v2 = math.random() * 3
+            u13[v1] = v2
+        end
+
+        v1 = {i = a1, kind = a1:GetAttribute("Kind") or "White", phase = v2}
+
+        if not a1:IsA("BasePart") then
+            local Light = a1:FindFirstChildWhichIsA("Light")
+            local BillboardGui = a1:FindFirstChildWhichIsA("BillboardGui")
+            v1.light = Light
+            v1.dot = BillboardGui
+
+            if v1.dot then
+                v1.dot.StudsOffset = Vector3.new(0, 0, 0.30000001192092896)
+            end
+        else
+            local Color = a1.Color
+            local Material = a1.Material
+            v1.col = Color
+            v1.mat = Material
+        end
+
+        u12[a1] = v1
+    end
+end
+
+local function set(a1, a2, a3) -- Line: 38; types: a1: table, a2: boolean, a3: boolean
+    if a1.on == a2 and not a1.light then
+        return
+    end
+
+    a1.on = a2
+    local i = a1.i
+
+    if i:IsA("BasePart") then
+        i.Material = if not a2 then Enum.Material.SmoothPlastic else a1.mat
+        local col = if not a2 then a1.col:Lerp(Color3.new(), 0.65) else a1.col
+        i.Color = col
+
+        return
+    end
+
+    if a1.dot and a1.dot.Enabled ~= a2 then
+        a1.dot.Enabled = a2
+    end
+
+    local v1 = a2 and not a3
+
+    if a1.light and a1.light.Enabled ~= v1 then
+        a1.light.Enabled = v1
+    end
+end
+
+local function lit(a1, a2) -- Line: 52; types: a1: string, a2: number
+    if a1 == "Beacon" then
+        return a2 % 1.1 < 0.14
+    end
+
+    if a1 ~= "Strobe" then
+        return true
+    end
+
+    local v1 = a2 % 1.6
+    local v2 = true
+
+    if not (v1 < 0.05) then
+        v2 = false
+
+        if v1 > 0.16 then
+            v2 = v1 < 0.21
+        end
+    end
+
+    return v2
+end
+
+function v1.Count() -- Line: 61; upvalues: u12 (val)
+    local v1 = 0
+
+    for i in u12 do
+        v1 = v1 + 1
+    end
+
+    return v1
+end
+
+function v1.Init(a1)
+    -- Line: 67
+    -- upvalues: u11 (ref), CollectionService (val), add (val), u12 (val), RunService (val), u13 (val), set (val)
+    u11 = a1
+
+    for i, j in CollectionService:GetTagged("GFX7Nav") do
+        add(j)
+    end
+
+    ;(CollectionService:GetInstanceAddedSignal("GFX7Nav")):Connect(add)
+
+    ;(CollectionService:GetInstanceRemovedSignal("GFX7Nav")):Connect(function(a1)
+        -- Line: 71
+        -- upvalues: u12 (upval)
+        -- types: a1: userdata
+        u12[a1] = nil
+    end)
+
+    local u33 = 0
+    local u34 = 0
+
+    RunService.Heartbeat:Connect(function(a1)
+        -- Line: 75
+        -- upvalues: u33 (ref), u34 (ref), CollectionService (upval), add (upval), u13 (upval), u11 (upval), u12 (upval)
+        -- upvalues: set (upval)
+        -- types: a1: number
+        local kind, v1, v2, v3, v4
+        u33 = u33 + a1
+
+        if u33 < 0.05 then
+            return
+        end
+
+        u33 = 0
+        local v5 = os.clock()
+
+        if u34 < v5 then
+            u34 = v5 + 2
+
+            for i, j in CollectionService:GetTagged("GFX7Nav") do
+                add(j)
+            end
+
+            for k in u13 do
+                if not k.Parent then
+                    u13[k] = nil
+                end
+            end
+        end
+
+        local v6 = u11.Off()
+        local v7 = u11.Low()
+        local v8 = nil
+        local v9 = nil
+
+        for n, m in u12, v8, v9 do
+            if n.Parent then
+                v4 = set
+                v1 = not v6
+
+                if v1 then
+                    kind = m.kind
+                    v2 = v5 + m.phase
+
+                    if kind == "Beacon" then
+                        v1 = v2 % 1.1 < 0.14
+                    elseif kind ~= "Strobe" then
+                        v1 = true
+                    else
+                        v3 = v2 % 1.6
+                        v1 = true
+
+                        if not (v3 < 0.05) then
+                            v1 = false
+
+                            if v3 > 0.16 then
+                                v1 = v3 < 0.21
+                            end
+                        end
+                    end
+                end
+
+                v4(m, v1, v7)
+            else
+                u12[n] = nil
+            end
+        end
+    end)
+end
+
+return v1

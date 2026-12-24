@@ -1,0 +1,795 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionCine.Showcase
+-- Decompile time: 18.42 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ContextActionService = game:GetService("ContextActionService")
+local HttpService = game:GetService("HttpService")
+local Card = require(script:WaitForChild("Card"))
+local Shot = require(script:WaitForChild("Shot"))
+local Campaign = require(script.Parent:WaitForChild("Campaign"))
+local Units = require(((script.Parent.Parent:WaitForChild("WarRoomClient")):WaitForChild("CarrierView")):WaitForChild("Units"))
+local DivisionConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("DivisionConfig"))
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u80 = {
+    Enum.UserInputType.Keyboard,
+    Enum.UserInputType.MouseButton1,
+    Enum.UserInputType.MouseButton2,
+    Enum.UserInputType.MouseButton3,
+    Enum.UserInputType.MouseWheel,
+    Enum.UserInputType.Touch,
+    Enum.UserInputType.Gamepad1,
+    Enum.UserInputType.Gamepad2,
+    Enum.UserInputType.Gamepad3,
+    Enum.UserInputType.Gamepad4,
+}
+local u91 = {
+    FA18E = "Super Hornet overhead. Strike package ready when you are.",
+    F35C = "Lightning II on the break. Stealth jet aboard - the Grid won't see it coming.",
+    F15E = "Strike Eagle inbound. Long legs, heavy bomb load.",
+    F16CJ = "Wild Weasel aboard. Point it at their radars and let it hunt.",
+    A10C = "The Warthog is aboard. Thirty mike-mike, all day long.",
+    E2D = "Hawkeye overhead. We'll see them coming a hundred miles out.",
+    MQ9 = "Reaper on deck. Eyes up, Hellfires loaded, no pilot at risk.",
+    AC130U = "Spooky is ours. Light them up.",
+    AC130J = "Ghostrider is ours. The night belongs to us now.",
+    B2 = "Spirit cleared for the war. Nobody hears it until it's over.",
+    B1B = "The Bone is on call. Supersonic and loaded to the gills.",
+    B52 = "The Buff is on station. When it drops, the map changes.",
+    AH64E = "Apache on deck. Hellfires racked, gun's hot.",
+    AH1Z = "Viper on deck. The Marines' gunship, ready to roll in.",
+    AH6 = "Little Bird gunship aboard. Small, fast and mean.",
+    MH6 = "Little Bird on deck. Delta rides on the benches.",
+    HH60M = "Dustoff joins the Air Fleet. Three medics ready to rope in.",
+    DAP = "DAP Black Hawk aboard. The heaviest gunship we fly.",
+    MH60D = "Special package aboard. Don't ask what's in the pod.",
+    UH1Y = "Venom on deck. Door guns and a squad in the back.",
+    CH47F = "Chinook on deck. Heavy lift for the whole task force.",
+    MV22 = "Osprey on deck. Flies like a plane, lands like a helo.",
+    M2A3 = "Bradley rolling out. The infantry's own armor.",
+    M1126 = "Stryker rolling out. Eight wheels, a squad inside.",
+    M1296 = "Dragoon rolling out. Thirty mil up top, a squad inside.",
+    M777 = "Triple-seven aboard. One-five-five on any grid you give us.",
+    PALADIN = "Paladin rolling out. Self-propelled - shoot and scoot.",
+    HIMARS = "HIMARS rolling out. Six rockets, pinpoint, fast.",
+    MARS = "MLRS rolling out. Twelve rockets on call.",
+    M1A2 = "Abrams rolling off the lift. Sixty-eight tons of bad news.",
+}
+local u92 = {
+    AH64E = true,
+    AH1Z = true,
+    AH6 = true,
+    MH6 = true,
+    DAP = true,
+    MH60D = true,
+    UH1Y = true,
+    CH47F = true,
+    MV22 = true,
+    UH60 = true,
+    HH60M = true,
+}
+local u93 = {}
+local u94 = {}
+local u95 = false
+local u96 = false
+
+local function u97() -- Line: 69
+    return true
+end
+
+local function u98() -- Line: 70
+end
+
+local u99 = nil
+local u100 = nil
+
+local function decode(a1) -- Line: 74; upvalues: LocalPlayer (val), HttpService (val); types: a1: string
+    local Attribute = LocalPlayer:GetAttribute(a1)
+
+    if type(Attribute) ~= "string" then
+        return nil
+    end
+
+    local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+
+    if success and type(err) == "table" then
+        return err
+    end
+
+    return nil
+end
+
+local function key(a1) -- Line: 81; types: a1: string
+    return "cine_u_"
+        .. string.gsub(
+            string.lower(a1),
+            "%d",
+            function(a1) -- Line: 82
+                return "_" .. string.char((tonumber(a1)) + 97)
+            end
+        )
+end
+
+local function idle() -- Line: 85; upvalues: LocalPlayer (val), Campaign (val)
+    if LocalPlayer:GetAttribute("HubState") == "WarRoom" and not Campaign.Busy() then
+        local v1
+
+        for i, j in {"AfterActionReport", "LoadingScreen", "HubLoadingScreen", "MissionCineGui", "CampaignCineGui"} do
+            v1 = LocalPlayer.PlayerGui:FindFirstChild(j)
+
+            if v1 and v1:IsA("ScreenGui") and v1.Enabled then
+                return false
+            end
+        end
+
+        return true
+    end
+
+    return false
+end
+
+local function info(a1, a2)
+    -- Line: 94
+    -- upvalues: DivisionConfig (val), u91 (val), u92 (val)
+    -- types: a1: string, a2: string
+    local v1 = DivisionConfig.ItemNode[a1]
+    local v2 = v1 and DivisionConfig.Nodes[v1] or {}
+    v1 = ""
+
+    for i, j in DivisionConfig.Branches do
+        if j.Id == v2.Branch then
+            v1 = "  ·  " .. j.Name
+        end
+    end
+
+    local v3 = DivisionConfig.Items[a1] and DivisionConfig.Items[a1].Hangar == "Ground"
+    local v4 = {
+        dur = 5.6,
+        kicker = (if a2 ~= "prod" then "RESEARCH COMPLETE" else "FIRST UNIT DELIVERED") .. v1,
+    }
+    local Name = v2.Name
+        or DivisionConfig.Items[a1] and DivisionConfig.Items[a1].Short or a1
+    v4.name = Name
+    v4.role = v2.Class or ""
+    local Stats = v2.Stats or {0, 0, 0}
+    v4.stats = Stats
+    v4.who = if not v3 then "DECK CONTROL" else "HANGAR DECK"
+    v4.line = u91[a1] or "New unit aboard."
+    v4.kind = if not v3 then
+        if not u92[a1] then
+            if not DivisionConfig.Items[a1] then
+                "lift"
+            else
+                if DivisionConfig.Items[a1].Hangar ~= "Air" then "lift" else "fly"
+        else
+            "helo"
+    else
+        "roll"
+
+    return v4
+end
+
+local function play(a1)
+    -- Line: 109
+    -- upvalues: u95 (ref), info (val), Shot (val), Units (val), Card (val), LocalPlayer (val)
+    -- upvalues: ContextActionService (val), u80 (val), RunService (val)
+    u95 = true
+    local v1 = info(a1.id, a1.how)
+    local success, err = pcall(Shot.New, a1.id, v1.kind, Units)
+
+    if success and err then
+        local success_2, err_2 = pcall(Card.New, v1)
+
+        if not success_2 then
+            warn("[UnitShowcase] card: " .. tostring(err_2))
+            err:Destroy()
+
+            u95 = false
+
+            return
+        end
+
+        local CurrentCamera = workspace.CurrentCamera
+        local u136 = {
+            type = CurrentCamera.CameraType,
+            subject = CurrentCamera.CameraSubject,
+            cf = CurrentCamera.CFrame,
+            fov = CurrentCamera.FieldOfView,
+        }
+        local u132 = {}
+
+        for i, j in LocalPlayer.PlayerGui:GetChildren() do
+            if j:IsA("ScreenGui") and j.Enabled and j ~= err_2.gui then
+                j.Enabled = false
+                table.insert(u132, j)
+            end
+        end
+
+        local u119 = {}
+        local v2 = LocalPlayer.Character and LocalPlayer.Character:GetDescendants() or {}
+        local v3 = nil
+        local v4 = nil
+
+        for k, n in v2, v3, v4 do
+            if n:IsA("BasePart") or n:IsA("Decal") then
+                table.insert(u119, n)
+            end
+        end
+
+        CurrentCamera.CameraType = Enum.CameraType.Scriptable
+        v2 = ContextActionService
+        local v5 = table.unpack(u80)
+
+        v2:BindActionAtPriority(
+            "UnitShowcaseGate",
+            function() -- Line: 127
+                return Enum.ContextActionResult.Sink
+            end,
+            false,
+            100000,
+            v5
+        )
+
+        local u88 = os.clock()
+        local u89 = false
+
+        local function finish(a1_2)
+            -- Line: 129
+            -- upvalues: u89 (ref), RunService (upval), ContextActionService (upval), err (val), err_2 (val), u119 (val)
+            -- upvalues: CurrentCamera (val), u136 (val), LocalPlayer (upval), u132 (val), a1 (val), u95 (upval)
+            -- types: a1_2: string
+            if u89 then
+                return
+            end
+
+            u89 = true
+            RunService:UnbindFromRenderStep("UnitShowcase")
+            ContextActionService:UnbindAction("UnitShowcaseGate")
+
+            pcall(function() -- Line: 134; upvalues: err (upval)
+                err:Destroy()
+            end)
+
+            err_2:Destroy()
+
+            for i, j in u119 do
+                if j.Parent then
+                    j.LocalTransparencyModifier = 0
+                end
+            end
+
+            local type_2 = u136.type
+            local subject = u136.subject
+            local fov = u136.fov
+            CurrentCamera.CameraType = type_2
+            CurrentCamera.CameraSubject = subject
+            CurrentCamera.FieldOfView = fov
+
+            if u136.type == Enum.CameraType.Scriptable then
+                CurrentCamera.CFrame = u136.cf
+            end
+
+            if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+                for k, n in u132 do
+                    if n.Parent and not n.Enabled then
+                        n.Enabled = true
+                    end
+                end
+            end
+
+            LocalPlayer:SetAttribute("UnitShowcaseDone", a1.id .. a1_2)
+
+            u95 = false
+        end
+
+        err_2.skip.Activated:Connect(function() -- Line: 145; upvalues: finish (val)
+            finish(":skip")
+        end)
+
+        RunService:BindToRenderStep(
+            "UnitShowcase",
+            Enum.RenderPriority.Last.Value,
+            function()
+                -- Line: 146
+                -- upvalues: u88 (val), err (val), CurrentCamera (val), err_2 (val), u119 (val), finish (val)
+                -- upvalues: LocalPlayer (upval)
+                local u3 = os.clock() - u88
+                local success, err_3 = pcall(function()
+                    -- Line: 148
+                    -- upvalues: err (upval), u3 (val), CurrentCamera (upval), err_2 (upval), u119 (upval)
+                    local v1 = err:Step(u3)
+                    err:Camera(CurrentCamera, u3, err.dur or 5.6, v1)
+                    err_2:Show(u3)
+                    err_2:Fade((math.max(1 - u3 / 0.35, (u3 - ((err.dur or 5.6) - 0.3)) / 0.3)))
+
+                    for i, j in u119 do
+                        j.LocalTransparencyModifier = 1
+                    end
+                end)
+
+                if not success then
+                    warn("[UnitShowcase] step: " .. tostring(err_3))
+                    return finish(":error")
+                end
+
+                if (err.dur or 5.6) <= u3 or LocalPlayer:GetAttribute("HubState") ~= "WarRoom" then
+                    finish("")
+                end
+            end
+        )
+
+        return
+    end
+
+    warn("[UnitShowcase] stage: " .. tostring(err))
+
+    u95 = false
+end
+
+local function pump()
+    -- Line: 160
+    -- upvalues: u96 (ref), u93 (val), u95 (ref), idle (val), u97 (ref), u98 (ref), play (val)
+    if u96 then
+        return
+    end
+
+    u96 = true
+    task.spawn(function()
+        -- Line: 163
+        -- upvalues: u93 (upval), u95 (upval), idle (upval), u97 (upval), u98 (upval), play (upval), u96 (upval)
+        local v1
+        local v2 = os.clock()
+
+        while true do
+            if not (#u93 > 0) or not (os.clock() - v2 < 3600) then
+                break
+            end
+
+            if not u95 and idle() then
+                task.wait(0.6)
+
+                v1 = table.remove(u93, 1)
+
+                if not v1 then
+                    if v1 and v1.force then
+                        table.insert(u93, 1, v1)
+                    end
+                elseif v1.force then
+                    if idle() then
+                        if not v1.force then
+                            u98(v1.key)
+                        end
+
+                        play(v1)
+                    elseif v1 and v1.force then
+                        table.insert(u93, 1, v1)
+                    end
+                elseif not u97(v1.key) then
+                    if v1 and v1.force then
+                        table.insert(u93, 1, v1)
+                    end
+                elseif idle() then
+                    if not v1.force then
+                        u98(v1.key)
+                    end
+
+                    play(v1)
+                elseif v1 and v1.force then
+                    table.insert(u93, 1, v1)
+                end
+            end
+
+            task.wait(0.25)
+        end
+
+        u96 = false
+    end)
+end
+
+local function push(a1, a2, a3)
+    -- Line: 182
+    -- upvalues: u94 (val), u91 (val), u93 (val), u96 (ref), u95 (ref), idle (val), u97 (ref), u98 (ref), play (val)
+    -- types: a1: string, a2: string, a3: boolean?
+    if a3 then
+        u94[a1] = true
+        table.insert(
+            u93,
+            {
+                id = a1,
+                how = a2,
+                key = "cine_u_"
+                    .. string.gsub(
+                        string.lower(a1),
+                        "%d",
+                        function(a1) -- Line: 82
+                            return "_" .. string.char((tonumber(a1)) + 97)
+                        end
+                    ),
+                force = a3,
+            }
+        )
+
+        if u96 then
+            return
+        end
+
+        u96 = true
+        task.spawn(function()
+            -- Line: 163
+            -- upvalues: u93 (upval), u95 (upval), idle (upval), u97 (upval), u98 (upval), play (upval), u96 (upval)
+            local v1
+            local v2 = os.clock()
+
+            while true do
+                if not (#u93 > 0) or not (os.clock() - v2 < 3600) then
+                    break
+                end
+
+                if not u95 and idle() then
+                    task.wait(0.6)
+
+                    v1 = table.remove(u93, 1)
+
+                    if not v1 then
+                        if v1 and v1.force then
+                            table.insert(u93, 1, v1)
+                        end
+                    elseif v1.force then
+                        if idle() then
+                            if not v1.force then
+                                u98(v1.key)
+                            end
+
+                            play(v1)
+                        elseif v1 and v1.force then
+                            table.insert(u93, 1, v1)
+                        end
+                    elseif not u97(v1.key) then
+                        if v1 and v1.force then
+                            table.insert(u93, 1, v1)
+                        end
+                    elseif idle() then
+                        if not v1.force then
+                            u98(v1.key)
+                        end
+
+                        play(v1)
+                    elseif v1 and v1.force then
+                        table.insert(u93, 1, v1)
+                    end
+                end
+
+                task.wait(0.25)
+            end
+
+            u96 = false
+        end)
+
+        return
+    end
+
+    if not u94[a1] and u91[a1] then
+        u94[a1] = true
+        table.insert(
+            u93,
+            {
+                id = a1,
+                how = a2,
+                key = "cine_u_"
+                    .. string.gsub(
+                        string.lower(a1),
+                        "%d",
+                        function(a1) -- Line: 82
+                            return "_" .. string.char((tonumber(a1)) + 97)
+                        end
+                    ),
+                force = a3,
+            }
+        )
+
+        if u96 then
+            return
+        end
+
+        u96 = true
+        task.spawn(function()
+            -- Line: 163
+            -- upvalues: u93 (upval), u95 (upval), idle (upval), u97 (upval), u98 (upval), play (upval), u96 (upval)
+            local v1
+            local v2 = os.clock()
+
+            while true do
+                if not (#u93 > 0) or not (os.clock() - v2 < 3600) then
+                    break
+                end
+
+                if not u95 and idle() then
+                    task.wait(0.6)
+
+                    v1 = table.remove(u93, 1)
+
+                    if not v1 then
+                        if v1 and v1.force then
+                            table.insert(u93, 1, v1)
+                        end
+                    elseif v1.force then
+                        if idle() then
+                            if not v1.force then
+                                u98(v1.key)
+                            end
+
+                            play(v1)
+                        elseif v1 and v1.force then
+                            table.insert(u93, 1, v1)
+                        end
+                    elseif not u97(v1.key) then
+                        if v1 and v1.force then
+                            table.insert(u93, 1, v1)
+                        end
+                    elseif idle() then
+                        if not v1.force then
+                            u98(v1.key)
+                        end
+
+                        play(v1)
+                    elseif v1 and v1.force then
+                        table.insert(u93, 1, v1)
+                    end
+                end
+
+                task.wait(0.25)
+            end
+
+            u96 = false
+        end)
+    end
+end
+
+local function root(a1) -- Line: 189; upvalues: DivisionConfig (val); types: a1: string
+    local v1 = DivisionConfig.ItemNode[a1]
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = false
+
+        if DivisionConfig.Nodes[v1] ~= nil then
+            v2 = DivisionConfig.Nodes[v1].Root == true
+        end
+    end
+
+    return v2
+end
+
+local function onTech()
+    -- Line: 194
+    -- upvalues: LocalPlayer (val), HttpService (val), u99 (ref), DivisionConfig (val), push (val)
+    local v1
+    local Attribute = LocalPlayer:GetAttribute("DivisionTech")
+
+    if type(Attribute) == "string" then
+        local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+        v1 = if not success then nil else if type(err) ~= "table" then nil else err
+    else
+        v1 = nil
+    end
+
+    if not v1 then
+        return
+    end
+
+    local v2 = {}
+
+    for i, j in v1 do
+        v2[j] = true
+    end
+
+    v1 = u99
+    u99 = v2
+
+    if not v1 then
+        return
+    end
+
+    local v3 = {}
+
+    for k in v2 do
+        if not v1[k] then
+            table.insert(v3, k)
+        end
+    end
+
+    if #v3 > 3 then
+        return
+    end
+
+    for n, m in v3 do
+        v2 = DivisionConfig.Nodes[m]
+
+        if v2 and v2.Item and not v2.Mod and not v2.Root then
+            push(v2.Item, "research")
+        end
+    end
+end
+
+local function onLines()
+    -- Line: 211
+    -- upvalues: LocalPlayer (val), HttpService (val), u100 (ref), DivisionConfig (val), push (val)
+    local v1, v2
+    local Attribute = LocalPlayer:GetAttribute("Production")
+
+    if type(Attribute) == "string" then
+        local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+        v1 = if not success then nil else if type(err) ~= "table" then nil else err
+    else
+        v1 = nil
+    end
+
+    if not v1 then
+        return
+    end
+
+    local v3 = {}
+
+    for i, j in v1 do
+        if type(j) == "table" and type(j.Item) == "string" then
+            v3[j.Item] = (v3[j.Item] or 0) + 1
+        end
+    end
+
+    v1 = u100
+    u100 = v3
+
+    if not v1 then
+        return
+    end
+
+    local v4 = {}
+
+    for k, n in v1 do
+        if (v3[k] or 0) < n then
+            table.insert(v4, k)
+        end
+    end
+
+    if #v4 > 3 then
+        return
+    end
+
+    local v5 = nil
+    local v6 = nil
+
+    for m, i5 in v4, v5, v6 do
+        v3 = DivisionConfig.ItemNode[i5]
+        v2 = false
+
+        if v3 ~= nil then
+            v2 = false
+
+            if DivisionConfig.Nodes[v3] ~= nil then
+                v2 = DivisionConfig.Nodes[v3].Root == true
+            end
+        end
+
+        if not v2 then
+            push(i5, "prod")
+        end
+    end
+end
+
+function v1.Init(a1, a2)
+    -- Line: 225
+    -- upvalues: u97 (ref), u98 (ref), onTech (val), onLines (val), LocalPlayer (val), RunService (val)
+    -- upvalues: DivisionConfig (val), u94 (val), u93 (val), u96 (ref), u95 (ref), idle (val), play (val)
+    -- types: a1: function, a2: function
+    u97 = a1
+    u98 = a2
+
+    onTech()
+    onLines()
+    ;(LocalPlayer:GetAttributeChangedSignal("DivisionTech")):Connect(onTech)
+    ;(LocalPlayer:GetAttributeChangedSignal("Production")):Connect(onLines)
+
+    if RunService:IsStudio() then
+        (LocalPlayer:GetAttributeChangedSignal("UnitShowcaseTest")):Connect(function()
+            -- Line: 231
+            -- upvalues: LocalPlayer (upval), DivisionConfig (upval), u94 (upval), u93 (upval), u96 (upval), u95 (upval)
+            -- upvalues: idle (upval), u97 (upval), u98 (upval), play (upval)
+            local Attribute = LocalPlayer:GetAttribute("UnitShowcaseTest")
+
+            if type(Attribute) ~= "string" then
+                return
+            end
+
+            LocalPlayer:SetAttribute("UnitShowcaseTest", nil)
+
+            local v1, v2 = string.match(Attribute, "^(%w+)(:?p?r?o?d?)$")
+
+            if v1 and DivisionConfig.Items[v1] then
+                local v3 = if v2 ~= ":prod" then "research" else "prod"
+                u94[v1] = true
+
+                table.insert(
+                    u93,
+                    {
+                        force = true,
+                        id = v1,
+                        how = v3,
+                        key = "cine_u_"
+                            .. string.gsub(
+                                string.lower(v1),
+                                "%d",
+                                function(a1) -- Line: 82
+                                    return "_" .. string.char((tonumber(a1)) + 97)
+                                end
+                            ),
+                    }
+                )
+
+                if u96 then
+                    return
+                end
+
+                u96 = true
+                task.spawn(function()
+                    -- Line: 163
+                    -- upvalues: u93 (upval), u95 (upval), idle (upval), u97 (upval), u98 (upval), play (upval)
+                    -- upvalues: u96 (upval)
+                    local v1
+                    local v2 = os.clock()
+
+                    while true do
+                        if not (#u93 > 0) or not (os.clock() - v2 < 3600) then
+                            break
+                        end
+
+                        if not u95 and idle() then
+                            task.wait(0.6)
+
+                            v1 = table.remove(u93, 1)
+
+                            if not v1 then
+                                if v1 and v1.force then
+                                    table.insert(u93, 1, v1)
+                                end
+                            elseif v1.force then
+                                if idle() then
+                                    if not v1.force then
+                                        u98(v1.key)
+                                    end
+
+                                    play(v1)
+                                elseif v1 and v1.force then
+                                    table.insert(u93, 1, v1)
+                                end
+                            elseif not u97(v1.key) then
+                                if v1 and v1.force then
+                                    table.insert(u93, 1, v1)
+                                end
+                            elseif idle() then
+                                if not v1.force then
+                                    u98(v1.key)
+                                end
+
+                                play(v1)
+                            elseif v1 and v1.force then
+                                table.insert(u93, 1, v1)
+                            end
+                        end
+
+                        task.wait(0.25)
+                    end
+
+                    u96 = false
+                end)
+            end
+        end)
+    end
+end
+
+function v1.Playing() -- Line: 241; upvalues: u95 (ref)
+    return u95
+end
+
+return v1

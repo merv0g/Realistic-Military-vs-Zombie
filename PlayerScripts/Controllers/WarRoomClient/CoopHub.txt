@@ -1,0 +1,832 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CoopHub
+-- Decompile time: 25.62 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local CoopConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("CoopConfig"))
+local UI = require(script.Parent:WaitForChild("UI"))
+local HubMode = require(script.Parent:WaitForChild("HubMode"))
+local C = UI.C
+local LocalPlayer = Players.LocalPlayer
+local u56 = Color3.fromRGB(196, 182, 128)
+local StaffConfig = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("StaffConfig"))
+local v1 = {}
+
+local function shown() -- Line: 22; upvalues: LocalPlayer (val), HubMode (val)
+    local Attribute = LocalPlayer:GetAttribute("HubMenu")
+    local v1 = HubMode.Active()
+
+    if v1 then
+        v1 = false
+
+        if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+            if Attribute == nil then
+                v1 = LocalPlayer:GetAttribute("CinematicGateBound") ~= true
+            else
+                v1 = false
+
+                if Attribute == "" then
+                    v1 = LocalPlayer:GetAttribute("CinematicGateBound") ~= true
+                end
+            end
+        end
+    end
+
+    return v1
+end
+
+local function rank(a1) -- Line: 26; upvalues: CoopConfig (val); types: a1: userdata
+    return CoopConfig.RankOf(a1:GetAttribute("CommanderXP"))
+end
+
+function v1.Build(a1, a2)
+    -- Line: 28
+    -- upvalues: CoopConfig (val), LocalPlayer (val), UI (val), C (val), u56 (val), HttpService (val), StaffConfig (val)
+    -- upvalues: HubMode (val), Players (val), UserInputService (val), shown (val), ReplicatedStorage (val)
+    -- types: a1: userdata
+    if not CoopConfig.Enabled then
+        return nil
+    end
+
+    local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+    local u10 = nil
+
+    local function fire(...) -- Line: 32; upvalues: u10 (ref), a2 (val)
+        if u10 then
+            u10:FireServer(...)
+            return
+        end
+
+        a2.toast("Joint operations are not ready yet")
+    end
+
+    local u29 = UI.Frame(a1, "CoopCard", UDim2.fromOffset(300, 176), UDim2.new(0.5, -150, 1, -236), C.Panel, 0.08)
+    u29.Visible = false
+    u29.ZIndex = 50
+
+    UI.Corner(u29, 6)
+    UI.Stroke(u29, u56, 1, 0.4)
+
+    local u61 = UI.Label(u29, "", UDim2.new(1, -50, 0, 24), UDim2.fromOffset(16, 12), 20, C.Text)
+    u61.RichText = false
+    local u81 = UI.Label(u29, "", UDim2.new(1, -32, 0, 16), UDim2.fromOffset(16, 38), 13, u56, nil, Enum.Font.GothamMedium)
+    local u100 = UI.Label(u29, "", UDim2.new(1, -32, 0, 16), UDim2.fromOffset(16, 38), 13, u56, nil, Enum.Font.GothamMedium)
+    u100.Name = "Staff"
+    u100.Visible = false
+    local u122 = UI.Label(u29, "", UDim2.new(1, -32, 0, 16), UDim2.fromOffset(16, 58), 13, C.Muted, nil, Enum.Font.GothamMedium)
+    local u142 = UI.Label(u29, "", UDim2.new(1, -32, 0, 30), UDim2.fromOffset(16, 80), 12, C.Muted, nil, Enum.Font.Gotham)
+    local u165 = UI.Button(u29, "INVITE TO JOINT OPERATION", UDim2.new(1, -32, 0, 40), UDim2.new(0, 16, 1, -54), Color3.fromRGB(70, 96, 58), 14)
+    local v1 = UI.Button(u29, "X", UDim2.fromOffset(28, 28), UDim2.new(1, -38, 0, 10), C.Btn, 14)
+
+    for i, j in u29:GetDescendants() do
+        if j:IsA("GuiObject") then
+            j.ZIndex = 51
+        end
+    end
+
+    local u196 = nil
+
+    local function why(a1)
+        -- Line: 47
+        -- upvalues: LocalPlayer (upval), HttpService (upval), CoopConfig (upval)
+        -- types: a1: userdata
+        if LocalPlayer:GetAttribute("HasCompletedIntro") ~= true then
+            return "Finish the landing first."
+        end
+
+        if a1:GetAttribute("HasCompletedIntro") ~= true then
+            return a1.DisplayName .. " has not finished the landing yet."
+        end
+
+        if a1:GetAttribute("HubState") ~= "WarRoom" then
+            return a1.DisplayName .. " is in a mission."
+        end
+
+        if a1:GetAttribute("PartyId") ~= nil then
+            if (a1:GetAttribute("PartyId")) == LocalPlayer:GetAttribute("PartyId") then
+                return "Already in your party."
+            end
+
+            return a1.DisplayName .. " is already in a party."
+        end
+
+        local Attribute_2 = LocalPlayer:GetAttribute("Party")
+
+        if type(Attribute_2) == "string" then
+            local v1 = HttpService
+            local success, err = pcall(HttpService.JSONDecode, v1, Attribute_2)
+
+            if success and type(err) == "table" and type(err.M) == "table" then
+                for i, j in err.M do
+                    if j.U == LocalPlayer.UserId and not j.H then
+                        return "Only the party host can invite."
+                    end
+                end
+
+                v1 = #err.M
+
+                if CoopConfig.MaxParticipants <= v1 then
+                    return CoopConfig.FullText .. "."
+                end
+            end
+        end
+
+        return nil
+    end
+
+    local function refreshCard()
+        -- Line: 62
+        -- upvalues: u196 (ref), u29 (val), u61 (val), u81 (val), CoopConfig (upval), StaffConfig (upval), u100 (val)
+        -- upvalues: u122 (val), u142 (val), why (val), u165 (val)
+        local v1 = u196
+
+        if v1 and v1.Parent then
+            local v2
+            local DisplayName = v1.DisplayName
+            local v3 = (CoopConfig.RankOf(v1:GetAttribute("CommanderXP")))
+                .. (if v1:GetAttribute("MPRookie") ~= true then "" else "  ·  ROOKIE")
+            u61.Text = DisplayName
+            u81.Text = v3
+            local v4 = StaffConfig.Of(v1.UserId)
+            u100.Visible = v4 ~= nil
+
+            if v4 then
+                local Label = v4.Label
+                local Color = v4.Color
+                u100.Text = Label
+                u100.TextColor3 = Color
+            end
+
+            local v5 = UDim2.fromOffset(16, (if not v4 then 0 else 18) + 38)
+            local v6 = UDim2.fromOffset(16, v2 + 58)
+            local v7 = UDim2.fromOffset(16, v2 + 80)
+            u81.Position = v5
+            u122.Position = v6
+            u142.Position = v7
+            local v8 = UDim2.fromOffset(300, v2 + 176)
+            v5 = UDim2.new(0.5, -150, 1, -236 - v2)
+            u29.Size = v8
+            u29.Position = v5
+            local Attribute = v1:GetAttribute("MPWins")
+            u122.Text = ("★ %d MEDALS   ·   %d OPS WON"):format(v1:GetAttribute("MPMedals") or 0, Attribute or 0)
+            v2 = why(v1)
+            u142.Text = v2 or ""
+            u165.AutoButtonColor = v2 == nil
+            u165.BackgroundTransparency = if not v2 then 0.15 else 0.6
+            u165.TextTransparency = if not v2 then 0 else 0.5
+
+            return
+        end
+
+        u29.Visible = false
+    end
+
+    local function openCard(a1)
+        -- Line: 75
+        -- upvalues: LocalPlayer (upval), HubMode (upval), u196 (ref), u29 (val), refreshCard (val), UI (upval)
+        -- types: a1: userdata
+        if a1 ~= LocalPlayer then
+            local Attribute = LocalPlayer:GetAttribute("HubMenu")
+            local v1 = HubMode.Active()
+
+            if v1 then
+                v1 = false
+
+                if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+                    if Attribute == nil then
+                        v1 = LocalPlayer:GetAttribute("CinematicGateBound") ~= true
+                    else
+                        v1 = false
+
+                        if Attribute == "" then
+                            v1 = LocalPlayer:GetAttribute("CinematicGateBound") ~= true
+                        end
+                    end
+                end
+            end
+
+            if v1 then
+                u196 = a1
+                u29.Visible = true
+
+                refreshCard()
+                UI.Pop(u29)
+            end
+        end
+    end
+
+    v1.Activated:Connect(function() -- Line: 79; upvalues: u196 (ref), u29 (val)
+        u196 = nil
+        u29.Visible = false
+    end)
+
+    u165.Activated:Connect(function() -- Line: 80; upvalues: u196 (ref), why (val), a2 (val), fire (val), u29 (val)
+        local v1 = u196
+
+        if not v1 then
+            return
+        end
+
+        local v2 = why(v1)
+
+        if v2 then
+            return a2.toast(v2)
+        end
+
+        fire("Invite", v1.UserId)
+
+        u196 = nil
+        u29.Visible = false
+    end)
+
+    local u220 = {}
+
+    local function badge(a1)
+        -- Line: 91
+        -- upvalues: u220 (val), C (upval), UI (upval), u56 (upval), LocalPlayer (upval), HubMode (upval), u196 (ref)
+        -- upvalues: u29 (val), refreshCard (val), PlayerGui (val)
+        -- types: a1: userdata
+        local v1 = u220[a1]
+
+        if v1 and v1.Parent then
+            return v1
+        end
+
+        local BillboardGui = Instance.new("BillboardGui")
+        BillboardGui.Name = "CoopBadge_" .. a1.UserId
+        BillboardGui.ResetOnSpawn = false
+        BillboardGui.Active = true
+        BillboardGui.Enabled = false
+        BillboardGui.Size = (UDim2.fromOffset(170, 38))
+        BillboardGui.StudsOffset = Vector3.new(0, 2.4000000953674316, 0)
+        BillboardGui.MaxDistance = 70
+        BillboardGui.LightInfluence = 0
+        BillboardGui.AlwaysOnTop = false
+        local TextButton = Instance.new("TextButton")
+        local v2 = UDim2.fromScale(1, 1)
+        local BG = C.BG
+        TextButton.Name = "Plate"
+        TextButton.Size = v2
+        TextButton.BackgroundColor3 = BG
+        TextButton.BackgroundTransparency = 0.45
+        TextButton.Text = ""
+        TextButton.AutoButtonColor = false
+        TextButton.BorderSizePixel = 0
+        TextButton.Parent = BillboardGui
+
+        UI.Corner(TextButton, 4)
+
+        local v3 = UI.Label(TextButton, "", UDim2.new(1, -8, 0, 14), UDim2.fromOffset(4, 3), 11, u56, Enum.TextXAlignment.Center, Enum.Font.GothamMedium)
+        v3.Name = "Rank"
+        v3 = UI.Label(TextButton, "", UDim2.new(1, -8, 0, 17), UDim2.fromOffset(4, 17), 14, C.Text, Enum.TextXAlignment.Center, Enum.Font.GothamBold)
+        local AtEnd = Enum.TextTruncate.AtEnd
+        v3.Name = "Who"
+        v3.RichText = false
+        v3.TextTruncate = AtEnd
+
+        TextButton.Activated:Connect(function()
+            -- Line: 103
+            -- upvalues: a1 (val), LocalPlayer (upval), HubMode (upval), u196 (upval), u29 (upval), refreshCard (upval)
+            -- upvalues: UI (upval)
+            local v1 = a1
+
+            if v1 ~= LocalPlayer then
+                local Attribute = LocalPlayer:GetAttribute("HubMenu")
+                local v2 = HubMode.Active()
+
+                if v2 then
+                    v2 = false
+
+                    if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+                        if Attribute == nil then
+                            v2 = LocalPlayer:GetAttribute("CinematicGateBound") ~= true
+                        else
+                            v2 = false
+
+                            if Attribute == "" then
+                                v2 = LocalPlayer:GetAttribute("CinematicGateBound") ~= true
+                            end
+                        end
+                    end
+                end
+
+                if not v2 then
+                    return
+                end
+
+                u196 = v1
+                u29.Visible = true
+
+                refreshCard()
+                UI.Pop(u29)
+            end
+        end)
+
+        v3 = UI.Frame(BillboardGui, "Staff", UDim2.fromOffset(110, 15), UDim2.new(0.5, -55, 0, -18), C.BG, 0.45)
+        v3.Visible = false
+
+        UI.Corner(v3, 4)
+
+        local v4 = UI.Label(v3, "", UDim2.fromScale(1, 1), UDim2.new(), 11, u56, Enum.TextXAlignment.Center, Enum.Font.GothamMedium)
+        local Center = Enum.TextYAlignment.Center
+        v4.Name = "L"
+        v4.TextYAlignment = Center
+        BillboardGui.Parent = PlayerGui
+        u220[a1] = BillboardGui
+
+        return BillboardGui
+    end
+
+    local function tick()
+        -- Line: 110
+        -- upvalues: LocalPlayer (upval), HubMode (upval), Players (upval), u220 (val), badge (val), CoopConfig (upval)
+        -- upvalues: StaffConfig (upval), u29 (val), refreshCard (val)
+        local Character, Color, L, L_2, Label, Plate, Rank, Staff, v1, v2, v3, v4, v5
+        local Attribute = LocalPlayer:GetAttribute("HubMenu")
+        local v6 = HubMode.Active()
+
+        if v6 then
+            v6 = false
+
+            if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+                if Attribute == nil then
+                    v6 = LocalPlayer:GetAttribute("CinematicGateBound") ~= true
+                else
+                    v6 = false
+
+                    if Attribute == "" then
+                        v6 = LocalPlayer:GetAttribute("CinematicGateBound") ~= true
+                    end
+                end
+            end
+        end
+
+        for i, j in Players:GetPlayers() do
+            Character = j.Character and j.Character:FindFirstChild("Head")
+            v4 = v6
+
+            if v4 then
+                v4 = false
+
+                if Character ~= nil then
+                    v4 = j:GetAttribute("HubState") == "WarRoom"
+                end
+            end
+
+            v5 = u220[j]
+
+            if v4 or v5 then
+                v5 = badge(j)
+                v5.Adornee = Character
+                v5.Enabled = v4
+
+                if v4 then
+                    Plate = v5:FindFirstChild("Plate")
+                    Rank = Plate.Rank
+                    v2 = CoopConfig.RankOf(j:GetAttribute("CommanderXP"))
+                    v3 = if j:GetAttribute("MPRookie") ~= true then "" else "   ·   ROOKIE"
+                    Rank.Text = ("%s   ★ %d%s"):format(v2, j:GetAttribute("MPMedals") or 0, v3)
+                    Plate.Who.Text = j.DisplayName
+                    v1 = StaffConfig.Of(j.UserId)
+                    Staff = v5:FindFirstChild("Staff")
+
+                    if Staff then
+                        Staff.Visible = v1 ~= nil
+
+                        if v1 then
+                            L = Staff.L
+                            L_2 = Staff.L
+                            Label = v1.Label
+                            Color = v1.Color
+                            L.Text = Label
+                            L_2.TextColor3 = Color
+                        end
+                    end
+                end
+            end
+        end
+
+        for k, n in u220 do
+            if not k.Parent then
+                n:Destroy()
+
+                u220[k] = nil
+            end
+        end
+
+        if u29.Visible then
+            if v6 then
+                refreshCard()
+                return
+            end
+
+            u29.Visible = false
+        end
+    end
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 134
+        -- upvalues: LocalPlayer (upval), HubMode (upval), Players (upval), u196 (ref), u29 (val), refreshCard (val)
+        -- upvalues: UI (upval)
+        if not a2 then
+            local Attribute = LocalPlayer:GetAttribute("HubMenu")
+            local v1 = HubMode.Active()
+
+            if v1 then
+                v1 = false
+
+                if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+                    if Attribute == nil then
+                        v1 = LocalPlayer:GetAttribute("CinematicGateBound") ~= true
+                    else
+                        v1 = false
+
+                        if Attribute == "" then
+                            v1 = LocalPlayer:GetAttribute("CinematicGateBound") ~= true
+                        end
+                    end
+                end
+            end
+
+            if v1 then
+                if a1.UserInputType ~= Enum.UserInputType.MouseButton1
+                    and a1.UserInputType ~= Enum.UserInputType.Touch then
+                    return
+                end
+
+                local v2 = workspace.CurrentCamera:ViewportPointToRay(a1.Position.X, a1.Position.Y)
+                v1 = RaycastParams.new()
+                v1.FilterType = Enum.RaycastFilterType.Exclude
+                v1.FilterDescendantsInstances = {LocalPlayer.Character}
+                local v3 = workspace:Raycast(v2.Origin, v2.Direction * 120, v1)
+                v2 = v3 and v3.Instance:FindFirstAncestorOfClass("Model")
+                local PlayerFromCharacter = v2 and Players:GetPlayerFromCharacter(v2)
+
+                if PlayerFromCharacter
+                    and PlayerFromCharacter ~= LocalPlayer
+                    and PlayerFromCharacter ~= LocalPlayer then
+                    v2 = LocalPlayer:GetAttribute("HubMenu")
+                    local v4 = HubMode.Active()
+
+                    if v4 then
+                        v4 = false
+
+                        if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+                            if v2 == nil then
+                                v4 = LocalPlayer:GetAttribute("CinematicGateBound") ~= true
+                            else
+                                v4 = false
+
+                                if v2 == "" then
+                                    v4 = LocalPlayer:GetAttribute("CinematicGateBound") ~= true
+                                end
+                            end
+                        end
+                    end
+
+                    if not v4 then
+                        return
+                    end
+
+                    u196 = PlayerFromCharacter
+                    u29.Visible = true
+
+                    refreshCard()
+                    UI.Pop(u29)
+                end
+            end
+        end
+    end)
+
+    local u248 = UI.Frame(a1, "CoopInvite", UDim2.fromOffset(380, 118), UDim2.new(0.5, -190, 0, 196), C.Panel, 0.05)
+    u248.Visible = false
+    u248.ZIndex = 60
+
+    UI.Corner(u248, 6)
+    UI.Stroke(u248, u56, 1, 0.3)
+
+    local u282 = UI.Label(u248, "", UDim2.new(1, -32, 0, 40), UDim2.fromOffset(16, 12), 15, C.Text, nil, Enum.Font.GothamBold)
+    u282.RichText = false
+    local v2 = UI.Button(u248, "ACCEPT", UDim2.new(0.5, -22, 0, 36), UDim2.new(0, 16, 1, -50), Color3.fromRGB(70, 120, 66), 14)
+    local v3 = UI.Button(u248, "DECLINE", UDim2.new(0.5, -22, 0, 36), UDim2.new(0.5, 6, 1, -50), C.Btn, 14)
+    local u345 = UI.Frame(u248, "Timer", UDim2.new(1, -32, 0, 3), UDim2.new(0, 16, 1, -8), u56, 0.2)
+
+    for k, n in u248:GetDescendants() do
+        if n:IsA("GuiObject") then
+            n.ZIndex = 61
+        end
+    end
+
+    local u358 = {}
+
+    local function showNext()
+        -- Line: 158
+        -- upvalues: u358 (val), u248 (val), u282 (val), CoopConfig (upval), UI (upval)
+        local v1 = u358[1]
+        u248.Visible = v1 ~= nil
+
+        if not v1 then
+            return
+        end
+
+        u282.Text = ("%s (%s) invites you to a joint operation"):format(v1.Name, (CoopConfig.RankOf(v1.XP)))
+        UI.Pop(u248)
+    end
+
+    local function answer(a1)
+        -- Line: 165
+        -- upvalues: u358 (val), fire (val), u248 (val), u282 (val), CoopConfig (upval), UI (upval)
+        -- types: a1: boolean
+        local v1 = table.remove(u358, 1)
+
+        if v1 then
+            fire("Respond", v1.Id, a1)
+        end
+
+        v1 = u358[1]
+        u248.Visible = v1 ~= nil
+
+        if not v1 then
+            return
+        end
+
+        u282.Text = ("%s (%s) invites you to a joint operation"):format(v1.Name, (CoopConfig.RankOf(v1.XP)))
+        UI.Pop(u248)
+    end
+
+    v2.Activated:Connect(function()
+        -- Line: 170
+        -- upvalues: u358 (val), fire (val), u248 (val), u282 (val), CoopConfig (upval), UI (upval)
+        local v1 = table.remove(u358, 1)
+
+        if v1 then
+            fire("Respond", v1.Id, true)
+        end
+
+        v1 = u358[1]
+        u248.Visible = v1 ~= nil
+
+        if not v1 then
+            return
+        end
+
+        u282.Text = ("%s (%s) invites you to a joint operation"):format(v1.Name, (CoopConfig.RankOf(v1.XP)))
+        UI.Pop(u248)
+    end)
+
+    v3.Activated:Connect(function()
+        -- Line: 171
+        -- upvalues: u358 (val), fire (val), u248 (val), u282 (val), CoopConfig (upval), UI (upval)
+        local v1 = table.remove(u358, 1)
+
+        if v1 then
+            fire("Respond", v1.Id, false)
+        end
+
+        v1 = u358[1]
+        u248.Visible = v1 ~= nil
+
+        if not v1 then
+            return
+        end
+
+        u282.Text = ("%s (%s) invites you to a joint operation"):format(v1.Name, (CoopConfig.RankOf(v1.XP)))
+        UI.Pop(u248)
+    end)
+
+    local u393 = UI.Frame(a1, "CoopParty", UDim2.fromOffset(250, 60), UDim2.fromOffset(12, 64), C.Panel, 0.15)
+    local v4 = Vector2.new(0, 1)
+    local v5 = UDim2.new(0, 16, 1, -52)
+    u393.Visible = false
+    u393.AnchorPoint = v4
+    u393.Position = v5
+
+    UI.Corner(u393, 6)
+    UI.Stroke(u393, u56, 1, 0.5)
+
+    pcall(function() -- Line: 177; upvalues: u393 (val), a1 (val)
+        require(script:WaitForChild("Drag")).Make(u393, a1, "CoopParty", 24)
+    end)
+
+    UI.Label(u393, "JOINT OPERATION  //  PARTY", UDim2.new(1, -20, 0, 14), UDim2.fromOffset(10, 8), 11, u56, nil, Enum.Font.GothamMedium)
+
+    local u457 = UI.Frame(u393, "Rows", UDim2.new(1, -20, 1, -64), UDim2.fromOffset(10, 26), C.Panel, 1)
+    ;(UI.Button(u393, "LEAVE PARTY", UDim2.new(1, -20, 0, 26), UDim2.new(0, 10, 1, -34), C.Btn, 12)).Activated:Connect(function()
+        -- Line: 181
+        -- upvalues: fire (val)
+        fire("Leave")
+    end)
+
+    local function refreshParty()
+        -- Line: 182
+        -- upvalues: u457 (val), LocalPlayer (upval), HttpService (upval), u393 (val), UI (upval), C (upval)
+        -- upvalues: CoopConfig (upval), u56 (upval)
+        local v1
+
+        for i, j in u457:GetChildren() do
+            j:Destroy()
+        end
+
+        local Attribute = LocalPlayer:GetAttribute("Party")
+        local v2 = false
+        local v3 = nil
+
+        if type(Attribute) == "string" then
+            v1 = HttpService
+            local success, err = pcall(HttpService.JSONDecode, v1, Attribute)
+            v2 = success
+            v3 = err
+        end
+
+        if v2 and type(v3) == "table" and type(v3.M) == "table" then
+            local AtEnd
+            local v4 = nil
+            v1 = nil
+
+            for k, n in v3.M, v4, v1 do
+                v2 = UI.Label(u457, ("%s%s"):format(if not n.H then "" else "★ ", (tostring(n.N))), UDim2.new(1, -96, 0, 16), UDim2.fromOffset(0, (k - 1) * 34), 13, if n.U ~= LocalPlayer.UserId then C.Text else C.Amber)
+                AtEnd = Enum.TextTruncate.AtEnd
+                v2.RichText = false
+                v2.TextTruncate = AtEnd
+
+                UI.Label(u457, ("%s%s"):format(CoopConfig.RankOf(n.X), if not n.H then "" else "  ·  HOST" .. (if not n.K then "" else "  ·  HARDCORE")), UDim2.new(1, -96, 0, 13), UDim2.fromOffset(0, (k - 1) * 34 + 16), 10, if not n.H then u56 else if not n.K then u56 else Color3.fromRGB(235, 70, 60), nil, Enum.Font.GothamMedium)
+                UI.Label(u457, "CARRIER " .. tostring(n.C), UDim2.fromOffset(92, 14), UDim2.new(1, -92, 0, (k - 1) * 34 + 2), 11, C.Muted, Enum.TextXAlignment.Right, Enum.Font.GothamMedium)
+            end
+
+            u393.Size = UDim2.fromOffset(250, #v3.M * 34 + 70)
+
+            return
+        end
+
+        u393.Visible = false
+    end
+
+    ;(LocalPlayer:GetAttributeChangedSignal("Party")):Connect(refreshParty)
+    refreshParty()
+
+    pcall(function() -- Line: 198; upvalues: a1 (val), a2 (val), fire (val), shown (upval)
+        require(script:WaitForChild("JointLobby")).Build(a1, a2, fire, shown)
+    end)
+
+    pcall(function() -- Line: 199
+        require(script:WaitForChild("Assembling")).Build()
+    end)
+
+    task.spawn(function()
+        -- Line: 201
+        -- upvalues: ReplicatedStorage (upval), u10 (ref), u358 (val), u248 (val), u282 (val), CoopConfig (upval)
+        -- upvalues: UI (upval), a2 (val)
+        local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+        u10 = Remotes:WaitForChild("CoopRequest", 60)
+        local CoopEvent = Remotes:WaitForChild("CoopEvent", 60)
+
+        if not CoopEvent then
+            return
+        end
+
+        CoopEvent.OnClientEvent:Connect(function(a1, a2_2)
+            -- Line: 206
+            -- upvalues: u358 (upval), u248 (upval), u282 (upval), CoopConfig (upval), UI (upval), a2 (upval)
+            -- types: a1: string
+            local v1
+
+            if a1 == "Invite" and type(a2_2) == "table" then
+                table.insert(u358, a2_2)
+
+                if #u358 == 1 then
+                    local v2 = u358[1]
+                    u248.Visible = v2 ~= nil
+
+                    if v2 then
+                        u282.Text = ("%s (%s) invites you to a joint operation"):format(v2.Name, (CoopConfig.RankOf(v2.XP)))
+                        UI.Pop(u248)
+                    end
+                end
+
+                task.delay(
+                    tonumber(a2_2.Timeout) or 30,
+                    function()
+                        -- Line: 209
+                        -- upvalues: u358 (upval), a2_2 (val), u248 (upval), u282 (upval), CoopConfig (upval)
+                        -- upvalues: UI (upval)
+                        local v1
+
+                        for i, j in u358 do
+                            if j.Id == a2_2.Id then
+                                table.remove(u358, i)
+
+                                if i ~= 1 then
+                                    break
+                                end
+
+                                v1 = u358[1]
+                                u248.Visible = v1 ~= nil
+
+                                if not v1 then
+                                    return
+                                end
+
+                                u282.Text = ("%s (%s) invites you to a joint operation"):format(v1.Name, (CoopConfig.RankOf(v1.XP)))
+                                UI.Pop(u248)
+
+                                return
+                            end
+                        end
+                    end
+                )
+
+                return
+            end
+
+            if a1 ~= "InviteClosed" then
+                if a1 == "Toast" and type(a2_2) == "string" then
+                    a2.toast(a2_2)
+                end
+
+                return
+            end
+
+            for i, j in u358 do
+                if j.Id == a2_2 then
+                    table.remove(u358, i)
+
+                    if i ~= 1 then
+                        return
+                    end
+
+                    v1 = u358[1]
+                    u248.Visible = v1 ~= nil
+
+                    if not v1 then
+                        return
+                    end
+
+                    u282.Text = ("%s (%s) invites you to a joint operation"):format(v1.Name, (CoopConfig.RankOf(v1.XP)))
+                    UI.Pop(u248)
+
+                    return
+                end
+            end
+        end)
+    end)
+
+    task.spawn(function()
+        -- Line: 217
+        -- upvalues: tick (val), u393 (val), LocalPlayer (upval), HubMode (upval), a2 (val), u358 (val), u345 (val)
+        -- upvalues: u248 (val)
+        local Attribute, Left, joint, v1, v2, v3, v4
+        local v5 = 0
+
+        while true do
+            v1 = task.wait(0.25)
+            tick()
+
+            Attribute = LocalPlayer:GetAttribute("HubMenu")
+            v3 = HubMode.Active()
+
+            if v3 then
+                v3 = false
+
+                if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+                    if Attribute == nil then
+                        v3 = LocalPlayer:GetAttribute("CinematicGateBound") ~= true
+                    else
+                        v3 = false
+
+                        if Attribute == "" then
+                            v3 = LocalPlayer:GetAttribute("CinematicGateBound") ~= true
+                        end
+                    end
+                end
+            end
+
+            if v3 then
+                v3 = false
+
+                if LocalPlayer:GetAttribute("Party") ~= nil then
+                    joint = a2.joint and a2.joint.InParty()
+                    v3 = not joint
+                end
+            end
+
+            u393.Visible = v3
+            v2 = u358[1]
+
+            if v2 then
+                Left = v2.Left or tonumber(v2.Timeout) or 30
+                v2.Left = Left - v1
+                u345.Size = UDim2.new(math.clamp(v2.Left / (tonumber(v2.Timeout) or 30), 0, 1), -32, 0, 3)
+                v4 = HubMode.Active() and LocalPlayer:GetAttribute("HubState") == "WarRoom"
+                u248.Visible = v4
+            end
+
+            v5 = v5 + v1
+        end
+    end)
+
+    return nil
+end
+
+return v1

@@ -1,0 +1,199 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TankCrushFX
+-- Decompile time: 6.42 ms
+
+local v1
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+
+game:GetService("Debris")
+
+local Players = game:GetService("Players")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+
+game:GetService("TweenService")
+
+local CrushFX = (ReplicatedStorage_2:WaitForChild("Remotes")):WaitForChild("CrushFX")
+local u51 = require(script.Parent:WaitForChild("SoundController"))
+local ExplosionFX = require(script.Parent:WaitForChild("ExplosionFX"))
+
+ColorSequence.new(Color3.fromRGB(110, 14, 10), Color3.fromRGB(58, 40, 26))
+
+local u83 = ColorSequence.new(Color3.fromRGB(120, 110, 96), Color3.fromRGB(80, 74, 66))
+Color3.fromRGB(96, 18, 14)
+
+local u100 = ColorSequence.new(Color3.fromRGB(52, 74, 22), Color3.fromRGB(46, 44, 28))
+local u105 = Color3.fromRGB(40, 60, 18)
+local v2 = {}
+local LocalPlayer = Players.LocalPlayer
+local u110 = nil
+local u113 = Random.new()
+
+local function holder(a1) -- Line: 35; upvalues: u110 (ref); types: a1: vector
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Transparency = 1
+    Part.Size = Vector3.new(1, 1, 1)
+    Part.CFrame = CFrame.new(a1)
+    Part.Parent = u110
+
+    return Part
+end
+
+local function puff(a1, a2, a3, a4, a5)
+    -- Line: 45
+    -- upvalues: u110 (ref), GamePause (val)
+    -- types: a1: vector, a2: userdata, a3: number, a4: number, a5: number
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Transparency = 1
+    Part.Size = Vector3.new(1, 1, 1)
+    Part.CFrame = CFrame.new(a1)
+    Part.Parent = u110
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    ParticleEmitter.Color = a2
+    ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, a4), (NumberSequenceKeypoint.new(1, a4 * 2.2))})
+    ParticleEmitter.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.15), (NumberSequenceKeypoint.new(1, 1))})
+    ParticleEmitter.Lifetime = NumberRange.new(0.5, 1.1)
+    ParticleEmitter.Speed = NumberRange.new(a5 * 0.5, a5)
+    ParticleEmitter.SpreadAngle = Vector2.new(80, 80)
+    ParticleEmitter.Acceleration = Vector3.new(0, -12, 0)
+    ParticleEmitter.Drag = 3
+    ParticleEmitter.Rotation = NumberRange.new(0, 360)
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.Parent = Part
+
+    ParticleEmitter:Emit(a3)
+    GamePause.AddItem(Part, 2)
+end
+
+local function chunks(a1, a2, a3, a4, a5, a6)
+    -- Line: 65
+    -- upvalues: u113 (val), u110 (ref), GamePause (val)
+    -- types: a1: vector, a2: userdata, a4: number, a5: number, a6: vector
+    local Part, v1
+    local v2, v3, v4, v5 = a5, a2, a3, a1
+
+    for i = 1, a4 do
+        Part = Instance.new("Part")
+        Part.Size = Vector3.new(u113:NextNumber(0.5, 1.4), u113:NextNumber(0.3, 0.9), (u113:NextNumber(0.5, 1.4)))
+            * v2
+        Part.Color = v3
+        Part.Material = v4
+        Part.CanCollide = true
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.Massless = true
+        Part.CFrame = (CFrame.new(v5 + Vector3.new(u113:NextNumber(-1, 1), u113:NextNumber(1, 2), (u113:NextNumber(-1, 1)))))
+            * CFrame.Angles(u113:NextNumber(0, 6.28), u113:NextNumber(0, 6.28), u113:NextNumber(0, 6.28))
+        v1 = if i % 2 ~= 0 then -1 else 1
+        Part.AssemblyLinearVelocity = v6 * v1 * u113:NextNumber(10, 22)
+            + Vector3.new(u113:NextNumber(-4, 4), u113:NextNumber(8, 18), (u113:NextNumber(-4, 4)))
+        Part.AssemblyAngularVelocity = Vector3.new(u113:NextNumber(-12, 12), u113:NextNumber(-12, 12), (u113:NextNumber(-12, 12)))
+        Part.Parent = u110
+
+        GamePause.Tween(
+            Part,
+            TweenInfo.new(1, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, 2.4),
+            {Transparency = 1}
+        ):Play()
+
+        GamePause.AddItem(Part, 3.5)
+    end
+end
+
+local function crunch(a1, a2, a3) -- Line: 82; upvalues: u51 (val); types: a1: vector, a2: number, a3: number
+    local v1 = u51.PlayAtPosition("Explosion", a1, a2, 0.1)
+
+    if v1 then
+        v1.PlaybackSpeed = v1.PlaybackSpeed * a3
+    end
+end
+
+local function onCrush(a1, a2, a3, a4, a5)
+    -- Line: 89
+    -- upvalues: LocalPlayer (val), puff (val), u100 (val), chunks (val), u105 (val), u51 (val), ExplosionFX (val)
+    -- upvalues: u83 (val)
+    local v1
+
+    if typeof(a2) ~= "Vector3" then
+        return
+    end
+
+    local v2 = if typeof(a4) ~= "Instance" then nil else if not a4:IsA("Model") then nil else a4
+    local v3 = false
+
+    if v2 ~= nil then
+        v3 = (v2:GetAttribute("PossessedBy")) == LocalPlayer.UserId
+    end
+
+    if not v3 and 500 < (workspace.CurrentCamera.CFrame.Position - a2).Magnitude then
+        return
+    end
+
+    local PrimaryPart = v2 and v2.PrimaryPart
+    local RightVector = if not PrimaryPart then
+        Vector3.new(1, 0, 0)
+    else
+        PrimaryPart.CFrame.RightVector
+
+    if a1 == "Zombie" then
+        local v4 = if typeof(a3) ~= "number" then 1 else math.clamp(a3, 1, 12)
+
+        if LocalPlayer:GetAttribute("BloodGore") ~= false then
+            puff(a2 + Vector3.new(0, 1, 0), u100, v4 * 3 + 6, 1.2, 14)
+            chunks(a2, u105, Enum.Material.SmoothPlastic, math.min(v4 + 2, 7), 0.5, RightVector)
+        end
+
+        v1 = u51.PlayAtPosition("Explosion", a2, v4 * 0.05 + 0.35, 0.1)
+
+        if v1 then
+            v1.PlaybackSpeed = v1.PlaybackSpeed * 2.3
+        end
+
+        if not v3 then
+            return
+        end
+
+        ExplosionFX.Shake(v4 * 0.03 + 0.12)
+
+        return
+    end
+
+    if a1 == "Prop" then
+        v1 = if typeof(a5) ~= "number" then 6 else math.clamp(a5, 2, 16)
+        puff(a2 + Vector3.new(0, 1, 0), u83, math.floor(v1) + 10, v1 * 0.35, 12)
+
+        local Metal = Enum.Material.Metal
+        local v5 = math.clamp(math.floor(v1 * 0.9), 4, 10)
+        local v6 = math.clamp(v1 * 0.18, 0.5, 2)
+
+        chunks(a2, if typeof(a3) ~= "Color3" then Color3.fromRGB(90, 90, 90) else a3, Metal, v5, v6, RightVector)
+
+        v1 = u51.PlayAtPosition("Explosion", a2, 0.7, 0.1)
+
+        if v1 then
+            v1.PlaybackSpeed = v1.PlaybackSpeed * 1.6
+        end
+
+        if v3 then
+            ExplosionFX.Shake(0.35)
+        end
+    end
+end
+
+function v2.Init() -- Line: 119; upvalues: u110 (ref), CrushFX (val), onCrush (val)
+    u110 = workspace:FindFirstChild("ClientFX") or Instance.new("Folder")
+    u110.Name = "ClientFX"
+    u110.Parent = workspace
+
+    CrushFX.OnClientEvent:Connect(onCrush)
+end
+
+return v2

@@ -1,0 +1,160 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SoundController.UIAudio.ButtonSounds
+-- Decompile time: 3.15 ms
+
+local v1 = {}
+local u1 = nil
+local u2 = nil
+local u3 = 0
+local u7 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local u8 = {"close", "back", "cancel", "exit", "return", "dismiss", "no", "x", "hide", "skip"}
+local u19 = {
+    "deploy",
+    "launch",
+    "move out",
+    "confirm",
+    "depart",
+    "start",
+    "ready",
+    "yes",
+    "accept",
+    "call in",
+    "order",
+    "withdraw",
+    "retry",
+}
+local u33 = {"tab", "page", "next", "prev", "select", "filter", "<", ">"}
+
+local function has(a1, a2) -- Line: 14; types: a1: string, a2: table
+    local v1 = nil
+    local v2 = nil
+    local v3 = a1
+
+    for i, j in a2, v1, v2 do
+        if not (#j <= 2) then
+            if v3:find(j, 1, true) then
+                return true
+            end
+        elseif v3 == j then
+            return true
+        end
+    end
+
+    return false
+end
+
+local function classify(a1) -- Line: 26; upvalues: has (val), u8 (val), u19 (val), u33 (val); types: a1: userdata
+    local v1 = ""
+
+    if a1:IsA("TextButton") then
+        v1 = ((a1.Text:lower():gsub("[%[%]%s]+", " ")):gsub("^%s+", "")):gsub("%s+$", "")
+    end
+
+    local v2 = a1.Name:lower()
+
+    if a1:GetAttribute("Locked") ~= true
+        and not v1:find("locked", 1, true)
+        and a1.Active ~= false then
+        if not has(v1, u8) and not has(v2, u8) then
+            if has(v1, u19) then
+                return "Confirm"
+            end
+
+            if has(v2, u33) then
+                return "Tab"
+            end
+
+            return "Click"
+        end
+
+        return "Back"
+    end
+
+    return "Deny"
+end
+
+local function play(a1, a2) -- Line: 42; upvalues: u2 (ref), u1 (ref), classify (val); types: a2: userdata?
+    local v1
+
+    if a1 == "None" then
+        return
+    end
+
+    if a1 == "Purchase" then
+        u2.Purchase()
+        return
+    end
+
+    if a1 == "RadioConfirm" then
+        u1.PlayUI("RadioConfirm")
+        return
+    end
+
+    if a1 ~= "Click" and a1 ~= nil then
+        u1.PlayUI("Click")
+        return
+    end
+
+    if (if not a2 then "Click" else classify(a2)) == "Back" then
+        u1.PlayUI("ClickBack")
+        return
+    end
+
+    if v1 == "Confirm" then
+        u1.PlayUI("RadioConfirm", 0.6)
+        return
+    end
+
+    if v1 == "Tab" then
+        u1.PlayUI("ClickTab")
+        return
+    end
+
+    if v1 == "Deny" then
+        u1.PlayUI("ClickDeny")
+        return
+    end
+
+    u1.PlayUI("Click")
+end
+
+function v1.Init(a1, a2) -- Line: 94; upvalues: u1 (ref), u2 (ref)
+    u1 = a1
+    u2 = a2
+end
+
+function v1.Hook(a1) -- Line: 67; upvalues: u7 (val), u1 (ref), u3 (ref), play (val); types: a1: userdata
+    if a1:IsA("TextBox") and not u7[a1] then
+        u7[a1] = true
+        a1.Focused:Connect(function() -- Line: 70; upvalues: u1 (upval)
+            u1.PlayUI("Hover")
+        end)
+
+        a1.FocusLost:Connect(function(a1) -- Line: 73; upvalues: u1 (upval); types: a1: boolean
+            local v1 = if not a1 then "ClickBack" else "Click"
+            u1.PlayUI(v1)
+        end)
+
+        return
+    end
+
+    if a1:IsA("GuiButton") and not u7[a1] then
+        u7[a1] = true
+        a1.MouseEnter:Connect(function() -- Line: 82; upvalues: u3 (upval), a1 (val), u1 (upval)
+            local v1 = os.clock()
+
+            if 0.06 <= v1 - u3 and a1.Active then
+                u3 = v1
+                u1.PlayUI("Hover")
+            end
+        end)
+
+        a1.Activated:Connect(function() -- Line: 89; upvalues: play (upval), a1 (val)
+            play(a1:GetAttribute("UISound"), a1)
+        end)
+    end
+end
+
+return v1

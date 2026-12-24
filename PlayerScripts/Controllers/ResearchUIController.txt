@@ -1,0 +1,207 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ResearchUIController
+-- Decompile time: 7.13 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+game:GetService("UserInputService")
+
+local GameConfig = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig"))
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local PurchaseUpgradeRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("PurchaseUpgradeRequest")
+local Upgrades = GameConfig.Research.Upgrades
+local u52 = Color3.fromRGB(90, 220, 255)
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u55 = {}
+
+local function samplesValue() -- Line: 33; upvalues: LocalPlayer (val)
+    return ((LocalPlayer:WaitForChild("leaderstats")):WaitForChild("ResearchSamples"))
+end
+
+local function buildCounter(a1, a2)
+    -- Line: 37
+    -- upvalues: u52 (val), LocalPlayer (val), SoundController (val), TweenService (val)
+    -- types: a2: userdata
+    local u27 = a1.MakeLabel(a1.MakePanel(a2, "SamplesPanel", UDim2.fromOffset(170, 34), UDim2.fromOffset(12, 58), Vector2.zero), "SAMPLES  --", UDim2.fromScale(1, 1), UDim2.new(), 18, true, u52)
+    task.spawn(function()
+        -- Line: 40
+        -- upvalues: LocalPlayer (upval), u27 (val), SoundController (upval), TweenService (upval), u52 (upval)
+        local ResearchSamples = (LocalPlayer:WaitForChild("leaderstats")):WaitForChild("ResearchSamples")
+        local Value = ResearchSamples.Value
+
+        local function refresh()
+            -- Line: 43
+            -- upvalues: u27 (upval), ResearchSamples (val), Value (ref), SoundController (upval), TweenService (upval)
+            -- upvalues: u52 (upval)
+            u27.Text = ("SAMPLES  %d"):format(ResearchSamples.Value)
+            local Value_3 = ResearchSamples.Value
+
+            if Value < Value_3 then
+                if ResearchSamples.Value - Value <= 3 then
+                    SoundController.PlayUI("SampleChime")
+                end
+
+                u27.TextColor3 = Color3.new(1, 1, 1)
+                TweenService:Create(
+                    u27,
+                    TweenInfo.new(0.5),
+                    {TextColor3 = u52}
+                ):Play()
+            end
+
+            Value = ResearchSamples.Value
+        end
+
+        ResearchSamples.Changed:Connect(refresh)
+        refresh()
+    end)
+end
+
+local function buildRow(a1, a2, a3, a4)
+    -- Line: 59
+    -- upvalues: Upgrades (val), u52 (val), PurchaseUpgradeRequest (val)
+    -- types: a2: userdata, a3: string, a4: number
+    local v1 = Upgrades[a3]
+    local Colors = a1.Colors
+    local Frame = Instance.new("Frame")
+    Frame.Name = a3
+    Frame.Size = UDim2.new(1, -24, 0, 66)
+    Frame.Position = UDim2.fromOffset(12, a4)
+    Frame.BackgroundColor3 = Color3.fromRGB(8, 10, 8)
+    Frame.BackgroundTransparency = 0.4
+    Frame.BorderSizePixel = 0
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 6)
+    UICorner.Parent = Frame
+    Frame.Parent = a2
+    local v2 = a1.MakeLabel(Frame, v1.DisplayName, UDim2.new(1, -150, 0, 22), UDim2.fromOffset(10, 4), 16, true)
+    local v3 = a1.MakeLabel(Frame, v1.Description, UDim2.new(1, -150, 0, 18), UDim2.fromOffset(10, 26), 13, false, Colors.Muted)
+    local v4 = a1.MakeLabel(Frame, "", UDim2.new(1, -150, 0, 18), UDim2.fromOffset(10, 45), 13, true, u52)
+
+    for i, j in {v2, v3, v4} do
+        j.TextXAlignment = Enum.TextXAlignment.Left
+    end
+
+    v3 = a1.MakeButton(Frame, "", UDim2.fromOffset(128, 50), UDim2.new(1, -136, 0, 8))
+    v3:SetAttribute("UISound", "Purchase")
+
+    v3.Activated:Connect(function() -- Line: 83; upvalues: PurchaseUpgradeRequest (upval), a3 (val)
+        PurchaseUpgradeRequest:FireServer(a3)
+    end)
+
+    return {level = v4, button = v3}
+end
+
+local function buildResearchPanel(a1, a2)
+    -- Line: 89
+    -- upvalues: Upgrades (val), buildRow (val), LocalPlayer (val), GameConfig (val), SoundController (val)
+    -- types: a2: userdata
+    local v1 = {}
+
+    for i in Upgrades do
+        table.insert(v1, i)
+    end
+
+    table.sort(
+        v1,
+        function(a1, a2) -- Line: 94; upvalues: Upgrades (upval)
+            return Upgrades[a1].Order < Upgrades[a2].Order
+        end
+    )
+
+    local u38 = a1.MakePanel(a2, "ResearchLab", UDim2.fromOffset(480, #v1 * 74 + 52 + 4), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+    u38.BackgroundTransparency = 0.08
+    u38.ZIndex = 3
+    u38.Visible = false
+    local v2 = a1.MakeLabel(u38, "RESEARCH LAB", UDim2.new(1, -60, 0, 28), UDim2.fromOffset(14, 10), 20, true)
+    v2.TextXAlignment = Enum.TextXAlignment.Left
+
+    ;(a1.MakeButton(u38, "X", UDim2.fromOffset(30, 30), (UDim2.new(1, -42, 0, 10)))).Activated:Connect(function()
+        -- Line: 104
+        -- upvalues: u38 (val)
+        u38.Visible = false
+    end)
+
+    local u78 = {}
+
+    for j, k in v1 do
+        u78[k] = (buildRow(a1, u38, k, 48 + (j - 1) * 74))
+    end
+
+    task.spawn(function()
+        -- Line: 113
+        -- upvalues: LocalPlayer (upval), u78 (val), Upgrades (upval), GameConfig (upval), a1 (val), u38 (val)
+        -- upvalues: SoundController (upval)
+        local ResearchSamples = (LocalPlayer:WaitForChild("leaderstats")):WaitForChild("ResearchSamples")
+
+        local function refresh()
+            -- Line: 115
+            -- upvalues: u78 (upval), Upgrades (upval), LocalPlayer (upval), GameConfig (upval), ResearchSamples (val)
+            -- upvalues: a1 (upval)
+            local Good, button_2, v1, v2, v3, v4
+            local v5 = nil
+            local v6 = nil
+
+            for i, j in u78, v5, v6 do
+                v1 = Upgrades[i]
+                v2 = LocalPlayer:GetAttribute(i) or 0
+                j.level.Text = ("LV %d / %d   |   +%d%%"):format(v2, v1.MaxLevel, (math.floor(v2 * v1.PerLevel * 100 + 0.5)))
+                v3 = v1.MaxLevel <= v2
+                v1 = GameConfig.UpgradeCost(i, v2)
+                v2 = not v3 and v1 <= ResearchSamples.Value
+                j.button.Text = if not v3 then ("UPGRADE\n%d samples"):format(v1) else "MAXED"
+                button_2 = j.button
+                Good = if not v2 then a1.Colors.Panel else a1.Colors.Good
+                button_2.BackgroundColor3 = Good
+                v4 = if v2 then 0 else if not v3 then 0.45 else 0
+                j.button.TextTransparency = v4
+                j.button.AutoButtonColor = v2
+            end
+        end
+
+        ResearchSamples.Changed:Connect(refresh)
+
+        for i in u78 do
+            local u32 = LocalPlayer:GetAttribute(i) or 0
+            ;(LocalPlayer:GetAttributeChangedSignal(i)):Connect(function()
+                -- Line: 132
+                -- upvalues: LocalPlayer (upval), i (val), u32 (ref), u38 (upval), SoundController (upval)
+                -- upvalues: refresh (val)
+                local v1 = LocalPlayer:GetAttribute(i) or 0
+
+                if u32 < v1 and u38.Visible then
+                    SoundController.PlayUI("UpgradeChime")
+                end
+
+                u32 = v1
+                refresh()
+            end)
+        end
+
+        refresh()
+    end)
+
+    return u38
+end
+
+function v1.Init(a1, a2) -- Line: 146; upvalues: buildCounter (val), u55 (val), buildResearchPanel (val)
+    local Gui = a1.Gui
+    buildCounter(a1, Gui)
+
+    u55.Research = buildResearchPanel(a1, Gui)
+end
+
+function v1.Toggle(a1) -- Line: 27; upvalues: u55 (val); types: a1: string
+    local v1
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in u55, v2, v3 do
+        v1 = if i ~= a1 then false else not j.Visible
+        j.Visible = v1
+    end
+end
+
+return v1

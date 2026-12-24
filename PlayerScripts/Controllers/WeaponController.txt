@@ -1,0 +1,209 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WeaponController
+-- Decompile time: 6.51 ms
+
+local Keybinds = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Keybinds"))
+local Players = game:GetService("Players")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local GameConfig = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("GameConfig"))
+local FireWeaponRequest = (ReplicatedStorage_2:WaitForChild("Remotes")):WaitForChild("FireWeaponRequest")
+local u61 = require(script.Parent:WaitForChild("ShotEcho"))
+local TankDrive = require(script.Parent:WaitForChild("TankDrive"))
+local DirectInput = require(script:WaitForChild("DirectInput"))
+local u77 = {Rifleman = true, Radioman = true, DeltaOperator = true, ThermoGunner = true}
+local PossessHint = require(script:WaitForChild("PossessHint"))
+local ThermoInput = require(script:WaitForChild("ThermoInput"))
+local v1 = {}
+local u94 = RaycastParams.new()
+u94.FilterType = Enum.RaycastFilterType.Exclude
+local u96 = nil
+local u97 = nil
+local u98 = false
+local u99 = -1
+local u100 = 0
+local u101 = 0
+local u102 = nil
+
+local function buildCrosshair() -- Line: 35; upvalues: u102 (ref), Players (val)
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "CrosshairGui"
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.ResetOnSpawn = false
+    u102 = Instance.new("Frame")
+    u102.Name = "Dot"
+    u102.AnchorPoint = Vector2.new(0.5, 0.5)
+    u102.Position = UDim2.fromScale(0.5, 0.5)
+    u102.Size = UDim2.fromOffset(6, 6)
+    u102.BackgroundColor3 = Color3.new(1, 1, 1)
+    u102.BorderSizePixel = 0
+    u102.Visible = false
+    u102.Parent = ScreenGui
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(1, 0)
+    UICorner.Parent = u102
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = Color3.new(0, 0, 0)
+    UIStroke.Thickness = 1
+    UIStroke.Parent = u102
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local function getAimPoint() -- Line: 63; upvalues: u94 (val)
+    local v1
+    local CurrentCamera = workspace.CurrentCamera
+    local ViewportSize = CurrentCamera.ViewportSize
+    local v2 = CurrentCamera:ViewportPointToRay(ViewportSize.X / 2, ViewportSize.Y / 2)
+    local v3 = {}
+
+    for i, j in {"Units", "ClientFX"} do
+        v1 = workspace:FindFirstChild(j)
+
+        if v1 then
+            table.insert(v3, v1)
+        end
+    end
+
+    u94.FilterDescendantsInstances = v3
+    v3 = workspace:Raycast(v2.Origin, v2.Direction * 1000, u94)
+
+    if v3 then
+        return v3.Position
+    end
+
+    return v2.Origin + v2.Direction * 1000
+end
+
+local function update()
+    -- Line: 80
+    -- upvalues: u96 (ref), u102 (ref), u98 (ref), u99 (ref), u97 (ref), GameConfig (val), TankDrive (val), u101 (ref)
+    -- upvalues: u77 (val), DirectInput (val), u100 (ref), FireWeaponRequest (val), getAimPoint (val), u61 (val)
+    -- upvalues: PossessHint (val)
+    local v1 = u96.GetState() == "Possessed"
+    u102.Visible = v1
+
+    if not v1 then
+        u99 = -1
+        return
+    end
+
+    if not u98 and not (u99 > 0) then
+        u99 = -1
+        return
+    end
+
+    v1 = u97.GetPossessed()
+
+    if not v1 then
+        return
+    end
+
+    local Units = GameConfig.Units
+    local Attribute = v1:GetAttribute("ConfigKey") or v1.Name
+    local v2 = Units[Attribute]
+
+    if v2 then
+        local v3 = v2.Damage or 0
+
+        if not (v3 <= 0) then
+            if TankDrive.IsTank(v1) and not TankDrive.OnTarget(v1) then
+                return
+            end
+
+            v3 = os.clock()
+
+            if v3 < u101 then
+                if u99 > 0 and 0.3 < v3 - u99 then
+                    u99 = -1
+                end
+
+                return
+            end
+
+            if not v1:GetAttribute("Sprinting") and not v1:GetAttribute("Reloading") then
+                local v4 = nil
+                local FireRate = v2.FireRate
+                local Attribute_2 = v1:GetAttribute("ConfigKey") or v1.Name
+
+                if not u77[Attribute_2] then
+                    DirectInput.Kick(1, 0)
+
+                    u99 = -1
+                    u101 = v3 + FireRate
+
+                    FireWeaponRequest:FireServer(getAimPoint(), v4)
+                    u61.Predict(v1, v4)
+                    PossessHint.Fired()
+
+                    return
+                end
+
+                if u99 > 0 then
+                    DirectInput.Kick(3, 0.07)
+
+                    u99 = -1
+                    u101 = v3 + 0.31
+
+                    FireWeaponRequest:FireServer(getAimPoint(), "Burst")
+                    u61.Predict(v1, v4)
+                    PossessHint.Fired()
+
+                    return
+                end
+
+                if not (0.3 < v3 - u100) then
+                    return
+                end
+
+                DirectInput.Kick(1, 0)
+
+                u99 = -1
+                u101 = v3 + 0.085
+
+                FireWeaponRequest:FireServer(getAimPoint(), "Auto")
+                u61.Predict(v1, v4)
+                PossessHint.Fired()
+
+                return
+            end
+
+            u99 = -1
+        end
+    end
+end
+
+function v1.Init(a1, a2)
+    -- Line: 131
+    -- upvalues: u96 (ref), u97 (ref), PossessHint (val), DirectInput (val), ThermoInput (val), getAimPoint (val)
+    -- upvalues: buildCrosshair (val), UserInputService (val), Keybinds (val), u98 (ref), u99 (ref), u100 (ref)
+    -- upvalues: RunService (val), update (val)
+    u96 = a1
+    u97 = a2
+
+    PossessHint.Init(a1)
+    DirectInput.Init(a1, a2)
+    ThermoInput.Init(a1, a2, getAimPoint, DirectInput.Kick)
+    buildCrosshair()
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 139
+        -- upvalues: Keybinds (upval), u96 (upval), u98 (upval), u99 (upval), u100 (upval)
+        if not a2 and Keybinds.Click(a1, 1) and u96.GetState() == "Possessed" then
+            u98 = true
+            local v1 = os.clock()
+            local v2 = os.clock()
+            u99 = v1
+            u100 = v2
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1) -- Line: 145; upvalues: Keybinds (upval), u98 (upval)
+        if Keybinds.Click(a1, 1) then
+            u98 = false
+        end
+    end)
+
+    RunService:BindToRenderStep("WeaponFire", Enum.RenderPriority.Camera.Value + 2, update)
+end
+
+return v1

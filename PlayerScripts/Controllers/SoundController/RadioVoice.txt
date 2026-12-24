@@ -1,0 +1,171 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SoundController.RadioVoice
+-- Decompile time: 4.39 ms
+
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
+local u10 = {"RadioVoice1", "RadioVoice2", "RadioVoice3", "RadioVoice4"}
+local u15 = {}
+local u16 = nil
+local u17 = 0
+
+local function fade(a1) -- Line: 20; upvalues: TweenService (val); types: a1: userdata
+    TweenService:Create(
+        a1,
+        TweenInfo.new(0.18),
+        {Volume = 0}
+    ):Play()
+
+    task.delay(
+        0.2,
+        function() -- Line: 22; upvalues: a1 (val)
+            a1:Destroy()
+        end
+    )
+end
+
+local u19 = {}
+
+pcall(function() -- Line: 28; upvalues: u19 (val)
+    for i, j in (require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("CommandVO"))) do
+        if type(j) == "table"
+            and type(j.Voice) == "string"
+            and type(j.Gain) == "number" then
+            u19[j.Voice] = j.Gain
+        end
+    end
+end)
+
+pcall(function() -- Line: 29; upvalues: u19 (val)
+    for i, j in require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("PanicVO")).Lines do
+        if type(j.Voice) == "string" and type(j.Gain) == "number" then
+            u19[j.Voice] = j.Gain
+        end
+    end
+end)
+
+function u15.Play(a1, a2, a3, a4, a5)
+    -- Line: 30
+    -- upvalues: u17 (ref), u16 (ref), fade (val), SoundService (val), u10 (val), u19 (val), u15 (val)
+    -- types: a1: boolean, a2: number, a3: function, a4: string?
+    u17 = u17 + 1
+    local u7 = u17
+
+    if u16 then
+        fade(u16)
+
+        u16 = nil
+    end
+
+    local Sounds = SoundService:FindFirstChild("Sounds")
+    local u31 = Sounds
+
+    if u31 then
+        u31 = Sounds:FindFirstChild(if not a1 then u10[math.random(#u10)] else "RadioVoiceUrgent")
+    end
+
+    a3("RadioStatic", 0.8)
+
+    if u31 and u31:IsA("Sound") then
+        local u47 = u31:Clone()
+
+        if a4 then
+            u47.SoundId = a4
+            u47.Volume = 1.1
+            local v1 = u19[a4]
+
+            if v1 then
+                u47.Volume = v1 * 1.1
+                local CompressorSoundEffect = Instance.new("CompressorSoundEffect")
+                CompressorSoundEffect.Threshold = -14
+                CompressorSoundEffect.Ratio = 4
+                CompressorSoundEffect.Attack = 0.005
+                CompressorSoundEffect.Release = 0.15
+                CompressorSoundEffect.GainMakeup = 0
+                CompressorSoundEffect.Parent = u47
+            end
+        end
+
+        u47.Parent = SoundService
+        u16 = u47
+
+        local function close()
+            -- Line: 56
+            -- upvalues: u17 (upval), u7 (val), u16 (upval), u47 (val), fade (upval), a3 (val)
+            if u17 == u7 and u16 == u47 then
+                u16 = nil
+                fade(u47)
+                a3("RadioClose")
+            end
+        end
+
+        task.delay(
+            0.14,
+            function()
+                -- Line: 63
+                -- upvalues: u17 (upval), u7 (val), u47 (val), u31 (val), a4 (val), a5 (val), u16 (upval), a3 (val)
+                -- upvalues: a2 (val), u15 (upval), close (val)
+                if u17 == u7 and u47.Parent then
+                    local TimeLength = u31.TimeLength
+
+                    if not a4 then
+                        if a2 + 1 < TimeLength then
+                            u47.TimePosition = math.random() * (TimeLength - a2 - 0.5)
+                        end
+
+                        u47:Play()
+
+                        if a4 and a5 then
+                            u15.EndsAt = os.clock() + (a5.To - a5.From)
+                            task.delay(math.max(a5.To - a5.From, 0.3), close)
+                        end
+
+                        return
+                    end
+
+                    local v1 = os.clock()
+
+                    while not u47.IsLoaded do
+                        if not (os.clock() - v1 < 3) or u17 ~= u7 or not u47.Parent then
+                            break
+                        end
+
+                        task.wait()
+                    end
+
+                    if u17 == u7 and u47.Parent then
+                        if a5 then
+                            u47.TimePosition = a5.From
+                        end
+
+                        u47.Ended:Once(function()
+                            -- Line: 81
+                            -- upvalues: u17 (upval), u7 (upval), u16 (upval), u47 (upval), a3 (upval)
+                            if u17 == u7 and u16 == u47 then
+                                u16 = nil
+                                u47:Destroy()
+                                a3("RadioClose")
+                            end
+                        end)
+
+                        u47:Play()
+
+                        if a4 and a5 then
+                            u15.EndsAt = os.clock() + (a5.To - a5.From)
+                            task.delay(math.max(a5.To - a5.From, 0.3), close)
+                        end
+                    end
+                end
+            end
+        )
+
+        if not a4 or not a5 then
+            task.delay((if not a4 then a2 else 30) + 0.14, close)
+        end
+    end
+end
+
+function u15.IsOnAir() -- Line: 101; upvalues: u16 (ref)
+    return u16 ~= nil
+end
+
+return u15

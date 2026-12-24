@@ -1,0 +1,79 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.LeaderboardConfig
+-- Decompile time: 0.78 ms
+
+local IsDev = require(script.Parent.Parent:WaitForChild("IsDev"))
+local v1 = {
+    Store = "LB_%s_v1",
+    Refresh = 300,
+    FirstRead = 15,
+    Fetch = 100,
+    Show = 50,
+    SupporterMin = 100,
+    PPS = 66.66666666666667,
+    BoardFacing = Vector3.new(0, 0, 1),
+    TopSupporters = 15,
+    BannerTime = 6,
+}
+local v2 = true
+
+if IsDev ~= true then
+    v2 = true
+end
+
+v1.Enabled = v2
+v1.Boards = {
+    {
+        Key = "Rank",
+        Title = "COMMANDER RANK",
+        Unit = "XP",
+        Offset = Vector3.new(30.600000381469727, 10, -99.75),
+    },
+    {
+        Key = "Kills",
+        Title = "ZOMBIES KILLED",
+        Unit = "KILLS",
+        Offset = Vector3.new(45.400001525878906, 10, -99.75),
+    },
+    {
+        Key = "Won",
+        Title = "OPERATIONS WON",
+        Unit = "WON",
+        Offset = Vector3.new(-30.600000381469727, 10, -99.75),
+    },
+    {
+        Key = "Medals",
+        Title = "MEDALS EARNED",
+        Unit = "MEDALS",
+        Offset = Vector3.new(-45.400001525878906, 10, -99.75),
+    },
+    {
+        Key = "Lost",
+        Title = "OPERATIONS LOST",
+        Unit = "LOST",
+        Offset = Vector3.new(38, 12, 139.75),
+        Facing = Vector3.new(0, 0, -1),
+    },
+    {
+        Key = "Abandoned",
+        Title = "CAMPAIGNS ABANDONED",
+        Unit = "ABANDONED",
+        Offset = Vector3.new(-38, 12, 139.75),
+        Facing = Vector3.new(0, 0, -1),
+    },
+}
+v1.BoardSize = Vector2.new(14.4, 12)
+v1.Donate = {
+    Enabled = false,
+    Offset = Vector3.new(-42.400001525878906, 15, -12),
+    Facing = Vector3.new(0, 0, -1),
+    Size = Vector2.new(17.6, 16),
+}
+v1.Donations = {
+    {Key = "Donate10", Amount = 10, Id = 0},
+    {Key = "Donate50", Amount = 50, Id = 0},
+    {Key = "Donate100", Amount = 100, Id = 0},
+    {Key = "Donate500", Amount = 500, Id = 0},
+    {Key = "Donate1000", Amount = 1000, Id = 0},
+}
+
+return v1

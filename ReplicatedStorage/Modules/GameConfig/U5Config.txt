@@ -1,0 +1,41 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.U5Config
+-- Decompile time: 0.29 ms
+
+return {
+    Frost = {
+        Share = 0.05,
+        MaxAlive = 20,
+        HP = 1.25,
+        Radius = 18,
+        Slow = 0.6,
+        Time = 4,
+    },
+    Burrower = {
+        Share = 0.03,
+        MaxAlive = 6,
+        HP = 1.5,
+        Delay = 2,
+        DigTime = 8,
+        SurfaceMin = 20,
+        SurfaceMax = 35,
+        Damage = 2,
+    },
+    Season = {
+        Id = "S1",
+        Name = "SEASON 1 - HOLD THE LINE",
+        Start = 0,
+        End = 0,
+        Store = "U5Season",
+        Top = 20,
+        Refresh = 60,
+        PerWave = 1000,
+        PerKill = 5,
+        StarBonus = 0.25,
+        WinBonus = 5000,
+        Tiers = {
+            {Name = "BRONZE", Score = 6000, Cosmetic = "S1_HTL_BRONZE"},
+            {Name = "SILVER", Score = 15000, Cosmetic = "S1_HTL_SILVER"},
+            {Name = "GOLD", Score = 30000, Cosmetic = "S1_HTL_GOLD"},
+        },
+    },
+}

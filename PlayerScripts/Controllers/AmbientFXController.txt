@@ -1,0 +1,89 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.AmbientFXController
+-- Decompile time: 2.64 ms
+
+local CollectionService = game:GetService("CollectionService")
+local RunService = game:GetService("RunService")
+local u14 = Color3.fromRGB(42, 46, 52)
+local v1 = {}
+local u16 = {}
+
+local function add(a1) -- Line: 18; upvalues: u16 (val); types: a1: userdata
+    if a1:IsA("BasePart") then
+        u16[a1] = {
+            on = true,
+            light = a1:FindFirstChildWhichIsA("Light"),
+            color = a1.Color,
+            nextChange = os.clock() + math.random() * 4,
+        }
+    end
+end
+
+local function remove(a1) -- Line: 29; upvalues: u16 (val); types: a1: userdata
+    if a1:IsA("BasePart") then
+        u16[a1] = nil
+    end
+end
+
+local function apply(a1, a2) -- Line: 35; upvalues: u14 (val); types: a1: userdata, a2: table
+    a1.Color = if not a2.on then u14 else a2.color
+    a1.Material = if not a2.on then
+        Enum.Material.SmoothPlastic
+    else
+        Enum.Material.Neon
+
+    if a2.light then
+        a2.light.Enabled = a2.on
+    end
+end
+
+local function step() -- Line: 43; upvalues: u16 (val), u14 (val)
+    local Neon, color, v1, v2, v3
+    local v4 = os.clock()
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in u16, v5, v6 do
+        if j.nextChange <= v4 then
+            j.on = not j.on
+
+            if not j.on then
+                v2 = v4 + 0.03
+                v3 = math.random()
+                v1 = if not (math.random() < 0.1) then 0.15 else 1.2
+                j.nextChange = v2 + v3 * v1
+            else
+                v2 = if not (math.random() < 0.25) then
+                    0.04 + math.random() * 0.25
+                else
+                    1.5 + math.random() * 4
+                j.nextChange = v4 + v2
+            end
+
+            color = if not j.on then u14 else j.color
+            i.Color = color
+            Neon = if not j.on then
+                Enum.Material.SmoothPlastic
+            else
+                Enum.Material.Neon
+            i.Material = Neon
+
+            if j.light then
+                j.light.Enabled = j.on
+            end
+        end
+    end
+end
+
+function v1.Init()
+    -- Line: 59
+    -- upvalues: CollectionService (val), add (val), remove (val), RunService (val), step (val)
+    for i, j in CollectionService:GetTagged("FlickerLight") do
+        add(j)
+    end
+
+    ;(CollectionService:GetInstanceAddedSignal("FlickerLight")):Connect(add)
+    ;(CollectionService:GetInstanceRemovedSignal("FlickerLight")):Connect(remove)
+    RunService.Heartbeat:Connect(step)
+end
+
+return v1

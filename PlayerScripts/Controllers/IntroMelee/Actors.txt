@@ -1,0 +1,588 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroMelee.Actors
+-- Decompile time: 12.02 ms
+
+local SoldierPose = require((script.Parent.Parent:WaitForChild("AnimationController")):WaitForChild("SoldierPose"))
+local v1 = {}
+local u14 = {
+    "LuaSourceContainer",
+    "BillboardGui",
+    "SurfaceGui",
+    "SelectionBox",
+    "Highlight",
+    "ForceField",
+    "Sound",
+    "ProximityPrompt",
+}
+v1.CONTACT = {shove = 0.45, butt = 0.5, throw = 0.45}
+local new = Vector3.new
+local u25 = {}
+u25.brace = {
+    {
+        0,
+        Vector3.new(0.41999998688697815, 0.41999998688697815, -0.5799999833106995),
+        0,
+        0.04,
+        0,
+        0,
+        0,
+    },
+    {
+        0.35,
+        Vector3.new(0.41999998688697815, 0.41999998688697815, -0.5799999833106995),
+        0,
+        0.04,
+        0,
+        -0.16,
+        0.3,
+    },
+    {
+        1,
+        Vector3.new(0.41999998688697815, 0.41999998688697815, -0.5799999833106995),
+        0,
+        0.04,
+        0,
+        -0.05,
+        0.08,
+    },
+}
+u25.wrestle = {
+    {
+        0,
+        Vector3.new(0.41999998688697815, 0.41999998688697815, -0.5799999833106995),
+        0,
+        0.04,
+        0,
+        0,
+        0,
+    },
+    {
+        0.15,
+        Vector3.new(0.27000001072883606, 0.4699999988079071, -1.1299999952316284),
+        0.05,
+        0.35,
+        0.25,
+        -0.25,
+        0.1,
+    },
+    {
+        0.5,
+        Vector3.new(0.3700000047683716, 0.41999998688697815, -0.9800000190734863),
+        0,
+        0.25,
+        0.15,
+        -0.2,
+        0.1,
+    },
+    {
+        0.72,
+        Vector3.new(0.30000001192092896, 0.44999998807907104, -1.2000000476837158),
+        0.08,
+        0.4,
+        0.3,
+        -0.3,
+        0.12,
+    },
+    {
+        0.9,
+        Vector3.new(0.5, 0.3499999940395355, -0.20000000298023224),
+        -0.05,
+        -0.15,
+        -0.25,
+        0.18,
+        0.05,
+    },
+    {1, Vector3.new(0.5, 0.36000001430511475, -0.30000001192092896), 0, 0, -0.1, 0.1, 0.05},
+}
+u25.butt = {
+    {0, Vector3.new(0.5, 0.36000001430511475, -0.30000001192092896), 0, 0, -0.1, 0.1, 0.05},
+    {
+        0.35,
+        Vector3.new(0.75, 0.15000000596046448, 0.10000000149011612),
+        1.5,
+        -0.3,
+        0.45,
+        0.05,
+        0.1,
+    },
+    {
+        0.52,
+        Vector3.new(0.05000000074505806, 1, -1.850000023841858),
+        2.1,
+        0.2,
+        -0.35,
+        -0.3,
+        0.15,
+    },
+    {
+        0.72,
+        Vector3.new(0.10000000149011612, 0.800000011920929, -1.5),
+        1.9,
+        0.1,
+        -0.25,
+        -0.2,
+        0.1,
+    },
+    {
+        1,
+        Vector3.new(0.41999998688697815, 0.41999998688697815, -0.5799999833106995),
+        0,
+        0.04,
+        0,
+        0,
+        0,
+    },
+}
+u25.shove = {
+    {
+        0,
+        Vector3.new(0.41999998688697815, 0.41999998688697815, -0.5799999833106995),
+        0,
+        0.04,
+        0,
+        0,
+        0,
+    },
+    {
+        0.3,
+        Vector3.new(0.8500000238418579, 0.3499999940395355, -0.44999998807907104),
+        0.1,
+        1.5,
+        0.3,
+        0.05,
+        0.1,
+    },
+    {
+        0.48,
+        Vector3.new(0.800000011920929, 0.44999998807907104, -1.75),
+        0.1,
+        1.5,
+        -0.15,
+        -0.28,
+        0.12,
+    },
+    {
+        0.68,
+        Vector3.new(0.800000011920929, 0.4000000059604645, -1.4500000476837158),
+        0.08,
+        1.5,
+        -0.1,
+        -0.18,
+        0.08,
+    },
+    {
+        1,
+        Vector3.new(0.41999998688697815, 0.41999998688697815, -0.5799999833106995),
+        0,
+        0.04,
+        0,
+        0,
+        0,
+    },
+}
+u25.stagger = {
+    {
+        0,
+        Vector3.new(0.41999998688697815, 0.41999998688697815, -0.5799999833106995),
+        0,
+        0.04,
+        0,
+        0,
+        0,
+    },
+    {0.3, Vector3.new(0.6499999761581421, 0.25, -0.3499999940395355), 0.2, 1.2, 0.2, 0.3, 0.15},
+    {
+        1,
+        Vector3.new(0.6499999761581421, 0.25, -0.30000001192092896),
+        0.15,
+        1.3,
+        0.25,
+        0.25,
+        0.2,
+    },
+}
+u25.throw = {
+    {
+        0,
+        Vector3.new(0.6499999761581421, 0.25, -0.30000001192092896),
+        0.15,
+        1.3,
+        0.25,
+        0.25,
+        0.2,
+    },
+    {
+        0.3,
+        Vector3.new(0.8999999761581421, 0.3499999940395355, -0.30000001192092896),
+        0.1,
+        1.5,
+        0.55,
+        0.15,
+        0.25,
+    },
+    {
+        0.45,
+        Vector3.new(0.6000000238418579, 0.44999998807907104, -1.600000023841858),
+        0.1,
+        1.5,
+        -0.45,
+        -0.25,
+        0.15,
+    },
+    {
+        0.7,
+        Vector3.new(0.699999988079071, 0.4000000059604645, -1.2999999523162842),
+        0.08,
+        1.4,
+        -0.3,
+        -0.15,
+        0.1,
+    },
+    {
+        1,
+        Vector3.new(0.41999998688697815, 0.41999998688697815, -0.5799999833106995),
+        0,
+        0.04,
+        0,
+        0,
+        0,
+    },
+}
+u25.reload = {
+    {
+        0,
+        Vector3.new(0.41999998688697815, 0.41999998688697815, -0.5799999833106995),
+        0,
+        0.04,
+        0,
+        0,
+        0,
+        0.8,
+        0,
+    },
+    {
+        0.18,
+        Vector3.new(0.5, 0.15000000596046448, -0.3499999940395355),
+        0.4,
+        -0.3,
+        0.1,
+        0,
+        0,
+        0.45,
+        0,
+    },
+    {
+        0.35,
+        Vector3.new(0.5, 0.15000000596046448, -0.3499999940395355),
+        0.4,
+        -0.3,
+        0.12,
+        0,
+        0,
+        0.3,
+        0.75,
+    },
+    {
+        0.6,
+        Vector3.new(0.5, 0.17000000178813934, -0.3700000047683716),
+        0.45,
+        -0.3,
+        0.1,
+        0,
+        0,
+        0.3,
+        0.05,
+    },
+    {
+        0.72,
+        Vector3.new(0.5, 0.20000000298023224, -0.33000001311302185),
+        0.38,
+        -0.28,
+        0.08,
+        0,
+        0,
+        0.35,
+        -0.08,
+    },
+    {
+        1,
+        Vector3.new(0.41999998688697815, 0.41999998688697815, -0.5799999833106995),
+        0,
+        0.04,
+        0,
+        0,
+        0,
+        0.8,
+        0,
+    },
+}
+
+local function smooth(a1) -- Line: 52; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function pointArm(a1, a2) -- Line: 55; types: a1: userdata, a2: vector
+    local v1
+    local C0 = a1.C0
+    local C1 = a1.C1
+    local v2 = (C1:Inverse()) * Vector3.new(0, -1, 0)
+    local v3 = a2 - C0.Position
+    local v4 = v3.Magnitude - v2.Magnitude
+    local Unit = (a2 - (C0.Position + (if not (v4 > 0) then Vector3.new(0, 0, 0) else v3.Unit * math.min(v4, 0.7)))).Unit
+    local Unit_2 = v2.Unit
+    v2 = Unit_2:Cross(Unit)
+    local identity = if not (v2.Magnitude < 0.0001) then
+        CFrame.fromAxisAngle(v2.Unit, (math.acos((math.clamp(Unit_2:Dot(Unit), -1, 1)))))
+    else
+        CFrame.identity
+    v4 = C0.Rotation:Inverse()
+    a1.Transform = CFrame.new(v4 * v1) * v4 * identity
+
+    return C0 * a1.Transform * C1:Inverse()
+end
+
+v1.PointArm = pointArm
+
+function v1.Make(a1, a2, a3) -- Line: 71; upvalues: u14 (val); types: a1: userdata, a2: userdata, a3: number
+    local Archivable = a1.Archivable
+    a1.Archivable = true
+    local v1 = a1:Clone()
+    a1.Archivable = Archivable
+
+    if not v1 then
+        return nil
+    end
+
+    for i, j in v1:GetDescendants() do
+        for k, n in u14 do
+            if j:IsA(n) then
+                j:Destroy()
+                break
+            end
+        end
+    end
+
+    for m in v1:GetAttributes() do
+        v1:SetAttribute(m, nil)
+    end
+
+    local v2 = v1:FindFirstChild("HumanoidRootPart")
+    local Torso = v1:FindFirstChild("Torso")
+    local v3 = v1:FindFirstChild("Right Arm")
+    local v4 = v1:FindFirstChild("Left Leg")
+
+    if v2 and Torso and v3 then
+        local v5, v6, v7
+
+        for i5, i6 in v1:GetDescendants() do
+            if i6:IsA("BasePart") then
+                v6 = i6 == v2
+                i6.CanCollide = false
+                i6.CanQuery = false
+                i6.CanTouch = false
+                i6.Anchored = v6
+                i6.LocalTransparencyModifier = 0
+            end
+        end
+
+        local Humanoid = v1:FindFirstChildOfClass("Humanoid")
+
+        if Humanoid then
+            Humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+            Humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+            Humanoid.EvaluateStateMachine = false
+        end
+
+        v1.Name = "MeleeActor"
+        v1.Parent = v5
+        local Gun = v1:FindFirstChild("Gun")
+
+        local function v8(a1, a2) -- Line: 103; types: a1: userdata, a2: string
+            return (a1:FindFirstChild(a2))
+        end
+
+        return {
+            drop = 0,
+            model = v1,
+            root = v2,
+            torso = Torso,
+            h = (if not v4 then 2 else v4.Size.Y) + v2.Size.Y / 2,
+            muzzle = if not Gun then nil else Gun:FindFirstChild("Muzzle", true),
+            r = {
+                blend = 0,
+                lastShot = -10,
+                aim = 0,
+                recoil = 0,
+                aimPitch = 0,
+                key = "Rifleman",
+                profile = {legAmp = 0.75, bob = 0.12},
+                phase = v7,
+                root = v2,
+                seed = v7,
+                grip = v3:FindFirstChild("GunGrip"),
+                root6 = v2:FindFirstChild("RootJoint"),
+                neck = Torso:FindFirstChild("Neck"),
+                rs = Torso:FindFirstChild("Right Shoulder"),
+                ls = Torso:FindFirstChild("Left Shoulder"),
+                rh = Torso:FindFirstChild("Right Hip"),
+                lh = Torso:FindFirstChild("Left Hip"),
+            },
+        }
+    end
+
+    v1:Destroy()
+
+    return nil
+end
+
+local function frame(a1, a2) -- Line: 115; upvalues: u25 (val); types: a1: string, a2: number
+    local v1
+    local v2 = u25[a1]
+    local v3 = 1
+
+    while v3 < #v2 - 1 do
+        if not (v2[v3 + 1][1] <= a2) then
+            break
+        end
+
+        v3 = v3 + 1
+    end
+
+    local v4 = v2[v3]
+    local v5 = v2[v3 + 1]
+    local v6 = math.clamp((a2 - v4[1]) / (v5[1] - v4[1]), 0, 1)
+    v3 = v6 * v6 * (3 - v6 * 2)
+    v2 = {}
+    local v7 = v4[2]
+    local v8 = v5[2]
+    v2[1] = a2
+    v2[2] = v7:Lerp(v8, v3)
+
+    for i = 3, 9 do
+        v8 = v4[i] or (if i ~= 8 then 0 else 0.8)
+        v1 = v5[i] or (if i ~= 8 then 0 else 0.8)
+        v2[i] = v8 + (v1 - v8) * v3
+    end
+
+    return v2
+end
+
+local function strike(a1, a2, a3) -- Line: 129; upvalues: frame (val), pointArm (val); types: a2: string, a3: number
+    local r = a1.r
+    local gunPts = r.gunPts
+
+    if gunPts and r.grip and r.rs and r.ls then
+        local v1 = frame(a2, a3)
+        local v2 = (CFrame.new(v1[2])) * CFrame.Angles(0, v1[4], 0)
+            * CFrame.Angles(v1[3] + r.aimPitch * (1 - math.sin(3.141592653589793 * a3)), 0, 0)
+            * CFrame.new(-gunPts.butt)
+        local v3 = pointArm(r.rs, v2 * gunPts.grip)
+        r.grip.Transform = (r.grip.C0:Inverse()) * v3:Inverse() * v2 * r.grip.C1
+
+        pointArm(r.ls, v2 * gunPts.grip:Lerp(gunPts.fore, v1[8]) - Vector3.new(0, v1[9], 0))
+
+        if r.root6 then
+            r.root6.Transform = r.root6.Transform * CFrame.Angles(v1[6], v1[5], 0)
+        end
+
+        a1.drop = v1[7]
+    end
+end
+
+function v1.Pose(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 144
+    -- upvalues: SoldierPose (val), strike (val)
+    -- types: a2: vector, a3: number, a4: vector?, a5: number, a6: number, a7: table
+    local v1 = a1.feet or a2
+    local Magnitude = Vector3.new(a2.X - v1.X, 0, a2.Z - v1.Z).Magnitude
+    a1.feet = a2
+    local r = a1.r
+    r.leanDone = nil
+    local blend = r.blend
+    r.blend = blend
+        + ((math.clamp((if not (a6 > 0.0001) then 0 else Magnitude / a6) / 9, 0, 1))
+            - r.blend)
+            * math.min(1, a6 * 8)
+    r.phase = r.phase + Magnitude * 1.1
+
+    if a4 then
+        local v2 = a4 - (a2 + Vector3.new(0, a1.h + 1.4, 0))
+        r.aimPitch = math.clamp(math.atan2(v2.Y, (Vector3.new(v2.X, 0, v2.Z)).Magnitude), -0.9, 0.85)
+    end
+
+    a1.root.CFrame = (CFrame.new(a2 + Vector3.new(0, a1.h, 0)))
+        * CFrame.Angles(0, a3, 0)
+    SoldierPose.Apply(r, a6, a5)
+
+    a1.drop = 0
+
+    for i, j in a7 do
+        if j[1] <= a5 and a5 < j[1] + j[3] then
+            strike(a1, j[2], (a5 - j[1]) / j[3])
+        end
+    end
+
+    if 0 < a1.drop then
+        local root_2 = a1.root
+        root_2.CFrame = root_2.CFrame - Vector3.new(0, a1.drop, 0)
+    end
+end
+
+function v1.Ready(a1, a2) -- Line: 165; types: a2: number
+    a1.r.lastShot = math.max(a1.r.lastShot, a2 - 1.2)
+end
+
+function v1.Kick(a1, a2) -- Line: 166; types: a2: number
+    local r = a1.r
+    local r_2 = a1.r
+    r.lastShot = a2
+    r_2.recoil = 1
+end
+
+function v1.Muzzle(a1) -- Line: 167
+    if a1.muzzle and a1.muzzle.Parent then
+        return a1.muzzle.WorldPosition
+    end
+
+    return (a1.root.CFrame * CFrame.new(0.4, 1.2, -2.6)).Position
+end
+
+function v1.Torso(a1) -- Line: 171
+    return a1.torso.Position
+end
+
+function v1.Hide(a1) -- Line: 173; types: a1: table
+    local v1 = {ltm = {}, gui = {}}
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in a1, v2, v3 do
+        for k, n in j:GetDescendants() do
+            if n:IsA("BasePart") or n:IsA("Decal") then
+                v1.ltm[n] = n.LocalTransparencyModifier
+                n.LocalTransparencyModifier = 1
+            elseif n:IsA("BillboardGui") and n.Enabled then
+                v1.gui[n] = true
+                n.Enabled = false
+            end
+        end
+    end
+
+    return v1
+end
+
+function v1.Unhide(a1) -- Line: 189
+    for i, j in a1.ltm do
+        if i.Parent then
+            i.LocalTransparencyModifier = j
+        end
+    end
+
+    for k in a1.gui do
+        if k.Parent then
+            k.Enabled = true
+        end
+    end
+end
+
+return v1

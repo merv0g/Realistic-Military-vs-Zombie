@@ -1,0 +1,133 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut
+-- Decompile time: 3.29 ms
+
+local UI = require(script.Parent:WaitForChild("UI"))
+local C = require(script:WaitForChild("Art")).C
+
+return {
+    Build = function(a1, a2) -- Line: 15; upvalues: UI (val), C (val); types: a1: userdata
+        local u2 = {region = "US", zones = {}, division = a2.loadout.detachment}
+        local v1 = {}
+        local TextButton = Instance.new("TextButton")
+        TextButton.Name = "MoveOutButton"
+        TextButton.AnchorPoint = Vector2.new(0.5, 0)
+        TextButton.Position = UDim2.new(0.5, 0, 0, 64)
+        TextButton.Size = UDim2.fromOffset(300, 64)
+        TextButton.BackgroundColor3 = Color3.new(1, 1, 1)
+        TextButton.Text = ""
+        local TextLabel = Instance.new("TextLabel")
+        local v2 = UDim2.fromScale(1, 1)
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.Size = v2
+        TextLabel.Text = "MOVE OUT"
+        local v3 = Color3.new(1, 1, 1)
+        local GothamBlack = Enum.Font.GothamBlack
+        TextLabel.TextColor3 = v3
+        TextLabel.Font = GothamBlack
+        TextLabel.TextSize = 30
+        TextLabel.Parent = TextButton
+        TextButton.AutoButtonColor = true
+        TextButton.Visible = false
+        TextButton.Parent = a1
+
+        UI.Corner(TextButton, 8)
+
+        local UIGradient = Instance.new("UIGradient")
+        UIGradient.Rotation = 90
+        UIGradient.Color = ColorSequence.new(Color3.fromRGB(26, 79, 168), Color3.fromRGB(15, 47, 107))
+        UIGradient.Parent = TextButton
+        local UIStroke = Instance.new("UIStroke")
+        UIStroke.Color = C.Blue
+        UIStroke.Thickness = 2
+        UIStroke.Parent = TextButton
+        local u89 = UI.Frame(a1, "MoveOutFlow", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 0)
+        u89.Visible = false
+
+        ;(u89:GetPropertyChangedSignal("Visible")):Connect(function() -- Line: 46; upvalues: u89 (val), UI (upval)
+            if not u89.Visible then
+                UI.Track("Set", "map", nil)
+            end
+        end)
+
+        local Y = game:GetService("GuiService"):GetGuiInset().Y
+        UI.Frame(u89, "TopFill", UDim2.new(1, 0, 0, Y), UDim2.fromOffset(0, -Y), C.BG, 0)
+
+        u89.Active = true
+        local u127 = {}
+        local u128 = {}
+
+        function u128.go(a1)
+            -- Line: 53
+            -- upvalues: a2 (val), u2 (val), u128 (val), u127 (val), UI (upval)
+            -- types: a1: string
+            local v1, v2
+
+            if a1 == "Stockpile" and a2.aboardPicks then
+                a2.loadout.detachment = "USMCStrike"
+                a2.loadout.picks = a2.aboardPicks()
+                local sea = u2.sea or {}
+                v1 = nil
+                v2 = nil
+
+                for i, j in sea, v1, v2 do
+                    for k = 1, j do
+                        table.insert(
+                            a2.loadout.picks,
+                            {Id = i}
+                        )
+                    end
+                end
+
+                return u128.deploy()
+            end
+
+            v1 = nil
+            v2 = nil
+            local v3 = a1
+
+            for n, m in u127, v1, v2 do
+                m.frame.Visible = n == v3
+            end
+
+            UI.Track("Set", "map", "Map_" .. v3)
+
+            if u127[v3].Open then
+                u127[v3].Open()
+            end
+        end
+
+        function u128.home() -- Line: 66; upvalues: u89 (val), a2 (val)
+            u89.Visible = false
+            a2.close()
+        end
+
+        function u128.deploy() -- Line: 70; upvalues: u2 (val), a2 (val)
+            if not u2.zone then
+                return a2.toast("Pick a landing zone first")
+            end
+
+            a2.launchZone(u2.zone)
+        end
+
+        for i, j in {"WorldMap", "Landing", "SeaForces", "Stockpile", "CampStart", "CampEnd"} do
+            u127[j] = (require(script:WaitForChild(j)).Build(u89, u2, u128, a2))
+            u127[j].frame.Visible = false
+        end
+
+        function v1.Open() -- Line: 81; upvalues: u89 (val), u2 (val), u128 (val)
+            u89.Visible = true
+            u2.region = "US"
+            u2.zone = nil
+
+            u128.go(require(script:WaitForChild("Campaign")).Entry())
+        end
+
+        function v1.Close() -- Line: 87; upvalues: u89 (val)
+            u89.Visible = false
+        end
+
+        v1.Button = TextButton
+
+        return v1
+    end,
+}

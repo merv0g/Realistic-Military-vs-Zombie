@@ -1,0 +1,221 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.AgentMute
+-- Decompile time: 5.71 ms
+
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local Players = game:GetService("Players")
+local v1 = {}
+local u16 = false
+local u17 = nil
+local u21 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local u25 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+
+local function silence(a1) -- Line: 18; upvalues: u16 (ref), u21 (val), u25 (val); types: a1: userdata
+    if not u16 then
+        return
+    end
+
+    if not a1:IsA("Sound") and not a1:IsA("SoundGroup") then
+        return
+    end
+
+    if a1.Volume ~= 0 then
+        u21[a1] = a1.Volume
+        a1.Volume = 0
+    end
+
+    if not u25[a1] then
+        u25[a1] = true
+        ;(a1:GetPropertyChangedSignal("Volume")):Connect(function()
+            -- Line: 26
+            -- upvalues: u16 (upval), a1 (val), u21 (upval)
+            if u16 and a1.Volume ~= 0 then
+                u21[a1] = a1.Volume
+                a1.Volume = 0
+            end
+        end)
+    end
+end
+
+local function restore() -- Line: 35; upvalues: u21 (val)
+    for i, j in u21 do
+        if i.Parent then
+            i.Volume = j
+        end
+    end
+
+    table.clear(u21)
+end
+
+local function master(a1) -- Line: 42; upvalues: u17 (ref); types: a1: number?
+    pcall(function() -- Line: 43; upvalues: a1 (val), u17 (upval)
+        local UserGameSettings = UserSettings():GetService("UserGameSettings")
+
+        if a1 ~= nil then
+            UserGameSettings.MasterVolume = a1
+            return
+        end
+
+        u17 = UserGameSettings.MasterVolume
+        UserGameSettings.MasterVolume = 0
+    end)
+end
+
+local function on()
+    -- Line: 54
+    -- upvalues: u16 (ref), u17 (ref), silence (val), u25 (val), SoundService (val), Players (val)
+    u16 = true
+    local u1 = nil
+
+    pcall(function() -- Line: 43; upvalues: u1 (val), u17 (upval)
+        local UserGameSettings = UserSettings():GetService("UserGameSettings")
+
+        if u1 ~= nil then
+            UserGameSettings.MasterVolume = u1
+            return
+        end
+
+        u17 = UserGameSettings.MasterVolume
+        UserGameSettings.MasterVolume = 0
+    end)
+
+    local function hook(a1) -- Line: 57; upvalues: silence (upval), u25 (upval); types: a1: userdata
+        for i, j in a1:GetDescendants() do
+            silence(j)
+        end
+
+        if not u25[a1] then
+            u25[a1] = true
+            a1.DescendantAdded:Connect(silence)
+        end
+    end
+
+    local v1 = {}
+    local _workspace = workspace
+    local PlayerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+    v1[1] = SoundService
+    v1[2] = _workspace
+    v1[3] = PlayerGui
+    v1[4] = ReplicatedStorage
+    v1[5] = game:GetService("Lighting")
+
+    for i, j in v1 do
+        hook(j)
+    end
+
+    workspace:SetAttribute("AgentMuteActive", true)
+end
+
+function v1.Init() -- Line: 70; upvalues: RunService (val), on (val), u16 (ref), u21 (val), u17 (ref), silence (val)
+    if not RunService:IsStudio() then
+        return
+    end
+
+    local function active() -- Line: 72
+        local Attribute = workspace:GetAttribute("AgentMuteUntil")
+        local v1 = false
+
+        if typeof(Attribute) == "number" then
+            v1 = os.time() < Attribute
+        end
+
+        return v1
+    end
+
+    local Attribute = workspace:GetAttribute("AgentMuteUntil")
+    local v1 = false
+
+    if typeof(Attribute) == "number" then
+        v1 = os.time() < Attribute
+    end
+
+    if v1 then
+        task.spawn(on)
+    end
+
+    task.spawn(function() -- Line: 77; upvalues: u16 (upval), u21 (upval), u17 (upval), on (upval), silence (upval)
+        local Attribute, Attribute_2, v1
+        local v2 = 0
+
+        while true do
+            task.wait(1)
+
+            v2 = v2 + 1
+
+            if u16 then
+                Attribute = workspace:GetAttribute("AgentMuteUntil")
+                v1 = false
+
+                if typeof(Attribute) == "number" then
+                    v1 = os.time() < Attribute
+                end
+
+                if not v1 then
+                    u16 = false
+
+                    for i, j in u21 do
+                        if i.Parent then
+                            i.Volume = j
+                        end
+                    end
+
+                    table.clear(u21)
+
+                    if u17 then
+                        local u36 = u17
+                        pcall(function() -- Line: 43; upvalues: u36 (val), u17 (upval)
+                            local UserGameSettings = UserSettings():GetService("UserGameSettings")
+
+                            if u36 ~= nil then
+                                UserGameSettings.MasterVolume = u36
+                                return
+                            end
+
+                            u17 = UserGameSettings.MasterVolume
+                            UserGameSettings.MasterVolume = 0
+                        end)
+                    end
+
+                    workspace:SetAttribute("AgentMuteActive", false)
+                elseif not u16 then
+                    Attribute_2 = workspace:GetAttribute("AgentMuteUntil")
+                    v1 = false
+
+                    if typeof(Attribute_2) == "number" then
+                        v1 = os.time() < Attribute_2
+                    end
+
+                    if v1 then
+                        task.spawn(on)
+                    end
+                end
+            elseif not u16 then
+                Attribute_2 = workspace:GetAttribute("AgentMuteUntil")
+                v1 = false
+
+                if typeof(Attribute_2) == "number" then
+                    v1 = os.time() < Attribute_2
+                end
+
+                if v1 then
+                    task.spawn(on)
+                end
+            end
+
+            if u16 and v2 % 8 == 0 then
+                for k, n in game:GetDescendants() do
+                    silence(n)
+                end
+            end
+        end
+    end)
+end
+
+return v1

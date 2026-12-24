@@ -1,0 +1,265 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.B2Offer
+-- Decompile time: 5.84 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+return {
+    Init = function() -- Line: 14; upvalues: Players (val), ReplicatedStorage (val), TweenService (val)
+        local LocalPlayer = Players.LocalPlayer
+        local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+        local StoreRequest = Remotes:WaitForChild("StoreRequest")
+        local MonetizationConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("MonetizationConfig"))
+        local Price = 79
+
+        for i, j in MonetizationConfig.Products do
+            if j.Key == "Moab" then
+                Price = j.Price
+            end
+        end
+
+        local u37 = nil
+        local u38 = 0
+
+        local function u39() -- Line: 23
+        end
+
+        local function hide() -- Line: 24; upvalues: u38 (ref), u37 (ref)
+            u38 = 0
+
+            if u37 then
+                u37.Visible = false
+            end
+        end
+
+        local function busy() -- Line: 25; upvalues: LocalPlayer (val)
+            local Enabled
+            local success, err = pcall(function() -- Line: 26
+                local CinematicController = script.Parent:WaitForChild("CinematicController")
+                return require(CinematicController).IsPlaying()
+                    or require(CinematicController:WaitForChild("CinematicGate")).Active()
+            end)
+            local LoadingScreen = LocalPlayer.PlayerGui:FindFirstChild("LoadingScreen")
+
+            if not success then
+                Enabled = false
+
+                if LoadingScreen ~= nil then
+                    Enabled = LoadingScreen.Enabled
+                end
+            else
+                Enabled = true
+
+                if err ~= true then
+                    Enabled = false
+
+                    if LoadingScreen ~= nil then
+                        Enabled = LoadingScreen.Enabled
+                    end
+                end
+            end
+
+            return Enabled
+        end
+
+        local function build()
+            -- Line: 33
+            -- upvalues: u37 (ref), LocalPlayer (val), u39 (ref), Price (ref), TweenService (upval), StoreRequest (val)
+            -- upvalues: u38 (ref)
+            if u37 and u37.Parent then
+                return u37
+            end
+
+            local AirSupportRail = LocalPlayer.PlayerGui:FindFirstChild("AirSupportRail", true)
+            local TextButton = Instance.new("TextButton")
+            local ScreenGui = Instance.new("ScreenGui")
+            ScreenGui.Name = "B2OfferGui"
+            ScreenGui.ResetOnSpawn = false
+            ScreenGui.DisplayOrder = 41
+            local v1 = AirSupportRail and AirSupportRail:FindFirstAncestorOfClass("ScreenGui")
+            ScreenGui.IgnoreGuiInset = if not v1 then false else v1.IgnoreGuiInset
+            ScreenGui.Parent = LocalPlayer.PlayerGui
+            local v2 = Vector2.new(1, 0)
+            local v3 = UDim2.fromOffset(math.max(200, if not AirSupportRail then 0 else AirSupportRail.AbsoluteSize.X), 34)
+            TextButton.Name = "B2OfferButton"
+            TextButton.AnchorPoint = v2
+            TextButton.Size = v3
+            TextButton.Visible = false
+
+            function u39()
+                -- Line: 44
+                -- upvalues: ScreenGui (val), AirSupportRail (val), LocalPlayer (upval), TextButton (val)
+                local v1 = ScreenGui.AbsoluteSize.X - 12
+                local v2 = 214
+
+                if AirSupportRail then
+                    v1 = AirSupportRail.AbsolutePosition.X + AirSupportRail.AbsoluteSize.X
+                    local Y = AirSupportRail.AbsolutePosition.Y
+                    v2 = Y
+                        + (if not AirSupportRail.Visible then
+                            0
+                        else
+                            AirSupportRail.AbsoluteSize.Y + 6)
+                end
+
+                local MissionStore = LocalPlayer.PlayerGui:FindFirstChild("MissionStore")
+                local StoreBar = MissionStore and MissionStore:FindFirstChild("StoreBar")
+
+                if StoreBar
+                    and StoreBar.Visible
+                    and v2 < StoreBar.AbsolutePosition.Y + StoreBar.AbsoluteSize.Y
+                    and StoreBar.AbsolutePosition.Y < v2 + 34 then
+                    v1 = StoreBar.AbsolutePosition.X - 8
+                end
+
+                TextButton.Position = UDim2.fromOffset(v1, v2)
+            end
+
+            if AirSupportRail then
+                (AirSupportRail:GetPropertyChangedSignal("Visible")):Connect(u39)
+                ;(AirSupportRail:GetPropertyChangedSignal("AbsoluteSize")):Connect(u39)
+            end
+
+            local v4 = ("B-2 STRIKE - %d R$"):format(Price)
+            local GothamBlack = Enum.Font.GothamBlack
+            TextButton.Text = v4
+            TextButton.Font = GothamBlack
+            TextButton.TextSize = 15
+            v4 = Color3.fromRGB(214, 162, 64)
+            v2 = Color3.fromRGB(20, 16, 8)
+            TextButton.BackgroundColor3 = v4
+            TextButton.TextColor3 = v2
+            TextButton.BorderSizePixel = 0
+            TextButton.AutoButtonColor = true
+            local UICorner = Instance.new("UICorner")
+            UICorner.CornerRadius = UDim.new(0, 6)
+            UICorner.Parent = TextButton
+            local UIStroke = Instance.new("UIStroke")
+            local Border = Enum.ApplyStrokeMode.Border
+            v2 = Color3.fromRGB(255, 230, 160)
+            UIStroke.ApplyStrokeMode = Border
+            UIStroke.Color = v2
+            UIStroke.Thickness = 2
+            UIStroke.Parent = TextButton
+
+            TweenService:Create(
+                UIStroke,
+                TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+                {Transparency = 0.8}
+            ):Play()
+
+            TextButton.Activated:Connect(function()
+                -- Line: 57
+                -- upvalues: StoreRequest (upval), u38 (upval), u37 (upval)
+                StoreRequest:FireServer("Buy", "Moab", "B2Offer")
+
+                u38 = 0
+
+                if u37 then
+                    u37.Visible = false
+                end
+            end)
+
+            TextButton.Parent = ScreenGui
+            u37 = TextButton
+
+            return TextButton
+        end
+
+        task.spawn(function()
+            -- Line: 65
+            -- upvalues: Remotes (val), build (val), u38 (ref), u39 (ref), LocalPlayer (val)
+            local OfferEvent = Remotes:WaitForChild("OfferEvent", 60)
+
+            if not OfferEvent then
+                return
+            end
+
+            OfferEvent.OnClientEvent:Connect(function(a1, a2)
+                -- Line: 68
+                -- upvalues: build (upval), u38 (upval), u39 (upval), LocalPlayer (upval)
+                if a1 ~= "B2" then
+                    return
+                end
+
+                local u3 = build()
+
+                if not u3 then
+                    return
+                end
+
+                local v1 = tonumber(a2) or 20
+                local v2 = u38
+                local v3 = os.clock() < v2
+                u38 = os.clock() + v1
+
+                if v3 then
+                    return
+                end
+
+                task.spawn(function() -- Line: 76; upvalues: u38 (upval), u39 (upval), u3 (val), LocalPlayer (upval)
+                    local Enabled, LoadingScreen, err, success
+
+                    while os.clock() < u38 do
+                        u39()
+
+                        success, err = pcall(function() -- Line: 26
+                            local CinematicController = script.Parent:WaitForChild("CinematicController")
+                            return require(CinematicController).IsPlaying()
+                                or require(CinematicController:WaitForChild("CinematicGate")).Active()
+                        end)
+                        LoadingScreen = LocalPlayer.PlayerGui:FindFirstChild("LoadingScreen")
+
+                        if not success then
+                            Enabled = false
+
+                            if LoadingScreen ~= nil then
+                                Enabled = LoadingScreen.Enabled
+                            end
+                        else
+                            Enabled = true
+
+                            if err ~= true then
+                                Enabled = false
+
+                                if LoadingScreen ~= nil then
+                                    Enabled = LoadingScreen.Enabled
+                                end
+                            end
+                        end
+
+                        u3.Visible = not Enabled
+                        task.wait(0.25)
+                    end
+
+                    u3.Visible = false
+                end)
+            end)
+        end)
+
+        ;(LocalPlayer:GetAttributeChangedSignal("MoabCredits")):Connect(function()
+            -- Line: 85
+            -- upvalues: LocalPlayer (val), u38 (ref), u37 (ref)
+            if 0 < (LocalPlayer:GetAttribute("MoabCredits") or 0) then
+                u38 = 0
+
+                if u37 then
+                    u37.Visible = false
+                end
+            end
+        end)
+
+        ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(function()
+            -- Line: 86
+            -- upvalues: LocalPlayer (val), u38 (ref), u37 (ref)
+            if LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+                u38 = 0
+
+                if u37 then
+                    u37.Visible = false
+                end
+            end
+        end)
+    end,
+}

@@ -1,0 +1,229 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.Barracks.Stats
+-- Decompile time: 6.13 ms
+
+local GameConfig = ((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")
+local u15 = require(GameConfig)
+local RosterConfig = require(GameConfig:WaitForChild("RosterConfig"))
+local InfantryVariants = require(GameConfig:WaitForChild("InfantryVariants"))
+local u28 = {}
+
+local function weapon(a1) -- Line: 14; upvalues: u15 (val); types: a1: string
+    if a1 == "Radioman" then
+        return "M4A1 + PRC-117G radio"
+    end
+
+    if a1 == "MortarTeam" then
+        return "M252 81mm mortar"
+    end
+
+    if a1 == "HMGTeam" then
+        return "M2A1 .50 cal on M3 tripod"
+    end
+
+    if a1 == "ThermoGunner" then
+        return "M4A1 + SMAW-NE thermobaric"
+    end
+
+    local v1 = u15.Units[a1]
+    local DisplayName = v1 and v1.DisplayName or a1
+
+    return DisplayName:match("%((.-)%)") or DisplayName
+end
+
+local function role(a1, a2) -- Line: 22; types: a1: string
+    if a1 == "Radioman" then
+        return "RADIOMAN"
+    end
+
+    if a2.Delta then
+        return "DELTA OPERATOR"
+    end
+
+    if a1 == "HeavyGunner" then
+        return "AUTOMATIC RIFLEMAN"
+    end
+
+    if a1 == "MortarTeam" then
+        return "MORTAR CREW"
+    end
+
+    if a1 == "HMGTeam" then
+        return "HMG CREW"
+    end
+
+    if a1 == "ThermoGunner" then
+        return "ASSAULTMAN"
+    end
+
+    if a2.Order == 0 then
+        return "CONSCRIPT"
+    end
+
+    return "RIFLEMAN"
+end
+
+local function line(a1, a2, a3) -- Line: 30; upvalues: u15 (val); types: a1: string
+    local v1 = u15.Units[a1]
+
+    if not v1 then
+        return ""
+    end
+
+    local Fire = a3 and a3.Fire or 1
+    local HP_2 = a3 and a3.HP or 1
+    local v2 = if not (v1.FireRate < 1) then
+        ("1 rd / %.1f s"):format(v1.FireRate / Fire)
+    else
+        ("%d rpm"):format((math.floor(60 / v1.FireRate * Fire + 0.5)))
+
+    return ("%d dmg  ·  %s  ·  %d range  ·  %d hp"):format(math.floor(v1.Damage * (a2.Damage or 1) + 0.5), v2, v1.Range, (math.floor(v1.MaxHealth * (a2.HP or 1) * HP_2 + 0.5)))
+end
+
+function u28.Members(a1, a2)
+    -- Line: 38
+    -- upvalues: RosterConfig (val), InfantryVariants (val)
+    -- types: a1: string, a2: number
+    local Unit
+    local v1 = RosterConfig.Types[a1]
+    local v2 = {}
+
+    if not v1 then
+        return v2
+    end
+
+    for i = 1, a2 do
+        Unit = if not InfantryVariants.Of(v1) then
+            if i < 2 then
+                v1.Unit
+            else
+                if not (i <= 1 + (v1.Radio or 0)) then v1.Unit else "Radioman"
+        else
+            InfantryVariants.Key(v1, i)
+        v2[i] = Unit
+    end
+
+    return v2
+end
+
+function u28.Roles(a1, a2, a3)
+    -- Line: 48
+    -- upvalues: RosterConfig (val), InfantryVariants (val), line (val), u28 (val), u15 (val)
+    -- types: a1: string, a2: number
+    local v1 = RosterConfig.Types[a1]
+
+    if v1 and not (a2 <= 0) then
+        local DisplayName, v2, v3, v4, v5, v6, v7, v8
+
+        if InfantryVariants.Of(v1) then
+            local Name, Weapon, v9
+            v6 = {}
+            v7 = {}
+
+            for m = 1, a2 do
+                v8 = InfantryVariants.Role(v1, m)
+
+                if not v6[v8] then
+                    v6[v8] = 0
+                    table.insert(v7, v8)
+                end
+
+                v6[v8] = v6[v8] + 1
+            end
+
+            for i5, i6 in v7 do
+                v9 = v6[i6]
+                Name = i6.Name
+                Weapon = i6.Weapon
+                v2 = line(
+                    i6.Template,
+                    {Damage = (v1.Damage or 1) * (i6.Dmg or 1), HP = v1.HP},
+                    a3
+                )
+                v7[i5] = (("<b>%dx %s</b>   <font color=\"#E8A02C\">%s</font>\n%s"):format(v9, Name, Weapon, v2))
+            end
+
+            return table.concat(v7, "\n")
+        end
+
+        v6 = {}
+        v7 = {}
+
+        for i, j in u28.Members(a1, a2) do
+            if not v6[j] then
+                table.insert(v7, j)
+            end
+
+            v6[j] = (v6[j] or 0) + 1
+        end
+
+        local v10 = {}
+        local v11 = nil
+        v8 = nil
+
+        for k, n in v7, v11, v8 do
+            v2 = v6[n]
+            v3 = if n ~= "Radioman" then
+                if not v1.Delta then
+                    if n ~= "HeavyGunner" then
+                        if n ~= "MortarTeam" then
+                            if n ~= "HMGTeam" then
+                                if n ~= "ThermoGunner" then
+                                    if v1.Order ~= 0 then "RIFLEMAN" else "CONSCRIPT"
+                                else
+                                    "ASSAULTMAN"
+                            else
+                                "HMG CREW"
+                        else
+                            "MORTAR CREW"
+                    else
+                        "AUTOMATIC RIFLEMAN"
+                else
+                    "DELTA OPERATOR"
+            else
+                "RADIOMAN"
+
+            if n == "Radioman" then
+                v4 = "M4A1 + PRC-117G radio"
+            elseif n == "MortarTeam" then
+                v4 = "M252 81mm mortar"
+            elseif n == "HMGTeam" then
+                v4 = "M2A1 .50 cal on M3 tripod"
+            elseif n ~= "ThermoGunner" then
+                v5 = u15.Units[n]
+                DisplayName = v5 and v5.DisplayName or n
+                v4 = DisplayName:match("%((.-)%)") or DisplayName
+            else
+                v4 = "M4A1 + SMAW-NE thermobaric"
+            end
+
+            table.insert(v10, (("<b>%dx %s</b>   <font color=\"#E8A02C\">%s</font>\n%s"):format(v2, v3, v4, (line(n, v1, a3)))))
+        end
+
+        return table.concat(v10, "\n\n")
+    end
+
+    return ""
+end
+
+function u28.Mods(a1) -- Line: 69; upvalues: RosterConfig (val), InfantryVariants (val); types: a1: string
+    local v1 = RosterConfig.Types[a1]
+    local v2 = {}
+
+    if v1 and v1.Damage and v1.Damage ~= 1 then
+        table.insert(v2, (("%d%% damage"):format((math.floor(v1.Damage * 100 + 0.5)))))
+    end
+
+    if v1 and v1.HP and v1.HP ~= 1 then
+        table.insert(v2, (("%d%% health"):format((math.floor(v1.HP * 100 + 0.5)))))
+    end
+
+    local v3 = InfantryVariants.Of(v1)
+
+    if v3 and InfantryVariants.Doctrines[v3.Doctrine] then
+        table.insert(v2, InfantryVariants.Doctrines[v3.Doctrine].Text)
+    end
+
+    return table.concat(v2, "  ·  ")
+end
+
+return u28

@@ -1,0 +1,15 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.DustConfig
+-- Decompile time: 0.21 ms
+
+return {
+    Enabled = true,
+    DpsPct = 3,
+    FloorPct = 25,
+    Pad = 60,
+    Ceiling = 130,
+    Duration = 14,
+    Tick = 0.5,
+    HintText = "DUST INGESTION - ENGINE DAMAGE",
+    HintRepeat = 0,
+    Kinds = {AH1Z = true, AH64E = true, AH6 = true, DAP = true},
+}

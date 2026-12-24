@@ -1,0 +1,342 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.StoryCodex
+-- Decompile time: 9.32 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local StoryConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("StoryConfig"))
+local Ids = (require((ReplicatedStorage.Modules.GameConfig:WaitForChild("CampaignRules")))).Intel.Ids
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+
+function v1.Init()
+    -- Line: 19
+    -- upvalues: LocalPlayer (val), StoryConfig (val), Ids (val), HttpService (val), TweenService (val)
+    local paint
+    local UI = require((script.Parent:WaitForChild("WarRoomClient")):WaitForChild("UI"))
+    local C = UI.C
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "StoryCodex"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 6
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    local u40 = UI.Button(ScreenGui, "INTEL FILES", UDim2.fromOffset(196, 40), UDim2.new(0, 16, 1, -16), C.Btn, 13)
+    local v1 = Vector2.new(0, 1)
+    u40.Name = "Open"
+    u40.AnchorPoint = v1
+    u40.Visible = false
+    local u64 = UI.Label(u40, "NEW", UDim2.fromOffset(40, 16), UDim2.new(1, -44, 0, -8), 11, C.BG, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+    u64.BackgroundColor3 = C.Amber
+    u64.BackgroundTransparency = 0
+    u64.Visible = false
+
+    UI.Corner(u64, 4)
+
+    local u72 = nil
+    local v2, v3 = UI.Window(
+        ScreenGui,
+        "Codex",
+        "INTEL FILES",
+        C.Amber,
+        function() -- Line: 33; upvalues: u72 (ref)
+            u72.Visible = false
+        end
+    )
+    u72 = v2
+    local v4 = v3
+
+    UI.Track("Watch", u72, "IntelFiles")
+
+    local v5 = u72:FindFirstChildOfClass("UISizeConstraint")
+
+    if v5 then
+        v5.MaxSize = Vector2.new(820, 500)
+    end
+
+    local u117 = UI.Label(v4, "", UDim2.new(1, 0, 0, 18), UDim2.new(), 12, C.Amber, nil, Enum.Font.GothamBold)
+    local u130 = UI.Scroll(v4, UDim2.new(0.36, -8, 1, -26), UDim2.fromOffset(0, 26))
+    v3 = UI.Frame(v4, "Page", UDim2.new(0.64, 0, 1, -26), UDim2.new(0.36, 0, 0, 26), C.Panel, 0.1)
+
+    UI.Corner(v3, 6)
+
+    local u171 = UI.Label(v3, "", UDim2.new(1, -28, 0, 26), UDim2.fromOffset(14, 12), 17, C.Text, nil, Enum.Font.GothamBlack)
+    local u189 = UI.Label(v3, "", UDim2.new(1, -28, 0, 16), UDim2.fromOffset(14, 40), 12, C.Muted, nil, Enum.Font.GothamMedium)
+    local u207 = UI.Label(v3, "", UDim2.new(1, -28, 1, -76), UDim2.fromOffset(14, 66), 15, C.Text, nil, Enum.Font.Gotham)
+    local Top = Enum.TextYAlignment.Top
+    u207.TextWrapped = true
+    u207.TextYAlignment = Top
+    u171.TextWrapped = false
+    local u211 = nil
+    local u212 = 0
+    local u213 = nil
+
+    local function found(a1) -- Line: 50; upvalues: u211 (ref); types: a1: string
+        local v1 = false
+
+        if u211 ~= nil then
+            local find = table.find
+            local Ids = u211.Ids or {}
+            v1 = find(Ids, a1) ~= nil
+        end
+
+        return v1
+    end
+
+    local function show(a1)
+        -- Line: 52
+        -- upvalues: u213 (ref), u211 (ref), StoryConfig (upval), u171 (val), u189 (val), u207 (val)
+        -- types: a1: string?
+        u213 = a1
+
+        if a1 then
+            local v1 = false
+
+            if u211 ~= nil then
+                local find = table.find
+                local Ids = u211.Ids or {}
+                v1 = find(Ids, a1) ~= nil
+            end
+
+            if v1 then
+                v1 = StoryConfig.Docs[a1]
+                local Title = v1.Title
+                local v2 = "FROM: " .. (string.upper(v1.From))
+                u171.Text = Title
+                u189.Text = v2
+                u207.Text = string.gsub(v1.Body, "{GZ}", u211.GZ or "[LOCATION REDACTED]")
+
+                return
+            end
+        end
+
+        u171.Text = "[ REDACTED ]"
+        u189.Text = ""
+        u207.Text = "Not recovered yet. Liberate regions with high stars - major cities always hold a document."
+    end
+
+    function paint()
+        -- Line: 64
+        -- upvalues: u130 (val), u211 (ref), u117 (val), StoryConfig (upval), Ids (upval), UI (val), u213 (ref), C (val)
+        -- upvalues: show (val), paint (val)
+        local Button, Ids_3, Left, Text, Title, find, v1, v2
+
+        for i, j in u130:GetChildren() do
+            if j:IsA("GuiObject") then
+                j:Destroy()
+            end
+        end
+
+        if not u211 then
+            return
+        end
+
+        local Ids_2 = u211.Ids or {}
+        local v3 = #Ids_2
+        local v4 = string.upper(u211.Act or StoryConfig.Act)
+        local v5 = if not u211.GZ then
+            ("%d / %d TO LOCATE GROUND ZERO"):format(math.min(v3, u211.Need or 4), u211.Need or 4)
+        else
+            "GROUND ZERO: " .. string.upper(u211.GZ)
+        u117.Text = v4 .. "   //   " .. v5
+        local v6 = nil
+        v4 = nil
+
+        for k, n in Ids, v6, v4 do
+            v3 = false
+
+            if u211 ~= nil then
+                find = table.find
+                Ids_3 = u211.Ids or {}
+                v3 = find(Ids_3, n) ~= nil
+            end
+
+            v1 = StoryConfig.Docs[n]
+            Button = UI.Button
+            Title = if not v3 then "[ REDACTED ]" else if not v1 then "[ REDACTED ]" else v1.Title
+            v2 = Button(u130, ("%02d  %s"):format(k, Title), UDim2.new(1, -8, 0, 34), UDim2.new(), if n ~= u213 then if not v3 then C.Locked else C.Card else C.BtnHot, 12)
+            Left = Enum.TextXAlignment.Left
+            v2.Name = n
+            v2.LayoutOrder = k
+            v2.TextXAlignment = Left
+            Text = if not v3 then C.Grey else C.Text
+            v2.TextColor3 = Text
+            v1 = Instance.new("UIPadding")
+            v1.PaddingLeft = UDim.new(0, 10)
+            v1.Parent = v2
+
+            v2.Activated:Connect(function() -- Line: 79; upvalues: show (upval), n (val), paint (upval)
+                show(n)
+                paint()
+            end)
+        end
+
+        show(u213)
+    end
+
+    local u217 = nil
+
+    local function refresh()
+        -- Line: 85
+        -- upvalues: HttpService (upval), LocalPlayer (upval), u211 (ref), u40 (val), Ids (upval), u212 (ref), u64 (val)
+        -- upvalues: u213 (ref), u217 (ref), C (val), TweenService (upval), u72 (ref), paint (val)
+        local v1
+        local success, err = pcall(function() -- Line: 86; upvalues: HttpService (upval), LocalPlayer (upval)
+            return HttpService:JSONDecode((LocalPlayer:GetAttribute("StoryIntel")) or "")
+        end)
+        u211 = if not success then nil else if type(err) ~= "table" then nil else err
+
+        if not u211 then
+            v1 = 0
+        else
+            local Ids_2 = u211.Ids or {}
+            v1 = #Ids_2
+        end
+
+        u40.Text = ("INTEL FILES  %d / %d"):format(v1, #Ids)
+
+        if u211 and u212 < v1 and u212 >= 0 and LocalPlayer:GetAttribute("StoryIntelSeen") ~= v1 then
+            u64.Visible = v1 > 0
+            u213 = u211.Ids[v1]
+
+            if u217 then
+                u217:Cancel()
+            end
+
+            u40.BackgroundColor3 = C.BtnHot
+            u217 = TweenService:Create(
+                u40,
+                TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+                {BackgroundColor3 = C.Btn}
+            )
+
+            u217:Play()
+        end
+
+        if u72.Visible then
+            paint()
+        end
+    end
+
+    u40.Activated:Connect(function()
+        -- Line: 101
+        -- upvalues: u217 (ref), u40 (val), u64 (val), C (val), u212 (ref), u211 (ref), LocalPlayer (upval), u213 (ref)
+        -- upvalues: Ids (upval), u72 (ref), paint (val), UI (val)
+        local v1
+
+        if u217 then
+            u217:Cancel()
+
+            u217 = nil
+        end
+
+        u40.BackgroundColor3 = C.Btn
+        u64.Visible = false
+
+        if not u211 then
+            v1 = 0
+        else
+            local Ids_2 = u211.Ids or {}
+            v1 = #Ids_2
+        end
+
+        LocalPlayer:SetAttribute("StoryIntelSeen", v1)
+
+        u213 = u213
+            or (if not u211 then
+                Ids[1]
+            else
+                if not u211.Ids then
+                    Ids[1]
+                else
+                    if not u211.Ids[1] then Ids[1] else u211.Ids[#u211.Ids])
+        u72.Visible = not u72.Visible
+
+        if u72.Visible then
+            paint()
+            UI.Pop(u72)
+        end
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("StoryIntel")):Connect(function()
+        -- Line: 116
+        -- upvalues: refresh (val), LocalPlayer (upval), u40 (val), u211 (ref), u72 (ref)
+        refresh()
+
+        local Attribute = LocalPlayer:GetAttribute("HubState")
+        local v1 = false
+
+        if u211 ~= nil then
+            v1 = true
+
+            if Attribute ~= "WarRoom" then
+                v1 = Attribute == "Debrief"
+            end
+        end
+
+        u40.Visible = v1
+
+        if not u40.Visible then
+            u72.Visible = false
+        end
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(function()
+        -- Line: 111
+        -- upvalues: LocalPlayer (upval), u40 (val), u211 (ref), u72 (ref)
+        local Attribute = LocalPlayer:GetAttribute("HubState")
+        local v1 = false
+
+        if u211 ~= nil then
+            v1 = true
+
+            if Attribute ~= "WarRoom" then
+                v1 = Attribute == "Debrief"
+            end
+        end
+
+        u40.Visible = v1
+
+        if not u40.Visible then
+            u72.Visible = false
+        end
+    end)
+
+    refresh()
+
+    if not u211 then
+        u212 = 0
+    else
+        local Ids_2 = u211.Ids or {}
+        u212 = #Ids_2
+    end
+
+    u64.Visible = false
+
+    if u217 then
+        u217:Cancel()
+
+        u217 = nil
+        u40.BackgroundColor3 = C.Btn
+    end
+
+    local Attribute = LocalPlayer:GetAttribute("HubState")
+    local v6 = false
+
+    if u211 ~= nil then
+        v6 = true
+
+        if Attribute ~= "WarRoom" then
+            v6 = Attribute == "Debrief"
+        end
+    end
+
+    u40.Visible = v6
+
+    if not u40.Visible then
+        u72.Visible = false
+    end
+end
+
+return v1

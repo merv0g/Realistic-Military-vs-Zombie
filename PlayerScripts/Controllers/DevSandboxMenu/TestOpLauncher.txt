@@ -1,0 +1,713 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.DevSandboxMenu.TestOpLauncher
+-- Decompile time: 16.41 ms
+
+local v1, v2
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+local TestOpConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("TestOpConfig"))
+local u34 = Color3.fromRGB(14, 22, 34)
+local u40 = Color3.fromRGB(0, 212, 255)
+local u46 = Color3.fromRGB(228, 240, 250)
+local u52 = Color3.fromRGB(34, 52, 70)
+local u57 = Color3.fromRGB(30, 120, 160)
+local u62 = Color3.fromRGB(255, 196, 80)
+
+return {
+    Init = function(a1, a2)
+        -- Line: 17
+        -- upvalues: Players (val), ReplicatedStorage (val), u34 (val), u40 (val), u46 (val), u52 (val), u62 (val)
+        -- upvalues: TestOpConfig (val), u57 (val), HttpService (val)
+        local LocalPlayer = Players.LocalPlayer
+        local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+        local WarRoomRequest = Remotes:WaitForChild("WarRoomRequest")
+        local DevSandboxRequest = Remotes:WaitForChild("DevSandboxRequest")
+
+        local function make(a1, a2, a3) -- Line: 22; types: a1: string, a2: table, a3: userdata?
+            local v1 = Instance.new(a1)
+
+            for i, j in a2 do
+                v1[i] = j
+            end
+
+            v1.Parent = a3
+
+            return v1
+        end
+
+        local u22 = Instance.new("ScreenGui")
+
+        for i, j in {
+            Name = "TestOpLauncher",
+            ResetOnSpawn = false,
+            DisplayOrder = 160,
+            Enabled = false,
+            IgnoreGuiInset = true,
+        } do
+            u22[i] = j
+        end
+
+        u22.Parent = nil
+        local v1 = {
+            BackgroundTransparency = 0.05,
+            BorderSizePixel = 0,
+            Size = UDim2.fromOffset(620, 560),
+            Position = UDim2.fromScale(0.5, 0.5),
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            BackgroundColor3 = u34,
+        }
+        local v2 = Instance.new("Frame")
+
+        for k, n in v1 do
+            v2[k] = n
+        end
+
+        v2.Parent = u22
+        local UIStroke = Instance.new("UIStroke")
+
+        for m, i5 in {Transparency = 0.3, Color = u40} do
+            UIStroke[m] = i5
+        end
+
+        UIStroke.Parent = v2
+        v1 = {MaxSize = Vector2.new(620, 560)}
+        local UISizeConstraint = Instance.new("UISizeConstraint")
+
+        for i6, i7 in v1 do
+            UISizeConstraint[i6] = i7
+        end
+
+        UISizeConstraint.Parent = v2
+        v1 = {
+            Text = "TEST OPERATION  -  balance testing in a real mission",
+            TextSize = 15,
+            BackgroundTransparency = 1,
+            Font = Enum.Font.GothamBold,
+            TextColor3 = u40,
+            Size = UDim2.new(1, -50, 0, 30),
+            Position = UDim2.fromOffset(12, 4),
+            TextXAlignment = Enum.TextXAlignment.Left,
+        }
+        local TextLabel = Instance.new("TextLabel")
+
+        for i8, i9 in v1 do
+            TextLabel[i8] = i9
+        end
+
+        TextLabel.Parent = v2
+        local v3 = {
+            Text = "X",
+            TextSize = 14,
+            BorderSizePixel = 0,
+            Font = Enum.Font.GothamBold,
+            TextColor3 = u46,
+            BackgroundColor3 = u52,
+            Size = UDim2.fromOffset(30, 26),
+            Position = UDim2.new(1, -38, 0, 6),
+        }
+        v1 = Instance.new("TextButton")
+
+        for i10, i11 in v3 do
+            v1[i10] = i11
+        end
+
+        v1.Parent = v2
+        v1.Activated:Connect(function() -- Line: 37; upvalues: u22 (val)
+            u22.Enabled = false
+        end)
+
+        v3 = {
+            Text = "",
+            TextSize = 12,
+            BackgroundTransparency = 1,
+            Font = Enum.Font.GothamBold,
+            TextColor3 = Color3.fromRGB(120, 230, 140),
+            Size = UDim2.new(1, -24, 0, 18),
+            Position = UDim2.fromOffset(12, 32),
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+        }
+        local u189 = Instance.new("TextLabel")
+
+        for i12, i13 in v3 do
+            u189[i12] = i13
+        end
+
+        u189.Parent = v2
+        local v4 = {
+            BackgroundTransparency = 1,
+            BorderSizePixel = 0,
+            ScrollBarThickness = 6,
+            Size = UDim2.new(1, -16, 1, -112),
+            Position = UDim2.fromOffset(8, 52),
+            CanvasSize = UDim2.new(),
+            AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        }
+        local u219 = Instance.new("ScrollingFrame")
+
+        for i14, i15 in v4 do
+            u219[i14] = i15
+        end
+
+        u219.Parent = v2
+        local v5 = {
+            Text = "LAUNCH TEST OPERATION",
+            TextSize = 17,
+            BorderSizePixel = 0,
+            Font = Enum.Font.GothamBlack,
+            TextColor3 = Color3.fromRGB(20, 20, 20),
+            BackgroundColor3 = u62,
+            Size = UDim2.new(1, -24, 0, 44),
+            Position = UDim2.new(0, 12, 1, -54),
+        }
+        v4 = Instance.new("TextButton")
+
+        for i16, i17 in v5 do
+            v4[i16] = i17
+        end
+
+        v4.Parent = v2
+        local u268 = {Weather = "Default", Tier = 1, Preset = "Full", SameSeed = false}
+        u268.Op = TestOpConfig.Missions[1].Op
+        u268.Look = TestOpConfig.Missions[1].Looks[1]
+        local u278 = false
+        local u279 = {}
+        local u280 = ""
+        local u281 = nil
+        local u282 = 0
+
+        local function header(a1) -- Line: 52; upvalues: u282 (ref), u40 (upval), u219 (val); types: a1: string
+            u282 = u282 + 1
+            local v1 = {
+                TextSize = 12,
+                BackgroundTransparency = 1,
+                Text = a1,
+                Font = Enum.Font.GothamBold,
+                TextColor3 = u40,
+                LayoutOrder = u282,
+                Size = UDim2.new(1, 0, 0, 20),
+                TextXAlignment = Enum.TextXAlignment.Left,
+            }
+            local TextLabel = Instance.new("TextLabel")
+
+            for i, j in v1 do
+                TextLabel[i] = j
+            end
+
+            TextLabel.Parent = u219
+        end
+
+        local function chips(a1, a2, a3, a4)
+            -- Line: 58
+            -- upvalues: u282 (ref), u219 (val), u46 (upval), u57 (upval), u52 (upval), u40 (upval), u281 (ref)
+            -- types: a1: table, a2: function, a3: function, a4: number?
+            local UIStroke, v1, v2, v3
+            u282 = u282 + 1
+            local v4 = {
+                BackgroundTransparency = 1,
+                Size = UDim2.new(1, 0, 0, 0),
+                AutomaticSize = Enum.AutomaticSize.Y,
+                LayoutOrder = u282,
+            }
+            local v5 = Instance.new("Frame")
+
+            for i, j in v4 do
+                v5[i] = j
+            end
+
+            v5.Parent = u219
+            v4 = {
+                CellSize = UDim2.fromOffset(a4 or 140, 26),
+                CellPadding = UDim2.fromOffset(4, 4),
+                SortOrder = Enum.SortOrder.LayoutOrder,
+            }
+            local UIGridLayout = Instance.new("UIGridLayout")
+
+            for k, n in v4 do
+                UIGridLayout[k] = n
+            end
+
+            UIGridLayout.Parent = v5
+            local v6 = nil
+            local v7 = nil
+
+            for m, i5 in a1, v6, v7 do
+                v1 = a2(i5[1])
+                v3 = {
+                    TextSize = 11,
+                    TextWrapped = true,
+                    BorderSizePixel = 0,
+                    Text = tostring(i5[2]),
+                    Font = Enum.Font.GothamBold,
+                    TextColor3 = u46,
+                    BackgroundColor3 = if not v1 then u52 else u57,
+                    LayoutOrder = m,
+                }
+                v2 = Instance.new("TextButton")
+
+                for i6, i7 in v3 do
+                    v2[i6] = i7
+                end
+
+                v2.Parent = v5
+
+                if v1 then
+                    UIStroke = Instance.new("UIStroke")
+
+                    for i8, i9 in {Color = u40} do
+                        UIStroke[i8] = i9
+                    end
+
+                    UIStroke.Parent = v2
+                end
+
+                v2.Activated:Connect(function() -- Line: 67; upvalues: a3 (val), i5 (val), u281 (upval)
+                    a3(i5[1])
+                    u281()
+                end)
+            end
+        end
+
+        local function unitName(a1) -- Line: 70; upvalues: TestOpConfig (upval)
+            local v1 = TestOpConfig.Unit(a1)
+
+            if v1 then
+                return v1.Name
+            end
+
+            return "-"
+        end
+
+        local function unitPicker(a1, a2)
+            -- Line: 74
+            -- upvalues: TestOpConfig (upval), header (val), chips (val)
+            -- types: a1: function, a2: function
+            local Kind
+            local v1 = {}
+            local v2 = {}
+            local v3 = nil
+            local v4 = nil
+
+            for i, j in TestOpConfig.Units, v3, v4 do
+                Kind = TestOpConfig.KindNames[j.Kind] or j.Kind
+
+                if not v1[Kind] then
+                    v1[Kind] = {}
+                    table.insert(v2, Kind)
+                end
+
+                table.insert(
+                    v1[Kind],
+                    {j.Id, j.Name}
+                )
+            end
+
+            for k, n in v2 do
+                header("   " .. n)
+                chips(v1[n], v5, v6, 146)
+            end
+        end
+
+        function u281()
+            -- Line: 88
+            -- upvalues: u219 (val), u282 (ref), TestOpConfig (upval), u268 (val), header (val), chips (val), u278 (ref)
+            -- upvalues: unitPicker (val), u279 (ref), u280 (ref), u46 (upval), u52 (upval), WarRoomRequest (val)
+            -- upvalues: a2 (val), DevSandboxRequest (val)
+            local v1
+
+            for i, j in u219:GetChildren() do
+                if not j:IsA("UIListLayout") then
+                    j:Destroy()
+                end
+            end
+
+            u282 = 0
+            local v2 = TestOpConfig.Mission(u268.Op) or TestOpConfig.Missions[1]
+
+            header("MISSION")
+
+            local v3 = {}
+
+            for k, n in TestOpConfig.Missions do
+                table.insert(
+                    v3,
+                    {n.Op, n.Name}
+                )
+            end
+
+            chips(
+                v3,
+                function(a1) -- Line: 95; upvalues: u268 (upval)
+                    return a1 == u268.Op
+                end,
+                function(a1) -- Line: 95; upvalues: u268 (upval), TestOpConfig (upval)
+                    u268.Op = a1
+                    local v1 = TestOpConfig.Mission(a1)
+
+                    if v1 and not table.find(v1.Looks, u268.Look) then
+                        u268.Look = v1.Looks[1]
+                    end
+                end,
+                190
+            )
+
+            header("MAP LOOK")
+
+            v3 = {}
+            local v4 = nil
+            local v5 = nil
+
+            for m, i5 in v2.Looks, v4, v5 do
+                table.insert(
+                    v3,
+                    {
+                        i5,
+                        TestOpConfig.Looks[i5] and TestOpConfig.Looks[i5].Name or i5,
+                    }
+                )
+            end
+
+            chips(
+                v3,
+                function(a1) -- Line: 103; upvalues: u268 (upval)
+                    return a1 == u268.Look
+                end,
+                function(a1) -- Line: 103; upvalues: u268 (upval)
+                    u268.Look = a1
+                end
+            )
+
+            header("WEATHER")
+
+            v3 = {}
+
+            for i6, i7 in TestOpConfig.Weather do
+                table.insert(
+                    v3,
+                    {i7, TestOpConfig.WeatherNames[i7] or i7}
+                )
+            end
+
+            chips(
+                v3,
+                function(a1) -- Line: 107; upvalues: u268 (upval)
+                    return a1 == u268.Weather
+                end,
+                function(a1) -- Line: 107; upvalues: u268 (upval)
+                    u268.Weather = a1
+                end
+            )
+
+            header("ESCALATION TIER (horde strength)")
+
+            v3 = {}
+            local Tiers = TestOpConfig.Tiers
+
+            for i8 = 1, Tiers do
+                table.insert(
+                    v3,
+                    {i8, "TIER " .. i8}
+                )
+            end
+
+            chips(
+                v3,
+                function(a1) -- Line: 111; upvalues: u268 (upval)
+                    return a1 == u268.Tier
+                end,
+                function(a1) -- Line: 111; upvalues: u268 (upval)
+                    u268.Tier = a1
+                end,
+                100
+            )
+
+            header("MAP SEED")
+
+            chips(
+                {{false, "NEW MAP"}, {true, "SAME MAP AS LAST TEST"}},
+                function(a1) -- Line: 113; upvalues: u268 (upval)
+                    return a1 == u268.SameSeed
+                end,
+                function(a1) -- Line: 113; upvalues: u268 (upval)
+                    u268.SameSeed = a1
+                end,
+                190
+            )
+
+            header("LOADOUT (replaces your hangar + roster; everything researched)")
+
+            v3 = {}
+            v4 = nil
+            v5 = nil
+
+            for i9, i10 in TestOpConfig.Presets, v4, v5 do
+                table.insert(
+                    v3,
+                    {i10, TestOpConfig.PresetNames[i10]}
+                )
+            end
+
+            chips(
+                v3,
+                function(a1) -- Line: 117; upvalues: u268 (upval)
+                    return a1 == u268.Preset
+                end,
+                function(a1) -- Line: 117; upvalues: u268 (upval), u278 (upval)
+                    u268.Preset = a1
+                    u278 = false
+                end
+            )
+
+            if u268.Preset == "Full" then
+                header("   3 of every vehicle, 2 of every gun + helicopter + jet, every call-in, both escort ships, 5 squads")
+            elseif u268.Preset == "Focus" then
+                local A = u268.A
+                v3 = TestOpConfig.Unit(A)
+
+                header(("   TESTING: %s  (x3 + baseline: 2 rifle squads, 1 weapons squad, Humvee, HEMTT)"):format(if not v3 then "-" else v3.Name))
+
+                unitPicker(
+                    function(a1) -- Line: 122; upvalues: u268 (upval)
+                        u268.A = a1
+                    end,
+                    function(a1) -- Line: 122; upvalues: u268 (upval)
+                        return a1 == u268.A
+                    end
+                )
+            elseif u268.Preset ~= "AB" then
+                local v6, v7
+                v1 = {}
+
+                for i11, i12 in u279 do
+                    table.insert(
+                        v1,
+                        {i12, i12}
+                    )
+                end
+
+                if #v1 == 0 then
+                    header("   no presets yet - set up your hangar + roster, then SAVE CURRENT below")
+                end
+
+                chips(
+                    v1,
+                    function(a1) -- Line: 133; upvalues: u268 (upval)
+                        return a1 == u268.Custom
+                    end,
+                    function(a1) -- Line: 133; upvalues: u268 (upval)
+                        u268.Custom = a1
+                    end
+                )
+
+                u282 = u282 + 1
+                v4 = {
+                    BackgroundTransparency = 1,
+                    Size = UDim2.new(1, 0, 0, 28),
+                    LayoutOrder = u282,
+                }
+                v1 = Instance.new("Frame")
+
+                for i13, i14 in v4 do
+                    v1[i13] = i14
+                end
+
+                v1.Parent = u219
+                v5 = {
+                    PlaceholderText = "preset name",
+                    TextSize = 12,
+                    BorderSizePixel = 0,
+                    ClearTextOnFocus = false,
+                    Text = u280,
+                    Font = Enum.Font.Gotham,
+                    TextColor3 = u46,
+                    BackgroundColor3 = u52,
+                    Size = UDim2.fromOffset(200, 26),
+                }
+                local u287 = Instance.new("TextBox")
+
+                for i15, i16 in v5 do
+                    u287[i15] = i16
+                end
+
+                u287.Parent = v1
+                ;(u287:GetPropertyChangedSignal("Text")):Connect(function()
+                    -- Line: 138
+                    -- upvalues: u280 (upval), u287 (val)
+                    u280 = u287.Text
+                end)
+
+                v5 = {{"SAVE CURRENT", "Save"}, {"DELETE SELECTED", "Delete"}}
+                local v8 = nil
+                local v9 = nil
+
+                for i17, i18 in v5, v8, v9 do
+                    v6 = {
+                        TextSize = 11,
+                        BorderSizePixel = 0,
+                        Text = i18[1],
+                        Font = Enum.Font.GothamBold,
+                        TextColor3 = u46,
+                        BackgroundColor3 = u52,
+                        Size = UDim2.fromOffset(130, 26),
+                        Position = UDim2.fromOffset(206 + (i17 - 1) * 136, 0),
+                    }
+                    v7 = Instance.new("TextButton")
+
+                    for i19, i20 in v6 do
+                        v7[i19] = i20
+                    end
+
+                    v7.Parent = v1
+                    v7.Activated:Connect(function()
+                        -- Line: 142
+                        -- upvalues: i18 (val), u280 (upval), u268 (upval), WarRoomRequest (upval)
+                        local Custom = if i18[2] ~= "Save" then u268.Custom else u280
+
+                        if type(Custom) == "string" and Custom ~= "" then
+                            WarRoomRequest:FireServer(
+                                "TestOp",
+                                {[i18[2]] = Custom}
+                            )
+                        end
+                    end)
+                end
+            else
+                local A_2 = u268.A
+                v2 = TestOpConfig.Unit(A_2)
+                local Name_2 = if not v2 then "-" else v2.Name
+                local B = u268.B
+                local v10 = TestOpConfig.Unit(B)
+                local v11 = if not u278 then "A" else "B"
+
+                header(("   A: %s   vs   B: %s      (click a unit: sets %s)"):format(Name_2, if not v10 then "-" else v10.Name, v11))
+
+                unitPicker(
+                    function(a1) -- Line: 125; upvalues: u278 (upval), u268 (upval)
+                        if not u278 then
+                            u268.A = a1
+                        else
+                            u268.B = a1
+                        end
+
+                        u278 = not u278
+                    end,
+                    function(a1) -- Line: 128; upvalues: u268 (upval)
+                        local v1 = true
+
+                        if a1 ~= u268.A then
+                            v1 = a1 == u268.B
+                        end
+
+                        return v1
+                    end
+                )
+            end
+
+            header("RUNNING TEST")
+
+            v1 = {}
+            v1[1] = {"restart", "RESTART SAME TEST"}
+            v1[2] = {"balance", "BALANCE WINDOW"}
+
+            for i21 = 1, 6 do
+                table.insert(
+                    v1,
+                    {i21, "JUMP TO WAVE " .. i21}
+                )
+            end
+
+            chips(
+                v1,
+                function() -- Line: 151
+                    return false
+                end,
+                function(a1) -- Line: 151; upvalues: WarRoomRequest (upval), a2 (upval), DevSandboxRequest (upval)
+                    if a1 == "restart" then
+                        WarRoomRequest:FireServer(
+                            "TestOp",
+                            {Restart = true}
+                        )
+                        return
+                    end
+
+                    if a1 == "balance" then
+                        a2.Toggle()
+                        return
+                    end
+
+                    DevSandboxRequest:FireServer("Wave", a1)
+                end
+            )
+        end
+
+        local v6 = {Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder}
+        local UIListLayout = Instance.new("UIListLayout")
+
+        for i18, i19 in v6 do
+            UIListLayout[i18] = i19
+        end
+
+        UIListLayout.Parent = u219
+        v4.Activated:Connect(function() -- Line: 159; upvalues: u268 (val), u22 (val), a1 (val), WarRoomRequest (val)
+            local v1 = table.clone(u268)
+            u22.Enabled = false
+
+            if a1.Pending and a1.Pending() and a1.OnQuickstart then
+                a1.OnQuickstart(v1)
+                return
+            end
+
+            WarRoomRequest:FireServer("TestOp", v1)
+        end)
+
+        ;(LocalPlayer:GetAttributeChangedSignal("DevResult")):Connect(function()
+            -- Line: 168
+            -- upvalues: LocalPlayer (val), u189 (val)
+            local v1 = tostring((LocalPlayer:GetAttribute("DevResult")) or ""):gsub("|.*$", "")
+            u189.Text = v1:gsub("^! ", "")
+            local v2 = if v1:sub(1, 2) ~= "! " then
+                Color3.fromRGB(120, 230, 140)
+            else
+                Color3.fromRGB(255, 110, 100)
+            u189.TextColor3 = v2
+        end)
+
+        ;(LocalPlayer:GetAttributeChangedSignal("TestPresets")):Connect(function()
+            -- Line: 173
+            -- upvalues: HttpService (upval), LocalPlayer (val), u279 (ref), u22 (val), u281 (ref)
+            local success, err = pcall(function() -- Line: 174; upvalues: HttpService (upval), LocalPlayer (upval)
+                return HttpService:JSONDecode((LocalPlayer:GetAttribute("TestPresets")))
+            end)
+            u279 = if not success then {} else if type(err) ~= "table" then {} else err
+
+            if u22.Enabled then
+                u281()
+            end
+        end)
+
+        u22.Parent = LocalPlayer:WaitForChild("PlayerGui")
+        local u347 = {}
+
+        function u347.Open() -- Line: 181; upvalues: WarRoomRequest (val), u281 (ref), u22 (val)
+            WarRoomRequest:FireServer(
+                "TestOp",
+                {List = true}
+            )
+
+            u281()
+
+            u22.Enabled = true
+        end
+
+        function u347.Toggle() -- Line: 186; upvalues: u22 (val), u347 (val)
+            if u22.Enabled then
+                u22.Enabled = false
+                return
+            end
+
+            u347.Open()
+        end
+
+        return u347
+    end,
+}

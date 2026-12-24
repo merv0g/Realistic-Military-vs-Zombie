@@ -1,0 +1,596 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ArtilleryCrewFX.CrewDrill
+-- Decompile time: 22.56 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local CrewRig = require(script.Parent:WaitForChild("CrewRig"))
+local v1 = {}
+local new = Vector2.new
+local u29 = new(5.6, 4.8)
+local u34 = new(6, 2.2)
+local u39 = new(3.7, 0.5)
+local u43 = new(6.2, 8.3)
+local u54 = (CFrame.new(7.6, 0.15, 9.4)) * CFrame.Angles(0, 0.5, 0)
+
+local function smooth(a1) -- Line: 25; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function win(a1, a2, a3) -- Line: 29; types: a1: number, a2: number, a3: number
+    local v1 = math.clamp((a1 - a2) / (a3 - a2), 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function bump(a1, a2, a3, a4, a5) -- Line: 32; types: a1: number, a2: number, a3: number, a4: number, a5: number
+    local v1 = math.clamp((a1 - a2) / (a3 - a2), 0, 1)
+    local v2 = v1 * v1 * (3 - v1 * 2)
+    local v3 = math.clamp((a1 - a4) / (a5 - a4), 0, 1)
+
+    return v2 - v3 * v3 * (3 - v3 * 2)
+end
+
+function v1.Gun(a1) -- Line: 36; types: a1: number
+    local v1, v2
+    local v3 = {}
+
+    if a1 < 0 then
+        v1 = 0
+    elseif not (a1 < 0.09) then
+        v2 = math.clamp((a1 - 0.09) / 1.3099999999999998, 0, 1)
+        v1 = 1 - v2 * v2 * (3 - v2 * 2)
+    else
+        v1 = a1 / 0.09
+    end
+
+    v3.recoil = v1
+    v2 = math.clamp((a1 - 0.6) / 1.4, 0, 1)
+    local v4 = v2 * v2 * (3 - v2 * 2)
+    local v5 = math.clamp((a1 - 5.3) / 1.2000000000000002, 0, 1)
+    v3.elev = v4 - v5 * v5 * (3 - v5 * 2)
+    v2 = math.clamp((a1 - 1.4) / 0.5, 0, 1)
+    v4 = v2 * v2 * (3 - v2 * 2)
+    v5 = math.clamp((a1 - 5) / 0.40000000000000036, 0, 1)
+    v3.breech = v4 - v5 * v5 * (3 - v5 * 2)
+    v5 = math.clamp((a1 - 1.2) / 1.4000000000000001, 0, 1)
+    v2 = v5 * v5 * (3 - v5 * 2)
+    local v6 = math.clamp((a1 - 3.3) / 0.5, 0, 1)
+    v4 = v2 + v6 * v6 * (3 - v6 * 2)
+    v5 = math.clamp((a1 - 4.9) / 0.39999999999999947, 0, 1)
+    v3.tray = v4 + v5 * v5 * (3 - v5 * 2)
+
+    return v3
+end
+
+local function walk(a1, a2) -- Line: 46; types: a1: table, a2: number
+    local v1 = math.clamp(a2, 0, 1)
+    local v2 = v1 * v1 * (3 - v1 * 2)
+    v1 = 0
+    local v3 = #a1 - 1
+
+    for i = 1, v3 do
+        v1 = v1 + (a1[i + 1] - a1[i]).Magnitude
+    end
+
+    v3 = v2 * v1
+    local v4 = #a1 - 1
+
+    for j = 1, v4 do
+        v1 = a1[j + 1] - a1[j]
+
+        if not (v3 <= v1.Magnitude) and j ~= #a1 - 1 then
+            continue
+        end
+
+        return a1[j] + v1.Unit * math.min(v3, v1.Magnitude), (math.atan2(-v1.X, -v1.Y))
+    end
+
+    return a1[#a1], 0
+end
+
+local function face(a1, a2) -- Line: 61; types: a1: userdata, a2: userdata
+    return (math.atan2(-(a2.X - a1.X), -(a2.Y - a1.Y)))
+end
+
+function v1.Step(a1, a2, a3, a4)
+    -- Line: 65
+    -- upvalues: CrewRig (val), u54 (val), GamePause (val), new (val), u29 (val), walk (val), u34 (val), u39 (val)
+    -- upvalues: u43 (val)
+    -- types: a2: number, a3: number?, a4: number
+    local v1, v2, v3, v4, v5
+    local crew = a1.crew
+    local frame = a1.frame
+    local cradle = a1.cradle
+    local a = a1.a
+    local n = a1.n
+    local Pose = CrewRig.Pose
+    local v6 = math.clamp((a2 - 0) / 0.08, 0, 1)
+    local v7 = v6 * v6 * (3 - v6 * 2)
+    local v8 = math.clamp((a2 - 0.25) / 0.44999999999999996, 0, 1)
+    local v9 = (v7 - v8 * v8 * (3 - v8 * 2)) * 0.4
+
+    local function at(a1, a2, a3) -- Line: 69; upvalues: frame (val); types: a1: number, a2: number, a3: number
+        return frame * Vector3.new(a1, a2, a3)
+    end
+
+    crew.stack.CFrame = frame * u54
+
+    if not (a2 > 0.6) then
+        v7 = false
+
+        if a2 > 5.3 then
+            v7 = a2 < 6.5
+        end
+    else
+        v7 = true
+
+        if not (a2 < 2) then
+            v7 = false
+
+            if a2 > 5.3 then
+                v7 = a2 < 6.5
+            end
+        end
+    end
+
+    v6 = GamePause.Now() * 13
+    v8 = if not v7 then
+        Vector3.new(0, 0, 0)
+    else
+        Vector3.new(0, math.cos(v6), (math.sin(v6))) * 0.32
+    local gunner = crew.gunner
+    local v10 = {
+        lean = 0.2,
+        look = 0.5,
+        nod = -0.1,
+        crouch = v9,
+        r = frame * Vector3.new(-2.299999952316284, 3.3499999046325684, 0.8999999761581421)
+            + frame:VectorToWorldSpace(v8),
+        l = frame * Vector3.new(-2.299999952316284, 3.049999952316284, 0),
+    }
+
+    Pose(gunner, frame, -4.3, 0.4, -1.5707963267948966, v10, a4)
+
+    v8 = {crouch = v9 * 0.6, look = math.sin((GamePause.Now()) * 0.4) * 0.25}
+    Pose(crew.chief, frame, -3.4, 7, 0, v8, 0)
+
+    if a3 and crew.chief then
+        v1 = crew.chief.at
+            * Vector3.new(1.350000023841858, 3.0999999046325684, -0.20000000298023224)
+        v2 = crew.chief.at
+            * Vector3.new(1.2999999523162842, 0.20000000298023224, -1.899999976158142)
+        v10 = math.clamp((a3 - 0.32) / 0.23000000000000004, 0, 1)
+        v8.r = v1:Lerp(v2, v10 * v10 * (3 - v10 * 2))
+        v8.look = 0
+    end
+
+    Pose(crew.chief, frame, -3.4, 7, 0, v8, a4)
+
+    local v11 = math.clamp((a2 - 1.1) / 0.2999999999999998, 0, 1)
+    v2 = v11 * v11 * (3 - v11 * 2)
+    local v12 = math.clamp((a2 - 1.9) / 0.30000000000000027, 0, 1)
+    v1 = v2 - v12 * v12 * (3 - v12 * 2)
+    v12 = math.clamp((a2 - 4.3) / 0.20000000000000018, 0, 1)
+    v11 = v12 * v12 * (3 - v12 * 2)
+    local v13 = math.clamp((a2 - 5.5) / 0.2999999999999998, 0, 1)
+    v8 = math.max(v1, v11 - v13 * v13 * (3 - v13 * 2))
+    v6 = (new(1.7, 4.4)):Lerp(new(1.5, 3.1), v8)
+    v7 = {}
+    v7.crouch = v9
+    v7.lean = v8 * 0.22
+    v1 = 0.25
+
+    if a3 or a2 < 0.6 then
+        if not a3 then
+            v12 = math.clamp((a2 - 0.2) / 0.39999999999999997, 0, 1)
+            v2 = 1 - v12 * v12 * (3 - v12 * 2)
+        else
+            v11 = math.clamp((a3 - 0.5) / 0.18000000000000005, 0, 1)
+            v2 = v11 * v11 * (3 - v11 * 2)
+        end
+
+        if not a3 then
+            v13 = math.clamp((a2 - 0.25) / 0.35, 0, 1)
+            v1 = v13 * v13 * (3 - v13 * 2) * 1.25 + -1
+        else
+            v1 = -1
+        end
+
+        v7.look = -0.4
+        Pose(crew.ag, frame, v6.X, v6.Y, v1, v7, 0)
+
+        if crew.ag then
+            v7.r = (frame * Vector3.new(1.2999999523162842, 3.200000047683716, 2.200000047683716)):Lerp(crew.ag.at * Vector3.new(1.2000000476837158, -0.5, -1.5), v2)
+        end
+    elseif v8 > 0.05 then
+        v12 = math.clamp((a2 - 4.4) / 0.2999999999999998, 0, 1)
+        v11 = v12 * v12 * (3 - v12 * 2)
+        v13 = math.clamp((a2 - 4.8) / 0.20000000000000018, 0, 1)
+        v2 = v11 - v13 * v13 * (3 - v13 * 2)
+        v7.r = (frame * Vector3.new(1.5, 3.450000047683716, 1.5)):Lerp(frame * Vector3.new(0.44999998807907104, 2.299999952316284, 0.8999999761581421), v2)
+        v7.l = frame * Vector3.new(1.2000000476837158, 3, 1.600000023841858)
+    end
+
+    Pose(crew.ag, frame, v6.X, v6.Y, v1, v7, a4)
+
+    v2 = u29
+    local v14 = new(0, 0)
+    v11 = math.atan2(-(v14.X - u29.X), -(v14.Y - u29.Y))
+    v12 = {}
+    v12.crouch = v9
+
+    if not (a2 >= 1) then
+        if not (a2 >= 2.8) then
+            if not (a2 >= 3.4) then
+                if not (a2 >= 5) then
+                    if a2 >= 5.6 and a2 < 6.8 then
+                        v13, v14 = walk(
+                            {u43, u29},
+                            (a2 - 5.6) / 1.2
+                        )
+                        v2 = v13
+                        v11 = v14
+                    end
+                elseif a2 < 5.6 then
+                    v2 = u43
+                    v14 = new(7.6, 9.4)
+                    v11 = math.atan2(-(v14.X - u43.X), -(v14.Y - u43.Y))
+                    v3 = math.clamp((a2 - 5) / 0.25, 0, 1)
+                    v10 = v3 * v3 * (3 - v3 * 2)
+                    v4 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+                    v13 = (v10 - v4 * v4 * (3 - v4 * 2)) * 0.8
+                    v4 = math.clamp((a2 - 5) / 0.25, 0, 1)
+                    v3 = v4 * v4 * (3 - v4 * 2)
+                    v5 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+                    v14 = (v3 - v5 * v5 * (3 - v5 * 2)) * 0.35
+                    v12.crouch = v13
+                    v12.lean = v14
+                elseif a2 >= 5.6 and a2 < 6.8 then
+                    v13, v14 = walk(
+                        {u43, u29},
+                        (a2 - 5.6) / 1.2
+                    )
+                    v2 = v13
+                    v11 = v14
+                end
+            elseif a2 < 5 then
+                v13, v14 = walk(
+                    {u39, u34, u43},
+                    (a2 - 3.4) / 1.6
+                )
+                v2 = v13
+                v11 = v14
+            elseif not (a2 >= 5) then
+                if a2 >= 5.6 and a2 < 6.8 then
+                    v13, v14 = walk(
+                        {u43, u29},
+                        (a2 - 5.6) / 1.2
+                    )
+                    v2 = v13
+                    v11 = v14
+                end
+            elseif a2 < 5.6 then
+                v2 = u43
+                v14 = new(7.6, 9.4)
+                v11 = math.atan2(-(v14.X - u43.X), -(v14.Y - u43.Y))
+                v3 = math.clamp((a2 - 5) / 0.25, 0, 1)
+                v10 = v3 * v3 * (3 - v3 * 2)
+                v4 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+                v13 = (v10 - v4 * v4 * (3 - v4 * 2)) * 0.8
+                v4 = math.clamp((a2 - 5) / 0.25, 0, 1)
+                v3 = v4 * v4 * (3 - v4 * 2)
+                v5 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+                v14 = (v3 - v5 * v5 * (3 - v5 * 2)) * 0.35
+                v12.crouch = v13
+                v12.lean = v14
+            elseif a2 >= 5.6 and a2 < 6.8 then
+                v13, v14 = walk(
+                    {u43, u29},
+                    (a2 - 5.6) / 1.2
+                )
+                v2 = v13
+                v11 = v14
+            end
+        elseif a2 < 3.4 then
+            v2 = u39
+            v11 = 1.5707963267948966
+            v3 = math.clamp((a2 - 2.8) / 0.30000000000000027, 0, 1)
+            v10 = v3 * v3 * (3 - v3 * 2)
+            v4 = math.clamp((a2 - 3.2) / 0.19999999999999973, 0, 1)
+            v12.lean = (v10 - v4 * v4 * (3 - v4 * 2)) * 0.5
+        elseif not (a2 >= 3.4) then
+            if not (a2 >= 5) then
+                if a2 >= 5.6 and a2 < 6.8 then
+                    v13, v14 = walk(
+                        {u43, u29},
+                        (a2 - 5.6) / 1.2
+                    )
+                    v2 = v13
+                    v11 = v14
+                end
+            elseif a2 < 5.6 then
+                v2 = u43
+                v14 = new(7.6, 9.4)
+                v11 = math.atan2(-(v14.X - u43.X), -(v14.Y - u43.Y))
+                v3 = math.clamp((a2 - 5) / 0.25, 0, 1)
+                v10 = v3 * v3 * (3 - v3 * 2)
+                v4 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+                v13 = (v10 - v4 * v4 * (3 - v4 * 2)) * 0.8
+                v4 = math.clamp((a2 - 5) / 0.25, 0, 1)
+                v3 = v4 * v4 * (3 - v4 * 2)
+                v5 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+                v14 = (v3 - v5 * v5 * (3 - v5 * 2)) * 0.35
+                v12.crouch = v13
+                v12.lean = v14
+            elseif a2 >= 5.6 and a2 < 6.8 then
+                v13, v14 = walk(
+                    {u43, u29},
+                    (a2 - 5.6) / 1.2
+                )
+                v2 = v13
+                v11 = v14
+            end
+        elseif a2 < 5 then
+            v13, v14 = walk(
+                {u39, u34, u43},
+                (a2 - 3.4) / 1.6
+            )
+            v2 = v13
+            v11 = v14
+        elseif not (a2 >= 5) then
+            if a2 >= 5.6 and a2 < 6.8 then
+                v13, v14 = walk(
+                    {u43, u29},
+                    (a2 - 5.6) / 1.2
+                )
+                v2 = v13
+                v11 = v14
+            end
+        elseif a2 < 5.6 then
+            v2 = u43
+            v14 = new(7.6, 9.4)
+            v11 = math.atan2(-(v14.X - u43.X), -(v14.Y - u43.Y))
+            v3 = math.clamp((a2 - 5) / 0.25, 0, 1)
+            v10 = v3 * v3 * (3 - v3 * 2)
+            v4 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+            v13 = (v10 - v4 * v4 * (3 - v4 * 2)) * 0.8
+            v4 = math.clamp((a2 - 5) / 0.25, 0, 1)
+            v3 = v4 * v4 * (3 - v4 * 2)
+            v5 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+            v14 = (v3 - v5 * v5 * (3 - v5 * 2)) * 0.35
+            v12.crouch = v13
+            v12.lean = v14
+        elseif a2 >= 5.6 and a2 < 6.8 then
+            v13, v14 = walk(
+                {u43, u29},
+                (a2 - 5.6) / 1.2
+            )
+            v2 = v13
+            v11 = v14
+        end
+    elseif a2 < 2.8 then
+        v13, v14 = walk(
+            {u29, u34, u39},
+            (a2 - 1) / 1.8
+        )
+        v2 = v13
+        v11 = v14
+    elseif not (a2 >= 2.8) then
+        if not (a2 >= 3.4) then
+            if not (a2 >= 5) then
+                if a2 >= 5.6 and a2 < 6.8 then
+                    v13, v14 = walk(
+                        {u43, u29},
+                        (a2 - 5.6) / 1.2
+                    )
+                    v2 = v13
+                    v11 = v14
+                end
+            elseif a2 < 5.6 then
+                v2 = u43
+                v14 = new(7.6, 9.4)
+                v11 = math.atan2(-(v14.X - u43.X), -(v14.Y - u43.Y))
+                v3 = math.clamp((a2 - 5) / 0.25, 0, 1)
+                v10 = v3 * v3 * (3 - v3 * 2)
+                v4 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+                v13 = (v10 - v4 * v4 * (3 - v4 * 2)) * 0.8
+                v4 = math.clamp((a2 - 5) / 0.25, 0, 1)
+                v3 = v4 * v4 * (3 - v4 * 2)
+                v5 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+                v14 = (v3 - v5 * v5 * (3 - v5 * 2)) * 0.35
+                v12.crouch = v13
+                v12.lean = v14
+            elseif a2 >= 5.6 and a2 < 6.8 then
+                v13, v14 = walk(
+                    {u43, u29},
+                    (a2 - 5.6) / 1.2
+                )
+                v2 = v13
+                v11 = v14
+            end
+        elseif a2 < 5 then
+            v13, v14 = walk(
+                {u39, u34, u43},
+                (a2 - 3.4) / 1.6
+            )
+            v2 = v13
+            v11 = v14
+        elseif not (a2 >= 5) then
+            if a2 >= 5.6 and a2 < 6.8 then
+                v13, v14 = walk(
+                    {u43, u29},
+                    (a2 - 5.6) / 1.2
+                )
+                v2 = v13
+                v11 = v14
+            end
+        elseif a2 < 5.6 then
+            v2 = u43
+            v14 = new(7.6, 9.4)
+            v11 = math.atan2(-(v14.X - u43.X), -(v14.Y - u43.Y))
+            v3 = math.clamp((a2 - 5) / 0.25, 0, 1)
+            v10 = v3 * v3 * (3 - v3 * 2)
+            v4 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+            v13 = (v10 - v4 * v4 * (3 - v4 * 2)) * 0.8
+            v4 = math.clamp((a2 - 5) / 0.25, 0, 1)
+            v3 = v4 * v4 * (3 - v4 * 2)
+            v5 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+            v14 = (v3 - v5 * v5 * (3 - v5 * 2)) * 0.35
+            v12.crouch = v13
+            v12.lean = v14
+        elseif a2 >= 5.6 and a2 < 6.8 then
+            v13, v14 = walk(
+                {u43, u29},
+                (a2 - 5.6) / 1.2
+            )
+            v2 = v13
+            v11 = v14
+        end
+    elseif a2 < 3.4 then
+        v2 = u39
+        v11 = 1.5707963267948966
+        v3 = math.clamp((a2 - 2.8) / 0.30000000000000027, 0, 1)
+        v10 = v3 * v3 * (3 - v3 * 2)
+        v4 = math.clamp((a2 - 3.2) / 0.19999999999999973, 0, 1)
+        v12.lean = (v10 - v4 * v4 * (3 - v4 * 2)) * 0.5
+    elseif not (a2 >= 3.4) then
+        if not (a2 >= 5) then
+            if a2 >= 5.6 and a2 < 6.8 then
+                v13, v14 = walk(
+                    {u43, u29},
+                    (a2 - 5.6) / 1.2
+                )
+                v2 = v13
+                v11 = v14
+            end
+        elseif a2 < 5.6 then
+            v2 = u43
+            v14 = new(7.6, 9.4)
+            v11 = math.atan2(-(v14.X - u43.X), -(v14.Y - u43.Y))
+            v3 = math.clamp((a2 - 5) / 0.25, 0, 1)
+            v10 = v3 * v3 * (3 - v3 * 2)
+            v4 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+            v13 = (v10 - v4 * v4 * (3 - v4 * 2)) * 0.8
+            v4 = math.clamp((a2 - 5) / 0.25, 0, 1)
+            v3 = v4 * v4 * (3 - v4 * 2)
+            v5 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+            v14 = (v3 - v5 * v5 * (3 - v5 * 2)) * 0.35
+            v12.crouch = v13
+            v12.lean = v14
+        elseif a2 >= 5.6 and a2 < 6.8 then
+            v13, v14 = walk(
+                {u43, u29},
+                (a2 - 5.6) / 1.2
+            )
+            v2 = v13
+            v11 = v14
+        end
+    elseif a2 < 5 then
+        v13, v14 = walk(
+            {u39, u34, u43},
+            (a2 - 3.4) / 1.6
+        )
+        v2 = v13
+        v11 = v14
+    elseif not (a2 >= 5) then
+        if a2 >= 5.6 and a2 < 6.8 then
+            v13, v14 = walk(
+                {u43, u29},
+                (a2 - 5.6) / 1.2
+            )
+            v2 = v13
+            v11 = v14
+        end
+    elseif a2 < 5.6 then
+        v2 = u43
+        v14 = new(7.6, 9.4)
+        v11 = math.atan2(-(v14.X - u43.X), -(v14.Y - u43.Y))
+        v3 = math.clamp((a2 - 5) / 0.25, 0, 1)
+        v10 = v3 * v3 * (3 - v3 * 2)
+        v4 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+        v13 = (v10 - v4 * v4 * (3 - v4 * 2)) * 0.8
+        v4 = math.clamp((a2 - 5) / 0.25, 0, 1)
+        v3 = v4 * v4 * (3 - v4 * 2)
+        v5 = math.clamp((a2 - 5.35) / 0.25, 0, 1)
+        v14 = (v3 - v5 * v5 * (3 - v5 * 2)) * 0.35
+        v12.crouch = v13
+        v12.lean = v14
+    elseif a2 >= 5.6 and a2 < 6.8 then
+        v13, v14 = walk(
+            {u43, u29},
+            (a2 - 5.6) / 1.2
+        )
+        v2 = v13
+        v11 = v14
+    end
+
+    Pose(crew.loader, frame, v2.X, v2.Y, v11, v12, 0)
+
+    v1 = if not crew.loader then
+        frame
+    else
+        crew.loader.at * CFrame.new(0, -0.45, -1.2)
+    v8 = CrewRig.Along(v1.Position, v1.LookVector)
+    v1 = cradle * CrewRig.Along(a1.trayAt + n * 0.33, a)
+
+    if a2 < 2.8 or a2 >= 5.3 then
+        v13 = v8
+    elseif a2 < 3.9 then
+        v5 = math.clamp((a2 - 2.9) / 0.3999999999999999, 0, 1)
+        v13 = v8:Lerp(v1, v5 * v5 * (3 - v5 * 2))
+    elseif not (a2 < 4.5) then
+        v13 = frame * CFrame.new(0, -40, 0)
+    else
+        v14 = math.clamp((a2 - 3.9) / 0.6000000000000001, 0, 1)
+        v6 = v14 * v14 * (3 - v14 * 2)
+        v13 = cradle * CrewRig.Along(a * (v6 * 3.24 + 2.46) + n * 0.03 * (1 - v6), a)
+    end
+
+    crew.shell.CFrame = v13
+
+    if a2 < 3.3 or a2 >= 5.3 then
+        v14 = v13 * Vector3.new(-0.20000000298023224, 0, 0.30000001192092896)
+        v10 = v13 * Vector3.new(0.30000001192092896, 0, -0.30000001192092896)
+        v12.r = v14
+        v12.l = v10
+    end
+
+    Pose(crew.loader, frame, v2.X, v2.Y, v11, v12, a4)
+
+    v10 = math.clamp((a2 - 3.3) / 0.6000000000000001, 0, 1)
+    v14 = v10 * v10 * (3 - v10 * 2)
+    v3 = math.clamp((a2 - 4.9) / 0.5999999999999996, 0, 1)
+    v13 = v14 - v3 * v3 * (3 - v3 * 2)
+    v14 = math.clamp((a2 - 3.9) / 0.6000000000000001, 0, 1)
+    v14 = v14 * v14 * (3 - v14 * 2) * 3.24 + 1.71
+    v4 = math.clamp((a2 - 4.5) / 0.40000000000000036, 0, 1)
+    v11 = v14 - v4 * v4 * (3 - v4 * 2) * 3.4
+    v10 = math.clamp((a2 - 3.9) / 0.6000000000000001, 0, 1)
+    v14 = v10 * v10 * (3 - v10 * 2)
+    v3 = math.clamp((a2 - 4.5) / 0.40000000000000036, 0, 1)
+    v12 = v14 - v3 * v3 * (3 - v3 * 2)
+    v2 = (new(-1.7, 5.4)):Lerp(new(-0.1, 4.9 - v12 * 1.8), v13)
+    v1 = {crouch = math.max(v9, v13 * 0.5), lean = v13 * 0.3 + v12 * 0.25}
+
+    Pose(crew.rammer, frame, v2.X, v2.Y, 0, v1, 0)
+
+    v12 = if not crew.rammer then
+        frame
+    else
+        CrewRig.Along(crew.rammer.at * Vector3.new(1.350000023841858, 0.5, -0.44999998807907104), (Vector3.new(0, 1, 0)))
+    v8 = cradle * CrewRig.Along(a * (v11 - 3.5), a)
+    crew.staff.CFrame = v12:Lerp(v8, v13)
+
+    if v13 > 0.5 then
+        v14 = cradle * (a * (v11 - 5.05))
+        v10 = cradle * (a * (v11 - 4.15))
+        v1.r = v14
+        v1.l = v10
+    elseif crew.rammer then
+        v1.r = crew.rammer.at
+            * Vector3.new(1.350000023841858, 0.30000001192092896, -0.44999998807907104)
+    end
+
+    Pose(crew.rammer, frame, v2.X, v2.Y, 0, v1, a4)
+end
+
+return v1

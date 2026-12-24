@@ -1,0 +1,202 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.LoiterAnchorFX
+-- Decompile time: 4.77 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local JetEnvelope = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("JetEnvelope"))
+local u20 = Color3.fromRGB(90, 220, 255)
+local u25 = CFrame.Angles(0, 0, 1.5707963267948966)
+local v1 = {}
+local u27 = nil
+local u28 = {}
+
+local function part(a1, a2, a3, a4, a5)
+    -- Line: 21
+    -- upvalues: u20 (val)
+    -- types: a1: userdata, a2: vector, a3: userdata, a4: number
+    local Part = Instance.new("Part")
+
+    if a5 then
+        Part.Shape = a5
+    end
+
+    Part.Size = a2
+    Part.CFrame = a3
+    Part.Color = u20
+    Part.Material = Enum.Material.SmoothPlastic
+    Part.Transparency = a4
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Parent = a1
+
+    return Part
+end
+
+local function build(a1, a2)
+    -- Line: 36
+    -- upvalues: JetEnvelope (val), u20 (val), u25 (val), u27 (ref)
+    -- types: a1: userdata, a2: vector
+    local Part, v1, v2, v3, v4
+    local Model = Instance.new("Model")
+    Model.Name = "LoiterAnchor_" .. tostring((a1:GetAttribute("SpotIndex")))
+    local LoiterRadius = JetEnvelope.Of(a1).LoiterRadius
+    local v5 = 6.283185307179586 * LoiterRadius / 64 * 0.55
+
+    for i = 1, 64 do
+        v3 = (i - 1) / 64 * 2 * 3.141592653589793
+        v4 = a2
+            + Vector3.new(math.cos(v3) * LoiterRadius, 0.75, (math.sin(v3)) * LoiterRadius)
+        v1 = Vector3.new(v5, 0.25, 1.1)
+        v2 = CFrame.fromMatrix(v4, Vector3.new(-math.sin(v3), 0, (math.cos(v3))), (Vector3.new(0, 1, 0)))
+        Part = Instance.new("Part")
+        Part.Size = v1
+        Part.CFrame = v2
+        Part.Color = u20
+        Part.Material = Enum.Material.SmoothPlastic
+        Part.Transparency = 0.55
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.Parent = Model
+    end
+
+    local v6 = (CFrame.new(a2 + Vector3.new(0, 0.75, 0))) * u25
+    local Cylinder = Enum.PartType.Cylinder
+    v5 = Instance.new("Part")
+
+    if Cylinder then
+        v5.Shape = Cylinder
+    end
+
+    v5.Size = Vector3.new(0.20000000298023224, 9, 9)
+    v5.CFrame = v6
+    v5.Color = u20
+    v5.Material = Enum.Material.SmoothPlastic
+    v5.Transparency = 0.6
+    v5.Anchored = true
+    v5.CanCollide = false
+    v5.CanQuery = false
+    v5.CanTouch = false
+    v5.CastShadow = false
+    v5.Parent = Model
+    local v7 = Instance.new("BillboardGui")
+    v7.Size = UDim2.fromOffset(190, 26)
+    v7.StudsOffsetWorldSpace = Vector3.new(0, 6, 0)
+    v7.AlwaysOnTop = true
+    v7.LightInfluence = 0
+    v7.MaxDistance = 2500
+    v7.Adornee = v5
+    v7.Parent = v5
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.Size = UDim2.fromScale(1, 1)
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = Enum.Font.GothamBold
+    TextLabel.TextSize = 13
+    TextLabel.TextColor3 = u20
+    TextLabel.TextStrokeTransparency = 0.4
+    TextLabel.Text = ("%s LOITER ANCHOR"):format((tostring(a1:GetAttribute("Callsign") or "FALCON " .. tostring((a1:GetAttribute("SpotIndex"))))))
+    TextLabel.Parent = v7
+    Model.Parent = u27
+
+    return Model
+end
+
+local function refresh(a1) -- Line: 66; upvalues: u28 (val), build (val); types: a1: userdata
+    local v1 = u28[a1]
+
+    if v1 then
+        v1:Destroy()
+
+        u28[a1] = nil
+    end
+
+    local Attribute = a1:GetAttribute("LoiterAnchor")
+
+    if a1.Parent and typeof(Attribute) == "Vector3" then
+        u28[a1] = (build(a1, Attribute))
+    end
+end
+
+local function track(a1) -- Line: 78; upvalues: u28 (val), build (val); types: a1: userdata
+    if not a1:IsA("Model") then
+        return
+    end
+
+    ;(a1:GetAttributeChangedSignal("LoiterAnchor")):Connect(function()
+        -- Line: 82
+        -- upvalues: a1 (val), u28 (upval), build (upval)
+        local v1 = a1
+        local v2 = u28[v1]
+
+        if v2 then
+            v2:Destroy()
+
+            u28[v1] = nil
+        end
+
+        local Attribute = v1:GetAttribute("LoiterAnchor")
+
+        if v1.Parent and typeof(Attribute) == "Vector3" then
+            u28[v1] = (build(v1, Attribute))
+        end
+    end)
+
+    a1.AncestryChanged:Connect(function() -- Line: 85; upvalues: a1 (val), u28 (upval), build (upval)
+        if not a1.Parent then
+            local v1 = a1
+            local v2 = u28[v1]
+
+            if v2 then
+                v2:Destroy()
+
+                u28[v1] = nil
+            end
+
+            local Attribute = v1:GetAttribute("LoiterAnchor")
+
+            if v1.Parent and typeof(Attribute) == "Vector3" then
+                u28[v1] = (build(v1, Attribute))
+            end
+        end
+    end)
+
+    local v1 = u28[a1]
+
+    if v1 then
+        v1:Destroy()
+
+        u28[a1] = nil
+    end
+
+    local Attribute = a1:GetAttribute("LoiterAnchor")
+
+    if a1.Parent and typeof(Attribute) == "Vector3" then
+        u28[a1] = (build(a1, Attribute))
+    end
+end
+
+function v1.Init() -- Line: 93; upvalues: u27 (ref), track (val)
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+    u27 = if not ClientFX then
+        Instance.new("Folder")
+    else
+        if not ClientFX:IsA("Folder") then Instance.new("Folder") else ClientFX
+    u27.Name = "ClientFX"
+    u27.Parent = workspace
+
+    task.spawn(function() -- Line: 98; upvalues: track (upval)
+        local Aircraft = workspace:WaitForChild("Aircraft")
+
+        for i, j in Aircraft:GetChildren() do
+            track(j)
+        end
+
+        Aircraft.ChildAdded:Connect(track)
+    end)
+end
+
+return v1

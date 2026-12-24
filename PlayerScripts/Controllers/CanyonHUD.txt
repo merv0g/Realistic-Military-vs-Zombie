@@ -1,0 +1,102 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CanyonHUD
+-- Decompile time: 2.93 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+local u31 = Color3.fromRGB(226, 168, 112)
+local u36 = Color3.fromRGB(235, 238, 228)
+
+return {
+    Init = function()
+        -- Line: 14
+        -- upvalues: ReplicatedStorage (val), LocalPlayer (val), u31 (val), u36 (val), GamePause (val)
+        local GameState = ReplicatedStorage:WaitForChild("GameState")
+        local CameraController = require(script.Parent:WaitForChild("CameraController"))
+        local ScreenGui = Instance.new("ScreenGui")
+        ScreenGui.Name = "CanyonHUD"
+        ScreenGui.ResetOnSpawn = false
+        ScreenGui.DisplayOrder = 5
+        ScreenGui.Enabled = false
+        ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+        local Frame = Instance.new("Frame")
+        local v1 = Vector2.new(0.5, 0)
+        local v2 = UDim2.new(0.5, 0, 0, 134)
+        local v3 = UDim2.fromOffset(440, 44)
+        Frame.AnchorPoint = v1
+        Frame.Position = v2
+        Frame.Size = v3
+        Frame.BackgroundColor3 = (Color3.fromRGB(22, 16, 12))
+        Frame.BackgroundTransparency = 0.25
+        Frame.BorderSizePixel = 0
+        Frame.Parent = ScreenGui
+        local UIStroke = Instance.new("UIStroke")
+        UIStroke.Color = u31
+        UIStroke.Thickness = 1.2
+        UIStroke.Parent = Frame
+
+        local function label(a1, a2, a3, a4, a5)
+            -- Line: 27
+            -- upvalues: Frame (val)
+            -- types: a1: number, a2: number, a3: number, a4: boolean, a5: userdata
+            local TextLabel = Instance.new("TextLabel")
+            local v1 = UDim2.fromOffset(10, a1)
+            local v2 = UDim2.new(1, -20, 0, a2)
+            TextLabel.BackgroundTransparency = 1
+            TextLabel.Position = v1
+            TextLabel.Size = v2
+            TextLabel.TextSize = a3
+            TextLabel.TextColor3 = a5
+            TextLabel.Font = if not a4 then Enum.Font.GothamBold else Enum.Font.GothamBlack
+            TextLabel.TextTruncate = Enum.TextTruncate.AtEnd
+            TextLabel.Parent = Frame
+
+            return TextLabel
+        end
+
+        local u62 = label(4, 20, 15, true, u31)
+        local u69 = label(24, 16, 12, false, u36)
+
+        task.spawn(function()
+            -- Line: 36
+            -- upvalues: GameState (val), LocalPlayer (upval), CameraController (val), ScreenGui (val)
+            -- upvalues: GamePause (upval), u62 (val), u69 (val)
+            local Attribute, Attribute_2, v1, v2, v3
+
+            while true do
+                Attribute = GameState:GetAttribute("CanyonTitle")
+                v1 = false
+
+                if Attribute ~= nil then
+                    v1 = false
+
+                    if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+                        v1 = false
+
+                        if LocalPlayer:GetAttribute("InCinematic") ~= true then
+                            v1 = CameraController.GetState() == "RTS"
+                        end
+                    end
+                end
+
+                ScreenGui.Enabled = v1
+
+                if v1 then
+                    v2 = GameState:GetAttribute("CanyonGoal") or ""
+                    Attribute_2 = GameState:GetAttribute("CanyonTimer")
+                    v3 = if not Attribute_2 then
+                        nil
+                    else
+                        math.max(0, (math.ceil(Attribute_2 - (GamePause.ServerNow()))))
+                    u62.Text = Attribute
+                        .. "  |  "
+                            .. v2 .. (if not v3 then "" else ("  |  %d:%02d"):format(v3 // 60, v3 % 60))
+                    u69.Text = GameState:GetAttribute("CanyonNote") or ""
+                end
+
+                task.wait(0.25)
+            end
+        end)
+    end,
+}

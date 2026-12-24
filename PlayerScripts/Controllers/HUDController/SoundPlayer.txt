@@ -1,0 +1,779 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.SoundPlayer
+-- Decompile time: 19.23 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local UserInputService = game:GetService("UserInputService")
+local SoundPools = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("SoundPools"))
+local u44 = Color3.fromRGB(14, 22, 34)
+local u50 = Color3.fromRGB(0, 212, 255)
+local u56 = Color3.fromRGB(228, 240, 250)
+local u61 = Color3.fromRGB(140, 160, 180)
+local u67 = Color3.fromRGB(34, 52, 70)
+local u72 = Color3.fromRGB(40, 110, 60)
+local v1 = {}
+
+local function mk(a1, a2, a3) -- Line: 18; types: a1: string, a2: table, a3: userdata
+    local v1 = Instance.new(a1)
+
+    for i, j in a2 do
+        v1[i] = j
+    end
+
+    v1.Parent = a3
+
+    return v1
+end
+
+local Bits = require(script:WaitForChild("Bits"))
+local Fmt = Bits.Fmt
+
+function v1.Init()
+    -- Line: 26
+    -- upvalues: SoundPools (val), ReplicatedStorage (val), Players (val), u44 (val), u50 (val), u56 (val), u67 (val)
+    -- upvalues: u61 (val), Bits (val), SoundService (val), u72 (val), Fmt (val), RunService (val)
+    -- upvalues: UserInputService (val)
+    local UIAudio = require((script.Parent.Parent:WaitForChild("SoundController")):WaitForChild("UIAudio"))
+    local u13 = {}
+
+    for i, j in SoundPools.Order do
+        table.insert(
+            u13,
+            {cand = false, key = j, def = SoundPools.Pools[j]}
+        )
+    end
+
+    for k, n in SoundPools.CandidateOrder do
+        table.insert(
+            u13,
+            {cand = true, key = n, def = SoundPools.Candidates[n]}
+        )
+    end
+
+    local u36 = {}
+    local u37 = true
+    local u38 = false
+    local SoundVotes = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("SoundVotes", 15)
+    local u49 = 1
+    local u50_2 = 1
+    local u51 = false
+    local u52 = true
+    local u53 = false
+    local u54 = 0.5
+    local u55 = false
+    local u56_2 = nil
+    local u57 = false
+    local Sound = Instance.new("Sound")
+    Sound.Name = "DevSoundPlayer"
+    Sound.Looped = false
+    local PlayerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+    local u73 = Instance.new("ScreenGui")
+
+    for m, i5 in {Name = "SoundPlayer", ResetOnSpawn = false, DisplayOrder = 151, Enabled = false} do
+        u73[m] = i5
+    end
+
+    u73.Parent = PlayerGui
+    local v1 = {
+        BackgroundTransparency = 0.1,
+        BorderSizePixel = 0,
+        Size = UDim2.fromOffset(300, 232),
+        AnchorPoint = Vector2.new(0, 1),
+        Position = UDim2.new(0, 266, 1, -8),
+        BackgroundColor3 = u44,
+    }
+    local u105 = Instance.new("Frame")
+
+    for i6, i7 in v1 do
+        u105[i6] = i7
+    end
+
+    u105.Parent = u73
+    local UIStroke = Instance.new("UIStroke")
+
+    for i8, i9 in {Transparency = 0.4, Color = u50} do
+        UIStroke[i8] = i9
+    end
+
+    UIStroke.Parent = u105
+
+    local function label(a1, a2, a3, a4, a5, a6)
+        -- Line: 43
+        -- upvalues: u105 (val)
+        -- types: a1: string, a2: number, a3: number, a4: userdata, a5: boolean?, a6: number?
+        local v1 = {
+            BackgroundTransparency = 1,
+            Text = a1,
+            Font = if not a5 then Enum.Font.Gotham else Enum.Font.GothamBold,
+            TextSize = a3,
+            TextColor3 = a4,
+            Size = UDim2.new(1, -20, 0, a6 or 18),
+            Position = UDim2.fromOffset(10, a2),
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+        }
+        local v2 = Instance.new("TextLabel")
+
+        for i, j in v1 do
+            v2[i] = j
+        end
+
+        v2.Parent = u105
+
+        return v2
+    end
+
+    local function button(a1, a2, a3, a4, a5, a6)
+        -- Line: 47
+        -- upvalues: u56 (upval), u67 (upval), u105 (val)
+        -- types: a1: string, a2: number, a3: number, a4: number, a5: number, a6: function
+        local v1 = {
+            TextSize = 12,
+            BorderSizePixel = 0,
+            AutoButtonColor = true,
+            Text = a1,
+            Font = Enum.Font.GothamBold,
+            TextColor3 = u56,
+            BackgroundColor3 = u67,
+            Size = UDim2.fromOffset(a4, a5),
+            Position = UDim2.fromOffset(a2, a3),
+        }
+        local v2 = Instance.new("TextButton")
+
+        for i, j in v1 do
+            v2[i] = j
+        end
+
+        v2.Parent = u105
+        v2.Activated:Connect(a6)
+
+        return v2
+    end
+
+    label("SOUND PLAYER   [ ]  ]", 6, 12, u50, true)
+
+    local v2 = {
+        Text = "",
+        TextSize = 13,
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamBold,
+        TextColor3 = u56,
+        Size = UDim2.fromOffset(210, 24),
+        Position = UDim2.fromOffset(45, 28),
+    }
+    local u158 = Instance.new("TextLabel")
+
+    for i10, i11 in v2 do
+        u158[i10] = i11
+    end
+
+    u158.Parent = u105
+    local u177 = label("", 54, 11, u61)
+    local u185 = label("-", 74, 15, u56, true, 20)
+    local u191 = label("", 96, 11, u61)
+    local v3 = {
+        BorderSizePixel = 0,
+        Size = UDim2.fromOffset(280, 6),
+        Position = UDim2.fromOffset(10, 118),
+        BackgroundColor3 = u67,
+    }
+    local v4 = Instance.new("Frame")
+
+    for i12, i13 in v3 do
+        v4[i12] = i13
+    end
+
+    v4.Parent = u105
+    local v5 = {BorderSizePixel = 0, Size = UDim2.fromScale(0, 1), BackgroundColor3 = u50}
+    local u227 = Instance.new("Frame")
+
+    for i14, i15 in v5 do
+        u227[i14] = i15
+    end
+
+    u227.Parent = v4
+    local u247 = label("0:00 / 0:00", 126, 11, u61)
+
+    button(
+        "-10s",
+        190,
+        124,
+        44,
+        18,
+        function() -- Line: 62; upvalues: u51 (ref), Bits (upval), Sound (val)
+            if u51 then
+                Bits.Seek(Sound, -10)
+            end
+        end
+    )
+
+    button(
+        "+10s",
+        240,
+        124,
+        50,
+        18,
+        function() -- Line: 63; upvalues: u51 (ref), Bits (upval), Sound (val)
+            if u51 then
+                Bits.Seek(Sound, 10)
+            end
+        end
+    )
+
+    local refresh = nil
+
+    local function listOf(a1) -- Line: 67; upvalues: u36 (ref), u57 (ref)
+        local v1
+
+        if not a1.cand then
+            return a1.def.Tracks
+        end
+
+        local v2 = {}
+        local v3 = 0
+
+        for i, j in a1.def.Tracks do
+            v1 = u36[a1.key .. "/" .. j[1]]
+
+            if v1 ~= "keep" then
+                if v1 == nil and v3 < a1.def.Size then
+                    v3 = v3 + 1
+                    table.insert(v2, j)
+                end
+            elseif not u57 then
+                table.insert(v2, j)
+            end
+        end
+
+        return v2
+    end
+
+    local function curTrack() -- Line: 81; upvalues: listOf (val), u13 (val), u49 (ref), u50_2 (ref)
+        return (listOf(u13[u49]))[u50_2]
+    end
+
+    local function applyVolume()
+        -- Line: 84
+        -- upvalues: Sound (val), u13 (val), u49 (ref), u54 (ref), SoundService (upval)
+        Sound.Volume = (u13[u49].def.Volume or 0.3) * u54 * 2
+        Sound.SoundGroup = SoundService:FindFirstChild(if not u13[u49].def.Burst then "Music" else "SFX")
+    end
+
+    local function play(a1)
+        -- Line: 88
+        -- upvalues: listOf (val), u13 (val), u49 (ref), Sound (val), u51 (ref), u52 (ref), refresh (ref), u50_2 (ref)
+        -- upvalues: u54 (ref), SoundService (upval)
+        -- types: a1: number
+        local v1 = listOf(u13[u49])
+
+        if #v1 == 0 then
+            Sound:Stop()
+
+            u51 = false
+            u52 = true
+
+            refresh()
+
+            return
+        end
+
+        u50_2 = (a1 - 1) % #v1 + 1
+        Sound.SoundId = "rbxassetid://" .. v1[u50_2][1]
+        Sound.Volume = (u13[u49].def.Volume or 0.3) * u54 * 2
+        Sound.SoundGroup = SoundService:FindFirstChild(if not u13[u49].def.Burst then "Music" else "SFX")
+
+        Sound:Play()
+
+        u51 = true
+        u52 = false
+
+        refresh()
+    end
+
+    local function step(a1)
+        -- Line: 98
+        -- upvalues: listOf (val), u13 (val), u49 (ref), u53 (ref), u50_2 (ref), play (ref)
+        -- types: a1: number
+        local v1 = #listOf(u13[u49])
+
+        if v1 == 0 then
+            return
+        end
+
+        if u53 and a1 > 0 and v1 > 1 then
+            local v2 = u50_2
+
+            while v2 == u50_2 do
+                v2 = math.random(1, v1)
+            end
+
+            play(v2)
+
+            return
+        end
+
+        play(u50_2 + a1)
+    end
+
+    local function selectPool(a1)
+        -- Line: 109
+        -- upvalues: u49 (ref), u13 (val), u50_2 (ref), u51 (ref), u52 (ref), Sound (val), refresh (ref)
+        -- types: a1: number
+        u49 = (a1 - 1) % #u13 + 1
+        u50_2 = 1
+        u51 = false
+        u52 = true
+
+        Sound:Stop()
+        refresh()
+    end
+
+    button(
+        "<",
+        10,
+        28,
+        30,
+        24,
+        function() -- Line: 115; upvalues: selectPool (ref), u49 (ref)
+            selectPool(u49 - 1)
+        end
+    )
+
+    button(
+        ">",
+        260,
+        28,
+        30,
+        24,
+        function() -- Line: 116; upvalues: selectPool (ref), u49 (ref)
+            selectPool(u49 + 1)
+        end
+    )
+
+    button(
+        "|<",
+        10,
+        146,
+        50,
+        26,
+        function() -- Line: 117; upvalues: u51 (ref), step (val), play (ref), u50_2 (ref)
+            if u51 then
+                step(-1)
+                return
+            end
+
+            play(u50_2)
+        end
+    )
+
+    local u315 = button(
+        "PLAY",
+        66,
+        146,
+        80,
+        26,
+        function() -- Line: 118; upvalues: u51 (ref), play (ref), u50_2 (ref), u52 (ref), Sound (val), refresh (ref)
+            if not u51 then
+                play(u50_2)
+                return
+            end
+
+            if u52 then
+                Sound:Resume()
+
+                u52 = false
+                refresh()
+
+                return
+            end
+
+            Sound:Pause()
+
+            u52 = true
+            refresh()
+        end
+    )
+    button(
+        ">|",
+        152,
+        146,
+        50,
+        26,
+        function() -- Line: 121; upvalues: u51 (ref), step (val), play (ref), u50_2 (ref)
+            if u51 then
+                step(1)
+                return
+            end
+
+            play(u50_2)
+        end
+    )
+
+    local u331 = button(
+        "SHUFFLE",
+        208,
+        146,
+        82,
+        26,
+        function() -- Line: 122; upvalues: u53 (ref), refresh (ref)
+            u53 = not u53
+            refresh()
+        end
+    )
+    local v6 = label("VOL", 180, 11, u61)
+    v6.Size = UDim2.fromOffset(30, 14)
+    local v7 = {
+        BorderSizePixel = 0,
+        Active = true,
+        Size = UDim2.fromOffset(190, 8),
+        Position = UDim2.fromOffset(44, 182),
+        BackgroundColor3 = u67,
+    }
+    local u355 = Instance.new("Frame")
+
+    for i16, i17 in v7 do
+        u355[i16] = i17
+    end
+
+    u355.Parent = u105
+    local v8 = {BorderSizePixel = 0, Size = UDim2.fromScale(u54, 1), BackgroundColor3 = u50}
+    local u378 = Instance.new("Frame")
+
+    for i18, i19 in v8 do
+        u378[i18] = i19
+    end
+
+    u378.Parent = u355
+    local u397 = label("100%", 178, 11, u56)
+    local v9 = UDim2.fromOffset(242, 178)
+    local v10 = UDim2.fromOffset(50, 16)
+    u397.Position = v9
+    u397.Size = v10
+    local u420 = button(
+        "LIKE (keep)",
+        10,
+        200,
+        135,
+        26,
+        function() -- Line: 129
+        end
+    )
+    local u428 = button(
+        "DISLIKE (replace)",
+        155,
+        200,
+        135,
+        26,
+        function() -- Line: 130
+        end
+    )
+    local u441 = button(
+        "NEW",
+        192,
+        4,
+        66,
+        20,
+        function() -- Line: 131; upvalues: u57 (ref), u50_2 (ref), u51 (ref), u52 (ref), Sound (val), refresh (ref)
+            u57 = not u57
+            u50_2 = 1
+            u51 = false
+            u52 = true
+
+            Sound:Stop()
+            refresh()
+        end
+    )
+    local u449 = button(
+        "FIRE TEST  (3-round burst)",
+        10,
+        232,
+        280,
+        26,
+        function() -- Line: 128; upvalues: listOf (val), u13 (val), u49 (ref), u50_2 (ref), Bits (upval), u54 (ref)
+            local v1 = (listOf(u13[u49]))[u50_2]
+
+            if v1 then
+                Bits.Burst(v1[1], (u13[u49].def.Volume or 0.7) * u54 * 2)
+            end
+        end
+    )
+
+    Bits.Drag(
+        u355,
+        function(a1)
+            -- Line: 138
+            -- upvalues: u54 (ref), u355 (val), u378 (val), u397 (val), Sound (val), u13 (val), u49 (ref)
+            -- upvalues: SoundService (upval)
+            -- types: a1: number
+            u54 = math.clamp((a1 - u355.AbsolutePosition.X) / u355.AbsoluteSize.X, 0, 1)
+            u378.Size = UDim2.fromScale(u54, 1)
+            u397.Text = (math.floor(u54 * 200 + 0.5)) .. "%"
+            Sound.Volume = (u13[u49].def.Volume or 0.3) * u54 * 2
+            Sound.SoundGroup = SoundService:FindFirstChild(if not u13[u49].def.Burst then "Music" else "SFX")
+        end
+    )
+
+    local function vote(a1)
+        -- Line: 144
+        -- upvalues: u13 (val), u49 (ref), listOf (val), u50_2 (ref), u36 (ref), SoundVotes (val), u37 (ref)
+        -- upvalues: refresh (ref), play (ref)
+        -- types: a1: string
+        local v1 = u13[u49]
+        local v2 = (listOf(u13[u49]))[u50_2]
+
+        if v1.cand and v2 then
+            local u15 = v1.key .. "/" .. v2[1]
+            local u19 = if u36[u15] ~= a1 then a1 else "clear"
+            u36[u15] = if u19 ~= "clear" then u19 else nil
+
+            if SoundVotes then
+                task.spawn(function()
+                    -- Line: 151
+                    -- upvalues: SoundVotes (upval), u15 (val), u19 (val), u36 (upval), u37 (upval), refresh (upval)
+                    local success, err = pcall(function()
+                        -- Line: 152
+                        -- upvalues: SoundVotes (upval), u15 (upval), u19 (upval)
+                        return SoundVotes:InvokeServer("Vote", u15, u19)
+                    end)
+
+                    if success and type(err) == "table" then
+                        local Votes = err.Votes
+                        local Persisted = err.Persisted
+                        u36 = Votes
+                        u37 = Persisted
+
+                        refresh()
+                    end
+                end)
+            end
+
+            if a1 == "dislike" then
+                play(u50_2)
+                return
+            end
+
+            refresh()
+        end
+    end
+
+    u420.Activated:Connect(function() -- Line: 158; upvalues: vote (val)
+        vote("keep")
+    end)
+
+    u428.Activated:Connect(function() -- Line: 159; upvalues: vote (val)
+        vote("dislike")
+    end)
+
+    function refresh()
+        -- Line: 160
+        -- upvalues: u13 (val), u49 (ref), listOf (val), u158 (val), u36 (ref), u177 (val), u37 (ref), u441 (val)
+        -- upvalues: u57 (ref), u72 (upval), u67 (upval), u50_2 (ref), u185 (val), u191 (val), u53 (ref), u315 (val)
+        -- upvalues: u51 (ref), u52 (ref), u331 (val), u420 (val), u428 (val), u449 (val), u105 (val)
+        local v1, v2, v3
+        local v4 = u13[u49]
+        local v5 = listOf(v4)
+        u158.Text = v4.def.Label .. "   (" .. u49 .. "/" .. #u13 .. ")"
+
+        if not v4.cand then
+            u177.Text = #v5 .. " tracks   (real pool, listen only)"
+            u441.Visible = false
+        else
+            v1 = 0
+            local v6 = 0
+
+            for i, j in v4.def.Tracks do
+                v2 = u36[v4.key .. "/" .. j[1]]
+
+                if v2 == "keep" then
+                    v6 = v6 + 1
+                elseif v2 == nil then
+                    v1 = v1 + 1
+                end
+            end
+
+            local v7 = if not u37 then "   (votes NOT saved)" else ""
+            u177.Text = ("%d candidates / %d kept / %d in reserve%s"):format(math.min(v1, v4.def.Size), v6, math.max(0, v1 - v4.def.Size), v7)
+            v3 = ("NEW (%d)"):format((math.min(v1, v4.def.Size)))
+            u441.Visible = true
+            u441.Text = v3
+            u441.BackgroundColor3 = if not u57 then u67 else u72
+        end
+
+        v1 = v5[u50_2]
+        u185.Text = if not v1 then "(empty)" else v1[2]
+
+        if not v1 then
+            v2 = ""
+        else
+            local v8 = #v5
+            v3 = if not u53 then "" else "   shuffle"
+            v2 = ("TRACK %d / %d   id %s%s"):format(u50_2, v8, v1[1], v3)
+        end
+
+        u191.Text = v2
+        u315.Text = if not u51 then "PLAY" else if u52 then "PLAY" else "PAUSE"
+        u331.BackgroundColor3 = if not u53 then u67 else u72
+        v5 = if not v1 then nil else if not v4.cand then nil else v4.key .. "/" .. v1[1]
+        local cand = v4.cand
+        local cand_2 = v4.cand
+        u420.Visible = cand
+        u428.Visible = cand_2
+        u449.Visible = v4.def.Burst == true
+        u105.Size = UDim2.fromOffset(300, if not v4.def.Burst then 232 else 266)
+        u420.Text = if not v5 then
+            "LIKE (keep)"
+        else
+            if u36[v5] ~= "keep" then "LIKE (keep)" else "KEPT (click: undo)"
+        u420.BackgroundColor3 = if not v5 then u67 else if u36[v5] ~= "keep" then u67 else u72
+    end
+
+    Sound.Ended:Connect(function() -- Line: 188; upvalues: u55 (ref), u51 (ref), u52 (ref), step (val)
+        if u55 and u51 and not u52 then
+            step(1)
+        end
+    end)
+
+    local u486 = 0
+
+    local function tick(a1)
+        -- Line: 190
+        -- upvalues: u486 (ref), Sound (val), u227 (val), u247 (val), Fmt (upval), u51 (ref)
+        -- types: a1: number
+        u486 = u486 + a1
+
+        if u486 < 0.2 then
+            return
+        end
+
+        u486 = 0
+        local TimeLength = Sound.TimeLength
+        u227.Size = UDim2.fromScale(if not (TimeLength > 0) then 0 else math.clamp(Sound.TimePosition / TimeLength, 0, 1), 1)
+        local v1 = Fmt(Sound.TimePosition)
+        local v2 = Fmt(TimeLength)
+        u247.Text = v1
+            .. " / " .. v2 .. (if not u51 then "" else if Sound.IsLoaded then "" else "   loading...")
+    end
+
+    local function setOpen(a1)
+        -- Line: 198
+        -- upvalues: u55 (ref), u73 (val), UIAudio (val), Sound (val), SoundService (upval), u56_2 (ref)
+        -- upvalues: RunService (upval), tick (val), SoundVotes (val), u38 (ref), u36 (ref), u37 (ref), refresh (ref)
+        -- upvalues: u51 (ref), u52 (ref)
+        -- types: a1: boolean
+        u55 = a1
+        u73.Enabled = a1
+
+        if UIAudio.Hold then
+            UIAudio.Hold(a1)
+        end
+
+        if not a1 then
+            Sound:Stop()
+
+            u51 = false
+            u52 = true
+
+            if u56_2 then
+                u56_2:Disconnect()
+
+                u56_2 = nil
+            end
+
+            return
+        end
+
+        Sound.Parent = SoundService
+
+        if not u56_2 then
+            u56_2 = RunService.Heartbeat:Connect(tick)
+        end
+
+        if SoundVotes and not u38 then
+            u38 = true
+            task.spawn(function()
+                -- Line: 207
+                -- upvalues: SoundVotes (upval), u36 (upval), u37 (upval), refresh (upval)
+                local success, err = pcall(function() -- Line: 208; upvalues: SoundVotes (upval)
+                    return SoundVotes:InvokeServer("Load")
+                end)
+
+                if success and type(err) == "table" then
+                    local Votes = err.Votes
+                    local Persisted = err.Persisted
+                    u36 = Votes
+                    u37 = Persisted
+                end
+
+                refresh()
+            end)
+        end
+
+        refresh()
+    end
+
+    button(
+        "X",
+        264,
+        4,
+        26,
+        20,
+        function()
+            -- Line: 220
+            -- upvalues: u55 (ref), u73 (val), UIAudio (val), Sound (val), u51 (ref), u52 (ref), u56_2 (ref)
+            u55 = false
+            u73.Enabled = false
+
+            if UIAudio.Hold then
+                UIAudio.Hold(false)
+            end
+
+            Sound:Stop()
+
+            u51 = false
+            u52 = true
+
+            if u56_2 then
+                u56_2:Disconnect()
+
+                u56_2 = nil
+            end
+        end
+    )
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 222
+        -- upvalues: setOpen (val), u55 (ref), u51 (ref), Bits (upval), Sound (val)
+        -- types: a1: userdata, a2: boolean
+        if a2 then
+            return
+        end
+
+        local KeyCode = a1.KeyCode
+
+        if KeyCode == Enum.KeyCode.RightBracket then
+            setOpen(not u55)
+            return
+        end
+
+        if u55 and u51 and KeyCode == Enum.KeyCode.Comma then
+            Bits.Seek(Sound, -10)
+            return
+        end
+
+        if u55 and u51 and KeyCode == Enum.KeyCode.Period then
+            Bits.Seek(Sound, 10)
+        end
+    end)
+
+    refresh()
+
+    return {
+        Toggle = function() -- Line: 221; upvalues: setOpen (val), u55 (ref)
+            setOpen(not u55)
+        end,
+    }
+end
+
+return v1

@@ -1,0 +1,343 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.AnimationController
+-- Decompile time: 10.73 ms
+
+local register
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+game:GetService("RunService")
+
+local SoldierPose = require(script:WaitForChild("SoldierPose"))
+local ZombiePose = require(script:WaitForChild("ZombiePose"))
+local Perf = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Perf"))
+local u53 = 0
+local u54 = {
+    Rifleman = {legAmp = 0.62, stride = 0.62, bob = 0.12, zombie = false},
+    HeavyGunner = {legAmp = 0.52, stride = 0.66, bob = 0.15, zombie = false},
+    Walker = {legAmp = 0.45, stride = 0.75, bob = 0.1, zombie = true},
+    Runner = {legAmp = 0.95, stride = 0.48, bob = 0.18, zombie = true},
+    Brute = {legAmp = 0.4, stride = 0.4, bob = 0.22, zombie = true},
+}
+local Rifleman = u54.Rifleman
+local v1 = {}
+local u62 = {}
+local identity = CFrame.identity
+
+local function joints(a1) -- Line: 56; types: a1: table
+    local v1 = {}
+
+    for i, j in {
+        a1.root6,
+        a1.neck,
+        a1.rs,
+        a1.ls,
+        a1.rh,
+        a1.lh,
+        a1.grip,
+    } do
+        if j then
+            table.insert(v1, j)
+        end
+    end
+
+    return v1
+end
+
+local function rest(a1) -- Line: 64; upvalues: joints (val), identity (val); types: a1: table
+    for i, j in joints(a1) do
+        j.Transform = identity
+    end
+end
+
+function register(a1, a2)
+    -- Line: 70
+    -- upvalues: u62 (val), GamePause (val), register (val), u54 (val), Rifleman (val)
+    -- types: a1: userdata, a2: number?
+    if a1:IsA("Model") and not u62[a1] then
+        local HumanoidRootPart = a1:FindFirstChild("HumanoidRootPart")
+        local Torso = a1:FindFirstChild("Torso")
+        local Humanoid = a1:FindFirstChildOfClass("Humanoid")
+
+        if HumanoidRootPart and Torso and Humanoid then
+            local Attribute = a1:GetAttribute("ConfigKey")
+                or a1:GetAttribute("ZombieType") or a1.Name
+            local v1 = a1:FindFirstChild("Right Arm")
+            local Gun = a1:FindFirstChild("Gun")
+            local Muzzle = Gun and Gun:FindFirstChild("Muzzle", true)
+            local v2 = {
+                aim = 0,
+                aimPitch = 0,
+                recoil = 0,
+                lastShot = (-1 / 0),
+                blend = 0,
+                active = false,
+                grip = v1 and v1:FindFirstChild("GunGrip"),
+                muzzle = if not Muzzle then
+                    nil
+                else
+                    HumanoidRootPart.CFrame:ToObjectSpace(Muzzle.WorldCFrame),
+                key = Attribute,
+                root = HumanoidRootPart,
+                hum = Humanoid,
+                root6 = HumanoidRootPart:FindFirstChild("RootJoint"),
+                neck = Torso:FindFirstChild("Neck"),
+                rs = Torso:FindFirstChild("Right Shoulder"),
+                ls = Torso:FindFirstChild("Left Shoulder"),
+                rh = Torso:FindFirstChild("Right Hip"),
+                lh = Torso:FindFirstChild("Left Hip"),
+            }
+            local v3 = u54[Attribute] or Rifleman
+            v2.profile = v3
+            v2.phase = math.random() * 3.141592653589793 * 2
+            v2.seed = math.random() * 100
+            u62[a1] = v2
+
+            return
+        end
+
+        if (a2 or 0) < 6 then
+            GamePause.Delay(0.5, register, a1, (a2 or 0) + 1)
+        end
+    end
+end
+
+local function animate(a1, a2, a3)
+    -- Line: 109
+    -- upvalues: ZombiePose (val), SoldierPose (val)
+    -- types: a1: table, a2: number, a3: number
+    local profile = a1.profile
+    local AssemblyLinearVelocity = a1.root.AssemblyLinearVelocity
+    local Magnitude = Vector3.new(AssemblyLinearVelocity.X, 0, AssemblyLinearVelocity.Z).Magnitude
+    local v1 = true
+
+    if not (Magnitude > 1.2) then
+        v1 = 0.1 < a1.hum.MoveDirection.Magnitude
+    end
+
+    local blend = a1.blend
+    a1.blend = blend + ((if not v1 then 0 else 1) - a1.blend) * math.min(1, a2 * 8)
+    a1.phase = a1.phase
+        + a2 * math.max(Magnitude, 6) * profile.stride * a1.blend
+
+    if profile.zombie then
+        ZombiePose.Apply(a1, a3)
+        return
+    end
+
+    local Parent = a1.root.Parent
+
+    if Parent then
+        if not a1.grip
+            or not a1.grip.Parent
+            or not a1.grip.Part1
+            or not a1.grip.Part1.Parent then
+            v1 = Parent:FindFirstChild("Right Arm")
+            local GunGrip = v1 and v1:FindFirstChild("GunGrip")
+
+            if GunGrip and GunGrip ~= a1.grip then
+                a1.grip = GunGrip
+                a1.gunPts = nil
+            end
+        end
+    end
+
+    if a1.grip and a1.grip.Part1 and a1.gunPart ~= a1.grip.Part1 then
+        a1.gunPart = a1.grip.Part1
+        a1.gunPts = nil
+    end
+
+    SoldierPose.Apply(a1, a2, a3)
+end
+
+local function onTracers(a1) -- Line: 138; upvalues: GamePause (val), u62 (val)
+    local Magnitude, v1, v2, v3, v4
+
+    if typeof(a1) ~= "table" then
+        return
+    end
+
+    local v5 = GamePause.Now()
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in a1, v6, v7 do
+        if typeof(j) == "table" then
+            v2 = j[1]
+            v3 = j[2]
+
+            if typeof(v2) == "Vector3" and typeof(v3) == "Vector3" and not (15 < v2.Y) then
+                v4 = if typeof(j[3]) ~= "Instance" then nil else u62[j[3]]
+                v1 = 3.5
+
+                if not v4 then
+                    if not v4 then
+                        for k, n in u62 do
+                            if n.muzzle and n.active then
+                                Magnitude = ((n.root.CFrame * n.muzzle).Position - v2).Magnitude
+
+                                if Magnitude < v1 then
+                                    v4 = n
+                                    v1 = Magnitude
+                                end
+                            end
+                        end
+                    end
+                elseif not v4.active then
+                    v4 = nil
+                elseif not v4 then
+                    for m, i5 in u62 do
+                        if i5.muzzle and i5.active then
+                            Magnitude = ((i5.root.CFrame * i5.muzzle).Position - v2).Magnitude
+
+                            if Magnitude < v1 then
+                                v4 = i5
+                                v1 = Magnitude
+                            end
+                        end
+                    end
+                end
+
+                if v4 and 0.5 < (v3 - v2).Magnitude then
+                    v4.aimPitch = math.clamp(math.asin((math.clamp((v4.root.CFrame:VectorToObjectSpace((v3 - v2).Unit)).Y, -1, 1))), -0.6, 0.6)
+                    v4.recoil = math.min(v4.recoil + 1, 1.4)
+                    v4.lastShot = v5
+                end
+            end
+        end
+    end
+end
+
+local function step(a1)
+    -- Line: 174
+    -- upvalues: GamePause (val), u53 (ref), u62 (val), Perf (val), animate (val), joints (val), identity (val)
+    -- types: a1: number
+    local Magnitude, v1, v2, v3, v4, v5, v6
+    local CurrentCamera = workspace.CurrentCamera
+
+    if not CurrentCamera then
+        return
+    end
+
+    local Position = CurrentCamera.CFrame.Position
+    local LookVector = CurrentCamera.CFrame.LookVector
+    local v7 = GamePause.Now()
+    u53 = u53 + 1
+    local v8 = nil
+    local v9 = nil
+
+    for i, j in u62, v8, v9 do
+        if not i.Parent then
+            u62[i] = nil
+        elseif j.root.Parent then
+            v6 = 0 < j.hum.Health
+            v2 = j.root.Position - Position
+            Magnitude = v2.Magnitude
+            v3 = Magnitude <= 220
+
+            if not v6 then
+                if j.active then
+                    j.active = false
+                    j.blend = 0
+
+                    for k, n in joints(j) do
+                        n.Transform = identity
+                    end
+                end
+            elseif not v3 then
+                if j.active then
+                    j.active = false
+                    j.blend = 0
+
+                    for m, i5 in joints(j) do
+                        i5.Transform = identity
+                    end
+                end
+            elseif not i:GetAttribute("CinePose") then
+                j.active = true
+
+                if i:GetAttribute("PossessedBy") ~= nil then
+                    v5 = math.min(v1 + (j.skipDt or 0), Perf.PoseMaxCatchUp)
+                    animate(j, v5, v7)
+
+                    j.skipDt = 0
+                else
+                    v4 = v2:Dot(LookVector)
+
+                    if not (Perf.PoseNear < Magnitude) then
+                        if not (Perf.PoseFarDist < Magnitude) then
+                            v5 = math.min(v1 + (j.skipDt or 0), Perf.PoseMaxCatchUp)
+                            animate(j, v5, v7)
+
+                            j.skipDt = 0
+                        else
+                            v5 = u53 + math.floor(j.seed)
+
+                            if v5 % Perf.PoseFarEvery == 0 then
+                                v5 = math.min(v1 + (j.skipDt or 0), Perf.PoseMaxCatchUp)
+                                animate(j, v5, v7)
+
+                                j.skipDt = 0
+                            else
+                                j.skipDt = (j.skipDt or 0) + v1
+                            end
+                        end
+                    elseif v4 <= 0 or v4 < Magnitude * Perf.PoseViewCos then
+                        j.skipDt = (j.skipDt or 0) + v1
+                    elseif not (Perf.PoseFarDist < Magnitude) then
+                        v5 = math.min(v1 + (j.skipDt or 0), Perf.PoseMaxCatchUp)
+                        animate(j, v5, v7)
+
+                        j.skipDt = 0
+                    else
+                        v5 = u53 + math.floor(j.seed)
+
+                        if v5 % Perf.PoseFarEvery == 0 then
+                            v5 = math.min(v1 + (j.skipDt or 0), Perf.PoseMaxCatchUp)
+                            animate(j, v5, v7)
+
+                            j.skipDt = 0
+                        else
+                            j.skipDt = (j.skipDt or 0) + v1
+                        end
+                    end
+                end
+            elseif j.active then
+                j.active = false
+                j.blend = 0
+
+                for i6, i7 in joints(j) do
+                    i7.Transform = identity
+                end
+            end
+        else
+            u62[i] = nil
+        end
+    end
+end
+
+local function track(a1) -- Line: 210; upvalues: register (val), u62 (val); types: a1: string
+    local v1 = workspace:WaitForChild(a1)
+
+    for i, j in v1:GetChildren() do
+        register(j)
+    end
+
+    v1.ChildAdded:Connect(function(a1) -- Line: 215; upvalues: register (upval)
+        register(a1)
+    end)
+
+    v1.ChildRemoved:Connect(function(a1) -- Line: 218; upvalues: u62 (upval)
+        u62[a1] = nil
+    end)
+end
+
+function v1.Init()
+    -- Line: 223
+    -- upvalues: track (val), ReplicatedStorage (val), onTracers (val), GamePause (val), step (val)
+    track("Units")
+    track("Zombies")
+    ;(ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("BulletTracerEvent").OnClientEvent:Connect(onTracers)
+    GamePause.PreSimulation:Connect(step)
+end
+
+return v1

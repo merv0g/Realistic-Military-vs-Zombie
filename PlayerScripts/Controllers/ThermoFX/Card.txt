@@ -1,0 +1,287 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ThermoFX.Card
+-- Decompile time: 8.44 ms
+
+local v1
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+
+game:GetService("RunService")
+
+local Ammo = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("GameConfig")).Ammo or {}
+local ThermoGunner = Ammo.ThermoGunner or {}
+local Coax = ThermoGunner.Coax or {}
+local u50 = Coax.Reload or 7
+local u56 = Color3.fromRGB(255, 150, 50)
+local u62 = Color3.fromRGB(120, 120, 112)
+local u67 = Color3.fromRGB(232, 230, 220)
+local v2 = {}
+local LocalPlayer = Players.LocalPlayer
+local u77 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local u78 = nil
+
+local function label(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 19
+    -- types: a1: userdata, a2: string, a3: number, a4: userdata, a5: userdata, a6: userdata
+    local TextLabel = Instance.new("TextLabel")
+    local GothamBold = Enum.Font.GothamBold
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = GothamBold
+    TextLabel.TextSize = a3
+    TextLabel.TextColor3 = a6
+    local Left = a7 or Enum.TextXAlignment.Left
+    TextLabel.Text = a2
+    TextLabel.Position = a4
+    TextLabel.Size = a5
+    TextLabel.TextXAlignment = Left
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+local function build() -- Line: 27; upvalues: LocalPlayer (val), u56 (val), u67 (val), u62 (val)
+    local Frame_2, Frame_3, GothamBold_2, GothamBold_3, Left_2, Left_3, Right, v1, v2, v3, v4, v5, v6, v7
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "ThermoCard"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 4
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    local Frame = Instance.new("Frame")
+    local v8 = Vector2.new(1, 1)
+    local v9 = UDim2.new(1, -16, 1, -206)
+    local v10 = UDim2.fromOffset(236, 116)
+    Frame.AnchorPoint = v8
+    Frame.Position = v9
+    Frame.Size = v10
+    Frame.BackgroundColor3 = (Color3.fromRGB(16, 18, 14))
+    Frame.BackgroundTransparency = 0.25
+    Frame.BorderSizePixel = 0
+    Frame.Visible = false
+    Frame.Parent = ScreenGui
+    v8 = Instance.new("UICorner", Frame)
+    v8.CornerRadius = UDim.new(0, 6)
+    local v11 = Instance.new("UIStroke", Frame)
+    v11.Color = u56
+    v11.Transparency = 0.55
+    v8 = UDim2.fromOffset(10, 4)
+    v9 = UDim2.new(1, -20, 0, 16)
+    v11 = Instance.new("TextLabel")
+    local GothamBold = Enum.Font.GothamBold
+    v11.BackgroundTransparency = 1
+    v11.Font = GothamBold
+    v11.TextSize = 12
+    v11.TextColor3 = u56
+    local Left = Enum.TextXAlignment.Left
+    v11.Text = "THERMOBARIC TEAM  ·  SMAW-NE"
+    v11.Position = v8
+    v11.Size = v9
+    v11.TextXAlignment = Left
+    v11.Parent = Frame
+    v8 = {}
+
+    for i = 1, 4 do
+        v4 = (i - 1) * 18 + 22
+        v6 = UDim2.fromOffset(10, v4)
+        v7 = UDim2.fromOffset(70, 16)
+        v5 = Instance.new("TextLabel")
+        GothamBold_2 = Enum.Font.GothamBold
+        v5.BackgroundTransparency = 1
+        v5.Font = GothamBold_2
+        v5.TextSize = 11
+        v5.TextColor3 = u67
+        Left_2 = Enum.TextXAlignment.Left
+        v5.Text = ""
+        v5.Position = v6
+        v5.Size = v7
+        v5.TextXAlignment = Left_2
+        v5.Parent = Frame
+        Frame_2 = Instance.new("Frame")
+        v7 = UDim2.fromOffset(84, v4 + 5)
+        v1 = UDim2.fromOffset(84, 6)
+        v2 = Color3.fromRGB(46, 46, 40)
+        Frame_2.Position = v7
+        Frame_2.Size = v1
+        Frame_2.BackgroundColor3 = v2
+        Frame_2.BorderSizePixel = 0
+        Frame_2.Parent = Frame
+        Frame_3 = Instance.new("Frame")
+        Frame_3.Size = (UDim2.fromScale(1, 1))
+        Frame_3.BackgroundColor3 = u56
+        Frame_3.BorderSizePixel = 0
+        Frame_3.Parent = Frame_2
+        v2 = UDim2.fromOffset(172, v4)
+        v3 = UDim2.fromOffset(56, 16)
+        Right = Enum.TextXAlignment.Right
+        v1 = Instance.new("TextLabel")
+        GothamBold_3 = Enum.Font.GothamBold
+        v1.BackgroundTransparency = 1
+        v1.Font = GothamBold_3
+        v1.TextSize = 11
+        v1.TextColor3 = u67
+        Left_3 = Right or Enum.TextXAlignment.Left
+        v1.Text = ""
+        v1.Position = v2
+        v1.Size = v3
+        v1.TextXAlignment = Left_3
+        v1.Parent = Frame
+        v8[i] = {name = v5, bar = Frame_2, fill = Frame_3, state = v1}
+    end
+
+    v10 = UDim2.new(0, 10, 1, -20)
+    local v12 = UDim2.new(1, -20, 0, 16)
+    v9 = Instance.new("TextLabel")
+    local GothamBold_4 = Enum.Font.GothamBold
+    v9.BackgroundTransparency = 1
+    v9.Font = GothamBold_4
+    v9.TextSize = 11
+    v9.TextColor3 = u62
+    local Left_4 = Enum.TextXAlignment.Left
+    v9.Text = ""
+    v9.Position = v10
+    v9.Size = v12
+    v9.TextXAlignment = Left_4
+    v9.Parent = Frame
+
+    return Frame, v8, v9
+end
+
+local function mine() -- Line: 56; upvalues: u78 (ref), LocalPlayer (val)
+    local v1 = {}
+    local v2 = {}
+    local v3 = {}
+
+    for i, j in u78 and u78.GetSelected and u78.GetSelected() or {} do
+        table.insert(v3, j)
+    end
+
+    local Units = workspace:FindFirstChild("Units")
+
+    for k, n in if not Units then {} else Units:GetChildren() do
+        if (n:GetAttribute("PossessedBy")) == LocalPlayer.UserId then
+            return {}
+        end
+    end
+
+    for m, i5 in v3 do
+        if typeof(i5) == "Instance"
+            and i5.Parent
+            and i5:GetAttribute("ConfigKey") == "ThermoGunner"
+            and not v2[i5] then
+            v2[i5] = true
+            table.insert(v1, i5)
+        end
+    end
+
+    return v1
+end
+
+local function fill(a1, a2, a3)
+    -- Line: 72
+    -- upvalues: GamePause (val), u77 (val), u56 (val), u62 (val), u50 (val), u67 (val)
+    -- types: a1: table, a2: userdata, a3: table
+    local bar, fill, fill_2, name, state, state_2, state_3, v1, v2, v3, v4, v5, v6, v7
+    local v8 = GamePause.Now()
+    local v9 = 0
+
+    for i, j in a3 do
+        v9 = v9 + ((j:GetAttribute("CoaxMag") or 0) + (j:GetAttribute("CoaxReserve") or 0))
+    end
+
+    local v10 = nil
+    local v11 = nil
+    local v12 = a3
+
+    for k, n in a1, v10, v11 do
+        v1 = v12[k]
+        name = n.name
+        bar = n.bar
+        state = n.state
+        v5 = v1 ~= nil
+        v6 = v1 ~= nil
+        v7 = v1 ~= nil
+        name.Visible = v5
+        bar.Visible = v6
+        state.Visible = v7
+
+        if v1 then
+            n.name.Text = ("GUNNER %d"):format(k)
+            v2 = v1:GetAttribute("ThermoState")
+
+            if not (v1:GetAttribute("CoaxReloading") == true) then
+                u77[v1] = nil
+            else
+                u77[v1] = u77[v1] or v8
+            end
+
+            v4 = 1
+            v5 = "READY"
+            v6 = u56
+
+            if v1:GetAttribute("CoaxWinchester") then
+                v4 = 0
+                v5 = "EMPTY"
+                v6 = u62
+            elseif v3 then
+                v5 = ("RELOAD %.1fs"):format((math.max(0, u50 * (1 - (math.clamp((v8 - u77[v1]) / u50, 0, 1))))))
+                v6 = u67
+            elseif v2 == "Aim" then
+                v5 = "AIMING"
+            elseif v2 == "Fire" then
+                v5 = "FIRE!"
+            end
+
+            fill = n.fill
+            fill_2 = n.fill
+            state_2 = n.state
+            state_3 = n.state
+            fill.Size = UDim2.fromScale(v4, 1)
+            fill_2.BackgroundColor3 = v6
+            state_2.Text = v5
+            state_3.TextColor3 = v6
+        end
+    end
+
+    local v13 = if not (#v12 > 4) then "" else ("  ·  +%d GUNNERS"):format(#v12 - 4)
+    v14.Text = ("ROCKETS LEFT %d%s"):format(v9, v13)
+end
+
+function v2.Init()
+    -- Line: 92
+    -- upvalues: u78 (ref), build (val), GamePause (val), LocalPlayer (val), mine (val), fill (val)
+    task.spawn(function()
+        -- Line: 93
+        -- upvalues: u78 (upval), build (upval), GamePause (upval), LocalPlayer (upval), mine (upval), fill (upval)
+        local success, err = pcall(require, (script.Parent.Parent:WaitForChild("SelectionController", 30)))
+        u78 = if not success then nil else err
+        local u16, u17, u18 = build()
+        local u19 = 0
+
+        GamePause.Heartbeat:Connect(function(a1)
+            -- Line: 98
+            -- upvalues: u19 (ref), LocalPlayer (upval), mine (upval), u16 (val), fill (upval), u17 (val), u18 (val)
+            local v1
+            u19 = u19 + a1
+
+            if u19 < 0.16666666666666666 then
+                return
+            end
+
+            u19 = 0
+            local Attribute = LocalPlayer:GetAttribute("HubState")
+            u16.Visible = #(if Attribute == "Deployed" then
+                mine()
+            else
+                if Attribute ~= nil then {} else mine())
+                > 0
+
+            if #v1 > 0 then
+                fill(u17, u18, v1)
+            end
+        end)
+    end)
+end
+
+return v2

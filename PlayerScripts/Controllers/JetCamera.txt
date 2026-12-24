@@ -1,0 +1,46 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.JetCamera
+-- Decompile time: 1.61 ms
+
+local v1 = {}
+local u1 = nil
+local u2 = 70
+
+function v1.Reset() -- Line: 17; upvalues: u1 (ref), u2 (ref)
+    u1 = nil
+    u2 = 70
+end
+
+function v1.Restore(a1) -- Line: 22; upvalues: u1 (ref); types: a1: userdata
+    a1.FieldOfView = 70
+    u1 = nil
+end
+
+function v1.Update(a1, a2, a3)
+    -- Line: 27
+    -- upvalues: u1 (ref), u2 (ref)
+    -- types: a1: number, a2: userdata, a3: userdata?
+    local PrimaryPart = a3 and a3.PrimaryPart
+
+    if not PrimaryPart then
+        return a2.CFrame
+    end
+
+    local CFrame_2 = PrimaryPart.CFrame
+    local LookVector = CFrame_2.LookVector
+    local v1 = CFrame.lookAt(CFrame_2.Position, CFrame_2.Position + LookVector)
+    local v2 = v1:ToObjectSpace(CFrame_2)
+    v2 = v1
+        * CFrame.Angles(0, 0, (math.atan2(v2.RightVector.Y, v2.RightVector.X)) * 0.35)
+    local Attribute = a3 and a3:GetAttribute("ChaseOffset")
+    local new = CFrame.new
+    local Position = (v2 * new(if typeof(Attribute) ~= "Vector3" then Vector3.new(0, 7.5, 32) else Attribute)).Position
+    u1 = if not u1 then Position else u1:Lerp(Position, 1 - (math.exp(a1 * -11)))
+    v1 = math.clamp((PrimaryPart.AssemblyLinearVelocity.Magnitude - 80) / 160, 0, 1) * 16
+        + 70
+    u2 = u2 + (v1 - u2) * (1 - math.exp(a1 * -3))
+    a2.FieldOfView = u2
+
+    return CFrame.lookAt(u1, CFrame_2.Position + LookVector * 70, v2.UpVector)
+end
+
+return v1

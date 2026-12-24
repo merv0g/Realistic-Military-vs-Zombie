@@ -1,0 +1,408 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SwarmRenderer.Depth
+-- Decompile time: 10.80 ms
+
+local Modules = game:GetService("ReplicatedStorage"):WaitForChild("Modules")
+local u15 = require(Modules:WaitForChild("C7Flags"))
+local GamePause = require(Modules:WaitForChild("GamePause"))
+local SwarmRigs = require(script.Parent:WaitForChild("SwarmRigs"))
+local Perf = require((Modules:WaitForChild("GameConfig")):WaitForChild("Perf"))
+local LocalPlayer = game:GetService("Players").LocalPlayer
+local v1 = {}
+local u52 = CFrame.new(0, -1000, 0)
+local u53 = {[0] = {1, 3}, {2, 4}, {3, 6}}
+local u64 = {}
+u64[0] = u53[0]
+u64[1] = {Perf.LowMidEvery, 4}
+u64[2] = {Perf.LowImpEvery, 6}
+local u74 = {Walker = -0.14, Runner = -0.5, Brute = -0.08}
+local Angles = CFrame.Angles
+local new = CFrame.new
+local u77 = 120
+local u78 = 260
+local u79 = 0
+local u80 = 0
+local u81 = 0
+local u82 = 0
+local u83 = 0
+local u84 = 0
+local u85 = true
+local u86 = false
+local u87 = {}
+local u88 = 0
+
+local function hk(a1, a2) -- Line: 39; types: a1: number, a2: number
+    return (a1 + 2048) * 4096 + (a2 + 2048)
+end
+
+function v1.Frame()
+    -- Line: 43
+    -- upvalues: u85 (ref), u15 (val), u86 (ref), LocalPlayer (val), u82 (ref), u83 (ref), u84 (ref), u79 (ref)
+    -- upvalues: u80 (ref), u81 (ref), GamePause (val), Perf (val), u77 (ref), u78 (ref), u88 (ref), u87 (val)
+    u85 = u15.On("DepthLOD")
+    u86 = LocalPlayer:GetAttribute("GraphicsQuality") == "LOW"
+    local v1 = u80
+    local v2 = u81
+    u82 = u79
+    u83 = v1
+    u84 = v2
+    u79 = 0
+    u80 = 0
+    u81 = 0
+
+    if not u85 then
+        return
+    end
+
+    local v3 = if not GamePause.IsPaused() then 1 else 3
+    local LowFullMax = workspace:GetAttribute("C7_FullMax")
+        or (if not u86 then 150 else Perf.LowFullMax)
+    local Attribute = workspace:GetAttribute("C7_MidMax") or (if not u86 then 450 else Perf.LowMidMax)
+    local v4 = LowFullMax * v3
+    local v5 = (LowFullMax + Attribute) * v3
+
+    if v4 < u82 then
+        u77 = math.max(30, u77 * 0.94)
+    elseif u82 < v4 * 0.8 then
+        u77 = math.min(700, u77 * 1.03)
+    end
+
+    if v5 < u82 + u83 then
+        u78 = u78 * 0.94
+    elseif u82 + u83 < v5 * 0.8 then
+        u78 = u78 * 1.03
+    end
+
+    u78 = math.clamp(u78, u77 + 20, 1000)
+    v5 = GamePause.Now()
+
+    if u88 <= v5 then
+        local PrimaryPart, v6, v7, v8, v9, v10
+        u88 = v5 + 0.5
+
+        table.clear(u87)
+
+        v4 = workspace:FindFirstChild("Units")
+        local v11 = if not v4 then {} else v4:GetChildren()
+        local v12 = nil
+        local v13 = nil
+
+        for i, j in v11, v12, v13 do
+            PrimaryPart = if not j:IsA("Model") then nil else j.PrimaryPart
+
+            if PrimaryPart then
+                v6 = PrimaryPart.Position.X // 32
+                v7 = PrimaryPart.Position.Z // 32
+
+                for k = -1, 1 do
+                    v8 = v6 + k
+                    v9 = v7 + -1
+                    v10 = (v8 + 2048) * 4096
+                    u87[v10 + (v9 + 2048)] = true
+                    v8 = v6 + k
+                    v9 = v7 + 0
+                    v10 = (v8 + 2048) * 4096
+                    u87[v10 + (v9 + 2048)] = true
+                    v8 = v6 + k
+                    v9 = v7 + 1
+                    v10 = (v8 + 2048) * 4096
+                    u87[v10 + (v9 + 2048)] = true
+                end
+            end
+        end
+    end
+end
+
+function v1.Tier(a1, a2, a3, a4, a5, a6)
+    -- Line: 71
+    -- upvalues: u85 (ref), u81 (ref), u79 (ref), u87 (val), u77 (ref), u78 (ref), u80 (ref)
+    -- types: a2: number, a3: number, a4: number, a5: boolean, a6: number
+    local v1
+
+    if not u85 then
+        if a5 then
+            u81 = u81 + 1
+            return 3
+        end
+
+        u79 = u79 + 1
+
+        return 0
+    end
+
+    local v2 = math.sqrt(a2)
+    local v3 = a3 // 32
+    local v4 = a4 // 32
+
+    if u87[(v3 + 2048) * 4096 + (v4 + 2048)] then
+        v2 = v2 * 0.6
+    end
+
+    local dt = a1.dt
+    v3 = u77
+
+    if not (v2 < v3 * (if dt ~= 0 then 1 else 1.1)) then
+        v3 = u78
+        v1 = if not (v2 < v3 * (if dt == 0 then 1.1 else if dt ~= 1 then 1 else 1.1)) then 2 else 1
+    else
+        v1 = 0
+    end
+
+    local rig = a1.rig
+
+    if v1 == 2 then
+        if rig.burnT or rig.hitT and a6 - rig.hitT < 0.5 then
+            v1 = 1
+        end
+    end
+
+    if v1 == 0 then
+        u79 = u79 + 1
+        return v1
+    end
+
+    if v1 == 1 then
+        u80 = u80 + 1
+        return v1
+    end
+
+    u81 = u81 + 1
+
+    return v1
+end
+
+function v1.Skip(a1, a2, a3)
+    -- Line: 89
+    -- upvalues: u86 (ref), u64 (val), u53 (val)
+    -- types: a1: number, a2: boolean, a3: number
+    if a1 == 3 then
+        return not a2 or a3 % 2 == 0
+    end
+
+    local v1 = (if not u86 then u53 else u64)[a1]
+    local v2 = if not a2 then v1[2] else v1[1]
+
+    return a3 % v2 ~= 0
+end
+
+local function vis(a1, a2) -- Line: 95; types: a1: number, a2: number
+    local v1 = true
+
+    if a1 ~= 0 then
+        if a1 ~= 1 then
+            v1 = false
+
+            if a1 == 2 then
+                v1 = true
+
+                if a2 ~= 1 then
+                    v1 = true
+
+                    if a2 ~= 3 then
+                        v1 = a2 == 4
+                    end
+                end
+            end
+        else
+            v1 = true
+
+            if not (a2 <= 6) then
+                v1 = false
+
+                if a1 == 2 then
+                    v1 = true
+
+                    if a2 ~= 1 then
+                        v1 = true
+
+                        if a2 ~= 3 then
+                            v1 = a2 == 4
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    return v1
+end
+
+local function impostor(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 99
+    -- upvalues: new (val), Angles (val), u74 (val)
+    -- types: a2: userdata, a3: number, a4: number, a5: number, a6: number, a7: table, a8: table
+    local s = a1.s
+    local v1 = math.sin(a3)
+    local v2 = a2 * new(0, math.abs((math.cos(a3))) * 0.15 * a4 * s, 0)
+        * new(0, 2 * s, 0)
+    local v3 = #a7
+    local v4 = v3 + 1
+    local v5 = v3 + 1
+    local v6 = a1.parts[1]
+    local v7 = v2 * Angles(v1 * 0.3 * a4, 0, 0) * (new(0, -s, 0))
+    a7[v4] = v6
+    a8[v5] = v7
+    local base = a1.base or a1.key
+    v4 = v2
+        * Angles(u74[base] or -0.14, 0, v1 * 0.08 * a4 + math.sin(a5 * 1.3 + a6) * 0.05)
+    v5 = v3 + 2
+    v6 = v3 + 2
+    v7 = a1.parts[3]
+    local v8 = v4 * (new(0, s, 0))
+    a7[v5] = v7
+    a8[v6] = v8
+    v5 = v3 + 3
+    v6 = v3 + 3
+    v7 = a1.parts[4]
+    v8 = v4 * (new(0, 2.6 * s, 0))
+    a7[v5] = v7
+    a8[v6] = v8
+end
+
+function v1.Draw(a1, a2, a3, a4, a5, a6)
+    -- Line: 111
+    -- upvalues: u85 (ref), SwarmRigs (val), u86 (ref), Perf (val), u52 (val), impostor (val)
+    -- types: a2: number, a3: userdata, a4: number, a5: table, a6: table
+    local rig = a1.rig
+
+    if u85 and a2 ~= 3 then
+        local v1
+        local v2 = if not u86 then
+            a2
+        else
+            if a2 ~= 0 then a2 else if not Perf.LowHideExtras then a2 else 1
+        local v3 = a1.ds or 0
+
+        if v3 ~= v2 then
+            local v4
+            local v5 = nil
+            v1 = nil
+
+            for i, j in rig.parts, v5, v1 do
+                v4 = true
+
+                if v3 ~= 0 then
+                    if v3 ~= 1 then
+                        v4 = false
+
+                        if v3 == 2 then
+                            v4 = true
+
+                            if i ~= 1 then
+                                v4 = true
+
+                                if i ~= 3 then
+                                    v4 = i == 4
+                                end
+                            end
+                        end
+                    else
+                        v4 = true
+
+                        if not (i <= 6) then
+                            v4 = false
+
+                            if v3 == 2 then
+                                v4 = true
+
+                                if i ~= 1 then
+                                    v4 = true
+
+                                    if i ~= 3 then
+                                        v4 = i == 4
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+
+                if v4 then
+                    v4 = true
+
+                    if v2 ~= 0 then
+                        if v2 ~= 1 then
+                            v4 = false
+
+                            if v2 == 2 then
+                                v4 = true
+
+                                if i ~= 1 then
+                                    v4 = true
+
+                                    if i ~= 3 then
+                                        v4 = i == 4
+                                    end
+                                end
+                            end
+                        else
+                            v4 = true
+
+                            if not (i <= 6) then
+                                v4 = false
+
+                                if v2 == 2 then
+                                    v4 = true
+
+                                    if i ~= 1 then
+                                        v4 = true
+
+                                        if i ~= 3 then
+                                            v4 = i == 4
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+
+                    if not v4 then
+                        table.insert(a5, j)
+                        table.insert(a6, u52)
+                    end
+                end
+            end
+
+            a1.ds = v2
+        end
+
+        a1.dt = a2
+
+        if a2 == 2 then
+            return impostor(rig, a3, a1.phase, a1.blend, a4, a1.seed, a5, a6)
+        end
+
+        v3 = #a5
+        SwarmRigs.Pose(rig, a3, a1.phase, a1.blend, a4, a1.seed, false, a5, a6)
+
+        if v2 == 1 then
+            v1 = #a5
+            local v6 = v3 + 7
+
+            for k = v1, v6, -1 do
+                a5[k] = nil
+                a6[k] = nil
+            end
+        end
+
+        return
+    end
+
+    a1.dt = nil
+    a1.ds = nil
+
+    if a2 == 3 then
+        return SwarmRigs.PoseFar(rig, a3, a5, a6)
+    end
+
+    return SwarmRigs.Pose(rig, a3, a1.phase, a1.blend, a4, a1.seed, false, a5, a6)
+end
+
+function v1.Low() -- Line: 141; upvalues: u86 (ref), Perf (val)
+    return u86 and Perf.LowHideExtras
+end
+
+function v1.Stats() -- Line: 145; upvalues: u82 (ref), u83 (ref), u84 (ref)
+    return u82, u83, u84
+end
+
+return v1

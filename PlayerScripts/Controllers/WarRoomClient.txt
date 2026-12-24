@@ -1,0 +1,531 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient
+-- Decompile time: 11.24 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local UI = require(script:WaitForChild("UI"))
+local HoloMap = require(script:WaitForChild("HoloMap"))
+local HubMode = require(script:WaitForChild("HubMode"))
+local C = UI.C
+local LocalPlayer = Players.LocalPlayer
+local u47 = ReplicatedStorage:WaitForChild("Remotes")
+local WarRoomRequest = u47:WaitForChild("WarRoomRequest")
+local WarRoomEvent = u47:WaitForChild("WarRoomEvent")
+local WarRoomQuery = u47:WaitForChild("WarRoomQuery")
+local IntroRequest = u47:WaitForChild("IntroRequest")
+local u64 = {
+    Operations = "MoveOut",
+    Deploy = "MoveOut",
+    Armory = "Carrier",
+    Research = "Tech",
+    Logistics = "Factory",
+}
+local u65 = {
+    USMCStrike = {{Id = "FA18E", Ordnance = "JDAM"}, {Id = "M1151"}, {Id = "A10C"}},
+    ArmyArmored = {{Id = "M1A2"}, {Id = "M1151"}, {Id = "M777"}},
+}
+
+return {
+    Init = function(a1, a2, a3)
+        -- Line: 30
+        -- upvalues: LocalPlayer (val), u65 (val), UI (val), TweenService (val), C (val), WarRoomQuery (val)
+        -- upvalues: HoloMap (val), WarRoomRequest (val), ReplicatedStorage (val), u47 (val), HubMode (val)
+        -- upvalues: IntroRequest (val), WarRoomEvent (val), ProximityPromptService (val), u64 (val)
+        local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+        local v1 = LocalPlayer:GetAttribute("Detachment") or "USMCStrike"
+        local u14 = {}
+        u14.loadout = {detachment = v1, picks = table.clone(u65[v1] or u65.USMCStrike)}
+
+        local function screen(a1, a2) -- Line: 35; upvalues: PlayerGui (val); types: a1: string, a2: number
+            local ScreenGui = Instance.new("ScreenGui")
+            ScreenGui.Name = a1
+            ScreenGui.ResetOnSpawn = false
+            ScreenGui.DisplayOrder = a2
+            ScreenGui.Enabled = false
+            ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+            ScreenGui.Parent = PlayerGui
+
+            return ScreenGui
+        end
+
+        local ScreenGui = Instance.new("ScreenGui")
+        ScreenGui.Name = "WarRoomHUD"
+        ScreenGui.ResetOnSpawn = false
+        ScreenGui.DisplayOrder = 40
+        ScreenGui.Enabled = false
+        ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        ScreenGui.Parent = PlayerGui
+        local ScreenGui_2 = Instance.new("ScreenGui")
+        ScreenGui_2.Name = "WarRoomFade"
+        ScreenGui_2.ResetOnSpawn = false
+        ScreenGui_2.DisplayOrder = 90
+        ScreenGui_2.Enabled = false
+        ScreenGui_2.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        ScreenGui_2.Parent = PlayerGui
+        ScreenGui_2.IgnoreGuiInset = true
+        local u62 = UI.Frame(ScreenGui_2, "Black", UDim2.fromScale(1, 1), UDim2.new(), Color3.new(0, 0, 0), 1)
+
+        local function fadeTo(a1, a2)
+            -- Line: 46
+            -- upvalues: ScreenGui_2 (val), TweenService (upval), u62 (val)
+            -- types: a1: number, a2: number
+            ScreenGui_2.Enabled = true
+            local v1 = TweenService:Create(
+                u62,
+                TweenInfo.new(a2),
+                {BackgroundTransparency = 1 - a1}
+            )
+
+            v1.Completed:Once(function() -- Line: 49; upvalues: u62 (upval), ScreenGui_2 (upval)
+                if 0.99 <= u62.BackgroundTransparency then
+                    ScreenGui_2.Enabled = false
+                end
+            end)
+
+            v1:Play()
+        end
+
+        local u84 = UI.Label(ScreenGui, "", UDim2.new(0, 560, 0, 24), UDim2.new(0.5, -280, 0, 100), 15, C.Amber, Enum.TextXAlignment.Center)
+        u84.TextStrokeTransparency = 0.3
+        u84.ZIndex = 20
+        local u87 = 0
+
+        function u14.toast(a1) -- Line: 57; upvalues: u87 (ref), u84 (val); types: a1: string
+            u87 = u87 + 1
+            local u3 = u87
+            u84.Text = a1
+
+            task.delay(
+                3,
+                function() -- Line: 61; upvalues: u87 (upval), u3 (val), u84 (upval)
+                    if u87 == u3 then
+                        u84.Text = ""
+                    end
+                end
+            )
+        end
+
+        local TaskForcePanel = require(script:WaitForChild("TaskForcePanel"))
+
+        function u14.used() -- Line: 64; upvalues: TaskForcePanel (val), u14 (val)
+            return TaskForcePanel.Used(u14.loadout)
+        end
+
+        u14.slots = TaskForcePanel.Slots
+
+        function u14.query(a1) -- Line: 66; upvalues: WarRoomQuery (upval); types: a1: string
+            return WarRoomQuery:InvokeServer(a1)
+        end
+
+        u14.selectOp = HoloMap.Select
+        local u101 = {}
+        u14.panels = u101
+
+        function u14.close() -- Line: 70; upvalues: u14 (val), u101 (val), a3 (val)
+            if u14.moveOut then
+                u14.moveOut.Close()
+            end
+
+            for i, j in u101 do
+                j.window.Visible = false
+
+                if j.Close then
+                    j.Close()
+                end
+            end
+
+            a3.Toggle("none")
+
+            if u14.shell then
+                u14.shell.Active(nil)
+            end
+        end
+
+        function u14.open(a1) -- Line: 79; upvalues: u14 (val), a3 (val), u101 (val); types: a1: string
+            if a1 ~= "Deploy" and a1 ~= "MoveOut" then
+                if a1 == "Production" then
+                    a1 = "Factory"
+                end
+
+                u14.close()
+
+                if u14.shell then
+                    u14.shell.Active(a1)
+                end
+
+                if a1 == "Research" then
+                    a3.Toggle(a1)
+                    return
+                end
+
+                if a1 ~= "Deploy" and a1 ~= "MoveOut" then
+                    if u101[a1] then
+                        u101[a1].Open()
+                    end
+
+                    return
+                end
+
+                u14.moveOut.Open()
+
+                return
+            end
+
+            if game:GetService("Players").LocalPlayer:GetAttribute("PartyId") == nil then
+                if a1 == "Production" then
+                    a1 = "Factory"
+                end
+
+                u14.close()
+
+                if u14.shell then
+                    u14.shell.Active(a1)
+                end
+
+                if a1 == "Research" then
+                    a3.Toggle(a1)
+                    return
+                end
+
+                if a1 ~= "Deploy" and a1 ~= "MoveOut" then
+                    if u101[a1] then
+                        u101[a1].Open()
+                    end
+
+                    return
+                end
+
+                u14.moveOut.Open()
+
+                return
+            end
+
+            if u14.joint and u14.joint.InParty() and u14.joint.IsHost() then
+                if a1 == "Production" then
+                    a1 = "Factory"
+                end
+
+                u14.close()
+
+                if u14.shell then
+                    u14.shell.Active(a1)
+                end
+
+                if a1 == "Research" then
+                    a3.Toggle(a1)
+                    return
+                end
+
+                if a1 ~= "Deploy" and a1 ~= "MoveOut" then
+                    if u101[a1] then
+                        u101[a1].Open()
+                    end
+
+                    return
+                end
+
+                u14.moveOut.Open()
+
+                return
+            end
+
+            return u14.toast(if not u14.joint then "Joint operations are coming soon" else if not u14.joint.InParty() then "Joint operations are coming soon" else u14.joint.Hint())
+        end
+
+        function u14.changed() -- Line: 88; upvalues: u101 (val), u14 (val)
+            if u101.Operations and u101.Operations.window.Visible then
+                u101.Operations.Refresh()
+            end
+
+            if u101.Hangar and u101.Hangar.window.Visible then
+                u101.Hangar.Refresh()
+            end
+
+            if u14.stockpileChanged then
+                u14.stockpileChanged()
+            end
+        end
+
+        function u14.launchZone(a1)
+            -- Line: 93
+            -- upvalues: u14 (val), ScreenGui (val), WarRoomRequest (upval)
+            -- types: a1: string
+            if u14.joint and u14.joint.InParty() then
+                return u14.joint.Pick(a1)
+            end
+
+            ;(require((script:WaitForChild("ReinforcePrompt")))).Gate(
+                ScreenGui,
+                u14,
+                function() -- Line: 95; upvalues: WarRoomRequest (upval), u14 (upval), a1 (val)
+                    WarRoomRequest:FireServer("Launch", "", u14.loadout.detachment, u14.loadout.picks, a1)
+                end
+            )
+        end
+
+        function u14.launch(a1)
+            -- Line: 97
+            -- upvalues: ScreenGui (val), u14 (val), WarRoomRequest (upval)
+            -- types: a1: string
+            (require((script:WaitForChild("ReinforcePrompt")))).Gate(
+                ScreenGui,
+                u14,
+                function() -- Line: 98; upvalues: WarRoomRequest (upval), a1 (val), u14 (upval)
+                    WarRoomRequest:FireServer("Launch", a1, u14.loadout.detachment, u14.loadout.picks)
+                end
+            )
+        end
+
+        local function try(a1) -- Line: 100; upvalues: ScreenGui (val), u14 (val); types: a1: string
+            local v1 = table.pack(
+                pcall(function() -- Line: 101; upvalues: a1 (val), ScreenGui (upval), u14 (upval)
+                    return require(script:WaitForChild(a1)).Build(ScreenGui, u14)
+                end)
+            )
+
+            if v1[1] then
+                return table.unpack(v1, 2, v1.n)
+            end
+
+            warn("[WarRoomClient] panel " .. a1 .. " failed: " .. tostring(v1[2]))
+
+            return nil
+        end
+
+        u101.Armory = TaskForcePanel.Build(ScreenGui, u14)
+        u101.Operations = try("OperationsPanel")
+        u101.Squad = try("SettingsPanel")
+        u101.Keys = try("KeybindPanel")
+        u14.taskForce = TaskForcePanel
+
+        function u14.addPick(a1)
+            -- Line: 110
+            -- upvalues: TaskForcePanel (val), u14 (val), ReplicatedStorage (upval)
+            -- types: a1: string
+            local v1 = TaskForcePanel.CanAdd(
+                u14.loadout,
+                a1,
+                {}
+            )
+
+            if v1 then
+                return u14.toast(v1)
+            end
+
+            table.insert(
+                u14.loadout.picks,
+                {
+                    Id = a1,
+                    Ordnance = if not (require(ReplicatedStorage.Modules.GameConfig.CampaignConfig)).Contingent.Items[a1].Ordnance then
+                        nil
+                    else
+                        "JDAM",
+                }
+            )
+
+            u14.changed()
+        end
+
+        function u14.removePick(a1) -- Line: 117; upvalues: u14 (val); types: a1: string
+            for i = #u14.loadout.picks, 1, -1 do
+                if u14.loadout.picks[i].Id == a1 then
+                    table.remove(u14.loadout.picks, i)
+                    break
+                end
+            end
+
+            u14.changed()
+        end
+
+        u101.Tech = try("DivisionResearchUI")
+        u101.Hangar = try("HangarLoadoutUI")
+        u101.Shop = try("ArmoryShopUI")
+        u101.Community = try("CommunityPanel")
+        u14.moveOut = try("MoveOut")
+        u14.orders = try("OrdersPanel")
+        local Barracks, Barracks_2 = try("Barracks")
+        u101.Roster = Barracks
+        u101.Squads = Barracks_2
+        u101.Factory = try("FactoryPanel")
+        u101.PaintShop = try("PaintShop")
+        u101.Carrier = try("CarrierView")
+
+        try("CoopHub")
+
+        u14.shell = try("HubShell")
+        ;(u47:WaitForChild("StoreEvent")).OnClientEvent:Connect(function(a1, a2, a3)
+            -- Line: 135
+            -- upvalues: u14 (val)
+            -- types: a1: string, a2: boolean, a3: string
+            if a1 == "Result" then
+                u14.toast((tostring(a3)))
+            end
+        end)
+
+        local u180 = (require((script:WaitForChild("AARScreen")))).Build(function()
+            -- Line: 138
+            -- upvalues: fadeTo (val), WarRoomRequest (upval)
+            fadeTo(1, 0.5)
+
+            task.delay(
+                0.55,
+                function() -- Line: 140; upvalues: WarRoomRequest (upval)
+                    WarRoomRequest:FireServer("Return")
+                end
+            )
+        end)
+        HubMode.Init(a2, ScreenGui)
+
+        local function setHub(a1) -- Line: 144; upvalues: HubMode (upval), u14 (val); types: a1: boolean
+            if a1 ~= HubMode.Active() then
+                u14.close()
+            end
+
+            HubMode.Set(a1)
+        end
+
+        local u188 = nil
+
+        local function onState()
+            -- Line: 150
+            -- upvalues: LocalPlayer (upval), u188 (ref), u180 (val), HubMode (upval), u14 (val), fadeTo (val)
+            -- upvalues: IntroRequest (upval)
+            local Attribute = LocalPlayer:GetAttribute("HubState")
+
+            if u188 then
+                u188:Disconnect()
+
+                u188 = nil
+            end
+
+            if Attribute == "WarRoom" then
+                u180.Hide()
+
+                if HubMode.Active() ~= true then
+                    u14.close()
+                end
+
+                HubMode.Set(true)
+                fadeTo(0, 0.8)
+
+                return
+            end
+
+            if Attribute ~= "Deployed" then
+                if Attribute == "Debrief" then
+                    if HubMode.Active() ~= false then
+                        u14.close()
+                    end
+
+                    HubMode.Set(false)
+                    HubMode.HideGuis(true)
+                end
+
+                return
+            end
+
+            u180.Hide()
+
+            if HubMode.Active() ~= false then
+                u14.close()
+            end
+
+            HubMode.Set(false)
+            HubMode.HideGuis(false)
+            fadeTo(0, 0.8)
+
+            if LocalPlayer:GetAttribute("Mission") ~= "Replay"
+                and LocalPlayer:GetAttribute("HasCompletedIntro") == true then
+                if u188 then
+                    u188:Disconnect()
+                end
+
+                u188 = (LocalPlayer:GetAttributeChangedSignal("TutorialStage")):Connect(function()
+                    -- Line: 163
+                    -- upvalues: LocalPlayer (upval), IntroRequest (upval)
+                    local Attribute = LocalPlayer:GetAttribute("TutorialStage")
+
+                    if Attribute ~= nil and Attribute ~= "Done" then
+                        IntroRequest:FireServer("Skip")
+                    end
+                end)
+                local Attribute_2 = LocalPlayer:GetAttribute("TutorialStage")
+
+                if Attribute_2 ~= nil and Attribute_2 ~= "Done" then
+                    IntroRequest:FireServer("Skip")
+                end
+            end
+        end
+
+        WarRoomEvent.OnClientEvent:Connect(function(a1, a2)
+            -- Line: 176
+            -- upvalues: u14 (val), fadeTo (val), u47 (upval), u180 (val)
+            -- types: a1: string
+            if a1 == "Deploying" then
+                u14.close()
+                fadeTo(1, 0.8)
+
+                return
+            end
+
+            if a1 ~= "AAR" then
+                if a1 == "Denied" then
+                    u14.toast((tostring(a2)))
+                end
+
+                return
+            end
+
+            local HubAck = u47:FindFirstChild("HubAck")
+
+            if HubAck then
+                HubAck:FireServer("Alive")
+            end
+
+            ;(require((script.Parent:WaitForChild("MissionCine")))).Outro(
+                a2,
+                function() -- Line: 182; upvalues: u180 (upval), a2 (val), HubAck (val)
+                    u180.Show(a2)
+
+                    if HubAck then
+                        HubAck:FireServer("Shown")
+                    end
+                end
+            )
+        end)
+
+        ProximityPromptService.PromptTriggered:Connect(function(a1)
+            -- Line: 187
+            -- upvalues: HubMode (upval), u64 (upval), u14 (val)
+            local Attribute = a1:GetAttribute("Station")
+
+            if HubMode.Active() and typeof(Attribute) == "string" and u64[Attribute] then
+                u14.open(u64[Attribute])
+            end
+        end)
+
+        pcall(function() -- Line: 191
+            require(script:WaitForChild("FirstLossVO")).Init()
+        end)
+
+        pcall(function() -- Line: 192
+            require(script:WaitForChild("GameOverScreen")).Init()
+        end)
+
+        pcall(function() -- Line: 193
+            require(script:WaitForChild("StarterPackOffer")).Init()
+        end)
+
+        require(script:WaitForChild("HangarDisplay")).Init()
+
+        task.spawn(function() -- Line: 196; upvalues: HoloMap (upval), a1 (val), LocalPlayer (upval), onState (val)
+            HoloMap.Init()
+            a1.WaitDeploy()
+            ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(onState)
+            ;(LocalPlayer:GetAttributeChangedSignal("HasCompletedIntro")):Connect(onState)
+            onState()
+        end)
+    end,
+}

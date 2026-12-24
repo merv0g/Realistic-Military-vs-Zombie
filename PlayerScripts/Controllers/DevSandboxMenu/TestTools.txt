@@ -1,0 +1,76 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.DevSandboxMenu.TestTools
+-- Decompile time: 2.75 ms
+
+local Players = game:GetService("Players")
+return {
+    Build = function(a1, a2, a3) -- Line: 11; upvalues: Players (val); types: a1: function, a2: function, a3: function
+        a1("MISSION TEST TOOLS")
+
+        local u12 = a2("", a3("B2", 1))
+        ;(Players.LocalPlayer:GetAttributeChangedSignal("DevB2Strikes")):Connect(function()
+            -- Line: 14
+            -- upvalues: Players (upval), u12 (val)
+            local Attribute = Players.LocalPlayer:GetAttribute("DevB2Strikes")
+            u12.Text = ("Grant +1 B-2 carpet strike  (have %d)"):format(if typeof(Attribute) ~= "number" then 0 else Attribute)
+        end)
+
+        local Attribute = Players.LocalPlayer:GetAttribute("DevB2Strikes")
+        u12.Text = ("Grant +1 B-2 carpet strike  (have %d)"):format(if typeof(Attribute) ~= "number" then 0 else Attribute)
+
+        a2("Grant +5 B-2 carpet strikes", a3("B2", 5))
+        a2("Force lift fog on next sector", a3("LiftFog"))
+        a2("WIN CURRENT MISSION (real win: objectives, rewards, AAR)", a3("WinMission"))
+        a2("KILL ALL ZOMBIES (skip the fight)", a3("KillAll"))
+        a2("TRIGGER MEGA-HORDE  4k", a3("MegaHorde", 4000))
+        a2("TRIGGER MEGA-HORDE  8k", a3("MegaHorde", 8000))
+        a2("TRIGGER MEGA-HORDE  14k", a3("MegaHorde", 14000))
+        a2("Set Heat to 90 (meter / roll test)", a3("HeatSet", 90))
+
+        local function topple(a1) -- Line: 28; types: a1: boolean
+            return function() -- Line: 29; upvalues: a1 (val)
+                local CurrentCamera = workspace.CurrentCamera
+                local v1 = workspace:Raycast(CurrentCamera.CFrame.Position, CurrentCamera.CFrame.LookVector * 3000)
+                local Position_2 = if not v1 then
+                    CurrentCamera.CFrame.Position + CurrentCamera.CFrame.LookVector * 300
+                else
+                    v1.Position
+
+                game:GetService("ReplicatedStorage").Remotes.DevSandboxRequest:FireServer(if not a1 then "Topple" else "ToppleArm", Position_2)
+            end
+        end
+
+        local u100 = false
+
+        a2(
+            "TOPPLE tower nearest screen centre (onto horde)",
+            function() -- Line: 29; upvalues: u100 (val)
+                local CurrentCamera = workspace.CurrentCamera
+                local v1 = workspace:Raycast(CurrentCamera.CFrame.Position, CurrentCamera.CFrame.LookVector * 3000)
+                local Position_2 = if not v1 then
+                    CurrentCamera.CFrame.Position + CurrentCamera.CFrame.LookVector * 300
+                else
+                    v1.Position
+
+                game:GetService("ReplicatedStorage").Remotes.DevSandboxRequest:FireServer(if not u100 then "Topple" else "ToppleArm", Position_2)
+            end
+        )
+
+        local u105 = true
+        a2(
+            "ARM tower nearest screen centre (show collapse zone)",
+            function() -- Line: 29; upvalues: u105 (val)
+                local CurrentCamera = workspace.CurrentCamera
+                local v1 = workspace:Raycast(CurrentCamera.CFrame.Position, CurrentCamera.CFrame.LookVector * 3000)
+                local Position_2 = if not v1 then
+                    CurrentCamera.CFrame.Position + CurrentCamera.CFrame.LookVector * 300
+                else
+                    v1.Position
+
+                game:GetService("ReplicatedStorage").Remotes.DevSandboxRequest:FireServer(if not u105 then "Topple" else "ToppleArm", Position_2)
+            end
+        )
+
+        require(script.Parent:WaitForChild("PerfTest")).Build(a1, a2)
+        require(script.Parent:WaitForChild("CampaignDev")).Build(a1, a2, a3)
+    end,
+}

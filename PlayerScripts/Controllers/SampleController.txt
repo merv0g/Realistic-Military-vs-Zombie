@@ -1,0 +1,217 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SampleController
+-- Decompile time: 7.02 ms
+
+local Keybinds = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Keybinds"))
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local GameConfig = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("GameConfig"))
+local CollectSampleRequest = (ReplicatedStorage_2:WaitForChild("Remotes")):WaitForChild("CollectSampleRequest")
+local u60 = require(script:WaitForChild("SampleHint"))
+local u63 = GameConfig.Research.VialScale or 1
+local u65 = 40 * u63
+local ClickRange = GameConfig.Research.ClickRange
+local u73 = CFrame.Angles(0, 0, 1.5707963267948966)
+local v1 = {}
+local u75 = {}
+local u82 = CFrame.new(0.95 * u63, 0, 0)
+local u88 = CFrame.new(-0.95 * u63, 0, 0)
+
+local function decor(a1) -- Line: 30; upvalues: u63 (val); types: a1: userdata
+    local function p(a1_2, a2, a3, a4)
+        -- Line: 31
+        -- upvalues: a1 (val)
+        -- types: a1_2: vector, a2: userdata, a4: number
+        local Part = Instance.new("Part")
+        Part.Shape = Enum.PartType.Cylinder
+        Part.Size = a1_2
+        Part.Color = a2
+        Part.Material = a3
+        Part.Transparency = a4
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.Parent = a1
+
+        return Part
+    end
+
+    a1.Size = Vector3.new(1.5, 0.75, 0.75) * u63
+    local v1 = Color3.fromRGB(62, 68, 74)
+    local v2 = {}
+    local v3 = Vector3.new(1.75, 1.149999976158142, 1.149999976158142) * u63
+    local v4 = Color3.fromRGB(175, 235, 255)
+    local Glass = Enum.Material.Glass
+    local v5 = Instance.new("Part")
+    v5.Shape = Enum.PartType.Cylinder
+    v5.Size = v3
+    v5.Color = v4
+    v5.Material = Glass
+    v5.Transparency = 0.5
+    v5.Anchored = true
+    v5.CanCollide = false
+    v5.CanQuery = false
+    v5.CanTouch = false
+    v5.CastShadow = false
+    v5.Parent = a1
+    v4 = Vector3.new(0.2800000011920929, 1.2999999523162842, 1.2999999523162842) * u63
+    local Metal = Enum.Material.Metal
+    v3 = Instance.new("Part")
+    v3.Shape = Enum.PartType.Cylinder
+    v3.Size = v4
+    v3.Color = v1
+    v3.Material = Metal
+    v3.Transparency = 0
+    v3.Anchored = true
+    v3.CanCollide = false
+    v3.CanQuery = false
+    v3.CanTouch = false
+    v3.CastShadow = false
+    v3.Parent = a1
+    local v6 = Vector3.new(0.2800000011920929, 1.2999999523162842, 1.2999999523162842) * u63
+    local Metal_2 = Enum.Material.Metal
+    v4 = Instance.new("Part")
+    v4.Shape = Enum.PartType.Cylinder
+    v4.Size = v6
+    v4.Color = v1
+    v4.Material = Metal_2
+    v4.Transparency = 0
+    v4.Anchored = true
+    v4.CanCollide = false
+    v4.CanQuery = false
+    v4.CanTouch = false
+    v4.CastShadow = false
+    v4.Parent = a1
+    local v7 = Vector3.new(0.08, 2.4 * u63, 2.4 * u63)
+    local Color = a1.Color
+    local Neon = Enum.Material.Neon
+    v6 = Instance.new("Part")
+    v6.Shape = Enum.PartType.Cylinder
+    v6.Size = v7
+    v6.Color = Color
+    v6.Material = Neon
+    v6.Transparency = 0.4
+    v6.Anchored = true
+    v6.CanCollide = false
+    v6.CanQuery = false
+    v6.CanTouch = false
+    v6.CastShadow = false
+    v6.Parent = a1
+    v2[1] = v5
+    v2[2] = v3
+    v2[3] = v4
+    v2[4] = v6
+
+    return v2
+end
+
+local function add(a1) -- Line: 44; upvalues: u75 (val), decor (val); types: a1: userdata
+    if a1:IsA("BasePart") then
+        u75[a1] = {
+            base = a1.Position,
+            phase = math.random() * 3.141592653589793 * 2,
+            fx = decor(a1),
+        }
+    end
+end
+
+local function remove(a1) -- Line: 50; upvalues: u75 (val); types: a1: userdata
+    if a1:IsA("BasePart") then
+        u75[a1] = nil
+    end
+end
+
+local function onRender() -- Line: 56; upvalues: u75 (val), u73 (val), u63 (val), u82 (val), u88 (val)
+    local _workspace, fx, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10
+    local v11 = os.clock()
+
+    for i, j in u75 do
+        v7 = (math.sin(v11 * 2.4 + j.phase)) * 0.45
+        v8 = (CFrame.new(j.base + Vector3.new(0, v7, 0)))
+            * CFrame.Angles(0, v11 * 2.0943951023931953 + j.phase, 0)
+            * u73
+        i.CFrame = v8
+        fx = j.fx
+
+        if fx then
+            v9 = (v11 * 0.6 + j.phase) % 1
+            v10 = fx[4]
+            v1 = fx[4]
+            v2 = Vector3.new(0.08, (2.4 + 4 * v9) * u63, (2.4 + 4 * v9) * u63)
+            v3 = 0.35 + 0.65 * v9
+            v10.Size = v2
+            v1.Transparency = v3
+            _workspace = workspace
+            v3 = {}
+            v4 = v8 * u82
+            v5 = v8 * u88
+            v6 = CFrame.new(j.base.X, j.base.Y - 2.15, j.base.Z)
+            v3[1] = v8
+            v3[2] = v4
+            v3[3] = v5
+            v3[4] = v6 * u73
+
+            _workspace:BulkMoveTo(fx, v3, Enum.BulkMoveMode.FireCFrameChanged)
+        end
+    end
+end
+
+local function pick() -- Line: 72; upvalues: UserInputService (val), u65 (val), u75 (val), ClickRange (val)
+    local Magnitude, v1, v2
+    local CurrentCamera = workspace.CurrentCamera
+    local Position = CurrentCamera.CFrame.Position
+    local MouseLocation = UserInputService:GetMouseLocation()
+    local v3 = nil
+    local v4 = u65
+
+    for i, j in u75 do
+        v1 = j.base.X - Position.X
+
+        if Vector3.new(v1, 0, j.base.Z - Position.Z).Magnitude <= ClickRange then
+            v1, v2 = CurrentCamera:WorldToViewportPoint(i.Position)
+            Magnitude = (Vector2.new(v1.X, v1.Y) - MouseLocation).Magnitude
+
+            if v2 and Magnitude < v4 then
+                v3 = i
+                v4 = Magnitude
+            end
+        end
+    end
+
+    return v3
+end
+
+function v1.Init(a1)
+    -- Line: 90
+    -- upvalues: CollectionService (val), add (val), remove (val), RunService (val), onRender (val), u60 (val)
+    -- upvalues: u75 (val), UserInputService (val), Keybinds (val), pick (val), CollectSampleRequest (val)
+    for i, j in CollectionService:GetTagged("ResearchSample") do
+        add(j)
+    end
+
+    ;(CollectionService:GetInstanceAddedSignal("ResearchSample")):Connect(add)
+    ;(CollectionService:GetInstanceRemovedSignal("ResearchSample")):Connect(remove)
+    RunService.RenderStepped:Connect(onRender)
+    u60.Init(a1, u75)
+
+    UserInputService.InputBegan:Connect(function(a1_2, a2)
+        -- Line: 99
+        -- upvalues: Keybinds (upval), a1 (val), pick (upval), u60 (upval), CollectSampleRequest (upval)
+        if not a2
+            and Keybinds.Click(a1_2, 1)
+            and a1.GetState() == "RTS"
+            and not a1.Suspended then
+            local v1 = pick()
+
+            if v1 then
+                u60.Clicked()
+                CollectSampleRequest:FireServer(v1, workspace.CurrentCamera.CFrame.Position)
+            end
+        end
+    end)
+end
+
+return v1

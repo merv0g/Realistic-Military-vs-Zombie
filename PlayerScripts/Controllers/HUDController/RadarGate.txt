@@ -1,0 +1,85 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.RadarGate
+-- Decompile time: 2.17 ms
+
+local LocalPlayer = game:GetService("Players").LocalPlayer
+local u11 = Color3.fromRGB(70, 74, 80)
+local u12 = {}
+local u13 = true
+
+local function radiomanAlive() -- Line: 15; upvalues: LocalPlayer (val)
+    local Attribute, Humanoid
+    local Units = workspace:FindFirstChild("Units")
+
+    if not Units then
+        return true
+    end
+
+    for i, j in Units:GetChildren() do
+        if j:GetAttribute("ConfigKey") == "Radioman" and j:GetAttribute("Team") == "Military" then
+            Attribute = j:GetAttribute("OwnerUserId")
+            Humanoid = j:FindFirstChildOfClass("Humanoid")
+
+            if Attribute ~= nil and Attribute ~= LocalPlayer.UserId then
+                continue
+            end
+
+            if Humanoid and 0 < Humanoid.Health then
+                return true
+            end
+        end
+    end
+
+    return false
+end
+
+function u12.Reason() -- Line: 33; upvalues: LocalPlayer (val), u13 (ref)
+    if LocalPlayer:GetAttribute("TutorialScan") ~= true and not u13 then
+        return "NO RADIOMAN"
+    end
+
+    return nil
+end
+
+local function style() -- Line: 40; upvalues: LocalPlayer (val), u12 (val), u11 (val)
+    local PlayerGui = LocalPlayer:FindFirstChild("PlayerGui")
+    local MilitaryHUD = PlayerGui and PlayerGui:FindFirstChild("MilitaryHUD")
+    local v1 = MilitaryHUD and MilitaryHUD:FindFirstChild("RecruitDock")
+    local ReconScan = v1 and v1:FindFirstChild("ReconScan")
+
+    if ReconScan and ReconScan:IsA("TextButton") then
+        local v2
+        v1 = ReconScan:FindFirstChildOfClass("UIStroke")
+
+        if ReconScan:GetAttribute("OkColor") == nil then
+            ReconScan:SetAttribute("OkColor", ReconScan.BackgroundColor3)
+            ReconScan:SetAttribute("OkTransparency", ReconScan.BackgroundTransparency)
+
+            if v1 then
+                ReconScan:SetAttribute("OkStroke", v1.Color)
+            end
+        end
+
+        local Attribute = if not (u12.Reason() ~= nil) then
+            ReconScan:GetAttribute("OkColor")
+        else
+            Color3.fromRGB(34, 36, 40)
+        ReconScan.BackgroundColor3 = Attribute
+        ReconScan.BackgroundTransparency = if not v2 then ReconScan:GetAttribute("OkTransparency") else 0.4
+
+        if v1 and ReconScan:GetAttribute("OkStroke") then
+            v1.Color = if not v2 then ReconScan:GetAttribute("OkStroke") else u11
+        end
+    end
+end
+
+function u12.Init() -- Line: 64; upvalues: u13 (ref), radiomanAlive (val), style (val)
+    task.spawn(function() -- Line: 65; upvalues: u13 (upval), radiomanAlive (upval), style (upval)
+        while true do
+            u13 = radiomanAlive()
+            style()
+            task.wait(0.5)
+        end
+    end)
+end
+
+return u12

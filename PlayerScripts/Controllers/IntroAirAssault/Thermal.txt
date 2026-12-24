@@ -1,0 +1,484 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroAirAssault.Thermal
+-- Decompile time: 14.00 ms
+
+local Players = game:GetService("Players")
+local v1 = {}
+local u11 = Color3.fromRGB(232, 238, 232)
+local u16 = Color3.new(0, 0, 0)
+local u22 = Color3.new(1, 1, 1)
+local new = Vector3.new
+local u24 = nil
+
+function v1.Heat(a1, a2, a3) -- Line: 19; upvalues: u24 (ref); types: a1: vector, a2: string, a3: vector?
+    if u24 then
+        u24(a1, a2, a3)
+    end
+end
+
+function v1.new(a1)
+    -- Line: 23
+    -- upvalues: u11 (val), u16 (val), u22 (val), new (val), Players (val), u24 (ref)
+    -- types: a1: userdata
+    local Frame_2, Frame_3, Frame_4, new_3, new_4, new_5, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11
+    local Highlight = Instance.new("Highlight")
+    local Occluded = Enum.HighlightDepthMode.Occluded
+    Highlight.Name = "AirAssaultHeat"
+    Highlight.Adornee = a1
+    Highlight.DepthMode = Occluded
+    Highlight.FillColor = (Color3.fromRGB(206, 212, 206))
+    Highlight.FillTransparency = 0.06
+    Highlight.OutlineColor = u11
+    Highlight.OutlineTransparency = 0.55
+    Highlight.Enabled = false
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "AirAssaultFLIR"
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.DisplayOrder = 45
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.Enabled = false
+
+    local function fr(a1, a2, a3, a4)
+        -- Line: 31
+        -- upvalues: u11 (upval), ScreenGui (val)
+        -- types: a1: userdata, a2: userdata, a3: number, a4: UDim2?
+        local Frame = Instance.new("Frame")
+        Frame.BorderSizePixel = 0
+        Frame.BackgroundColor3 = a4 or u11
+        Frame.BackgroundTransparency = a3
+        Frame.Position = a1
+        Frame.Size = a2
+        Frame.Parent = ScreenGui
+
+        return Frame
+    end
+
+    local function tx(a1, a2, a3)
+        -- Line: 38
+        -- upvalues: u11 (upval), ScreenGui (val)
+        -- types: a1: userdata, a3: string
+        local TextLabel = Instance.new("TextLabel")
+        local v1 = UDim2.fromOffset(300, 54)
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.Position = a1
+        TextLabel.Size = v1
+        local Code = Enum.Font.Code
+        local v2 = u11
+        local Top = Enum.TextYAlignment.Top
+        TextLabel.Font = Code
+        TextLabel.TextSize = 15
+        TextLabel.TextColor3 = v2
+        TextLabel.TextXAlignment = a2
+        TextLabel.TextYAlignment = Top
+        TextLabel.TextStrokeTransparency = 0.6
+        TextLabel.Text = a3
+        TextLabel.Parent = ScreenGui
+
+        return TextLabel
+    end
+
+    local v12 = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}
+    local v13 = nil
+    local v14 = nil
+
+    for i, j in v12, v13, v14 do
+        v1 = j[2] == 0
+        new_5 = UDim2.new
+        v5 = j[1] * 34
+        v7 = j[2] * 34
+        v8 = if not v1 then 20 else 1
+        v2 = new_5(0.5, v5 - (if not v1 then 1 else 20), 0.5, v7 - v8)
+        v3 = if not v1 then UDim2.fromOffset(2, 40) else UDim2.fromOffset(40, 2)
+        Frame_4 = Instance.new("Frame")
+        v6 = u11
+        Frame_4.BorderSizePixel = 0
+        Frame_4.BackgroundColor3 = v6
+        Frame_4.BackgroundTransparency = 0.05
+        Frame_4.Position = v2
+        Frame_4.Size = v3
+        Frame_4.Parent = ScreenGui
+    end
+
+    v12 = UDim2.new(0.5, -2, 0.5, -2)
+    v13 = UDim2.fromOffset(4, 4)
+    local Frame = Instance.new("Frame")
+    local v15 = u11
+    Frame.BorderSizePixel = 0
+    Frame.BackgroundColor3 = v15
+    Frame.BackgroundTransparency = 0.1
+    Frame.Position = v12
+    Frame.Size = v13
+    Frame.Parent = ScreenGui
+    v12 = {0, 1}
+    v13 = nil
+    v14 = nil
+
+    for k, n in v12, v13, v14 do
+        v1 = {0, 1}
+        v2 = nil
+        v3 = nil
+
+        for m, i5 in v1, v2, v3 do
+            v6 = 0.3 + n * 0.4
+            v7 = 0.28 + i5 * 0.44
+            new_3 = UDim2.new
+            v10 = if i5 ~= 1 then 0 else -2
+            v8 = new_3(v6, if n ~= 1 then 0 else -34, v7, v10)
+            v9 = UDim2.fromOffset(34, 2)
+            Frame_2 = Instance.new("Frame")
+            v10 = u11
+            Frame_2.BorderSizePixel = 0
+            Frame_2.BackgroundColor3 = v10
+            Frame_2.BackgroundTransparency = 0.15
+            Frame_2.Position = v8
+            Frame_2.Size = v9
+            Frame_2.Parent = ScreenGui
+            new_4 = UDim2.new
+            v10 = if i5 ~= 1 then 0 else -34
+            v8 = new_4(v6, if n ~= 1 then 0 else -2, v7, v10)
+            v9 = UDim2.fromOffset(2, 34)
+            Frame_3 = Instance.new("Frame")
+            v10 = u11
+            Frame_3.BorderSizePixel = 0
+            Frame_3.BackgroundColor3 = v10
+            Frame_3.BackgroundTransparency = 0.15
+            Frame_3.Position = v8
+            Frame_3.Size = v9
+            Frame_3.Parent = ScreenGui
+        end
+    end
+
+    tx(UDim2.new(0.03, 0, 0.15, 0), Enum.TextXAlignment.Left, "AC-130J  SENSOR 2   IR\nWHT-HOT    NFOV    TRK AUTO")
+
+    local u266 = tx(UDim2.new(0.97, -300, 0.15, 0), Enum.TextXAlignment.Right, "")
+    local u272 = tx(UDim2.new(0.03, 0, 0.76, 0), Enum.TextXAlignment.Left, "")
+    local u278 = tx(UDim2.new(0.97, -300, 0.76, 0), Enum.TextXAlignment.Right, "")
+
+    for i6 = 0, 89 do
+        v2 = UDim2.new(0, 0, i6 / 90, 0)
+        v3 = UDim2.new(1, 0, 0, 1)
+        v11 = Instance.new("Frame")
+        v11.BorderSizePixel = 0
+        v11.BackgroundColor3 = u16 or u11
+        v11.BackgroundTransparency = 0.9
+        v11.Position = v2
+        v11.Size = v3
+        v11.Parent = ScreenGui
+    end
+
+    local u159 = {}
+    local u162 = Random.new(7)
+
+    for i7 = 1, 60 do
+        v5 = UDim2.new()
+        v6 = UDim2.fromOffset(2, 2)
+        v4 = Instance.new("Frame")
+        v8 = u11
+        v4.BorderSizePixel = 0
+        v4.BackgroundColor3 = v8
+        v4.BackgroundTransparency = 0.5
+        v4.Position = v5
+        v4.Size = v6
+        v4.Parent = ScreenGui
+        u159[i7] = v4
+    end
+
+    local u192 = Instance.new("Folder")
+    u192.Name = "AirAssaultHeatFX"
+    local u194 = {}
+    local u195 = {}
+    local u196 = nil
+    local u197 = nil
+    local u198 = -9
+    local u199 = 0
+    local u202 = Random.new(31)
+
+    local function hot(a1, a2) -- Line: 72; upvalues: u22 (upval), u192 (val); types: a1: vector
+        local Part = Instance.new("Part")
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        local Neon = Enum.Material.Neon
+        local v1 = u22
+        Part.Material = Neon
+        Part.Color = v1
+        Part.Size = a1
+
+        if a2 then
+            Part.Shape = a2
+        end
+
+        Part.Parent = u192
+
+        return Part
+    end
+
+    local Ball = Enum.PartType.Ball
+    local u208 = Instance.new("Part")
+    u208.Anchored = true
+    u208.CanCollide = false
+    u208.CanQuery = false
+    u208.CanTouch = false
+    u208.CastShadow = false
+    local Neon = Enum.Material.Neon
+    local v16 = u22
+    u208.Material = Neon
+    u208.Color = v16
+    u208.Size = Vector3.new(3, 3, 3)
+
+    if Ball then
+        u208.Shape = Ball
+    end
+
+    u208.Parent = u192
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    local Neon_2 = Enum.Material.Neon
+    v10 = u22
+    Part.Material = Neon_2
+    Part.Color = v10
+    Part.Size = Vector3.new(1.399999976158142, 1.399999976158142, 14)
+    Part.Parent = u192
+
+    local function heat(a1, a2, a3)
+        -- Line: 81
+        -- upvalues: u196 (ref), u197 (ref), u198 (ref), u199 (ref), u194 (val)
+        -- types: a1: vector, a2: string, a3: vector?
+        if a2 ~= "muzzle" then
+            table.insert(
+                u194,
+                {pos = a1, t0 = u199}
+            )
+            return
+        end
+
+        local v1 = u199
+        u196 = a1
+        u197 = a3
+        u198 = v1
+    end
+
+    local function heatStep(a1_2, a2)
+        -- Line: 84
+        -- upvalues: u199 (ref), u192 (val), a1 (val), u194 (val), u22 (upval), u195 (val), u202 (val), new (upval)
+        -- upvalues: u196 (ref), u197 (ref), u198 (ref), u208 (val), Part (val)
+        -- types: a1_2: boolean, a2: number
+        local Ball, Cylinder, Neon, Neon_2, Neon_3, Part_2, core, core_2, new_2, p, p_2, pos, v1, v2, v3, v4, v5, v6,
+            v7, v8, v9, v10, v11, vel
+        local v12 = math.clamp(a2 - u199, 0, 0.1)
+        u199 = a2
+        u192.Parent = if not a1_2 then nil else a1.Parent
+        local v13, v14 = a2, a1_2
+
+        for i = #u194, 1, -1 do
+            v8 = u194[i]
+            v9 = v13 - v8.t0
+
+            if v9 > 2.6 then
+                if v8.core then
+                    v8.core:Destroy()
+                    v8.disc:Destroy()
+                end
+
+                table.remove(u194, i)
+            elseif v14 then
+                if not v8.core then
+                    Ball = Enum.PartType.Ball
+                    v10 = Instance.new("Part")
+                    v10.Anchored = true
+                    v10.CanCollide = false
+                    v10.CanQuery = false
+                    v10.CanTouch = false
+                    v10.CastShadow = false
+                    Neon = Enum.Material.Neon
+                    v2 = u22
+                    v10.Material = Neon
+                    v10.Color = v2
+                    v10.Size = Vector3.new(1, 1, 1)
+
+                    if Ball then
+                        v10.Shape = Ball
+                    end
+
+                    v10.Parent = u192
+                    Cylinder = Enum.PartType.Cylinder
+                    v11 = Instance.new("Part")
+                    v11.Anchored = true
+                    v11.CanCollide = false
+                    v11.CanQuery = false
+                    v11.CanTouch = false
+                    v11.CastShadow = false
+                    Neon_2 = Enum.Material.Neon
+                    v3 = u22
+                    v11.Material = Neon_2
+                    v11.Color = v3
+                    v11.Size = Vector3.new(0.30000001192092896, 8, 8)
+
+                    if Cylinder then
+                        v11.Shape = Cylinder
+                    end
+
+                    v11.Parent = u192
+                    v8.core = v10
+                    v8.disc = v11
+                    v8.disc.CFrame = (CFrame.new(v8.pos + Vector3.new(0, 0.20000000298023224, 0)))
+                        * CFrame.Angles(0, 0, 1.5707963267948966)
+
+                    for j = 1, if not (v9 < 0.2) then 0 else 3 do
+                        v4 = {}
+                        Part_2 = Instance.new("Part")
+                        Part_2.Anchored = true
+                        Part_2.CanCollide = false
+                        Part_2.CanQuery = false
+                        Part_2.CanTouch = false
+                        Part_2.CastShadow = false
+                        Neon_3 = Enum.Material.Neon
+                        v6 = u22
+                        Part_2.Material = Neon_3
+                        Part_2.Color = v6
+                        Part_2.Size = Vector3.new(0.6000000238418579, 0.6000000238418579, 1.100000023841858)
+                        Part_2.Parent = u192
+                        v4.p = Part_2
+                        v4.pos = v8.pos + Vector3.new(0, 1, 0)
+                        v4.t0 = v13
+                        v5 = u202:NextNumber(-20, 20)
+                        v6 = u202:NextNumber(24, 44)
+                        v7 = u202:NextNumber(-20, 20)
+                        v4.vel = new(v5, v6, v7)
+
+                        table.insert(u195, v4)
+                    end
+                end
+
+                v10 = if not (v9 < 0.1) then
+                    11 - math.min((v9 - 0.1) / 1.2, 1) * 6
+                else
+                    3 + v9 / 0.1 * 8
+                core = v8.core
+                core_2 = v8.core
+                v2 = new(v10, v10, v10)
+                new_2 = CFrame.new
+                pos = v8.pos
+                v7 = v10 * 0.3
+                v3 = new_2(pos + (new(0, v7, 0)))
+                core.Size = v2
+                core_2.CFrame = v3
+                v8.core.Transparency = if not (v9 < 0.18) then
+                    math.min((v9 - 0.18) / 1.3, 1) ^ 0.8
+                else
+                    0
+                v8.disc.Transparency = math.clamp(v9 / 2.6, 0, 1) ^ 1.4 * 0.9 + 0.1
+            end
+        end
+
+        for k = #u195, 1, -1 do
+            v8 = u195[k]
+            v9 = v13 - v8.t0
+
+            if v9 > 0.75 then
+                v8.p:Destroy()
+                table.remove(u195, k)
+            elseif v14 then
+                vel = v8.vel
+                v2 = v12 * 90
+                v8.vel = vel - new(0, v2, 0)
+                v8.pos = v8.pos + v8.vel * v12
+                p = v8.p
+                p_2 = v8.p
+                v1 = CFrame.lookAt(v8.pos, v8.pos + v8.vel)
+                v2 = v9 / 0.75
+                p.CFrame = v1
+                p_2.Transparency = v2
+            else
+                v8.p:Destroy()
+                table.remove(u195, k)
+            end
+        end
+
+        v12 = v14
+
+        if v12 then
+            v12 = false
+
+            if u196 ~= nil then
+                v12 = false
+
+                if u197 ~= nil then
+                    v12 = v13 - u198 < 0.1
+                end
+            end
+        end
+
+        v8 = if not v12 then 1 else u202:NextNumber(0.15, 0.45)
+        u208.Transparency = if not v12 then 1 else 0
+        Part.Transparency = v8
+
+        if v12 then
+            local v15 = u196
+            local v16 = u197
+            local v17 = u202:NextNumber(2.6, 5)
+            v10 = new(v17, v17, v17)
+            v11 = CFrame.new(v15)
+            u208.Size = v10
+            u208.CFrame = v11
+            v1 = u202:NextNumber(10, 18)
+            Part.Size = new(1.4, 1.4, v1)
+            Part.CFrame = (CFrame.lookAt(v15, v16))
+                * CFrame.new(0, 0, -Part.Size.Z / 2)
+        end
+    end
+
+    v16 = {
+        Set = function(a1, a2)
+            -- Line: 133
+            -- upvalues: ScreenGui (val), Highlight (val), Players (upval), heatStep (val), u159 (val), u162 (val)
+            -- upvalues: u266 (val), u272 (val), u278 (val)
+            -- types: a1: boolean, a2: number
+            local fromScale, v1
+
+            if a1 and not ScreenGui.Parent then
+                Highlight.Parent = workspace.CurrentCamera
+                ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+            end
+
+            Highlight.Enabled = a1
+            ScreenGui.Enabled = a1
+
+            heatStep(a1, a2)
+
+            if not a1 then
+                return
+            end
+
+            for i, j in u159 do
+                fromScale = UDim2.fromScale
+                v1 = u162:NextNumber()
+                j.Position = fromScale(v1, u162:NextNumber())
+                j.BackgroundTransparency = u162:NextNumber(0.25, 0.9)
+            end
+
+            u266.Text = ("ALT %5d FT   AZ %03d\nRNG %.2f NM   EL -%02d\nTGT  MASS / OPEN BEACH"):format(math.floor((math.sin(a2)) * 40) + 8450, math.floor(a2 * 4 + 212) % 360, 1.84 - a2 * 0.01, (math.floor((math.sin(a2 * 0.7)) * 2)) + 57)
+            u272.Text = ("N 33 %06.3f\nW 117 %06.3f\nLASER  ARM   CODE 1688"):format(a2 * 0.003 + 14.2, a2 * 0.002 + 52.8)
+            u278.Text = ("ZOOM 6.0X   GAIN AUTO\nLVL 34   FOC  INF\n%s"):format((os.date("!%H:%M:%SZ")))
+        end,
+        Stop = function() -- Line: 149; upvalues: Highlight (val), ScreenGui (val), u192 (val), u24 (upval), heat (val)
+            Highlight:Destroy()
+            ScreenGui:Destroy()
+            u192:Destroy()
+
+            if u24 == heat then
+                u24 = nil
+            end
+        end,
+    }
+    u24 = heat
+
+    return v16
+end
+
+return v1

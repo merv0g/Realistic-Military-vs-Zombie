@@ -1,0 +1,484 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.RadioCard
+-- Decompile time: 11.72 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local u15 = {}
+u15.COMMAND = {"OVERLORD / COMMAND", Color3.fromRGB(255, 196, 70)}
+u15["PLATOON COMMANDER"] = {"OVERLORD / COMMAND", Color3.fromRGB(255, 196, 70)}
+u15["AIR WING"] = {"OVERLORD / COMMAND", Color3.fromRGB(255, 196, 70)}
+u15["CARRIER AIR BOSS"] = {"USS VANGUARD AIR BOSS", Color3.fromRGB(90, 190, 255)}
+u15["FALCON 1"] = {"FALCON 1", Color3.fromRGB(110, 235, 220)}
+u15["FALCON 2"] = {"FALCON 2", Color3.fromRGB(110, 235, 220)}
+u15["VIPER 2-1"] = {"VIPER 2-1 // AH-1Z", Color3.fromRGB(150, 225, 120)}
+u15.RADIOMAN = {"RADIOMAN", Color3.fromRGB(110, 220, 110)}
+u15["SQUAD LEADER"] = {"SQUAD LEADER", Color3.fromRGB(110, 220, 110)}
+u15.RIFLEMAN = {"RIFLEMAN", Color3.fromRGB(110, 220, 110)}
+u15["AUTOMATIC RIFLEMAN"] = {"AUTOMATIC RIFLEMAN", Color3.fromRGB(110, 220, 110)}
+u15["MORTAR TEAM"] = {"M252 MORTAR TEAM", Color3.fromRGB(110, 220, 110)}
+u15["HUMVEE GUNNER"] = {"M1151 HUMVEE", Color3.fromRGB(110, 220, 110)}
+u15["JLTV GUNNER"] = {"M1278 JLTV", Color3.fromRGB(110, 220, 110)}
+u15["CHINOOK HEAVY LIFT"] = {"CH-47F CHINOOK", Color3.fromRGB(120, 200, 255)}
+u15["REACH 41"] = {"C-17 GLOBEMASTER III", Color3.fromRGB(196, 170, 255)}
+u15["STRYKER GUNNER"] = {"M1126 STRYKER", Color3.fromRGB(110, 220, 110)}
+u15["DRAGOON GUNNER"] = {"M1296 DRAGOON", Color3.fromRGB(110, 220, 110)}
+u15["BRADLEY GUNNER"] = {"M2A3 BRADLEY", Color3.fromRGB(110, 220, 110)}
+u15["TANK COMMANDER"] = {"M1A2 ABRAMS", Color3.fromRGB(110, 220, 110)}
+u15["IRON 1-1"] = {"IRON 1-1 // M1A2 ABRAMS", Color3.fromRGB(110, 220, 110)}
+u15["M777 BATTERY"] = {"M777 HOWITZER", Color3.fromRGB(110, 220, 110)}
+u15["HIMARS CREW"] = {"M142 HIMARS", Color3.fromRGB(110, 220, 110)}
+u15["MARS CREW"] = {"M270A2 MLRS", Color3.fromRGB(110, 220, 110)}
+u15["PALADIN CREW"] = {"M109A7 PALADIN", Color3.fromRGB(110, 220, 110)}
+local v1 = {}
+local u192 = nil
+local u193 = nil
+local u194 = nil
+local u195 = nil
+local u196 = nil
+local u197 = nil
+local u198 = {}
+local u199 = false
+local u200 = nil
+local u201 = 0
+local u206 = Color3.fromRGB(255, 196, 70)
+
+local function box(a1, a2, a3, a4, a5)
+    -- Line: 57
+    -- types: a1: userdata, a2: userdata, a3: userdata, a4: userdata, a5: number?
+    local Frame = Instance.new("Frame")
+    Frame.Size = a2
+    Frame.Position = a3
+    Frame.BackgroundColor3 = a4
+    Frame.BorderSizePixel = 0
+
+    if a5 then
+        local UICorner = Instance.new("UICorner")
+        UICorner.CornerRadius = UDim.new(a5, 0)
+        UICorner.Parent = Frame
+    end
+
+    Frame.Parent = a1
+
+    return Frame
+end
+
+local function text(a1, a2, a3) -- Line: 69; types: a1: userdata, a2: number
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = a3
+    TextLabel.TextSize = a2
+    local v1 = Color3.fromRGB(228, 234, 220)
+    local Left = Enum.TextXAlignment.Left
+    TextLabel.TextColor3 = v1
+    TextLabel.TextXAlignment = Left
+    TextLabel.Text = ""
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+local function portrait(a1) -- Line: 78; upvalues: u197 (ref), u206 (ref); types: a1: userdata
+    local v1, v2
+    local v3 = UDim2.fromOffset(84, 84)
+    local v4 = UDim2.fromOffset(10, 10)
+    local v5 = Color3.fromRGB(14, 18, 16)
+    local v6 = Instance.new("Frame")
+    v6.Size = v3
+    v6.Position = v4
+    v6.BackgroundColor3 = v5
+    v6.BorderSizePixel = 0
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0.08, 0)
+    UICorner.Parent = v6
+    v6.Parent = a1
+    v6.ClipsDescendants = true
+    local UIGradient = Instance.new("UIGradient")
+    UIGradient.Color = ColorSequence.new(Color3.fromRGB(40, 48, 44), Color3.fromRGB(6, 8, 7))
+    UIGradient.Rotation = 90
+    UIGradient.Parent = v6
+    v3 = Color3.fromRGB(4, 5, 5)
+    v4 = UDim2.fromOffset(74, 40)
+    v5 = UDim2.fromOffset(5, 58)
+    local Frame = Instance.new("Frame")
+    Frame.Size = v4
+    Frame.Position = v5
+    Frame.BackgroundColor3 = v3
+    Frame.BorderSizePixel = 0
+    local UICorner_2 = Instance.new("UICorner")
+    UICorner_2.CornerRadius = UDim.new(0.35, 0)
+    UICorner_2.Parent = Frame
+    Frame.Parent = v6
+    v4 = UDim2.fromOffset(16, 14)
+    v5 = UDim2.fromOffset(34, 50)
+    local Frame_2 = Instance.new("Frame")
+    Frame_2.Size = v4
+    Frame_2.Position = v5
+    Frame_2.BackgroundColor3 = v3
+    Frame_2.BorderSizePixel = 0
+    Frame_2.Parent = v6
+    v4 = UDim2.fromOffset(38, 42)
+    v5 = UDim2.fromOffset(23, 14)
+    local Frame_3 = Instance.new("Frame")
+    Frame_3.Size = v4
+    Frame_3.Position = v5
+    Frame_3.BackgroundColor3 = v3
+    Frame_3.BorderSizePixel = 0
+    local UICorner_3 = Instance.new("UICorner")
+    UICorner_3.CornerRadius = UDim.new(0.5, 0)
+    UICorner_3.Parent = Frame_3
+    Frame_3.Parent = v6
+    v4 = UDim2.fromOffset(46, 20)
+    v5 = UDim2.fromOffset(19, 9)
+    local v7 = Color3.fromRGB(12, 14, 13)
+    v3 = Instance.new("Frame")
+    v3.Size = v4
+    v3.Position = v5
+    v3.BackgroundColor3 = v7
+    v3.BorderSizePixel = 0
+    local UICorner_4 = Instance.new("UICorner")
+    UICorner_4.CornerRadius = UDim.new(0.45, 0)
+    UICorner_4.Parent = v3
+    v3.Parent = v6
+    v5 = UDim2.fromOffset(32, 7)
+    v7 = UDim2.fromOffset(26, 30)
+    local v8 = u206
+    v4 = Instance.new("Frame")
+    v4.Size = v5
+    v4.Position = v7
+    v4.BackgroundColor3 = v8
+    v4.BorderSizePixel = 0
+    local UICorner_5 = Instance.new("UICorner")
+    UICorner_5.CornerRadius = UDim.new(0.5, 0)
+    UICorner_5.Parent = v4
+    v4.Parent = v6
+    u197 = v4
+    v4 = UDim2.fromOffset(9, 14)
+    v5 = UDim2.fromOffset(17, 28)
+    v7 = Color3.fromRGB(20, 22, 21)
+    local Frame_4 = Instance.new("Frame")
+    Frame_4.Size = v4
+    Frame_4.Position = v5
+    Frame_4.BackgroundColor3 = v7
+    Frame_4.BorderSizePixel = 0
+    local UICorner_6 = Instance.new("UICorner")
+    UICorner_6.CornerRadius = UDim.new(0.4, 0)
+    UICorner_6.Parent = Frame_4
+    Frame_4.Parent = v6
+    v5 = UDim2.fromOffset(20, 3)
+    v7 = UDim2.fromOffset(20, 46)
+    v8, v1 = Color3.fromRGB(26, 28, 27)
+    v4 = Instance.new("Frame")
+    v4.Size = v5
+    v4.Position = v7
+    v4.BackgroundColor3 = v8
+    v4.BorderSizePixel = 0
+
+    if v1 then
+        local UICorner_7 = Instance.new("UICorner")
+        UICorner_7.CornerRadius = UDim.new(v1, 0)
+        UICorner_7.Parent = v4
+    end
+
+    v4.Parent = v6
+    v4.Rotation = 18
+    v5 = UDim2.fromOffset(6, 6)
+    v7 = UDim2.fromOffset(37, 48)
+    v8 = Color3.fromRGB(30, 32, 31)
+    v4 = Instance.new("Frame")
+    v4.Size = v5
+    v4.Position = v7
+    v4.BackgroundColor3 = v8
+    v4.BorderSizePixel = 0
+    local UICorner_8 = Instance.new("UICorner")
+    UICorner_8.CornerRadius = UDim.new(0.5, 0)
+    UICorner_8.Parent = v4
+    v4.Parent = v6
+    v7 = UDim2.fromScale(1, 1)
+    v8 = UDim2.new()
+    v1, v2 = Color3.new(0, 0, 0)
+    v5 = Instance.new("Frame")
+    v5.Size = v7
+    v5.Position = v8
+    v5.BackgroundColor3 = v1
+    v5.BorderSizePixel = 0
+
+    if v2 then
+        local UICorner_9 = Instance.new("UICorner")
+        UICorner_9.CornerRadius = UDim.new(v2, 0)
+        UICorner_9.Parent = v5
+    end
+
+    v5.Parent = v6
+    v5.BackgroundTransparency = 0.85
+    v6 = Instance.new("UIGradient")
+    v6.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 1),
+        NumberSequenceKeypoint.new(0.5, 0.4),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    v6.Rotation = 90
+    v6.Parent = v5
+end
+
+function v1.Init()
+    -- Line: 103
+    -- upvalues: u192 (ref), u193 (ref), u206 (ref), portrait (val), u194 (ref), u195 (ref), u196 (ref), u198 (val)
+    -- upvalues: Players (val), RunService (val), u199 (ref), u197 (ref)
+    local v1
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "RadioComms"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 55
+    ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    local v2 = UDim2.fromOffset(470, 112)
+    local v3 = UDim2.new(1, -12, 0, 96)
+    local v4 = Color3.fromRGB(10, 14, 12)
+    local v5 = Instance.new("Frame")
+    v5.Size = v2
+    v5.Position = v3
+    v5.BackgroundColor3 = v4
+    v5.BorderSizePixel = 0
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0.06, 0)
+    UICorner.Parent = v5
+    v5.Parent = ScreenGui
+    u192 = v5
+    v5 = u192
+    v2 = u192
+    v3 = u192
+    v4 = u192
+    local v6 = Vector2.new(1, 0)
+    v5.Name = "CommsCard"
+    v2.AnchorPoint = v6
+    v3.BackgroundTransparency = 0.12
+    v4.Visible = false
+    u193 = Instance.new("UIStroke")
+    v2 = u193
+    v4 = u206
+    u193.Thickness = 1.5
+    v2.Color = v4
+    u193.Parent = u192
+
+    portrait(u192)
+
+    v2 = u192
+    v3 = UDim2.new(1, -112, 1, -14)
+    v4 = UDim2.fromOffset(104, 7)
+    local v7 = Color3.new()
+    v5 = Instance.new("Frame")
+    v5.Size = v3
+    v5.Position = v4
+    v5.BackgroundColor3 = v7
+    v5.BorderSizePixel = 0
+    v5.Parent = v2
+    v5.BackgroundTransparency = 1
+    local GothamBlack = Enum.Font.GothamBlack
+    v2 = Instance.new("TextLabel")
+    v2.BackgroundTransparency = 1
+    v2.Font = GothamBlack
+    v2.TextSize = 12
+    v4 = Color3.fromRGB(228, 234, 220)
+    local Left = Enum.TextXAlignment.Left
+    v2.TextColor3 = v4
+    v2.TextXAlignment = Left
+    v2.Text = ""
+    v2.Parent = v5
+    u194 = v2
+    v2 = u194
+    v3 = u194
+    v4 = UDim2.fromOffset(10, 18)
+    v7 = UDim2.fromOffset(0, 2)
+    v2.Size = v4
+    v3.Position = v7
+    u194.AutomaticSize = Enum.AutomaticSize.X
+    v2 = u194
+    v3 = u194
+    v7 = Color3.fromRGB(10, 12, 10)
+    v2.BackgroundTransparency = 0
+    v3.TextColor3 = v7
+    local UIPadding = Instance.new("UIPadding")
+    v3 = UDim.new(0, 6)
+    v4 = UDim.new(0, 6)
+    UIPadding.PaddingLeft = v3
+    UIPadding.PaddingRight = v4
+    UIPadding.Parent = u194
+    local UICorner_2 = Instance.new("UICorner")
+    UICorner_2.CornerRadius = UDim.new(0, 3)
+    UICorner_2.Parent = u194
+    local GothamBold = Enum.Font.GothamBold
+    v3 = Instance.new("TextLabel")
+    v3.BackgroundTransparency = 1
+    v3.Font = GothamBold
+    v3.TextSize = 11
+    v7 = Color3.fromRGB(228, 234, 220)
+    local Left_2 = Enum.TextXAlignment.Left
+    v3.TextColor3 = v7
+    v3.TextXAlignment = Left_2
+    v3.Text = ""
+    v3.Parent = v5
+    u195 = v3
+    v3 = u195
+    v4 = u195
+    v7 = u195
+    v6 = UDim2.new(1, 0, 0, 18)
+    local v8 = UDim2.fromOffset(0, 2)
+    local Right = Enum.TextXAlignment.Right
+    v3.Size = v6
+    v4.Position = v8
+    v7.TextXAlignment = Right
+    local Code = Enum.Font.Code
+    v3 = Instance.new("TextLabel")
+    v3.BackgroundTransparency = 1
+    v3.Font = Code
+    v3.TextSize = 14
+    v7 = Color3.fromRGB(228, 234, 220)
+    local Left_3 = Enum.TextXAlignment.Left
+    v3.TextColor3 = v7
+    v3.TextXAlignment = Left_3
+    v3.Text = ""
+    v3.Parent = v5
+    u196 = v3
+    v3 = u196
+    v4 = u196
+    v7 = UDim2.new(1, -4, 1, -44)
+    v6 = UDim2.fromOffset(0, 24)
+    v3.Size = v7
+    v4.Position = v6
+    v3 = u196
+    v4 = u196
+    local Top = Enum.TextYAlignment.Top
+    v3.TextWrapped = true
+    v4.TextYAlignment = Top
+    v3 = UDim2.new(1, 0, 0, 14)
+    v4 = UDim2.new(0, 0, 1, -14)
+    v7 = Color3.new()
+    v2 = Instance.new("Frame")
+    v2.Size = v3
+    v2.Position = v4
+    v2.BackgroundColor3 = v7
+    v2.BorderSizePixel = 0
+    v2.Parent = v5
+    v2.BackgroundTransparency = 1
+
+    for i = 1, 22 do
+        v6 = UDim2.new(0, 4, 0.2, 0)
+        v8 = UDim2.new((i - 1) / 22, 0, 1, 0)
+        v1 = u206
+        v5 = Instance.new("Frame")
+        v5.Size = v6
+        v5.Position = v8
+        v5.BackgroundColor3 = v1
+        v5.BorderSizePixel = 0
+        v5.Parent = v2
+        v5.AnchorPoint = Vector2.new(0, 1)
+
+        table.insert(u198, v5)
+    end
+
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+    RunService.RenderStepped:Connect(function()
+        -- Line: 139
+        -- upvalues: u192 (upval), u198 (upval), u199 (upval), u197 (upval)
+        local new, v1, v2
+
+        if not u192.Visible then
+            return
+        end
+
+        local v3 = os.clock()
+        local v4 = 0
+        local v5 = nil
+        local v6 = nil
+
+        for i, j in u198, v5, v6 do
+            new = UDim2.new
+            v1 = math.clamp(if not u199 then 0.12 else math.abs((math.noise(i * 0.37, v3 * 7.5))) * 0.82 * (math.sin(v3 * 11 + i) * 0.4 + 0.6) + 0.18, 0.1, 1)
+            j.Size = new(0, 4, v1, 0)
+            v4 = v4 + v2
+        end
+
+        u197.BackgroundTransparency = if not u199 then
+            0.45
+        else
+            0.55 - math.clamp(v4 / 22, 0, 1) * 0.55
+    end)
+end
+
+function v1.Show(a1, a2, a3, a4)
+    -- Line: 155
+    -- upvalues: u201 (ref), u200 (ref), u15 (val), u206 (ref), u194 (ref), u195 (ref), u193 (ref), u197 (ref)
+    -- upvalues: u198 (val), u196 (ref), u192 (ref), TweenService (val)
+    -- types: a1: string, a2: string, a3: userdata, a4: number
+    u201 = u201 + 1
+
+    if u200 then
+        u200:Cancel()
+
+        u200 = nil
+    end
+
+    local v1 = string.find(a1, " - ", 1, true) ~= nil
+    local v2 = u15[string.upper(a1)] or (if not v1 then nil else u15["SQUAD LEADER"])
+    u206 = if not v2 then a3 else v2[2]
+    local v3 = u194
+    local v4 = if not v2 then
+        string.upper(a1)
+    else
+        if v1 then string.upper(a1) else v2[1]
+    v3.Text = v4
+    u194.BackgroundColor3 = u206
+    u195.Text = if not v1 then ("CH 3 // SECURE  |  %s"):format(a2) else a2
+    u195.TextColor3 = a3
+    u193.Color = a3
+    u197.BackgroundColor3 = u206
+
+    for i, j in u198 do
+        j.BackgroundColor3 = u206
+    end
+
+    u196.Text = ""
+    u192.Size = UDim2.fromOffset(470, (math.max(104, a4 * 16 + 58)))
+    u192.Position = UDim2.new(1, 8, 0, 96)
+    u192.BackgroundTransparency = 0.12
+    u192.Visible = true
+
+    TweenService:Create(
+        u192,
+        TweenInfo.new(0.18, Enum.EasingStyle.Quad),
+        {Position = UDim2.new(1, -12, 0, 96)}
+    ):Play()
+end
+
+function v1.Text(a1) -- Line: 178; upvalues: u196 (ref); types: a1: string
+    u196.Text = a1
+end
+
+function v1.Talking(a1) -- Line: 182; upvalues: u199 (ref); types: a1: boolean
+    u199 = a1
+end
+
+function v1.Hide() -- Line: 186; upvalues: u199 (ref), u201 (ref), TweenService (val), u192 (ref), u200 (ref)
+    u199 = false
+    u201 = u201 + 1
+    local u3 = u201
+    local v1 = TweenService:Create(
+        u192,
+        TweenInfo.new(0.4),
+        {BackgroundTransparency = 1}
+    )
+    u200 = v1
+
+    v1:Play()
+
+    task.delay(
+        0.4,
+        function() -- Line: 193; upvalues: u201 (upval), u3 (val), u192 (upval)
+            if u201 == u3 and 0.95 < u192.BackgroundTransparency then
+                u192.Visible = false
+            end
+        end
+    )
+end
+
+return v1

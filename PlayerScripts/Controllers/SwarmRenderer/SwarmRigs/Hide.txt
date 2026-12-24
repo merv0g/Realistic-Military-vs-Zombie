@@ -1,0 +1,89 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SwarmRenderer.SwarmRigs.Hide
+-- Decompile time: 1.98 ms
+
+local u0 = {Budget = 4000}
+local u6 = CFrame.new(0, -1000, 0)
+local u7 = {}
+local u8 = 1
+local u9 = {}
+local u10 = {}
+
+local function add(a1) -- Line: 13; upvalues: u9 (val), u10 (val), u6 (val)
+    a1.hq = nil
+
+    for i, j in a1.parts do
+        table.insert(u9, j)
+        table.insert(u10, u6)
+    end
+end
+
+function u0.Queue(a1, a2) -- Line: 21; upvalues: u9 (val), u10 (val), u6 (val), u7 (val); types: a2: boolean?
+    if not a2 then
+        a1.hq = true
+        table.insert(u7, a1)
+
+        return
+    end
+
+    a1.hq = nil
+
+    for i, j in a1.parts do
+        table.insert(u9, j)
+        table.insert(u10, u6)
+    end
+end
+
+function u0.Took(a1) -- Line: 30; upvalues: u9 (val), u10 (val), u6 (val)
+    if a1.hq then
+        a1.hq = nil
+
+        for i, j in a1.parts do
+            table.insert(u9, j)
+            table.insert(u10, u6)
+        end
+    end
+
+    return a1
+end
+
+function u0.Flush() -- Line: 35; upvalues: u8 (ref), u7 (val), u0 (val), u9 (val), u10 (val), u6 (val)
+    local v1
+
+    while u8 <= #u7 do
+        if not (u0.Budget <= 0) and not (#u9 < u0.Budget) then
+            break
+        end
+
+        v1 = u7[u8]
+        u8 = u8 + 1
+
+        if v1.hq then
+            v1.hq = nil
+
+            for i, j in v1.parts do
+                table.insert(u9, j)
+                table.insert(u10, u6)
+            end
+        end
+    end
+
+    v1 = u8
+
+    if #u7 < v1 then
+        table.clear(u7)
+
+        u8 = 1
+    end
+
+    if #u9 > 0 then
+        workspace:BulkMoveTo(u9, u10, Enum.BulkMoveMode.FireCFrameChanged)
+        table.clear(u9)
+        table.clear(u10)
+    end
+end
+
+function u0.Pending() -- Line: 52; upvalues: u7 (val), u8 (ref)
+    return #u7 - u8 + 1
+end
+
+return u0

@@ -1,0 +1,283 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController
+-- Decompile time: 7.73 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameState = ReplicatedStorage:WaitForChild("GameState")
+local CurrentWave = GameState:WaitForChild("CurrentWave")
+local WaveStatus = GameState:WaitForChild("WaveStatus")
+local HQHealth = GameState:WaitForChild("HQHealth")
+local HQMaxHealth = GameState:WaitForChild("HQMaxHealth")
+
+require(script.Parent:WaitForChild("SoundController"))
+
+local u38 = {}
+u38.Colors = {
+    Panel = Color3.fromRGB(12, 22, 36),
+    Stroke = Color3.fromRGB(0, 212, 255),
+    Text = Color3.fromRGB(228, 240, 250),
+    Muted = Color3.fromRGB(140, 166, 188),
+    Cash = Color3.fromRGB(255, 184, 0),
+    Good = Color3.fromRGB(96, 206, 96),
+    Bad = Color3.fromRGB(214, 70, 60),
+}
+local Colors = u38.Colors
+u38.Gui = nil
+u38.RadarGate = nil
+
+function u38.MakePanel(a1, a2, a3, a4, a5)
+    -- Line: 40
+    -- upvalues: Colors (val)
+    -- types: a1: userdata, a2: string, a3: Vector2, a4: Vector2, a5: userdata
+    local Frame = Instance.new("Frame")
+    Frame.Name = a2
+    Frame.Size = a3
+    Frame.Position = a4
+    Frame.AnchorPoint = a5
+    Frame.BackgroundColor3 = Colors.Panel
+    Frame.BackgroundTransparency = 0.22
+    Frame.BorderSizePixel = 0
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 6)
+    UICorner.Parent = Frame
+    local UIGradient = Instance.new("UIGradient")
+    UIGradient.Rotation = 90
+    UIGradient.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(150, 172, 205))
+    UIGradient.Parent = Frame
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = Colors.Stroke
+    UIStroke.Transparency = 0.45
+    UIStroke.Parent = Frame
+    Frame.Parent = a1
+
+    return Frame
+end
+
+function u38.MakeLabel(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 64
+    -- upvalues: Colors (val)
+    -- types: a1: userdata, a2: string, a3: Vector2, a4: Vector2, a5: number, a6: boolean, a7: userdata?
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.Text = a2
+    TextLabel.Size = a3
+    TextLabel.Position = a4
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = if not a6 then Enum.Font.Gotham else Enum.Font.GothamBold
+    TextLabel.TextSize = a5
+    TextLabel.TextColor3 = a7 or Colors.Text
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+function u38.MakeButton(a1, a2, a3, a4, a5)
+    -- Line: 77
+    -- upvalues: Colors (val)
+    -- types: a1: userdata, a2: string, a3: Vector2, a4: Vector2, a5: userdata?
+    local TextButton = Instance.new("TextButton")
+    TextButton.Text = a2
+    TextButton.Size = a3
+    TextButton.Position = a4
+    TextButton.BackgroundColor3 = a5 or Colors.Panel
+    TextButton.BackgroundTransparency = 0.22
+    TextButton.BorderSizePixel = 0
+    TextButton.Font = Enum.Font.GothamBold
+    TextButton.TextSize = 14
+    TextButton.TextColor3 = Colors.Text
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 6)
+    UICorner.Parent = TextButton
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = Colors.Stroke
+    UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    UIStroke.Parent = TextButton
+    TextButton.Parent = a1
+
+    return TextButton
+end
+
+local MakePanel = u38.MakePanel
+local MakeLabel = u38.MakeLabel
+
+local function buildStatus(a1)
+    -- Line: 101
+    -- upvalues: MakePanel (val), MakeLabel (val), Colors (val), ReplicatedStorage (val), CurrentWave (val)
+    -- upvalues: WaveStatus (val), HQMaxHealth (val), GameState (val), HQHealth (val)
+    -- types: a1: userdata
+    local UICorner
+    local u18 = MakePanel(a1, "WavePanel", UDim2.fromOffset(340, 82), UDim2.new(0.5, 0, 0, 76), Vector2.new(0.5, 0))
+    local u34 = MakeLabel(u18, "RAID 0", UDim2.new(1, 0, 0, 24), UDim2.fromOffset(0, 6), 20, true)
+    local u52 = MakeLabel(u18, "", UDim2.new(1, 0, 0, 18), UDim2.fromOffset(0, 30), 14, false, Colors.Muted)
+    local Frame_2 = Instance.new("Frame")
+    Frame_2.Name = "HQBar"
+    Frame_2.Size = UDim2.new(1, -24, 0, 18)
+    Frame_2.Position = UDim2.fromOffset(12, 54)
+    Frame_2.BackgroundColor3 = Color3.fromRGB(4, 8, 14)
+    Frame_2.BorderSizePixel = 0
+    Frame_2.Parent = u18
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Fill"
+    Frame.Size = UDim2.fromScale(1, 1)
+    Frame.BackgroundColor3 = Colors.Good
+    Frame.BorderSizePixel = 0
+    Frame.Parent = Frame_2
+
+    for i, j in {Frame_2, Frame} do
+        UICorner = Instance.new("UICorner")
+        UICorner.CornerRadius = UDim.new(0, 4)
+        UICorner.Parent = j
+    end
+
+    local u108 = MakeLabel(Frame_2, "", UDim2.fromScale(1, 1), UDim2.new(), 12, true)
+    u108.ZIndex = 2
+
+    local function refresh()
+        -- Line: 127
+        -- upvalues: ReplicatedStorage (upval), u34 (val), CurrentWave (upval), u52 (val), WaveStatus (upval)
+        -- upvalues: HQMaxHealth (upval), GameState (upval), u18 (val), HQHealth (upval), Frame (val), Colors (upval)
+        -- upvalues: u108 (val)
+        local v1
+        local v2 = ReplicatedStorage.GameState:GetAttribute("EscalationTier") or 1
+        local v3 = if not (v2 > 1) then
+            ("RAID %d"):format(CurrentWave.Value)
+        else
+            ("RAID %d  -  TIER %d"):format(CurrentWave.Value, v2)
+        u34.Text = v3
+        u52.Text = WaveStatus.Value
+        v2 = math.max(HQMaxHealth.Value, 1)
+        u18.Visible = GameState:GetAttribute("HQEstablished") == true or 0 < CurrentWave.Value
+        Frame.Size = UDim2.fromScale(if not v1 then 0 else math.clamp(HQHealth.Value / v2, 0, 1), 1)
+        local Good = if not (v3 > 0.3) then Colors.Bad else Colors.Good
+        Frame.BackgroundColor3 = Good
+        u108.Text = if not v1 then
+            "NO HQ - LIBERATE SECTOR 1 TO ESTABLISH IT"
+        else
+            ("HQ  %d / %d"):format(HQHealth.Value, v2)
+    end
+
+    for k, n in {CurrentWave, WaveStatus, HQHealth, HQMaxHealth} do
+        n.Changed:Connect(refresh)
+    end
+
+    ;(GameState:GetAttributeChangedSignal("EscalationTier")):Connect(refresh)
+    ;(GameState:GetAttributeChangedSignal("HQEstablished")):Connect(refresh)
+    refresh()
+end
+
+local function buildCash(a1)
+    -- Line: 147
+    -- upvalues: MakePanel (val), MakeLabel (val), Colors (val), Players (val)
+    -- types: a1: userdata
+    local u27 = MakeLabel(MakePanel(a1, "CashPanel", UDim2.fromOffset(170, 44), UDim2.fromOffset(12, 8), Vector2.zero), "$ --", UDim2.fromScale(1, 1), UDim2.new(), 24, true, Colors.Cash)
+    task.spawn(function() -- Line: 151; upvalues: Players (upval), u27 (val)
+        local Cash = Players.LocalPlayer:WaitForChild("leaderstats"):WaitForChild("Cash")
+        Cash.Changed:Connect(function() -- Line: 154; upvalues: u27 (upval), Cash (val)
+            u27.Text = ("$ %d"):format(Cash.Value)
+        end)
+
+        u27.Text = ("$ %d"):format(Cash.Value)
+    end)
+end
+
+local function buildHints(a1)
+    -- Line: 162
+    -- upvalues: MakePanel (val), MakeLabel (val), Colors (val)
+    -- types: a1: userdata
+    local u18 = MakePanel(a1, "Hints", UDim2.fromOffset(560, 28), UDim2.new(1, -12, 1, -88), Vector2.new(1, 1))
+    u18.Size = UDim2.fromOffset(520, 44)
+    local u40 = MakeLabel(u18, "[LMB] Select | [RMB] Move / Board | [U] Unload | [Ctrl/Shift+1-9] Group | [1-9] Select | [V] Possess / Pilot | [Z] Heli [X] Jet [C] Radar [B] Resupply", UDim2.new(1, -12, 1, 0), UDim2.fromOffset(6, 0), 13, false, Colors.Muted)
+    u40.TextWrapped = true
+
+    task.spawn(function() -- Line: 168; upvalues: u18 (val), u40 (val)
+        local LocalPlayer
+        local CameraController = require(script.Parent:WaitForChild("CameraController"))
+
+        while true do
+            task.wait(0.3)
+
+            u18.Visible = CameraController.GetState() == "RTS"
+            LocalPlayer = game:GetService("Players").LocalPlayer
+            u40.Text = if LocalPlayer:GetAttribute("NoCarrier") ~= true then
+                "[LMB] Select | [RMB] Move / Board | [U] Unload | [Ctrl/Shift+1-9] Group | [1-9] Select | [V] Possess / Pilot | [Z] Heli [X] Jet [C] Radar [B] Resupply"
+            else
+                if LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+                    "[LMB] Select | [RMB] Move / Board | [U] Unload | [Ctrl/Shift+1-9] Group | [1-9] Select | [V] Possess / Pilot | [Z] Heli [X] Jet [C] Radar [B] Resupply"
+                else
+                    ("[LMB] Select | [RMB] Move / Board | [U] Unload | [Ctrl/Shift+1-9] Group | [1-9] Select | [V] Possess / Pilot | [Z] Heli [X] Jet [C] Radar [B] Resupply"):gsub(" %[X%] Jet", "")
+        end
+    end)
+end
+
+local function buildBanner(a1)
+    -- Line: 179
+    -- upvalues: MakePanel (val), MakeLabel (val), WaveStatus (val)
+    -- types: a1: userdata
+    local u16 = MakePanel(a1, "OverrunBanner", UDim2.fromOffset(560, 80), UDim2.fromScale(0.5, 0.35), Vector2.new(0.5, 0.5))
+    u16.BackgroundColor3 = Color3.fromRGB(70, 10, 8)
+    u16.BackgroundTransparency = 0.15
+    u16.Visible = false
+
+    MakeLabel(u16, "HQ OVERRUN - RESTARTING...", UDim2.fromScale(1, 1), UDim2.new(), 30, true, Color3.fromRGB(255, 120, 100))
+
+    WaveStatus.Changed:Connect(function() -- Line: 186; upvalues: u16 (val), WaveStatus (upval)
+        u16.Visible = string.sub(WaveStatus.Value, 1, 10) == "HQ OVERRUN"
+    end)
+
+    u16.Visible = string.sub(WaveStatus.Value, 1, 10) == "HQ OVERRUN"
+end
+
+function u38.SetTutorialLockedElements(a1) -- Line: 194; types: a1: table?
+    require(script:WaitForChild("TutorialLock")).Set(a1)
+end
+
+function u38.Init()
+    -- Line: 198
+    -- upvalues: buildStatus (val), buildHints (val), buildBanner (val), u38 (val), Players (val)
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "MilitaryHUD"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+    buildStatus(ScreenGui)
+    buildHints(ScreenGui)
+    buildBanner(ScreenGui)
+    require(script:WaitForChild("DistrictTracker")).Init(u38, ScreenGui)
+    require(script:WaitForChild("DistrictBanners")).Init(u38, ScreenGui)
+    require(script:WaitForChild("RadioBanner")).Init(u38, ScreenGui)
+    require(script:WaitForChild("AirWingPanel")).Init(u38, ScreenGui)
+    require(script:WaitForChild("ViperPanel")).Init(u38, ScreenGui)
+    require(script:WaitForChild("ReaperPanel")).Init(u38, ScreenGui)
+    require(script:WaitForChild("ResupplyPanel")).Init(u38, ScreenGui)
+    require(script:WaitForChild("SquadBoat")).Init(u38, ScreenGui)
+    require(script:WaitForChild("DeployPanel")).Init(u38, ScreenGui)
+    require(script:WaitForChild("ForcesMenu")).Init(u38, ScreenGui)
+    require(script:WaitForChild("VenomPanel")).Init(u38, ScreenGui)
+    require(script:WaitForChild("LittleBirdPanel")).Init(u38, ScreenGui)
+    require(script:WaitForChild("DustoffPanel")).Init(u38, ScreenGui)
+    require(script:WaitForChild("NavalPanel")).Init(u38, ScreenGui)
+    require(script:WaitForChild("AmmoHUD")).Init(u38, ScreenGui)
+    require(script:WaitForChild("ControlHints")).Init(u38, ScreenGui)
+    require(script:WaitForChild("SettingsGear")).Init(u38, ScreenGui)
+    require(script:WaitForChild("UnitCommandBar")).Init(u38, ScreenGui)
+    require(script:WaitForChild("FuelHUD")).Init(u38, ScreenGui)
+    require(script:WaitForChild("HatchBar")).Init(u38, ScreenGui)
+    require(script:WaitForChild("AmmoBar")).Init(u38, ScreenGui)
+    require(script:WaitForChild("TakeControl")).Init(u38, ScreenGui)
+    require(script:WaitForChild("ArmorInbound")).Init(u38, ScreenGui)
+    require(script:WaitForChild("RetreatUI")).Init(u38, ScreenGui)
+
+    u38.RadarGate = require(script:WaitForChild("RadarGate"))
+    u38.RadarGate.Init()
+    require(script:WaitForChild("KillFeedback")).Init(u38)
+
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+    u38.Gui = ScreenGui
+
+    task.defer(function() -- Line: 239
+        require(script:WaitForChild("TutorialLock")).Init()
+    end)
+
+    return ScreenGui
+end
+
+return u38

@@ -1,0 +1,13 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.GapSFXBoot
+-- Decompile time: 0.51 ms
+
+workspace:SetAttribute("GapBoot", "start")
+
+local success, err = pcall(function() -- Line: 3
+    require((script.Parent:WaitForChild("Controllers")):WaitForChild("GapSFX")).Init()
+end)
+workspace:SetAttribute("GapBoot", if not success then tostring(err) else "ok")
+
+if not success then
+    warn("[GapSFX] " .. tostring(err))
+end

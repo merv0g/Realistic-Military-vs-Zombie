@@ -1,0 +1,268 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CoopTags
+-- Decompile time: 9.22 ms
+
+local CollectionService = game:GetService("CollectionService")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+local PartyColors = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("PartyColors"))
+local u31 = {"Units", "Aircraft", "AirSupport"}
+local Jets = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")).Jets or {}
+local u49 = Jets.ParkedJets or 2
+local v1 = {}
+local u51 = nil
+local u52 = ""
+local u53 = {}
+
+local function read() -- Line: 26; upvalues: ReplicatedStorage (val), HttpService (val)
+    local GameState = ReplicatedStorage:FindFirstChild("GameState")
+    local Attribute = GameState and GameState:GetAttribute("CoopTags")
+
+    if type(Attribute) ~= "string" then
+        return nil
+    end
+
+    local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+
+    if success and type(err) == "table" and type(err.P) == "table" then
+        return err
+    end
+
+    return nil
+end
+
+local function tag(a1, a2, a3) -- Line: 34; upvalues: PartyColors (val); types: a1: number, a2: string, a3: boolean
+    local v1 = PartyColors[a1] or PartyColors[1]
+    local BillboardGui = Instance.new("BillboardGui")
+    BillboardGui.Name = "CoopTag"
+    BillboardGui.AlwaysOnTop = a3
+    BillboardGui.ResetOnSpawn = false
+    BillboardGui.LightInfluence = 0
+    BillboardGui.MaxDistance = 3000
+    local TextLabel = Instance.new("TextLabel")
+    local v2 = UDim2.fromScale(1, 1)
+    local v3 = v1:Lerp(Color3.new(0, 0, 0), 0.45)
+    TextLabel.Size = v2
+    TextLabel.BackgroundColor3 = v3
+    TextLabel.BackgroundTransparency = 0.1
+    TextLabel.Text = a2
+    v2 = Color3.new(1, 1, 1)
+    local GothamBlack = Enum.Font.GothamBlack
+    TextLabel.TextColor3 = v2
+    TextLabel.Font = GothamBlack
+    TextLabel.TextScaled = true
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 6)
+    UICorner.Parent = TextLabel
+    local UIStroke = Instance.new("UIStroke")
+    local Border = Enum.ApplyStrokeMode.Border
+    UIStroke.Color = v1
+    UIStroke.Thickness = 2
+    UIStroke.ApplyStrokeMode = Border
+    UIStroke.Parent = TextLabel
+    local UIPadding = Instance.new("UIPadding")
+    v3 = UDim.new(0, 4)
+    local v4 = UDim.new(0, 4)
+    local v5 = UDim.new(0, 2)
+    local v6 = UDim.new(0, 2)
+    UIPadding.PaddingLeft = v3
+    UIPadding.PaddingRight = v4
+    UIPadding.PaddingTop = v5
+    UIPadding.PaddingBottom = v6
+    UIPadding.Parent = TextLabel
+    TextLabel.Parent = BillboardGui
+
+    return BillboardGui
+end
+
+local function num(a1) -- Line: 48; types: a1: string
+    return tonumber((string.match(a1, "%d+"))) or 0
+end
+
+local function paintDeck(a1)
+    -- Line: 50
+    -- upvalues: LocalPlayer (val), HttpService (val), u52 (ref), u51 (ref), CollectionService (val), u49 (val)
+    -- upvalues: PartyColors (val), Players (val), tag (val)
+    local v1
+    local v2 = false
+
+    if a1 ~= nil then
+        v2 = false
+
+        if type(a1.C) == "table" then
+            v2 = LocalPlayer:GetAttribute("HubState") == "Deployed"
+        end
+    end
+
+    if (if not v2 then "" else HttpService:JSONEncode(a1)) == u52 then
+        return
+    end
+
+    u52 = v1
+
+    if u51 then
+        u51:Destroy()
+
+        u51 = nil
+    end
+
+    if v2 and a1 then
+        local Include, Neon, Part, Unit, Y, v3, v4, v5, v6, v7, v8, v9, v10
+        v1 = {}
+
+        for i, j in CollectionService:GetTagged("CarrierCatapult") do
+            if j:IsA("BasePart") and 0 < (tonumber((string.match(j.Name, "%d+"))) or 0) then
+                table.insert(v1, j)
+            end
+        end
+
+        table.sort(
+            v1,
+            function(a1, a2) -- Line: 59
+                return (tonumber((string.match(a1.Name, "%d+"))) or 0)
+                    < (tonumber((string.match(a2.Name, "%d+"))) or 0)
+            end
+        )
+
+        v2 = Instance.new("Folder")
+        v2.Name = "CoopDeckTags"
+        local v11 = a1
+
+        for k = 1, (math.min(u49, #v1)) do
+            v8 = tonumber(v11.C[(tostring(k))])
+            v9 = if not v8 then nil else tonumber(v11.P[(tostring(v8))])
+
+            if v8 and v9 then
+                v10 = v1[k]
+                Unit = Vector3.new(v10.CFrame.LookVector.X, 0, v10.CFrame.LookVector.Z).Unit
+                v3 = v10.Position + Unit * 10
+                v4 = RaycastParams.new()
+                Include = Enum.RaycastFilterType.Include
+                v6 = {v10.Parent}
+                v4.FilterType = Include
+                v4.FilterDescendantsInstances = v6
+                v5 = workspace:Raycast(v3 + Vector3.new(0, 30, 0), Vector3.new(0, -60, 0), v4)
+                Y = if not v5 then
+                    v10.Position.Y - v10.Size.Y / 2
+                else
+                    v5.Position.Y
+                v4 = Y + 0.12
+                Part = Instance.new("Part")
+                Part.Name = "Catapult" .. k
+                Part.Anchored = true
+                Part.CanCollide = false
+                Part.CanQuery = false
+                Part.CanTouch = false
+                Part.CastShadow = false
+                v7 = CFrame.lookAt(Vector3.new(v3.X, v4, v3.Z), (Vector3.new(v3.X, v4, v3.Z)) + Unit)
+                Part.Size = Vector3.new(16, 0.20000000298023224, 26)
+                Part.CFrame = v7
+                v6 = PartyColors[v9] or PartyColors[1]
+                Neon = Enum.Material.Neon
+                Part.Color = v6
+                Part.Material = Neon
+                Part.Transparency = 0.6
+                v4 = Players:GetPlayerByUserId(v8)
+                v3 = tag(v9, ("P%d  ·  %s"):format(v9, if not v4 then "WINGMAN" else v4.DisplayName), false)
+                v3.Size = (UDim2.fromOffset(130, 26))
+                v3.StudsOffset = Vector3.new(0, 12, 0)
+                v3.Adornee = Part
+                v3.Parent = Part
+                Part.Parent = v2
+            end
+        end
+
+        v2.Parent = workspace
+        u51 = v2
+    end
+end
+
+local function paintOver(a1) -- Line: 87; upvalues: u31 (val), u53 (val), tag (val), LocalPlayer (val)
+    local v1 = {}
+
+    if a1 then
+        local PlayerGui, PrimaryPart, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11
+        local v12 = nil
+        local v13 = nil
+
+        for i, j in u31, v12, v13 do
+            v9 = workspace:FindFirstChild(j)
+            v10 = if not v9 then {} else v9:GetChildren()
+            v11 = nil
+            v3 = nil
+
+            for k, n in v10, v11, v3 do
+                if n:IsA("Model") then
+                    v4 = tonumber((n:GetAttribute("PossessedBy")))
+                    v5 = if not v4 then nil else tonumber(v2.P[(tostring(v4))])
+
+                    if v5 then
+                        v4 = n:FindFirstChildOfClass("Humanoid")
+
+                        if not v4 or not (v4.Health <= 0) then
+                            PrimaryPart = n.PrimaryPart
+                                or n:FindFirstChild("HumanoidRootPart")
+                                    or n:FindFirstChildWhichIsA("BasePart", true)
+
+                            if PrimaryPart and PrimaryPart:IsA("BasePart") then
+                                v1[n] = true
+                                v6 = u53[n]
+
+                                if v6 then
+                                    if v6:GetAttribute("N") ~= v5 or not v6.Parent then
+                                        v6:Destroy()
+
+                                        v6 = nil
+                                    end
+                                end
+
+                                if not v6 then
+                                    v6 = tag(v5, "P" .. v5, true)
+                                    v7 = UDim2.fromOffset(40, 26)
+                                    v8 = Vector3.new(0, n:GetExtentsSize().Y / 2 + 2.5, 0)
+                                    v6.Size = v7
+                                    v6.StudsOffsetWorldSpace = v8
+
+                                    v6:SetAttribute("N", v5)
+
+                                    PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+                                    v6.Adornee = PrimaryPart
+                                    v6.Parent = PlayerGui
+                                    u53[n] = v6
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    for m, i5 in u53 do
+        if not v1[m] then
+            i5:Destroy()
+
+            u53[m] = nil
+        end
+    end
+end
+
+function v1.Init() -- Line: 117; upvalues: read (val), paintDeck (val), u53 (val), paintOver (val)
+    task.spawn(function() -- Line: 118; upvalues: read (upval), paintDeck (upval), u53 (upval), paintOver (upval)
+        local v1
+
+        while true do
+            v1 = read()
+            paintDeck(v1)
+
+            if v1 or next(u53) then
+                paintOver(v1)
+            end
+
+            task.wait(if not v1 then 1 else 0.3)
+        end
+    end)
+end
+
+return v1

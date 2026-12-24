@@ -1,0 +1,260 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.VehicleSkinConfig
+-- Decompile time: 4.59 ms
+
+local ByModel, v1
+
+local function c(a1, a2, a3) -- Line: 8; types: a1: number, a2: number, a3: number
+    return Color3.fromRGB(a1, a2, a3)
+end
+
+local u1 = {Default = "FACTORY", Cell = {Ground = 4, Jet = 8, Helo = 6, Sea = 12}}
+u1.Sets = {
+    FACTORY = {Name = "FACTORY", Order = 1},
+    DESERT = {
+        Name = "DESERT STORM",
+        Order = 2,
+        Line = "US1",
+        Pass = "SkinUS1Desert",
+        Ground = {
+            Base = Color3.fromRGB(194, 163, 112),
+            B1 = Color3.fromRGB(150, 113, 72),
+            B2 = Color3.fromRGB(172, 138, 94),
+            Trim = Color3.fromRGB(118, 94, 64),
+            Cut = {60, 85},
+        },
+        Jet = {
+            Base = Color3.fromRGB(196, 170, 128),
+            B1 = Color3.fromRGB(158, 120, 82),
+            B2 = Color3.fromRGB(132, 100, 70),
+            Trim = Color3.fromRGB(110, 90, 70),
+            Cut = {55, 85},
+        },
+        Helo = {
+            Base = Color3.fromRGB(188, 160, 115),
+            B1 = Color3.fromRGB(176, 148, 104),
+            B2 = Color3.fromRGB(188, 160, 115),
+            Trim = Color3.fromRGB(120, 100, 75),
+            Cut = {70, 100},
+        },
+    },
+    ARCTIC = {
+        Name = "ARCTIC",
+        Order = 3,
+        Line = "US1",
+        Pass = "SkinUS1Arctic",
+        Ground = {
+            Base = Color3.fromRGB(228, 230, 233),
+            B1 = Color3.fromRGB(184, 189, 195),
+            B2 = Color3.fromRGB(150, 160, 172),
+            Trim = Color3.fromRGB(118, 124, 132),
+            Cut = {60, 85},
+        },
+        Jet = {
+            Base = Color3.fromRGB(190, 194, 198),
+            B1 = Color3.fromRGB(174, 179, 185),
+            B2 = Color3.fromRGB(190, 194, 198),
+            Trim = Color3.fromRGB(140, 145, 150),
+            Cut = {70, 100},
+        },
+        Helo = {
+            Base = Color3.fromRGB(225, 228, 230),
+            B1 = Color3.fromRGB(176, 181, 186),
+            B2 = Color3.fromRGB(225, 228, 230),
+            Trim = Color3.fromRGB(120, 125, 130),
+            Cut = {70, 100},
+        },
+        Sea = {
+            Base = Color3.fromRGB(200, 208, 214),
+            B1 = Color3.fromRGB(200, 208, 214),
+            B2 = Color3.fromRGB(200, 208, 214),
+            Trim = Color3.fromRGB(140, 148, 155),
+            Cut = {100, 100},
+        },
+    },
+    WOODLAND = {
+        Name = "WOODLAND",
+        Order = 4,
+        Line = "US1",
+        Pass = "SkinUS1Woodland",
+        Ground = {
+            Base = Color3.fromRGB(84, 98, 60),
+            B1 = Color3.fromRGB(102, 80, 52),
+            B2 = Color3.fromRGB(38, 38, 34),
+            Trim = Color3.fromRGB(58, 64, 46),
+            Cut = {50, 80},
+        },
+        Jet = {
+            Base = Color3.fromRGB(76, 86, 72),
+            B1 = Color3.fromRGB(95, 100, 98),
+            B2 = Color3.fromRGB(76, 86, 72),
+            Trim = Color3.fromRGB(60, 64, 62),
+            Cut = {65, 100},
+        },
+        Helo = {
+            Base = Color3.fromRGB(72, 78, 52),
+            B1 = Color3.fromRGB(64, 70, 46),
+            B2 = Color3.fromRGB(72, 78, 52),
+            Trim = Color3.fromRGB(50, 54, 40),
+            Cut = {75, 100},
+        },
+    },
+    BLACKOUT = {
+        Name = "BLACKOUT",
+        Order = 5,
+        Line = "US1",
+        Pass = "SkinUS1Blackout",
+        Ground = {
+            Base = Color3.fromRGB(38, 38, 40),
+            B1 = Color3.fromRGB(58, 58, 60),
+            B2 = Color3.fromRGB(38, 38, 40),
+            Trim = Color3.fromRGB(25, 25, 27),
+            Cut = {65, 100},
+        },
+        Jet = {
+            Base = Color3.fromRGB(55, 57, 60),
+            B1 = Color3.fromRGB(38, 38, 40),
+            B2 = Color3.fromRGB(55, 57, 60),
+            Trim = Color3.fromRGB(30, 30, 32),
+            Cut = {70, 100},
+        },
+        Helo = {
+            Base = Color3.fromRGB(30, 30, 32),
+            B1 = Color3.fromRGB(40, 40, 42),
+            B2 = Color3.fromRGB(30, 30, 32),
+            Trim = Color3.fromRGB(22, 22, 24),
+            Cut = {70, 100},
+        },
+        Sea = {
+            Base = Color3.fromRGB(70, 72, 76),
+            B1 = Color3.fromRGB(70, 72, 76),
+            B2 = Color3.fromRGB(70, 72, 76),
+            Trim = Color3.fromRGB(50, 52, 55),
+            Cut = {100, 100},
+        },
+    },
+}
+u1.Order = {"FACTORY", "DESERT", "ARCTIC", "WOODLAND", "BLACKOUT"}
+u1.Items = {
+    M1151 = {Class = "Ground", Src = {"ReplicatedStorage", "Assets.Units", "Humvee"}},
+    M1278 = {Class = "Ground", Src = {"ReplicatedStorage", "Assets.Units", "JLTV"}},
+    M1126 = {Class = "Ground", Src = {"ReplicatedStorage", "Assets.Units", "Stryker"}},
+    M1296 = {Class = "Ground", Src = {"ReplicatedStorage", "Assets.Units", "Dragoon"}},
+    M2A3 = {Class = "Ground", Src = {"ReplicatedStorage", "Assets.Units", "Bradley"}},
+    M1A2 = {Class = "Ground", Src = {"ReplicatedStorage", "Assets.Units", "AbramsTank"}},
+    HIMARS = {Class = "Ground", Src = {"ServerStorage", "AIAssets", "HIMARS"}},
+    M777 = {Class = "Ground", Src = {"ServerStorage", "AIAssets", "M777"}},
+    PALADIN = {Class = "Ground", Src = {"ServerStorage", "AIAssets", "PALADIN"}},
+    MARS = {Class = "Ground", Src = {"ServerStorage", "AIAssets", "MARS"}},
+    FA18E = {Class = "Jet", Src = {"ReplicatedStorage", "Assets.Vehicles", "FighterJet"}},
+    UH60 = {Class = "Helo", Src = {"ReplicatedStorage", "Assets.Vehicles", "BlackHawk"}},
+    CH47F = {Class = "Helo", Src = {"ReplicatedStorage", "Assets.Vehicles", "Chinook"}},
+    UH1Y = {Class = "Helo", Src = {"ReplicatedStorage", "Assets.Vehicles", "UH1Y"}},
+    MH6 = {Class = "Helo", Src = {"ReplicatedStorage", "Assets.Vehicles", "MH6"}},
+    AH6 = {Class = "Helo", Src = {"ReplicatedStorage", "Assets.Vehicles", "AH6"}},
+    DAP = {Class = "Helo", Src = {"ReplicatedStorage", "Assets.Vehicles", "DAP"}},
+    MH60D = {Class = "Helo", Src = {"ReplicatedStorage", "Assets.Vehicles", "MH60D"}},
+    HH60M = {Class = "Helo", Src = {"ReplicatedStorage", "Assets.Vehicles", "HH60M"}},
+    MV22 = {Class = "Helo", Src = {"ReplicatedStorage", "Assets.Vehicles", "MV22"}},
+    AH1Z = {Class = "Helo", Src = {"ReplicatedStorage", "Assets.Vehicles", "AH1Z"}},
+}
+u1.ByModel = {}
+
+for i, j in u1.Items do
+    ByModel = u1.ByModel
+    v1 = j.Src[3]
+    ByModel[v1] = u1.ByModel[j.Src[3]] or i
+end
+
+u1.Factory = {
+    M1083 = true,
+    M977 = true,
+    F35C = true,
+    A10C = true,
+    F15E = true,
+    F16CJ = true,
+    AH64E = true,
+}
+
+local function set(a1) -- Line: 73; types: a1: table
+    local v1 = {}
+
+    for i, j in a1 do
+        v1[j] = true
+    end
+
+    return v1
+end
+
+local v2 = {}
+local v3 = {Name = "US SKIN SET 1", Short = "SET 1"}
+local v4 = {}
+
+for k, n in {
+    "M1151",
+    "M1278",
+    "M1126",
+    "M1296",
+    "M2A3",
+    "M1A2",
+    "HIMARS",
+    "M777",
+    "PALADIN",
+    "MARS",
+    "FA18E",
+    "UH60",
+    "CH47F",
+    "UH1Y",
+    "MH6",
+    "AH6",
+    "DAP",
+    "MH60D",
+    "HH60M",
+    "MV22",
+    "AH1Z",
+} do
+    v4[n] = true
+end
+
+v3.Items = v4
+v2.US1 = v3
+u1.Lines = v2
+
+function u1.LineOf(a1) -- Line: 78; upvalues: u1 (val); types: a1: string?
+    local v1 = u1.Sets[a1 or ""]
+    return v1 and v1.Line and u1.Lines[v1.Line] or nil
+end
+
+function u1.InSet(a1, a2) -- Line: 82; upvalues: u1 (val); types: a1: string, a2: string?
+    if a2 == u1.Default then
+        return true
+    end
+
+    local v1 = u1.LineOf(a2)
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = v1.Items[a1] == true
+    end
+
+    return v2
+end
+
+function u1.PassName(a1) -- Line: 87; upvalues: u1 (val); types: a1: string
+    local v1 = u1.LineOf(a1)
+    local v2 = u1.Sets[a1]
+
+    if v1 and v2 then
+        return v1.Name .. " - " .. v2.Name
+    end
+
+    return a1
+end
+
+function u1.Palette(a1, a2) -- Line: 92; upvalues: u1 (val); types: a1: string, a2: string?
+    local v1 = u1.Items[a1]
+    local v2 = u1.Sets[a2 or ""]
+
+    return v1 and v2 and u1.InSet(a1, a2) and v2[v1.Class] or nil
+end
+
+return u1

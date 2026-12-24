@@ -1,0 +1,103 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SoundController.UIAudio.Ducking
+-- Decompile time: 2.80 ms
+
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local u10 = {Music = 0.4, SFX = 0.15}
+local v1 = {}
+local u12 = {}
+local u13 = 0
+local u14 = {}
+local u15 = false
+
+local function setGroup(a1, a2)
+    -- Line: 19
+    -- upvalues: SoundService (val), u10 (val), u12 (val), u14 (val)
+    -- types: a1: string, a2: number
+    local v1 = SoundService:FindFirstChild(a1)
+
+    if v1 and v1:IsA("SoundGroup") then
+        local v2 = 1 - u10[a1] * a2
+        local v3 = v1.Volume / (u12[a1] or 1) * v2
+        u14[a1] = v3
+        v1.Volume = v3
+        u12[a1] = v2
+    end
+end
+
+function v1.Start(a1)
+    -- Line: 30
+    -- upvalues: u15 (ref), u10 (val), SoundService (val), u14 (val), u12 (val), u13 (ref), RunService (val)
+    if u15 then
+        return
+    end
+
+    u15 = true
+
+    for i in u10 do
+        local u24 = SoundService:WaitForChild(i, 10)
+
+        if u24 and u24:IsA("SoundGroup") then
+            (u24:GetPropertyChangedSignal("Volume")):Connect(function()
+                -- Line: 36
+                -- upvalues: u24 (val), u14 (upval), i (val), u12 (upval), u13 (upval), SoundService (upval)
+                -- upvalues: u10 (upval)
+                if (math.abs(u24.Volume - (u14[i] or -1))) < 1e-06 then
+                    return
+                end
+
+                u12[i] = 1
+
+                if u13 > 0 then
+                    local v1 = u13
+                    local v2 = SoundService:FindFirstChild(i)
+
+                    if v2 then
+                        if not v2:IsA("SoundGroup") then
+                            return
+                        end
+
+                        local v3 = 1 - u10[i] * v1
+                        local v4 = v2.Volume / (u12[i] or 1) * v3
+                        u14[i] = v4
+                        v2.Volume = v4
+                        u12[i] = v3
+                    end
+                end
+            end)
+        end
+    end
+
+    RunService.Heartbeat:Connect(function(a1_2)
+        -- Line: 43
+        -- upvalues: a1 (val), u13 (upval), u10 (upval), SoundService (upval), u12 (upval), u14 (upval)
+        -- types: a1_2: number
+        local v1
+        local v2 = false
+
+        if type(a1.IsRadioOnAir) == "function" then
+            v2 = a1.IsRadioOnAir() == true
+        end
+
+        if u13 == (if not v2 then 0 else 1) then
+            return
+        end
+
+        local v3 = a1_2 / (if not v2 then 0.8 else 0.25)
+        local v4 = if not v2 then math.max(0, u13 - v3) else math.min(1, u13 + v3)
+
+        for i in u10 do
+            v3 = SoundService:FindFirstChild(i)
+
+            if v3 and v3:IsA("SoundGroup") then
+                v2 = 1 - u10[i] * v4
+                v1 = v3.Volume / (u12[i] or 1) * v2
+                u14[i] = v1
+                v3.Volume = v1
+                u12[i] = v2
+            end
+        end
+    end)
+end
+
+return v1

@@ -1,0 +1,343 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.HoloMap
+-- Decompile time: 11.17 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local OperationsPanel = require(script.Parent:WaitForChild("OperationsPanel"))
+local CampaignConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("CampaignConfig"))
+local u37 = {}
+local LocalPlayer = Players.LocalPlayer
+local u39 = {}
+local u40 = {}
+local u41 = {}
+local u42 = {}
+local u43 = {}
+local u44 = {}
+local u45 = nil
+local u46 = nil
+local u47 = nil
+local u48 = nil
+local u49 = nil
+local u50 = 0
+local u51 = 0
+local u52 = 0
+local u57 = Color3.fromRGB(80, 255, 140)
+local u62 = Color3.fromRGB(70, 80, 95)
+
+local function opById(a1) -- Line: 30; upvalues: CampaignConfig (val); types: a1: string
+    for i, j in CampaignConfig.Operations do
+        if j.Id == a1 then
+            return j
+        end
+    end
+
+    return nil
+end
+
+function u37.Refresh()
+    -- Line: 35
+    -- upvalues: u39 (val), CampaignConfig (val), OperationsPanel (val), u57 (val), u62 (val), u48 (ref), u40 (val)
+    -- upvalues: u47 (ref)
+    local Color, OpLabel, Status, X_2, v1, v2, v3, v4, v5, v6, v7, v8
+    local v9 = 0
+    local v10 = 0
+    local v11 = nil
+    local v12 = nil
+
+    for i, j in u39, v11, v12 do
+        v1 = nil
+
+        for k, n in CampaignConfig.Operations, nil, v1 do
+            if n.Id == i then
+                v8 = OperationsPanel.Status(n)
+
+                if not v7.Training then
+                    v10 = v10 + 1
+                end
+
+                if v8 == "LIBERATED" then
+                    v9 = v9 + 1
+                end
+
+                Color = if v8 ~= "LIBERATED" then
+                    if v8 ~= "AVAILABLE" then u62 else v7.Color
+                else
+                    v7.Color:Lerp(u57, 0.65)
+                v2 = nil
+                v3 = nil
+
+                for m, i5 in j, v2, v3 do
+                    i5.Color = Color
+                    v4 = i5:GetAttribute("BaseHeight") or 0.3
+                    v5 = if i ~= u48 then v4 else v4 * 1.8 + 0.3
+                    v4 = i5.Position.Y - i5.Size.Y / 2
+                    i5.Size = Vector3.new(i5.Size.X, v5, i5.Size.Z)
+                    X_2 = i5.Position.X
+                    v6 = v4 + v5 / 2
+                    i5.Position = Vector3.new(X_2, v6, i5.Position.Z)
+                end
+
+                v1 = u40[i] or {}
+                v2 = nil
+                v3 = nil
+
+                for i6, i7 in v1, v2, v3 do
+                    i7.Color = Color
+                    OpLabel = i7:FindFirstChild("OpLabel")
+                    Status = OpLabel and OpLabel:FindFirstChild("Status")
+
+                    if Status then
+                        Status.Text = v7.Region .. "  -  " .. v8
+                    end
+                end
+
+                break
+            end
+        end
+
+        v8 = OperationsPanel.Status(nil)
+
+        if not v7.Training then
+            v10 = v10 + 1
+        end
+
+        if v8 == "LIBERATED" then
+            v9 = v9 + 1
+        end
+
+        Color = if v8 ~= "LIBERATED" then
+            if v8 ~= "AVAILABLE" then u62 else v7.Color
+        else
+            v7.Color:Lerp(u57, 0.65)
+        v2 = nil
+        v3 = nil
+
+        for i8, i9 in j, v2, v3 do
+            i9.Color = Color
+            v4 = i9:GetAttribute("BaseHeight") or 0.3
+            v5 = if i ~= u48 then v4 else v4 * 1.8 + 0.3
+            v4 = i9.Position.Y - i9.Size.Y / 2
+            i9.Size = Vector3.new(i9.Size.X, v5, i9.Size.Z)
+            X_2 = i9.Position.X
+            v6 = v4 + v5 / 2
+            i9.Position = Vector3.new(X_2, v6, i9.Position.Z)
+        end
+
+        v1 = u40[i] or {}
+        v2 = nil
+        v3 = nil
+
+        for i10, i11 in v1, v2, v3 do
+            i11.Color = Color
+            OpLabel = i11:FindFirstChild("OpLabel")
+            Status = OpLabel and OpLabel:FindFirstChild("Status")
+
+            if Status then
+                Status.Text = v7.Region .. "  -  " .. v8
+            end
+        end
+    end
+
+    if u47 then
+        u47.Text = ("THEATRES LIBERATED: %d / %d"):format(v9, v10)
+    end
+end
+
+function u37.Select(a1) -- Line: 61; upvalues: u48 (ref), u37 (val); types: a1: string
+    u48 = a1
+    u37.Refresh()
+end
+
+local function step(a1)
+    -- Line: 66
+    -- upvalues: u50 (ref), u45 (ref), u39 (val), OperationsPanel (val), CampaignConfig (val), u48 (ref), u41 (val)
+    -- upvalues: u43 (val), u46 (ref), u52 (ref), u42 (val), u51 (ref), u44 (val)
+    -- types: a1: number
+    local Status, v1, v2, v3
+    u50 = u50 + a1
+
+    if u45 then
+        local Attribute = u45:GetAttribute("BaseY") or u45.Position.Y
+        u45:SetAttribute("BaseY", Attribute)
+
+        u45.Position = Vector3.new(u45.Position.X, Attribute + (math.sin(u50 * 0.9) * 0.5 + 0.5) * 4, u45.Position.Z)
+    end
+
+    local v4 = math.sin(u50 * 3) * 0.5 + 0.5
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in u39, v5, v6 do
+        for k, n in CampaignConfig.Operations do
+            if n.Id == i then
+                v2 = OperationsPanel.Status(n)
+                v3 = if i ~= u48 then
+                    if v2 ~= "AVAILABLE" then
+                        if v2 ~= "LIBERATED" then 0.65 else 0.3
+                    else
+                        v4 * 0.25 + 0.2
+                else
+                    v4 * 0.2 + 0.05
+
+                for m, i5 in j do
+                    i5.Transparency = v3
+                end
+
+                break
+            end
+        end
+
+        v2 = Status(nil)
+        v3 = if i ~= u48 then
+            if v2 ~= "AVAILABLE" then if v2 ~= "LIBERATED" then 0.65 else 0.3 else v4 * 0.25 + 0.2
+        else
+            v4 * 0.2 + 0.05
+
+        for i6, i7 in j do
+            i7.Transparency = v3
+        end
+    end
+
+    for i8, i9 in u41 do
+        i9.Transparency = v4 * 0.6 + 0.1
+    end
+
+    v5 = nil
+    v6 = nil
+
+    for i10, i11 in u43, v5, v6 do
+        v2 = if not (0 < (math.sin(u50 * 5))) then 0.7 else 0
+        i11.Transparency = v2
+    end
+
+    if u46 then
+        local Attribute_2 = u46:GetAttribute("BaseY") or u46.Position.Y
+        u46:SetAttribute("BaseY", Attribute_2)
+
+        u46.CFrame = (CFrame.new(u46.Position.X, Attribute_2 + math.sin(u50 * 1.4) * 0.4, u46.Position.Z))
+            * CFrame.Angles(u50 * 0.8, u50, 0)
+    end
+
+    if u52 <= u50 then
+        u52 = u50 + 0.12
+
+        for i12 = 1, 4 do
+            v1 = u42[math.random(1, (math.max(1, #u42)))]
+
+            if v1 then
+                v1.Transparency = if not (0.5 < v1.Transparency) then 0.85 else 0
+            end
+        end
+    end
+
+    local v7 = u50
+
+    if u51 <= v7 then
+        v7 = #u44
+
+        if v7 > 0 then
+            u51 = u50 + 0.05
+            v7 = CFrame.Angles(0, u50 * 0.45, 0)
+            v6 = nil
+            v1 = nil
+
+            for i13, i14 in u44, v6, v1 do
+                v3 = CFrame.new(i14.pivot.Position) * v7 * i14.pivot.Rotation
+
+                for i15, i16 in i14.rel do
+                    i14.cfs[i15] = v3 * i16
+                end
+
+                workspace:BulkMoveTo(i14.parts, i14.cfs, Enum.BulkMoveMode.FireCFrameChanged)
+            end
+        end
+    end
+end
+
+function u37.SetActive(a1) -- Line: 104; upvalues: u49 (ref), RunService (val), step (val); types: a1: boolean
+    if a1 and not u49 then
+        u49 = RunService.RenderStepped:Connect(step)
+        return
+    end
+
+    if not a1 and u49 then
+        u49:Disconnect()
+
+        u49 = nil
+    end
+end
+
+function u37.Init()
+    -- Line: 113
+    -- upvalues: u39 (val), u40 (val), u41 (val), u42 (val), u43 (val), u46 (ref), u44 (val), u45 (ref), u47 (ref)
+    -- upvalues: LocalPlayer (val), u37 (val)
+    local Attribute, Attribute_2, v1, v2
+    local WarRoomLobby = workspace:FindFirstChild("WarRoomLobby")
+
+    if not WarRoomLobby then
+        return
+    end
+
+    local StrategyTable = WarRoomLobby:WaitForChild("StrategyTable")
+
+    for i, j in WarRoomLobby:GetDescendants() do
+        if j:IsA("BasePart") then
+            Attribute = j:GetAttribute("Region")
+
+            if typeof(Attribute) == "string" and Attribute ~= "Occupied" then
+                v2 = u39[Attribute] or {}
+                u39[Attribute] = v2
+
+                table.insert(u39[Attribute], j)
+            end
+
+            Attribute_2 = j:GetAttribute("OpId")
+
+            if typeof(Attribute_2) == "string" then
+                v2 = u40[Attribute_2] or {}
+                u40[Attribute_2] = v2
+
+                table.insert(u40[Attribute_2], j)
+            end
+
+            if j.Name == "ThreatPip" then
+                table.insert(u41, j)
+            end
+
+            if j:GetAttribute("Blink") then
+                table.insert(u42, j)
+            end
+
+            if j:GetAttribute("Beacon") then
+                table.insert(u43, j)
+            end
+
+            if j.Name == "SampleCore" then
+                u46 = j
+            end
+        elseif j:IsA("Model") and j:GetAttribute("Spin") then
+            v1 = {parts = {}, rel = {}, pivot = j:GetPivot(), cfs = {}}
+
+            for k, n in j:GetDescendants() do
+                if n:IsA("BasePart") then
+                    table.insert(v1.parts, n)
+                    table.insert(v1.rel, (v1.pivot:ToObjectSpace(n.CFrame)))
+                    table.insert(v1.cfs, n.CFrame)
+                end
+            end
+
+            table.insert(u44, v1)
+        end
+    end
+
+    u45 = StrategyTable:FindFirstChild("ScanLine")
+    local v3 = StrategyTable:FindFirstChild("TitleAnchor")
+    local CampaignTitle = v3 and v3:FindFirstChild("CampaignTitle")
+    u47 = CampaignTitle and CampaignTitle:FindFirstChild("Progress")
+
+    ;(LocalPlayer:GetAttributeChangedSignal("CampaignProgress")):Connect(u37.Refresh)
+    u37.Refresh()
+end
+
+return u37

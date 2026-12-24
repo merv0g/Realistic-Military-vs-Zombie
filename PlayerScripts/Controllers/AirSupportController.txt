@@ -1,0 +1,418 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.AirSupportController
+-- Decompile time: 10.84 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Modules_2 = ReplicatedStorage_2:WaitForChild("Modules")
+local GameConfig = require(Modules_2:WaitForChild("GameConfig"))
+local LZRules = require(Modules_2:WaitForChild("LZRules"))
+local ReconRules = require(Modules_2:WaitForChild("ReconRules"))
+local u65 = require(script.Parent:WaitForChild("LZTargeting"))
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local Remotes = ReplicatedStorage_2:WaitForChild("Remotes")
+local u82 = Remotes:WaitForChild("AirDropStatus")
+local u86 = Vector2.new(196, 66)
+local v1 = Color3.fromRGB(255, 140, 50)
+local v2 = Color3.fromRGB(70, 230, 255)
+local u97 = nil
+
+local function parkedJets() -- Line: 39
+    local v1 = 0
+    local Aircraft = workspace:FindFirstChild("Aircraft") or workspace.Terrain
+
+    for i, j in Aircraft:GetChildren() do
+        v1 = v1 + (if j:GetAttribute("JetState") ~= "Parked" then 0 else 1)
+    end
+
+    return v1
+end
+
+local u99 = {}
+local v3 = {
+    key = "TroopDrop",
+    hotkeyLabel = "[Z]",
+    title = "Call Black Hawk Drop",
+    readyAttr = "AirDropReadyAt",
+    order = 100,
+    aimHint = "SELECT LZ  [Z] = HELIPAD",
+    statusUntil = 0,
+    lastShown = -1,
+    hotkey = Enum.KeyCode.Z,
+    remote = Remotes:WaitForChild("CallAirDropRequest"),
+    accent = Color3.fromRGB(120, 200, 90),
+    cost = GameConfig.AirSupport.TroopDrop.Cost,
+    cooldown = GameConfig.AirSupport.TroopDrop.Cooldown,
+}
+local v4 = {
+    key = "JetAirstrike",
+    hotkeyLabel = "[X]",
+    title = "Jet Airstrike",
+    readyAttr = "AirstrikeReadyAt",
+    order = 101,
+    aimHint = "SELECT TARGET STREET",
+    statusUntil = 0,
+    lastShown = -1,
+    hotkey = Enum.KeyCode.X,
+    remote = Remotes:WaitForChild("CallAirstrikeRequest"),
+    accent = v1,
+    targeting = {
+        mode = "JetAirstrike",
+        label = "STRIKE",
+        diameter = 50,
+        color = v1,
+        validate = LZRules.ValidateStrike,
+    },
+    cost = GameConfig.AirSupport.JetAirstrike.Cost,
+    cooldown = GameConfig.AirSupport.JetAirstrike.Cooldown,
+    unavailable = function() -- Line: 61; upvalues: parkedJets (val), Players (val)
+        if parkedJets() == 0 and Players.LocalPlayer:GetAttribute("TutorialActive") ~= true then
+            return "NO JETS ON DECK"
+        end
+
+        return nil
+    end,
+    hidden = function() -- Line: 62; upvalues: Players (val)
+        local v1 = false
+
+        if Players.LocalPlayer:GetAttribute("NoCarrier") == true then
+            v1 = Players.LocalPlayer:GetAttribute("HubState") == "Deployed"
+        end
+
+        return v1
+    end,
+}
+local v5 = {
+    key = "ReconScan",
+    hotkeyLabel = "[C]",
+    title = "Radar Scan",
+    tag = "RECON",
+    readyAttr = "ReconReadyAt",
+    order = 102,
+    aimHint = "SELECT SECTOR TO SCAN",
+    statusUntil = 0,
+    lastShown = -1,
+    hotkey = Enum.KeyCode.C,
+    remote = Remotes:WaitForChild("ReconScanRequest"),
+    accent = v2,
+    targeting = {
+        mode = "ReconScan",
+        label = "SCAN",
+        diameter = 40,
+        color = v2,
+        validate = ReconRules.Validate,
+    },
+    cost = GameConfig.AirSupport.ReconScan.Cost,
+    cooldown = GameConfig.AirSupport.ReconScan.Cooldown,
+    unavailable = function() -- Line: 71; upvalues: u97 (ref)
+        if u97 then
+            return (u97.Reason())
+        end
+
+        return nil
+    end,
+}
+u99[1] = v3
+u99[2] = v4
+u99[3] = v5
+v2 = {}
+local LocalPlayer = Players.LocalPlayer
+local u150 = nil
+
+local function cooldownLeft(a1) -- Line: 81; upvalues: LocalPlayer (val), GamePause (val); types: a1: table
+    local Attribute = LocalPlayer:GetAttribute(a1.readyAttr)
+
+    if typeof(Attribute) == "number" then
+        return (math.max(0, Attribute - (GamePause.ServerNow())))
+    end
+
+    return 0
+end
+
+local function dropTitle(a1) -- Line: 87; upvalues: LocalPlayer (val); types: a1: table
+    local v1 = LocalPlayer:GetAttribute("TroopDropMax")
+    local v2 = LocalPlayer:GetAttribute("TroopDropLeft") or 0
+
+    if typeof(v1) ~= "number" then
+        return a1.title
+    end
+
+    if v2 > 0 then
+        return (("[Black Hawk Troop Drop (%d/%d)]"):format(v2, v1))
+    end
+
+    return (("[No Reinforcements Left (%d/%d)]"):format(v2, v1))
+end
+
+local function flash(a1, a2, a3, a4)
+    -- Line: 93
+    -- upvalues: u150 (ref)
+    -- types: a1: table, a2: string, a3: boolean, a4: boolean?
+    local statusLabel = a1.statusLabel
+    statusLabel.Text = a2
+    local Good = if not a3 then u150.Bad else u150.Good
+    statusLabel.TextColor3 = Good
+    statusLabel.Visible = true
+    a1.statusUntil = if not a4 then os.clock() + 2.5 else (1 / 0)
+end
+
+local function activate(a1)
+    -- Line: 101
+    -- upvalues: u65 (val), LocalPlayer (val), GamePause (val), flash (val), dropTitle (val), u150 (ref)
+    -- types: a1: table
+    if a1.hidden and a1.hidden() then
+        return
+    end
+
+    local v1 = u65.GetMode()
+
+    if v1 == a1.key then
+        if a1.key == "TroopDrop" then
+            u65.ConfirmHelipad()
+            return
+        end
+
+        u65.Cancel()
+
+        return
+    end
+
+    if v1 then
+        u65.Cancel()
+    end
+
+    v1 = false
+
+    if a1.key == "ReconScan" then
+        v1 = LocalPlayer:GetAttribute("TutorialScan") == true
+    end
+
+    local Attribute = LocalPlayer:GetAttribute(a1.readyAttr)
+
+    if (if typeof(Attribute) ~= "number" then
+            0
+        else
+            math.max(0, Attribute - (GamePause.ServerNow())))
+            > 0
+        and not v1 then
+        return flash(a1, "ON COOLDOWN", false)
+    end
+
+    if a1.key == "TroopDrop" and dropTitle(a1):find("No Reinforcements") then
+        return flash(a1, "NO REINFORCEMENTS LEFT", false)
+    end
+
+    local unavailable = a1.unavailable and a1.unavailable()
+
+    if unavailable then
+        return flash(a1, unavailable, false)
+    end
+
+    local aimHint = a1.aimHint
+    local statusLabel = a1.statusLabel
+    statusLabel.Text = aimHint
+    statusLabel.TextColor3 = u150.Good
+    statusLabel.Visible = true
+    a1.statusUntil = (1 / 0)
+
+    u65.Begin(
+        function(a1_2) -- Line: 126; upvalues: a1 (val), GamePause (upval); types: a1_2: vector
+            a1.statusUntil = 0
+            GamePause.Fire(a1.remote, a1_2)
+        end,
+        a1.targeting
+    )
+end
+
+local function build(a1, a2, a3)
+    -- Line: 132
+    -- upvalues: u86 (val), u150 (ref), activate (val)
+    -- types: a2: userdata, a3: table
+    local TextButton = Instance.new("TextButton")
+    TextButton.Name = a3.key
+    TextButton.Text = ""
+    TextButton.LayoutOrder = a3.order
+    TextButton.Size = UDim2.fromOffset(u86.X, u86.Y)
+    TextButton.BackgroundColor3 = Color3.fromRGB(22, 28, 22)
+    TextButton.BackgroundTransparency = 0.15
+    TextButton.BorderSizePixel = 0
+    TextButton.ClipsDescendants = true
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 6)
+    UICorner.Parent = TextButton
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = a3.accent
+    UIStroke.Thickness = 2
+    UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    UIStroke.Parent = TextButton
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Cooldown"
+    Frame.AnchorPoint = Vector2.new(0, 1)
+    Frame.Position = UDim2.fromScale(0, 1)
+    Frame.Size = UDim2.fromScale(1, 0)
+    Frame.BackgroundColor3 = Color3.new(0, 0, 0)
+    Frame.BackgroundTransparency = 0.35
+    Frame.BorderSizePixel = 0
+    Frame.ZIndex = 3
+    Frame.Parent = TextButton
+    a3.fill = Frame
+
+    a1.MakeLabel(TextButton, a3.hotkeyLabel, UDim2.fromOffset(30, 18), UDim2.fromOffset(6, 4), 12, true, u150.Muted)
+
+    local v1 = a1.MakeLabel(TextButton, a3.tag or "AIR SUPPORT", UDim2.new(1, -40, 0, 18), UDim2.fromOffset(34, 4), 11, true, a3.accent)
+    v1.TextXAlignment = Enum.TextXAlignment.Right
+    a3.titleLabel = a1.MakeLabel(TextButton, a3.title, UDim2.new(1, -12, 0, 22), UDim2.fromOffset(6, 20), 14, true)
+    a3.titleLabel.TextScaled = true
+    a3.costLabel = a1.MakeLabel(TextButton, "", UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 42), 14, true, u150.Cash)
+    v1 = a1.MakeLabel(TextButton, "", UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 42), 12, true, u150.Good)
+    v1.Visible = false
+    a3.statusLabel = v1
+    v1 = a1.MakeLabel(TextButton, "", UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 42), 14, true, u150.Text)
+    v1.ZIndex = 4
+    v1.TextStrokeTransparency = 0.5
+    a3.timer = v1
+    TextButton.Parent = a2
+    a3.button = TextButton
+
+    TextButton.Activated:Connect(function() -- Line: 178; upvalues: activate (upval), a3 (val)
+        activate(a3)
+    end)
+end
+
+local function step()
+    -- Line: 182
+    -- upvalues: u65 (val), u99 (val), LocalPlayer (val), GamePause (val), u150 (ref), dropTitle (val)
+    local Muted, button, costLabel, statusLabel, timer, unavailable, v1, v2, v3, v4
+    local v5 = u65.GetMode()
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in u99, v6, v7 do
+        button = j.button
+        v4 = false
+
+        if j.hidden ~= nil then
+            v4 = j.hidden()
+        end
+
+        if not button or not v4 then
+            if button and j.hid and not v4 then
+                button.Visible = true
+                j.hid = false
+            end
+        elseif button.Visible then
+            button.Visible = false
+            j.hid = true
+        elseif button and j.hid and not v4 then
+            button.Visible = true
+            j.hid = false
+        end
+
+        statusLabel = j.statusLabel
+        costLabel = j.costLabel
+        timer = j.timer
+        v3 = LocalPlayer:GetAttribute(j.readyAttr)
+        v1 = math.ceil(if typeof(v3) ~= "number" then 0 else math.max(0, v3 - (GamePause.ServerNow())))
+
+        if v1 ~= j.lastShown then
+            j.lastShown = v1
+            timer.Text = if not (v1 > 0) then "" else ("READY IN %ds"):format(v1)
+        end
+
+        j.fill.Size = UDim2.fromScale(1, (math.clamp(v4 / (not (j.key ~= "JetAirstrike") and LocalPlayer:GetAttribute("AirstrikeCooldown") or j.cooldown), 0, 1)))
+
+        if j.statusUntil == (1 / 0) and v5 ~= j.key then
+            j.statusUntil = 0
+        end
+
+        if statusLabel.Visible then
+            v2 = os.clock()
+
+            if j.statusUntil < v2 then
+                statusLabel.Visible = false
+            end
+        end
+
+        v2 = false
+
+        if v1 > 0 then
+            v2 = not statusLabel.Visible
+        end
+
+        timer.Visible = v2
+        v2 = false
+
+        if v1 == 0 then
+            v2 = not statusLabel.Visible
+        end
+
+        costLabel.Visible = v2
+        unavailable = j.unavailable and j.unavailable()
+        costLabel.Text = unavailable or ""
+        Muted = if not unavailable then u150.Cash else u150.Muted
+        costLabel.TextColor3 = Muted
+
+        if j.key == "TroopDrop" then
+            v1 = dropTitle(j)
+            j.titleLabel.Text = v1
+            j.titleLabel.TextTransparency = if not v1:find("No Reinforcements") then 0 else 0.5
+        end
+    end
+end
+
+function v2.Init(a1, a2, a3)
+    -- Line: 215
+    -- upvalues: u150 (ref), u97 (ref), u65 (val), u99 (val), build (val), UserInputService (val), activate (val)
+    -- upvalues: u82 (val), SoundController (val), RunService (val), step (val)
+    u150 = a1.Colors
+    u97 = a1.RadarGate
+
+    u65.Init(a2, a3)
+
+    local RecruitDock = a1.Gui:WaitForChild("RecruitDock")
+    local u15 = {}
+
+    for i, j in u99 do
+        build(a1, RecruitDock, j)
+
+        u15[j.key] = j
+    end
+
+    UserInputService.InputBegan:Connect(function(a1, a2_2)
+        -- Line: 226
+        -- upvalues: a2 (val), u99 (upval), activate (upval)
+        if not a2_2 and a2.GetState() == "RTS" and not a2.Suspended then
+            for i, j in u99 do
+                if require(game:GetService("ReplicatedStorage").Modules.Keybinds).Is(a1, "Call" .. j.key) then
+                    activate(j)
+                end
+            end
+        end
+    end)
+
+    u82.OnClientEvent:Connect(function(a1, a2, a3)
+        -- Line: 236
+        -- upvalues: u15 (val), u150 (upval), SoundController (upval)
+        local v1 = u15[if typeof(a3) ~= "string" then "TroopDrop" else a3]
+
+        if v1 and typeof(a2) == "string" then
+            local v2 = a1 == true
+            local statusLabel = v1.statusLabel
+            statusLabel.Text = a2
+            local Good = if not v2 then u150.Bad else u150.Good
+            statusLabel.TextColor3 = Good
+            statusLabel.Visible = true
+            v1.statusUntil = os.clock() + 2.5
+
+            if a1 == true then
+                SoundController.PlayUI("RadioConfirm")
+            end
+        end
+    end)
+
+    RunService.RenderStepped:Connect(step)
+end
+
+return v2

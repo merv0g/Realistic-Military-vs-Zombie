@@ -1,0 +1,107 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MortarCrewFX.Pose
+-- Decompile time: 3.85 ms
+
+local v1 = {}
+
+local function pointArm(a1, a2, a3, a4) -- Line: 15; types: a1: userdata?, a2: userdata, a3: vector?, a4: userdata
+    local v1
+
+    if not a1 then
+        return
+    end
+
+    if not a3 then
+        a1.Transform = a4
+        return
+    end
+
+    local Position = a1.C0.Position
+    local v2 = (a1.C1:Inverse()) * Vector3.new(0, -1, 0)
+    local v3 = a2:PointToObjectSpace(a3) - Position
+    local v4 = v3.Magnitude - v2.Magnitude
+    local Unit = (v3 - (if not (v4 > 0) then Vector3.new(0, 0, 0) else v3.Unit * math.min(v4, 0.75))).Unit
+    local Unit_2 = v2.Unit
+    v2 = Unit_2:Cross(Unit)
+    local identity = if not (v2.Magnitude < 0.0001) then
+        CFrame.fromAxisAngle(v2.Unit, (math.acos((math.clamp(Unit_2:Dot(Unit), -1, 1)))))
+    else
+        CFrame.identity
+    a1.Transform = CFrame.new(v1) * identity
+end
+
+function v1.Hand(a1, a2, a3, a4) -- Line: 34; types: a2: number, a3: number, a4: number
+    local at = a1.at or a1.root.CFrame
+    return at * Vector3.new(a2, a3, a4)
+end
+
+function v1.Man(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 38
+    -- upvalues: pointArm (val)
+    -- types: a2: userdata, a3: number, a4: number, a5: number, a7: number, a8: boolean
+    if not a1 then
+        return
+    end
+
+    local v1 = a6.crouch or 0
+    local v2 = a6.lean or 0
+    local v3 = a2 * CFrame.new(a3, 0, a4)
+
+    if a7 <= 0 then
+        a1.at = v3 * CFrame.Angles(0, a1.yaw or a5, 0)
+            * CFrame.new(0, 3 - v1 * 0.55, 0)
+        return
+    end
+
+    local v4 = (a5 - (a1.yaw or a5) + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+    a1.yaw = (a1.yaw or a5) + v4 * math.min(1, a7 * 8)
+    local Magnitude = if not a1.last then 0 else (v3.Position - a1.last).Magnitude
+    a1.last = v3.Position
+    local v5 = math.clamp(Magnitude / math.max(a7, 0.001) / 3, 0, 1)
+    a1.walk = (a1.walk or 0) + (v5 - (a1.walk or 0)) * math.min(1, a7 * 10)
+    local walk = a1.walk
+    a1.phase = a1.phase + math.min(Magnitude, 1) * 1.4
+    v4 = v3 * CFrame.Angles(0, a1.yaw, 0) * CFrame.new(0, 3 - v1 * 0.55, 0)
+    a1.root.CFrame = v4
+    a1.at = v4
+
+    if not a8 then
+        return
+    end
+
+    v3 = math.sin(a1.phase)
+    local v6 = (CFrame.new(0, math.abs((math.cos(a1.phase))) * 0.12 * walk, 0))
+        * CFrame.Angles(-v2 - walk * 0.08, a6.twist or 0, 0)
+
+    if a1.root6 then
+        a1.root6.Transform = v6
+    end
+
+    local v7 = v3 * 0.7 * walk * (1 - math.min(v1, 1))
+
+    if a1.rh then
+        a1.rh.Transform = CFrame.Angles(v7 + v1 * 0.95 + v2, 0, 0)
+    end
+
+    if a1.lh then
+        a1.lh.Transform = CFrame.Angles(-v7 - v1 * 0.6 + v2, 0, 0)
+    end
+
+    v7 = v4 * v6
+    v6 = v3 * 0.55 * walk
+    local r = a6.r
+    local l = a6.l
+
+    if a6.ears then
+        r = v7 * Vector3.new(0.75, 1.4500000476837158, -0.15000000596046448)
+        l = v7 * Vector3.new(-0.75, 1.4500000476837158, -0.15000000596046448)
+    end
+
+    pointArm(a1.rs, v7, r, CFrame.Angles(-v6, 0, 0))
+    pointArm(a1.ls, v7, l, CFrame.Angles(v6, 0, 0))
+
+    if a1.neck then
+        a1.neck.Transform = CFrame.Angles(a6.nod or 0, a6.look or 0, 0)
+    end
+end
+
+return v1

@@ -1,0 +1,54 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.JetShootdown.Story3EndCutscene
+-- Decompile time: 1.10 ms
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local u10 = {FADE = 0.8, HOLD = 0.6}
+
+function u10.Scene() -- Line: 13
+end
+
+function u10.Play() -- Line: 15; upvalues: Players (val), u10 (val), TweenService (val)
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "Story3EndFade"
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.DisplayOrder = 60
+    ScreenGui.ResetOnSpawn = false
+    local Frame = Instance.new("Frame")
+    local v1 = UDim2.fromScale(1, 1)
+    local v2 = Color3.new(0, 0, 0)
+    Frame.Size = v1
+    Frame.BackgroundColor3 = v2
+    Frame.BackgroundTransparency = 1
+    Frame.BorderSizePixel = 0
+    Frame.Parent = ScreenGui
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+    v1 = TweenInfo.new(u10.FADE)
+
+    TweenService:Create(
+        Frame,
+        v1,
+        {BackgroundTransparency = 0}
+    ):Play()
+
+    task.wait(u10.FADE)
+
+    local success, err = pcall(u10.Scene)
+
+    if not success then
+        warn("[Story3EndCutscene] " .. tostring(err))
+    end
+
+    task.wait(u10.HOLD)
+
+    TweenService:Create(
+        Frame,
+        v1,
+        {BackgroundTransparency = 1}
+    ):Play()
+
+    task.wait(u10.FADE)
+    ScreenGui:Destroy()
+end
+
+return u10

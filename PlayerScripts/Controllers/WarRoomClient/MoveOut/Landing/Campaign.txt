@@ -1,0 +1,417 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.Landing.Campaign
+-- Decompile time: 17.21 ms
+
+local TweenService = game:GetService("TweenService")
+local UI = require(script.Parent.Parent.Parent:WaitForChild("UI"))
+local Campaign = require(script.Parent.Parent:WaitForChild("Campaign"))
+local C = UI.C
+local fromRGB = Color3.fromRGB
+local u31 = fromRGB(52, 128, 204)
+local u37 = fromRGB(170, 44, 36)
+local u42 = fromRGB(84, 150, 214)
+local u43 = {L = "LIBERATED", A = "UNDER ATTACK", I = "INFESTED"}
+local v1 = {}
+
+local function held(a1) -- Line: 19
+    local v1 = false
+
+    if a1 ~= nil then
+        v1 = true
+
+        if a1.S ~= "L" then
+            v1 = a1.S == "A"
+        end
+    end
+
+    return v1
+end
+
+function v1.Build(a1, a2, a3, a4)
+    -- Line: 21
+    -- upvalues: UI (val), C (val), fromRGB (val), u31 (val), u37 (val), TweenService (val), Campaign (val), u43 (val)
+    -- upvalues: u42 (val)
+    -- types: a1: userdata, a2: userdata, a3: userdata, a4: userdata
+    local u17 = UI.Frame(a1, "Campaign", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+    u17.Visible = false
+    local u32 = UI.Frame(u17, "Links", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+    local u46 = UI.Frame(u17, "Regions", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+    local u66 = UI.Label(u17, "", UDim2.new(0.7, 0, 0, 24), UDim2.fromOffset(10, 10), 12, C.Text, nil, Enum.Font.GothamBold)
+    local v1 = fromRGB(10, 12, 14)
+    u66.Name = "Log"
+    u66.TextWrapped = false
+    u66.BackgroundColor3 = v1
+    u66.BackgroundTransparency = 0.2
+    local X = Enum.AutomaticSize.X
+    local v2 = UDim2.fromOffset(0, 24)
+    u66.AutomaticSize = X
+    u66.Size = v2
+
+    UI.Corner(u66, 4)
+
+    local UIPadding = Instance.new("UIPadding")
+    v2 = UDim.new(0, 8)
+    v1 = UDim.new(0, 8)
+    UIPadding.PaddingLeft = v2
+    UIPadding.PaddingRight = v1
+    UIPadding.Parent = u66
+    local u96 = {}
+    local u97 = nil
+
+    local function line(a1, a2, a3, a4, a5)
+        -- Line: 36
+        -- upvalues: UI (upval), u32 (val)
+        -- types: a3: userdata, a4: number, a5: number
+        local v1 = a2.X - a1.X
+        local v2 = a2.Y - a1.Y
+        local v3 = UI.Frame(u32, "Link", UDim2.new(math.sqrt(v1 * v1 + v2 * v2) / 1000, 0, 0, a4), UDim2.fromScale((a1.X + a2.X) / 2000, (a1.Y + a2.Y) / 1120), a3, a5)
+        local v4 = Vector2.new(0.5, 0.5)
+        local v5 = math.deg((math.atan2(v2, v1)))
+        v3.AnchorPoint = v4
+        v3.Rotation = v5
+        v3.BorderSizePixel = 0
+    end
+
+    local function node(a1, a2, a3)
+        -- Line: 43
+        -- upvalues: u97 (ref), fromRGB (upval), C (upval), u31 (upval), u37 (upval), u46 (val), UI (upval)
+        -- upvalues: TweenService (upval), u96 (val)
+        -- types: a1: string
+        local Bad
+        local v1 = a3.Sup == true
+        local v2 = u97.GZ == a1
+        local v3 = u97.HQ == a1
+        local Amber = if not v2 then
+            if a3.S ~= "A" then
+                if a3.S ~= "L" then u37 else if not v1 then C.Grey else u31
+            else
+                C.Amber
+        else
+            fromRGB(40, 8, 8)
+        v1 = Instance.new("TextButton")
+        v1.Name = a1
+        v1.Text = ""
+        v1.AutoButtonColor = false
+        v1.BackgroundTransparency = 1
+        local v4 = UDim2.fromOffset(30, 30)
+        local v5 = Vector2.new(0.5, 0.5)
+        v1.Size = v4
+        v1.AnchorPoint = v5
+        v1.Position = UDim2.fromScale(a2.X / 1000, a2.Y / 560)
+        v1.Parent = u46
+        v4 = UI.Frame(v1, "Dot", UDim2.fromOffset(14, 14), UDim2.fromScale(0.5, 0.5), Amber, if a3.S ~= "I" then 0 else if v2 then 0 else 0.55 - (a3.I or 0) / 100 * 0.5)
+        v4.AnchorPoint = Vector2.new(0.5, 0.5)
+
+        UI.Corner(v4, 10)
+
+        local v6 = v4
+        local v7 = if v3 then 2 else if not v2 then 1.2 else 2
+
+        UI.Stroke(v6, if not v3 then if not v2 then fromRGB(8, 9, 11) else C.Bad else C.Amber, v7, 0)
+
+        if v3 or v2 then
+            local v8 = UI.Label(v4, if not v3 then "☠" else "★", UDim2.fromScale(1, 1), UDim2.new(), 10, if not v3 then C.Bad else C.Amber, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+            v8.TextYAlignment = Enum.TextYAlignment.Center
+        end
+
+        if a3.S == "A" then
+            v3 = UI.Frame(v4, "Pulse", UDim2.fromScale(1, 1), UDim2.fromScale(0.5, 0.5), C.Amber, 1)
+            v3.AnchorPoint = Vector2.new(0.5, 0.5)
+
+            UI.Corner(v3, 40)
+
+            local UIStroke = Instance.new("UIStroke")
+            UIStroke.Color = C.Amber
+            UIStroke.Thickness = 1.5
+            UIStroke.Parent = v3
+            v6 = TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, -1)
+
+            TweenService:Create(
+                v3,
+                v6,
+                {Size = UDim2.fromScale(3, 3)}
+            ):Play()
+
+            TweenService:Create(
+                UIStroke,
+                v6,
+                {Transparency = 1}
+            ):Play()
+        end
+
+        local Label_2 = UI.Label
+        local Name = if not v2 then a2.Name else "GROUND ZERO"
+        local v9 = UDim2.fromOffset(140, 12)
+        v7 = UDim2.new(0.5, -70, 1, -4)
+
+        if not v2 then
+            local v10 = false
+
+            if a3 ~= nil then
+                v10 = true
+
+                if a3.S ~= "L" then
+                    v10 = a3.S == "A"
+                end
+            end
+
+            Bad = if not v10 then C.Muted else C.Text
+        else
+            Bad = C.Bad
+        end
+
+        v4 = Label_2(v1, Name, v9, v7, 10, Bad, Enum.TextXAlignment.Center, Enum.Font.GothamBold)
+        v9 = fromRGB(0, 0, 0)
+        v4.TextWrapped = false
+        v4.TextStrokeTransparency = 0.35
+        v4.TextStrokeColor3 = v9
+
+        v1.Activated:Connect(function() -- Line: 74; upvalues: u96 (upval), a1 (val)
+            if u96.OnRegion then
+                u96.OnRegion(a1)
+            end
+        end)
+    end
+
+    function u96.Info(a1) -- Line: 77; upvalues: Campaign (upval), u97 (ref), u43 (upval); types: a1: string
+        local v1 = Campaign.T.Regions[a1]
+        local Regions = u97 and u97.Regions and u97.Regions[a1]
+
+        if v1 and Regions then
+            local v2 = u43[Regions.S] or ""
+
+            if Regions.S == "L" and not Regions.Sup then
+                v2 = "CUT OFF - NO INCOME"
+            end
+
+            return ("%s  ·  %s%s"):format(v1.Name, v2, if Regions.S == "I" then ("  ·  INFESTATION %d%%"):format(Regions.I) else if Regions.S ~= "L" then "" else ("  ·  PRESSURE %d/100"):format(Regions.P or 0))
+        end
+
+        return ""
+    end
+
+    function u96.Refresh(a1)
+        -- Line: 86
+        -- upvalues: Campaign (upval), u17 (val), a4 (val), a2 (val), u97 (ref), u32 (val), u46 (val), line (val)
+        -- upvalues: u42 (upval), C (upval), u37 (upval), node (val), u66 (val), a3 (val)
+        -- types: a1: table
+        local v1 = if not Campaign.On() then nil else Campaign.View()
+
+        if v1 and v1.Status == "Active" and type(v1.Regions) == "table" then
+            local Campaign_2, Links, v2, v3, v4, v5, v6, v7, v8
+            u97 = v1
+
+            u32:ClearAllChildren()
+            u46:ClearAllChildren()
+
+            local T = Campaign.T
+            local v9 = {}
+            local v10 = nil
+            local v11 = nil
+
+            for i, j in T.Ids, v10, v11 do
+                Links = T.Regions[j].Links
+                v2 = nil
+                v3 = nil
+
+                for k, n in Links, v2, v3 do
+                    v4 = if not (j < n) then n .. j else j .. n
+
+                    if not v9[v4] then
+                        v9[v4] = true
+                        v5 = v1.Regions[j]
+                        v6 = v1.Regions[n]
+
+                        if v5 and v6 then
+                            v7 = false
+
+                            if v5 ~= nil then
+                                v7 = true
+
+                                if v5.S ~= "L" then
+                                    v7 = v5.S == "A"
+                                end
+                            end
+
+                            if not v7 then
+                                v7 = false
+
+                                if v5 ~= nil then
+                                    v7 = true
+
+                                    if v5.S ~= "L" then
+                                        v7 = v5.S == "A"
+                                    end
+                                end
+
+                                if v7 then
+                                    line(T.Regions[j], T.Regions[n], C.Amber, 2, 0.3)
+                                else
+                                    v7 = false
+
+                                    if v6 ~= nil then
+                                        v7 = true
+
+                                        if v6.S ~= "L" then
+                                            v7 = v6.S == "A"
+                                        end
+                                    end
+
+                                    if not v7 then
+                                        line(T.Regions[j], T.Regions[n], u37, 1, 0.6)
+                                    else
+                                        line(T.Regions[j], T.Regions[n], C.Amber, 2, 0.3)
+                                    end
+                                end
+                            else
+                                v7 = false
+
+                                if v6 ~= nil then
+                                    v7 = true
+
+                                    if v6.S ~= "L" then
+                                        v7 = v6.S == "A"
+                                    end
+                                end
+
+                                if not v7 then
+                                    v7 = false
+
+                                    if v5 ~= nil then
+                                        v7 = true
+
+                                        if v5.S ~= "L" then
+                                            v7 = v5.S == "A"
+                                        end
+                                    end
+
+                                    if v7 then
+                                        line(T.Regions[j], T.Regions[n], C.Amber, 2, 0.3)
+                                    else
+                                        v7 = false
+
+                                        if v6 ~= nil then
+                                            v7 = true
+
+                                            if v6.S ~= "L" then
+                                                v7 = v6.S == "A"
+                                            end
+                                        end
+
+                                        if not v7 then
+                                            line(T.Regions[j], T.Regions[n], u37, 1, 0.6)
+                                        else
+                                            line(T.Regions[j], T.Regions[n], C.Amber, 2, 0.3)
+                                        end
+                                    end
+                                else
+                                    line(T.Regions[j], T.Regions[n], if not v5.Sup then C.Grey else if not v6.Sup then C.Grey else u42, 2, 0.15)
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+
+            for m, i5 in T.Ids do
+                if v1.Regions[i5] then
+                    v3 = T.Regions[i5]
+                    node(i5, v3, v1.Regions[i5])
+                end
+            end
+
+            v9 = v1.Log and v1.Log[1] or ""
+            v11 = v9 ~= ""
+            u66.Text = v9
+            u66.Visible = v11
+            local Text = if v9:find("ATTACK") then
+                C.Amber
+            else
+                if v9:find("FELL") then
+                    C.Amber
+                else
+                    if not v9:find("LOST") then C.Text else C.Amber
+            u66.TextColor3 = Text
+            u17.Visible = true
+            a2.Text = ("LIBERATE AMERICA  //  %s  ·  %s"):format(Campaign.DiffName(v1.Difficulty), (Campaign.CmdName(v1.Commander)))
+            a3.Text = ("DAY %d"):format(v1.Day or 1)
+            v9 = 0
+            v10 = nil
+            v11 = nil
+
+            for i6, i7 in v1.Regions, v10, v11 do
+                v8 = false
+
+                if i7 ~= nil then
+                    v8 = true
+
+                    if i7.S ~= "L" then
+                        v8 = i7.S == "A"
+                    end
+                end
+
+                if v8 then
+                    v9 = v9 + 1
+                end
+            end
+
+            local v12 = {(("REGIONS <font color=\"#e8a02c\">%s</font>/%d"):format(tostring(v9), T.N))}
+
+            if v1.Collapse then
+                table.insert(v12, (("FRONT <font color=\"#e8a02c\">%s</font>/%d LOST"):format(tostring(v1.LostRecent or 0), v1.Collapse)))
+            end
+
+            table.insert(v12, if not v1.GZ then ("INTEL <font color=\"#e8a02c\">%s</font>/%d  (MAJOR CITIES, 4-STAR+ LIBERATIONS)"):format(tostring(v1.Intel or 0), v1.IntelNeed or 4) else ("<font color=\"#e8a02c\">%s</font>"):format("GROUND ZERO FOUND"))
+
+            if 0 < (v1.Mutation or 0) then
+                table.insert(v12, "MUTATION " .. (("<font color=\"#e8a02c\">%s</font>"):format("T" .. v1.Mutation)))
+            end
+
+            a4.Text = (table.concat(v12, "    ·    "))
+            a4.Visible = true
+            v11 = nil
+            local v13 = nil
+
+            for i8, i9 in a1, v11, v13 do
+                Campaign_2 = i9.Campaign and v1.Regions[i9.Region or ""]
+
+                if Campaign_2 then
+                    v9 = if i9.Mode == "Defense" then
+                        "UNDER ATTACK"
+                    else
+                        if i9.Mode == "Convoy" then
+                            "CUT OFF - NO INCOME"
+                        else
+                            if i9.Mode == "Story3" then
+                                "STORY MISSION - MANDATORY"
+                            else
+                                if i9.Mode == "Hold" then
+                                    "FRONT LINE - OPTIONAL"
+                                else
+                                    if i9.Mode == "Resupply" then
+                                        "SUPPLY RUN - OPTIONAL"
+                                    else
+                                        if i9.Mode == "GroundZero" then
+                                            "OUTBREAK SOURCE"
+                                        else
+                                            if i9.Mode ~= "Unknown" then
+                                                ("INFESTATION %d%%"):format(Campaign_2.I or 0)
+                                            else
+                                                "UNKNOWN SIGNAL"
+                    i9.LookName = (i9.LookName or "") .. "  ·  " .. v9
+                end
+            end
+
+            return true
+        end
+
+        u17.Visible = false
+        a4.Visible = false
+        a2.Text = "MOVE OUT  //  OPERATIONS MAP"
+
+        return false
+    end
+
+    return u96
+end
+
+return v1

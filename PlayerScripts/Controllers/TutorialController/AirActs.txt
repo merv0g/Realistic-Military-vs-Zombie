@@ -1,0 +1,221 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialController.AirActs
+-- Decompile time: 5.31 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local AirWingCommand = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("AirWingCommand")
+local IntroRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("IntroRequest")
+local Parent = script.Parent.Parent
+local CinematicController = require(Parent:WaitForChild("CinematicController"))
+local IntroShotsAir = require(Parent:WaitForChild("IntroShotsAir"))
+local RadiomanAnim = require(Parent:WaitForChild("RadiomanAnim"))
+local DeckShooterAnim = require(Parent:WaitForChild("DeckShooterAnim"))
+local TutorialOverlayUI = require(Parent:WaitForChild("TutorialOverlayUI"))
+local AirStrikePreviewUI = require(Parent:WaitForChild("AirStrikePreviewUI"))
+local DropZone = require(script:WaitForChild("DropZone"))
+local AirWingPanel = require((Parent:WaitForChild("HUDController")):WaitForChild("AirWingPanel"))
+
+Color3.fromRGB(255, 80, 60)
+
+local v1 = {}
+local u88 = nil
+local u89 = nil
+
+function v1.Clear() -- Line: 34; upvalues: u89 (ref), AirStrikePreviewUI (val), DropZone (val)
+    u89 = nil
+    AirStrikePreviewUI.SetLimit(nil)
+    DropZone.Hide()
+end
+
+local function beginPreview()
+    -- Line: 39
+    -- upvalues: u89 (ref), u88 (ref), AirStrikePreviewUI (val), CinematicController (val), AirWingPanel (val)
+    -- upvalues: AirWingCommand (val)
+    local u0 = u89
+
+    if u88.stage() == "Designate"
+        and u0
+        and not AirStrikePreviewUI.IsActive()
+        and not CinematicController.IsPlaying() then
+        AirWingPanel.Open(nil)
+
+        AirStrikePreviewUI.Begin(
+            "Bomb",
+            function(a1, a2, a3)
+                -- Line: 45
+                -- upvalues: AirWingCommand (upval), u0 (val)
+                -- types: a1: vector, a2: vector, a3: number
+                AirWingCommand:FireServer("Bomb", u0.idx, a1, a2, a3)
+
+                u0.reopenAt = os.clock() + 2.5
+            end
+        )
+    end
+end
+
+local function catapult(a1, a2, a3)
+    -- Line: 51
+    -- upvalues: TutorialOverlayUI (val), AirWingPanel (val), u88 (ref), IntroShotsAir (val), DeckShooterAnim (val)
+    -- types: a1: userdata?, a2: number?, a3: number?
+    TutorialOverlayUI.Point(nil)
+    TutorialOverlayUI.Objective(nil)
+    AirWingPanel.Open(nil)
+    AirWingPanel.SetLocked(false)
+    u88.markPlayed(4)
+
+    local v1 = a1 or AirWingPanel.JetAt(a2 or 1)
+    local v2 = v1
+
+    if v2 and a3 then
+        v1 = IntroShotsAir.Catapult(v2, a3)
+
+        function v1.onStop() -- Line: 60; upvalues: DeckShooterAnim (upval)
+            DeckShooterAnim.Restore()
+        end
+
+        u88.play(v1)
+    end
+
+    u88.radio(5)
+end
+
+local function ambush(a1, a2, a3)
+    -- Line: 66
+    -- upvalues: TutorialOverlayUI (val), u88 (ref), IntroShotsAir (val)
+    -- types: a1: vector?, a2: vector?, a3: number?
+    TutorialOverlayUI.Objective("Massive hostile swarm charging your squad down the avenue!")
+
+    if a1 and a2 and a3 then
+        u88.play(IntroShotsAir.Ambush(a1, a2, a3, u88.radioman()))
+    end
+
+    u88.radio(6)
+end
+
+local function designateStage(a1, a2, a3, a4)
+    -- Line: 74
+    -- upvalues: u89 (ref), TutorialOverlayUI (val), DropZone (val), AirStrikePreviewUI (val), u88 (ref), Parent (val)
+    -- upvalues: beginPreview (val)
+    -- types: a1: number?, a2: vector?, a3: vector?, a4: number?
+    u89 = {reopenAt = 0, idx = a1 or 1}
+    TutorialOverlayUI.Freeze(true)
+    TutorialOverlayUI.Guide("Left-Click INSIDE THE YELLOW BOX - lead the swarm, the jet needs time to line up!")
+    TutorialOverlayUI.Objective(("TIME FROZEN. FALCON %d is overhead with PRECISION BOMBING armed. Click inside the yellow box, just ahead of the frozen horde. [T] rotates the run-in."):format(a1 or 1))
+    DropZone.Show(a3 or a2, a4 or 24)
+    AirStrikePreviewUI.SetLimit(a3 or a2, a4)
+
+    u88.afterCinematic(function() -- Line: 81; upvalues: a3 (val), a2 (val), Parent (upval), beginPreview (upval)
+        local v1 = a3 or a2
+
+        if v1 then
+            require(Parent:WaitForChild("CameraController")).SetFocus(v1)
+        end
+
+        beginPreview()
+    end)
+end
+
+local function bombRun(a1, a2, a3, a4)
+    -- Line: 88
+    -- upvalues: u89 (ref), AirStrikePreviewUI (val), TutorialOverlayUI (val), DropZone (val), AirWingPanel (val)
+    -- upvalues: u88 (ref), IntroRequest (val), IntroShotsAir (val), RadiomanAnim (val)
+    -- types: a1: userdata?, a2: vector?, a3: userdata?, a4: number?
+    u89 = nil
+    AirStrikePreviewUI.SetLimit(nil)
+
+    if AirStrikePreviewUI.IsActive() then
+        AirStrikePreviewUI.Cancel()
+    end
+
+    TutorialOverlayUI.Freeze(false)
+    TutorialOverlayUI.Guide(nil)
+    TutorialOverlayUI.Marker(nil)
+    DropZone.Hide()
+    TutorialOverlayUI.Objective(nil)
+    AirWingPanel.Open(nil)
+
+    local u44 = a3 or u88.radioman()
+    local v1 = a1
+        or u88.mine(
+            "Aircraft",
+            function(a1) -- Line: 100; types: a1: userdata
+                return a1:GetAttribute("WingStatus") == "ENGAGING"
+            end
+        )
+    local v2 = v1
+
+    if v2 and a2 and a4 then
+        v1 = IntroShotsAir.BombRun(
+            v2,
+            a2,
+            u44,
+            a4,
+            function() -- Line: 105; upvalues: u88 (upval)
+                u88.radio(7)
+            end,
+            function() -- Line: 105; upvalues: u88 (upval)
+                u88.radio(8)
+            end
+        )
+
+        function v1.onStop(a1)
+            -- Line: 106
+            -- upvalues: RadiomanAnim (upval), u44 (ref), u88 (upval)
+            -- types: a1: boolean
+            RadiomanAnim.Restore(u44)
+
+            if a1 then
+                u88.radio(8)
+            end
+        end
+
+        function v1.onDone() -- Line: 112; upvalues: IntroRequest (upval)
+            IntroRequest:FireServer("StageDone", "BombRun")
+        end
+
+        u88.play(
+            v1,
+            {}
+        )
+
+        return
+    end
+
+    IntroRequest:FireServer("StageDone", "BombRun")
+end
+
+function v1.Register(a1, a2)
+    -- Line: 118
+    -- upvalues: u88 (ref), catapult (val), ambush (val), designateStage (val), bombRun (val), RunService (val)
+    -- upvalues: u89 (ref), AirStrikePreviewUI (val), beginPreview (val)
+    -- types: a1: table
+    u88 = a2
+    task.spawn(function() -- Line: 120
+        require(script:WaitForChild("RoadPass")).Init()
+    end)
+
+    a1.Catapult = catapult
+    a1.Ambush = ambush
+    a1.Designate = designateStage
+    a1.BombRun = bombRun
+    local u9 = false
+
+    RunService.Heartbeat:Connect(function()
+        -- Line: 123
+        -- upvalues: u89 (upval), AirStrikePreviewUI (upval), u9 (ref), beginPreview (upval)
+        local v1 = u89
+        local v2 = AirStrikePreviewUI.IsActive()
+
+        if v1 and u9 and not v2 then
+            v1.reopenAt = math.max(v1.reopenAt, (os.clock()) + 0.8)
+        end
+
+        u9 = v2
+
+        if v1 and not v2 and v1.reopenAt <= (os.clock()) then
+            beginPreview()
+        end
+    end)
+end
+
+return v1

@@ -1,0 +1,55 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.JetFX.Engines
+-- Decompile time: 1.53 ms
+
+local v1 = {}
+local u1 = {A10C = "JetEngineA10", F35C = "JetEngineF35", F35A = "JetEngineF35"}
+
+function v1.Watch(a1, a2, a3) -- Line: 8; upvalues: u1 (val); types: a1: userdata
+    local u7 = 0.96 + math.random() * 0.08
+
+    local function tag(a1) -- Line: 10; upvalues: u7 (val); types: a1: userdata?
+        if a1 then
+            a1:SetAttribute("Mult", (a1:GetAttribute("Mult") or 1) * u7)
+        end
+    end
+
+    a2.family = "JetEngine"
+    local engine = a2.engine
+
+    if engine then
+        engine:SetAttribute("Mult", ((engine:GetAttribute("Mult")) or 1) * u7)
+    end
+
+    local function apply() -- Line: 15; upvalues: a1 (val), u1 (upval), a2 (val), a3 (val), u7 (val)
+        local Attribute = a1:GetAttribute("Variant")
+        local v1 = (if type(Attribute) ~= "string" then nil else u1[Attribute]) or "JetEngine"
+
+        if a2.family ~= v1 and a1.PrimaryPart then
+            a2.family = v1
+
+            if a2.engine then
+                a2.engine:Destroy()
+            end
+
+            local v2 = a3.AttachLoop(v1, a1.PrimaryPart)
+            a2.engine = v2
+
+            if v2 then
+                a2.engineBase = v2.Volume
+
+                if v2 then
+                    v2:SetAttribute("Mult", (v2:GetAttribute("Mult") or 1) * u7)
+                end
+
+                local level = a2.level
+                v2.Volume = if not (level > 0.02) then 0 else a2.engineBase * (0.35 + 0.65 * level)
+                v2.PlaybackSpeed = (0.75 + 0.55 * level) * (v2:GetAttribute("Mult") or 1)
+            end
+        end
+    end
+
+    ;(a1:GetAttributeChangedSignal("Variant")):Connect(apply)
+    apply()
+end
+
+return v1

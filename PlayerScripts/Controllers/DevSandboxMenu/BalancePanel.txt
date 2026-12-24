@@ -1,0 +1,406 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.DevSandboxMenu.BalancePanel
+-- Decompile time: 10.05 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local u15 = Color3.fromRGB(14, 22, 34)
+local u21 = Color3.fromRGB(0, 212, 255)
+local u27 = Color3.fromRGB(228, 240, 250)
+local u32 = Color3.fromRGB(150, 170, 190)
+local u33 = {
+    {"UNIT", 150},
+    {"FIELDED", 56},
+    {"KILLS", 56},
+    {"K/MIN", 52},
+    {"DAMAGE", 74},
+    {"DMG/MIN", 66},
+    {"TAKEN", 64},
+    {"LOST", 44},
+    {"ROUNDS", 60},
+}
+local v1 = {}
+
+local function fmt(a1) -- Line: 14; types: a1: number
+    if a1 >= 1000000 then
+        return ("%.1fM"):format(a1 / 1000000)
+    end
+
+    if a1 >= 10000 then
+        return ("%.1fk"):format(a1 / 1000)
+    end
+
+    return (tostring((math.floor(a1 + 0.5))))
+end
+
+function v1.Init()
+    -- Line: 20
+    -- upvalues: Players (val), u33 (val), u15 (val), u21 (val), u27 (val), HttpService (val), fmt (val), u32 (val)
+    local LocalPlayer = Players.LocalPlayer
+
+    local function make(a1, a2, a3) -- Line: 22; types: a1: string, a2: table, a3: userdata?
+        local v1 = Instance.new(a1)
+
+        for i, j in a2 do
+            v1[i] = j
+        end
+
+        v1.Parent = a3
+
+        return v1
+    end
+
+    local v1 = 0
+
+    for i, j in u33 do
+        v1 = v1 + j[2]
+    end
+
+    local u18 = Instance.new("ScreenGui")
+
+    for k, n in {Name = "BalancePanel", ResetOnSpawn = false, DisplayOrder = 155, Enabled = false} do
+        u18[k] = n
+    end
+
+    u18.Parent = nil
+    local v2 = {
+        BackgroundTransparency = 0.12,
+        BorderSizePixel = 0,
+        Active = true,
+        Draggable = true,
+        Size = UDim2.fromOffset(v1 + 20, 300),
+        Position = UDim2.new(1, -(v1 + 30), 0, 60),
+        BackgroundColor3 = u15,
+    }
+    local v3 = Instance.new("Frame")
+
+    for m, i5 in v2 do
+        v3[m] = i5
+    end
+
+    v3.Parent = u18
+    v1 = Instance.new("UIStroke")
+
+    for i6, i7 in {Transparency = 0.4, Color = u21} do
+        v1[i6] = i7
+    end
+
+    v1.Parent = v3
+    local v4 = {
+        Text = "BALANCE",
+        TextSize = 13,
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamBold,
+        TextColor3 = u21,
+        Size = UDim2.new(1, -40, 0, 22),
+        Position = UDim2.fromOffset(10, 4),
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextTruncate = Enum.TextTruncate.AtEnd,
+    }
+    local u97 = Instance.new("TextLabel")
+
+    for i8, i9 in v4 do
+        u97[i8] = i9
+    end
+
+    u97.Parent = v3
+    local v5 = {
+        Text = "X",
+        TextSize = 12,
+        BorderSizePixel = 0,
+        Font = Enum.Font.GothamBold,
+        TextColor3 = u27,
+        BackgroundColor3 = Color3.fromRGB(34, 52, 70),
+        Size = UDim2.fromOffset(24, 20),
+        Position = UDim2.new(1, -30, 0, 5),
+    }
+    v4 = Instance.new("TextButton")
+
+    for i10, i11 in v5 do
+        v4[i10] = i11
+    end
+
+    v4.Parent = v3
+    v4.Activated:Connect(function() -- Line: 38; upvalues: u18 (val)
+        u18.Enabled = false
+    end)
+
+    v5 = {
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ScrollBarThickness = 5,
+        Size = UDim2.new(1, -12, 1, -34),
+        Position = UDim2.fromOffset(6, 28),
+        CanvasSize = UDim2.new(),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    }
+    local u167 = Instance.new("ScrollingFrame")
+
+    for i12, i13 in v5 do
+        u167[i12] = i13
+    end
+
+    u167.Parent = v3
+    v5 = {SortOrder = Enum.SortOrder.LayoutOrder}
+    v3 = Instance.new("UIListLayout")
+
+    for i14, i15 in v5 do
+        v3[i14] = i15
+    end
+
+    v3.Parent = u167
+
+    local function line(a1, a2, a3, a4)
+        -- Line: 43
+        -- upvalues: u167 (val), u33 (upval)
+        -- types: a1: table, a2: number, a3: userdata, a4: boolean
+        local TextLabel, v1
+        local v2 = {
+            BorderSizePixel = 0,
+            BackgroundTransparency = if a2 % 2 ~= 0 then 1 else 0.85,
+            BackgroundColor3 = Color3.fromRGB(60, 80, 100),
+            Size = UDim2.new(1, 0, 0, 18),
+            LayoutOrder = a2,
+        }
+        local v3 = Instance.new("Frame")
+
+        for i, j in v2 do
+            v3[i] = j
+        end
+
+        v3.Parent = u167
+        v2 = 0
+        local v4 = nil
+        local v5 = nil
+
+        for k, n in a1, v4, v5 do
+            v1 = {
+                TextSize = 11,
+                BackgroundTransparency = 1,
+                Text = n,
+                Font = if not a4 then Enum.Font.Gotham else Enum.Font.GothamBold,
+                TextColor3 = v6,
+                Size = UDim2.fromOffset(u33[k][2], 18),
+                Position = UDim2.fromOffset(v2 + 2, 0),
+                TextTruncate = Enum.TextTruncate.AtEnd,
+                TextXAlignment = if k ~= 1 then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left,
+            }
+            TextLabel = Instance.new("TextLabel")
+
+            for m, i5 in v1 do
+                TextLabel[m] = i5
+            end
+
+            TextLabel.Parent = v3
+            v2 = v2 + u33[k][2]
+        end
+    end
+
+    local function refresh()
+        -- Line: 55
+        -- upvalues: u167 (val), HttpService (upval), LocalPlayer (val), u97 (val), u33 (upval), line (val), u21 (upval)
+        -- upvalues: fmt (upval), u32 (upval), u27 (upval)
+        for i, j in u167:GetChildren() do
+            if not j:IsA("UIListLayout") then
+                j:Destroy()
+            end
+        end
+
+        local success, err = pcall(function() -- Line: 57; upvalues: HttpService (upval), LocalPlayer (upval)
+            return HttpService:JSONDecode((LocalPlayer:GetAttribute("BalanceStats")))
+        end)
+
+        if success and type(err) == "table" then
+            local D_2, H_2, K_3, L, U_2, X_2, v1, v2, v3, v4, v5, v6, v7
+            local v8 = err.T or 0
+            local v9 = math.max(v8 / 60, 0.016666666666666666)
+            local v10 = err.Op or "?"
+            local v11 = v8 % 60
+            local v12 = if LocalPlayer:GetAttribute("HubState") ~= "Deployed" then "  (FINAL)" else ""
+            u97.Text = ("BALANCE  -  %s  -  %d:%02d%s"):format(v10, v8 // 60, v11, v12)
+            v8 = {}
+
+            for k, n in u33 do
+                table.insert(v8, n[1])
+            end
+
+            line(v8, 0, u21, true)
+
+            v8 = {
+                U = 0,
+                K = 0,
+                D = 0,
+                H = 0,
+                X = 0,
+                R = 0,
+            }
+            local Rows = err.Rows or {}
+            local v13 = nil
+            local v14 = nil
+
+            for m, i5 in Rows, v13, v14 do
+                for i6 in v8 do
+                    v8[i6] = v8[i6] + (i5[i6] or 0)
+                end
+
+                v12 = {}
+                L = i5.L
+                U_2 = i5.U
+                v1 = if U_2 >= 1000000 then
+                    ("%.1fM"):format(U_2 / 1000000)
+                else
+                    if not (U_2 >= 10000) then
+                        tostring((math.floor(U_2 + 0.5)))
+                    else
+                        ("%.1fk"):format(U_2 / 1000)
+                K_3 = i5.K
+                v2 = if K_3 >= 1000000 then
+                    ("%.1fM"):format(K_3 / 1000000)
+                else
+                    if not (K_3 >= 10000) then
+                        tostring((math.floor(K_3 + 0.5)))
+                    else
+                        ("%.1fk"):format(K_3 / 1000)
+                v3 = ("%.1f"):format(i5.K / v9)
+                D_2 = i5.D
+                v4 = if D_2 >= 1000000 then
+                    ("%.1fM"):format(D_2 / 1000000)
+                else
+                    if not (D_2 >= 10000) then
+                        tostring((math.floor(D_2 + 0.5)))
+                    else
+                        ("%.1fk"):format(D_2 / 1000)
+                v6 = i5.D / v9
+                v5 = if v6 >= 1000000 then
+                    ("%.1fM"):format(v6 / 1000000)
+                else
+                    if not (v6 >= 10000) then
+                        tostring((math.floor(v6 + 0.5)))
+                    else
+                        ("%.1fk"):format(v6 / 1000)
+                H_2 = i5.H
+                v6 = if H_2 >= 1000000 then
+                    ("%.1fM"):format(H_2 / 1000000)
+                else
+                    if not (H_2 >= 10000) then
+                        tostring((math.floor(H_2 + 0.5)))
+                    else
+                        ("%.1fk"):format(H_2 / 1000)
+                X_2 = i5.X
+                v7 = if X_2 >= 1000000 then
+                    ("%.1fM"):format(X_2 / 1000000)
+                else
+                    if not (X_2 >= 10000) then
+                        tostring((math.floor(X_2 + 0.5)))
+                    else
+                        ("%.1fk"):format(X_2 / 1000)
+                v12[1] = L
+                v12[2] = v1
+                v12[3] = v2
+                v12[4] = v3
+                v12[5] = v4
+                v12[6] = v5
+                v12[7] = v6
+                v12[8] = v7
+                v12[9] = fmt(i5.R)
+                v1 = if i5.U ~= 0 then u27 else if i5.K ~= 0 then u27 else u32
+
+                line(v12, m, v1, false)
+            end
+
+            v13 = {}
+            local U = v8.U
+            v10 = if U >= 1000000 then
+                ("%.1fM"):format(U / 1000000)
+            else
+                if not (U >= 10000) then
+                    tostring((math.floor(U + 0.5)))
+                else
+                    ("%.1fk"):format(U / 1000)
+            local K = v8.K
+            local v15 = if K >= 1000000 then
+                ("%.1fM"):format(K / 1000000)
+            else
+                if not (K >= 10000) then
+                    tostring((math.floor(K + 0.5)))
+                else
+                    ("%.1fk"):format(K / 1000)
+            v11 = ("%.1f"):format(v8.K / v9)
+            local D = v8.D
+            v12 = if D >= 1000000 then
+                ("%.1fM"):format(D / 1000000)
+            else
+                if not (D >= 10000) then
+                    tostring((math.floor(D + 0.5)))
+                else
+                    ("%.1fk"):format(D / 1000)
+            v1 = v8.D / v9
+            local v16 = if v1 >= 1000000 then
+                ("%.1fM"):format(v1 / 1000000)
+            else
+                if not (v1 >= 10000) then
+                    tostring((math.floor(v1 + 0.5)))
+                else
+                    ("%.1fk"):format(v1 / 1000)
+            local H = v8.H
+            v1 = if H >= 1000000 then
+                ("%.1fM"):format(H / 1000000)
+            else
+                if not (H >= 10000) then
+                    tostring((math.floor(H + 0.5)))
+                else
+                    ("%.1fk"):format(H / 1000)
+            local X = v8.X
+            v2 = if X >= 1000000 then
+                ("%.1fM"):format(X / 1000000)
+            else
+                if not (X >= 10000) then
+                    tostring((math.floor(X + 0.5)))
+                else
+                    ("%.1fk"):format(X / 1000)
+            v13[1] = "TOTAL"
+            v13[2] = v10
+            v13[3] = v15
+            v13[4] = v11
+            v13[5] = v12
+            v13[6] = v16
+            v13[7] = v1
+            v13[8] = v2
+            v13[9] = fmt(v8.R)
+
+            line(v13, 999, u21, true)
+
+            return
+        end
+
+        u97.Text = "BALANCE  -  launch a TEST OPERATION (DEV panel) to count"
+    end
+
+    ;(LocalPlayer:GetAttributeChangedSignal("BalanceStats")):Connect(function()
+        -- Line: 76
+        -- upvalues: u18 (val), refresh (val)
+        if u18.Enabled then
+            refresh()
+        end
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("TestOp")):Connect(function()
+        -- Line: 77
+        -- upvalues: u18 (val), refresh (val)
+        u18.Enabled = true
+        refresh()
+    end)
+
+    u18.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+    return {
+        Toggle = function() -- Line: 81; upvalues: u18 (val), refresh (val)
+            u18.Enabled = not u18.Enabled
+
+            if u18.Enabled then
+                refresh()
+            end
+        end,
+    }
+end
+
+return v1

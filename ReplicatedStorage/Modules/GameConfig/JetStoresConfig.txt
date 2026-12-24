@@ -1,0 +1,585 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.JetStoresConfig
+-- Decompile time: 6.51 ms
+
+local u0 = {}
+
+local function set(a1, a2) -- Line: 16; types: a1: table, a2: number
+    local v1 = {}
+
+    for i, j in a1 do
+        v1[j] = a2
+    end
+
+    return v1
+end
+
+local v1 = {"W1", "W2", "W3", "W4"}
+local v2 = {"W1", "W2", "C", "W3", "W4"}
+local v3 = {"BL", "BR"}
+local v4 = {"W1", "W2", "W3", "W4"}
+
+local function both(a1, a2) -- Line: 23; types: a1: table, a2: table
+    local v1 = table.clone(a1)
+
+    for i, j in a2 do
+        table.insert(v1, j)
+    end
+
+    return v1
+end
+
+u0.Airframes = {
+    FA18E = {
+        Name = "F/A-18E SUPER HORNET",
+        Stations = {"W1", "W2", "C", "W3", "W4"},
+        ReleaseOrder = {"W1", "W4", "W2", "W3", "C"},
+        StationName = {
+            W1 = "LEFT OUTBOARD",
+            W2 = "LEFT INBOARD",
+            C = "CENTERLINE",
+            W3 = "RIGHT INBOARD",
+            W4 = "RIGHT OUTBOARD",
+        },
+        Default = {
+            W1 = "AGM65",
+            W2 = "GBU32",
+            C = "",
+            W3 = "GBU32",
+            W4 = "AGM65",
+        },
+        External = {},
+    },
+    F35C = {
+        Name = "F-35C LIGHTNING II",
+        Stealth = 0.5,
+        Stations = {"W1", "W2", "BL", "C", "BR", "W3", "W4"},
+        ReleaseOrder = {"BL", "BR", "W1", "W4", "W2", "W3"},
+        StationName = {
+            W1 = "LEFT OUTBOARD PYLON",
+            W2 = "LEFT INBOARD PYLON",
+            BL = "LEFT WEAPONS BAY",
+            C = "CENTERLINE",
+            BR = "RIGHT WEAPONS BAY",
+            W3 = "RIGHT INBOARD PYLON",
+            W4 = "RIGHT OUTBOARD PYLON",
+        },
+        Default = {
+            W1 = "",
+            W2 = "",
+            BL = "GBU32",
+            C = "GUNPOD",
+            BR = "GBU32",
+            W3 = "",
+            W4 = "",
+        },
+        External = {W1 = true, W2 = true, W3 = true, W4 = true},
+    },
+    A10C = {
+        Name = "A-10C THUNDERBOLT II",
+        Stations = {"S1", "S3", "S4", "S5", "S7", "S8", "S9", "S11"},
+        ReleaseOrder = {"S4", "S8", "S5", "S7"},
+        StationName = {
+            S1 = "STATION 1",
+            S3 = "STATION 3",
+            S4 = "STATION 4",
+            S5 = "STATION 5",
+            S7 = "STATION 7",
+            S8 = "STATION 8",
+            S9 = "STATION 9",
+            S11 = "STATION 11",
+        },
+        Default = {
+            S1 = "APKWS",
+            S3 = "AGM65",
+            S4 = "GBU12",
+            S5 = "CBU97",
+            S7 = "CBU97",
+            S8 = "GBU12",
+            S9 = "AGM65",
+            S11 = "APKWS",
+        },
+        External = {},
+    },
+    F15E = {
+        Name = "F-15E STRIKE EAGLE",
+        Stations = {"L", "LC1", "LC2", "CL", "RC2", "RC1", "R"},
+        ReleaseOrder = {"LC1", "RC1", "LC2", "RC2", "CL"},
+        StationName = {
+            L = "LEFT WING",
+            LC1 = "LEFT CFT FWD",
+            LC2 = "LEFT CFT AFT",
+            CL = "CENTERLINE",
+            RC2 = "RIGHT CFT AFT",
+            RC1 = "RIGHT CFT FWD",
+            R = "RIGHT WING",
+        },
+        Default = {
+            L = "AGM65",
+            LC1 = "GBU31",
+            LC2 = "GBU31",
+            CL = "GBU39",
+            RC2 = "GBU31",
+            RC1 = "GBU31",
+            R = "AGM65",
+        },
+        External = {},
+    },
+    F16CJ = {
+        Name = "F-16CJ FIGHTING FALCON",
+        Stations = {"S3", "S4", "S5", "S6", "S7"},
+        ReleaseOrder = {"S5"},
+        StationName = {
+            S3 = "STATION 3",
+            S4 = "STATION 4",
+            S5 = "STATION 5 (TER)",
+            S6 = "STATION 6",
+            S7 = "STATION 7",
+        },
+        Default = {
+            S3 = "AGM88",
+            S4 = "AGM88",
+            S5 = "CBU97",
+            S6 = "AGM88",
+            S7 = "AGM88",
+        },
+        External = {},
+    },
+}
+u0.Order = {"FA18E", "F35C"}
+u0.Jets = 5
+local v5 = {}
+local v6 = {
+    Order = 1,
+    Name = "GBU-32 JDAM",
+    Short = "JDAM",
+    Kind = "Bomb",
+    Ordnance = "JDAM",
+    Radius = 25,
+    Damage = 260,
+    Desc = "1,000 lb GPS-guided bomb. Super Hornet: two per station on a twin rack. F-35C: one per bay or pylon.",
+}
+local v7 = {}
+local v8 = {}
+
+for i, j in v2 do
+    v8[j] = 2
+end
+
+v7.FA18E = v8
+local v9 = table.clone(v3)
+
+for k, n in v4 do
+    table.insert(v9, n)
+end
+
+v8 = {}
+
+for m, i5 in v9 do
+    v8[i5] = 1
+end
+
+v7.F35C = v8
+v6.On = v7
+v5.GBU32 = v6
+v6 = {
+    Order = 2,
+    Name = "GBU-53/B StormBreaker",
+    Short = "SDB II",
+    Kind = "Bomb",
+    Ordnance = "SDB",
+    Radius = 13,
+    Damage = 220,
+    Grant = "Store_SDB",
+    Desc = "Small-diameter glide bomb, four per station on a BRU-61 rack: many small precise hits. Fits inside the F-35C's bays.",
+}
+v7 = {}
+v8 = {}
+
+for i6, i7 in v1 do
+    v8[i7] = 4
+end
+
+v7.FA18E = v8
+v9 = table.clone(v3)
+
+for i8, i9 in v4 do
+    table.insert(v9, i9)
+end
+
+v8 = {}
+
+for i10, i11 in v9 do
+    v8[i11] = 4
+end
+
+v7.F35C = v8
+v6.On = v7
+v5.SDB = v6
+v6 = {
+    Order = 3,
+    Name = "Mk-77 Firebomb",
+    Short = "NAPALM",
+    Kind = "Bomb",
+    Ordnance = "Napalm",
+    Radius = 25,
+    Damage = 260,
+    Desc = "Napalm canister: leaves a burning street patch for 8 s. (Super Hornet only.)",
+}
+v7 = {}
+v8 = {}
+
+for i12, i13 in v1 do
+    v8[i13] = 2
+end
+
+v7.FA18E = v8
+v6.On = v7
+v5.MK77 = v6
+v6 = {
+    Order = 4,
+    Name = "AGM-154 JSOW",
+    Short = "JSOW",
+    Kind = "Bomb",
+    Ordnance = "JSOW",
+    Radius = 25,
+    Damage = 260,
+    Desc = "Glide bomb that scatters 7 bomblets over ~35 studs.",
+}
+v7 = {}
+v8 = {}
+
+for i14, i15 in v1 do
+    v8[i15] = 1
+end
+
+v7.FA18E = v8
+v9 = table.clone(v3)
+
+for i16, i17 in v4 do
+    table.insert(v9, i17)
+end
+
+v8 = {}
+
+for i18, i19 in v9 do
+    v8[i19] = 1
+end
+
+v7.F35C = v8
+v6.On = v7
+v5.JSOW = v6
+v6 = {
+    Order = 5,
+    Name = "Mk 82 Snakeye",
+    Short = "MK82",
+    Kind = "Bomb",
+    Ordnance = "Mk82",
+    Radius = 17,
+    Damage = 180,
+    Grant = "Store_MK82",
+    Desc = "500 lb retarded bomb. Three per station on a triple rack: more, smaller hits per sortie.",
+}
+v7 = {}
+v8 = {}
+
+for i20, i21 in v2 do
+    v8[i21] = 3
+end
+
+v7.FA18E = v8
+v6.On = v7
+v5.MK82 = v6
+v6 = {
+    Order = 6,
+    Name = "CBU-99 Rockeye II",
+    Short = "ROCKEYE",
+    Kind = "Bomb",
+    Ordnance = "Rockeye",
+    Radius = 6,
+    Damage = 80,
+    Grant = "Store_ROCKEYE",
+    Desc = "Cluster bomb: 14 bomblets over a 40-stud oval. The horde shredder.",
+}
+v7 = {}
+v8 = {}
+
+for i22, i23 in v1 do
+    v8[i23] = 2
+end
+
+v7.FA18E = v8
+v6.On = v7
+v5.ROCKEYE = v6
+v6 = {
+    Order = 7,
+    Name = "LAU-10 Zuni",
+    Short = "ZUNI",
+    Kind = "Rocket",
+    Radius = 10,
+    Damage = 150,
+    Speed = 420,
+    Range = 900,
+    Grant = "Store_ZUNI",
+    Desc = "Pod of four 5-inch rockets. Fired on strafe runs (Air Wing) or with [R] when you fly the jet.",
+}
+v7 = {}
+v8 = {}
+
+for i24, i25 in v1 do
+    v8[i25] = 4
+end
+
+v7.FA18E = v8
+v6.On = v7
+v5.ZUNI = v6
+v6 = {
+    Order = 8,
+    Name = "AGM-65 Maverick",
+    Short = "AGM-65",
+    Kind = "Missile",
+    Radius = 10,
+    Damage = 1000,
+    Speed = 260,
+    Range = 1200,
+    Desc = "Precision missile: kills a Brute or an air-defence site. One per attack run, or press [1] when you fly the jet. (A-10C: two per LAU-88.)",
+}
+v7 = {}
+v8 = {}
+
+for i26, i27 in v1 do
+    v8[i27] = 1
+end
+
+v7.FA18E = v8
+v7.A10C = {S3 = 2, S9 = 2}
+v7.F15E = {L = 1, R = 1}
+v6.On = v7
+v5.AGM65 = v6
+v6 = {
+    Order = 8.5,
+    Name = "AGM-84H SLAM-ER",
+    Short = "SLAM-ER",
+    Kind = "Missile",
+    Radius = 22,
+    Damage = 2600,
+    Speed = 300,
+    Range = 2400,
+    Grant = "Store_SLAMER",
+    Desc = "Standoff land-attack missile with a 500 lb warhead: flattens a whole pack or a SAM site from 2,400 studs. [1] when you fly the jet (after the standard Mavericks). (Super Hornet only.)",
+}
+v7 = {}
+v8 = {}
+
+for i28, i29 in v1 do
+    v8[i29] = 1
+end
+
+v7.FA18E = v8
+v6.On = v7
+v5.SLAMER = v6
+v6 = {
+    Order = 9,
+    Name = "AGM-88 HARM",
+    Short = "HARM",
+    Kind = "HARM",
+    Radius = 12,
+    Damage = 3000,
+    Speed = 330,
+    Range = 1500,
+    Grant = "Store_AGM88",
+    Desc = "Anti-radiation missile: fires itself at the nearest enemy air-defence site within 1,500 studs. On the F-35C it is the AGM-88G AARGM-ER, carried in the bays.",
+    NameOn = {F35C = "AGM-88G AARGM-ER"},
+}
+v7 = {}
+v8 = {}
+
+for i30, i31 in v1 do
+    v8[i31] = 1
+end
+
+v7.FA18E = v8
+v8 = {}
+
+for i32, i33 in v3 do
+    v8[i33] = 1
+end
+
+v7.F35C = v8
+v7.F16CJ = {S3 = 1, S4 = 1, S6 = 1, S7 = 1}
+v6.On = v7
+v5.AGM88 = v6
+v6 = {
+    Order = 10,
+    Name = "480 gal External Tank",
+    Short = "TANK",
+    Kind = "Fuel",
+    Fuel = 0.6,
+    Grant = "Store_TANK",
+    Desc = "Drop tank: fuel lasts 60% longer per tank. Inboard or centerline stations only. (Super Hornet only.)",
+}
+v7 = {}
+v8 = {}
+
+for i34, i35 in {"W2", "C", "W3"} do
+    v8[i35] = 1
+end
+
+v7.FA18E = v8
+v6.On = v7
+v5.TANK = v6
+v5.APKWS = {
+    Order = 12,
+    Name = "LAU-131 APKWS",
+    Short = "APKWS",
+    Kind = "Rocket",
+    Radius = 8,
+    Damage = 170,
+    Speed = 450,
+    Range = 1000,
+    Precise = true,
+    Desc = "Seven laser-guided 2.75-inch rockets per pod (A-10C): fired on gun runs or with [R].",
+    On = {A10C = {S1 = 7, S11 = 7}},
+}
+v5.GBU12 = {
+    Order = 13,
+    Name = "GBU-12 Paveway II",
+    Short = "GBU-12",
+    Kind = "Bomb",
+    Ordnance = "JDAM",
+    Radius = 19,
+    Damage = 230,
+    Desc = "500 lb laser-guided bomb (A-10C: two per TER rack).",
+    On = {A10C = {S4 = 2, S8 = 2}},
+}
+v5.CBU97 = {
+    Order = 14,
+    Name = "CBU-97 Sensor Fuzed Weapon",
+    Short = "CBU-97",
+    Kind = "Bomb",
+    Ordnance = "Rockeye",
+    Radius = 6,
+    Damage = 95,
+    Desc = "Cluster bomb that scatters smart submunitions over a wide oval (A-10C, F-16CJ).",
+    On = {A10C = {S5 = 1, S7 = 1}, F16CJ = {S5 = 2}},
+}
+v5.GBU31 = {
+    Order = 15,
+    Name = "GBU-31 JDAM",
+    Short = "GBU-31",
+    Kind = "Bomb",
+    Ordnance = "JDAM",
+    Radius = 34,
+    Damage = 420,
+    Desc = "2,000 lb GPS-guided bomb on the conformal tanks (F-15E): the biggest blast an Air Wing jet drops.",
+    On = {F15E = {LC1 = 1, LC2 = 1, RC1 = 1, RC2 = 1}},
+}
+v5.GBU39 = {
+    Order = 16,
+    Name = "GBU-39/B SDB",
+    Short = "GBU-39",
+    Kind = "Bomb",
+    Ordnance = "SDB",
+    Radius = 13,
+    Damage = 210,
+    Desc = "250 lb small-diameter glide bombs, four on a BRU-61 rack (F-15E).",
+    On = {F15E = {CL = 4}},
+}
+v5.GUNPOD = {
+    Order = 11,
+    Name = "GAU-22/A 25mm Gun Pod",
+    Short = "GUN POD",
+    Kind = "Gun",
+    Ammo = 220,
+    Desc = "The F-35C has no internal gun: without this centerline pod it cannot strafe. Stealthy fairing - does not cost the stealth bonus.",
+    On = {F35C = {C = 1}},
+}
+u0.Stores = v5
+u0.RackLabel = {
+    GBU32 = "GBU-32",
+    SDB = "GBU-53",
+    MK77 = "MK-77",
+    JSOW = "JSOW",
+    MK82 = "MK-82",
+    ROCKEYE = "ROCKEYE",
+    ZUNI = "ZUNI",
+    AGM65 = "AGM-65",
+    SLAMER = "SLAM-ER",
+    AGM88 = "HARM",
+    APKWS = "APKWS",
+    GBU12 = "GBU-12",
+    CBU97 = "CBU-97",
+    GBU31 = "GBU-31",
+    GBU39 = "GBU-39",
+}
+u0.RackGun = {
+    FA18E = "M61",
+    F35C = "GAU-22",
+    A10C = "GAU-8",
+    F15E = "M61",
+    F16CJ = "M61",
+}
+
+function u0.Per(a1, a2, a3) -- Line: 95; upvalues: u0 (val); types: a1: string, a2: string, a3: string
+    local v1 = u0.Stores[a1]
+
+    if v1 and v1.On[a2] then
+        return v1.On[a2][a3] or 0
+    end
+
+    return 0
+end
+
+function u0.NameOf(a1, a2) -- Line: 100; upvalues: u0 (val); types: a1: string, a2: string
+    local v1 = u0.Stores[a1]
+
+    if v1.NameOn and v1.NameOn[a2] then
+        return v1.NameOn[a2]
+    end
+
+    return v1.Name
+end
+
+function u0.Key(a1, a2) -- Line: 105; types: a1: string, a2: number
+    if a1 == "FA18E" then
+        return (tostring(a2))
+    end
+
+    return (("%s:%d"):format(a1, a2))
+end
+
+function u0.Fits(a1, a2, a3, a4)
+    -- Line: 110
+    -- upvalues: u0 (val)
+    -- types: a1: string, a2: string, a3: string, a4: function
+    local v1 = u0.Airframes[a2]
+
+    if v1 and v1.StationName[a3] then
+        if a1 == "" then
+            return true, nil
+        end
+
+        v1 = u0.Stores[a1]
+
+        if not v1 then
+            return false, "Unknown store"
+        end
+
+        if not v1.On[a2] then
+            return false, "Not carried by this aircraft"
+        end
+
+        if not v1.On[a2][a3] then
+            return false, "Not on this station"
+        end
+
+        if v1.Grant and not a4(v1.Grant) then
+            return false, "Research it first"
+        end
+
+        return true, nil
+    end
+
+    return false, "Unknown station"
+end
+
+return u0

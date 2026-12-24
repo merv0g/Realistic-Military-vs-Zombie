@@ -1,0 +1,173 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ConvoyHUD
+-- Decompile time: 5.49 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+local u31 = Color3.fromRGB(255, 90, 70)
+local u37 = Color3.fromRGB(255, 190, 60)
+local u43 = Color3.fromRGB(140, 225, 120)
+local u48 = Color3.fromRGB(235, 238, 228)
+local v1 = {}
+
+local function mmss(a1) -- Line: 13; types: a1: number
+    local v1 = math.max(0, (math.ceil(a1)))
+    return ("%d:%02d"):format(v1 // 60, v1 % 60)
+end
+
+function v1.Init()
+    -- Line: 18
+    -- upvalues: ReplicatedStorage (val), LocalPlayer (val), u37 (val), u48 (val), GamePause (val), u43 (val), u31 (val)
+    local GameState = ReplicatedStorage:WaitForChild("GameState")
+    local CameraController = require(script.Parent:WaitForChild("CameraController"))
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "ConvoyHUD"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 5
+    ScreenGui.Enabled = false
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    local Frame = Instance.new("Frame")
+    local v1 = Vector2.new(0.5, 0)
+    local v2 = UDim2.new(0.5, 0, 0, 64)
+    local v3 = UDim2.fromOffset(480, 62)
+    Frame.AnchorPoint = v1
+    Frame.Position = v2
+    Frame.Size = v3
+    Frame.BackgroundColor3 = (Color3.fromRGB(14, 16, 14))
+    Frame.BackgroundTransparency = 0.2
+    Frame.BorderSizePixel = 0
+    Frame.Parent = ScreenGui
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u37
+    UIStroke.Thickness = 1.5
+    UIStroke.Parent = Frame
+
+    local function label(a1, a2, a3, a4)
+        -- Line: 31
+        -- upvalues: u48 (upval), Frame (val)
+        -- types: a1: number, a2: number, a3: number, a4: boolean
+        local TextLabel = Instance.new("TextLabel")
+        local v1 = UDim2.fromOffset(10, a1)
+        local v2 = UDim2.new(1, -20, 0, a2)
+        local v3 = u48
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.Position = v1
+        TextLabel.Size = v2
+        TextLabel.TextSize = a3
+        TextLabel.TextColor3 = v3
+        TextLabel.Font = if not a4 then Enum.Font.GothamBold else Enum.Font.GothamBlack
+        TextLabel.TextTruncate = Enum.TextTruncate.AtEnd
+        TextLabel.Parent = Frame
+
+        return TextLabel
+    end
+
+    local u61 = label(5, 24, 19, true)
+    local u67 = label(30, 18, 13, false)
+    v2 = Instance.new("Frame")
+    local v4 = UDim2.new(0, 10, 1, -10)
+    local v5 = UDim2.new(1, -20, 0, 4)
+    local v6 = Color3.fromRGB(50, 52, 50)
+    v2.Position = v4
+    v2.Size = v5
+    v2.BackgroundColor3 = v6
+    v2.BorderSizePixel = 0
+    v2.Parent = Frame
+    local Frame_2 = Instance.new("Frame")
+    v5 = UDim2.fromScale(0, 1)
+    v6 = u37
+    Frame_2.Size = v5
+    Frame_2.BackgroundColor3 = v6
+    Frame_2.BorderSizePixel = 0
+    Frame_2.Parent = v2
+    local u99 = false
+
+    task.spawn(function()
+        -- Line: 47
+        -- upvalues: GameState (val), LocalPlayer (upval), CameraController (val), ScreenGui (val), u99 (ref)
+        -- upvalues: u37 (upval), u61 (val), GamePause (upval), u43 (upval), u31 (upval), UIStroke (val), Frame_2 (val)
+        -- upvalues: u67 (val)
+        local Attribute, Attribute_2, Convoy, ConvoyTruck1, Position, v1, v2, v3, v4, v5, v6
+
+        while true do
+            Attribute = GameState:GetAttribute("ConvoyPhase")
+            v1 = false
+
+            if Attribute ~= nil then
+                v1 = false
+
+                if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+                    v1 = false
+
+                    if LocalPlayer:GetAttribute("InCinematic") ~= true then
+                        v1 = CameraController.GetState() == "RTS"
+                    end
+                end
+            end
+
+            ScreenGui.Enabled = v1
+
+            if not Attribute then
+                u99 = false
+            end
+
+            if v1 and Attribute == "Setup" and not u99 then
+                Convoy = workspace:FindFirstChild("Convoy")
+                ConvoyTruck1 = Convoy and Convoy:FindFirstChild("ConvoyTruck1")
+
+                if ConvoyTruck1 and CameraController.SetFocus then
+                    u99 = true
+                    Position = ConvoyTruck1:GetPivot().Position
+
+                    CameraController.SetFocus((Vector3.new(Position.X, 0, Position.Z)))
+                end
+            end
+
+            if v1 then
+                v3 = GameState:GetAttribute("ConvoyTrucks") or 4
+                v4 = GameState:GetAttribute("ConvoyProgress") or 0
+                Attribute_2 = GameState:GetAttribute("ConvoyNote")
+                v5 = math.floor(v4 * 100 + 0.5)
+                v6 = u37
+
+                if Attribute == "Setup" then
+                    v2 = math.max(0, (math.ceil((GameState:GetAttribute("ConvoyTimer") or 0) - GamePause.ServerNow())))
+                    u61.Text = "CONVOY FORMING UP - ROLLS IN " .. ("%d:%02d"):format(v2 // 60, v2 % 60)
+                elseif Attribute == "Rolling" then
+                    v6 = u43
+                    u61.Text = (("CONVOY ROLLING  -  %d%% OF THE ROUTE"):format(v5))
+                elseif Attribute == "Halted" then
+                    v6 = u31
+                    u61.Text = "CONVOY HALTED - CONTACT ON THE ROAD"
+                elseif Attribute == "Blocked" then
+                    u61.Text = "CONVOY STOPPED - ROADBLOCK"
+                elseif Attribute == "Holding" then
+                    u61.Text = "CONVOY HOLDING - ON YOUR ORDER"
+                elseif Attribute == "Repair" then
+                    v6 = u31
+                    u61.Text = "CONVOY STOPPED - TRUCK BROKEN DOWN"
+                elseif Attribute == "Pickup" then
+                    v6 = u43
+                    u61.Text = "CONVOY STOPPED - PICKING UP SURVIVORS"
+                elseif Attribute ~= "Done" then
+                    v6 = u31
+                    u61.Text = "CONVOY LOST"
+                else
+                    v6 = u43
+                    u61.Text = "CONVOY ARRIVED AT THE OUTPOST"
+                end
+
+                u61.TextColor3 = v6
+                UIStroke.Color = v6
+                Frame_2.BackgroundColor3 = v6
+                Frame_2.Size = UDim2.fromScale(v4, 1)
+                u67.Text = ("%d / %d TRUCKS  |  %s"):format(GameState:GetAttribute("ConvoyAlive") or 0, v3, Attribute_2 or "ESCORT THEM TO THE OUTPOST - FOLLOW THE AMBER ROUTE")
+            end
+
+            task.wait(0.25)
+        end
+    end)
+end
+
+return v1

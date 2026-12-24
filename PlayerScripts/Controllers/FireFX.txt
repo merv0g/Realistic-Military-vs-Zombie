@@ -1,0 +1,363 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.FireFX
+-- Decompile time: 10.42 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+
+game:GetService("RunService")
+
+local u29 = Color3.fromRGB(28, 25, 22)
+local v1 = {}
+local u31 = nil
+local u32 = 0
+local u36 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local u37 = {}
+
+local function low() -- Line: 26; upvalues: Players (val)
+    return Players.LocalPlayer:GetAttribute("GraphicsQuality") == "LOW"
+end
+
+local function emitter(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
+    -- Line: 30
+    -- types: a1: userdata, a2: string, a3: userdata, a4: table, a5: table, a6: table, a7: number, a8: vector
+    -- types: a9: number, a10: number
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = a2
+    ParticleEmitter.Color = a3
+    ParticleEmitter.Rate = a7
+    ParticleEmitter.Acceleration = a8
+    ParticleEmitter.LightEmission = a10
+    ParticleEmitter.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, a4[1]),
+        NumberSequenceKeypoint.new(0.5, a4[2]),
+        (NumberSequenceKeypoint.new(1, a4[3])),
+    })
+    local v1 = NumberRange.new(a5[1], a5[2])
+    local v2 = NumberRange.new(a6[1], a6[2])
+    ParticleEmitter.Lifetime = v1
+    ParticleEmitter.Speed = v2
+    v1 = Vector2.new(a9, a9)
+    v2 = NumberRange.new(0, 360)
+    local v3 = NumberRange.new(-40, 40)
+    ParticleEmitter.SpreadAngle = v1
+    ParticleEmitter.Rotation = v2
+    ParticleEmitter.RotSpeed = v3
+    ParticleEmitter.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, if not (a10 > 0) then 0.25 else 0.1),
+        NumberSequenceKeypoint.new(0.7, if not (a10 > 0) then 0.55 else 0.55),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+local function fire(a1, a2, a3, a4)
+    -- Line: 42
+    -- upvalues: u32 (ref), Players (val), u31 (ref), emitter (val), GamePause (val)
+    -- types: a1: vector, a2: number, a3: number, a4: boolean
+    local v1 = u32
+
+    if (if not (Players.LocalPlayer:GetAttribute("GraphicsQuality") == "LOW") then 45 else 22) <= v1 then
+        return
+    end
+
+    u32 = u32 + 1
+    local Part = Instance.new("Part")
+    local v2 = Vector3.new(1, 1, 1) * a2
+    local v3 = CFrame.new(a1)
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Transparency = 1
+    Part.Size = v2
+    Part.CFrame = v3
+    Part.Name = "Fire"
+    Part.Parent = u31
+    local u74 = emitter(
+        Part,
+        "rbxasset://textures/particles/fire_main.dds",
+        ColorSequence.new(Color3.fromRGB(255, 214, 120), Color3.fromRGB(255, 70, 18)),
+        {a2 * 2.2, a2 * 3.6, a2 * 0.6},
+        {0.5, 1.1},
+        {a2 * 4, a2 * 8},
+        a2 * 6 + 22,
+        Vector3.new(0, a2 * 6, 0),
+        18,
+        1
+    )
+    v3 = if not a4 then {5, 8} else {9, 14}
+    local u153 = emitter(
+        Part,
+        "rbxasset://textures/particles/smoke_main.dds",
+        ColorSequence.new(Color3.fromRGB(26, 24, 22), Color3.fromRGB(70, 66, 62)),
+        if not a4 then {a2 * 3, a2 * 9, a2 * 16} else {a2 * 6, a2 * 18, a2 * 34},
+        v3,
+        {a2 * 5, a2 * 10},
+        if not a4 then 3 else 7,
+        Vector3.new(1.5, if not a4 then 4 else 7, 0.6),
+        14,
+        0
+    )
+    local u190 = emitter(
+        Part,
+        "rbxasset://textures/particles/sparkles_main.dds",
+        ColorSequence.new(Color3.fromRGB(255, 200, 90), Color3.fromRGB(255, 90, 20)),
+        {0.35, 0.25, 0},
+        {1.5, 3.5},
+        {a2 * 6, a2 * 14},
+        a2 * 2 + 4,
+        Vector3.new(1, 5, 0),
+        35,
+        1
+    )
+    u190.Drag = 0.6
+
+    GamePause.Delay(
+        a3,
+        function()
+            -- Line: 54
+            -- upvalues: u74 (val), u190 (val), u153 (val), GamePause (upval), Part (val), u32 (upval)
+            local v1 = u153
+            local v2 = u153.Rate * 0.4
+            u74.Rate = 0
+            u190.Rate = 0
+            v1.Rate = v2
+
+            GamePause.Delay(
+                25,
+                function() -- Line: 56; upvalues: u153 (upval), GamePause (upval), Part (upval), u32 (upval)
+                    u153.Rate = 0
+                    GamePause.Delay(
+                        15,
+                        function() -- Line: 58; upvalues: Part (upval), u32 (upval)
+                            Part:Destroy()
+
+                            u32 = u32 - 1
+                        end
+                    )
+                end
+            )
+        end
+    )
+end
+
+local function flicker(a1, a2, a3)
+    -- Line: 63
+    -- upvalues: u31 (ref), u37 (val), GamePause (val)
+    -- types: a1: vector, a2: number, a3: number
+    local Part = Instance.new("Part")
+    local v1 = CFrame.new(a1)
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Transparency = 1
+    Part.Size = Vector3.new(1, 1, 1)
+    Part.CFrame = v1
+    Part.Parent = u31
+    local PointLight = Instance.new("PointLight")
+    PointLight.Color = (Color3.fromRGB(255, 130, 50))
+    PointLight.Range = a2
+    PointLight.Shadows = false
+    PointLight.Parent = Part
+
+    table.insert(
+        u37,
+        {base = 2.2, l = PointLight, untilT = GamePause.Now() + a3}
+    )
+
+    GamePause.Delay(a3 + 2, Part.Destroy, Part)
+end
+
+local function box(a1) -- Line: 74; types: a1: userdata
+    if a1:IsA("Model") then
+        return a1:GetBoundingBox()
+    end
+
+    return a1.CFrame, a1.Size
+end
+
+local function onBuilding(a1, a2)
+    -- Line: 80
+    -- upvalues: u32 (ref), fire (val), flicker (val)
+    -- types: a1: userdata, a2: string
+    local CFrame_2, Size, v1, v2, v3, v4
+
+    if not a1:IsA("Model") then
+        CFrame_2 = a1.CFrame
+        Size = a1.Size
+    else
+        local BoundingBox, BoundingBox_2 = a1:GetBoundingBox()
+        CFrame_2 = BoundingBox
+        Size = BoundingBox_2
+    end
+
+    local v5 = CFrame_2.Position.Y - Size.Y / 2
+
+    if not (a2 == "Destroyed") and u32 >= 27 then
+        return
+    end
+
+    local v6 = if not v4 then math.random(1, 2) else math.random(3, 5)
+    local v7 = (if not v4 then 150 else 240) * (0.8 + math.random() * 0.4)
+
+    for i = 1, v6 do
+        v1 = math.random(1, 4)
+        v2 = math.random() - 0.5
+        v3 = if not (v1 <= 2) then
+            Vector3.new((if v1 ~= 3 then -0.5 else 0.5) * (Size.X + 2), 0, v2 * Size.Z)
+        else
+            Vector3.new(v2 * Size.X, 0, (if v1 ~= 1 then -0.5 else 0.5) * (Size.Z + 2))
+        v2 = if not v4 then
+            v5 + Size.Y * (0.2 + math.random() * 0.55)
+        else
+            v5 + 3 + (math.random()) * math.min(Size.Y * 0.5, 30)
+        v1 = CFrame_2 * v3
+
+        fire(Vector3.new(v1.X, v2, v1.Z), if not v4 then 1 + math.random() * 0.6 else 1.6 + math.random(), v7, v4)
+    end
+
+    flicker(Vector3.new(CFrame_2.Position.X, v5 + (if not v4 then Size.Y * 0.4 else 10), CFrame_2.Position.Z), math.clamp(Size.Magnitude * 0.6, 30, 60), v7)
+end
+
+local function scan() -- Line: 98; upvalues: u36 (val), onBuilding (val)
+    local v1
+    local Map = workspace:FindFirstChild("Map")
+    local Environment = Map and Map:FindFirstChild("Environment")
+
+    if not Environment then
+        return
+    end
+
+    local v2 = {}
+    local Buildings = Environment:FindFirstChild("Buildings")
+
+    for i, j in if not Buildings then {} else Buildings:GetChildren() do
+        table.insert(v2, j)
+    end
+
+    local Procedural = Environment:FindFirstChild("Procedural")
+    local v3 = if not Procedural then {} else Procedural:GetChildren()
+    local v4 = nil
+    local v5 = nil
+
+    for k, n in v3, v4, v5 do
+        for m, i5 in n:GetChildren() do
+            if i5.Name == "Building" then
+                table.insert(v2, i5)
+            end
+        end
+    end
+
+    v4 = nil
+    v5 = nil
+
+    for i6, i7 in v2, v4, v5 do
+        v1 = i7:GetAttribute("BuildingState")
+
+        if typeof(v1) ~= "string" then
+            if v1 == nil and u36[i7] then
+                u36[i7] = nil
+            end
+        elseif u36[i7] ~= v1 then
+            u36[i7] = v1
+            onBuilding(i7, v1)
+        elseif v1 == nil and u36[i7] then
+            u36[i7] = nil
+        end
+    end
+end
+
+local function watchUnit(a1) -- Line: 120; upvalues: fire (val), flicker (val), u29 (val); types: a1: userdata
+    if a1:IsA("Model") and not a1:FindFirstChild("Head") then
+        local Humanoid = a1:WaitForChild("Humanoid", 5)
+
+        if not Humanoid then
+            return
+        end
+
+        Humanoid.Died:Once(function() -- Line: 124; upvalues: a1 (val), fire (upval), flicker (upval), u29 (upval)
+            local v1
+            local BoundingBox, BoundingBox_2 = a1:GetBoundingBox()
+            local v2 = math.clamp(BoundingBox_2.Magnitude / 12, 1.4, 2.8)
+            local v3 = BoundingBox.Position + Vector3.new(0, BoundingBox_2.Y * 0.3, 0)
+
+            fire(v3, v2, 120, true)
+            flicker(v3 + Vector3.new(0, 3, 0), 40, 120)
+
+            for i, j in a1:GetDescendants() do
+                if j:IsA("BasePart") and j.Transparency < 1 then
+                    v1 = u29
+                    j.Color = j.Color:Lerp(v1, 0.75)
+                end
+            end
+        end)
+    end
+end
+
+function v1.Count() -- Line: 136; upvalues: u32 (ref)
+    return u32
+end
+
+function v1.Init() -- Line: 140; upvalues: u31 (ref), watchUnit (val), scan (val), GamePause (val), u37 (val)
+    u31 = workspace:FindFirstChild("ClientFX") or Instance.new("Folder")
+    u31.Name = "ClientFX"
+    u31.Parent = workspace
+
+    task.spawn(function() -- Line: 144; upvalues: watchUnit (upval)
+        local Units = workspace:WaitForChild("Units")
+        Units.ChildAdded:Connect(function(a1) -- Line: 146; upvalues: watchUnit (upval)
+            task.spawn(watchUnit, a1)
+        end)
+
+        for i, j in Units:GetChildren() do
+            task.spawn(watchUnit, j)
+        end
+    end)
+
+    task.spawn(function() -- Line: 149; upvalues: scan (upval), GamePause (upval)
+        local err, success
+
+        while true do
+            success, err = pcall(scan)
+
+            if not success then
+                warn("[FireFX] " .. tostring(err))
+            end
+
+            GamePause.Wait(1.5)
+        end
+    end)
+
+    local u19 = 0
+    GamePause.Heartbeat:Connect(function(a1) -- Line: 157; upvalues: u19 (ref), GamePause (upval), u37 (upval)
+        local v1
+        u19 = u19 + a1
+
+        if u19 < 0.07 then
+            return
+        end
+
+        u19 = 0
+        local v2 = GamePause.Now()
+
+        for i = #u37, 1, -1 do
+            v1 = u37[i]
+
+            if not v1.l.Parent then
+                table.remove(u37, i)
+            elseif not (v1.untilT < v2) then
+                v1.l.Brightness = v1.base * (0.6 + math.random() * 0.8)
+            else
+                table.remove(u37, i)
+            end
+        end
+    end)
+end
+
+return v1

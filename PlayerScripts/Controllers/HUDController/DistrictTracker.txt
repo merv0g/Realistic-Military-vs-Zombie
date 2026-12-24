@@ -1,0 +1,201 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.DistrictTracker
+-- Decompile time: 7.75 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameState = ReplicatedStorage:WaitForChild("GameState")
+local DistrictScope = require(script.Parent.Parent:WaitForChild("DistrictScope"))
+local LiftFogRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("LiftFogRequest")
+local FogLiftRules = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("FogLiftRules"))
+local u46 = Color3.fromRGB(214, 70, 60)
+local u51 = Color3.fromRGB(70, 160, 255)
+local u56 = Color3.fromRGB(96, 220, 120)
+local u61 = Color3.fromRGB(150, 154, 166)
+local u66 = Color3.fromRGB(255, 208, 84)
+local v1 = {}
+
+local function short(a1) -- Line: 28; types: a1: string
+    return (string.gsub(a1, " ", "\n", 1))
+end
+
+function v1.Init(a1, a2)
+    -- Line: 32
+    -- upvalues: Players (val), u51 (val), u56 (val), u66 (val), u61 (val), u46 (val), DistrictScope (val)
+    -- upvalues: FogLiftRules (val), GameState (val), LiftFogRequest (val)
+    -- types: a2: userdata
+    local Colors = a1.Colors
+    local LocalPlayer = Players.LocalPlayer
+    local u22 = a1.MakePanel(a2, "DistrictTracker", UDim2.fromOffset(856, 60), UDim2.new(0.5, 0, 0, 8), Vector2.new(0.5, 0))
+
+    a1.MakeLabel(u22, "CITY LIBERATION", UDim2.fromOffset(128, 16), UDim2.fromOffset(6, 6), 11, true, Colors.Muted)
+
+    local u52 = a1.MakeLabel(u22, "0%", UDim2.fromOffset(128, 28), UDim2.fromOffset(6, 20), 26, true, Colors.Text)
+    local Frame_2 = Instance.new("Frame")
+    Frame_2.Name = "LiberationBar"
+    Frame_2.Size = UDim2.new(1, -12, 0, 4)
+    Frame_2.Position = UDim2.new(0, 6, 1, -8)
+    Frame_2.BackgroundColor3 = Color3.fromRGB(8, 10, 8)
+    Frame_2.BorderSizePixel = 0
+    Frame_2.Parent = u22
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Fill"
+    Frame.Size = UDim2.fromScale(0, 1)
+    Frame.BackgroundColor3 = u51
+    Frame.BorderSizePixel = 0
+    Frame.Parent = Frame_2
+    local u85 = {}
+    local u86 = {}
+
+    local function paintCell(a1)
+        -- Line: 58
+        -- upvalues: u86 (val), u56 (upval), u66 (upval), u61 (upval), u46 (upval), u51 (upval), DistrictScope (upval)
+        -- types: a1: table
+        local state = a1.state
+        local name = a1.name
+        local v1 = ("S%d "):format(a1.order)
+        local Attribute = state:GetAttribute("DisplayName") or state.Name
+        name.Text = v1 .. string.gsub(Attribute, " ", "\n", 1)
+        local v2 = state:GetAttribute("Status") == "Liberated"
+        local v3 = u86[state.Name] == true
+
+        if v2 then
+            a1.status.Text = "LIBERATED"
+            a1.status.TextColor3 = u56
+        elseif v3 then
+            a1.status.Text = "LIFT FOG  >"
+            a1.status.TextColor3 = u66
+        elseif state:GetAttribute("Revealed") ~= false then
+            a1.status.Text = ("INFESTED [%d LEFT]"):format((state:GetAttribute("Remaining")) or 0)
+            a1.status.TextColor3 = u46
+        else
+            a1.status.Text = ("UNEXPLORED [~%d]"):format((state:GetAttribute("Total")) or 0)
+            a1.status.TextColor3 = u61
+        end
+
+        v1 = false
+
+        if state:GetAttribute("Revealed") == false then
+            v1 = not v2
+        end
+
+        local v4 = if not v2 then if not v3 then if not v1 then u46 else u61 else u66 else u51
+        a1.stroke.Color = v4
+        v4 = if not v3 then 1 else 2
+        a1.stroke.Thickness = v4
+        a1.button.AutoButtonColor = v3
+        a1.button.Visible = not DistrictScope.OutOfScope(a1.order)
+    end
+
+    local function paintAll()
+        -- Line: 83
+        -- upvalues: u86 (val), FogLiftRules (upval), LocalPlayer (val), u85 (val), paintCell (val), u22 (val)
+        table.clear(u86)
+
+        for i, j in FogLiftRules.Candidates(LocalPlayer:GetAttribute("Mission")) do
+            u86[j.Name] = true
+        end
+
+        local v1 = 0
+
+        for k, n in u85 do
+            paintCell(n)
+
+            if n.button.Visible then
+                v1 = v1 + 1
+            end
+        end
+
+        u22.Size = UDim2.fromOffset(math.max(v1, 1) * 144 + 128 + 8, 60)
+    end
+
+    local function addCell(a1_2)
+        -- Line: 105
+        -- upvalues: u85 (val), a1 (val), u22 (val), Colors (val), u46 (upval), paintAll (val), u86 (val)
+        -- upvalues: LiftFogRequest (upval)
+        -- types: a1_2: userdata
+        local Attribute = a1_2:GetAttribute("Order") or #u85 + 1
+        local v1 = a1.MakeButton(u22, "", UDim2.fromOffset(138, 42), UDim2.fromOffset((Attribute - 1) * 144 + 134, 6), Colors.Panel)
+        v1.Name = a1_2.Name
+        local v2 = a1.MakeLabel(v1, (("S%d "):format(Attribute)) .. string.gsub(a1_2:GetAttribute("DisplayName") or a1_2.Name, " ", "\n", 1), UDim2.new(1, -8, 0, 22), UDim2.fromOffset(4, 1), 10, true, Colors.Text)
+        v2.TextWrapped = true
+        v2.LineHeight = 0.9
+
+        table.insert(
+            u85,
+            {
+                state = a1_2,
+                button = v1,
+                name = v2,
+                status = a1.MakeLabel(v1, "", UDim2.new(1, -8, 0, 16), UDim2.fromOffset(4, 23), 11, true, u46),
+                stroke = v1:FindFirstChildOfClass("UIStroke"),
+                order = Attribute,
+            }
+        )
+
+        a1_2.AttributeChanged:Connect(paintAll)
+
+        v1.Activated:Connect(function() -- Line: 118; upvalues: u86 (upval), a1_2 (val), LiftFogRequest (upval)
+            if u86[a1_2.Name] then
+                LiftFogRequest:FireServer(a1_2.Name)
+            end
+        end)
+
+        paintAll()
+    end
+
+    local function vis() -- Line: 126; upvalues: u22 (val), GameState (upval)
+        local v1 = false
+
+        if GameState:GetAttribute("DefenseMap") == nil then
+            v1 = GameState:GetAttribute("DefenseMode") ~= true
+        end
+
+        u22.Visible = v1
+    end
+
+    ;(GameState:GetAttributeChangedSignal("DefenseMap")):Connect(vis)
+    ;(GameState:GetAttributeChangedSignal("DefenseMode")):Connect(vis)
+
+    local v1 = false
+
+    if GameState:GetAttribute("DefenseMap") == nil then
+        v1 = GameState:GetAttribute("DefenseMode") ~= true
+    end
+
+    u22.Visible = v1
+    ;(GameState:GetAttributeChangedSignal("CityLiberation")):Connect(function()
+        -- Line: 98
+        -- upvalues: GameState (upval), u52 (val), u56 (upval), Colors (val), Frame (val)
+        local v1 = math.clamp(GameState:GetAttribute("CityLiberation") or 0, 0, 100)
+        u52.Text = ("%d%%"):format(v1)
+        u52.TextColor3 = if not (v1 >= 100) then Colors.Text else u56
+        Frame.Size = UDim2.fromScale(v1 / 100, 1)
+    end)
+
+    ;(GameState:GetAttributeChangedSignal("ScopeMaxOrder")):Connect(paintAll)
+    ;(LocalPlayer:GetAttributeChangedSignal("Mission")):Connect(paintAll)
+
+    local v2 = math.clamp(GameState:GetAttribute("CityLiberation") or 0, 0, 100)
+    u52.Text = ("%d%%"):format(v2)
+    u52.TextColor3 = if not (v2 >= 100) then Colors.Text else u56
+    Frame.Size = UDim2.fromScale(v2 / 100, 1)
+
+    task.spawn(function() -- Line: 134; upvalues: GameState (upval), addCell (val)
+        local Districts = GameState:WaitForChild("Districts")
+        Districts.ChildAdded:Connect(function(a1) -- Line: 136; upvalues: addCell (upval)
+            if a1:IsA("Configuration") then
+                addCell(a1)
+            end
+        end)
+
+        for i, j in Districts:GetChildren() do
+            if j:IsA("Configuration") then
+                addCell(j)
+            end
+        end
+    end)
+
+    return u22
+end
+
+return v1

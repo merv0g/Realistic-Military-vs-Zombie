@@ -1,0 +1,138 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.AirWingPanel.AAConfirm
+-- Decompile time: 3.33 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GamePause = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GamePause"))
+local v1 = {}
+
+local function button(a1, a2, a3, a4) -- Line: 10; types: a1: userdata, a2: string, a3: number, a4: userdata
+    local TextButton = Instance.new("TextButton")
+    local v1 = UDim2.fromOffset(150, 34)
+    local v2 = UDim2.new(0.5, a3, 1, -16)
+    local v3 = Vector2.new(0.5, 1)
+    TextButton.Size = v1
+    TextButton.Position = v2
+    TextButton.AnchorPoint = v3
+    TextButton.BackgroundColor3 = a4
+    TextButton.BorderSizePixel = 0
+    TextButton.AutoButtonColor = true
+    local GothamBlack = Enum.Font.GothamBlack
+    v3 = Color3.fromRGB(240, 240, 236)
+    TextButton.Font = GothamBlack
+    TextButton.TextSize = 14
+    TextButton.TextColor3 = v3
+    TextButton.Text = a2
+    TextButton.ZIndex = a1.ZIndex + 1
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 4)
+    UICorner.Parent = TextButton
+    TextButton.Parent = a1
+
+    return TextButton
+end
+
+function v1.Attach(a1)
+    -- Line: 22
+    -- upvalues: ReplicatedStorage (val), button (val), GamePause (val)
+    -- types: a1: userdata
+    local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+    local AirWingCommand = Remotes:WaitForChild("AirWingCommand")
+    local Frame = Instance.new("Frame")
+    local v1 = UDim2.fromOffset(380, 132)
+    local v2 = Vector2.new(0.5, 0.5)
+    local v3 = UDim2.fromScale(0.5, 0.42)
+    Frame.Name = "AAConfirm"
+    Frame.Size = v1
+    Frame.AnchorPoint = v2
+    Frame.Position = v3
+    Frame.BackgroundColor3 = (Color3.fromRGB(22, 24, 27))
+    Frame.BackgroundTransparency = 0.05
+    Frame.BorderSizePixel = 0
+    Frame.ZIndex = 60
+    Frame.Visible = false
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 6)
+    UICorner.Parent = Frame
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = (Color3.fromRGB(220, 70, 60))
+    UIStroke.Thickness = 2
+    UIStroke.Parent = Frame
+    local TextLabel_2 = Instance.new("TextLabel")
+    v2 = UDim2.new(1, -24, 0, 44)
+    v3 = UDim2.fromOffset(12, 10)
+    TextLabel_2.BackgroundTransparency = 1
+    TextLabel_2.Size = v2
+    TextLabel_2.Position = v3
+    TextLabel_2.ZIndex = 61
+    local GothamBlack = Enum.Font.GothamBlack
+    v3 = Color3.fromRGB(255, 96, 80)
+    TextLabel_2.Font = GothamBlack
+    TextLabel_2.TextSize = 18
+    TextLabel_2.TextColor3 = v3
+    TextLabel_2.TextWrapped = true
+    TextLabel_2.Text = "AA THREAT ACTIVE – LAUNCH ANYWAY?"
+    TextLabel_2.Parent = Frame
+    local TextLabel = Instance.new("TextLabel")
+    v2 = UDim2.new(1, -24, 0, 18)
+    v3 = UDim2.fromOffset(12, 50)
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Size = v2
+    TextLabel.Position = v3
+    TextLabel.ZIndex = 61
+    local GothamBold = Enum.Font.GothamBold
+    v3 = Color3.fromRGB(200, 204, 208)
+    TextLabel.Font = GothamBold
+    TextLabel.TextSize = 12
+    TextLabel.TextColor3 = v3
+    TextLabel.Parent = Frame
+    v1 = button(Frame, "CONFIRM", -82, Color3.fromRGB(150, 44, 38))
+    v2 = button(Frame, "CANCEL", 82, Color3.fromRGB(58, 62, 68))
+    Frame.Parent = a1
+    local u117 = nil
+    local u118 = 0
+
+    v1.Activated:Connect(function()
+        -- Line: 47
+        -- upvalues: u117 (ref), Frame (val), GamePause (upval), AirWingCommand (val)
+        local v1 = u117
+        u117 = nil
+        Frame.Visible = false
+
+        if v1 then
+            GamePause.Fire(AirWingCommand, "Launch", v1, "AAOK")
+        end
+    end)
+
+    v2.Activated:Connect(function() -- Line: 46; upvalues: u117 (ref), Frame (val)
+        u117 = nil
+        Frame.Visible = false
+    end)
+
+    task.spawn(function() -- Line: 53; upvalues: Remotes (val), u117 (ref), TextLabel (val), Frame (val), u118 (ref)
+        (Remotes:WaitForChild("AAConfirm")).OnClientEvent:Connect(function(a1)
+            -- Line: 55
+            -- upvalues: u117 (upval), TextLabel (upval), Frame (upval), u118 (upval)
+            if typeof(a1) ~= "number" then
+                return
+            end
+
+            u117 = a1
+            TextLabel.Text = ("Jet %d will fly into live enemy air defences and may be shot down."):format(a1)
+            Frame.Visible = true
+            u118 = u118 + 1
+            local u14 = u118
+
+            task.delay(
+                10,
+                function() -- Line: 62; upvalues: u118 (upval), u14 (val), u117 (upval), a1 (val), Frame (upval)
+                    if u118 == u14 and u117 == a1 then
+                        u117 = nil
+                        Frame.Visible = false
+                    end
+                end
+            )
+        end)
+    end)
+end
+
+return v1

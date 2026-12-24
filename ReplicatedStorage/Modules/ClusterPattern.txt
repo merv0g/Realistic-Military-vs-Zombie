@@ -1,0 +1,30 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.ClusterPattern
+-- Decompile time: 1.47 ms
+
+local u0 = {N = 8, SPLIT = 170, SPREAD = 1.5}
+
+function u0.Points(a1, a2) -- Line: 12; upvalues: u0 (val); types: a1: vector, a2: vector
+    local v1, v2, v3
+    local v4 = Random.new((math.floor(a1.X)))
+    local Y = a1.Y
+    local v5 = a1.Z * u0.SPREAD
+    local v6 = Vector3.new(math.sin(Y), 0, (math.cos(Y)))
+    local v7 = Vector3.new(v6.Z, 0, -v6.X)
+    local v8 = {}
+    local v9 = {}
+    local v10 = 0
+    local N = u0.N
+
+    for i = 1, N do
+        v1 = (-0.75 + (i - 0.5) * 1.5 / u0.N + v4:NextNumber(-0.08, 0.08)) * v5
+        v2 = math.sqrt((math.max(0.72 * v5 * v5 - v1 * v1, 4)))
+        v3 = a2 + v6 * v1
+        v8[i] = v3 + v7 * (v4:NextNumber(-1, 1) * v2)
+        v9[i] = v10
+        v10 = v10 + v4:NextNumber(0.05, 0.15)
+    end
+
+    return v8, v9
+end
+
+return u0

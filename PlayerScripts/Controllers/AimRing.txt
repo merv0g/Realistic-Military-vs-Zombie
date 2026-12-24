@@ -1,0 +1,57 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.AimRing
+-- Decompile time: 2.25 ms
+
+local UserInputService = game:GetService("UserInputService")
+return {
+    Part = function(a1) -- Line: 8
+        local Part = Instance.new("Part")
+
+        if a1 then
+            Part.Shape = a1
+        end
+
+        Part.Material = Enum.Material.SmoothPlastic
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.Transparency = 1
+        local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+        Part.Parent = ClientFX
+
+        return Part
+    end,
+    Draw = function(a1, a2, a3, a4, a5, a6)
+        -- Line: 17
+        -- types: a1: table, a2: vector, a3: number, a4: number, a5: userdata, a6: boolean
+        local fromMatrix, v1, v2, v3, v4
+        local v5 = #a1
+        local v6 = 6.283185307179586 * a3 / v5 * 0.72
+        local v7 = nil
+        local v8 = nil
+        local v9, v10, v11, v12 = a4, a3, a2, a6
+
+        for i, j in a1, v7, v8 do
+            v1 = i / v5 * 2 * 3.141592653589793
+            v2 = Vector3.new(math.cos(v1), 0, (math.sin(v1)))
+            j.Size = Vector3.new(v6, 0.3, v9)
+            fromMatrix = CFrame.fromMatrix
+            v3 = v11 + v2 * v10
+            v4 = Vector3.new(-v2.Z, 0, v2.X)
+            j.CFrame = fromMatrix(v3, v4, (Vector3.new(0, 1, 0)))
+            j.Color = v13
+            j.Transparency = if not v12 then 1 else 0.15
+        end
+    end,
+    Ground = function() -- Line: 29; upvalues: UserInputService (val)
+        local MouseLocation = UserInputService:GetMouseLocation()
+        local v1 = workspace.CurrentCamera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y)
+
+        if -0.01 <= v1.Direction.Y then
+            return nil
+        end
+
+        return v1.Origin + v1.Direction * (-v1.Origin.Y / v1.Direction.Y)
+    end,
+}

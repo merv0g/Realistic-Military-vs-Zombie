@@ -1,0 +1,110 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.PilotGuard
+-- Decompile time: 3.44 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local u15 = {}
+local u16 = {}
+local u17 = false
+
+local function isActive(a1) -- Line: 23; types: a1: table
+    local success, err = pcall(a1.active)
+    return success and err == true
+end
+
+function u15.ExitAll(a1) -- Line: 29; upvalues: u16 (val), ReplicatedStorage (val); types: a1: string
+    local err, err_2, err_3, success, success_2, success_3, v1
+    local v2 = false
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in u16, v3, v4 do
+        success, err = pcall(j.active)
+
+        if success and err == true then
+            v2 = true
+            success_2, err_2 = pcall(j.exit)
+
+            print(("[PilotGuard] %s: forced exit of %s%s"):format(v1, j.name, if not success_2 then " (exit error: " .. (tostring(err_2)) .. ")" else ""))
+        end
+
+        if j.gui and j.gui.Enabled then
+            success_3, err_3 = pcall(j.active)
+
+            if not success_3 or not (err_3 == true) then
+                j.gui.Enabled = false
+            end
+        end
+    end
+
+    if v2 then
+        local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+        local UnpossessUnitRequest = Remotes and Remotes:FindFirstChild("UnpossessUnitRequest")
+
+        if UnpossessUnitRequest and UnpossessUnitRequest:IsA("RemoteEvent") then
+            UnpossessUnitRequest:FireServer()
+        end
+    end
+end
+
+local function sweep() -- Line: 50; upvalues: u16 (val)
+    local err, gui, success
+    local v1 = nil
+    local v2 = nil
+
+    for i, j in u16, v1, v2 do
+        gui = j.gui
+
+        if gui and gui.Enabled then
+            success, err = pcall(j.active)
+
+            if not success or not (err == true) then
+                gui.Enabled = false
+                print(("[PilotGuard] %s HUD was on without a pilot - switched off"):format(j.name))
+            end
+        end
+    end
+end
+
+local function start() -- Line: 60; upvalues: u17 (ref), Players (val), u15 (val), RunService (val), sweep (val)
+    if u17 then
+        return
+    end
+
+    u17 = true
+    local LocalPlayer = Players.LocalPlayer
+    local Attribute = LocalPlayer:GetAttribute("HubState")
+
+    ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(function()
+        -- Line: 67
+        -- upvalues: LocalPlayer (val), Attribute (ref), u15 (upval)
+        local Attribute_2 = LocalPlayer:GetAttribute("HubState")
+
+        if Attribute == "Deployed" and Attribute_2 ~= "Deployed" then
+            u15.ExitAll("mission teardown (HubState " .. (tostring(Attribute_2)) .. ")")
+
+            pcall(function() -- Line: 71; upvalues: Attribute_2 (val)
+                require(script.Parent:WaitForChild("MissionSweep")).Run("HubState " .. tostring(Attribute_2))
+            end)
+        end
+
+        Attribute = Attribute_2
+    end)
+
+    RunService:BindToRenderStep("PilotGuard", Enum.RenderPriority.Last.Value, sweep)
+end
+
+function u15.Own(a1, a2, a3, a4)
+    -- Line: 78
+    -- upvalues: u16 (val), start (val)
+    -- types: a1: string, a2: userdata?, a3: function, a4: function
+    table.insert(
+        u16,
+        {name = a1, gui = a2, active = a3, exit = a4}
+    )
+
+    start()
+end
+
+return u15
