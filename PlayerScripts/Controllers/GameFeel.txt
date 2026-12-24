@@ -1,0 +1,133 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GameFeel
+-- Decompile time: 4.62 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local u10 = {}
+local u11 = 0
+local u12 = 0
+local u13 = 0
+local u14 = 1
+local u17 = math.random() * 1000
+local u18 = nil
+local u19 = nil
+local u20 = nil
+local u21 = 0
+local u22 = nil
+
+local function enabled() -- Line: 31; upvalues: Players (val)
+    return Players.LocalPlayer:GetAttribute("CameraShake") ~= "OFF"
+end
+
+local function modeScale() -- Line: 35; upvalues: u22 (ref)
+    if u22 == nil then
+        local CameraController = script.Parent:FindFirstChild("CameraController")
+        local success, err = pcall(require, CameraController)
+        u22 = if not success then false else err
+    end
+
+    if (if not u22 then "RTS" else if not u22.GetState then "RTS" else u22.GetState()) == "RTS" then
+        return 0.55
+    end
+
+    return 1
+end
+
+local function n(a1) -- Line: 45; upvalues: u17 (val), u12 (ref); types: a1: number
+    return (math.clamp(math.noise(u17 + a1 * 31.7, u12 * 15) * 2, -1, 1))
+end
+
+function u10.Trauma(a1) -- Line: 88; upvalues: u11 (ref); types: a1: number
+    u11 = math.clamp(u11 + a1, 0, 1)
+end
+
+function u10.Kick(a1) -- Line: 92; upvalues: u10 (val); types: a1: number
+    if typeof(a1) == "number" and a1 > 0 then
+        u10.Trauma(a1 * 0.8)
+    end
+end
+
+function u10.Punch(a1) -- Line: 98; upvalues: u13 (ref); types: a1: number
+    local v1 = math.abs(a1)
+
+    if math.abs(u13) < v1 then
+        u13 = math.clamp(a1, -8, 8)
+    end
+end
+
+function u10.SetEnabled(a1) -- Line: 104; upvalues: Players (val); types: a1: boolean
+    Players.LocalPlayer:SetAttribute("CameraShake", if not a1 then "OFF" else "ON")
+end
+
+function u10.SetScale(a1) -- Line: 108; upvalues: u14 (ref), u10 (val); types: a1: number
+    u14 = math.clamp(a1, 0, 1.5)
+    u10.SetEnabled(a1 > 0)
+end
+
+function u10.IsEnabled() -- Line: 110; upvalues: Players (val)
+    return Players.LocalPlayer:GetAttribute("CameraShake") ~= "OFF"
+end
+
+RunService:BindToRenderStep(
+    "GameFeelShake",
+    Enum.RenderPriority.Camera.Value + 3,
+    function(a1)
+        -- Line: 49
+        -- upvalues: u18 (ref), u19 (ref), u20 (ref), u21 (ref), u11 (ref), u13 (ref), u12 (ref), modeScale (val)
+        -- upvalues: u14 (ref), Players (val), u17 (val)
+        -- types: a1: number
+        local CurrentCamera = workspace.CurrentCamera
+
+        if not CurrentCamera then
+            return
+        end
+
+        if u18 and u19 and CurrentCamera.CFrame == u18 then
+            CurrentCamera.CFrame = u19
+        end
+
+        if u20 and CurrentCamera.FieldOfView == u20 then
+            CurrentCamera.FieldOfView = CurrentCamera.FieldOfView - u21
+        end
+
+        u18 = nil
+        u19 = nil
+        u20 = nil
+
+        if u11 <= 0 and u13 == 0 then
+            return
+        end
+
+        u12 = u12 + a1
+
+        if u11 > 0 then
+            local v1 = u11 * u11 * modeScale() * u14
+            u11 = math.max(0, u11 - a1 * 1.5)
+
+            if Players.LocalPlayer:GetAttribute("CameraShake") ~= "OFF" then
+                local CFrame_2 = CurrentCamera.CFrame
+                CurrentCamera.CFrame = CFrame_2
+                    * CFrame.new((Vector3.new(math.clamp(math.noise(u17 + 126.8, u12 * 15) * 2, -1, 1), math.clamp(math.noise(u17 + 158.5, u12 * 15) * 2, -1, 1), (math.clamp(math.noise(u17 + 190.2, u12 * 15) * 2, -1, 1)) * 0.5)) * 0.8 * v1)
+                    * CFrame.Angles(math.clamp(math.noise(u17 + 31.7, u12 * 15) * 2, -1, 1) * 0.05235987755982989 * v1, math.clamp(math.noise(u17 + 63.4, u12 * 15) * 2, -1, 1) * 0.05235987755982989 * v1, math.clamp(math.noise(u17 + 95.1, u12 * 15) * 2, -1, 1) * 0.05235987755982989 * 0.5 * v1)
+                u18 = CurrentCamera.CFrame
+                u19 = CFrame_2
+            end
+        end
+
+        if u13 ~= 0 then
+            u21 = u13
+            u13 = u13 * math.exp(a1 * -9)
+
+            if (math.abs(u13)) < 0.05 then
+                u13 = 0
+            end
+
+            if Players.LocalPlayer:GetAttribute("CameraShake") ~= "OFF" then
+                CurrentCamera.FieldOfView = CurrentCamera.FieldOfView + u21
+                u20 = CurrentCamera.FieldOfView
+            end
+        end
+    end
+)
+
+return u10

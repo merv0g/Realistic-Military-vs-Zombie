@@ -1,0 +1,234 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.DustoffPanel
+-- Decompile time: 8.77 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Modules_2 = ReplicatedStorage:WaitForChild("Modules")
+local LZRules = require(Modules_2:WaitForChild("LZRules"))
+local MedicConfig = require((Modules_2:WaitForChild("GameConfig")):WaitForChild("MedicConfig"))
+local u61 = Color3.fromRGB(90, 225, 120)
+local u66 = Color3.fromRGB(125, 130, 125)
+
+return {
+    Init = function(a1, a2)
+        -- Line: 19
+        -- upvalues: Players (val), ReplicatedStorage (val), HttpService (val), MedicConfig (val), GamePause (val)
+        -- upvalues: u61 (val), LZRules (val), RunService (val), u66 (val)
+        -- types: a2: userdata
+        task.spawn(function()
+            -- Line: 20
+            -- upvalues: a2 (val), Players (upval), ReplicatedStorage (upval), a1 (val), HttpService (upval)
+            -- upvalues: MedicConfig (upval), GamePause (upval), u61 (upval), LZRules (upval), RunService (upval)
+            -- upvalues: u66 (upval)
+            local RecruitDock = a2:WaitForChild("RecruitDock")
+            local Parent = script.Parent.Parent
+            local LZTargeting = require(Parent:WaitForChild("LZTargeting"))
+            local SoundController = require(Parent:WaitForChild("SoundController"))
+            local LocalPlayer = Players.LocalPlayer
+            local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+            local DustoffRequest = Remotes:WaitForChild("DustoffRequest")
+            local AirDropStatus = Remotes:WaitForChild("AirDropStatus")
+            local Colors = a1.Colors
+
+            local function owned() -- Line: 30; upvalues: HttpService (upval), LocalPlayer (val), MedicConfig (upval)
+                local success, err = pcall(function() -- Line: 31; upvalues: HttpService (upval), LocalPlayer (upval)
+                    return HttpService:JSONDecode((LocalPlayer:GetAttribute("Hangar")))
+                end)
+
+                if success and type(err) == "table" then
+                    return tonumber(err[MedicConfig.Dustoff.Item]) or 0
+                end
+
+                return 0
+            end
+
+            local function left() -- Line: 34; upvalues: LocalPlayer (val), GamePause (upval)
+                return (LocalPlayer:GetAttribute("DustoffReadyAt") or 0) - GamePause.ServerNow()
+            end
+
+            local function teams() -- Line: 35; upvalues: LocalPlayer (val), HttpService (upval), MedicConfig (upval)
+                local Attribute = LocalPlayer:GetAttribute("DustoffReserve")
+
+                if not Attribute then
+                    local success, err = pcall(function()
+                        -- Line: 31
+                        -- upvalues: HttpService (upval), LocalPlayer (upval)
+                        return HttpService:JSONDecode((LocalPlayer:GetAttribute("Hangar")))
+                    end)
+                    Attribute = math.min(success and type(err) == "table" and tonumber(err[MedicConfig.Dustoff.Item]) or 0, MedicConfig.Item.Max or 5)
+                end
+
+                return Attribute
+            end
+
+            local u55 = a1.MakeButton(nil, "", UDim2.fromOffset(156, 66), UDim2.new(), Color3.fromRGB(20, 28, 22))
+            u55.Name = "DustoffCall"
+            u55.LayoutOrder = 110
+            u55.Visible = false
+            local UIStroke = u55:FindFirstChildOfClass("UIStroke")
+            UIStroke.Color = u61
+            UIStroke.Thickness = 2
+
+            a1.MakeLabel(u55, "MEDIC CALL-IN", UDim2.new(1, -12, 0, 18), UDim2.fromOffset(6, 4), 11, true, u61)
+
+            local v1 = a1.MakeLabel(u55, "HH-60M DUSTOFF", UDim2.new(1, -12, 0, 22), UDim2.fromOffset(6, 20), 14, true)
+            v1.TextScaled = true
+            local u118 = a1.MakeLabel(u55, "", UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 42), 12, true, Colors.Cash)
+            u118.TextScaled = true
+            u55.Parent = RecruitDock
+            local u120 = 0
+
+            local function say(a1, a2, a3)
+                -- Line: 46
+                -- upvalues: u118 (val), Colors (val), u120 (ref)
+                -- types: a1: string, a2: boolean, a3: boolean?
+                local Good = if not a2 then Colors.Bad else Colors.Good
+                u118.Text = a1
+                u118.TextColor3 = Good
+                u120 = if not a3 then os.clock() + 2.5 else (1 / 0)
+            end
+
+            u55.Activated:Connect(function()
+                -- Line: 50
+                -- upvalues: LocalPlayer (val), HttpService (upval), MedicConfig (upval), say (val), GamePause (upval)
+                -- upvalues: LZTargeting (val), u118 (val), Colors (val), u120 (ref), DustoffRequest (val), u61 (upval)
+                -- upvalues: LZRules (upval)
+                local Attribute = LocalPlayer:GetAttribute("DustoffReserve")
+
+                if not Attribute then
+                    local success, err = pcall(function()
+                        -- Line: 31
+                        -- upvalues: HttpService (upval), LocalPlayer (upval)
+                        return HttpService:JSONDecode((LocalPlayer:GetAttribute("Hangar")))
+                    end)
+                    Attribute = math.min(success and type(err) == "table" and tonumber(err[MedicConfig.Dustoff.Item]) or 0, MedicConfig.Item.Max or 5)
+                end
+
+                if Attribute <= 0 then
+                    return say("NO MEDIC TEAMS", false)
+                end
+
+                if 0 < (LocalPlayer:GetAttribute("DustoffReadyAt") or 0) - GamePause.ServerNow() then
+                    return say(("READY IN %ds"):format((math.ceil((LocalPlayer:GetAttribute("DustoffReadyAt") or 0) - (GamePause.ServerNow())))), false)
+                end
+
+                if LZTargeting.GetMode() then
+                    LZTargeting.Cancel()
+                end
+
+                local Good = Colors.Good
+                u118.Text = "MEDIC LZ  (RMB = CANCEL)"
+                u118.TextColor3 = Good
+                u120 = (1 / 0)
+                local Begin = LZTargeting.Begin
+                local v1 = {
+                    mode = "Dustoff",
+                    label = "MEDIC LZ",
+                    diameter = 24,
+                    color = u61,
+                    validate = LZRules.Validate,
+                }
+
+                Begin(
+                    function(a1)
+                        -- Line: 55
+                        -- upvalues: u120 (upval), GamePause (upval), DustoffRequest (upval)
+                        -- types: a1: vector
+                        u120 = 0
+                        GamePause.Fire(DustoffRequest, a1)
+                    end,
+                    v1
+                )
+            end)
+
+            AirDropStatus.OnClientEvent:Connect(function(a1, a2, a3)
+                -- Line: 60
+                -- upvalues: u118 (val), Colors (val), u120 (ref), SoundController (val)
+                if a3 == "Dustoff" and typeof(a2) == "string" then
+                    local Good = if not (a1 == true) then Colors.Bad else Colors.Good
+                    u118.Text = a2
+                    u118.TextColor3 = Good
+                    u120 = os.clock() + 2.5
+
+                    if a1 == true then
+                        SoundController.PlayUI("RadioConfirm")
+                    end
+                end
+            end)
+
+            local u132 = 0
+            RunService.Heartbeat:Connect(function(a1)
+                -- Line: 67
+                -- upvalues: u132 (ref), u120 (ref), LZTargeting (val), u55 (val), HttpService (upval)
+                -- upvalues: LocalPlayer (val), MedicConfig (upval), GamePause (upval), UIStroke (val), u61 (upval)
+                -- upvalues: u66 (upval), u118 (val), Colors (val)
+                local v1
+                u132 = u132 + a1
+
+                if u132 < 0.2 then
+                    return
+                end
+
+                u132 = 0
+
+                if u120 == (1 / 0) and LZTargeting.GetMode() ~= "Dustoff" then
+                    u120 = 0
+                end
+
+                local v2 = os.clock() < u120
+                local success, err = pcall(function() -- Line: 31; upvalues: HttpService (upval), LocalPlayer (upval)
+                    return HttpService:JSONDecode((LocalPlayer:GetAttribute("Hangar")))
+                end)
+
+                if not ((success
+                        and type(err) == "table"
+                            and tonumber(err[MedicConfig.Dustoff.Item])
+                        or 0)
+                        > 0)
+                    or LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+                    v1 = v2
+                else
+                    v1 = true
+
+                    if LocalPlayer:GetAttribute("Mission") == "Replay" then
+                        v1 = v2
+                    end
+                end
+
+                u55.Visible = v1
+
+                if v2 then
+                    return
+                end
+
+                local v3 = (LocalPlayer:GetAttribute("DustoffReadyAt") or 0) - GamePause.ServerNow()
+                local Attribute = LocalPlayer:GetAttribute("DustoffReserve")
+
+                if not Attribute then
+                    local success_2, err_2 = pcall(function()
+                        -- Line: 31
+                        -- upvalues: HttpService (upval), LocalPlayer (upval)
+                        return HttpService:JSONDecode((LocalPlayer:GetAttribute("Hangar")))
+                    end)
+                    Attribute = math.min(success_2 and type(err_2) == "table" and tonumber(err_2[MedicConfig.Dustoff.Item]) or 0, MedicConfig.Item.Max or 5)
+                end
+
+                local v4 = if not (Attribute > 0) then u66 else u61
+                local v5 = Attribute > 0
+                UIStroke.Color = v4
+                u55.AutoButtonColor = v5
+                u118.TextColor3 = if not (Attribute > 0) then u66 else Colors.Cash
+                u118.Text = if Attribute <= 0 then
+                    "NO MEDIC TEAMS"
+                else
+                    if not (v3 > 0) then
+                        ("%d TEAM%s IN RESERVE"):format(Attribute, if Attribute ~= 1 then "S" else "")
+                    else
+                        ("%d IN RESERVE  -  %ds"):format(Attribute, (math.ceil(v3)))
+            end)
+        end)
+    end,
+}

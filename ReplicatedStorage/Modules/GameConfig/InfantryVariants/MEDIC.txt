@@ -1,0 +1,31 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.InfantryVariants.MEDIC
+-- Decompile time: 0.41 ms
+
+return {
+    Name = "COMBAT MEDICS",
+    Node = "ARMY_MEDEVAC",
+    Doctrine = "Medic",
+    Delivery = {"Dustoff"},
+    Camo = {
+        Pattern = "Blotch",
+        Base = Color3.fromRGB(176, 172, 136),
+        Legs = Color3.fromRGB(162, 158, 124),
+        Gear = Color3.fromRGB(132, 130, 100),
+        Helmet = Color3.fromRGB(146, 144, 112),
+        Spots = {
+            Color3.fromRGB(160, 158, 122),
+            Color3.fromRGB(188, 184, 150),
+            (Color3.fromRGB(150, 150, 114)),
+        },
+    },
+    Roles = {
+        {
+            Id = "MD",
+            Name = "Combat Medic",
+            Weapon = "M4A1 + aid bag",
+            Template = "Rifleman",
+            Count = 3,
+            Dmg = 0.85,
+        },
+    },
+}

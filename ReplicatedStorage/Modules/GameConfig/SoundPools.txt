@@ -1,0 +1,371 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.SoundPools
+-- Decompile time: 8.38 ms
+
+local u0 = {
+    Order = {
+        "Mission",
+        "Hub",
+        "Victory",
+        "FirstMission",
+        "Electronic",
+        "Techno",
+        "Loading",
+        "IntroCine",
+        "Delta",
+        "Defeat",
+        "Ambient",
+    },
+    Pools = {
+        Mission = {
+            Label = "MISSION POOL",
+            Template = "TacticalTheme",
+            Volume = 0.32,
+            Tracks = {
+                {"9045942872", "Secret Warrior - Alternative Mix"},
+                {"9041879299", "Territory Conquest Alternate 2"},
+                {"9045716190", "Action Percussion"},
+                {"9045723676", "Imminent Attack"},
+                {"9039274743", "Core Of The Dead No Rises"},
+                {"1841090240", "By Force Of Arms"},
+                {"1836874316", "Assault"},
+                {"9042562318", "Waiting Virus"},
+                {"9042560019", "Independant Fight"},
+                {"74278616618294", "Under Pressure"},
+                {"1837850243", "Military Metal (B)"},
+                {"125965970199953", "Relentless Pressure"},
+                {"139052456981928", "Android Riot"},
+            },
+        },
+        Hub = {
+            Label = "WAR ROOM",
+            Template = "HubTheme",
+            Volume = 0.2,
+            Tracks = {{"1843580014", "Special Forces"}},
+        },
+        Victory = {
+            Label = "VICTORY",
+            Template = "VictoryTheme",
+            Volume = 0.3,
+            Tracks = {{"1835323453", "March of Justice 30A"}},
+        },
+        FirstMission = {
+            Label = "FIRST MISSION",
+            Template = "FirstMissionTheme",
+            Volume = 0.32,
+            Tracks = {{"1837850243", "Military Metal (B)"}},
+        },
+        Electronic = {
+            Label = "ELECTRONIC POOL",
+            Template = "ElectronicTheme",
+            Volume = 0.32,
+            Tracks = {{"9042018046", "Bet On Yourself"}, {"9042020100", "Powerful Engine"}},
+        },
+        Techno = {
+            Label = "TECHNO (liked)",
+            Template = "TechnoTheme",
+            Volume = 0.32,
+            Tracks = {
+                {"89041955258939", "DARK VALVE Hard Techno"},
+                {"99012700088043", "BASS PANIC Hard Techno"},
+                {"96098552379356", "Industrial Techno: Acid Wasteland"},
+                {"136969282109646", "STEEL OVER FLESH"},
+                {"110877450097731", "RAVE ENGINE Industrial Hard Techno"},
+            },
+        },
+        Loading = {
+            Label = "LOADING SCREEN",
+            Template = "LoadingTheme",
+            Volume = 0.32,
+            Tracks = {{"1842923627", "Stealth Raid"}, {"1837850243", "Military Metal (B)"}},
+        },
+        IntroCine = {
+            Label = "INTRO CINEMATIC",
+            Template = "IntroTheme",
+            Volume = 0.47,
+            Tracks = {
+                {"1845092181", "Meltdown"},
+                {"1842948977", "Radioactive"},
+                {"9040414108", "Marching Out D"},
+                {"9045195270", "City Scorcher"},
+            },
+        },
+        Defeat = {
+            Label = "DEFEAT",
+            Template = "DefeatTheme",
+            Volume = 0.3,
+            Tracks = {{"1840748423", "Cries Of Despair (B)"}, {"9044748817", "Dignity (i)"}},
+        },
+        Ambient = {
+            Label = "AMBIENT (before HQ)",
+            Template = "AmbientTheme",
+            Volume = 0.22,
+            Tracks = {
+                {"1845013622", "Suspicious Thoughts (40%)"},
+                {"1839260411", "Fear"},
+                {"1846491692", "Dronestabs"},
+            },
+        },
+        Delta = {
+            Label = "DELTA (reserved)",
+            Template = "DeltaTheme",
+            Volume = 0.32,
+            Tracks = {{"129118782171783", "Buried Instincts Alternate 2"}},
+        },
+    },
+    Scenes = {
+        WarRoom = "Hub",
+        Debrief = "Hub",
+        Victory = "Victory",
+        FirstMission = "FirstMission",
+        Mission = "Mission",
+    },
+    CandidateOrder = {
+        "ElecRound",
+        "ElecSynth",
+        "ElecTechno",
+        "Rifle",
+        "Combat",
+        "Tension",
+        "Hub",
+        "Victory",
+        "Defeat",
+        "Intro",
+    },
+    Candidates = {
+        ElecRound = {
+            Label = "CAND: ELECTRONIC - ROUND 2",
+            Size = 8,
+            Volume = 0.32,
+            Tracks = {
+                {"121288157991010", "DARK HORIZON Hard Techno (258s)"},
+                {"87716844148917", "DARK RATION Hard Techno (263s)"},
+                {"73130256157175", "DARK RIDGE Hard Techno (247s)"},
+                {"140420168611046", "Industrial Heartbeat Dark Techno (303s)"},
+                {"125550937962545", "BRUTAL OUTPUT (239s)"},
+                {"125965970199953", "RELENTLESS PRESSURE (210s)"},
+                {"100379347029234", "NO MERCY PROTOCOL (198s)"},
+                {"124199457262630", "BLACKOUT PRESSURE (264s)"},
+            },
+        },
+        ElecSynth = {
+            Label = "CAND: ELECTRONIC - SYNTH",
+            Size = 8,
+            Volume = 0.32,
+            Tracks = {
+                {"9038252619", "Metal Sci-Fi Universe (APM, 154s)"},
+                {"9038253134", "Cyborg Metal Flesh (APM, 159s)"},
+                {"133622391043741", "Cyberpunk Synthwave 1 (209s)"},
+                {"139052456981928", "Android Riot (134s)"},
+                {"118038510431692", "Midnight Arcade (237s)"},
+                {"132880993434649", "NO MERCY OSCILLATOR (265s)"},
+                {"95432396896259", "SURVIVING (188s)"},
+            },
+        },
+        ElecTechno = {
+            Label = "CAND: ELECTRONIC - TECHNO",
+            Size = 8,
+            Volume = 0.32,
+            Tracks = {
+                {"89041955258939", "DARK VALVE Hard Techno (243s)"},
+                {"135249159607746", "DARK MATTER Hard Techno (250s)"},
+                {"99012700088043", "BASS PANIC Hard Techno (258s)"},
+                {"96177547780604", "Industrial Hammer (154s)"},
+                {"122611393340483", "REDLINE INDUSTRY (198s)"},
+                {"110877450097731", "RAVE ENGINE Industrial Hard Techno (189s)"},
+                {"96098552379356", "Industrial Techno: Acid Wasteland (194s)"},
+                {"136969282109646", "STEEL OVER FLESH (210s)"},
+            },
+        },
+        Combat = {
+            Label = "CAND: COMBAT",
+            Size = 8,
+            Volume = 0.32,
+            Tracks = {
+                {"9042642774", "Escape the Fate Alternate 2"},
+                {"9044583946", "Arch Enemies (Perc)"},
+                {"9045719040", "Impending Doom"},
+                {"9042642618", "Collapses Alternate 2"},
+                {"9042642782", "Alien Nation Alternate 2"},
+                {"9042641625", "Nemesis Rises Alternate 2"},
+                {"9039269632", "Core Of The Dead"},
+                {"9040004841", "Outbreak"},
+                {"1848108633", "Tactics"},
+                {"121301168725119", "Champions Unleashed"},
+                {"1848202063", "Empire Of Ruin C"},
+                {"9047002967", "Walk It Off (d)"},
+                {"1843501853", "Beast Rider - Percussion Stem"},
+                {"9042641320", "Escape the Fate"},
+                {"1846428263", "Power Of Destruction C"},
+                {"1842398051", "Blood Rush (a)"},
+            },
+        },
+        Tension = {
+            Label = "CAND: TENSION",
+            Size = 8,
+            Volume = 0.32,
+            Tracks = {
+                {"1847044986", "Dark Future C"},
+                {"1839260411", "Fear"},
+                {"1846491692", "Dronestabs"},
+                {"1839847752", "Against Time"},
+                {"1840309106", "March Of The Dead"},
+                {"1847386562", "Dramaturgy"},
+                {"1837040224", "Deep Mystery"},
+                {"1845013622", "Suspicious Thoughts (40%)"},
+                {"1839260486", "Fear (2)"},
+                {"1840899028", "Tribal Warning (B)"},
+                {"1847429934", "Win Or Die B"},
+                {"1836331690", "Conflict"},
+            },
+        },
+        Hub = {
+            Label = "CAND: HUB / CARRIER",
+            Size = 8,
+            Volume = 0.2,
+            Tracks = {
+                {"1839793532", "Last Dynasty"},
+                {"1840865689", "Into The Arena (B)"},
+                {"1840897746", "Engines Of War (A) Steam 1"},
+                {"1840896399", "The Contest (A)"},
+                {"1848107900", "Fight For A Tomorrow C"},
+                {"1844631856", "Final Frontier"},
+                {"1846082920", "New Team Spirit A"},
+                {"1840513012", "Classic Action (A)"},
+                {"1840896405", "The Contest (B)"},
+                {"1840866456", "The Might Of Rome (B)"},
+                {"1839736658", "Epic Rider"},
+                {"1848180217", "Seven Serpents D"},
+            },
+        },
+        Victory = {
+            Label = "CAND: VICTORY",
+            Size = 8,
+            Volume = 0.3,
+            Tracks = {
+                {"1837864891", "Hard Victory (Mus)"},
+                {"1842291712", "Award for Achievement (a)"},
+                {"1840822006", "Baptism Of Brass (C)"},
+                {"1837807655", "Mythos Templar"},
+                {"1839773342", "Big Ceremony"},
+                {"1846800656", "Flight Of The Corsairs"},
+                {"1840146029", "Match Point (A)"},
+                {"1839893807", "Winner (a)"},
+                {"1842304996", "Action Event"},
+                {"1844631856", "Final Frontier (V)"},
+            },
+        },
+        Defeat = {
+            Label = "CAND: DEFEAT",
+            Size = 6,
+            Volume = 0.3,
+            Tracks = {
+                {"1840748423", "Cries Of Despair (B)"},
+                {"9044748817", "Dignity (i)"},
+                {"1840681331", "Another Life (B)"},
+                {"1840306179", "Hallowed Ground - 60"},
+                {"1840488236", "Monks (F)"},
+                {"1840529649", "Alpha To Omega (C)"},
+                {"1836763913", "Final Quest"},
+                {"1837040224", "Deep Mystery (D)"},
+            },
+        },
+        Rifle = {
+            Label = "CAND: RIFLE SFX",
+            Size = 11,
+            Volume = 0.7,
+            Burst = true,
+            Tracks = {
+                {"113879008765178", "CURRENT in-game rifle (reference)"},
+                {"113459455743841", "M4A1 ReSound Fire 1 (axrilen, free use)"},
+                {"74568827926653", "AR-15 fire new (GeneralPurpose3)"},
+                {"134975275558568", "Rifle 5.56x45 Single Shot (CBE_Simon)"},
+                {"5174150739", "HK417 Fire 2 (thienbao2109)"},
+                {"87471944905070", "weapfire (coolguyVicaso)"},
+                {"121870669255127", "AKM-3 (adangames337)"},
+                {"73952304342434", "Medium Distance 1 (16th Infantry Regt)"},
+                {"113912554344368", "Close Distance 3 (16th Infantry Regt)"},
+                {"9113184840", "M4A1 burst - Pro Sound Effects (licensed)"},
+                {"9114727430", "AK-47 single - Pro Sound Effects (licensed)"},
+                {"9114729252", "Mini Uzi single - Pro Sound Effects (licensed)"},
+                {"70799800165309", "M76 Outdoor Medium"},
+                {"124225190143843", "Rifle 5.56x45 Single Shot 2 (CBE_Simon)"},
+            },
+        },
+        Intro = {
+            Label = "CAND: INTRO / CINEMATIC",
+            Size = 8,
+            Volume = 0.32,
+            Tracks = {
+                {"9042642618", "Collapses Alternate 2 (I)"},
+                {"1847044986", "Dark Future C (I)"},
+                {"1839260411", "Fear (I)"},
+                {"9045719040", "Impending Doom (I)"},
+                {"9040004841", "Outbreak (I)"},
+                {"1840309106", "March Of The Dead (I)"},
+                {"1847386562", "Dramaturgy (I)"},
+                {"1842304996", "Action Event (I)"},
+                {"9042641625", "Nemesis Rises Alternate 2 (I)"},
+                {"1848180217", "Seven Serpents D (I)"},
+            },
+        },
+    },
+}
+local u489 = {}
+
+for i, j in u0.Pools do
+    u489[j.Template] = j
+end
+
+function u0.Ids(a1) -- Line: 112; upvalues: u489 (val); types: a1: string
+    local v1 = u489[a1]
+
+    if not v1 then
+        return nil
+    end
+
+    local v2 = {}
+
+    for i, j in v1.Tracks do
+        table.insert(v2, j[1])
+    end
+
+    return v2
+end
+
+function u0.Volume(a1) -- Line: 119; upvalues: u489 (val); types: a1: string
+    local v1 = u489[a1]
+    return v1 and v1.Volume
+end
+
+function u0.PoolOf(a1) -- Line: 123; upvalues: u489 (val); types: a1: string
+    return u489[a1]
+end
+
+function u0.NameOf(a1) -- Line: 124; upvalues: u0 (val); types: a1: string
+    local v1 = nil
+    local v2 = nil
+    local v3 = a1
+
+    for i, j in u0.Pools, v1, v2 do
+        for k, n in j.Tracks do
+            if n[1] == v3 then
+                return n[2]
+            end
+        end
+    end
+
+    v1 = nil
+    v2 = nil
+
+    for m, i5 in u0.Candidates, v1, v2 do
+        for i6, i7 in i5.Tracks do
+            if i7[1] == v3 then
+                return i7[2]
+            end
+        end
+    end
+
+    return nil
+end
+
+return u0

@@ -1,0 +1,44 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.MedicConfig
+-- Decompile time: 0.33 ms
+
+return {
+    Variant = "MEDIC",
+    Node = "ARMY_MEDEVAC",
+    Heal = {Rate = 5, Radius = 35, Stack = 2, Tick = 0.5},
+    Dustoff = {
+        Item = "HH60M",
+        Medics = 3,
+        Refuel = 20,
+        Clear = 6,
+        Hover = 14,
+        HoverTime = 7,
+        RopeAt = 0.5,
+        Gap = 0.5,
+        Slide = 1.6,
+        Name = "HH-60M DUSTOFF",
+    },
+    Item = {
+        Funds = 900,
+        Build = 150,
+        Hangar = "Air",
+        Short = "HH-60M DUSTOFF",
+        Icon = "HELO",
+        Aero = true,
+        Max = 5,
+    },
+    Legacy = {Type = "Medic_Team", Train = 1000, Nodes = {ARMY_MEDIC = 25, ARMY_DUSTOFF = 60}},
+    Look = {
+        Armband = Color3.fromRGB(236, 236, 230),
+        Cross = Color3.fromRGB(46, 160, 72),
+        Plus = Color3.fromRGB(90, 225, 120),
+    },
+    Infantry = {
+        Rifleman = true,
+        HeavyGunner = true,
+        Radioman = true,
+        DeltaOperator = true,
+        ThermoGunner = true,
+        MortarTeam = true,
+        HMGTeam = true,
+    },
+}

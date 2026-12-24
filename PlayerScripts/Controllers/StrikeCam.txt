@@ -1,0 +1,346 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.StrikeCam
+-- Decompile time: 9.14 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Feed = require(script:WaitForChild("Feed"))
+local Settings = require(script.Parent:WaitForChild("Settings"))
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u32 = nil
+local u33 = nil
+local u34 = nil
+local u35 = (-1 / 0)
+local u36 = {}
+
+local function allowed() -- Line: 32; upvalues: LocalPlayer (val), Settings (val)
+    if LocalPlayer:GetAttribute("HubState") == "Deployed"
+        and LocalPlayer:GetAttribute("InCinematic") ~= true then
+        local success, err = pcall(Settings.Get, "StrikeCam")
+
+        if success and err == false then
+            return false
+        end
+
+        local MissionCineGui = LocalPlayer.PlayerGui:FindFirstChild("MissionCineGui")
+
+        return not (MissionCineGui and MissionCineGui:IsA("ScreenGui") and MissionCineGui.Enabled)
+    end
+
+    return false
+end
+
+local function avg() -- Line: 40; upvalues: u36 (val)
+    local v1 = 0
+
+    for i, j in u36 do
+        v1 = v1 + j
+    end
+
+    if #u36 > 0 then
+        return v1 / #u36 * 1000
+    end
+
+    return 0
+end
+
+local function open(a1)
+    -- Line: 46
+    -- upvalues: u36 (val), Feed (val), u32 (ref), RunService (val), allowed (val), LocalPlayer (val), u34 (ref)
+    -- upvalues: u35 (ref)
+    local v1 = 0
+
+    for i, j in u36 do
+        v1 = v1 + j
+    end
+
+    local u20 = if not (#u36 > 0) then 0 else v1 / #u36 * 1000
+    local success, err = pcall(Feed.New, a1.pos, a1.r)
+
+    if not success then
+        warn("[StrikeCam] feed: " .. tostring(err))
+        return
+    end
+
+    for k, n in a1.more or {} do
+        err:Add(n, 6)
+    end
+
+    u32 = {
+        dur = 4.5,
+        n = 1,
+        feed = err,
+        pos = a1.pos,
+        t0 = os.clock(),
+        frames = {},
+    }
+    local u56 = nil
+    u56 = (RunService.RenderStepped:Connect(function(a1)
+        -- Line: 53
+        -- upvalues: u32 (upval), u56 (ref), allowed (upval), RunService (upval), LocalPlayer (upval), u20 (val)
+        -- upvalues: u34 (upval), u35 (upval)
+        local pos, v1, v2
+        local v3 = u32
+
+        if not v3 then
+            if u56 then
+                u56:Disconnect()
+            end
+
+            return
+        end
+
+        local success, err = pcall(v3.feed.Step, v3.feed, os.clock() - v3.t0, v3.dur)
+
+        if not success then
+            if not success then
+                warn("[StrikeCam] step: " .. tostring(err))
+            end
+
+            if u56 then
+                u56:Disconnect()
+            end
+
+            v1 = 0
+
+            for i, j in v3.frames do
+                v1 = v1 + j
+            end
+
+            v1 = if not (#v3.frames > 0) then 0 else v1 / #v3.frames * 1000
+
+            if RunService:IsStudio() then
+                LocalPlayer:SetAttribute("StrikeCamPerf", (("clone %.1f ms parts %d blasts %d live %d tiles %d step %.2f ms frame %.1f -> %.1f ms"):format(v3.feed.cloneMs, v3.feed.parts, v3.n, v3.feed.peak or 0, v3.feed.live and v3.feed.live.tiles or 0, v3.feed.live and v3.feed.live.ms or 0, u20, v1)))
+            end
+
+            v3.feed:Destroy()
+
+            pos = v3.pos
+            v2 = os.clock()
+            u32 = nil
+            u34 = pos
+            u35 = v2
+        elseif not err then
+            if not success then
+                warn("[StrikeCam] step: " .. tostring(err))
+            end
+
+            if u56 then
+                u56:Disconnect()
+            end
+
+            v1 = 0
+
+            for k, n2 in v3.frames do
+                v1 = v1 + n2
+            end
+
+            v1 = if not (#v3.frames > 0) then 0 else v1 / #v3.frames * 1000
+
+            if RunService:IsStudio() then
+                LocalPlayer:SetAttribute("StrikeCamPerf", (("clone %.1f ms parts %d blasts %d live %d tiles %d step %.2f ms frame %.1f -> %.1f ms"):format(v3.feed.cloneMs, v3.feed.parts, v3.n, v3.feed.peak or 0, v3.feed.live and v3.feed.live.tiles or 0, v3.feed.live and v3.feed.live.ms or 0, u20, v1)))
+            end
+
+            v3.feed:Destroy()
+
+            pos = v3.pos
+            v2 = os.clock()
+            u32 = nil
+            u34 = pos
+            u35 = v2
+        elseif not allowed() then
+            if not success then
+                warn("[StrikeCam] step: " .. tostring(err))
+            end
+
+            if u56 then
+                u56:Disconnect()
+            end
+
+            v1 = 0
+
+            for m, i5 in v3.frames do
+                v1 = v1 + i5
+            end
+
+            v1 = if not (#v3.frames > 0) then 0 else v1 / #v3.frames * 1000
+
+            if RunService:IsStudio() then
+                LocalPlayer:SetAttribute("StrikeCamPerf", (("clone %.1f ms parts %d blasts %d live %d tiles %d step %.2f ms frame %.1f -> %.1f ms"):format(v3.feed.cloneMs, v3.feed.parts, v3.n, v3.feed.peak or 0, v3.feed.live and v3.feed.live.tiles or 0, v3.feed.live and v3.feed.live.ms or 0, u20, v1)))
+            end
+
+            v3.feed:Destroy()
+
+            pos = v3.pos
+            v2 = os.clock()
+            u32 = nil
+            u34 = pos
+            u35 = v2
+        end
+    end))
+end
+
+local function offer(a1, a2, a3)
+    -- Line: 71
+    -- upvalues: Settings (val), LocalPlayer (val), u32 (ref), allowed (val), u34 (ref), u35 (ref), u33 (ref)
+    -- types: a1: vector, a2: number, a3: table?
+    local success, err = pcall(Settings.Get, "StrikeCam")
+
+    if LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+        return
+    end
+
+    if success and err == false then
+        return
+    end
+
+    local v1 = os.clock()
+
+    if u32 and allowed() and (a1 - u32.pos).Magnitude < 160 then
+        local v2 = v1 - u32.t0
+        local v3 = u32
+        v3.n = v3.n + 1
+
+        u32.feed:Add(a1, a2)
+
+        for i, j in a3 or {} do
+            u32.feed:Add(j, 6)
+        end
+
+        u32.dur = math.min(math.max(u32.dur, v2 + 1.6), 7)
+
+        return
+    end
+
+    if u34 and (a1 - u34).Magnitude < 160 and v1 - u35 < 12 then
+        return
+    end
+
+    if not u33 or u33.r <= a2 or 3 < v1 - u33.at then
+        u33 = {pos = a1, r = a2, at = v1, more = a3}
+    end
+end
+
+local function pump() -- Line: 87; upvalues: u32 (ref), u33 (ref), u35 (ref), allowed (val), open (val)
+    if not u32 and u33 then
+        local v1 = os.clock()
+
+        if 3 < v1 - u33.at then
+            u33 = nil
+            return
+        end
+
+        if not (v1 - u35 < 1.2) and allowed() then
+            v1 = u33
+            u33 = nil
+
+            open(v1)
+        end
+    end
+end
+
+function v1.Init()
+    -- Line: 97
+    -- upvalues: ReplicatedStorage (val), offer (val), RunService (val), u36 (val), u32 (ref), u33 (ref), u35 (ref)
+    -- upvalues: allowed (val), open (val), LocalPlayer (val)
+    local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+    ;(Remotes:WaitForChild("ExplosionFX")).OnClientEvent:Connect(function(a1, a2, a3)
+        -- Line: 100
+        -- upvalues: offer (upval)
+        if typeof(a1) == "Vector3" and type(a2) == "number" then
+            if type(a3) ~= "string" then
+                if a2 >= 20 then
+                    offer(a1, (math.max(a2, 18)))
+                end
+            elseif a3 ~= "" or a2 >= 20 then
+                offer(a1, (math.max(a2, 18)))
+            end
+        end
+    end)
+
+    ;(Remotes:WaitForChild("ShellTypeEvent")).OnClientEvent:Connect(function(a1, a2, a3)
+        -- Line: 105
+        -- upvalues: offer (upval)
+        if a1 == "DPICM" and typeof(a2) == "Vector3" then
+            local v1 = {}
+
+            if type(a3) == "table" then
+                for i, j in a3 do
+                    if typeof(j) == "Vector3" and i <= 12 then
+                        table.insert(v1, j)
+                    end
+                end
+            end
+
+            offer(a2, 24, v1)
+        end
+    end)
+
+    RunService.Heartbeat:Connect(function(a1)
+        -- Line: 113
+        -- upvalues: u36 (upval), u32 (upval), u33 (upval), u35 (upval), allowed (upval), open (upval)
+        table.insert(u36, a1)
+
+        if #u36 > 90 then
+            table.remove(u36, 1)
+        end
+
+        if u32 then
+            table.insert(u32.frames, a1)
+        end
+
+        if not u32 then
+            if not u33 then
+                return
+            end
+
+            local v1 = os.clock()
+
+            if 3 < v1 - u33.at then
+                u33 = nil
+                return
+            end
+
+            if not (v1 - u35 < 1.2) then
+                if not allowed() then
+                    return
+                end
+
+                v1 = u33
+                u33 = nil
+
+                open(v1)
+            end
+        end
+    end)
+
+    if RunService:IsStudio() then
+        (LocalPlayer:GetAttributeChangedSignal("StrikeCamTest")):Connect(function()
+            -- Line: 120
+            -- upvalues: LocalPlayer (upval), offer (upval)
+            local Attribute = LocalPlayer:GetAttribute("StrikeCamTest")
+
+            if type(Attribute) ~= "string" then
+                return
+            end
+
+            LocalPlayer:SetAttribute("StrikeCamTest", nil)
+
+            local v1, v2, v3, v4 = string.match(Attribute, "^([%-%d%.]+),([%-%d%.]+),([%-%d%.]+),([%d%.]+)$")
+
+            if v1 then
+                return offer(Vector3.new(tonumber(v1), tonumber(v2), (tonumber(v3))), (tonumber(v4)))
+            end
+
+            local CurrentCamera = workspace.CurrentCamera
+            v3 = workspace:Raycast(CurrentCamera.CFrame.Position, CurrentCamera.CFrame.LookVector * 2000)
+
+            if v3 then
+                offer(v3.Position, 30)
+            end
+        end)
+    end
+end
+
+return v1

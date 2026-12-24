@@ -1,0 +1,369 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ArtilleryCrewFX
+-- Decompile time: 11.97 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("RunService")
+
+local SoundService = game:GetService("SoundService")
+game:GetService("TweenService")
+
+local CrewRig = require(script:WaitForChild("CrewRig"))
+local CrewDrill = require(script:WaitForChild("CrewDrill"))
+local CrewMarch = require(script:WaitForChild("CrewMarch"))
+local u53 = CrewDrill.Gun(1000000)
+local v1 = {}
+local u55 = {}
+
+local function fx(a1) -- Line: 34; upvalues: GamePause (val)
+    local v1 = a1.recoil:FindFirstChild("Muzzle")
+    local Dust = a1.root:FindFirstChild("Dust")
+
+    local function emit(a1, a2, a3) -- Line: 36; types: a1: userdata?, a2: string, a3: number
+        local v1 = a1 and a1:FindFirstChild(a2)
+
+        if v1 and v1:IsA("ParticleEmitter") then
+            v1:Emit(a3)
+        end
+    end
+
+    local Flash = v1 and v1:FindFirstChild("Flash")
+
+    if Flash and Flash:IsA("ParticleEmitter") then
+        Flash:Emit(14)
+    end
+
+    local Smoke = v1 and v1:FindFirstChild("Smoke")
+
+    if Smoke and Smoke:IsA("ParticleEmitter") then
+        Smoke:Emit(26)
+    end
+
+    local Dust_2 = Dust and Dust:FindFirstChild("Dust")
+
+    if Dust_2 and Dust_2:IsA("ParticleEmitter") then
+        Dust_2:Emit(34)
+    end
+
+    local v2 = v1 and v1:FindFirstChild("FlashLight")
+
+    if v2 and v2:IsA("PointLight") then
+        v2.Brightness = 9
+        GamePause.Tween(
+            v2,
+            TweenInfo.new(0.28),
+            {Brightness = 0}
+        ):Play()
+    end
+
+    if a1.boom then
+        a1.boom.PlaybackSpeed = 0.78 + math.random() * 0.08
+        a1.boom:Play()
+    end
+
+    GamePause.Delay(
+        1.5,
+        function() -- Line: 54; upvalues: a1 (val)
+            if a1.recoil.Parent then
+                local BreechFace = a1.recoil:FindFirstChild("BreechFace")
+                local BreechSmoke = BreechFace and BreechFace:FindFirstChild("BreechSmoke")
+
+                if BreechSmoke and BreechSmoke:IsA("ParticleEmitter") then
+                    BreechSmoke:Emit(8)
+                end
+            end
+        end
+    )
+end
+
+local function attach(a1)
+    -- Line: 61
+    -- upvalues: u55 (val), SoundService (val), CrewRig (val), GamePause (val), fx (val)
+    -- types: a1: userdata
+    if a1:IsA("Model") and not u55[a1] then
+        task.spawn(function()
+            -- Line: 65
+            -- upvalues: a1 (val), u55 (upval), SoundService (upval), CrewRig (upval), GamePause (upval), fx (upval)
+            local Root = a1:WaitForChild("Root", 10)
+            local Cradle = a1:WaitForChild("Cradle", 10)
+            local Recoil = a1:WaitForChild("Recoil", 10)
+
+            if Root and Cradle and Recoil and a1:GetAttribute("ConfigKey") == "M777" then
+                local v1 = Root:WaitForChild("Elevate", 10)
+                local Recoil_2 = Cradle:WaitForChild("Recoil", 10)
+                local v2 = Recoil:WaitForChild("Breech", 10)
+                local Tray = Cradle:WaitForChild("Tray", 10)
+
+                if v1 and Recoil_2 and v2 and Tray and not u55[a1] and a1.Parent then
+                    local v3
+                    local v4 = math.rad((a1:GetAttribute("FireElev")) or 44)
+                    local v5 = math.rad((a1:GetAttribute("LoadElev")) or 14)
+                    local v6 = Vector3.new(0, math.sin(v4), -(math.cos(v4)))
+                    local v7 = Vector3.new(0, math.cos(v4), (math.sin(v4)))
+                    _, v3 = Root.CFrame:ToEulerAnglesYXZ()
+                    local u91 = {
+                        firedAt = -1000000,
+                        lanyardAt = -2000000,
+                        model = a1,
+                        root = Root,
+                        recoil = Recoil,
+                        elev = v1,
+                        rec = Recoil_2,
+                        breech = v2,
+                        tray = Tray,
+                    }
+                    u91.dElev = v4 - v5
+                    u91.travel = v4 - 0.05235987755982989
+                    u91.a = v6
+                    u91.n = v7
+                    u91.yaw = v3
+                    u91.trayRot = Tray.C0.Rotation
+                    u91.trayPath = {
+                        Tray.C0.Position,
+                        v6 * 1.2 - v7 * 0.1 + Vector3.new(1.600000023841858, 0, 0),
+                        v6 * 2.46 - v7 * 0.3,
+                    }
+                    local Sounds = SoundService:FindFirstChild("Sounds")
+                        and SoundService.Sounds:FindFirstChild("TankCannonBoom")
+
+                    if Sounds and Sounds:IsA("Sound") then
+                        v7 = Sounds:Clone()
+                        local v8 = math.max(Sounds.Volume, 1.4)
+                        v7.Name = "HowitzerReport"
+                        v7.RollOffMaxDistance = 1100
+                        v7.Volume = v8
+                        v7.Parent = Root
+                        u91.boom = v7
+                    end
+
+                    local Model = Instance.new("Model")
+                    Model.Name = "M777Crew"
+                    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+                    Model.Parent = ClientFX
+                    u91.holder = Model
+                    u91.crew = CrewRig.Section(Model)
+                    u55[a1] = u91
+
+                    ;(a1:GetAttributeChangedSignal("Firing")):Connect(function()
+                        -- Line: 102
+                        -- upvalues: u91 (val), GamePause (upval), fx (upval)
+                        u91.firedAt = GamePause.Now()
+                        fx(u91)
+                    end)
+
+                    ;(a1:GetAttributeChangedSignal("ArtyState")):Connect(function()
+                        -- Line: 106
+                        -- upvalues: a1 (upval), Root (val)
+                        if a1:GetAttribute("ArtyState") == "Deployed" then
+                            local Dust = Root:FindFirstChild("Dust") and Root.Dust:FindFirstChild("Dust")
+
+                            if Dust and Dust:IsA("ParticleEmitter") then
+                                Dust:Emit(18)
+                            end
+                        end
+                    end)
+
+                    ;(a1:GetAttributeChangedSignal("Lanyard")):Connect(function()
+                        -- Line: 112
+                        -- upvalues: u91 (val), GamePause (upval)
+                        u91.lanyardAt = GamePause.Now()
+                    end)
+                end
+            end
+        end)
+    end
+end
+
+local function step(a1)
+    -- Line: 118
+    -- upvalues: GamePause (val), u55 (val), CrewMarch (val), CrewDrill (val), u53 (val)
+    -- types: a1: number
+    local CFrame_2, lanyardAt, trayPath, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, yaw
+    local v13 = GamePause.Now()
+    local CurrentCamera = workspace.CurrentCamera
+    local v14 = nil
+    local v15 = nil
+    local v16 = a1
+
+    for i, j in u55, v14, v15 do
+        if not i.Parent then
+            j.holder:Destroy()
+
+            u55[i] = nil
+        elseif j.root.Parent then
+            v11 = v13 - j.firedAt
+            lanyardAt = j.lanyardAt
+            v12 = if not (j.firedAt < lanyardAt) then
+                nil
+            else
+                if not (v13 - j.lanyardAt < 1.6) then nil else v13 - j.lanyardAt
+            v1, v2 = CrewMarch.K(i)
+            v3 = if v2 ~= "Deployed" then u53 else CrewDrill.Gun(v11)
+            v4 = CrewMarch.Barrel(v1)
+            v5 = CFrame.Angles(-(j.dElev * v3.elev * (1 - v4) + j.travel * v4), 0, 0)
+
+            CrewMarch.Legs(j, v1)
+
+            j.elev.Transform = v5
+            j.rec.Transform = CFrame.new(0, 0, 2.6 * v3.recoil)
+            j.breech.Transform = CFrame.Angles(-1.361356816555577 * v3.breech, 0, 0)
+            v4 = math.clamp(v3.tray, 0, 3)
+            v1 = math.min(math.floor(v4), 2)
+            trayPath = j.trayPath
+            v6 = trayPath[v1 + 1]:Lerp(trayPath[(v1 + 1) % 3 + 1], v4 - v1)
+            j.tray.Transform = CFrame.new(j.trayRot:VectorToObjectSpace(v6 - trayPath[1]))
+            CFrame_2 = j.root.CFrame
+            j.tick = (j.tick or 0) + 1
+            v1 = false
+
+            if CurrentCamera ~= nil then
+                v1 = 900 < (CurrentCamera.CFrame.Position - CFrame_2.Position).Magnitude
+            end
+
+            if not v1 or not j.frame or j.tick % 45 == 0 then
+                v7 = if not v1 then v16 else v16 * 45
+                _, v9 = CFrame_2:ToEulerAnglesYXZ()
+                v8 = (v9 - j.yaw + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+                yaw = j.yaw
+                v10 = if v2 == "Deployed" then
+                    math.clamp(v8, v7 * -0.9599310885968813, v7 * 0.9599310885968813)
+                else
+                    v8
+                j.yaw = yaw + v10
+                v10 = CFrame.new(CFrame_2.Position - Vector3.new(0, 0.5, 0))
+                j.frame = v10 * CFrame.Angles(0, j.yaw, 0)
+                j.cradle = CFrame_2 * j.elev.C0 * v5
+                j.trayAt = v6
+                j.mech = v3
+
+                if v2 ~= "Deployed" then
+                    CrewMarch.Step(j, v4, v2, v7)
+                else
+                    CrewDrill.Step(j, v11, v12, v7)
+                end
+            end
+        else
+            j.holder:Destroy()
+
+            u55[i] = nil
+        end
+    end
+end
+
+function v1.Init()
+    -- Line: 160
+    -- upvalues: attach (val), u55 (val), SoundService (val), CrewRig (val), GamePause (val), fx (val), step (val)
+    task.spawn(function()
+        -- Line: 161
+        -- upvalues: attach (upval), u55 (upval), SoundService (upval), CrewRig (upval), GamePause (upval), fx (upval)
+        -- upvalues: step (upval)
+        local Artillery = workspace:WaitForChild("Artillery", 60)
+
+        if not Artillery then
+            return
+        end
+
+        Artillery.ChildAdded:Connect(attach)
+
+        for i, j in Artillery:GetChildren() do
+            if j:IsA("Model") and not u55[j] then
+                task.spawn(function()
+                    -- Line: 65
+                    -- upvalues: j (val), u55 (upval), SoundService (upval), CrewRig (upval), GamePause (upval)
+                    -- upvalues: fx (upval)
+                    local Root = j:WaitForChild("Root", 10)
+                    local Cradle = j:WaitForChild("Cradle", 10)
+                    local Recoil = j:WaitForChild("Recoil", 10)
+
+                    if Root and Cradle and Recoil and j:GetAttribute("ConfigKey") == "M777" then
+                        local v1 = Root:WaitForChild("Elevate", 10)
+                        local Recoil_2 = Cradle:WaitForChild("Recoil", 10)
+                        local v2 = Recoil:WaitForChild("Breech", 10)
+                        local Tray = Cradle:WaitForChild("Tray", 10)
+
+                        if v1 and Recoil_2 and v2 and Tray and not u55[j] and j.Parent then
+                            local v3
+                            local v4 = math.rad((j:GetAttribute("FireElev")) or 44)
+                            local v5 = math.rad((j:GetAttribute("LoadElev")) or 14)
+                            local v6 = Vector3.new(0, math.sin(v4), -(math.cos(v4)))
+                            local v7 = Vector3.new(0, math.cos(v4), (math.sin(v4)))
+                            _, v3 = Root.CFrame:ToEulerAnglesYXZ()
+                            local u91 = {
+                                firedAt = -1000000,
+                                lanyardAt = -2000000,
+                                model = j,
+                                root = Root,
+                                recoil = Recoil,
+                                elev = v1,
+                                rec = Recoil_2,
+                                breech = v2,
+                                tray = Tray,
+                            }
+                            u91.dElev = v4 - v5
+                            u91.travel = v4 - 0.05235987755982989
+                            u91.a = v6
+                            u91.n = v7
+                            u91.yaw = v3
+                            u91.trayRot = Tray.C0.Rotation
+                            u91.trayPath = {
+                                Tray.C0.Position,
+                                v6 * 1.2 - v7 * 0.1 + Vector3.new(1.600000023841858, 0, 0),
+                                v6 * 2.46 - v7 * 0.3,
+                            }
+                            local Sounds = SoundService:FindFirstChild("Sounds")
+                                and SoundService.Sounds:FindFirstChild("TankCannonBoom")
+
+                            if Sounds and Sounds:IsA("Sound") then
+                                v7 = Sounds:Clone()
+                                local v8 = math.max(Sounds.Volume, 1.4)
+                                v7.Name = "HowitzerReport"
+                                v7.RollOffMaxDistance = 1100
+                                v7.Volume = v8
+                                v7.Parent = Root
+                                u91.boom = v7
+                            end
+
+                            local Model = Instance.new("Model")
+                            Model.Name = "M777Crew"
+                            local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+                            Model.Parent = ClientFX
+                            u91.holder = Model
+                            u91.crew = CrewRig.Section(Model)
+                            u55[j] = u91
+
+                            ;(j:GetAttributeChangedSignal("Firing")):Connect(function()
+                                -- Line: 102
+                                -- upvalues: u91 (val), GamePause (upval), fx (upval)
+                                u91.firedAt = GamePause.Now()
+                                fx(u91)
+                            end)
+
+                            ;(j:GetAttributeChangedSignal("ArtyState")):Connect(function()
+                                -- Line: 106
+                                -- upvalues: j (upval), Root (val)
+                                if j:GetAttribute("ArtyState") == "Deployed" then
+                                    local Dust = Root:FindFirstChild("Dust")
+                                        and Root.Dust:FindFirstChild("Dust")
+
+                                    if Dust and Dust:IsA("ParticleEmitter") then
+                                        Dust:Emit(18)
+                                    end
+                                end
+                            end)
+
+                            ;(j:GetAttributeChangedSignal("Lanyard")):Connect(function()
+                                -- Line: 112
+                                -- upvalues: u91 (val), GamePause (upval)
+                                u91.lanyardAt = GamePause.Now()
+                            end)
+                        end
+                    end
+                end)
+            end
+        end
+
+        local v1 = step
+        GamePause.RenderStepped:Connect(v1)
+    end)
+end
+
+return v1

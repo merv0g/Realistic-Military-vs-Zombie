@@ -1,0 +1,69 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.CampaignConfig.RadioShort
+-- Decompile time: 1.41 ms
+
+local u0 = {
+    Lines = {
+        [15] = {
+            Speaker = "SQUAD LEADER",
+            Text = "Weapons free - light them up!",
+            Voice = "rbxassetid://88374150711320",
+        },
+        [2] = {Speaker = "COMMAND", Text = "Take the square, Commander - secure that beachhead!"},
+        [3] = {
+            Speaker = "COMMAND",
+            Text = "Square's clear! Radioman, get me the carrier!",
+            Clip = {From = 6.95, To = 9.57, Text = "Radioman, patch us through to the carrier!"},
+        },
+        [4] = {
+            Speaker = "CARRIER AIR BOSS",
+            Text = "Air Wing's up - launch your first jet!",
+            Clip = {From = 4.2, To = 6.36, Text = "Launch your first bird whenever you're ready."},
+        },
+        [5] = {
+            Speaker = "FALCON 1",
+            Text = "Falcon 1, full power - launching!",
+            Clip = {From = 0, To = 3.64, Text = "Falcon 1 on the catapult, engines at full military power."},
+        },
+        [6] = {Speaker = "RADIOMAN", Text = "Massive swarm on us - we need air NOW!"},
+        [8] = {
+            Speaker = "CARRIER AIR BOSS",
+            Text = "Good hits! Weapons free - air's yours, Commander.",
+            Clip = {From = 0, To = 3.4, Text = "Good effect on target, Falcon 1. Weapons free, Commander!"},
+        },
+        [9] = {
+            Speaker = "FALCON 1",
+            Text = "Falcon 1 - need targets! Run a Recon Scan!",
+            Clip = {From = 1.6, To = 5.12, Text = "Require target identification - requesting Recon Scan!"},
+        },
+        [10] = {Speaker = "COMMAND", Text = "Press V to take control of any unit."},
+        [17] = {Speaker = "COMMAND", Text = "Order strikes yourself, or let the jet hunt its loiter zone."},
+        [19] = {Speaker = "COMMAND", Text = "Every hostile has to go before we move on."},
+        [21] = {Speaker = "COMMAND", Text = "Beachhead's ours - but the noise drew a crowd."},
+        [23] = {Speaker = "COMMAND", Text = "Hold the line with airstrikes - armor's coming ashore!"},
+        [24] = {
+            Speaker = "COMMAND",
+            Text = "Push into the Financial District - Viper gunships are yours. Don't lose the HQ!",
+        },
+        [25] = {Speaker = "COMMAND", Text = "That's far enough - fall back to the landing zone!"},
+        [27] = {Speaker = "IRON 1-1", Text = "Cavalry's here! Seventy tons of Abrams - point us at 'em!"},
+        [28] = {Speaker = "VIPER 2-1", Text = "Viper Two-One on call - mark a target!"},
+    },
+}
+
+function u0.Resolve(a1, a2) -- Line: 34; upvalues: u0 (val); types: a1: number
+    local v1 = u0.Lines[a1]
+
+    if v1 and type(v1.Voice) == "string" and v1.Voice ~= "" then
+        return v1.Text, v1.Voice, nil
+    end
+
+    local Clip = v1 and v1.Clip
+
+    if Clip and a2.Voice then
+        return Clip.Text, a2.Voice, {From = Clip.From, To = Clip.To}
+    end
+
+    return a2.Text, a2.Voice, nil
+end
+
+return u0

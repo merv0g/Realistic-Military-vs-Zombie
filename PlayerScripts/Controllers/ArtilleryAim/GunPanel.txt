@@ -1,0 +1,521 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ArtilleryAim.GunPanel
+-- Decompile time: 15.50 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Keybinds = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("Keybinds"))
+local u52 = require(script:WaitForChild("Target"))
+local Tiles = require(script:WaitForChild("Tiles"))
+local Look = require(script:WaitForChild("Look"))
+local AMBER = Look.AMBER
+local DARK = Look.DARK
+local TEXT = Look.TEXT
+local MUTED = Look.MUTED
+local GREY = Look.GREY
+local u72 = {M777 = "M777", HIMARS = "HIMARS", MARS = "MARS", PALADIN = "PALADIN"}
+local u73 = {M777 = "M777 HOWITZER", HIMARS = "M142 HIMARS", MARS = "M270A2 MLRS", PALADIN = "M109A7 PALADIN"}
+local u74 = {HIMARS = 6, MARS = 6}
+local u75 = {HIMARS = true, MARS = true, PALADIN = true}
+local u76 = {M777 = true}
+local u77 = {{"Hold", "HOLD"}, {"TIC", "EMERGENCY"}, {"Engaged", "ENGAGED"}, {"Free", "AT WILL"}}
+local v1 = {}
+local Look_2 = require(script:WaitForChild("Look"))
+local text = Look_2.text
+local button = Look_2.button
+local paint = Look_2.paint
+local num = Look_2.num
+local stateOf = Look_2.stateOf
+local rounds = Look_2.rounds
+
+function v1.Init(a1, a2, a3)
+    -- Line: 36
+    -- upvalues: Players (val), DARK (val), AMBER (val), text (val), button (val), TEXT (val), MUTED (val), Tiles (val)
+    -- upvalues: u77 (val), GamePause (val), u52 (val), UserInputService (val), Keybinds (val), u75 (val), u76 (val)
+    -- upvalues: RunService (val), u74 (val), num (val), u73 (val), u72 (val), paint (val), stateOf (val), rounds (val)
+    -- types: a3: userdata
+    local TextButton, v1, v2, v3
+    local LocalPlayer = Players.LocalPlayer
+    local Pick = a1.Pick
+    local SelectionController = require(script.Parent.Parent:WaitForChild("SelectionController"))
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "GunPanelUI"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 7
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    local Frame = Instance.new("Frame")
+    local v4 = Vector2.new(0, 1)
+    local v5 = UDim2.new(0, 322, 1, -92)
+    Frame.Name = "GunPanel"
+    Frame.AnchorPoint = v4
+    Frame.Position = v5
+    Frame.Size = (UDim2.fromOffset(300, 220))
+    Frame.BackgroundColor3 = DARK
+    Frame.BackgroundTransparency = 0.06
+    Frame.Visible = false
+    Frame.Parent = ScreenGui
+    local v6 = Instance.new("UICorner")
+    v6.CornerRadius = UDim.new(0, 4)
+    v6.Parent = Frame
+    v6 = Instance.new("UIStroke")
+    v6.Color = AMBER
+    v6.Thickness = 1.5
+    v6.Parent = Frame
+    local u78 = text(Frame, "", 15, UDim2.fromOffset(10, 8), UDim2.fromOffset(196, 20), Color3.fromRGB(255, 235, 190))
+    local u86 = button(Frame, "Emplace", UDim2.fromOffset(84, 21))
+    u86.Position = (UDim2.fromOffset(206, 7))
+    u86.TextSize = 11
+    local u92 = {}
+
+    for i = 1, 4 do
+        TextButton = Instance.new("TextButton")
+        v1 = "Gun" .. i
+        v2 = UDim2.fromOffset(280, 17)
+        TextButton.Name = v1
+        TextButton.BackgroundTransparency = 1
+        TextButton.Text = ""
+        TextButton.Size = v2
+        TextButton.Parent = Frame
+        v1 = {
+            b = TextButton,
+            n = text(TextButton, "", 12, UDim2.new(), UDim2.fromOffset(70, 17), TEXT),
+            s = text(TextButton, "", 12, UDim2.fromOffset(72, 0), UDim2.fromOffset(104, 17), TEXT),
+            r = text(TextButton, "", 12, UDim2.fromOffset(176, 0), UDim2.fromOffset(104, 17), MUTED, true),
+        }
+        u92[i] = v1
+    end
+
+    local u171 = text(Frame, "", 11, UDim2.new(), UDim2.fromOffset(280, 14), MUTED)
+    local u177 = Tiles.Build(Frame, 300, 56)
+    local rack = u177.rack
+    local Frame_2 = Instance.new("Frame")
+    local v7 = UDim2.fromOffset(280, 26)
+    Frame_2.Name = "Actions"
+    Frame_2.BackgroundTransparency = 1
+    Frame_2.Size = v7
+    Frame_2.Parent = Frame
+    local u196 = button(Frame_2, "AimAt", UDim2.fromOffset(90, 26))
+    local u205 = button(Frame_2, "FireAt", UDim2.fromOffset(90, 26))
+    local u213 = button(Frame_2, "Repeat", UDim2.fromOffset(90, 26))
+    v2 = UDim2.fromOffset(95, 0)
+    local v8 = UDim2.fromOffset(190, 0)
+    u205.Position = v2
+    u213.Position = v8
+    local Frame_3 = Instance.new("Frame")
+    local v9 = UDim2.fromOffset(280, 22)
+    Frame_3.Name = "Modes"
+    Frame_3.BackgroundTransparency = 1
+    Frame_3.Size = v9
+    Frame_3.Parent = Frame
+    local u231 = {}
+
+    for j, k in u77 do
+        v3 = button(Frame_3, "Mode_" .. k[1], UDim2.fromOffset(67, 22))
+        v3.Position = (UDim2.fromOffset((j - 1) * 71, 0))
+        v3.TextSize = 10
+        u231[k[1]] = v3
+    end
+
+    local function guns() -- Line: 81; upvalues: Pick (val)
+        return Pick.List()
+    end
+
+    local function send(a1, a2, a3_2)
+        -- Line: 82
+        -- upvalues: Pick (val), GamePause (upval), a3 (val)
+        -- types: a1: string, a3_2: number?
+        local v1 = Pick.List()
+
+        if #v1 > 0 then
+            GamePause.Fire(a3, a1, a2, v1, a3_2)
+        end
+    end
+
+    local function any(a1) -- Line: 83; upvalues: Pick (val); types: a1: string
+        local v1 = 0
+        local v2, v3, v4 = Pick.List()
+
+        for i, j in v2, v3, v4 do
+            if j:GetAttribute(a1) ~= nil then
+                v1 = v1 + 1
+            end
+        end
+
+        return v1
+    end
+
+    u52.Init(
+        SelectionController,
+        a2,
+        function(a1, a2, a3_2)
+            -- Line: 84
+            -- upvalues: Pick (val), GamePause (upval), a3 (val)
+            -- types: a1: string, a2: vector, a3_2: number
+            local v1 = Pick.List()
+
+            if #v1 > 0 then
+                GamePause.Fire(a3, a1, a2, v1, a3_2)
+            end
+        end
+    )
+
+    local function emplace() -- Line: 88; upvalues: Pick (val), GamePause (upval), a3 (val)
+        local v1 = false
+        local v2, v3, v4 = Pick.List()
+
+        for i, j in v2, v3, v4 do
+            if j:GetAttribute("ArtyState") == "Stowed" then
+                v1 = true
+            end
+        end
+
+        local v5 = if not v1 then "Stow" else "Deploy"
+        local v6 = Pick.List()
+
+        if #v6 > 0 then
+            GamePause.Fire(a3, v5, nil, v6, nil)
+        end
+    end
+
+    u196.Activated:Connect(function()
+        -- Line: 85
+        -- upvalues: any (val), Pick (val), GamePause (upval), a3 (val), u52 (upval), guns (val)
+        local v1
+
+        if 0 < (any("RepeatEvery")) then
+            v1 = Pick.List()
+
+            if not (#v1 > 0) then
+                return
+            end
+
+            GamePause.Fire(a3, "Stop", nil, v1, nil)
+
+            return
+        end
+
+        if 0 < (any("PlotAt")) and not u52.Armed() then
+            v1 = Pick.List()
+
+            if not (#v1 > 0) then
+                return
+            end
+
+            GamePause.Fire(a3, "FirePlotted", nil, v1, nil)
+
+            return
+        end
+
+        u52.Begin("Plot", guns())
+    end)
+
+    u205.Activated:Connect(function() -- Line: 94; upvalues: u52 (upval), guns (val)
+        u52.Begin("FireAt", guns())
+    end)
+
+    u213.Activated:Connect(function() -- Line: 95; upvalues: any (val), Pick (val), GamePause (upval), a3 (val)
+        local v1 = if not (0 < (any("RepeatEvery"))) then "Repeat" else "Stop"
+        local v2 = Pick.List()
+
+        if #v2 > 0 then
+            GamePause.Fire(a3, v1, nil, v2, nil)
+        end
+    end)
+
+    u86.Activated:Connect(emplace)
+
+    for n, m in u231 do
+        m.Activated:Connect(function() -- Line: 97; upvalues: n (val), Pick (val), GamePause (upval), a3 (val)
+            local v1 = Pick.List()
+
+            if #v1 > 0 then
+                GamePause.Fire(a3, "Mode", n, v1, nil)
+            end
+        end)
+    end
+
+    function u177.OnPick(a1) -- Line: 98; upvalues: Pick (val), GamePause (upval), a3 (val); types: a1: string
+        local v1 = Pick.List()
+
+        if #v1 > 0 then
+            GamePause.Fire(a3, "Shell", a1, v1, nil)
+        end
+    end
+
+    local u296 = {}
+
+    for i5, i6 in u92 do
+        i6.b.Activated:Connect(function()
+            -- Line: 101
+            -- upvalues: u296 (val), i5 (val), GamePause (upval), a3 (val), Pick (val)
+            local v1 = u296[i5]
+
+            if not v1 then
+                return
+            end
+
+            if v1:GetAttribute("PlotAt") ~= nil then
+                GamePause.Fire(
+                    a3,
+                    "FirePlotted",
+                    nil,
+                    {v1}
+                )
+                return
+            end
+
+            Pick.Set({v1})
+        end)
+    end
+
+    local u308 = false
+    UserInputService.InputBegan:Connect(function(a1_2, a2_2)
+        -- Line: 109
+        -- upvalues: UserInputService (upval), Frame (val), a1 (val), u52 (upval), guns (val), any (val), Pick (val)
+        -- upvalues: GamePause (upval), a3 (val), emplace (val), Keybinds (upval), a2 (val), u308 (ref)
+        if not a2_2
+            and not UserInputService:GetFocusedTextBox()
+            and Frame.Visible
+            and not a1.Aiming() then
+            if a1_2.KeyCode == Enum.KeyCode.T then
+                u52.Begin("Plot", guns())
+                return
+            end
+
+            if a1_2.KeyCode == Enum.KeyCode.G and 0 < (any("PlotAt")) then
+                local v1 = Pick.List()
+
+                if not (#v1 > 0) then
+                    return
+                end
+
+                GamePause.Fire(a3, "FirePlotted", nil, v1, nil)
+
+                return
+            end
+
+            if a1_2.KeyCode == Enum.KeyCode.P then
+                emplace()
+                return
+            end
+
+            if Keybinds.Click(a1_2, 2) and not u52.Armed() and a2.GetState() == "RTS" then
+                u308 = true
+            end
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1_2)
+        -- Line: 116
+        -- upvalues: Keybinds (upval), u308 (ref), Frame (val), a1 (val), a2 (val), UserInputService (upval), Pick (val)
+        -- upvalues: u75 (upval), u76 (upval), GamePause (upval), a3 (val)
+        if not Keybinds.Click(a1_2, 2) then
+            return
+        end
+
+        local Visible = u308
+
+        if Visible then
+            Visible = Frame.Visible
+
+            if Visible then
+                Visible = not a1.Aiming()
+
+                if Visible then
+                    Visible = false
+
+                    if a2.GetState() == "RTS" then
+                        Visible = not a2.WasRightDrag()
+                    end
+                end
+            end
+        end
+
+        u308 = false
+        local MouseLocation = UserInputService:GetMouseLocation()
+        local v1 = workspace.CurrentCamera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y)
+
+        if Visible and not (-0.01 <= v1.Direction.Y) then
+            local v2
+            local v3 = v1.Origin
+                + v1.Direction * (-v1.Origin.Y / v1.Direction.Y)
+            v1 = 0
+            local v4, v5, v6 = Pick.List()
+
+            for i, j in v4, v5, v6 do
+                v2 = j:GetAttribute("UnitType")
+
+                if u75[v2] or u76[v2] and j:GetAttribute("ArtyState") == "Stowed" then
+                    GamePause.Fire(a3, "Move", v3 + Vector3.new((v1 % 3 - 1) * 18, 0, v1 // 3 * 18), j)
+
+                    v1 = v1 + 1
+                end
+            end
+        end
+    end)
+
+    local u329 = 0
+    RunService.Heartbeat:Connect(function(a1)
+        -- Line: 135
+        -- upvalues: u329 (ref), Pick (val), Frame (val), a2 (val), u52 (upval), LocalPlayer (val), u74 (upval)
+        -- upvalues: u76 (upval), num (upval), u78 (val), u73 (upval), u72 (upval), u86 (val), paint (upval), u296 (val)
+        -- upvalues: u92 (val), stateOf (upval), rounds (upval), u171 (val), rack (val), u177 (val), Frame_2 (val)
+        -- upvalues: any (val), u196 (val), u205 (val), u213 (val), Frame_3 (val), u77 (upval), u231 (val)
+        local s, s_2, v1, v2, v3
+        u329 = u329 + a1
+
+        if u329 < 0.15 then
+            return
+        end
+
+        u329 = 0
+        local v4 = Pick.List()
+        local v5 = false
+
+        if #v4 > 0 then
+            v5 = a2.GetState() == "RTS"
+        end
+
+        Frame.Visible = v5
+
+        if not Frame.Visible then
+            if u52.Armed() then
+                u52.Cancel()
+            end
+
+            return
+        end
+
+        local v6 = {}
+        v5 = {}
+        local Artillery = workspace:FindFirstChild("Artillery")
+
+        for i, j in if not Artillery then {} else Artillery:GetChildren() do
+            if (j:GetAttribute("OwnerUserId")) == LocalPlayer.UserId then
+                v1 = j:GetAttribute("UnitType") or "M777"
+                v5[v1] = (v5[v1] or 0) + 1
+                v6[j] = v5[v1]
+            end
+        end
+
+        local v7 = v4[1]:GetAttribute("UnitType") or "M777"
+        local v8 = true
+        local v9 = false
+        local v10 = false
+        local v11 = false
+        local v12 = 0
+        local Attribute = v4[1]:GetAttribute("FireMode")
+        local v13 = nil
+        local v14 = nil
+
+        for k, n2 in v4, v13, v14 do
+            v5 = n2:GetAttribute("UnitType")
+            v8 = v8 and v5 == v7
+            v9 = v9 or not u74[v5]
+
+            if u76[v5] then
+                v10 = true
+                v11 = v11 or n2:GetAttribute("ArtyState") ~= "Deployed"
+            end
+
+            if not u74[v5] then
+                v12 = v12 + ((num(n2, "Mag")) + num(n2, "Reserve"))
+            end
+
+            if n2:GetAttribute("FireMode") ~= Attribute then
+                Attribute = nil
+            end
+        end
+
+        u78.Text = if #v4 == 1 then
+            u73[v7] or v7
+        else
+            if not v8 then
+                ("ARTILLERY · %d"):format(#v4)
+            else
+                ("%s BATTERY · %d"):format(u72[v7] or v7, #v4)
+        u86.Visible = v10
+
+        paint(u86, if not v11 then "STOW  [P]" else "DEPLOY  [P]", if not v11 then "off" else "on")
+
+        v12 = 34
+        table.clear(u296)
+
+        v13 = nil
+        v14 = nil
+
+        for m, i5 in u92, v13, v14 do
+            v11 = v4[m]
+            i5.b.Visible = v11 ~= nil
+
+            if v11 then
+                u296[m] = v11
+                v10 = v11:GetAttribute("UnitType") or "M777"
+                v2, v3 = stateOf(v11)
+                i5.n.Text = ("%s %d"):format(u72[v10] or v10, v6[v11] or m)
+                s = i5.s
+                s_2 = i5.s
+                s.Text = v2
+                s_2.TextColor3 = v3
+                i5.r.Text = rounds(v11)
+                i5.b.Position = UDim2.fromOffset(10, v12)
+                v12 = v12 + 17
+            end
+        end
+
+        u171.Visible = #v4 > 4
+
+        if u171.Visible then
+            u171.Text = ("+%d MORE"):format(#v4 - 4)
+            u171.Position = UDim2.fromOffset(10, v12)
+            v12 = v12 + 15
+        end
+
+        v12 = v12 + 6
+        rack.Position = UDim2.fromOffset(10, v12)
+
+        u177.Update(v4, LocalPlayer)
+
+        v12 = v12 + 62
+        Frame_2.Position = UDim2.fromOffset(10, v12)
+        local v15 = any("RepeatEvery")
+        v13 = any("PlotAt")
+        v14 = u52.Armed()
+
+        if v15 > 0 then
+            paint(u196, "STOP", "fill")
+        elseif v14 == "Plot" then
+            paint(u196, "AIMING...", "on")
+        elseif not (v13 > 0) then
+            paint(u196, "AIM AT  [T]", "on")
+        else
+            paint(u196, ("FIRE ALL · %d  [G]"):format(v13), "fill")
+        end
+
+        local v16 = paint
+        v3 = if v14 ~= "FireAt" then "off" else "on"
+
+        v16(u205, if v14 ~= "FireAt" then "FIRE AT" else "CLICK MAP", v3)
+
+        v16 = paint
+        v3 = if not (v15 > 0) then "off" else "on"
+
+        v16(u213, if not (v15 > 0) then "REPEAT" else ("EVERY %d s"):format(10), v3)
+
+        v12 = v12 + 31
+        Frame_3.Position = UDim2.fromOffset(10, v12)
+        local v17 = nil
+        v2 = nil
+
+        for i6, i7 in u77, v17, v2 do
+            paint(u231[i7[1]], i7[2], if Attribute ~= i7[1] then "off" else "on")
+        end
+
+        v12 = v12 + 31
+        Frame.Size = UDim2.fromOffset(300, v12)
+    end)
+end
+
+return v1

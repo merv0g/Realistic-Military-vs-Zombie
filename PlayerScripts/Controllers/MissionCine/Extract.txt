@@ -1,0 +1,302 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionCine.Extract
+-- Decompile time: 11.74 ms
+
+local Kit = require(script.Parent:WaitForChild("Kit"))
+local Track = require(script.Parent:WaitForChild("Track"))
+local Horde = require(script.Parent:WaitForChild("Horde"))
+local Evac = require(script.Parent:WaitForChild("Evac"))
+local u32 = {L = 10, TITLE = 7}
+
+local function ease(a1) -- Line: 25; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function flat(a1) -- Line: 26; types: a1: vector
+    local v1 = Vector3.new(a1.X, 0, a1.Z)
+
+    if 0.01 < v1.Magnitude then
+        return v1.Unit
+    end
+
+    return (Vector3.new(-1, -0, -0))
+end
+
+local function ground(a1, a2) -- Line: 27; upvalues: Kit (val); types: a2: vector
+    return (Vector3.new(a2.X, Kit.Ground(a2, a1.ign), a2.Z))
+end
+
+local function centroid(a1) -- Line: 29; types: a1: table
+    if #a1 == 0 then
+        return nil
+    end
+
+    local v1 = Vector3.new(0, 0, 0)
+    local v2 = {}
+
+    for i, j in a1 do
+        v1 = v1 + j.cf.Position
+        table.insert(v2, j.cf.Position)
+    end
+
+    local u18 = v1 / #a1
+    table.sort(
+        v2,
+        function(a1, a2) -- Line: 34; upvalues: u18 (ref)
+            return (a1 - u18).Magnitude < (a2 - u18).Magnitude
+        end
+    )
+
+    local v3 = Vector3.new(0, 0, 0)
+    local v4 = math.max(1, (math.ceil(#v2 * 0.6)))
+
+    for k = 1, v4 do
+        v3 = v3 + v2[k]
+    end
+
+    return v3 / v4
+end
+
+local function heliCF(a1, a2, a3) -- Line: 40; upvalues: Kit (val); types: a2: number, a3: number
+    local v1, v2, v3
+    local v4 = a1.pads[a2]
+    local v5 = (a2 - 1) * 0.3 + 3.2
+
+    if not (a3 < v5) then
+        v5 = a3 - 6.8 - (a2 - 1) * 0.2
+
+        if v5 < 0 then
+            return (CFrame.lookAt(v4, v4 + a1.e))
+                * CFrame.new(0, math.sin(a3 * 9 + a2) * 0.05, 0)
+        end
+
+        v1, v2 = Kit.Climb(v5, 12)
+        v3 = v4 + Vector3.new(0, 1, 0) * v1 + a1.e * v2
+
+        return (CFrame.lookAt(v3, v3 + a1.e))
+            * CFrame.Angles(math.clamp(v5, 0, 1) * -0.2, 0, 0)
+    end
+
+    v1 = 1 - (1 - math.clamp(a3 / v5, 0, 1)) ^ 2
+    v2 = v4 - a1.side * 150 - a1.e * 40 + Vector3.new(0, 48, 0)
+    v3 = v4 - a1.side * 62 - a1.e * 6 + Vector3.new(0, 16, 0)
+    local v6 = (v2:Lerp(v3, v1)):Lerp(v3:Lerp(v4, v1), v1)
+    local v7 = (v3 - v2):Lerp(v4 - v3, v1)
+    local v8 = Vector3.new(v7.X, 0, v7.Z)
+    local Unit = if not (0.01 < v8.Magnitude) then Vector3.new(-1, -0, -0) else v8.Unit
+    local e = a1.e
+    local v9 = math.clamp((v1 - 0.55) / 0.45, 0, 1)
+    local v10 = Unit:Lerp(e, v9 * v9 * (3 - v9 * 2))
+    local lookAt = CFrame.lookAt
+    v3 = Vector3.new(v10.X, 0, v10.Z)
+    v8 = lookAt(v6, v6 + (if not (0.01 < v3.Magnitude) then Vector3.new(-1, -0, -0) else v3.Unit))
+    local Angles = CFrame.Angles
+    local v11 = math.clamp((v1 - 0.7) / 0.3, 0, 1)
+    local v12 = v11 * v11 * (3 - v11 * 2) * 0.25
+    local v13 = math.clamp((v1 - 0.93) / 0.07, 0, 1)
+
+    return v8 * Angles(v12 * (1 - v13 * v13 * (3 - v13 * 2)), 0, (1 - v1) * 0.25)
+end
+
+local function ring(a1, a2) -- Line: 57; types: a2: number
+    if not (a2 < 6.3999999999999995) then
+        local ringMin_3 = a1.ringMin
+        local v1 = math.clamp((a2 - 6.8 + 0.4) / 2.6, 0, 1)
+
+        return ringMin_3 * (1 - v1 * v1 * (3 - v1 * 2))
+    end
+
+    local ringMin = a1.ringMin
+    local v2 = (math.max(50, a1.ringMin + 18)) - a1.ringMin
+    local v3 = math.clamp(a2 / 6.3999999999999995, 0, 1)
+
+    return ringMin + v2 * (1 - v3 * v3 * (3 - v3 * 2))
+end
+
+function u32.Make(a1, a2, a3)
+    -- Line: 62
+    -- upvalues: Track (val), centroid (val), Kit (val), Horde (val), heliCF (val), Evac (val)
+    -- types: a3: userdata
+    local pads, v1, v2, v3, v4, v5
+    local v6 = Track.Get()
+    a1.ign = {a1.folder}
+
+    for i, j in {"Units", "SwarmVisuals", "Zombies"} do
+        v5 = workspace:FindFirstChild(j)
+
+        if v5 then
+            table.insert(a1.ign, v5)
+        end
+    end
+
+    local Map = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("HQ")
+    local zone = v6.zone
+        or centroid(v6.units)
+            or v6.hq
+                or (if not Map then
+                    Vector3.new(-640, 3, 0)
+                else
+                    if not Map:IsA("PVInstance") then
+                        Vector3.new(-640, 3, 0)
+                    else
+                        Map:GetPivot().Position)
+    a1.C = Vector3.new(zone.X, Kit.Ground(zone, a1.ign), zone.Z)
+    a1.anchor = if not v6.zone then if not (#v6.units > 0) then "hq" else "units" else "zone"
+    a1.h = Horde.Dir(a1.C)
+    local v7 = -a1.h
+    local v8 = a3.Position - a1.C
+    local v9 = Vector3.new(v8.X, 0, v8.Z)
+    local Unit = if not (0.01 < v9.Magnitude) then Vector3.new(-1, -0, -0) else v9.Unit
+    a1.e = v7
+    a1.b = Unit
+    a1.side = a1.e:Cross((Vector3.new(0, 1, 0)))
+    a1.rp = RaycastParams.new()
+    local rp = a1.rp
+    local rp_2 = a1.rp
+    local Exclude = Enum.RaycastFilterType.Exclude
+    local ign = a1.ign
+    rp.FilterType = Exclude
+    rp_2.FilterDescendantsInstances = ign
+
+    function a1.heli(a1_2, a2) -- Line: 74; upvalues: heliCF (upval), a1 (val); types: a1_2: number, a2: number
+        return (heliCF(a1, a1_2, a2))
+    end
+
+    v7, v4, v8 = Evac.Split(a1, v6, a2)
+    v6 = math.min(#v7, Evac.MAX_INF)
+    local v10 = if not (v6 > 0) then
+        if not (#v4 > 0) then 1 else 0
+    else
+        math.clamp(math.ceil(v6 / 10), 1, 3)
+    a1.pads = {}
+    a1.helis = {}
+    a1.ringMin = 22
+
+    for k = 1, v10 do
+        pads = a1.pads
+        v3 = a1.C + a1.side * ((k - (v10 + 1) / 2) * 36) + a1.e * 8
+        v2 = Vector3.new(v3.X, Kit.Ground(v3, a1.ign), v3.Z)
+        pads[k] = v2 + Vector3.new(0, 1, 0) * Kit.SKID
+        a1.helis[k] = (Kit.Heli(a1.folder))
+        v1 = a1.look:Sound("HeliRotor", 1, 1.4, a1.helis[k].body, true)
+
+        if v1 then
+            v1.RollOffMinDistance = 40
+            v1.RollOffMaxDistance = 900
+        end
+
+        a1.ringMin = math.max(a1.ringMin, (Vector3.new(a1.pads[k].X - a1.C.X, 0, a1.pads[k].Z - a1.C.Z)).Magnitude + 30)
+    end
+
+    Evac.Build(a1, v7, v4, v8, v10)
+    Horde.Make(a1, (math.min(80, v6 * 2 + 36)))
+    print(("[MissionCine] extract at %s (%d, %d): %d Marines in %d helo(s), %d vehicle(s), %d left in view, horde %d (%d taken over)"):format(a1.anchor, math.floor(a1.C.X), math.floor(a1.C.Z), #a1.men, v10, #a1.veh, #a1.left, #a1.horde.list, a1.horde.taken))
+end
+
+function u32.Step(a1, a2, a3)
+    -- Line: 92
+    -- upvalues: Kit (val), heliCF (val), Horde (val), Evac (val)
+    -- types: a2: number, a3: number
+    local PoseHeli, v1, v2
+    local v3 = {}
+    local v4 = {}
+
+    for i, j in a1.helis do
+        PoseHeli = Kit.PoseHeli
+        v1 = heliCF(a1, i, a2)
+
+        PoseHeli(j, v1, a2, v3, v4)
+    end
+
+    local Step = Horde.Step
+
+    if not (a2 < 6.3999999999999995) then
+        local ringMin_3 = a1.ringMin
+        local v5 = math.clamp((a2 - 6.8 + 0.4) / 2.6, 0, 1)
+        v2 = ringMin_3 * (1 - v5 * v5 * (3 - v5 * 2))
+    else
+        local ringMin = a1.ringMin
+        v1 = (math.max(50, a1.ringMin + 18)) - a1.ringMin
+        local v6 = math.clamp(a2 / 6.3999999999999995, 0, 1)
+        v2 = ringMin + v1 * (1 - v6 * v6 * (3 - v6 * 2))
+    end
+
+    Step(a1, a2, a3, v2, v3, v4)
+    Evac.Step(a1, a2, a3, v3, v4)
+    workspace:BulkMoveTo(v3, v4, Enum.BulkMoveMode.FireCFrameChanged)
+
+    for k, n in {{0.6, "ZombieGrowl1"}, {4.2, "ZombieGrowl2"}, {7.2, "ZombieGrowl3"}} do
+        if n[1] <= a2 and not a1[n[2]] then
+            a1[n[2]] = true
+            v4 = Horde.Target(a1, a1.C, 120)
+
+            if v4 then
+                a1.look:Sound(n[2], 0.9 + 0.2 * math.random(), 0.6, v4.rig.parts[4])
+            end
+        end
+    end
+end
+
+function u32.Shot(a1, a2) -- Line: 108; upvalues: u32 (val); types: a2: number
+    local function at(a1_2, a2, a3) -- Line: 109; upvalues: a1 (val); types: a1_2: number, a2: number, a3: number
+        return a1.C + a1.h * a1_2 + a1.side * a2
+            + Vector3.new(0, 1, 0) * a3
+    end
+
+    local v1 = {}
+    local v2 = {
+        0,
+        a1.C + a1.h * -26 + a1.side * 12 + Vector3.new(0, 5, 0),
+        a1.C + a1.h * 28 + a1.side * 0 + Vector3.new(0, 3, 0),
+        50,
+    }
+    local v3 = {
+        3,
+        a1.C + a1.h * -32 + a1.side * 22 + Vector3.new(0, 7, 0),
+        a1.C + a1.h * 6 + a1.side * 0 + Vector3.new(0, 3, 0),
+        52,
+    }
+    local v4 = {
+        6.8,
+        a1.C + a1.h * -40 + a1.side * 26 + Vector3.new(0, 11, 0),
+        a1.C + a1.h * 0 + a1.side * 0 + Vector3.new(0, 6, 0),
+        54,
+    }
+    local v5 = {
+        u32.L,
+        a1.C + a1.h * -150 + a1.side * 70 + Vector3.new(0, 150, 0),
+        a1.C + a1.h * 30 + a1.side * 0 + Vector3.new(0, 0, 0),
+        60,
+    }
+    v1[1] = v2
+    v1[2] = v3
+    v1[3] = v4
+    v1[4] = v5
+    local v6 = 1
+
+    while v6 < #v1 - 1 do
+        if not (v1[v6 + 1][1] <= a2) then
+            break
+        end
+
+        v6 = v6 + 1
+    end
+
+    v2 = v1[v6]
+    v3 = v1[v6 + 1]
+    v4 = math.clamp((a2 - v2[1]) / (v3[1] - v2[1]), 0, 1)
+
+    if v6 == #v1 - 1 then
+        v5 = math.clamp(v4, 0, 1)
+        v4 = v5 * v5 * (3 - v5 * 2)
+    end
+
+    return (CFrame.lookAt(v2[2]:Lerp(v3[2], v4), v2[3]:Lerp(v3[3], v4))), v2[4] + (v3[4] - v2[4]) * v4
+end
+
+function u32.Stop(a1) -- Line: 120; upvalues: Horde (val), Evac (val)
+    pcall(Horde.Stop, a1)
+    pcall(Evac.Stop, a1)
+end
+
+return u32

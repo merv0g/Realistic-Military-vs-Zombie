@@ -1,0 +1,327 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.B2StrikeFX.Cinematic.Cockpit.ReleaseHand
+-- Decompile time: 13.83 ms
+
+local fromRGB = Color3.fromRGB
+local SmoothPlastic = Enum.Material.SmoothPlastic
+local Metal = Enum.Material.Metal
+local Fabric = Enum.Material.Fabric
+local Neon = Enum.Material.Neon
+local Cylinder = Enum.PartType.Cylinder
+local Ball = Enum.PartType.Ball
+local u12 = fromRGB(124, 116, 92)
+local u18 = fromRGB(98, 92, 72)
+local u23 = fromRGB(104, 108, 88)
+local u28 = CFrame.Angles(0, 1.5707963267948966, 0)
+local u33 = CFrame.Angles(0, 0, 1.5707963267948966)
+local u34 = {}
+
+local function ease(a1) -- Line: 20; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+function u34.Switch(a1, a2, a3)
+    -- Line: 22
+    -- upvalues: fromRGB (val), Metal (val), u33 (val), Cylinder (val), SmoothPlastic (val), u28 (val)
+    -- types: a1: userdata, a3: vector
+    local v1, v2, v3
+    local v4 = CFrame.new(a3 + Vector3.new(0, 0.029999999329447746, 0))
+    local v5 = fromRGB(28, 29, 32)
+
+    a2(a1, "RelHousing", Vector3.new(0.4399999976158142, 0.05999999865889549, 0.4399999976158142), v4, v5, Metal)
+
+    local v6 = a3.Y + 0.06
+
+    for i = 0, 3 do
+        v3 = {
+            Vector3.new(0, 0, -0.1899999976158142),
+            Vector3.new(0.1899999976158142, 0, 0),
+            Vector3.new(0, 0, 0.1899999976158142),
+            (Vector3.new(-0.1899999976158142, 0, 0)),
+        }
+        v3 = a3 + v3[i + 1] + Vector3.new(0, 0.06599999964237213, 0)
+        v1 = CFrame.new(v3)
+
+        a2(a1, "RelFrame", if not (i % 2 == 0) then Vector3.new(0.05000000074505806, 0.012000000104308128, 0.4300000071525574) else Vector3.new(0.4300000071525574, 0.012000000104308128, 0.05000000074505806), v1, fromRGB(214, 172, 36))
+
+        for j = -2, 2 do
+            v2 = CFrame.new(v3 + (if not v4 then Vector3.new(0, 0, j * 0.085) else Vector3.new(j * 0.085, 0, 0)))
+            a2(a1, "RelStripe", if not v4 then Vector3.new(0.052000001072883606, 0.014000000432133675, 0.03200000151991844) else Vector3.new(0.03200000151991844, 0.014000000432133675, 0.052000001072883606), v2, fromRGB(24, 24, 24))
+        end
+    end
+
+    v5 = (CFrame.new(a3.X, v6 + 0.015, a3.Z)) * u33
+    v3 = fromRGB(120, 122, 126)
+
+    a2(a1, "RelBezel", Vector3.new(0.029999999329447746, 0.20000000298023224, 0.20000000298023224), v5, v3, Metal, Cylinder)
+
+    v5 = (CFrame.new(a3.X, v6 + 0.04, a3.Z)) * u33
+    v3 = fromRGB(176, 30, 26)
+    local v7 = a2(a1, "Release", Vector3.new(0.05000000074505806, 0.14000000059604645, 0.14000000059604645), v5, v3, SmoothPlastic, Cylinder)
+    v3 = (CFrame.new(a3.X, v6 + 0.066, a3.Z)) * u33
+    local v8 = fromRGB(200, 42, 34)
+    local v9 = a2(a1, "ReleaseCap", Vector3.new(0.012000000104308128, 0.10999999940395355, 0.10999999940395355), v3, v8, SmoothPlastic, Cylinder)
+    v8 = CFrame.new(a3 + Vector3.new(0, 0.07500000298023224, -0.27000001072883606))
+    local v10 = a2(a1, "RelLamp", Vector3.new(0.10000000149011612, 0.029999999329447746, 0.05000000074505806), v8, fromRGB(30, 52, 34))
+    local u244 = CFrame.new(a3.X, v6 + 0.03, a3.Z - 0.2)
+    local v11 = fromRGB(140, 142, 146)
+
+    a2(a1, "GuardPin", Vector3.new(0.30000001192092896, 0.03500000014901161, 0.03500000014901161), u244, v11, Metal, Cylinder)
+
+    local u258 = {}
+
+    local function gp(a1_2, a2_2, a3, a4)
+        -- Line: 44
+        -- upvalues: a2 (val), a1 (val), u244 (val), fromRGB (upval), SmoothPlastic (upval), u258 (val)
+        -- types: a1_2: string, a2_2: vector, a3: userdata, a4: number
+        local v1 = a2(a1, a1_2, a2_2, u244 * a3, fromRGB(184, 30, 26), SmoothPlastic)
+        v1.Transparency = a4
+
+        table.insert(
+            u258,
+            {v1, a3}
+        )
+    end
+
+    v11 = CFrame.new(0, 0.085, 0.2)
+
+    gp("GuardCover", Vector3.new(0.23999999463558197, 0.019999999552965164, 0.3799999952316284), v11, 0.3)
+
+    v11 = CFrame.new(-0.12, 0.045, 0.2)
+    gp("GuardCheek", Vector3.new(0.019999999552965164, 0.08500000089406967, 0.3799999952316284), v11, 0.3)
+
+    v11 = CFrame.new(0.12, 0.045, 0.2)
+    gp("GuardCheek", Vector3.new(0.019999999552965164, 0.08500000089406967, 0.3799999952316284), v11, 0.3)
+
+    v11 = CFrame.new(0, 0.07, 0.39)
+    gp("GuardLip", Vector3.new(0.23999999463558197, 0.05000000074505806, 0.02500000037252903), v11, 0)
+
+    v11 = (CFrame.new(0, 0.02, 0)) * u28 * u28
+    gp("GuardKnuckle", Vector3.new(0.23999999463558197, 0.03999999910593033, 0.03999999910593033), v11, 0)
+
+    local u314 = {
+        angle = 0,
+        button = v7,
+        cap = v9,
+        lamp = v10,
+        hinge = u244,
+        top = v6,
+        at = a3,
+    }
+
+    function u314.Open(a1, a2)
+        -- Line: 55
+        -- upvalues: u314 (val), u258 (val), u244 (val)
+        -- types: a1: userdata, a2: number
+        u314.angle = a2
+        local v1 = CFrame.Angles(-math.rad(a2), 0, 0)
+
+        for i, j in u258 do
+            j[1].CFrame = a1 * u244 * v1 * j[2]
+        end
+    end
+
+    function u314.Lip(a1) -- Line: 60; upvalues: u244 (val); types: a1: number
+        return (u244 * CFrame.Angles(-math.rad(a1), 0, 0) * CFrame.new(0, 0.03, 0.4)).Position
+    end
+
+    return u314
+end
+
+function u34.Glove(a1, a2, a3)
+    -- Line: 66
+    -- upvalues: u18 (val), Cylinder (val), u12 (val), Ball (val), u28 (val)
+    -- types: a1: userdata, a3: number
+    local v1
+
+    local function add(a1_2, a2_2, a3, a4)
+        -- Line: 68
+        -- upvalues: a2 (val), a1 (val)
+        -- types: a1_2: string, a2_2: vector, a3: CFrame
+        return (a2(a1, a1_2, a2_2, CFrame.new(), a3, Enum.Material.Leather, a4))
+    end
+
+    local u17 = a2(a1, "GloveCuff", Vector3.new(0.15000000596046448, 0.27000001072883606, 0.27000001072883606), CFrame.new(), u18, Enum.Material.Leather, Cylinder)
+    local u29 = a2(a1, "GlovePalm", Vector3.new(0.25, 0.08500000089406967, 0.27000001072883606), CFrame.new(), u12, Enum.Material.Leather, nil)
+    local u41 = a2(a1, "GlovePad", Vector3.new(0.20999999344348907, 0.10499999672174454, 0.20999999344348907), CFrame.new(), u12, Enum.Material.Leather, nil)
+    local u54 = a2(a1, "GloveKnuckles", Vector3.new(0.23999999463558197, 0.08500000089406967, 0.08500000089406967), CFrame.new(), u18, Enum.Material.Leather, Cylinder)
+    local u55 = {}
+
+    for i, j in {
+        {0.09, 0.13, 0.105, 0.064},
+        {0.03, 0.14, 0.115, 0.066},
+        {-0.03, 0.13, 0.105, 0.063},
+        {-0.088, 0.1, 0.085, 0.056},
+    } do
+        v1 = {
+            x = j[1] * a3,
+            l1 = j[2],
+            l2 = j[3],
+            d = j[4],
+            s1 = a2(a1, "Finger", Vector3.new(j[2], j[4], j[4]), CFrame.new(), u12, Enum.Material.Leather, Cylinder),
+            s2 = a2(a1, "Finger", Vector3.new(j[3], j[4] * 0.95, j[4] * 0.95), CFrame.new(), u12, Enum.Material.Leather, Cylinder),
+            tip = a2(a1, "FingerTip", Vector3.new(1, 1, 1) * j[4] * 0.95, CFrame.new(), u12, Enum.Material.Leather, Ball),
+        }
+        u55[i] = v1
+    end
+
+    local u100 = a2(a1, "Thumb", Vector3.new(0.11999999731779099, 0.07500000298023224, 0.07500000298023224), CFrame.new(), u12, Enum.Material.Leather, Cylinder)
+    local u113 = a2(a1, "Thumb", Vector3.new(0.10000000149011612, 0.07000000029802322, 0.07000000029802322), CFrame.new(), u12, Enum.Material.Leather, Cylinder)
+    local v2 = CFrame.new()
+    local Leather = Enum.Material.Leather
+    local u126 = (a2(a1, "ThumbTip", Vector3.new(0.06800000369548798, 0.06800000369548798, 0.06800000369548798), v2, u12, Leather, Ball))
+
+    return {
+        Pose = function(a1, a2, a3_2)
+            -- Line: 85
+            -- upvalues: u17 (val), u28 (upval), u29 (val), u41 (val), a3 (val), u54 (val), u55 (val), u100 (val)
+            -- upvalues: u113 (val), u126 (val)
+            -- types: a1: userdata, a2: number, a3_2: number
+            local v1, v2, v3
+            u17.CFrame = a1 * CFrame.new(0, 0, 0.05) * u28
+            u29.CFrame = a1 * CFrame.new(0, 0, -0.16)
+            u41.CFrame = a1 * CFrame.new(-a3 * 0.01, -0.005, -0.15)
+            u54.CFrame = a1 * CFrame.new(0, 0.005, -0.295)
+            local Position = a1.Position
+            local v4 = nil
+            local v5 = nil
+            local v6, v7, v8 = a1, a2, a3_2
+
+            for i, j in u55, v4, v5 do
+                v3 = if i ~= 1 then v7 else v8
+                v1 = v6 * CFrame.new(j.x, 0, -0.3)
+                    * CFrame.Angles(-math.rad(v3 * 75), 0, 0)
+                j.s1.CFrame = v1 * CFrame.new(0, 0, -j.l1 / 2) * u28
+                v2 = v1 * CFrame.new(0, 0, -j.l1)
+                    * CFrame.Angles(-math.rad(v3 * 85), 0, 0)
+                j.s2.CFrame = v2 * CFrame.new(0, 0, -j.l2 / 2) * u28
+                v1 = v2 * CFrame.new(0, 0, -j.l2)
+                j.tip.CFrame = v1
+
+                if i == 1 then
+                    Position = v1.Position
+                end
+            end
+
+            local v9 = v6 * CFrame.new(-a3 * -0.115, -0.03, -0.1)
+                * CFrame.Angles(0, a3 * math.rad(30 - v7 * 20), 0)
+                * CFrame.Angles(-math.rad(v7 * 25 + 20), 0, a3 * 0.6981317007977318)
+            u100.CFrame = v9 * CFrame.new(0, 0, -0.06) * u28
+            v4 = v9 * CFrame.new(0, 0, -0.12)
+                * CFrame.Angles(-math.rad(v7 * 25), 0, 0)
+            u113.CFrame = v4 * CFrame.new(0, 0, -0.05) * u28
+            u126.CFrame = v4 * CFrame.new(0, 0, -0.1)
+
+            return Position
+        end,
+    }
+end
+
+local function solve(a1, a2, a3, a4, a5) -- Line: 112; types: a2: vector, a3: vector, a4: number, a5: number
+    local v1 = CFrame.lookAt(Vector3.new(0, 0, 0), a3, (Vector3.new(0, 1, 0)))
+    return CFrame.new(a2 - v1:VectorToWorldSpace((a1.Pose(CFrame.new(), a4, a5))))
+        * v1
+end
+
+function u34.Rig(a1, a2, a3, a4, a5)
+    -- Line: 118
+    -- upvalues: u23 (val), Fabric (val), Cylinder (val), fromRGB (val), u34 (val), solve (val), u28 (val), u33 (val)
+    -- upvalues: Neon (val)
+    -- types: a1: userdata, a3: vector, a4: vector
+    local v1 = CFrame.new(a3)
+    local u15 = a2(a1, "SleeveR", Vector3.new(0.6000000238418579, 0.27000001072883606, 0.27000001072883606), v1, u23, Fabric, Cylinder)
+    local v2 = CFrame.new(a3)
+    local v3 = fromRGB(84, 88, 70)
+    local u30 = a2(a1, "SleeveCuffR", Vector3.new(0.05999999865889549, 0.28999999165534973, 0.28999999165534973), v2, v3, Fabric, Cylinder)
+    local u36 = u34.Glove(a1, a2, -1)
+    local u37 = {pressed = false}
+    local u39 = a4 + Vector3.new(0.019999999552965164, -0.05999999865889549, -0.23999999463558197)
+    local u44 = (a5.Lip(0)) + Vector3.new(0, -0.012000000104308128, 0.029999999329447746)
+    local u53 = Vector3.new(a5.at.X, a5.top + 0.16, a5.at.Z + 0.01)
+    local u62 = Vector3.new(a5.at.X, a5.top + 0.1, a5.at.Z + 0.01)
+    local u64 = u62 - Vector3.new(0, 0.01600000075995922, 0)
+
+    function u37.Update(a1, a2)
+        -- Line: 128
+        -- upvalues: u39 (val), u44 (val), a5 (val), u53 (val), u62 (val), u64 (val), a3 (val), solve (upval), u36 (val)
+        -- upvalues: u15 (val), u28 (upval), u30 (val), u33 (upval), u37 (val), fromRGB (upval), Neon (upval)
+        -- types: a1: userdata, a2: number
+        local v1, v2, v3, v4, v5, v6, v7
+
+        if a2 < 0.6 then
+            v7 = math.clamp(a2 / 0.6, 0, 1)
+            v6 = v7 * v7 * (3 - v7 * 2)
+            v1 = u39:Lerp(u44, v6)
+            v2 = 0.8
+            v3 = 0.7 - v6 * 0.55
+            v4 = 0
+            v5 = 0.35
+        elseif a2 < 0.95 then
+            local v8 = math.clamp((a2 - 0.6) / 0.35, 0, 1)
+            v6 = v8 * v8 * (3 - v8 * 2) * 75
+            v1 = (a5.Lip(v6)) + Vector3.new(0, -0.012000000104308128, 0.029999999329447746)
+            v2 = 0.8
+            v3 = 0.15
+            v4 = v6
+            v5 = 0.35 - v6 / 400
+        elseif not (a2 < 1.2) then
+            v7 = math.clamp((a2 - 1.2) / 0.12, 0, 1)
+            v1 = u53:Lerp(u62, v7 * v7 * (3 - v7 * 2))
+            v2 = 1.15
+            v3 = 0.25
+            v4 = 110
+            v5 = 0.7
+
+            if a2 > 1.32 then
+                v1 = u64
+            end
+        else
+            v7 = math.clamp((a2 - 0.95) / 0.25, 0, 1)
+            v6 = v7 * v7 * (3 - v7 * 2)
+            v1 = ((a5.Lip(75)) + Vector3.new(0, -0.012000000104308128, 0.029999999329447746)):Lerp(u53, v6)
+            v2 = v6 * 0.35 + 0.8
+            v3 = v6 * 0.1 + 0.15
+            v4 = v6 * 35 + 75
+            v5 = v6 * 0.5 + 0.2
+        end
+
+        local Unit_2 = ((Vector3.new(v1.X - a3.X, 0, v1.Z - a3.Z)).Unit + (Vector3.new(0, -v5, 0))).Unit
+        v6 = solve(u36, v1, Unit_2, v2, v3)
+
+        u36.Pose(a1 * v6, v2, v3)
+
+        local Position = v6.Position
+        u15.Size = Vector3.new(math.max((Position - a3).Magnitude - 0.04, 0.1), 0.27, 0.27)
+        u15.CFrame = a1 * CFrame.lookAt(a3:Lerp(Position, 0.5), Position) * u28
+        u30.CFrame = a1 * CFrame.lookAt(Position + (a3 - Position).Unit * 0.08, Position)
+            * u28
+
+        a5.Open(a1, v4)
+
+        v6 = if not (a2 > 1.32) then 0 else -0.015
+        a5.button.CFrame = a1
+            * CFrame.new(a5.at.X, a5.top + 0.04 + v6, a5.at.Z)
+            * u33
+        a5.cap.CFrame = a1
+            * CFrame.new(a5.at.X, a5.top + 0.066 + v6, a5.at.Z)
+            * u33
+
+        if v7 and not u37.pressed then
+            u37.pressed = true
+            local lamp = a5.lamp
+            local lamp_2 = a5.lamp
+            local v9 = fromRGB(90, 255, 120)
+            local v10 = Neon
+            lamp.Color = v9
+            lamp_2.Material = v10
+        end
+
+        return u37.pressed
+    end
+
+    u37.Update(CFrame.new(), 0)
+
+    return u37
+end
+
+return u34

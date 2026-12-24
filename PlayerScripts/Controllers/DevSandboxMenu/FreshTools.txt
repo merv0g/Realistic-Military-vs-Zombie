@@ -1,0 +1,136 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.DevSandboxMenu.FreshTools
+-- Decompile time: 3.52 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+return {
+    Build = function(a1, a2, a3) -- Line: 10; upvalues: Players (val), ReplicatedStorage (val); types: a3: userdata
+        local LocalPlayer = Players.LocalPlayer
+        local TextLabel = Instance.new("TextLabel")
+        local v1 = Vector2.new(0, 1)
+        local v2 = UDim2.fromOffset(440, 0)
+        local v3 = UDim2.new(0, 266, 1, -46)
+        TextLabel.Name = "FreshMsg"
+        TextLabel.AnchorPoint = v1
+        TextLabel.Size = v2
+        TextLabel.Position = v3
+        TextLabel.Visible = false
+        local Y = Enum.AutomaticSize.Y
+        v1 = Color3.fromRGB(14, 22, 34)
+        TextLabel.AutomaticSize = Y
+        TextLabel.BackgroundColor3 = v1
+        TextLabel.BackgroundTransparency = 0.08
+        TextLabel.BorderSizePixel = 0
+        local GothamBold = Enum.Font.GothamBold
+        local Left = Enum.TextXAlignment.Left
+        TextLabel.Font = GothamBold
+        TextLabel.TextSize = 15
+        TextLabel.TextWrapped = true
+        TextLabel.TextXAlignment = Left
+        local UIPadding = Instance.new("UIPadding")
+        v1 = UDim.new(0, 10)
+        v2 = UDim.new(0, 10)
+        v3 = UDim.new(0, 8)
+        local v4 = UDim.new(0, 8)
+        UIPadding.PaddingLeft = v1
+        UIPadding.PaddingRight = v2
+        UIPadding.PaddingTop = v3
+        UIPadding.PaddingBottom = v4
+        UIPadding.Parent = TextLabel
+        TextLabel.Parent = a3
+        local u55 = 0
+
+        local function say(a1) -- Line: 21; upvalues: TextLabel (val), u55 (ref); types: a1: string
+            local v1 = a1:sub(1, 2) == "! "
+            TextLabel.Text = if not v1 then a1 else a1:sub(3)
+            local v2 = TextLabel
+            local v3 = if not v1 then
+                Color3.fromRGB(130, 235, 150)
+            else
+                Color3.fromRGB(255, 120, 110)
+            v2.TextColor3 = v3
+            TextLabel.Visible = true
+            u55 = u55 + 1
+            local u36 = u55
+
+            task.delay(
+                10,
+                function() -- Line: 28; upvalues: u55 (upval), u36 (val), TextLabel (upval)
+                    if u55 == u36 then
+                        TextLabel.Visible = false
+                    end
+                end
+            )
+        end
+
+        ;(LocalPlayer:GetAttributeChangedSignal("DevFreshMsg")):Connect(function()
+            -- Line: 30
+            -- upvalues: LocalPlayer (val), say (val)
+            local v1 = tostring((LocalPlayer:GetAttribute("DevFreshMsg")) or ""):gsub("|.*$", "")
+
+            if v1 ~= "" then
+                say(v1)
+            end
+        end)
+
+        local DevFreshRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("DevFreshRequest", 10)
+        a1("FRESH PROFILE (play as a brand-new player)")
+
+        local u81 = a2(
+            "",
+            function()
+                -- Line: 36
+                -- upvalues: DevFreshRequest (ref), ReplicatedStorage (upval), say (val), LocalPlayer (val)
+                if not DevFreshRequest then
+                    DevFreshRequest = (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("DevFreshRequest")
+                end
+
+                if not DevFreshRequest then
+                    say("! FRESH PROFILE: the server remote DevFreshRequest is missing (re-publish the place)")
+                    return
+                end
+
+                say("FRESH PROFILE: request sent...")
+                DevFreshRequest:FireServer(if LocalPlayer:GetAttribute("DevFresh") ~= true then "On" else "Off")
+            end
+        )
+        local TextLabel_2 = Instance.new("TextLabel")
+        local v5 = UDim2.fromOffset(250, 30)
+        local v6 = UDim2.new(0, 144, 1, -38)
+        TextLabel_2.Name = "FreshBadge"
+        TextLabel_2.Size = v5
+        TextLabel_2.Position = v6
+        TextLabel_2.BackgroundColor3 = (Color3.fromRGB(168, 28, 24))
+        TextLabel_2.BackgroundTransparency = 0.05
+        TextLabel_2.BorderSizePixel = 0
+        local GothamBlack = Enum.Font.GothamBlack
+        v6 = Color3.new(1, 1, 1)
+        TextLabel_2.Font = GothamBlack
+        TextLabel_2.TextSize = 14
+        TextLabel_2.TextColor3 = v6
+        TextLabel_2.Text = "FRESH PROFILE - NOT SAVING"
+        local UIStroke = Instance.new("UIStroke")
+        v5 = Color3.fromRGB(255, 220, 90)
+        local Border = Enum.ApplyStrokeMode.Border
+        UIStroke.Color = v5
+        UIStroke.Thickness = 1.5
+        UIStroke.ApplyStrokeMode = Border
+        UIStroke.Parent = TextLabel_2
+        TextLabel_2.Parent = a3
+
+        local function paint() -- Line: 51; upvalues: LocalPlayer (val), u81 (val), TextLabel_2 (val)
+            local v1
+            u81.Text = if not (LocalPlayer:GetAttribute("DevFresh") == true) then
+                "Start FRESH PROFILE (real save untouched)"
+            else
+                "FRESH PROFILE ON - back to my real profile"
+            local v2 = if not v1 then Color3.fromRGB(34, 52, 70) else Color3.fromRGB(150, 40, 36)
+            u81.BackgroundColor3 = v2
+            TextLabel_2.Visible = v1
+        end
+
+        ;(LocalPlayer:GetAttributeChangedSignal("DevFresh")):Connect(paint)
+        paint()
+    end,
+}

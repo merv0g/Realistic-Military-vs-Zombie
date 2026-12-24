@@ -1,0 +1,66 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.LoadingScreenController.IntroPick
+-- Decompile time: 1.90 ms
+
+local v1 = {}
+local u6 = Color3.fromRGB(104, 128, 78)
+local u11 = Color3.fromRGB(232, 190, 70)
+local u17 = Color3.fromRGB(205, 214, 196)
+local u22 = Color3.fromRGB(255, 255, 255)
+
+function v1.Build(a1) -- Line: 11; upvalues: u22 (val), u17 (val), u11 (val), u6 (val); types: a1: userdata
+    local v1
+    local Settings = require(script.Parent.Parent:WaitForChild("Settings"))
+    local TextButton = Instance.new("TextButton")
+    TextButton.Name = "IntroPick"
+    local v2 = UDim2.fromOffset(0, 308)
+    local v3 = UDim2.fromOffset(160, 52)
+    TextButton.Position = v2
+    TextButton.Size = v3
+    TextButton.BackgroundColor3 = (Color3.fromRGB(34, 44, 30))
+    TextButton.BorderSizePixel = 0
+    TextButton.AutoButtonColor = true
+    TextButton.Font = Enum.Font.GothamBold
+    TextButton.TextSize = 13
+    TextButton.TextWrapped = true
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Parent = TextButton
+
+    TextButton.Activated:Connect(function()
+        -- Line: 26
+        -- upvalues: Settings (val), TextButton (val), u22 (upval), u17 (upval), UIStroke (val), u11 (upval), u6 (upval)
+        local v1
+        pcall(Settings.Set, "Intro", if Settings.Get("Intro") ~= "AIR ASSAULT" then "AIR ASSAULT" else "CLASSIC")
+
+        TextButton.Text = if not (Settings.Get("Intro") == "AIR ASSAULT") then
+            "INTRO:\nCLASSIC"
+        else
+            "INTRO:\nAIR ASSAULT"
+        TextButton.TextColor3 = if not v1 then u17 else u22
+        UIStroke.Color = if not v1 then u6 else u11
+        UIStroke.Thickness = if not v1 then 1 else 2
+    end)
+
+    Settings.Changed:Connect(function()
+        -- Line: 20
+        -- upvalues: Settings (val), TextButton (val), u22 (upval), u17 (upval), UIStroke (val), u11 (upval), u6 (upval)
+        local v1
+        TextButton.Text = if not (Settings.Get("Intro") == "AIR ASSAULT") then
+            "INTRO:\nCLASSIC"
+        else
+            "INTRO:\nAIR ASSAULT"
+        TextButton.TextColor3 = if not v1 then u17 else u22
+        UIStroke.Color = if not v1 then u6 else u11
+        UIStroke.Thickness = if not v1 then 1 else 2
+    end)
+
+    TextButton.Text = if not (Settings.Get("Intro") == "AIR ASSAULT") then
+        "INTRO:\nCLASSIC"
+    else
+        "INTRO:\nAIR ASSAULT"
+    TextButton.TextColor3 = if not v1 then u17 else u22
+    UIStroke.Color = if not v1 then u6 else u11
+    UIStroke.Thickness = if not v1 then 1 else 2
+    TextButton.Parent = a1
+end
+
+return v1

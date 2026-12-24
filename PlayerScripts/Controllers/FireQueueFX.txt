@@ -1,0 +1,225 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.FireQueueFX
+-- Decompile time: 6.40 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+
+game:GetService("RunService")
+
+local LocalPlayer = Players.LocalPlayer
+local u46 = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("GameConfig"))
+local u52 = Color3.fromRGB(255, 190, 60)
+local v1 = {}
+local u54 = {}
+local u55 = nil
+local u57 = RaycastParams.new()
+local u58 = 0
+
+local function newMarker() -- Line: 25; upvalues: u55 (ref)
+    local function part(a1) -- Line: 26; upvalues: u55 (upval)
+        local Part = Instance.new("Part")
+        local SmoothPlastic = Enum.Material.SmoothPlastic
+        Part.Shape = a1
+        Part.Material = SmoothPlastic
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.Parent = u55
+
+        return Part
+    end
+
+    local Cylinder = Enum.PartType.Cylinder
+    local v1 = Instance.new("Part")
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    v1.Shape = Cylinder
+    v1.Material = SmoothPlastic
+    v1.Anchored = true
+    v1.CanCollide = false
+    v1.CanQuery = false
+    v1.CanTouch = false
+    v1.CastShadow = false
+    v1.Parent = u55
+    local Cylinder_2 = Enum.PartType.Cylinder
+    local v2 = Instance.new("Part")
+    local SmoothPlastic_2 = Enum.Material.SmoothPlastic
+    v2.Shape = Cylinder_2
+    v2.Material = SmoothPlastic_2
+    v2.Anchored = true
+    v2.CanCollide = false
+    v2.CanQuery = false
+    v2.CanTouch = false
+    v2.CastShadow = false
+    v2.Parent = u55
+    local v3 = Instance.new("BillboardGui")
+    v3.Size = (UDim2.fromOffset(46, 46))
+    v3.StudsOffset = Vector3.new(0, 36, 0)
+    v3.AlwaysOnTop = true
+    v3.MaxDistance = 3000
+    v3.Parent = v2
+    local TextLabel = Instance.new("TextLabel")
+    local v4 = UDim2.fromScale(1, 1)
+    local GothamBlack = Enum.Font.GothamBlack
+    TextLabel.Size = v4
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = GothamBlack
+    TextLabel.TextSize = 30
+    local v5 = Color3.new(0, 0, 0)
+    TextLabel.TextStrokeTransparency = 0.2
+    TextLabel.TextStrokeColor3 = v5
+    TextLabel.Parent = v3
+
+    return {disc = v1, pole = v2, tag = TextLabel}
+end
+
+local function ground(a1, a2) -- Line: 43; upvalues: u57 (val); types: a1: number, a2: number
+    local v1 = workspace:Raycast(Vector3.new(a1, 400, a2), Vector3.new(0, -800, 0), u57)
+
+    if v1 then
+        return v1.Position.Y
+    end
+
+    return 0
+end
+
+local function show(a1)
+    -- Line: 48
+    -- upvalues: u54 (val), LocalPlayer (val), CollectionService (val), u46 (val), u52 (val), newMarker (val), u57 (val)
+    -- types: a1: userdata
+    local Attribute = a1:GetAttribute("QueuePts")
+    local v1 = u54[a1]
+    local v2 = 0
+
+    if type(Attribute) == "string" and (a1:GetAttribute("OwnerUserId")) == LocalPlayer.UserId then
+        local Y, disc, disc_2, disc_3, disc_4, pole, pole_2, pole_3, pole_4, tag, tag_2, v3, v4, v5, v6, v7, v8
+        local Attribute_3 = a1:GetAttribute("Blast")
+            or (if not CollectionService:HasTag(a1, "Destroyer") then
+                30
+            else
+                u46.NavalGunfire.Radius)
+        local Attribute_4 = a1:GetAttribute("QueueColor")
+            or (if not CollectionService:HasTag(a1, "Destroyer") then
+                u52
+            else
+                Color3.fromRGB(255, 150, 60))
+        v1 = v1 or {}
+        u54[a1] = v1
+
+        for i, j in Attribute:gmatch("(-?%d+%.?%d*),(-?%d+%.?%d*)") do
+            v2 = v2 + 1
+            v3 = v1[v2]
+
+            if not v3 then
+                v1[v2] = (newMarker())
+            end
+
+            v4 = tonumber(i)
+            v5 = tonumber(j)
+            v6 = workspace:Raycast(Vector3.new(v4, 400, v5), Vector3.new(0, -800, 0), u57)
+            Y = if not v6 then 0 else v6.Position.Y
+            v6 = v2 == 1
+            disc = v3.disc
+            disc_2 = v3.disc
+            v7 = Vector3.new(0.3, Attribute_3 * 2, Attribute_3 * 2)
+            v8 = (CFrame.new(v4, Y + 0.5, v5)) * (CFrame.Angles(0, 0, 1.5707963267948966))
+            disc.Size = v7
+            disc_2.CFrame = v8
+            disc_3 = v3.disc
+            disc_4 = v3.disc
+            disc_3.Color = Attribute_4
+            disc_4.Transparency = if not v6 then 0.82 else 0.6
+            pole = v3.pole
+            pole_2 = v3.pole
+            v8 = (CFrame.new(v4, Y + 30, v5)) * (CFrame.Angles(0, 0, 1.5707963267948966))
+            pole.Size = Vector3.new(60, 1.600000023841858, 1.600000023841858)
+            pole_2.CFrame = v8
+            pole_3 = v3.pole
+            pole_4 = v3.pole
+            pole_3.Color = Attribute_4
+            pole_4.Transparency = if not v6 then 0.45 else 0.15
+            tag = v3.tag
+            tag_2 = v3.tag
+            v7 = tostring(v2)
+            v8 = if not v6 then Attribute_4 else Color3.new(1, 1, 1)
+            tag.Text = v7
+            tag_2.TextColor3 = v8
+        end
+    end
+
+    if v1 then
+        local v9
+        local v10 = #v1
+        local v11 = v2 + 1
+
+        for k = v10, v11, -1 do
+            v9 = table.remove(v1, k)
+            v9.disc:Destroy()
+            v9.pole:Destroy()
+        end
+
+        if v2 == 0 then
+            u54[a1] = nil
+        end
+    end
+end
+
+local function step()
+    -- Line: 84
+    -- upvalues: GamePause (val), u58 (ref), show (val), CollectionService (val), u54 (val)
+    local v1 = GamePause.Now()
+
+    if v1 < u58 then
+        return
+    end
+
+    u58 = v1 + 0.1
+    local Artillery = workspace:FindFirstChild("Artillery")
+
+    for i, j in if not Artillery then {} else Artillery:GetChildren() do
+        if j:IsA("Model") then
+            show(j)
+        end
+    end
+
+    for k, n in CollectionService:GetTagged("Destroyer") do
+        if n:IsA("Model") then
+            show(n)
+        end
+    end
+
+    local v2 = nil
+    local v3 = nil
+
+    for m, i5 in u54, v2, v3 do
+        if not m.Parent then
+            for i6, i7 in i5 do
+                i7.disc:Destroy()
+                i7.pole:Destroy()
+            end
+
+            u54[m] = nil
+        end
+    end
+end
+
+function v1.Init() -- Line: 103; upvalues: u55 (ref), u57 (val), GamePause (val), step (val)
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = Instance.new("Folder")
+        local _workspace = workspace
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = _workspace
+    end
+
+    u57.FilterType = Enum.RaycastFilterType.Exclude
+    u57.FilterDescendantsInstances = {ClientFX}
+
+    GamePause.Heartbeat:Connect(step)
+end
+
+return v1

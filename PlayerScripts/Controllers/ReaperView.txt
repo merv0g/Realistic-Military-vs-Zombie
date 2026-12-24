@@ -1,0 +1,454 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ReaperView
+-- Decompile time: 12.11 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+local Keybinds = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("Keybinds"))
+local LocalPlayer = Players.LocalPlayer
+local u51 = {}
+local u52 = false
+local u53 = nil
+local u54 = 32
+local u55 = nil
+local u56 = nil
+local u57 = nil
+local u58 = nil
+local u59 = nil
+local u60 = nil
+local u61 = nil
+local u62 = nil
+local u63 = {"MilitaryHUD", "CallInUI", "ArtilleryAimUI", "GunPanelUI", "NavalAimUI", "RTSSelectionGui"}
+local u70 = {}
+local u71 = {}
+local u72 = 0
+
+local function glow(a1, a2) -- Line: 32; upvalues: u71 (val); types: a1: userdata, a2: boolean
+    if u71[a1] then
+        return
+    end
+
+    local Highlight = Instance.new("Highlight")
+    local Occluded = Enum.HighlightDepthMode.Occluded
+    Highlight.Adornee = a1
+    Highlight.DepthMode = Occluded
+    Highlight.FillColor = (Color3.fromRGB(255, 255, 250))
+    Highlight.FillTransparency = if not a2 then 0.05 else 0.3
+    Highlight.OutlineColor = (Color3.new(1, 1, 1))
+    Highlight.OutlineTransparency = if not a2 then 1 else 0
+    Highlight.Parent = workspace.CurrentCamera
+    u71[a1] = Highlight
+end
+
+local function clearHeat() -- Line: 42; upvalues: u71 (val)
+    for i, j in u71 do
+        j:Destroy()
+    end
+
+    table.clear(u71)
+end
+
+local function refreshHeat(a1) -- Line: 48; upvalues: glow (val), u71 (val); types: a1: vector
+    local Magnitude, PrimaryPart
+    local SwarmVisuals = workspace:FindFirstChild("SwarmVisuals")
+
+    if SwarmVisuals and SwarmVisuals:IsA("Model") then
+        glow(SwarmVisuals, false)
+    end
+
+    local v1 = {}
+    local Units = workspace:FindFirstChild("Units")
+    local v2 = if not Units then {} else Units:GetChildren()
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in v2, v3, v4 do
+        PrimaryPart = j:IsA("Model") and j.PrimaryPart
+
+        if PrimaryPart and j:GetAttribute("Team") == "Military" then
+            Magnitude = ((Vector3.new(PrimaryPart.Position.X, 0, PrimaryPart.Position.Z)) - Vector3.new(v5.X, 0, v5.Z)).Magnitude
+
+            if Magnitude < 450 then
+                table.insert(
+                    v1,
+                    {j, Magnitude}
+                )
+            end
+        end
+    end
+
+    table.sort(
+        v1,
+        function(a1, a2) -- Line: 60
+            return a1[2] < a2[2]
+        end
+    )
+
+    local v6 = {}
+
+    if SwarmVisuals then
+        v6[SwarmVisuals] = true
+    end
+
+    for k = 1, (math.min(#v1, 22)) do
+        v6[v1[k][1]] = true
+        glow(v1[k][1], true)
+    end
+
+    v3 = nil
+    v4 = nil
+
+    for n, m in u71, v3, v4 do
+        if not v6[n] or not n.Parent then
+            m:Destroy()
+
+            u71[n] = nil
+        end
+    end
+end
+
+local function drone() -- Line: 69; upvalues: LocalPlayer (val)
+    local Aircraft = workspace:FindFirstChild("Aircraft")
+
+    for i, j in if not Aircraft then {} else Aircraft:GetChildren() do
+        if j:GetAttribute("UnitType") == "MQ9"
+            and (j:GetAttribute("OwnerUserId")) == LocalPlayer.UserId
+            and j:IsA("Model") then
+            return j
+        end
+    end
+
+    return nil
+end
+
+local function groundAt() -- Line: 77; upvalues: UserInputService (val)
+    local CurrentCamera = workspace.CurrentCamera
+    local MouseLocation = UserInputService:GetMouseLocation()
+    local v1 = CurrentCamera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y)
+    local v2 = RaycastParams.new()
+    v2.FilterType = Enum.RaycastFilterType.Exclude
+    v2.FilterDescendantsInstances = {workspace:FindFirstChild("Aircraft"), (workspace:FindFirstChild("ClientFX"))}
+    local v3 = workspace:Raycast(v1.Origin, v1.Direction * 2500, v2)
+
+    if v3 then
+        return v3.Position
+    end
+
+    if -0.01 <= v1.Direction.Y then
+        return nil
+    end
+
+    return v1.Origin + v1.Direction * (-v1.Origin.Y / v1.Direction.Y)
+end
+
+local function send(a1, a2) -- Line: 90; upvalues: u61 (ref), GamePause (val); types: a1: string, a2: vector?
+    if u61 then
+        GamePause.Fire(u61, a1, a2)
+    end
+end
+
+function u51.Close()
+    -- Line: 94
+    -- upvalues: u52 (ref), u55 (ref), u59 (ref), u71 (val), u62 (ref), drone (val), u70 (val), UserInputService (val)
+    if not u52 then
+        return
+    end
+
+    u52 = false
+    local v1 = u59
+    u55.Enabled = false
+    v1.Enabled = false
+
+    for i, j in u71 do
+        j:Destroy()
+    end
+
+    table.clear(u71)
+
+    u62.InputBlocked = false
+    local v2 = drone()
+
+    if v2 and v2:GetAttribute("ReaperState") ~= "Egress" then
+        u62.Set({v2})
+    end
+
+    for k, n in u70 do
+        if n.Parent then
+            n.Enabled = true
+        end
+    end
+
+    table.clear(u70)
+
+    workspace.CurrentCamera.FieldOfView = 70
+    UserInputService.MouseIconEnabled = true
+end
+
+function u51.Open()
+    -- Line: 109
+    -- upvalues: drone (val), u52 (ref), u54 (ref), u53 (ref), u55 (ref), u59 (ref), u62 (ref), u72 (ref)
+    -- upvalues: LocalPlayer (val), u63 (val), u70 (val)
+    local v1 = drone()
+
+    if v1 and not u52 then
+        local v2
+
+        if require(script.Parent:WaitForChild("CameraController")).Suspended then
+            return
+        end
+
+        u52 = true
+        u54 = 32
+        u53 = v1:GetAttribute("Anchor")
+        local v3 = u59
+        u55.Enabled = true
+        v3.Enabled = true
+
+        u62.Clear()
+
+        u62.InputBlocked = true
+        u72 = 1
+        local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+        for i, j in u63 do
+            v2 = PlayerGui:FindFirstChild(j)
+
+            if v2 and v2:IsA("ScreenGui") and v2.Enabled then
+                v2.Enabled = false
+                table.insert(u70, v2)
+            end
+        end
+    end
+end
+
+function u51.IsOpen() -- Line: 126; upvalues: u52 (ref)
+    return u52
+end
+
+local function render()
+    -- Line: 128
+    -- upvalues: u52 (ref), drone (val), LocalPlayer (val), u51 (val), u53 (ref), u54 (ref), u72 (ref)
+    -- upvalues: refreshHeat (val), UserInputService (val), u58 (ref), GamePause (val), groundAt (val), u60 (ref)
+    -- upvalues: u57 (ref), Keybinds (val), u56 (ref)
+    if not u52 then
+        return
+    end
+
+    local v1 = drone()
+    local PrimaryPart = v1 and v1.PrimaryPart
+
+    if v1
+        and PrimaryPart
+        and v1:GetAttribute("ReaperState") ~= "Egress"
+        and LocalPlayer:GetAttribute("HubState") == "Deployed" then
+        local Sensor = PrimaryPart:FindFirstChild("Sensor")
+        local WorldPosition = if not Sensor then PrimaryPart.Position else Sensor.WorldPosition
+        local v2 = u53 or v1:GetAttribute("Anchor") or Vector3.new(0, 0, 0)
+        local CurrentCamera = workspace.CurrentCamera
+        CurrentCamera.CameraType = Enum.CameraType.Scriptable
+        CurrentCamera.FieldOfView = u54
+        CurrentCamera.CFrame = CFrame.lookAt(WorldPosition - Vector3.new(0, 1.5, 0), v2)
+        u72 = u72 + 0.016666666666666666
+
+        if u72 >= 0.5 then
+            u72 = 0
+            refreshHeat(v2)
+        end
+
+        local MouseLocation = UserInputService:GetMouseLocation()
+        u58.Position = UDim2.fromOffset(MouseLocation.X, MouseLocation.Y - 36)
+        local v3 = math.max(0, (math.floor(((LocalPlayer:GetAttribute("ReaperUntil")) or 0) - (GamePause.ServerNow()))))
+        local v4 = groundAt()
+        u60.Text = if v1:GetAttribute("ReaperAuto") ~= true then "AUTO HELLFIRE: OFF" else "AUTO HELLFIRE: ON"
+        u57.Text = ("[LMB] Hellfire   [RMB] slew sensor   [Wheel] zoom   [%s] move orbit here   [%s] exit"):format(Keybinds.Short("Jump"), (Keybinds.Short("Possess")))
+        local v5 = u56
+        local v6 = v3 % 60
+        local v7 = v1:GetAttribute("Hellfires") or 0
+        local v8 = if v1:GetAttribute("ReaperAuto") ~= true then "OFF" else "ON"
+        local v9 = math.floor(PrimaryPart.Position.Y)
+        local v10 = if not v4 then
+            "--"
+        else
+            tostring((math.floor((v4 - PrimaryPart.Position).Magnitude)))
+        v5.Text = ("MQ-9 REAPER  |  STATION %d:%02d  |  HELLFIRE %d  |  AUTO %s  |  ALT %d  |  RNG %s"):format(v3 // 60, v6, v7, v8, v9, v10)
+
+        return
+    end
+
+    return u51.Close()
+end
+
+function u51.Init()
+    -- Line: 154
+    -- upvalues: u62 (ref), u61 (ref), ReplicatedStorage (val), u55 (ref), LocalPlayer (val), u56 (ref), u57 (ref)
+    -- upvalues: GamePause (val), u60 (ref), u58 (ref), u59 (ref), Lighting (val), UserInputService (val), u52 (ref)
+    -- upvalues: Keybinds (val), groundAt (val), u53 (ref), u51 (val), u54 (ref), RunService (val), render (val)
+    u62 = require(script.Parent:WaitForChild("SelectionController"))
+    task.spawn(function() -- Line: 156; upvalues: u61 (upval), ReplicatedStorage (upval)
+        u61 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("ReaperCommand")
+    end)
+
+    u55 = Instance.new("ScreenGui")
+    local v1 = u55
+    local v2 = u55
+    local v3 = u55
+    u55.Name = "ReaperViewUI"
+    v1.ResetOnSpawn = false
+    v2.DisplayOrder = 9
+    v3.Enabled = false
+    u55.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+    local function label(a1, a2) -- Line: 160; upvalues: u55 (upval); types: a1: number, a2: number
+        local TextLabel = Instance.new("TextLabel")
+        local v1 = UDim2.new(1, 0, 0, 30)
+        local v2 = UDim2.new(0, 0, a1, 0)
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.Size = v1
+        TextLabel.Position = v2
+        local Code = Enum.Font.Code
+        v1 = Color3.fromRGB(235, 245, 235)
+        TextLabel.Font = Code
+        TextLabel.TextSize = a2
+        TextLabel.TextColor3 = v1
+        TextLabel.TextStrokeTransparency = 0.4
+        TextLabel.Parent = u55
+
+        return TextLabel
+    end
+
+    v1 = label(0.06, 20)
+    v2 = label(0.86, 15)
+    u56 = v1
+    u57 = v2
+
+    local function button(a1, a2, a3)
+        -- Line: 168
+        -- upvalues: u55 (upval), u61 (upval), GamePause (upval)
+        -- types: a1: string, a2: number, a3: string
+        local TextButton = Instance.new("TextButton")
+        local v1 = Vector2.new(0.5, 0)
+        local v2 = UDim2.new(0.5, a2, 0.91, 0)
+        local v3 = UDim2.fromOffset(200, 30)
+        TextButton.AnchorPoint = v1
+        TextButton.Position = v2
+        TextButton.Size = v3
+        TextButton.BackgroundColor3 = (Color3.fromRGB(20, 24, 20))
+        TextButton.BackgroundTransparency = 0.25
+        TextButton.BorderSizePixel = 0
+        local Code = Enum.Font.Code
+        v3 = Color3.fromRGB(235, 245, 235)
+        TextButton.Font = Code
+        TextButton.TextSize = 15
+        TextButton.TextColor3 = v3
+        TextButton.Text = a1
+        TextButton.Parent = u55
+
+        TextButton.Activated:Connect(function() -- Line: 174; upvalues: a3 (val), u61 (upval), GamePause (upval)
+            if u61 then
+                GamePause.Fire(u61, a3, nil)
+            end
+        end)
+
+        return TextButton
+    end
+
+    u60 = button("AUTO HELLFIRE: OFF", -110, "Auto")
+
+    button("RETURN TO BASE", 110, "RTB")
+
+    u58 = Instance.new("Frame")
+    v1 = u58
+    v2 = u58
+    v3 = u58
+    local v4 = Vector2.new(0.5, 0.5)
+    local v5 = UDim2.fromOffset(46, 46)
+    v1.AnchorPoint = v4
+    v2.Size = v5
+    v3.BackgroundTransparency = 1
+    u58.Parent = u55
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = (Color3.fromRGB(235, 245, 235))
+    UIStroke.Thickness = 1.5
+    UIStroke.Parent = u58
+    local Frame = Instance.new("Frame")
+    v1 = Vector2.new(0.5, 0.5)
+    v2 = UDim2.fromScale(0.5, 0.5)
+    v3 = UDim2.fromOffset(3, 3)
+    v4 = Color3.fromRGB(235, 245, 235)
+    Frame.AnchorPoint = v1
+    Frame.Position = v2
+    Frame.Size = v3
+    Frame.BackgroundColor3 = v4
+    Frame.Parent = u58
+    u59 = Instance.new("ColorCorrectionEffect")
+    v1 = u59
+    v2 = u59
+    v3 = u59
+    v4 = u59
+    v5 = u59
+    local v6 = u59
+    local v7 = Color3.fromRGB(215, 222, 215)
+    v1.Name = "ReaperThermal"
+    v2.Saturation = -1
+    v3.Contrast = 0.6
+    v4.Brightness = -0.22
+    v5.TintColor = v7
+    v6.Enabled = false
+    u59.Parent = Lighting
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 191
+        -- upvalues: u52 (upval), Keybinds (upval), groundAt (upval), u61 (upval), GamePause (upval), u53 (upval)
+        -- upvalues: u51 (upval)
+        local v1
+
+        if not u52 then
+            return
+        end
+
+        if Keybinds.Click(a1, 1) and not a2 then
+            v1 = groundAt()
+
+            if v1 and u61 then
+                GamePause.Fire(u61, "Fire", v1)
+                return
+            end
+
+            return
+        end
+
+        if Keybinds.Click(a1, 2) and not a2 then
+            u53 = groundAt() or u53
+            return
+        end
+
+        if Keybinds.Is(a1, "Jump") and u53 then
+            v1 = u53
+
+            if not u61 then
+                return
+            end
+
+            GamePause.Fire(u61, "Orbit", v1)
+
+            return
+        end
+
+        if Keybinds.Is(a1, "Possess") or a1.KeyCode == Enum.KeyCode.Escape then
+            task.defer(u51.Close)
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(a1) -- Line: 204; upvalues: u52 (upval), u54 (upval)
+        if u52 and a1.UserInputType == Enum.UserInputType.MouseWheel then
+            u54 = math.clamp(u54 - a1.Position.Z * 3, 8, 55)
+        end
+    end)
+
+    RunService:BindToRenderStep("ReaperSensor", Enum.RenderPriority.Camera.Value + 6, render)
+end
+
+return u51

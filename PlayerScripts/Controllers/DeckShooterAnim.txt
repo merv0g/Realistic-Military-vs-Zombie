@@ -1,0 +1,275 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.DeckShooterAnim
+-- Decompile time: 9.23 ms
+
+local v1 = {}
+local u1 = {"Jersey", "FloatVest", "ReflectStripe", "Neck", "Head", "Cranial", "Goggles", "EarMuffL", "EarMuffR"}
+local u11 = {{"LegL", "BootL", 1}, {"LegR", "BootR", -1}}
+local u20 = {}
+local v2 = {"ArmL", "WandYellow", Vector3.new(-1.1299999952316284, 0.8500000238418579, 0), "dL"}
+local v3 = {"ArmR", "WandGreen", Vector3.new(1.1299999952316284, 0.8500000238418579, 0), "dR"}
+u20[1] = v2
+u20[2] = v3
+local u41 = (CFrame.new(0, -1.85, 0)) * CFrame.Angles(0, 0, 1.5707963267948966)
+local u45 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local identity = CFrame.identity
+local u47 = {}
+local u48 = false
+local u49 = {}
+
+local function smooth(a1) -- Line: 29; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function win(a1, a2, a3) -- Line: 34; types: a1: number, a2: number, a3: number
+    local v1 = math.clamp((a1 - a2) / (a3 - a2), 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local Carriers = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Carriers"))
+
+local function find(a1) -- Line: 39; upvalues: Carriers (val), u45 (val); types: a1: string?
+    local CFrame_2, CFrame_3, DeckShooter, v1, v2, v3, v4
+    local v5 = {}
+    local v6 = {Carriers.Get(a1 or "A")}
+    local v7 = nil
+    local v8 = nil
+
+    for i, j in v6, v7, v8 do
+        DeckShooter = j:FindFirstChild("DeckShooter")
+
+        if DeckShooter and DeckShooter:IsA("Model") then
+            if not u45[DeckShooter] then
+                v3 = {}
+                v4 = {}
+
+                for k, n in DeckShooter:GetDescendants() do
+                    if n:IsA("BasePart") then
+                        v3[n] = n.CFrame
+                    end
+                end
+
+                for m, i5 in DeckShooter:GetChildren() do
+                    if i5:IsA("BasePart") then
+                        v1 = {}
+
+                        for i6, i7 in i5:GetDescendants() do
+                            if i7:IsA("BasePart") then
+                                v2 = {}
+                                CFrame_3 = i5.CFrame
+                                CFrame_2 = i7.CFrame
+                                v2[1] = i7
+                                v2[2] = CFrame_3:ToObjectSpace(CFrame_2)
+
+                                table.insert(v1, v2)
+                            end
+                        end
+
+                        v4[i5] = v1
+                    end
+                end
+
+                u45[DeckShooter] = {pivot = DeckShooter:GetPivot(), orig = v3, kids = v4}
+            end
+
+            table.insert(v5, DeckShooter)
+        end
+    end
+
+    return v5
+end
+
+local function use(a1) -- Line: 68; upvalues: u45 (val), identity (ref), u47 (ref), u49 (ref); types: a1: userdata
+    local v1 = u45[a1]
+    local pivot = v1.pivot
+    local orig = v1.orig
+    local kids = v1.kids
+    identity = pivot
+    u47 = orig
+    u49 = kids
+end
+
+local function mix(a1, a2, a3) -- Line: 73; types: a1: table, a2: table, a3: number
+    return {
+        yaw = a1.yaw + (a2.yaw - a1.yaw) * a3,
+        drop = a1.drop + (a2.drop - a1.drop) * a3,
+        lean = a1.lean + (a2.lean - a1.lean) * a3,
+        legA = a1.legA + (a2.legA - a1.legA) * a3,
+        dR = a1.dR:Lerp(a2.dR, a3).Unit,
+        dL = a1.dL:Lerp(a2.dL, a3).Unit,
+    }
+end
+
+local function along(a1) -- Line: 82; types: a1: vector
+    local v1 = -a1
+    local v2 = Vector3.new(1, 0, 0) - v1 * Vector3.new(1, 0, 0):Dot(v1)
+
+    if v2.Magnitude < 0.2 then
+        v2 = Vector3.new(0, 0, 1) - v1 * Vector3.new(0, 0, 1):Dot(v1)
+    end
+
+    return CFrame.fromMatrix(Vector3.new(0, 0, 0), v2.Unit, v1)
+end
+
+local function place(a1, a2, a3, a4)
+    -- Line: 91
+    -- upvalues: u47 (ref), identity (ref), u49 (ref)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: number
+    local v1 = a1:FindFirstChild(a2)
+    local v2 = v1 and v1:IsA("BasePart") and u47[v1]
+
+    if v1 and v2 then
+        v1.CFrame = (identity * a3):Lerp(v2, a4)
+
+        for i, j in u49[v1] or {} do
+            j[1].CFrame = v1.CFrame * j[2]
+        end
+    end
+end
+
+local function apply(a1, a2, a3)
+    -- Line: 102
+    -- upvalues: u1 (val), u47 (ref), place (val), identity (ref), u11 (val), u20 (val), u41 (val)
+    -- types: a1: userdata, a2: table, a3: number
+    local v1, v2, v3, v4, v5, v6
+    local v7 = (CFrame.new(0, -a2.drop, 0)) * CFrame.new((Vector3.new(0, -1, 0)))
+        * CFrame.Angles(0, a2.yaw, 0)
+    local v8 = v7 * CFrame.Angles(-a2.lean, 0, 0)
+        * CFrame.new((Vector3.new(-0, 1, -0)))
+    local v9 = nil
+    local v10 = nil
+    local v11, v12, v13 = a1, a2, a3
+
+    for i, j in u1, v9, v10 do
+        v1 = v11:FindFirstChild(j)
+        v2 = v1 and v1:IsA("BasePart") and u47[v1]
+
+        if v2 then
+            v6 = v8 * identity:ToObjectSpace(v2)
+            place(v11, j, v6, v13)
+        end
+    end
+
+    v9 = nil
+    v10 = nil
+
+    for k, n in u11, v9, v10 do
+        v1 = v11:FindFirstChild(n[1])
+        v2 = v1 and v1:IsA("BasePart") and u47[v1]
+
+        if v2 then
+            v1 = Vector3.new((identity:PointToObjectSpace(v2.Position)).X, -1, 0)
+            v3 = v7 * CFrame.new((Vector3.new(-0, 1, -0))) * CFrame.new(v1)
+                * CFrame.Angles(n[3] * v12.legA, 0, 0)
+                * CFrame.new(-v1)
+
+            place(v11, n[1], v3 * identity:ToObjectSpace(v2), v13)
+
+            v1 = v11:FindFirstChild(n[2])
+            v4 = v1 and v1:IsA("BasePart") and u47[v1]
+
+            if v4 then
+                place(v11, n[2], v3 * identity:ToObjectSpace(v4), v13)
+            end
+        end
+    end
+
+    v9 = nil
+    v10 = nil
+
+    for m, i5 in u20, v9, v10 do
+        v2 = v8 * CFrame.new(i5[3])
+        v5 = -v12[i5[4]]
+        v6 = Vector3.new(1, 0, 0) - v5 * Vector3.new(1, 0, 0):Dot(v5)
+
+        if v6.Magnitude < 0.2 then
+            v6 = Vector3.new(0, 0, 1) - v5 * Vector3.new(0, 0, 1):Dot(v5)
+        end
+
+        v7 = v2 * CFrame.fromMatrix(Vector3.new(0, 0, 0), v6.Unit, v5)
+            * CFrame.new(0, -1, 0)
+        place(v11, i5[1], v7, v13)
+        place(v11, i5[2], v7 * u41, v13)
+    end
+end
+
+function v1.Play(a1, a2)
+    -- Line: 133
+    -- upvalues: find (val), u48 (ref), mix (val), u45 (val), identity (ref), u47 (ref), u49 (ref), apply (val)
+    -- types: a1: number, a2: string?
+    local kids, orig, pivot
+    local v1 = find(a2)
+
+    if #v1 == 0 then
+        return
+    end
+
+    u48 = true
+    local v2 = {
+        yaw = 0,
+        drop = 0,
+        lean = 0.05,
+        legA = 0,
+        dR = Vector3.new(math.cos(a1 * 9) * 0.3, 0.92, (math.sin(a1 * 9)) * 0.3).Unit,
+        dL = Vector3.new(-0.550000011920929, -0.8299999833106995, 0.10000000149011612).Unit,
+    }
+    local v3 = {
+        yaw = 0,
+        drop = 0,
+        lean = 0,
+        legA = 0,
+        dR = Vector3.new(0.3499999940395355, 0.9399999976158142, 0).Unit,
+        dL = Vector3.new(-0.3499999940395355, 0.9399999976158142, 0).Unit,
+    }
+    local v4 = {
+        yaw = 1.5707963267948966,
+        drop = 1,
+        lean = 0.62,
+        legA = 0.9,
+        dR = Vector3.new(0, -0.5, -0.8700000047683716).Unit,
+        dL = Vector3.new(-0.25, -0.30000001192092896, 0.9200000166893005).Unit,
+    }
+    local v5 = math.clamp((a1 - -2.2) / 0.30000000000000027, 0, 1)
+    local v6 = mix(v2, v3, v5 * v5 * (3 - v5 * 2))
+    local v7 = math.clamp((a1 - -1.3) / 0.9, 0, 1)
+    local v8 = mix(v6, v4, v7 * v7 * (3 - v7 * 2))
+    v5 = math.clamp((a1 - -4.6) / 0.5, 0, 1)
+    local v9 = 1 - v5 * v5 * (3 - v5 * 2)
+    v5 = math.clamp((a1 - 2.2) / 1, 0, 1)
+    v4 = math.clamp(v9 + v5 * v5 * (3 - v5 * 2), 0, 1)
+
+    for i, j in v1 do
+        v3 = u45[j]
+        pivot = v3.pivot
+        orig = v3.orig
+        kids = v3.kids
+        identity = pivot
+        u47 = orig
+        u49 = kids
+
+        apply(j, v8, v4)
+    end
+end
+
+function v1.Restore() -- Line: 156; upvalues: u48 (ref), u45 (val)
+    if not u48 then
+        return
+    end
+
+    u48 = false
+    local v1 = nil
+    local v2 = nil
+
+    for i, j in u45, v1, v2 do
+        for k, n in j.orig do
+            if k.Parent then
+                k.CFrame = n
+            end
+        end
+    end
+end
+
+return v1

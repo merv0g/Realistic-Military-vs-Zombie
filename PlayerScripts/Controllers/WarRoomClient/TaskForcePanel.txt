@@ -1,0 +1,546 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.TaskForcePanel
+-- Decompile time: 17.25 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UI = require(script.Parent:WaitForChild("UI"))
+local WarData = require(script.Parent:WaitForChild("WarData"))
+local CampaignConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("CampaignConfig"))
+local Contingent = CampaignConfig.Contingent
+local C = UI.C
+local LocalPlayer = Players.LocalPlayer
+local u43 = {}
+
+local function sorted(a1) -- Line: 16; types: a1: table
+    local v1 = {}
+
+    for i in a1 do
+        table.insert(v1, i)
+    end
+
+    table.sort(
+        v1,
+        function(a1_2, a2) -- Line: 19; upvalues: a1 (val)
+            return a1[a1_2].Order < a1[a2].Order
+        end
+    )
+
+    return v1
+end
+
+function u43.Slots() -- Line: 23; upvalues: Contingent (val), LocalPlayer (val)
+    return Contingent.BaseSlots + (LocalPlayer:GetAttribute("LogisticsLevel") or 0)
+end
+
+function u43.Cost(a1, a2) -- Line: 27; upvalues: Contingent (val); types: a1: string, a2: string
+    local v1 = Contingent.Items[a1]
+
+    if a2 == "ArmyArmored" and v1.ArmySlots then
+        return v1.ArmySlots
+    end
+
+    return v1.Slots
+end
+
+function u43.Used(a1) -- Line: 32; upvalues: u43 (val)
+    local v1 = 0
+
+    for i, j in a1.picks do
+        v1 = v1 + u43.Cost(j.Id, a1.detachment)
+    end
+
+    return v1
+end
+
+local function count(a1, a2) -- Line: 38; types: a2: string
+    local v1 = 0
+
+    for i, j in a1.picks do
+        if j.Id == a2 then
+            v1 = v1 + 1
+        end
+    end
+
+    return v1
+end
+
+local function maxOf(a1, a2) -- Line: 44; upvalues: Contingent (val); types: a1: string, a2: string
+    local v1 = Contingent.Items[a1]
+
+    if v1.Only and v1.Only ~= a2 then
+        return 0
+    end
+
+    if a2 == "ArmyArmored" and v1.ArmyMax then
+        return v1.ArmyMax
+    end
+
+    return v1.Max
+end
+
+local function poolLeft(a1, a2, a3) -- Line: 50; upvalues: Contingent (val); types: a2: string, a3: table
+    local v1 = 0
+
+    for i, j in a1.picks do
+        if Contingent.Items[j.Id].Fleet == a2 then
+            v1 = v1 + 1
+        end
+    end
+
+    return (Contingent.FleetPools[a2] or 0) - (a3[a2] or 0) - v1
+end
+
+function u43.Build(a1, a2)
+    -- Line: 56
+    -- upvalues: UI (val), C (val), sorted (val), CampaignConfig (val), Contingent (val), u43 (val), WarData (val)
+    -- types: a1: userdata
+    local Frame_3, v1, v2, v3, v4, v5, v6, v7
+    local loadout = a2.loadout
+    local u3 = {}
+    local u12, v8 = UI.Window(
+        a1,
+        "ArmoryWindow",
+        "FORCE & CONTINGENT ARMORY  //  CONFIGURE TASK FORCE",
+        C.Amber,
+        function() -- Line: 59; upvalues: a2 (val)
+            a2.close()
+        end
+    )
+    local u14 = nil
+
+    UI.Label(v8, "DETACHMENT", UDim2.new(0.28, 0, 0, 20), UDim2.new(), 15, C.Amber)
+
+    local u31 = {}
+
+    for i, j in sorted(CampaignConfig.Detachments) do
+        v1 = CampaignConfig.Detachments[j]
+        v2 = UI.Button(v8, "", UDim2.new(0.28, 0, 0, 132), UDim2.new(0, 0, 0, 26 + (i - 1) * 142), C.Card)
+
+        UI.Frame(v2, "Stripe", UDim2.new(0, 5, 1, -12), UDim2.fromOffset(6, 6), v1.Color)
+        UI.Label(v2, v1.Name, UDim2.new(1, -24, 0, 20), UDim2.fromOffset(18, 10), 15, C.Text)
+        UI.Label(v2, v1.Desc, UDim2.new(1, -26, 1, -40), UDim2.fromOffset(18, 34), 12, C.Muted)
+
+        v1 = UI.Stroke(v2, C.Amber, 2, 1)
+        v1.Name = "Sel"
+        u31[j] = v2
+
+        v2.Activated:Connect(function()
+            -- Line: 74
+            -- upvalues: loadout (val), j (val), Contingent (upval), u43 (upval), u14 (ref)
+            local v1, v2, v3, v4, v5
+            loadout.detachment = j
+
+            for i = #loadout.picks, 1, -1 do
+                v2 = loadout.picks[i]
+                v3 = 0
+
+                for j2, k in loadout.picks do
+                    if k.Id == v2.Id then
+                        v3 = v3 + 1
+                    end
+                end
+
+                v4 = j
+                v5 = Contingent.Items[v2.Id]
+
+                if (if not v5.Only then
+                    if v4 ~= "ArmyArmored" then
+                        v5.Max
+                    else
+                        if not v5.ArmyMax then v5.Max else v5.ArmyMax
+                else
+                    if v5.Only == v4 then
+                        if v4 ~= "ArmyArmored" then
+                            v5.Max
+                        else
+                            if not v5.ArmyMax then v5.Max else v5.ArmyMax
+                    else
+                        0)
+                    < v3 then
+                    table.remove(loadout.picks, i)
+                end
+            end
+
+            while true do
+                v1 = u43.Used(loadout)
+
+                if not (u43.Slots() < v1) or not (#loadout.picks > 0) then
+                    break
+                end
+
+                table.remove(loadout.picks)
+            end
+
+            u14()
+        end)
+    end
+
+    UI.Label(v8, "AVAILABLE ASSETS", UDim2.new(0.37, 0, 0, 20), UDim2.new(0.3, 0, 0, 0), 15, C.Amber)
+
+    local v9 = UI.Scroll(v8, UDim2.new(0.37, 0, 1, -30), UDim2.new(0.3, 0, 0, 26))
+    local u82 = {}
+
+    for k, n in sorted(Contingent.Items) do
+        local u247 = Contingent.Items[n]
+
+        if u247.Kind ~= "Roster" and u247.Kind ~= "Support" then
+            Frame_3 = UI.Frame
+            v6 = UDim2.new(1, -8, 0, 60)
+            v3 = Frame_3(v9, n, v6, UDim2.new(), C.Card)
+            v3.LayoutOrder = k
+
+            UI.Corner(v3, 4)
+            UI.Label(v3, u247.Name, UDim2.new(1, -120, 0, 18), UDim2.fromOffset(10, 6), 14, C.Text)
+
+            v4 = UI.Label(v3, u247.Role, UDim2.new(1, -120, 0, 30), UDim2.fromOffset(10, 26), 11, C.Muted)
+            v5 = UI.Label(v3, "", UDim2.fromOffset(100, 18), UDim2.new(1, -108, 0, 6), 12, C.Amber, Enum.TextXAlignment.Right)
+            v6 = UI.Button(v3, "-", UDim2.fromOffset(34, 26), UDim2.new(1, -86, 0, 28), C.Btn, 18)
+            v7 = UI.Button(v3, "+", UDim2.fromOffset(34, 26), UDim2.new(1, -44, 0, 28), C.BtnHot, 18)
+            u82[n] = {
+                row = v3,
+                cnt = v5,
+                plus = v7,
+                minus = v6,
+                role = v4,
+            }
+
+            v7.Activated:Connect(function()
+                -- Line: 101
+                -- upvalues: u43 (upval), loadout (val), n (val), u3 (ref), a2 (val), u247 (val), u14 (ref)
+                local v1 = u43.CanAdd(loadout, n, u3)
+
+                if v1 then
+                    a2.toast(v1)
+                    return
+                end
+
+                table.insert(
+                    loadout.picks,
+                    {Id = n, Ordnance = if not u247.Ordnance then nil else "JDAM"}
+                )
+
+                u14()
+            end)
+
+            v6.Activated:Connect(function() -- Line: 107; upvalues: loadout (val), n (val), u14 (ref)
+                for i = #loadout.picks, 1, -1 do
+                    if loadout.picks[i].Id == n then
+                        table.remove(loadout.picks, i)
+                        break
+                    end
+                end
+
+                u14()
+            end)
+        end
+    end
+
+    v9 = UI.Frame(v8, "Contingent", UDim2.new(0.31, 0, 1, 0), UDim2.new(0.69, 0, 0, 0), C.Panel)
+    UI.Corner(v9, 6)
+    UI.Label(v9, "DEPLOYMENT CONTINGENT", UDim2.new(1, -20, 0, 20), UDim2.fromOffset(10, 8), 15, C.Amber)
+
+    local u158 = UI.Label(v9, "", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 32), 13, C.Text)
+    local u176 = UI.Frame(v9, "Meter", UDim2.new(1, -20, 0, 14), UDim2.fromOffset(10, 54), C.BG, 1)
+    local u190 = UI.Scroll(v9, UDim2.new(1, -16, 1, -190), UDim2.fromOffset(8, 76))
+    local u210 = UI.Label(v9, "", UDim2.new(1, -20, 0, 54), UDim2.new(0, 10, 1, -108), 11, C.Good)
+
+    ;(UI.Button(v9, "TO STRATEGY TABLE  >", UDim2.new(1, -20, 0, 40), UDim2.new(0, 10, 1, -50), C.BtnHot, 15)).Activated:Connect(function()
+        -- Line: 124
+        -- upvalues: a2 (val)
+        a2.open("Operations")
+    end)
+
+    function u14()
+        -- Line: 126
+        -- upvalues: CampaignConfig (upval), loadout (val), u31 (val), u43 (upval), u82 (val), Contingent (upval)
+        -- upvalues: WarData (upval), C (upval), u158 (val), u176 (val), UI (upval), u190 (val), u14 (ref), u210 (val)
+        -- upvalues: a2 (val)
+        local Amber, ArmyMax, Button, Frame, Locked, Name, Role, Sel, cnt, detachment, minus, plus, role, row, v1, v2,
+            v3, v4, v5, v6, v7, v8, v9
+        local v10 = CampaignConfig.Detachments[loadout.detachment]
+        local v11 = nil
+        local v12 = nil
+
+        for i, j in u31, v11, v12 do
+            Sel = j:FindFirstChild("Sel")
+            Sel.Transparency = if i ~= loadout.detachment then 1 else 0
+        end
+
+        local v13 = u43.Slots()
+        v11 = u43.Used(loadout)
+        local v14 = nil
+        local v15 = nil
+
+        for k, n in u82, v14, v15 do
+            v8 = Contingent.Items[k]
+            detachment = loadout.detachment
+            v2 = Contingent.Items[k]
+            ArmyMax = if not v2.Only then
+                if detachment ~= "ArmyArmored" then
+                    v2.Max
+                else
+                    if not v2.ArmyMax then v2.Max else v2.ArmyMax
+            else
+                if v2.Only == detachment then
+                    if detachment ~= "ArmyArmored" then
+                        v2.Max
+                    else
+                        if not v2.ArmyMax then v2.Max else v2.ArmyMax
+                else
+                    0
+            v1 = u43.Cost(k, loadout.detachment)
+            cnt = n.cnt
+
+            if ArmyMax ~= 0 then
+                v5 = 0
+
+                for m, i5 in loadout.picks do
+                    if i5.Id == k then
+                        v5 = v5 + 1
+                    end
+                end
+
+                v3 = ("%d/%d  -  %d SLOT%s"):format(v5, ArmyMax, v1, if v1 ~= 1 then "S" else "")
+            else
+                v3 = "N/A"
+            end
+
+            cnt.Text = v3
+            v1 = WarData.Available(k)
+            role = n.role
+            Role = v8.Role
+            role.Text = Role
+                .. (if v1 == (1 / 0) then "" else ("  <font color=\"#FFB800\">(HANGAR %d)</font>"):format(v1))
+            row = n.row
+            Locked = if ArmyMax ~= 0 then C.Card else C.Locked
+            row.BackgroundColor3 = Locked
+            plus = n.plus
+            minus = n.minus
+            v4 = ArmyMax > 0
+            v5 = false
+
+            if ArmyMax > 0 then
+                v6 = 0
+
+                for i6, i7 in loadout.picks do
+                    if i7.Id == k then
+                        v6 = v6 + 1
+                    end
+                end
+
+                v5 = v6 > 0
+            end
+
+            plus.Visible = v4
+            minus.Visible = v5
+        end
+
+        u158.Text = ("SLOTS USED  %d / %d"):format(v11, v13)
+        u176:ClearAllChildren()
+
+        for i8 = 1, v13 do
+            Frame = UI.Frame
+            v9 = UDim2.new(1 / v13, -4, 1, 0)
+            v1 = UDim2.new((i8 - 1) / v13, 0, 0, 0)
+            Amber = if not (i8 <= v11) then C.Card else C.Amber
+            v7 = Frame(u176, "S" .. i8, v9, v1, Amber)
+
+            UI.Corner(v7, 2)
+        end
+
+        for i9, i10 in u190:GetChildren() do
+            if i10:IsA("GuiObject") then
+                i10:Destroy()
+            end
+        end
+
+        v14 = nil
+        v15 = nil
+
+        for i11, i12 in loadout.picks, v14, v15 do
+            v11 = Contingent.Items[i12.Id]
+            v13 = UI.Frame(u190, "P" .. i11, UDim2.new(1, -8, 0, 30), UDim2.new(), C.Card)
+            v13.LayoutOrder = i11
+
+            UI.Corner(v13, 4)
+            UI.Label(v13, v11.Name, UDim2.new(1, -120, 1, 0), UDim2.fromOffset(8, 8), 12, C.Text)
+
+            if v11.Ordnance then
+                Button = UI.Button
+                ;(Button(v13, if i12.Ordnance ~= "Napalm" then "GBU-32 JDAM" else "Mk-77 NAPALM", UDim2.fromOffset(104, 24), UDim2.new(1, -108, 0, 3), if i12.Ordnance ~= "Napalm" then C.Btn else Color3.fromRGB(120, 50, 20), 11)).Activated:Connect(function()
+                    -- Line: 156
+                    -- upvalues: i12 (val), u14 (upval)
+                    i12.Ordnance = if i12.Ordnance ~= "Napalm" then "Napalm" else "JDAM"
+                    u14()
+                end)
+            end
+        end
+
+        v12 = {}
+
+        for i13, i14 in v10.Bonus do
+            Name = Contingent.Items[i13].Name
+            table.insert(v12, (("+%d %s"):format(i14, Name)))
+        end
+
+        u210.Text = (if not v10.Carrier then
+            "NO CARRIER - land-based fires only"
+        else
+            "OFFSHORE CARRIER SUPPORT: CVN-68 NIMITZ")
+            .. (if not (#v12 > 0) then
+                ""
+            else
+                "\nDETACHMENT BONUS (free): " .. table.concat(v12, ", "))
+        a2.changed()
+    end
+
+    return {
+        window = u12,
+        Refresh = u14,
+        Open = function() -- Line: 172; upvalues: UI (upval), u12 (val), a2 (val), u3 (ref), u14 (ref)
+            UI.Pop(u12)
+
+            task.spawn(function() -- Line: 174; upvalues: a2 (upval), u3 (upval), u14 (upval)
+                local success, err = pcall(function() -- Line: 175; upvalues: a2 (upval)
+                    return a2.query("Fleet")
+                end)
+
+                if success and type(err) == "table" and type(err.rebuilding) == "table" then
+                    u3 = err.rebuilding
+                end
+
+                u14()
+            end)
+
+            u14()
+        end,
+    }
+end
+
+function u43.CanAdd(a1, a2, a3)
+    -- Line: 185
+    -- upvalues: Contingent (val), u43 (val), WarData (val), poolLeft (val)
+    -- types: a2: string, a3: table
+    local v1, v2
+    local v3 = Contingent.Items[a2]
+    local v4 = 0
+
+    for i, j in a1.picks do
+        if j.Id == a2 then
+            v4 = v4 + 1
+        end
+    end
+
+    local detachment = a1.detachment
+    local v5 = Contingent.Items[a2]
+
+    if (if not v5.Only then
+        if detachment ~= "ArmyArmored" then
+            v5.Max
+        else
+            if not v5.ArmyMax then v5.Max else v5.ArmyMax
+    else
+        if v5.Only == detachment then
+            if detachment ~= "ArmyArmored" then
+                v5.Max
+            else
+                if not v5.ArmyMax then v5.Max else v5.ArmyMax
+        else
+            0)
+        <= v4 then
+        return "Maximum " .. v3.Name .. " for this detachment"
+    end
+
+    v4 = (u43.Used(a1)) + u43.Cost(a2, a1.detachment)
+
+    if u43.Slots() < v4 then
+        return "Not enough contingent slots - research Deployment Logistics"
+    end
+
+    v4 = 0
+    local picks_2 = a1.picks
+    local v6 = nil
+    v5 = nil
+    local v7, v8 = a2, a1
+
+    for k, n in picks_2, v6, v5 do
+        if not WarData.Div.Items[n.Id]
+            or not WarData.Div.Items[n.Id].Aero then
+            v4 = v4 + 1
+        end
+    end
+
+    if WarData.Div.Items[v7] and WarData.Div.Items[v7].Aero then
+        v4 = WarData.Div.Items[v7]
+
+        if v4 then
+            v1 = 0
+
+            for m, i5 in v8.picks do
+                if i5.Id == v7 then
+                    v1 = v1 + 1
+                end
+            end
+
+            if WarData.Available(v7) <= v1 then
+                if v4.NoFactory then
+                    return v3.Name .. " - unlock it in the ARMORY SHOP"
+                end
+
+                return v3.Name .. ": none left in your Hangar - build more in FACTORY & HANGAR"
+            end
+
+            v1, v6 = WarData.Counts(v8)
+            v5, v2 = WarData.Caps()
+
+            if v4.Hangar == "Air" and v5 <= v1 then
+                return ("All %d Active Aircraft Slots are full"):format(v5)
+            end
+
+            if v4.Hangar ~= "Air" and v2 <= v6 then
+                return ("All %d Active Ground Vehicle Slots are full"):format(v2)
+            end
+        end
+
+        return nil
+    end
+
+    if Contingent.MaxPicks <= v4 then
+        return "Contingent full"
+    end
+
+    v4 = WarData.Div.Items[v7]
+
+    if v4 then
+        v1 = 0
+
+        for i6, i7 in v8.picks do
+            if i7.Id == v7 then
+                v1 = v1 + 1
+            end
+        end
+
+        if WarData.Available(v7) <= v1 then
+            if v4.NoFactory then
+                return v3.Name .. " - unlock it in the ARMORY SHOP"
+            end
+
+            return v3.Name .. ": none left in your Hangar - build more in FACTORY & HANGAR"
+        end
+
+        v1, v6 = WarData.Counts(v8)
+        v5, v2 = WarData.Caps()
+
+        if v4.Hangar == "Air" and v5 <= v1 then
+            return ("All %d Active Aircraft Slots are full"):format(v5)
+        end
+
+        if v4.Hangar ~= "Air" and v2 <= v6 then
+            return ("All %d Active Ground Vehicle Slots are full"):format(v2)
+        end
+    end
+
+    return nil
+end
+
+return u43

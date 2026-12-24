@@ -1,0 +1,81 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.KeybindDefs
+-- Decompile time: 3.04 ms
+
+local v1 = {
+    Actions = {
+        {Id = "Click1", Label = "Primary click (select / fire / confirm)", PC = {}, Laptop = {"Space"}},
+        {
+            Id = "Click2",
+            Label = "Secondary click (move / board / orbit camera)",
+            PC = {},
+            Laptop = {"LeftShift"},
+        },
+        {
+            Id = "Modifier",
+            Label = "Modifier (add to selection / assign group / rotate strike)",
+            PC = {"LeftShift", "RightShift"},
+            Laptop = {"LeftAlt", "RightAlt"},
+        },
+        {Id = "Jump", Label = "Jump / climb / secondary bomb", PC = {"Space"}, Laptop = {"F"}},
+        {Id = "Forward", Label = "Move / camera forward", PC = {"W"}, Laptop = {"W"}},
+        {Id = "Back", Label = "Move / camera back", PC = {"S"}, Laptop = {"S"}},
+        {Id = "Left", Label = "Move / camera left", PC = {"A"}, Laptop = {"A"}},
+        {Id = "Right", Label = "Move / camera right", PC = {"D"}, Laptop = {"D"}},
+        {Id = "RotateLeft", Label = "Rotate camera left", PC = {"Q"}, Laptop = {"Q"}},
+        {Id = "RotateRight", Label = "Rotate camera right", PC = {"E"}, Laptop = {"E"}},
+        {Id = "Possess", Label = "Possess / pilot / eject / exit vehicle", PC = {"V"}, Laptop = {"V"}},
+        {
+            Id = "AirSupport",
+            Label = "Open / close the Advanced Air Support menu",
+            PC = {"K"},
+            Laptop = {"K"},
+        },
+        {Id = "CallTroopDrop", Label = "Call Black Hawk troop drop", PC = {"Z"}, Laptop = {"Z"}},
+        {Id = "CallJetAirstrike", Label = "Call jet airstrike", PC = {"X"}, Laptop = {"X"}},
+        {Id = "CallReconScan", Label = "Radar scan", PC = {"C"}, Laptop = {"C"}},
+        {Id = "Resupply", Label = "Resupply selected units", PC = {"B"}, Laptop = {"B"}},
+        {Id = "Unload", Label = "Unload vehicle passengers", PC = {"U"}, Laptop = {"U"}},
+        {
+            Id = "Ping",
+            Label = "Ping wheel (hold on a mission: mark a spot for the squad)",
+            PC = {"F"},
+            Laptop = {"L"},
+        },
+    },
+    ById = {},
+}
+
+for i, j in v1.Actions do
+    v1.ById[j.Id] = j
+end
+
+function v1.ValidKeys(a1) -- Line: 30
+    if type(a1) == "string" and not (#a1 > 60) then
+        local err, success
+
+        if a1 == "None" then
+            return true
+        end
+
+        local v1 = 0
+
+        for i in string.gmatch(a1, "[^,]+") do
+            v1 = v1 + 1
+            success, err = pcall(function() -- Line: 36; upvalues: i (val)
+                return Enum.KeyCode[i]
+            end)
+
+            if not (v1 > 3) and success and err ~= nil and err ~= Enum.KeyCode.Unknown then
+                continue
+            end
+
+            return false
+        end
+
+        return v1 > 0
+    end
+
+    return false
+end
+
+return v1

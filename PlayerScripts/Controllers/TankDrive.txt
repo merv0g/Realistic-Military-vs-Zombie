@@ -1,0 +1,273 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TankDrive
+-- Decompile time: 7.85 ms
+
+local Keybinds = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Keybinds"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Modules_2 = ReplicatedStorage:WaitForChild("Modules")
+local GameConfig = require(Modules_2:WaitForChild("GameConfig"))
+local TankRig = require(Modules_2:WaitForChild("TankRig"))
+local HullProbe = require(Modules_2:WaitForChild("HullProbe"))
+local u60 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("ShellFiredEvent")
+local FireWeaponRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("FireWeaponRequest")
+local ShotEcho = require(script.Parent:WaitForChild("ShotEcho"))
+local u80 = GameConfig.Units.AbramsTank.CoaxRate or 0.08
+local u81 = {}
+local u82 = nil
+local u83 = 0
+local u84 = 0
+local u85 = 0
+local u86 = 0
+local u87 = (-1 / 0)
+local u88 = 0
+local u90 = RaycastParams.new()
+u90.FilterType = Enum.RaycastFilterType.Exclude
+local u92 = nil
+local u93 = nil
+
+local function keyDown(a1) -- Line: 41; upvalues: UserInputService (val)
+    return UserInputService:IsKeyDown(a1)
+end
+
+local function buildHud() -- Line: 45; upvalues: u92 (ref), u93 (ref), Players (val)
+    u92 = Instance.new("ScreenGui")
+    u92.Name = "TankHUD"
+    u92.ResetOnSpawn = false
+    u92.Enabled = false
+    local Frame = Instance.new("Frame")
+    Frame.AnchorPoint = Vector2.new(0.5, 1)
+    Frame.Position = UDim2.new(0.5, 0, 1, -18)
+    Frame.Size = UDim2.fromOffset(780, 58)
+    Frame.BackgroundColor3 = Color3.fromRGB(16, 20, 16)
+    Frame.BackgroundTransparency = 0.3
+    Frame.BorderSizePixel = 0
+    Frame.Parent = u92
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 6)
+    UICorner.Parent = Frame
+
+    local function label(a1, a2, a3, a4)
+        -- Line: 61
+        -- upvalues: Frame (val)
+        -- types: a1: string, a2: number, a3: number, a4: userdata
+        local TextLabel = Instance.new("TextLabel")
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.Size = UDim2.new(1, 0, 0, 24)
+        TextLabel.Position = UDim2.fromOffset(0, a2)
+        TextLabel.Font = Enum.Font.GothamBold
+        TextLabel.TextSize = a3
+        TextLabel.TextColor3 = a4
+        TextLabel.Text = a1
+        TextLabel.Parent = Frame
+
+        return TextLabel
+    end
+
+    u93 = label("M1A2 ABRAMS  |  120mm HE: READY", 4, 18, Color3.fromRGB(255, 208, 84))
+
+    label("[W/S] Throttle   [A/D] Steer   [Mouse] Turret   [LMB] 120mm   [Hold RMB] Coax MG   [Y] Top hatch   [V] Exit", 30, 13, Color3.fromRGB(150, 160, 140))
+
+    u92.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local function aimPoint() -- Line: 79; upvalues: u90 (val)
+    local v1
+    local CurrentCamera = workspace.CurrentCamera
+    local ViewportSize = CurrentCamera.ViewportSize
+    local v2 = CurrentCamera:ViewportPointToRay(ViewportSize.X / 2, ViewportSize.Y / 2)
+    local v3 = {}
+
+    for i, j in {"Units", "ClientFX"} do
+        v1 = workspace:FindFirstChild(j)
+
+        if v1 then
+            table.insert(v3, v1)
+        end
+    end
+
+    u90.FilterDescendantsInstances = v3
+    v3 = workspace:Raycast(v2.Origin, v2.Direction * 800, u90)
+
+    if v3 then
+        return v3.Position
+    end
+
+    return v2.Origin + v2.Direction * 800
+end
+
+function u81.OnTarget(a1, a2) -- Line: 96; upvalues: u82 (ref), u86 (ref); types: a1: userdata, a2: number?
+    local v1 = true
+
+    if a1 == u82 then
+        v1 = u86 <= (a2 or 0.06981317007977318)
+    end
+
+    return v1
+end
+
+function u81.IsTank(a1) -- Line: 100; types: a1: userdata
+    return a1:GetAttribute("HeavyWeapon") == "TankCannon"
+end
+
+function u81.GetAim(a1) -- Line: 105; upvalues: u82 (ref), u84 (ref), u85 (ref); types: a1: userdata
+    if a1 == u82 then
+        return u84, u85
+    end
+
+    return nil, nil
+end
+
+local function begin(a1, a2)
+    -- Line: 112
+    -- upvalues: u82 (ref), u83 (ref), u84 (ref), u85 (ref), u92 (ref)
+    -- types: a1: userdata, a2: userdata
+    local v1
+    u82 = a1
+    _, v1 = a2.CFrame:ToEulerAnglesYXZ()
+    u83 = v1
+    u84 = a1:GetAttribute("TurretYaw") or 0
+    u85 = a1:GetAttribute("GunPitch") or 0
+    u92.Enabled = true
+end
+
+function u81.Stop() -- Line: 121; upvalues: u82 (ref), u92 (ref)
+    u82 = nil
+
+    if u92 then
+        u92.Enabled = false
+    end
+end
+
+function u81.Update(a1, a2, a3, a4)
+    -- Line: 129
+    -- upvalues: u81 (val), u82 (ref), u83 (ref), u84 (ref), u85 (ref), u92 (ref), UserInputService (val)
+    -- upvalues: Keybinds (val), HullProbe (val), TankRig (val), aimPoint (val), u86 (ref), u88 (ref), u80 (val)
+    -- upvalues: FireWeaponRequest (val), ShotEcho (val), GameConfig (val), u87 (ref), u93 (ref)
+    -- types: a1: userdata, a2: userdata, a3: userdata, a4: number
+    local v1, v2, v3
+
+    if not u81.IsTank(a1) then
+        return false
+    end
+
+    if u82 ~= a1 then
+        u82 = a1
+        _, v1 = a3.CFrame:ToEulerAnglesYXZ()
+        u83 = v1
+        u84 = a1:GetAttribute("TurretYaw") or 0
+        u85 = a1:GetAttribute("GunPitch") or 0
+        u92.Enabled = true
+    end
+
+    local v4 = 0
+    v1 = 0
+
+    if not UserInputService:GetFocusedTextBox() then
+        if UserInputService:IsKeyDown((Keybinds.Key("Forward"))) then
+            v4 = v4 + 1
+        end
+
+        if UserInputService:IsKeyDown((Keybinds.Key("Back"))) then
+            v4 = v4 - 0.55
+        end
+
+        if UserInputService:IsKeyDown((Keybinds.Key("Left"))) then
+            v1 = v1 + 1
+        end
+
+        if UserInputService:IsKeyDown((Keybinds.Key("Right"))) then
+            v1 = v1 - 1
+        end
+    end
+
+    local v5 = u83
+    local v6 = v1 * 0.6108652381980153 * a4
+    u83 = v5 + v6 * (if not (v4 < 0) then 1 else -1)
+    v1 = (CFrame.new(a3.Position)) * CFrame.Angles(0, u83, 0)
+    v5 = HullProbe.Kind(a1)
+
+    if v5
+        and v4 ~= 0
+        and HullProbe.Ahead(a3.Position, v1.LookVector * math.sign(v4), v5.hw, v5.hl + 2) then
+        v4 = 0
+    end
+
+    a3.CFrame = v1
+    a2:Move(v1.LookVector * v4, false)
+
+    v2, v6 = TankRig.AimAngles(v1, (aimPoint()))
+    u84 = TankRig.Approach(u84, v2, TankRig.TURRET_RATE * a4)
+    u86 = math.abs((TankRig.Wrap(v2 - u84)))
+    u85 = u85
+        + math.clamp(v6 - u85, -TankRig.GUN_RATE * 1.4 * a4, TankRig.GUN_RATE * 1.4 * a4)
+    v6 = Keybinds.Held(2) and not UserInputService:GetFocusedTextBox()
+
+    if v6 then
+        v3 = os.clock()
+
+        if u88 <= v3 and u86 <= 0.13962634015954636 then
+            u88 = os.clock() + u80
+            FireWeaponRequest:FireServer(aimPoint(), "Coax")
+            ShotEcho.Predict(a1, nil, "coax")
+        end
+    end
+
+    v2 = GameConfig.Units.AbramsTank.FireRate - (os.clock() - u87)
+    v5 = a1:GetAttribute("Winchester") == true
+    u93.Text = (if not v5 then
+        if not (v2 > 0) then
+            "M1A2 ABRAMS  |  120mm HE: READY"
+        else
+            ("M1A2 ABRAMS  |  120mm HE: RELOADING %.1fs"):format(v2)
+    else
+        "M1A2 ABRAMS  |  120mm HE: NO AMMO - RESUPPLY [B]")
+        .. (if not (u86 > 0.06981317007977318) then
+            if not v6 then "  |  COAX: READY" else "  |  COAX: FIRING"
+        else
+            "  |  TURRET: TRAVERSING")
+            .. (if a1:GetAttribute("HatchOpen") ~= true then "" else "  |  HATCH OPEN")
+    v3 = u93
+    local v7 = if v2 > 0 then
+        Color3.fromRGB(214, 70, 60)
+    else
+        if not v5 then Color3.fromRGB(255, 208, 84) else Color3.fromRGB(214, 70, 60)
+    v3.TextColor3 = v7
+
+    return true
+end
+
+function u81.Init()
+    -- Line: 171
+    -- upvalues: buildHud (val), u92 (ref), u82 (ref), u81 (val), ReplicatedStorage (val), UserInputService (val)
+    -- upvalues: u60 (val), u87 (ref)
+    buildHud()
+
+    ;(require((script.Parent:WaitForChild("PilotGuard")))).Own(
+        "Tank",
+        u92,
+        function() -- Line: 173; upvalues: u82 (upval)
+            return u82 ~= nil
+        end,
+        u81.Stop
+    )
+
+    task.spawn(function() -- Line: 174; upvalues: ReplicatedStorage (upval), UserInputService (upval), u82 (upval)
+        local TankHatchRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("TankHatchRequest", 30)
+        UserInputService.InputBegan:Connect(function(a1, a2)
+            -- Line: 176
+            -- upvalues: TankHatchRequest (val), u82 (upval)
+            if TankHatchRequest and u82 and not a2 and a1.KeyCode == Enum.KeyCode.Y then
+                TankHatchRequest:FireServer()
+            end
+        end)
+    end)
+
+    u60.OnClientEvent:Connect(function(a1, a2) -- Line: 182; upvalues: u82 (upval), u87 (upval)
+        if a1 == "TankCannon" and a2 ~= nil and a2 == u82 then
+            u87 = os.clock()
+        end
+    end)
+end
+
+return u81

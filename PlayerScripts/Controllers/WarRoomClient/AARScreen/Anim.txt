@@ -1,0 +1,184 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.AARScreen.Anim
+-- Decompile time: 3.90 ms
+
+local TweenService = game:GetService("TweenService")
+local v1 = {}
+local u6 = {
+    TextLabel = {"TextTransparency", "BackgroundTransparency"},
+    TextButton = {"TextTransparency", "BackgroundTransparency"},
+    Frame = {"BackgroundTransparency"},
+    ScrollingFrame = {"ScrollBarImageTransparency"},
+    ImageLabel = {"ImageTransparency", "BackgroundTransparency"},
+    UIStroke = {"Transparency"},
+}
+local u25 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local u29 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+
+local function remember(a1, a2) -- Line: 19; upvalues: u25 (val); types: a1: userdata, a2: table
+    local v1 = u25[a1]
+
+    if not v1 then
+        v1 = {}
+
+        for i, j in a2 do
+            v1[j] = a1[j]
+        end
+
+        u25[a1] = v1
+    end
+
+    return v1
+end
+
+function v1.Fade(a1, a2, a3, a4)
+    -- Line: 29
+    -- upvalues: u6 (val), u25 (val), TweenService (val)
+    -- types: a1: userdata, a2: number, a3: number, a4: boolean?
+    local v1, v2
+    local Descendants = a1:GetDescendants()
+
+    if a4 then
+        table.insert(Descendants, a1)
+    end
+
+    local u82 = {}
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in Descendants, v3, v4 do
+        v1 = u6[j.ClassName]
+
+        if v1 then
+            v2 = u25[j]
+
+            if not v2 then
+                v2 = {}
+
+                for k, n in v1 do
+                    v2[n] = j[n]
+                end
+
+                u25[j] = v2
+            end
+
+            for m in v2 do
+                j[m] = 1
+            end
+
+            table.insert(
+                u82,
+                {j, v2}
+            )
+        end
+    end
+
+    task.delay(
+        a3,
+        function() -- Line: 41; upvalues: u82 (val), TweenService (upval), a2 (val)
+            for i, j in u82 do
+                if j[1].Parent then
+                    TweenService:Create(j[1], TweenInfo.new(a2, Enum.EasingStyle.Quad), j[2]):Play()
+                end
+            end
+        end
+    )
+end
+
+function v1.Slide(a1, a2, a3, a4, a5)
+    -- Line: 48
+    -- upvalues: u29 (val), TweenService (val)
+    -- types: a1: userdata, a2: number, a3: number, a4: number, a5: number
+    local Position = u29[a1]
+
+    if not Position then
+        Position = a1.Position
+    end
+
+    u29[a1] = Position
+    a1.Position = Position + UDim2.fromOffset(a2, a3)
+
+    task.delay(
+        a5,
+        function() -- Line: 52; upvalues: TweenService (upval), a1 (val), a4 (val), Position (val)
+            TweenService:Create(
+                a1,
+                TweenInfo.new(a4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+                {Position = Position}
+            ):Play()
+        end
+    )
+end
+
+local function scaleOf(a1) -- Line: 57; types: a1: userdata
+    local UIScale = a1:FindFirstChildOfClass("UIScale")
+
+    if not UIScale then
+        UIScale = Instance.new("UIScale")
+        UIScale.Parent = a1
+    end
+
+    return UIScale
+end
+
+function v1.Pop(a1, a2, a3, a4)
+    -- Line: 66
+    -- upvalues: TweenService (val)
+    -- types: a1: userdata, a2: number, a3: number, a4: number
+    local UIScale = a1:FindFirstChildOfClass("UIScale")
+
+    if not UIScale then
+        UIScale = Instance.new("UIScale")
+        UIScale.Parent = a1
+    end
+
+    UIScale.Scale = a2
+    task.delay(
+        a4,
+        function() -- Line: 69; upvalues: TweenService (upval), UIScale (val), a3 (val)
+            TweenService:Create(
+                UIScale,
+                TweenInfo.new(a3, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+                {Scale = 1}
+            ):Play()
+        end
+    )
+end
+
+function v1.Pulse(a1, a2, a3) -- Line: 74; upvalues: TweenService (val); types: a1: userdata, a2: UDim2, a3: number
+    task.delay(
+        a3,
+        function() -- Line: 75; upvalues: a1 (val), TweenService (upval), a2 (val)
+            if not a1.Parent then
+                return
+            end
+
+            local v1 = a1:FindFirstChildOfClass("UIScale")
+
+            if not v1 then
+                v1 = Instance.new("UIScale")
+                v1.Parent = a1
+            end
+
+            v1.Scale = 1.7
+            TweenService:Create(
+                a1,
+                TweenInfo.new(0.25),
+                {BackgroundColor3 = a2}
+            ):Play()
+
+            TweenService:Create(
+                v1,
+                TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+                {Scale = 1}
+            ):Play()
+        end
+    )
+end
+
+return v1

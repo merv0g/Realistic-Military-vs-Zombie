@@ -1,0 +1,102 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.PanicVO
+-- Decompile time: 1.09 ms
+
+local function v(a1) -- Line: 8; types: a1: number
+    return "rbxassetid://" .. a1
+end
+
+return {
+    Gap = {Squad = 7, Command = 30},
+    Delay = {Squad = 0, Command = 5},
+    Lines = {
+        [2] = {
+            Text = "There's too many of them! We're getting swarmed!",
+            Voice = "rbxassetid://" .. 139895162298709,
+        },
+        [3] = {Text = "Contact all sides! I can't hold them!", Voice = "rbxassetid://" .. 77038726728127},
+        [4] = {Text = "Man down! Man down!", Voice = "rbxassetid://" .. 126619628307921},
+        [6] = {Text = "They got him! Keep firing!", Voice = "rbxassetid://" .. 110784716058949},
+        [7] = {
+            Text = "I'm alone out here! Somebody, anybody, respond!",
+            Voice = "rbxassetid://" .. 96193982392298,
+        },
+        [8] = {
+            Text = "Everyone's gone. They're everywhere. Get me out!",
+            Voice = "rbxassetid://" .. 126829027762527,
+        },
+        [10] = {
+            Text = "This is the forward team, they're on top of us! Danger close, danger close!",
+            Voice = "rbxassetid://" .. 81693411427583,
+        },
+        [12] = {Text = "Mayday, mayday! Going down hard!", Voice = "rbxassetid://" .. 133312459552141},
+        [16] = {
+            Text = "I'm hit! Flight controls are gone! Ejecting!",
+            Voice = "rbxassetid://" .. 99693831993989,
+        },
+        [21] = {
+            Text = "They're tearing at the hatches! Get them off us!",
+            Gain = 0.25,
+            Voice = "rbxassetid://" .. 74935639757821,
+        },
+        [22] = {Text = "We're burning! Bail out! Bail out!", Voice = "rbxassetid://" .. 129641967330421},
+        [26] = {
+            Text = "Convoy's blocked! They're all over the trucks!",
+            Gain = 0.27,
+            Voice = "rbxassetid://" .. 74093220208375,
+        },
+        [28] = {
+            Text = "We just lost a unit. Pull the survivors back to the perimeter.",
+            Voice = "rbxassetid://" .. 121224971006870,
+        },
+        [29] = {
+            Text = "Aircraft down. Search and rescue is not an option, keep fighting.",
+            Voice = "rbxassetid://" .. 92874655384635,
+        },
+        [30] = {
+            Text = "Commander, the line is breaking. Make a decision.",
+            Voice = "rbxassetid://" .. 117021712581998,
+        },
+    },
+    Events = {
+        InfantryOverrun = {Speaker = "SQUAD LEADER", Group = "Squad", Cooldown = 45, Lines = {2, 3}},
+        SquadMemberLost = {Speaker = "SQUAD LEADER", Group = "Squad", Cooldown = 12, Lines = {4, 6}},
+        LastManStanding = {Speaker = "RIFLEMAN", Group = "Squad", Cooldown = 90, Lines = {7, 8}},
+        RadiomanOverrun = {Speaker = "RADIOMAN", Group = "Squad", Cooldown = 60, Lines = {10}},
+        HelicopterDown = {Speaker = "PILOT", Group = "Squad", Cooldown = 20, Lines = {12}},
+        JetDowned = {Speaker = "FALCON", Group = "Squad", Cooldown = 20, Lines = {16}},
+        ArmorSwarmed = {Speaker = "TANK COMMANDER", Group = "Squad", Cooldown = 60, Lines = {21}},
+        VehicleDestroyed = {Speaker = "CREW", Group = "Squad", Cooldown = 20, Lines = {22}},
+        ConvoyAmbushed = {Speaker = "CONVOY", Group = "Squad", Cooldown = 60, Lines = {26}},
+        CommandUnitLost = {
+            Speaker = "COMMAND",
+            Group = "Command",
+            Cooldown = 90,
+            Tone = "info",
+            Lines = {28},
+        },
+        CommandAircraftDown = {
+            Speaker = "COMMAND",
+            Group = "Command",
+            Cooldown = 90,
+            Tone = "info",
+            Lines = {29},
+        },
+        CommandLineBreaking = {
+            Speaker = "COMMAND",
+            Group = "Command",
+            Cooldown = 150,
+            Tone = "info",
+            Lines = {30},
+        },
+    },
+    Watch = {
+        HurtFrac = 0.45,
+        OverrunHurt = 3,
+        HurtWindow = 12,
+        ArmorFrac = 0.4,
+        TruckFrac = 0.6,
+        LastManPeak = 3,
+        LineBreakLosses = 4,
+        LineBreakWindow = 40,
+    },
+}

@@ -1,0 +1,607 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialController
+-- Decompile time: 14.96 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local Modules_2 = ReplicatedStorage_2:WaitForChild("Modules")
+local GameConfig = require(Modules_2:WaitForChild("GameConfig"))
+local LandingCraftPath = require(Modules_2:WaitForChild("LandingCraftPath"))
+local v1 = ReplicatedStorage_2:WaitForChild("Remotes")
+local u50 = v1:WaitForChild("IntroEvent")
+local IntroRequest = v1:WaitForChild("IntroRequest")
+local Parent = script.Parent
+local CinematicController = require(Parent:WaitForChild("CinematicController"))
+local IntroShots = require(Parent:WaitForChild("IntroShots"))
+local RadiomanAnim = require(Parent:WaitForChild("RadiomanAnim"))
+local AirActs = require(script:WaitForChild("AirActs"))
+local StrikeActs = require(script:WaitForChild("StrikeActs"))
+local BeachControl = require(script:WaitForChild("BeachControl"))
+local TutorialOverlayUI = require(Parent:WaitForChild("TutorialOverlayUI"))
+local AirStrikePreviewUI = require(Parent:WaitForChild("AirStrikePreviewUI"))
+local SquadGroupController = require(Parent:WaitForChild("SquadGroupController"))
+local HUDController = Parent:WaitForChild("HUDController")
+local RadioBanner = require(HUDController:WaitForChild("RadioBanner"))
+local AirWingPanel = require(HUDController:WaitForChild("AirWingPanel"))
+local Tutorial = GameConfig.Tutorial
+local u146 = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("TutorialGate"))
+local u147 = {Landing = true, Beachhead = true, RadioCall = true}
+local v2 = {}
+local LocalPlayer = Players.LocalPlayer
+local u150 = nil
+local u151 = nil
+local u152 = nil
+local u153 = {}
+local u154 = false
+local u155 = {}
+
+local function radio(a1)
+    -- Line: 49
+    -- upvalues: u153 (val), u146 (val), LocalPlayer (val), RadioBanner (val), CinematicController (val)
+    -- types: a1: number
+    if not u153[a1] and u146.Active(LocalPlayer) then
+        u153[a1] = true
+        RadioBanner.PlayScript(a1)
+        CinematicController.Subtitle(a1)
+    end
+end
+
+local function afterCinematic(a1)
+    -- Line: 58
+    -- upvalues: u146 (val), LocalPlayer (val), CinematicController (val), u155 (val)
+    -- types: a1: function
+    if not u146.Active(LocalPlayer) then
+        return
+    end
+
+    if CinematicController.IsPlaying() then
+        table.insert(u155, a1)
+        return
+    end
+
+    task.spawn(a1)
+end
+
+local function play(a1, a2) -- Line: 67; upvalues: u155 (val), CinematicController (val); types: a2: table?
+    a1.cues = a2
+    local onDone = a1.onDone
+
+    function a1.onDone() -- Line: 70; upvalues: onDone (val), u155 (upval)
+        if onDone then
+            onDone()
+        end
+
+        local v1 = table.clone(u155)
+        table.clear(u155)
+
+        for i, j in v1 do
+            task.spawn(j)
+        end
+    end
+
+    CinematicController.Play(a1)
+end
+
+local function mine(a1, a2) -- Line: 81; upvalues: LocalPlayer (val); types: a1: string, a2: function?
+    local v1 = workspace:FindFirstChild(a1)
+
+    for i, j in if not v1 then {} else v1:GetChildren() do
+        if j:IsA("Model") and (j:GetAttribute("OwnerUserId")) == LocalPlayer.UserId then
+            if a2 and not a2(j) then
+                continue
+            end
+
+            return j
+        end
+    end
+
+    return nil
+end
+
+local function radioman() -- Line: 91; upvalues: mine (val)
+    return (mine(
+        "Units",
+        function(a1) -- Line: 92
+            return a1:GetAttribute("ConfigKey") == "Radioman"
+        end
+    ))
+end
+
+local function selectSquad() -- Line: 95; upvalues: SquadGroupController (val), u152 (ref), u150 (ref)
+    local v1 = SquadGroupController.ControlGroups[1]
+
+    if u152 == "Beachhead" and v1 then
+        local v2 = #u150.GetSelected()
+
+        if not (v2 > 0) then
+            v2 = {}
+
+            for i, j in v1 do
+                if j.Parent then
+                    table.insert(v2, j)
+                end
+            end
+
+            if #v2 > 0 then
+                u150.Set(v2)
+            end
+        end
+    end
+end
+
+local u162 = {}
+
+function u162.Landing(a1)
+    -- Line: 109
+    -- upvalues: AirWingPanel (val), TutorialOverlayUI (val), mine (val), LandingCraftPath (val), GamePause (val)
+    -- upvalues: IntroShots (val), IntroRequest (val), Parent (val), u153 (val), u146 (val), LocalPlayer (val)
+    -- upvalues: RadioBanner (val), CinematicController (val), u155 (val)
+    -- types: a1: userdata?
+    AirWingPanel.SetLocked(true)
+    TutorialOverlayUI.Objective("Ride in with your 8-man Marine squad. When the ramp drops at the seawall, push inland.")
+
+    local v1 = os.clock() + 4
+    local v2 = a1
+
+    while not v2 do
+        if not (os.clock() < v1) then
+            break
+        end
+
+        v2 = mine("LandingCraft")
+
+        if not v2 then
+            task.wait(0.1)
+        end
+    end
+
+    v1 = v2 and LandingCraftPath.FromModel(v2)
+
+    if v2 and v1 then
+        local v3 = GamePause.ServerNow() - v1.start
+
+        if v3 < LandingCraftPath.Times(v1).Unload - 3 then
+            v3 = IntroShots.Landing(v2, v1)
+            v3.skippable = true
+
+            function v3.onSkip()
+                -- Line: 119
+                -- upvalues: IntroRequest (upval), Parent (upval), u153 (upval), u146 (upval), LocalPlayer (upval)
+                -- upvalues: RadioBanner (upval), CinematicController (upval)
+                IntroRequest:FireServer("SkipLanding")
+
+                pcall(function() -- Line: 119; upvalues: Parent (upval)
+                    require(Parent:WaitForChild("IntroBarrage")).Skip()
+                end)
+
+                if not u153[1] and u146.Active(LocalPlayer) then
+                    u153[1] = true
+                    RadioBanner.PlayScript(1)
+                    CinematicController.Subtitle(1)
+                end
+            end
+
+            v3.cues = {
+                {
+                    0.4,
+                    function()
+                        -- Line: 120
+                        -- upvalues: u153 (upval), u146 (upval), LocalPlayer (upval), RadioBanner (upval)
+                        -- upvalues: CinematicController (upval)
+                        if not u153[1] and u146.Active(LocalPlayer) then
+                            u153[1] = true
+                            RadioBanner.PlayScript(1)
+                            CinematicController.Subtitle(1)
+                        end
+                    end,
+                },
+            }
+            local onDone = v3.onDone
+
+            function v3.onDone() -- Line: 70; upvalues: onDone (val), u155 (upval)
+                if onDone then
+                    onDone()
+                end
+
+                local v1 = table.clone(u155)
+                table.clear(u155)
+
+                for i, j in v1 do
+                    task.spawn(j)
+                end
+            end
+
+            CinematicController.Play(v3)
+
+            return
+        end
+    end
+
+    if not u153[1] and u146.Active(LocalPlayer) then
+        u153[1] = true
+        RadioBanner.PlayScript(1)
+        CinematicController.Subtitle(1)
+    end
+end
+
+local function plazaCount() -- Line: 126; upvalues: BeachControl (val), u152 (ref)
+    BeachControl.Refresh(u152)
+end
+
+function u162.Beachhead()
+    -- Line: 130
+    -- upvalues: AirWingPanel (val), u153 (val), u146 (val), LocalPlayer (val), RadioBanner (val)
+    -- upvalues: CinematicController (val), BeachControl (val), radioman (val), u151 (ref), u152 (ref)
+    -- upvalues: selectSquad (val), u155 (val)
+    AirWingPanel.SetLocked(true)
+
+    task.delay(
+        4,
+        function()
+            -- Line: 132
+            -- upvalues: u153 (upval), u146 (upval), LocalPlayer (upval), RadioBanner (upval)
+            -- upvalues: CinematicController (upval)
+            if not u153[2] and u146.Active(LocalPlayer) then
+                u153[2] = true
+                RadioBanner.PlayScript(2)
+                CinematicController.Subtitle(2)
+            end
+        end
+    )
+
+    if not u153[15] and u146.Active(LocalPlayer) then
+        u153[15] = true
+        RadioBanner.PlayScript(15)
+        CinematicController.Subtitle(15)
+    end
+
+    BeachControl.Enter(
+        radioman,
+        u151,
+        CinematicController.IsPlaying,
+        function() -- Line: 133; upvalues: u152 (upval)
+            return u152
+        end
+    )
+
+    task.delay(
+        4,
+        function()
+            -- Line: 134
+            -- upvalues: selectSquad (upval), u146 (upval), LocalPlayer (upval), CinematicController (upval)
+            -- upvalues: u155 (upval)
+            local v1 = selectSquad
+
+            if not u146.Active(LocalPlayer) then
+                return
+            end
+
+            if CinematicController.IsPlaying() then
+                table.insert(u155, v1)
+                return
+            end
+
+            task.spawn(v1)
+        end
+    )
+end
+
+local function showLaunch()
+    -- Line: 137
+    -- upvalues: u152 (ref), u153 (val), u146 (val), LocalPlayer (val), RadioBanner (val), CinematicController (val)
+    -- upvalues: AirWingPanel (val), TutorialOverlayUI (val)
+    local v1
+
+    if u152 ~= "LaunchReady" and u152 ~= "RadioCall" then
+        return
+    end
+
+    if not u153[4] and u146.Active(LocalPlayer) then
+        u153[4] = true
+        RadioBanner.PlayScript(4)
+        CinematicController.Subtitle(4)
+    end
+
+    AirWingPanel.SetLocked(false)
+
+    local v2 = AirWingPanel.JetAt(1)
+    AirWingPanel.Open(if not v2 then 2 else if v2:GetAttribute("JetState") ~= "Parked" then 2 else 1)
+    TutorialOverlayUI.Point(AirWingPanel.Button("Launch"), "Click to Launch Fighter Jet")
+    TutorialOverlayUI.Objective(("Carrier Air Wing online. Launch FALCON %d with LAUNCH & LOITER - this first sortie is on the Navy."):format(v1))
+end
+
+local function callIn(a1)
+    -- Line: 150
+    -- upvalues: TutorialOverlayUI (val), mine (val), u153 (val), u146 (val), LocalPlayer (val), RadioBanner (val)
+    -- upvalues: CinematicController (val), showLaunch (val), IntroShots (val), RadiomanAnim (val), u155 (val)
+    -- types: a1: userdata?
+    TutorialOverlayUI.Marker(nil)
+    TutorialOverlayUI.Objective(nil)
+
+    local u15 = a1
+        or mine(
+            "Units",
+            function(a1) -- Line: 92
+                return a1:GetAttribute("ConfigKey") == "Radioman"
+            end
+        )
+
+    if not u15 then
+        if not u153[3] and u146.Active(LocalPlayer) then
+            u153[3] = true
+            RadioBanner.PlayScript(3)
+            CinematicController.Subtitle(3)
+        end
+
+        return (showLaunch())
+    end
+
+    local v1 = IntroShots.RadioCall(u15)
+
+    function v1.onStop(a1)
+        -- Line: 159
+        -- upvalues: RadiomanAnim (upval), u15 (ref), u153 (upval), u146 (upval), LocalPlayer (upval)
+        -- upvalues: RadioBanner (upval), CinematicController (upval)
+        -- types: a1: boolean?
+        if a1 ~= false then
+            RadiomanAnim.Restore(u15)
+        end
+
+        if not u153[4] and u146.Active(LocalPlayer) then
+            u153[4] = true
+            RadioBanner.PlayScript(4)
+            CinematicController.Subtitle(4)
+        end
+    end
+
+    v1.onDone = showLaunch
+    v1.cues = {
+        {
+            IntroShots.ANIM_END,
+            function()
+                -- Line: 164
+                -- upvalues: u153 (upval), u146 (upval), LocalPlayer (upval), RadioBanner (upval)
+                -- upvalues: CinematicController (upval)
+                if not u153[4] and u146.Active(LocalPlayer) then
+                    u153[4] = true
+                    RadioBanner.PlayScript(4)
+                    CinematicController.Subtitle(4)
+                end
+            end,
+        },
+    }
+    local onDone = v1.onDone
+
+    function v1.onDone() -- Line: 70; upvalues: onDone (val), u155 (upval)
+        if onDone then
+            onDone()
+        end
+
+        local v1 = table.clone(u155)
+        table.clear(u155)
+
+        for i, j in v1 do
+            task.spawn(j)
+        end
+    end
+
+    CinematicController.Play(v1)
+
+    if not u153[3] and u146.Active(LocalPlayer) then
+        u153[3] = true
+        RadioBanner.PlayScript(3)
+        CinematicController.Subtitle(3)
+    end
+end
+
+function u162.RadioCall(a1)
+    -- Line: 167
+    -- upvalues: BeachControl (val), u151 (ref), callIn (val)
+    -- types: a1: userdata?
+    BeachControl.Exit(
+        u151,
+        function() -- Line: 167; upvalues: callIn (upval), a1 (val)
+            callIn(a1)
+        end
+    )
+end
+
+function u162.LaunchReady()
+    -- Line: 169
+    -- upvalues: showLaunch (val), u146 (val), LocalPlayer (val), CinematicController (val), u155 (val)
+    if not u146.Active(LocalPlayer) then
+        return
+    end
+
+    if CinematicController.IsPlaying() then
+        table.insert(u155, showLaunch)
+        return
+    end
+
+    task.spawn(showLaunch)
+end
+
+function u162.Done(a1)
+    -- Line: 171
+    -- upvalues: AirActs (val), StrikeActs (val), TutorialOverlayUI (val), AirWingPanel (val), u153 (val), u146 (val)
+    -- upvalues: LocalPlayer (val), RadioBanner (val), CinematicController (val), u154 (ref), AirStrikePreviewUI (val)
+    -- upvalues: u152 (ref), u155 (val)
+    -- types: a1: boolean?
+    AirActs.Clear()
+    StrikeActs.Clear()
+    TutorialOverlayUI.Freeze(false)
+    TutorialOverlayUI.Guide(nil)
+    TutorialOverlayUI.Marker(nil)
+    TutorialOverlayUI.Point(nil)
+    AirWingPanel.SetLocked(false)
+
+    if a1 then
+        if not u153[14] and u146.Active(LocalPlayer) then
+            u153[14] = true
+            RadioBanner.PlayScript(14)
+            CinematicController.Subtitle(14)
+        end
+
+        return TutorialOverlayUI.Objective("FORCE EVACUATED - proof of concept complete: Sectors 1 and 2 were liberated and your troops are heading home. Stand by for your After-Action Report, then report to the War Room.")
+    end
+
+    if u154 then
+        CinematicController.Stop(true)
+
+        if AirStrikePreviewUI.IsActive() then
+            AirStrikePreviewUI.Cancel()
+        end
+
+        return TutorialOverlayUI.Objective(nil)
+    end
+
+    local function v1() -- Line: 188; upvalues: TutorialOverlayUI (upval), u152 (upval)
+        TutorialOverlayUI.Objective("TUTORIAL COMPLETE - weapons free. Coordinate your Air Wing and liberate the Harbor Beachhead.")
+
+        task.delay(
+            9,
+            function() -- Line: 190; upvalues: u152 (upval), TutorialOverlayUI (upval)
+                if u152 == "Done" then
+                    TutorialOverlayUI.Objective(nil)
+                end
+            end
+        )
+    end
+
+    if not u146.Active(LocalPlayer) then
+        return
+    end
+
+    if CinematicController.IsPlaying() then
+        table.insert(u155, v1)
+        return
+    end
+
+    task.spawn(v1)
+end
+
+local function skipTutorial() -- Line: 196; upvalues: u152 (ref), LocalPlayer (val), TutorialOverlayUI (val)
+    if u152 ~= nil and u152 ~= "Done" then
+        LocalPlayer:SetAttribute("TutorialHintsOff", true)
+        TutorialOverlayUI.Objective(nil)
+        TutorialOverlayUI.Point(nil)
+        TutorialOverlayUI.Guide(nil)
+        TutorialOverlayUI.Marker(nil)
+    end
+end
+
+function v2.Init(a1, a2)
+    -- Line: 202
+    -- upvalues: u150 (ref), u151 (ref), CinematicController (val), TutorialOverlayUI (val), skipTutorial (val)
+    -- upvalues: Parent (val), u152 (ref), LocalPlayer (val), AirWingPanel (val), u147 (val), radio (val), play (val)
+    -- upvalues: afterCinematic (val), mine (val), radioman (val), u153 (val), AirActs (val), u162 (val)
+    -- upvalues: StrikeActs (val), u50 (val), u146 (val), u154 (ref), u155 (val), plazaCount (val), IntroRequest (val)
+    u150 = a2
+    u151 = a1
+
+    CinematicController.Init(a1, a2)
+    TutorialOverlayUI.Init(skipTutorial)
+    require(script:WaitForChild("FinancialHints")).Init()
+    require(Parent:WaitForChild("IntroBarrage")).Init()
+
+    u152 = LocalPlayer:GetAttribute("TutorialStage")
+    local SetLocked = AirWingPanel.SetLocked
+    local v1 = false
+
+    if u152 ~= nil then
+        v1 = u147[u152] == true
+    end
+
+    SetLocked(v1)
+
+    local v2 = {
+        radio = radio,
+        play = play,
+        afterCinematic = afterCinematic,
+        mine = mine,
+        radioman = radioman,
+        markPlayed = function(a1) -- Line: 211; upvalues: u153 (upval); types: a1: number
+            u153[a1] = true
+        end,
+        stage = function() -- Line: 212; upvalues: u152 (upval)
+            return u152
+        end,
+        selection = function() -- Line: 212; upvalues: u150 (upval)
+            return u150
+        end,
+    }
+    AirActs.Register(u162, v2)
+    StrikeActs.Register(u162, v2)
+
+    u50.OnClientEvent:Connect(function(a1, ...)
+        -- Line: 216
+        -- upvalues: u146 (upval), LocalPlayer (upval), u152 (upval), u162 (upval)
+        if typeof(a1) ~= "string" then
+            return
+        end
+
+        if a1 ~= "Done" and not u146.Active(LocalPlayer) then
+            return
+        end
+
+        u152 = a1
+        local v1 = u162[a1]
+
+        if v1 then
+            local success, err = pcall(v1, ...)
+
+            if not success then
+                warn("[Tutorial] " .. a1 .. ": " .. tostring(err))
+            end
+        end
+    end)
+
+    local v3 = LocalPlayer
+    u146.Changed(
+        v3,
+        function(a1)
+            -- Line: 229
+            -- upvalues: u154 (upval), LocalPlayer (upval), u155 (upval), u152 (upval), u162 (upval)
+            -- types: a1: boolean
+            if a1 then
+                u154 = false
+                LocalPlayer:SetAttribute("TutorialHintsOff", nil)
+
+                return
+            end
+
+            table.clear(u155)
+
+            if u152 ~= nil and u152 ~= "Done" then
+                u152 = "Done"
+                u154 = true
+
+                pcall(u162.Done, false)
+            end
+
+            pcall(function() -- Line: 236
+                require(script:WaitForChild("FinaleActs")).Clear()
+            end)
+        end
+    )
+
+    ;(LocalPlayer:GetAttributeChangedSignal("PlazaHostiles")):Connect(plazaCount)
+
+    task.spawn(function() -- Line: 239; upvalues: IntroRequest (upval)
+        require(script.Parent:WaitForChild("CinematicController")).WaitClear()
+
+        pcall(function() -- Line: 240
+            require(script.Parent:WaitForChild("IntroAirAssault")).Play()
+        end)
+
+        IntroRequest:FireServer("Ready", if not require(script.Parent:WaitForChild("IntroAirAssault")).Skipped then nil else "Skip")
+
+        if require(script.Parent:WaitForChild("IntroAirAssault")).Skipped then
+            pcall(function() -- Line: 241
+                require(script.Parent:WaitForChild("IntroBarrage")).Skip(true)
+            end)
+        end
+    end)
+end
+
+return v2

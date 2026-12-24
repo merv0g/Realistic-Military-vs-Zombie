@@ -1,0 +1,679 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CommunityPanel
+-- Decompile time: 21.79 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local PolicyService = game:GetService("PolicyService")
+local SocialService = game:GetService("SocialService")
+local UI = require(script.Parent:WaitForChild("UI"))
+local C = UI.C
+local CommunityConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("CommunityConfig"))
+local RosterConfig = require(ReplicatedStorage.Modules.GameConfig:WaitForChild("RosterConfig"))
+local v1 = {}
+local u52 = {"Referral", "Milestones", "Group", "Discord"}
+
+local function rewardText(a1) -- Line: 21; upvalues: RosterConfig (val)
+    local v1 = {}
+
+    if a1.Funds then
+        table.insert(v1, (("+ %d WAR FUNDS"):format(a1.Funds)))
+    end
+
+    if a1.MoabCredits then
+        table.insert(v1, (("+ %dx B-2 CLUSTER STRIKE call-in"):format(a1.MoabCredits)))
+    end
+
+    if a1.Samples then
+        table.insert(v1, (("+ %d RESEARCH SAMPLES"):format(a1.Samples)))
+    end
+
+    if a1.VetSquad then
+        local v2 = RosterConfig.Types[a1.VetSquad.Key]
+        table.insert(v1, (("+ %s, level %d veteran squad"):format(if not v2 then a1.VetSquad.Key else v2.Name, a1.VetSquad.Level)))
+    end
+
+    if a1.Badge then
+        table.insert(v1, (("+ \"%s\" tag"):format(a1.Badge)))
+    end
+
+    return table.concat(v1, "\n")
+end
+
+function v1.Build(a1, a2)
+    -- Line: 34
+    -- upvalues: u52 (val), CommunityConfig (val), Players (val), UI (val), C (val), rewardText (val)
+    -- upvalues: ReplicatedStorage (val), SocialService (val), PolicyService (val)
+    -- types: a1: userdata
+    local Top_3, Top_4, send, v1, v2, v3, v4
+    local v5 = false
+
+    for i, j in u52 do
+        if CommunityConfig.Enabled[j] == true then
+            v5 = true
+        end
+    end
+
+    local Referral = CommunityConfig.Referral
+
+    if not Referral then
+        if CommunityConfig.Codes and CommunityConfig.Codes.Enabled == true then
+            v5 = true
+        end
+    elseif Referral.Enabled == true
+        or CommunityConfig.Codes and CommunityConfig.Codes.Enabled == true then
+        v5 = true
+    end
+
+    if not v5 then
+        return nil
+    end
+
+    local LocalPlayer = Players.LocalPlayer
+    local u44, v6 = UI.Window(
+        a1,
+        "CommunityWindow",
+        "COMMUNITY",
+        C.Amber,
+        function() -- Line: 41; upvalues: a2 (val)
+            a2.close()
+        end
+    )
+    local v7 = UI.Scroll(v6, UDim2.fromScale(1, 1), UDim2.new())
+    v7.Name = "Cards"
+
+    v7:FindFirstChildOfClass("UIListLayout"):Destroy()
+
+    local u80 = if not CommunityConfig.Codes then
+        nil
+    else
+        if CommunityConfig.Codes.Enabled ~= true then
+            nil
+        else
+            require(script:WaitForChild("Codes")).Build(v7, a2)
+    local UISizeConstraint = u44:FindFirstChildOfClass("UISizeConstraint")
+
+    if UISizeConstraint then
+        UISizeConstraint.MaxSize = Vector2.new(540, 520)
+    end
+
+    local u91 = {}
+    local u92 = false
+
+    local function layout() -- Line: 49; upvalues: u80 (val), u52 (upval), u91 (val), u92 (ref)
+        local card, shown, v1
+        local v2 = if not u80 then 0 else u80.Place(0)
+        local v3 = nil
+        local v4 = nil
+
+        for i, j in u52, v3, v4 do
+            v1 = u91[j]
+
+            if v1 then
+                card = v1.card
+                shown = v1.shown
+
+                if shown then
+                    shown = true
+
+                    if j == "Discord" then
+                        shown = u92
+                    end
+                end
+
+                card.Visible = shown
+
+                if v1.card.Visible then
+                    v1.card.Position = UDim2.fromOffset(6, v2)
+                    v2 = v2 + 188
+                end
+            end
+        end
+    end
+
+    local function paint(a1)
+        -- Line: 59
+        -- upvalues: u91 (val), LocalPlayer (val), Referral (val), C (upval)
+        -- types: a1: string
+        local v1 = u91[a1]
+
+        if not v1 then
+            return
+        end
+
+        if a1 == "Milestones" then
+            v1.refresh()
+            return
+        end
+
+        if a1 == "Referral" then
+            local status = v1.status
+            local status_2 = v1.status
+            local MaxRewards = Referral.MaxRewards
+            local v2 = ("FRIENDS REWARDED: %d / %d"):format(tonumber((LocalPlayer:GetAttribute("ReferralCount"))) or 0, MaxRewards or 5)
+            local Muted = C.Muted
+            status.Text = v2
+            status_2.TextColor3 = Muted
+
+            return
+        end
+
+        local v3 = LocalPlayer:GetAttribute("Community_" .. a1) == true
+        local claim = v1.claim
+        local again = v1.again
+        claim.Visible = not v3
+        again.Visible = not v3
+
+        if v3 then
+            local status_3 = v1.status
+            local status_4 = v1.status
+            local Good = C.Good
+            status_3.Text = "CLAIMED"
+            status_4.TextColor3 = Good
+        end
+    end
+
+    local v8 = u52
+    local v9 = nil
+    local v10 = nil
+
+    for k, n in v8, v9, v10 do
+        if CommunityConfig.Enabled[n] == true then
+            v1 = CommunityConfig.Card[n]
+            v2 = CommunityConfig.Rewards[n]
+            v3 = UI.Frame(v7, "Card_" .. n, UDim2.new(1, -12, 0, 178), UDim2.fromOffset(6, 0), C.Panel, 0.1)
+
+            UI.Corner(v3, 8)
+
+            v4 = UI.Label(v3, v1.Title, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 8), 17, C.Amber, nil, Enum.Font.GothamBlack)
+            v4.TextScaled = true
+            v4 = UI.Label(v3, v1.How, UDim2.new(1, -20, 0, 32), UDim2.fromOffset(10, 32), 12, C.Muted)
+            Top_3 = Enum.TextYAlignment.Top
+            v4.TextWrapped = true
+            v4.TextYAlignment = Top_3
+            v4 = UI.Label(v3, rewardText(v2), UDim2.new(1, -20, 0, 54), UDim2.fromOffset(10, 66), 13, C.Text, nil, Enum.Font.GothamBold)
+            Top_4 = Enum.TextYAlignment.Top
+            v4.TextWrapped = true
+            v4.TextYAlignment = Top_4
+            local u671 = UI.Label(v3, "", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 124), 12, C.Muted)
+            u671.TextWrapped = true
+            v2 = UI.Button(v3, "CLAIM", UDim2.new(0.5, -14, 0, 30), UDim2.new(0, 10, 1, -38), C.BtnHot, 14)
+            v1 = UI.Button(v3, "CHECK AGAIN", UDim2.new(0.5, -14, 0, 30), UDim2.new(0.5, 4, 1, -38), C.Btn, 14)
+
+            function send() -- Line: 84; upvalues: ReplicatedStorage (upval), u671 (val), C (upval), n (val)
+                local CommunityClaim = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("CommunityClaim", 5)
+
+                if not CommunityClaim then
+                    local Bad = C.Bad
+                    u671.Text = "Not available right now"
+                    u671.TextColor3 = Bad
+
+                    return
+                end
+
+                local Muted = C.Muted
+                u671.Text = "Checking..."
+                u671.TextColor3 = Muted
+
+                CommunityClaim:FireServer(n)
+            end
+
+            v2.Activated:Connect(send)
+            v1.Activated:Connect(send)
+
+            u91[n] = {
+                shown = true,
+                card = v3,
+                status = u671,
+                claim = v2,
+                again = v1,
+            }
+            ;(LocalPlayer:GetAttributeChangedSignal("Community_" .. n)):Connect(function()
+                -- Line: 93
+                -- upvalues: paint (val), n (val)
+                paint(n)
+            end)
+        end
+    end
+
+    if Referral and Referral.Enabled == true then
+        local Referral_2 = CommunityConfig.Card.Referral
+        v9 = UI.Frame(v7, "Card_Referral", UDim2.new(1, -12, 0, 178), UDim2.fromOffset(6, 0), C.Panel, 0.1)
+
+        UI.Corner(v9, 8)
+
+        v10 = UI.Label(v9, Referral_2.Title, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 8), 17, C.Amber, nil, Enum.Font.GothamBlack)
+        v10.TextScaled = true
+        v10 = UI.Label(v9, Referral_2.How, UDim2.new(1, -20, 0, 32), UDim2.fromOffset(10, 32), 12, C.Muted)
+        local Top = Enum.TextYAlignment.Top
+        v10.TextWrapped = true
+        v10.TextYAlignment = Top
+        v10 = UI.Label(v9, rewardText(Referral.Inviter), UDim2.new(1, -20, 0, 54), UDim2.fromOffset(10, 66), 13, C.Text, nil, Enum.Font.GothamBold)
+        local Top_2 = Enum.TextYAlignment.Top
+        v10.TextWrapped = true
+        v10.TextYAlignment = Top_2
+        local u227 = UI.Label(v9, "", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 124), 12, C.Muted)
+        v8 = UI.Button(v9, "INVITE FRIENDS", UDim2.new(1, -20, 0, 30), UDim2.new(0, 10, 1, -38), C.BtnHot, 14)
+
+        v8.Activated:Connect(function()
+            -- Line: 108
+            -- upvalues: SocialService (upval), LocalPlayer (val), u227 (val), C (upval)
+            local v1 = SocialService
+            local success, err = pcall(SocialService.CanSendGameInviteAsync, v1, LocalPlayer)
+
+            if success and err then
+                local v2 = SocialService
+                pcall(SocialService.PromptGameInvite, v2, LocalPlayer)
+
+                return
+            end
+
+            local Bad = C.Bad
+            u227.Text = "Invites are not available for your account"
+            u227.TextColor3 = Bad
+        end)
+
+        u91.Referral = {
+            shown = true,
+            card = v9,
+            status = u227,
+            claim = v8,
+            again = v8,
+        }
+        ;(LocalPlayer:GetAttributeChangedSignal("ReferralCount")):Connect(function()
+            -- Line: 113
+            -- upvalues: u91 (val), LocalPlayer (val), Referral (val), C (upval)
+            local Referral_2 = u91.Referral
+
+            if not Referral_2 then
+                return
+            end
+
+            local status_2 = Referral_2.status
+            local status = Referral_2.status
+            local MaxRewards = Referral.MaxRewards
+            local v1 = ("FRIENDS REWARDED: %d / %d"):format(tonumber((LocalPlayer:GetAttribute("ReferralCount"))) or 0, MaxRewards or 5)
+            local Muted = C.Muted
+            status_2.Text = v1
+            status.TextColor3 = Muted
+        end)
+
+        u91.Milestones = require(script:WaitForChild("Milestones")).Build(v7, v6, 178)
+    end
+
+    task.spawn(function() -- Line: 116; upvalues: PolicyService (upval), LocalPlayer (val), u92 (ref), layout (val)
+        local v1 = PolicyService
+        local success, err = pcall(PolicyService.GetPolicyInfoForPlayerAsync, v1, LocalPlayer)
+        v1 = success
+
+        if v1 then
+            v1 = false
+
+            if type(err) == "table" then
+                v1 = err.AreAdsAllowed == true
+            end
+        end
+
+        u92 = v1
+        layout()
+    end)
+
+    task.spawn(function()
+        -- Line: 121
+        -- upvalues: ReplicatedStorage (upval), u91 (val), C (upval), a2 (val), paint (val)
+        local CommunityResult = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("CommunityResult", 30)
+
+        if not CommunityResult then
+            return
+        end
+
+        CommunityResult.OnClientEvent:Connect(function(a1, a2_2, a3)
+            -- Line: 124
+            -- upvalues: u91 (upval), C (upval), a2 (upval), paint (upval)
+            local v1 = u91[a1]
+
+            if v1 and typeof(a3) == "string" then
+                local status = v1.status
+                local status_2 = v1.status
+                local Good = if a2_2 ~= true then C.Bad else C.Good
+                status.Text = a3
+                status_2.TextColor3 = Good
+
+                if a2_2 == true then
+                    a2.toast(a3)
+                end
+
+                paint(a1)
+            end
+        end)
+    end)
+
+    v8 = Color3.fromRGB(104, 116, 255)
+    v9 = Color3.new(1, 1, 1)
+    local u328 = UI.Button(a1, "", UDim2.fromOffset(200, 58), UDim2.new(1, -220, 0.5, 107), Color3.fromRGB(13, 17, 22), 12)
+    u328.Name = "Nav_Community"
+    u328.AutoButtonColor = false
+    u328.BackgroundTransparency = 0.06
+    u328.BorderSizePixel = 0
+    v6 = u328:FindFirstChildOfClass("UICorner")
+
+    if v6 then
+        v6:Destroy()
+    end
+
+    v6 = u328:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke")
+    local Border = Enum.ApplyStrokeMode.Border
+    v6.Color = v8
+    v6.Thickness = 2
+    v6.Transparency = 0.15
+    v6.ApplyStrokeMode = Border
+    v6.Parent = u328
+    local u371 = UI.Frame(u328, "Wash", UDim2.fromScale(1, 1), UDim2.new(), v8, 0.45)
+    local UIGradient = Instance.new("UIGradient")
+    UIGradient.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.1),
+        NumberSequenceKeypoint.new(0.6, 0.8),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    UIGradient.Parent = u371
+
+    UI.Frame(u328, "Edge", UDim2.new(0, 6, 1, 0), UDim2.new(), v8, 0)
+
+    v10 = UI.Label(u328, "04  //  DISCORD + FRIENDS", UDim2.new(1, -70, 0, 12), UDim2.fromOffset(18, 7), 10, v8:Lerp(v9, 0.5), nil, Enum.Font.GothamBold)
+    v10.Name = "Code"
+    v10 = UI.Label(u328, "FREE", UDim2.fromOffset(40, 16), UDim2.new(1, -48, 0, 5), 11, Color3.fromRGB(30, 21, 6), Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+    local v11 = Color3.fromRGB(255, 208, 72)
+    v10.Name = "Free"
+    v10.BackgroundColor3 = v11
+    v10.BackgroundTransparency = 0
+
+    UI.Corner(v10, 4)
+
+    v10 = UI.Label(u328, "COMMUNITY REWARDS", UDim2.new(1, -28, 0, 28), UDim2.fromOffset(18, 22), 22, Color3.fromRGB(240, 242, 236))
+    v1 = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+    v10.Name = "Label"
+    v10.TextScaled = true
+    v10.FontFace = v1
+
+    u328.MouseEnter:Connect(function() -- Line: 150; upvalues: u371 (val)
+        u371.BackgroundTransparency = 0.2
+    end)
+
+    u328.MouseLeave:Connect(function() -- Line: 151; upvalues: u371 (val)
+        u371.BackgroundTransparency = 0.45
+    end)
+
+    u328.Activated:Connect(function() -- Line: 153; upvalues: a2 (val)
+        a2.open("Community")
+    end)
+
+    task.spawn(function() -- Line: 154; upvalues: u328 (val), a2 (val), a1 (val), LocalPlayer (val), u92 (ref)
+        local Code, Enabled, v1
+
+        while u328.Parent do
+            v1 = false
+
+            for i, j in a2.panels do
+                if j.window.Visible then
+                    v1 = true
+                    break
+                end
+            end
+
+            Enabled = a1.Enabled
+                and not v1 and LocalPlayer:GetAttribute("CinematicGateBound") ~= true
+            u328.Visible = Enabled
+            Code = u328:FindFirstChild("Code")
+
+            if Code then
+                Code.Text = if not u92 then "04  //  INVITE FRIENDS" else "04  //  DISCORD + FRIENDS"
+            end
+
+            task.wait(0.4)
+        end
+    end)
+
+    task.spawn(function() -- Line: 163; upvalues: ReplicatedStorage (upval), LocalPlayer (val), u328 (val), u92 (ref)
+        local FirstHints, HintCard, LoadingScreen, Visible
+        local TutorialPointer = require(script.Parent.Parent:WaitForChild("TutorialPointer"))
+        local HintRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("HintRequest", 30)
+
+        local function has(a1) -- Line: 167; upvalues: LocalPlayer (upval); types: a1: string
+            return table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), a1)
+                ~= nil
+        end
+
+        local u255 = nil
+
+        local function done() -- Line: 169; upvalues: TutorialPointer (val), HintRequest (val), u255 (ref)
+            TutorialPointer.Set("Community")
+
+            if HintRequest then
+                HintRequest:FireServer("Seen", "community")
+            end
+
+            u255 = -1
+        end
+
+        u328.Activated:Connect(function() -- Line: 170; upvalues: u255 (ref), TutorialPointer (val), HintRequest (val)
+            if u255 and u255 > 0 then
+                TutorialPointer.Set("Community")
+
+                if HintRequest then
+                    HintRequest:FireServer("Seen", "community")
+                end
+
+                u255 = -1
+            end
+        end)
+
+        local v1 = 0
+        local u29 = false
+
+        local function dcVO()
+            -- Line: 173
+            -- upvalues: u29 (ref), HintRequest (val), LocalPlayer (upval), ReplicatedStorage (upval)
+            if not u29 and HintRequest then
+                local v1 = table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "radio_discord")
+                    ~= nil
+
+                if not v1 then
+                    u29 = true
+                    HintRequest:FireServer("Seen", "radio_discord")
+
+                    local DC = require(ReplicatedStorage.Modules.GameConfig:WaitForChild("CommandVO")).DC
+                    local RadioBanner = require((script.Parent.Parent:WaitForChild("HUDController")):WaitForChild("RadioBanner"))
+                    local HubMode = require(script.Parent:WaitForChild("HubMode"))
+
+                    HubMode.Reveal("RadioComms", true)
+                    RadioBanner.Show(DC.Speaker, DC.Text, DC.Tone, DC.Voice, "Normal")
+
+                    v1 = os.clock()
+                    task.wait(2)
+
+                    while RadioBanner.ChannelBusy() do
+                        if not (os.clock() - v1 < 30) then
+                            break
+                        end
+
+                        task.wait(0.5)
+                    end
+
+                    task.wait(1.5)
+                    HubMode.Reveal("RadioComms", false)
+                end
+            end
+        end
+
+        while u328.Parent do
+            if u255 == -1 then
+                break
+            end
+
+            task.wait(0.5)
+
+            LoadingScreen = LocalPlayer.PlayerGui:FindFirstChild("LoadingScreen")
+            FirstHints = LocalPlayer.PlayerGui:FindFirstChild("FirstHints")
+            HintCard = FirstHints and FirstHints:FindFirstChild("HintCard")
+            Visible = table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "community_due")
+                ~= nil
+
+            if Visible then
+                Visible = not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "community")
+                    ~= nil)
+
+                if Visible then
+                    Visible = not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "off")
+                        ~= nil)
+
+                    if Visible then
+                        Visible = u328.Visible
+
+                        if Visible then
+                            Visible = false
+
+                            if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+                                Visible = not (LoadingScreen and LoadingScreen.Enabled)
+                                    and not (HintCard and HintCard.Visible)
+                                        and LocalPlayer:GetAttribute("TutorialHintsOff") ~= true
+                            end
+                        end
+                    end
+                end
+            end
+
+            if u255 == nil then
+                v1 = if not Visible then 0 else v1 + 0.5
+            end
+
+            if u255 ~= nil then
+                if not u255 or not (u255 > 0) then
+                    if u255 and u255 > 0 then
+                        if 15 < os.clock() - u255 or not u328.Visible then
+                            TutorialPointer.Set("Community")
+
+                            if HintRequest then
+                                HintRequest:FireServer("Seen", "community")
+                            end
+
+                            u255 = -1
+                        end
+                    end
+                elseif not HintCard then
+                    if table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "off")
+                        ~= nil then
+                        TutorialPointer.Set("Community")
+
+                        u255 = nil
+                        v1 = 0
+                    elseif u255 and u255 > 0 then
+                        if 15 < os.clock() - u255 or not u328.Visible then
+                            TutorialPointer.Set("Community")
+
+                            if HintRequest then
+                                HintRequest:FireServer("Seen", "community")
+                            end
+
+                            u255 = -1
+                        end
+                    end
+                elseif HintCard.Visible
+                    or table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "off")
+                        ~= nil then
+                    TutorialPointer.Set("Community")
+
+                    u255 = nil
+                    v1 = 0
+                elseif u255 and u255 > 0 then
+                    if 15 < os.clock() - u255 or not u328.Visible then
+                        TutorialPointer.Set("Community")
+
+                        if HintRequest then
+                            HintRequest:FireServer("Seen", "community")
+                        end
+
+                        u255 = -1
+                    end
+                end
+            elseif v1 >= 6 then
+                u255 = os.clock()
+                TutorialPointer.Set("Community", if not u92 then "Invite friends:\nfree B-2 strikes, Funds and Samples!" else "Join your fellow commanders\non our Discord: rewards, codes,\nand help us improve the game.", u328)
+
+                if u92 then
+                    task.spawn(dcVO)
+                end
+            elseif not u255 or not (u255 > 0) then
+                if u255 and u255 > 0 then
+                    if 15 < os.clock() - u255 or not u328.Visible then
+                        TutorialPointer.Set("Community")
+
+                        if HintRequest then
+                            HintRequest:FireServer("Seen", "community")
+                        end
+
+                        u255 = -1
+                    end
+                end
+            elseif not HintCard then
+                if table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "off")
+                    ~= nil then
+                    TutorialPointer.Set("Community")
+
+                    u255 = nil
+                    v1 = 0
+                elseif u255 and u255 > 0 then
+                    if 15 < os.clock() - u255 or not u328.Visible then
+                        TutorialPointer.Set("Community")
+
+                        if HintRequest then
+                            HintRequest:FireServer("Seen", "community")
+                        end
+
+                        u255 = -1
+                    end
+                end
+            elseif HintCard.Visible
+                or table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "off")
+                    ~= nil then
+                TutorialPointer.Set("Community")
+
+                u255 = nil
+                v1 = 0
+            elseif u255 and u255 > 0 then
+                if 15 < os.clock() - u255 or not u328.Visible then
+                    TutorialPointer.Set("Community")
+
+                    if HintRequest then
+                        HintRequest:FireServer("Seen", "community")
+                    end
+
+                    u255 = -1
+                end
+            end
+        end
+    end)
+
+    layout()
+
+    for m, i5 in u52 do
+        paint(i5)
+    end
+
+    return {
+        window = u44,
+        Open = function() -- Line: 201; upvalues: u52 (upval), paint (val), layout (val), u80 (val), UI (upval), u44 (val)
+            for i, j in u52 do
+                paint(j)
+            end
+
+            layout()
+
+            if u80 then
+                u80.Open()
+            end
+
+            UI.Pop(u44)
+        end,
+    }
+end
+
+return v1

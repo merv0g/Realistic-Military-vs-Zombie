@@ -1,0 +1,69 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.GeneralRank
+-- Decompile time: 1.92 ms
+
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u10 = {KEY = "Medals"}
+u10.Styles = {
+    {
+        Stars = "★★★★★",
+        Title = "FIVE-STAR GENERAL",
+        Color = Color3.fromRGB(255, 205, 64),
+    },
+    {
+        Stars = "★★★★",
+        Title = "FOUR-STAR GENERAL",
+        Color = Color3.fromRGB(214, 220, 228),
+    },
+    {Stars = "★★★", Title = "THREE-STAR GENERAL", Color = Color3.fromRGB(205, 127, 50)},
+    {Stars = "★★", Title = "TWO-STAR GENERAL", Color = Color3.fromRGB(143, 163, 181)},
+    {Stars = "★", Title = "ONE-STAR GENERAL", Color = Color3.fromRGB(143, 163, 181)},
+}
+local u43 = nil
+local u44 = {}
+
+function u10.Top() -- Line: 22; upvalues: ReplicatedStorage (val), u10 (val), u43 (ref), u44 (ref), HttpService (val)
+    local Leaderboards = ReplicatedStorage:FindFirstChild("Leaderboards")
+    local Attribute = Leaderboards
+
+    if Attribute then
+        Attribute = Leaderboards:GetAttribute(u10.KEY)
+    end
+
+    if type(Attribute) ~= "string" then
+        return {}
+    end
+
+    if Attribute ~= u43 then
+        u43 = Attribute
+        u44 = {}
+        local success, err = pcall(function() -- Line: 28; upvalues: HttpService (upval), Attribute (val)
+            return HttpService:JSONDecode(Attribute)
+        end)
+
+        if success and type(err) == "table" then
+            local v1, v2
+
+            for i = 1, (math.min(#err, #u10.Styles)) do
+                v1 = err[i]
+                v2 = type(v1) == "table" and tonumber(v1.U) or nil
+
+                if v2 and v2 > 0 and not u44[v2] then
+                    u44[v2] = i
+                end
+            end
+        end
+    end
+
+    return u44
+end
+
+function u10.Place(a1) -- Line: 40; upvalues: u10 (val); types: a1: number
+    return u10.Top()[a1]
+end
+
+function u10.Tag(a1) -- Line: 44; upvalues: u10 (val); types: a1: number
+    return "[" .. u10.Styles[a1].Stars .. " GENERAL]"
+end
+
+return u10

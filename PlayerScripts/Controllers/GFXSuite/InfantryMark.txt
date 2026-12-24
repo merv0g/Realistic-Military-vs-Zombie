@@ -1,0 +1,447 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXSuite.InfantryMark
+-- Decompile time: 10.04 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local v1 = {}
+local u11 = nil
+local LocalPlayer = Players.LocalPlayer
+local u13 = {
+    Rifleman = true,
+    HeavyGunner = true,
+    MortarTeam = true,
+    HMGTeam = true,
+    Radioman = true,
+    DeltaOperator = true,
+    ThermoGunner = true,
+}
+local u14 = nil
+local u15 = {}
+local u17 = RaycastParams.new()
+u17.FilterType = Enum.RaycastFilterType.Exclude
+
+local function teamColor() -- Line: 23; upvalues: LocalPlayer (val)
+    local success, err = pcall(function() -- Line: 24
+        return require((script.Parent.Parent:FindFirstChild("Settings"))).Team(true)
+    end)
+
+    if success and typeof(err) == "Color3" then
+        return err
+    end
+
+    if LocalPlayer and LocalPlayer:GetAttribute("Colorblind") then
+        return (Color3.fromRGB(64, 156, 255))
+    end
+
+    return (Color3.fromRGB(96, 214, 120))
+end
+
+local function folder() -- Line: 32; upvalues: u14 (ref)
+    if u14 and u14.Parent then
+        return u14
+    end
+
+    local Folder = Instance.new("Folder")
+    Folder.Name = "GFXInfantryMark"
+    Folder.Parent = workspace
+    u14 = Folder
+
+    return Folder
+end
+
+local function drop(a1) -- Line: 41; upvalues: u15 (val); types: a1: userdata
+    local v1 = u15[a1]
+
+    if v1 then
+        v1.disc:Destroy()
+    end
+
+    u15[a1] = nil
+end
+
+local function clear() -- Line: 47; upvalues: u15 (val), u14 (ref)
+    local v1
+    local v2 = nil
+    local v3 = nil
+
+    for i in u15, v2, v3 do
+        v1 = u15[i]
+
+        if v1 then
+            v1.disc:Destroy()
+        end
+
+        u15[i] = nil
+    end
+
+    if u14 then
+        u14:Destroy()
+    end
+
+    u14 = nil
+end
+
+local function add(a1) -- Line: 53; upvalues: u15 (val), u13 (val), teamColor (val), u14 (ref); types: a1: userdata
+    if a1:IsA("Model") and not u15[a1] and u13[a1:GetAttribute("ConfigKey")] then
+        local HumanoidRootPart = a1:FindFirstChild("HumanoidRootPart")
+
+        if not HumanoidRootPart then
+            return
+        end
+
+        local Part = Instance.new("Part")
+        Part.Name = "Mark"
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.Transparency = 1
+        Part.Size = Vector3.new(4.599999904632568, 0.05000000074505806, 4.599999904632568)
+        local SurfaceGui = Instance.new("SurfaceGui")
+        local Top = Enum.NormalId.Top
+        local PixelsPerStud = Enum.SurfaceGuiSizingMode.PixelsPerStud
+        SurfaceGui.Face = Top
+        SurfaceGui.SizingMode = PixelsPerStud
+        SurfaceGui.PixelsPerStud = 24
+        SurfaceGui.LightInfluence = 0
+        SurfaceGui.Parent = Part
+        local Frame = Instance.new("Frame")
+        local v1 = Vector2.new(0.5, 0.5)
+        local v2 = UDim2.fromScale(0.5, 0.5)
+        local v3 = UDim2.fromScale(0.78, 0.78)
+        Frame.AnchorPoint = v1
+        Frame.Position = v2
+        Frame.Size = v3
+        Frame.BackgroundColor3 = (Color3.new(0, 0, 0))
+        Frame.BorderSizePixel = 0
+        local UIGradient = Instance.new("UIGradient")
+        UIGradient.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.2),
+            NumberSequenceKeypoint.new(0.5, 0.45),
+            (NumberSequenceKeypoint.new(1, 0.9)),
+        })
+        UIGradient.Rotation = 90
+        UIGradient.Parent = Frame
+        v2 = Instance.new("UICorner", Frame)
+        v2.CornerRadius = UDim.new(0.5, 0)
+        Frame.Parent = SurfaceGui
+        local Frame_2 = Instance.new("Frame")
+        v2 = Vector2.new(0.5, 0.5)
+        v3 = UDim2.fromScale(0.5, 0.5)
+        local v4 = UDim2.new(1, -6, 1, -6)
+        Frame_2.AnchorPoint = v2
+        Frame_2.Position = v3
+        Frame_2.Size = v4
+        Frame_2.BackgroundTransparency = 1
+        v2 = Instance.new("UICorner", Frame_2)
+        v2.CornerRadius = UDim.new(0.5, 0)
+        local UIStroke = Instance.new("UIStroke")
+        v4 = teamColor()
+        UIStroke.Thickness = 5
+        UIStroke.Color = v4
+        UIStroke.Parent = Frame_2
+        Frame_2.Parent = SurfaceGui
+
+        if not u14 or not u14.Parent then
+            v1 = Instance.new("Folder")
+            v1.Name = "GFXInfantryMark"
+            v1.Parent = workspace
+            u14 = v1
+            v3 = v1
+        else
+            v3 = u14
+        end
+
+        Part.Parent = v3
+        u15[a1] = {
+            nextRay = 0,
+            m = a1,
+            root = HumanoidRootPart,
+            disc = Part,
+            ring = UIStroke,
+            shade = Frame,
+            gy = HumanoidRootPart.Position.Y - 3,
+        }
+    end
+end
+
+local u24 = {}
+local u25 = {}
+local u26 = -1
+
+local function step() -- Line: 88; upvalues: u15 (val), u24 (val), u25 (val), u17 (val), u14 (ref), u26 (ref)
+    local Position_2, v1, v2
+
+    if not next(u15) then
+        return
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+
+    if not CurrentCamera then
+        return
+    end
+
+    local Position = CurrentCamera.CFrame.Position
+    local v3 = os.clock()
+
+    table.clear(u24)
+    table.clear(u25)
+
+    local v4 = 0
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in u15, v5, v6 do
+        if not i.Parent then
+            v1 = u15[i]
+
+            if v1 then
+                v1.disc:Destroy()
+            end
+
+            u15[i] = nil
+        elseif j.root.Parent then
+            Position_2 = j.root.Position
+
+            if not (520 < (Position_2 - Position).Magnitude) then
+                if j.nextRay <= v3 then
+                    j.nextRay = v3 + 0.25 + math.random() * 0.1
+                    u17.FilterDescendantsInstances = {i, u14}
+                    v2 = workspace:Raycast(Position_2, Vector3.new(0, -12, 0), u17)
+
+                    if v2 then
+                        j.gy = v2.Position.Y
+                    end
+                end
+
+                table.insert(u24, j.disc)
+                table.insert(u25, (CFrame.new(Position_2.X, j.gy + 0.06, Position_2.Z)))
+
+                v4 = math.max(v4, (math.clamp((Position.Y - Position_2.Y - 34) / 38, 0, 1)))
+            elseif -500 < j.disc.Position.Y then
+                table.insert(u24, j.disc)
+                table.insert(u25, (CFrame.new(0, -1000, 0)))
+            end
+        else
+            v1 = u15[i]
+
+            if v1 then
+                v1.disc:Destroy()
+            end
+
+            u15[i] = nil
+        end
+    end
+
+    if #u24 > 0 then
+        workspace:BulkMoveTo(u24, u25, Enum.BulkMoveMode.FireCFrameChanged)
+    end
+
+    v4 = math.floor(v4 * 20 + 0.5) / 20
+
+    if v4 ~= u26 then
+        u26 = v4
+
+        for k, n in u15 do
+            n.ring.Transparency = 1 - v4 * 0.92
+            n.shade.BackgroundTransparency = 1 - v4 * 0.85
+        end
+    end
+end
+
+function v1.Preview(a1, a2)
+    -- Line: 125
+    -- upvalues: u11 (ref), add (val), u26 (ref), step (val)
+    -- types: a2: userdata?
+    u11 = a1
+
+    for i, j in (a2 or workspace:FindFirstChild("Units") or workspace):GetChildren() do
+        add(j)
+    end
+
+    u26 = -1
+    step()
+end
+
+function v1.Clear() -- Line: 132; upvalues: u15 (val), u14 (ref)
+    local v1
+    local v2 = nil
+    local v3 = nil
+
+    for i in u15, v2, v3 do
+        v1 = u15[i]
+
+        if v1 then
+            v1.disc:Destroy()
+        end
+
+        u15[i] = nil
+    end
+
+    if u14 then
+        u14:Destroy()
+    end
+
+    u14 = nil
+end
+
+function v1.Count() -- Line: 136; upvalues: u15 (val)
+    local v1 = 0
+
+    for i in u15 do
+        v1 = v1 + 1
+    end
+
+    return v1
+end
+
+function v1.Init(a1)
+    -- Line: 142
+    -- upvalues: u11 (ref), add (val), u15 (val), RunService (val), step (val), u14 (ref), LocalPlayer (val), u26 (ref)
+    -- upvalues: teamColor (val)
+    u11 = a1
+    local Units = workspace:WaitForChild("Units")
+    local u6 = false
+
+    Units.ChildAdded:Connect(function(a1) -- Line: 146; upvalues: u6 (ref), add (upval)
+        if u6 then
+            task.delay(0.2, add, a1)
+        end
+    end)
+
+    Units.ChildRemoved:Connect(function(a1) -- Line: 149; upvalues: u15 (upval)
+        if a1:IsA("Model") then
+            local v1 = u15[a1]
+
+            if v1 then
+                v1.disc:Destroy()
+            end
+
+            u15[a1] = nil
+        end
+    end)
+
+    RunService.RenderStepped:Connect(function()
+        -- Line: 150
+        -- upvalues: u6 (ref), step (upval), u15 (upval), u14 (upval)
+        if u6 then
+            local success, err = pcall(step)
+
+            if not success then
+                local v1
+                warn("[GFXInfantryMark] " .. tostring(err))
+
+                u6 = false
+                local v2 = nil
+                local v3 = nil
+
+                for i in u15, v2, v3 do
+                    v1 = u15[i]
+
+                    if v1 then
+                        v1.disc:Destroy()
+                    end
+
+                    u15[i] = nil
+                end
+
+                if u14 then
+                    u14:Destroy()
+                end
+
+                u14 = nil
+            end
+        end
+    end)
+
+    local u23 = ""
+    task.spawn(function()
+        -- Line: 157
+        -- upvalues: LocalPlayer (upval), u11 (upval), u6 (ref), Units (val), add (upval), u26 (upval), u15 (upval)
+        -- upvalues: u14 (upval), u23 (ref), teamColor (upval)
+        local v1, v2, v3, v4, v5
+
+        while true do
+            v1 = false
+
+            if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+                v1 = not u11.Off()
+            end
+
+            if not v1 then
+                if not v1 and u6 then
+                    u6 = false
+                    v3 = nil
+                    v4 = nil
+
+                    for i in u15, v3, v4 do
+                        v5 = u15[i]
+
+                        if v5 then
+                            v5.disc:Destroy()
+                        end
+
+                        u15[i] = nil
+                    end
+
+                    if u14 then
+                        u14:Destroy()
+                    end
+
+                    u14 = nil
+                end
+            elseif not u6 then
+                u6 = true
+
+                for k, n in Units:GetChildren() do
+                    add(n)
+                end
+
+                u26 = -1
+            elseif not v1 and u6 then
+                u6 = false
+                v3 = nil
+                v4 = nil
+
+                for j in u15, v3, v4 do
+                    v5 = u15[j]
+
+                    if v5 then
+                        v5.disc:Destroy()
+                    end
+
+                    u15[j] = nil
+                end
+
+                if u14 then
+                    u14:Destroy()
+                end
+
+                u14 = nil
+            end
+
+            v1 = tostring((LocalPlayer:GetAttribute("Colorblind")))
+
+            if v1 ~= u23 then
+                u23 = v1
+                v2 = teamColor()
+
+                for m, i5 in u15 do
+                    i5.ring.Color = v2
+                end
+            end
+
+            if u6 then
+                for i6, i7 in Units:GetChildren() do
+                    add(i7)
+                end
+            end
+
+            task.wait(1)
+        end
+    end)
+end
+
+return v1

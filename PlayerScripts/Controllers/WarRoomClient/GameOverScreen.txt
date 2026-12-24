@@ -1,0 +1,216 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.GameOverScreen
+-- Decompile time: 6.41 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local RetryConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("RetryConfig"))
+local LocalPlayer = Players.LocalPlayer
+local v1 = {}
+local u36 = Color3.fromRGB(226, 58, 48)
+local u42 = Color3.fromRGB(70, 26, 24)
+local u47 = Color3.fromRGB(236, 232, 224)
+
+local function label(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 18
+    -- types: a1: userdata, a2: string, a3: number, a4: number, a5: number, a6: userdata
+    local TextLabel = Instance.new("TextLabel")
+    local v1 = Vector2.new(0.5, 0)
+    local v2 = UDim2.new(0.5, 0, 0.5, a4)
+    local v3 = UDim2.new(0.9, 0, 0, a5)
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.AnchorPoint = v1
+    TextLabel.Position = v2
+    TextLabel.Size = v3
+    TextLabel.Font = a7
+    TextLabel.TextSize = a3
+    TextLabel.TextColor3 = a6
+    TextLabel.Text = a2
+    TextLabel.TextWrapped = true
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+local function button(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 26
+    -- upvalues: u47 (val)
+    -- types: a1: userdata, a2: string, a3: number, a4: number, a5: number, a6: userdata, a7: number
+    local TextButton = Instance.new("TextButton")
+    local v1 = Vector2.new(0.5, 0)
+    local v2 = UDim2.new(0.5, 0, 0.5, a3)
+    local v3 = UDim2.fromOffset(a4, a5)
+    TextButton.AnchorPoint = v1
+    TextButton.Position = v2
+    TextButton.Size = v3
+    TextButton.BackgroundColor3 = a6
+    TextButton.BorderSizePixel = 0
+    TextButton.AutoButtonColor = true
+    TextButton.Font = Enum.Font.GothamBlack
+    TextButton.TextSize = a7
+    TextButton.TextColor3 = u47
+    TextButton.Text = a2
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 6)
+    UICorner.Parent = TextButton
+    TextButton.Parent = a1
+
+    return TextButton
+end
+
+function v1.Init()
+    -- Line: 37
+    -- upvalues: ReplicatedStorage (val), label (val), u36 (val), u47 (val), button (val), RetryConfig (val)
+    -- upvalues: LocalPlayer (val), RunService (val), u42 (val)
+    local Frame_3, v1, v2, v3
+    local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+    local StoreRequest = Remotes:WaitForChild("StoreRequest")
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "GameOverScreen"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.DisplayOrder = 90
+    ScreenGui.Enabled = false
+    local Frame = Instance.new("Frame")
+    local v4 = UDim2.fromScale(1, 1)
+    local v5 = Color3.fromRGB(8, 6, 6)
+    Frame.Size = v4
+    Frame.BackgroundColor3 = v5
+    Frame.BackgroundTransparency = 0.18
+    Frame.BorderSizePixel = 0
+    Frame.Active = true
+    Frame.Parent = ScreenGui
+
+    label(Frame, "GAME OVER", 64, -290, 70, u36, Enum.Font.GothamBlack)
+    label(Frame, "FORWARD HQ LOST", 18, -222, 24, u47, Enum.Font.GothamBold)
+
+    local Frame_2 = Instance.new("Frame")
+    v5 = Vector2.new(0.5, 0.5)
+    local v6 = UDim2.new(0.5, 0, 0.5, -70)
+    local v7 = UDim2.fromOffset(256, 256)
+    Frame_2.AnchorPoint = v5
+    Frame_2.Position = v6
+    Frame_2.Size = v7
+    Frame_2.BackgroundTransparency = 1
+    Frame_2.Parent = Frame
+    local u68 = {}
+
+    for i = 1, 60 do
+        v3 = (i - 1) / 60 * 2 * 3.141592653589793
+        Frame_3 = Instance.new("Frame")
+        v1 = Vector2.new(0.5, 0.5)
+        v2 = UDim2.fromOffset(6, 18)
+        Frame_3.AnchorPoint = v1
+        Frame_3.Size = v2
+        Frame_3.BorderSizePixel = 0
+        Frame_3.Position = UDim2.new(0.5, math.sin(v3) * 118, 0.5, -math.cos(v3) * 118)
+        v1 = math.deg(v3)
+        v2 = u36
+        Frame_3.Rotation = v1
+        Frame_3.BackgroundColor3 = v2
+        Frame_3.Parent = Frame_2
+        u68[i] = Frame_3
+    end
+
+    local u123 = label(Frame_2, "30", 72, -48, 80, u47, Enum.Font.GothamBlack)
+    local u139 = label(Frame, "", 16, 70, 22, Color3.fromRGB(255, 196, 120), Enum.Font.GothamBold)
+    local u177 = button(Frame, if not require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("IsDev")) then ("RETRY OPERATION  -  R$ %d"):format(RetryConfig.Price or 49) else "RETRY OPERATION  -  DEV: free retry", 100, 380, 58, Color3.fromRGB(28, 132, 70), 20)
+
+    label(Frame, "Restart this operation from the start with the same task force - nothing from this attempt is lost.", 13, 162, 18, Color3.fromRGB(190, 196, 200), Enum.Font.Gotham)
+
+    local v8 = button(Frame, "WITHDRAW", 206, 260, 40, Color3.fromRGB(64, 66, 72), 16)
+    label(Frame, "Return to the War Room and accept your losses", 13, 250, 18, Color3.fromRGB(190, 196, 200), Enum.Font.Gotham)
+
+    local u230 = label(Frame, "", 18, 290, 24, Color3.fromRGB(120, 220, 140), Enum.Font.GothamBold)
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    local u239 = 0
+
+    u177.Activated:Connect(function() -- Line: 70; upvalues: u239 (ref), LocalPlayer (upval), StoreRequest (val)
+        if not (os.clock() - u239 < 1.5)
+            and LocalPlayer:GetAttribute("GameOverBuyer") == nil
+            and LocalPlayer:GetAttribute("GameOver") == true then
+            u239 = os.clock()
+            StoreRequest:FireServer("Retry", "Retry")
+        end
+    end)
+
+    v8.Activated:Connect(function() -- Line: 75; upvalues: Remotes (val), LocalPlayer (upval)
+        local GameOverRequest = Remotes:FindFirstChild("GameOverRequest")
+
+        if GameOverRequest and LocalPlayer:GetAttribute("GameOver") == true then
+            GameOverRequest:FireServer("Withdraw")
+        end
+    end)
+
+    RunService.RenderStepped:Connect(function()
+        -- Line: 80
+        -- upvalues: ScreenGui (val), LocalPlayer (upval), RetryConfig (upval), u68 (val), u36 (upval), u42 (upval)
+        -- upvalues: u123 (val), u139 (val), u230 (val), u177 (val)
+        local v1, v2
+
+        if not ScreenGui.Enabled then
+            return
+        end
+
+        local Attribute = LocalPlayer:GetAttribute("GameOverBuyer")
+        local v3 = math.ceil((math.clamp((if not Attribute then math.max(0, (LocalPlayer:GetAttribute("GameOverUntil") or 0) - (workspace:GetServerTimeNow())) else LocalPlayer:GetAttribute("GameOverLeft") or 0) / (RetryConfig.GameOver or 30), 0, 1)) * 60)
+        local v4 = nil
+        local v5 = nil
+
+        for i, j in u68, v4, v5 do
+            v2 = if not (i <= v3) then u42 else u36
+            j.BackgroundColor3 = v2
+        end
+
+        u123.Text = tostring((math.ceil(v1)))
+        u139.Text = if not Attribute then
+            if u230.Text == "" then "" else ""
+        else
+            Attribute .. " is buying a retry..."
+        u177.BackgroundTransparency = if not Attribute then 0 else 0.5
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("GameOver")):Connect(function()
+        -- Line: 91
+        -- upvalues: ScreenGui (val), LocalPlayer (upval), u230 (val)
+        ScreenGui.Enabled = LocalPlayer:GetAttribute("GameOver") == true
+
+        if ScreenGui.Enabled then
+            u230.Text = ""
+        end
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("GameOverToast")):Connect(function()
+        -- Line: 96
+        -- upvalues: LocalPlayer (upval), ScreenGui (val), u230 (val)
+        local Attribute = LocalPlayer:GetAttribute("GameOverToast")
+
+        if not Attribute then
+            return
+        end
+
+        local v1 = u230
+        ScreenGui.Enabled = true
+        v1.Text = Attribute
+
+        task.delay(
+            3,
+            function() -- Line: 100; upvalues: u230 (upval), ScreenGui (upval), LocalPlayer (upval)
+                u230.Text = ""
+                ScreenGui.Enabled = LocalPlayer:GetAttribute("GameOver") == true
+
+                if ScreenGui.Enabled then
+                    u230.Text = ""
+                end
+            end
+        )
+    end)
+
+    ScreenGui.Enabled = LocalPlayer:GetAttribute("GameOver") == true
+
+    if ScreenGui.Enabled then
+        u230.Text = ""
+    end
+end
+
+return v1

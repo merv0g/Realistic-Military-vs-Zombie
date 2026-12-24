@@ -1,0 +1,993 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.B2StrikeFX.Cinematic.Cockpit
+-- Decompile time: 22.91 ms
+
+local fromRGB = Color3.fromRGB
+local SmoothPlastic = Enum.Material.SmoothPlastic
+local Metal = Enum.Material.Metal
+local Fabric = Enum.Material.Fabric
+local Neon = Enum.Material.Neon
+local Glass = Enum.Material.Glass
+local u11 = fromRGB(52, 55, 60)
+local u17 = fromRGB(34, 36, 40)
+local u23 = fromRGB(20, 21, 24)
+local u29 = fromRGB(104, 108, 88)
+local u35 = fromRGB(70, 74, 58)
+local u40 = fromRGB(84, 88, 86)
+local u46 = fromRGB(38, 40, 38)
+local Leather = Enum.Material.Leather
+local Ball = Enum.PartType.Ball
+local Cylinder = Enum.PartType.Cylinder
+local Screens = require(script:WaitForChild("Screens"))
+local Detail = require(script:WaitForChild("Detail"))
+local ReleaseHand = require(script:WaitForChild("ReleaseHand"))
+local Assets = (game:GetService("ReplicatedStorage")):WaitForChild("Assets")
+local u84 = CFrame.Angles(0, 1.5707963267948966, 0)
+local v1 = {}
+
+local function mk(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 25
+    -- upvalues: SmoothPlastic (val)
+    -- types: a1: userdata, a2: string, a3: vector, a4: userdata, a5: CFrame
+    local Part = Instance.new("Part")
+    Part.Name = a2
+    Part.Size = a3
+    Part.CFrame = a4
+    Part.Color = a5
+    Part.Material = a6 or SmoothPlastic
+
+    if a7 then
+        Part.Shape = a7
+    end
+
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Parent = a1
+
+    return Part
+end
+
+local function mfd(a1, a2, a3, a4)
+    -- Line: 36
+    -- upvalues: u23 (val), SmoothPlastic (val), fromRGB (val), Screens (val)
+    -- types: a1: userdata, a2: userdata, a3: CFrame, a4: string
+    local v1, v2, v3, v4, v5, v6, v7
+    local Part = Instance.new("Part")
+    Part.Name = "MFDBezel"
+    Part.Size = Vector3.new(0.6600000262260437, 0.6000000238418579, 0.05999999865889549)
+    Part.CFrame = a2
+    Part.Color = u23
+    Part.Material = SmoothPlastic
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Parent = a1
+    local v8 = a2 * CFrame.new(0, 0, 0.035)
+    local v9, v10, v11 = fromRGB(6, 10, 8)
+    local v12 = Instance.new("Part")
+    local v13 = v10 or SmoothPlastic
+    v12.Name = "MFDScreen"
+    v12.Size = Vector3.new(0.5, 0.41999998688697815, 0.019999999552965164)
+    v12.CFrame = v8
+    v12.Color = v9
+    v12.Material = v13
+
+    if v11 then
+        v12.Shape = v11
+    end
+
+    v12.Anchored = true
+    v12.CanCollide = false
+    v12.CanQuery = false
+    v12.CanTouch = false
+    v12.CastShadow = false
+    v12.Parent = a1
+
+    Screens.Draw(v12, a4, a3)
+
+    local SurfaceLight = Instance.new("SurfaceLight")
+    SurfaceLight.Face = Enum.NormalId.Back
+    SurfaceLight.Color = a3
+    SurfaceLight.Brightness = 0.5
+    SurfaceLight.Range = 3
+    SurfaceLight.Parent = v12
+    local v14, v15 = a1, a2
+
+    for i = -2, 2 do
+        v7 = {-0.29, 0.29}
+        v1 = nil
+        v13 = nil
+
+        for j, k in v7, v1, v13 do
+            v3 = v15 * CFrame.new(k, i * 0.1, 0.035)
+            v4, v5, v6 = fromRGB(90, 94, 96)
+            v8 = Instance.new("Part")
+            v8.Name = "MFDKey"
+            v8.Size = Vector3.new(0.05000000074505806, 0.05000000074505806, 0.029999999329447746)
+            v8.CFrame = v3
+            v8.Color = v4
+            v8.Material = v5 or SmoothPlastic
+
+            if v6 then
+                v8.Shape = v6
+            end
+
+            v8.Anchored = true
+            v8.CanCollide = false
+            v8.CanQuery = false
+            v8.CanTouch = false
+            v8.CastShadow = false
+            v8.Parent = v14
+        end
+
+        v7 = v15 * CFrame.new(i * 0.1, -0.27, 0.035)
+        v1, v13, v2 = fromRGB(90, 94, 96)
+        v12 = Instance.new("Part")
+        v12.Name = "MFDKey"
+        v12.Size = Vector3.new(0.05000000074505806, 0.03999999910593033, 0.029999999329447746)
+        v12.CFrame = v7
+        v12.Color = v1
+        v12.Material = v13 or SmoothPlastic
+
+        if v2 then
+            v12.Shape = v2
+        end
+
+        v12.Anchored = true
+        v12.CanCollide = false
+        v12.CanQuery = false
+        v12.CanTouch = false
+        v12.CastShadow = false
+        v12.Parent = v14
+    end
+end
+
+local function crew(a1, a2, a3, a4)
+    -- Line: 51
+    -- upvalues: u29 (val), Fabric (val), SmoothPlastic (val), u35 (val), u23 (val), Ball (val), fromRGB (val)
+    -- upvalues: Metal (val), Assets (val), u40 (val), Cylinder (val), u84 (val), ReleaseHand (val), mk (val)
+    -- types: a1: userdata, a2: number, a3: number, a4: boolean
+    local Part_10, Part_11, Part_12, Part_13, Part_14, v1, v2, v3, v4
+    local v5 = CFrame.new(a2, -0.32, 0.72)
+    local Part = Instance.new("Part")
+    Part.Name = "Torso"
+    Part.Size = Vector3.new(0.949999988079071, 1.0499999523162842, 0.550000011920929)
+    Part.CFrame = v5
+    Part.Color = u29
+    Part.Material = Fabric or SmoothPlastic
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Parent = a1
+    v5 = CFrame.new(a2, -0.17, 0.7)
+    local Part_2 = Instance.new("Part")
+    Part_2.Name = "Vest"
+    Part_2.Size = Vector3.new(1, 0.6200000047683716, 0.6000000238418579)
+    Part_2.CFrame = v5
+    Part_2.Color = u35
+    Part_2.Material = Fabric or SmoothPlastic
+    Part_2.Anchored = true
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CanTouch = false
+    Part_2.CastShadow = false
+    Part_2.Parent = a1
+    v5 = {-1, 1}
+    local v6 = nil
+    local v7 = nil
+    local v8 = a2
+
+    for i, j in v5, v6, v7 do
+        v4 = (CFrame.new(v8 + j * 0.24, -0.27, 0.41))
+            * CFrame.Angles(0, 0, j * 0.13962634015954636)
+        Part_10 = Instance.new("Part")
+        Part_10.Name = "Strap"
+        Part_10.Size = Vector3.new(0.10999999940395355, 1.149999976158142, 0.03999999910593033)
+        Part_10.CFrame = v4
+        Part_10.Color = u23
+        Part_10.Material = Fabric or SmoothPlastic
+        Part_10.Anchored = true
+        Part_10.CanCollide = false
+        Part_10.CanQuery = false
+        Part_10.CanTouch = false
+        Part_10.CastShadow = false
+        Part_10.Parent = v9
+        v4 = CFrame.new(v8 + j * 0.52, 0.09999999999999998, 0.72)
+        v1 = Ball
+        Part_11 = Instance.new("Part")
+        Part_11.Name = "Shoulder"
+        Part_11.Size = Vector3.new(0.4399999976158142, 0.4399999976158142, 0.4399999976158142)
+        Part_11.CFrame = v4
+        Part_11.Color = u29
+        Part_11.Material = Fabric or SmoothPlastic
+
+        if v1 then
+            Part_11.Shape = v1
+        end
+
+        Part_11.Anchored = true
+        Part_11.CanCollide = false
+        Part_11.CanQuery = false
+        Part_11.CanTouch = false
+        Part_11.CastShadow = false
+        Part_11.Parent = v9
+        v4 = CFrame.new(v8 + j * 0.24, -1, 0.12)
+        Part_12 = Instance.new("Part")
+        Part_12.Name = "Thigh"
+        Part_12.Size = Vector3.new(0.36000001430511475, 0.36000001430511475, 1.0499999523162842)
+        Part_12.CFrame = v4
+        Part_12.Color = u29
+        Part_12.Material = Fabric or SmoothPlastic
+        Part_12.Anchored = true
+        Part_12.CanCollide = false
+        Part_12.CanQuery = false
+        Part_12.CanTouch = false
+        Part_12.CastShadow = false
+        Part_12.Parent = v9
+        v4 = CFrame.new(v8 + j * 0.24, -1.45, -0.42999999999999994)
+        Part_13 = Instance.new("Part")
+        Part_13.Name = "Shin"
+        Part_13.Size = Vector3.new(0.3199999928474426, 0.949999988079071, 0.3199999928474426)
+        Part_13.CFrame = v4
+        Part_13.Color = u29
+        Part_13.Material = Fabric or SmoothPlastic
+        Part_13.Anchored = true
+        Part_13.CanCollide = false
+        Part_13.CanQuery = false
+        Part_13.CanTouch = false
+        Part_13.CastShadow = false
+        Part_13.Parent = v9
+        v4 = CFrame.new(v8 + j * 0.24, -1.9, -0.53)
+        Part_14 = Instance.new("Part")
+        Part_14.Name = "Boot"
+        Part_14.Size = Vector3.new(0.3400000035762787, 0.23999999463558197, 0.550000011920929)
+        Part_14.CFrame = v4
+        Part_14.Color = u23
+        Part_14.Material = SmoothPlastic
+        Part_14.Anchored = true
+        Part_14.CanCollide = false
+        Part_14.CanQuery = false
+        Part_14.CanTouch = false
+        Part_14.CastShadow = false
+        Part_14.Parent = v9
+    end
+
+    v5 = CFrame.new(v8, -0.64, 0.42)
+    v6 = fromRGB(150, 150, 150)
+    local Part_3 = Instance.new("Part")
+    Part_3.Name = "BeltBuckle"
+    Part_3.Size = Vector3.new(0.2199999988079071, 0.1599999964237213, 0.05000000074505806)
+    Part_3.CFrame = v5
+    Part_3.Color = v6
+    Part_3.Material = Metal or SmoothPlastic
+    Part_3.Anchored = true
+    Part_3.CanCollide = false
+    Part_3.CanQuery = false
+    Part_3.CanTouch = false
+    Part_3.CastShadow = false
+    Part_3.Parent = v9
+    v5 = CFrame.new(v8, 0.3, 0.72)
+    local Part_4 = Instance.new("Part")
+    Part_4.Name = "Neck"
+    Part_4.Size = Vector3.new(0.30000001192092896, 0.2199999988079071, 0.30000001192092896)
+    Part_4.CFrame = v5
+    Part_4.Color = u29
+    Part_4.Material = Fabric or SmoothPlastic
+    Part_4.Anchored = true
+    Part_4.CanCollide = false
+    Part_4.CanQuery = false
+    Part_4.CanTouch = false
+    Part_4.CastShadow = false
+    Part_4.Parent = v9
+    v5 = (CFrame.new(v8, 0.6599999999999999, 0.7)) * CFrame.Angles(0, v10, 0)
+    local Helmets = Assets:FindFirstChild("Helmets") and Assets.Helmets:FindFirstChild("JetHelmet")
+
+    if not Helmets then
+        v3 = Ball
+        local Part_5 = Instance.new("Part")
+        Part_5.Name = "Helmet"
+        Part_5.Size = Vector3.new(0.9200000166893005, 0.9200000166893005, 0.9200000166893005)
+        Part_5.CFrame = v5
+        Part_5.Color = u40
+        Part_5.Material = SmoothPlastic or SmoothPlastic
+
+        if v3 then
+            Part_5.Shape = v3
+        end
+
+        Part_5.Anchored = true
+        Part_5.CanCollide = false
+        Part_5.CanQuery = false
+        Part_5.CanTouch = false
+        Part_5.CastShadow = false
+        Part_5.Parent = v9
+        v7 = v5 * CFrame.new(0, -0.26, -0.38)
+        v2, v3, v4 = fromRGB(40, 42, 42)
+        local Part_6 = Instance.new("Part")
+        Part_6.Name = "Mask"
+        Part_6.Size = Vector3.new(0.36000001430511475, 0.3400000035762787, 0.30000001192092896)
+        Part_6.CFrame = v7
+        Part_6.Color = v2
+        Part_6.Material = v3 or SmoothPlastic
+
+        if v4 then
+            Part_6.Shape = v4
+        end
+
+        Part_6.Anchored = true
+        Part_6.CanCollide = false
+        Part_6.CanQuery = false
+        Part_6.CanTouch = false
+        Part_6.CastShadow = false
+        Part_6.Parent = v9
+    else
+        v7 = Helmets:Clone()
+        v3 = Helmets.Size * (1.12 / Helmets.Size.Y)
+        v4 = v5 * (CFrame.new(0, 0.02, 0))
+        v7.Name = "Helmet"
+        v7.Size = v3
+        v7.CFrame = v4
+        v7.Anchored = true
+        v7.CanCollide = false
+        v7.CanQuery = false
+        v7.CanTouch = false
+        v7.CastShadow = false
+        v7.Color = u40
+        v7.Parent = v9
+    end
+
+    v7 = v5 * CFrame.new(0.1, -0.66, -0.4) * CFrame.Angles(0, 0, 1.2217304763960306)
+    v2 = fromRGB(46, 50, 44)
+    v4 = Cylinder
+    v6 = Instance.new("Part")
+    v6.Name = "Hose"
+    v6.Size = Vector3.new(0.8500000238418579, 0.10999999940395355, 0.10999999940395355)
+    v6.CFrame = v7
+    v6.Color = v2
+    v6.Material = SmoothPlastic or SmoothPlastic
+
+    if v4 then
+        v6.Shape = v4
+    end
+
+    v6.Anchored = true
+    v6.CanCollide = false
+    v6.CanQuery = false
+    v6.CanTouch = false
+    v6.CastShadow = false
+    v6.Parent = v9
+    v7 = CFrame.new((Vector3.new(v8 - 0.55, -0.020000000000000018, 0.72)) - Vector3.new(0.05000000074505806, 0.30000001192092896, 0.05000000074505806))
+    local Part_7 = Instance.new("Part")
+    Part_7.Name = "UpperArmL"
+    Part_7.Size = Vector3.new(0.30000001192092896, 0.6200000047683716, 0.30000001192092896)
+    Part_7.CFrame = v7
+    Part_7.Color = u29
+    Part_7.Material = Fabric or SmoothPlastic
+    Part_7.Anchored = true
+    Part_7.CanCollide = false
+    Part_7.CanQuery = false
+    Part_7.CanTouch = false
+    Part_7.CastShadow = false
+    Part_7.Parent = v9
+    v7 = (CFrame.new(v8 - 0.62, -0.7, 0.26999999999999996)) * u84
+    v4 = Cylinder
+    v5 = Instance.new("Part")
+    v5.Name = "ForearmL"
+    v5.Size = Vector3.new(0.6200000047683716, 0.27000001072883606, 0.27000001072883606)
+    v5.CFrame = v7
+    v5.Color = u29
+    v5.Material = Fabric or SmoothPlastic
+
+    if v4 then
+        v5.Shape = v4
+    end
+
+    v5.Anchored = true
+    v5.CanCollide = false
+    v5.CanQuery = false
+    v5.CanTouch = false
+    v5.CastShadow = false
+    v5.Parent = v9
+
+    ;(ReleaseHand.Glove(v9, mk, 1)).Pose(CFrame.lookAt(Vector3.new(v8 - 0.62, -0.7, -0.050000000000000044), (Vector3.new(v8 - 0.62, -0.9199999999999999, -0.78))), 0.55, 0.45)
+
+    v2 = CFrame.new((Vector3.new(v8 + 0.55, -0.020000000000000018, 0.72)) - Vector3.new(-0.05000000074505806, 0.30000001192092896, 0.05000000074505806))
+    local Part_8 = Instance.new("Part")
+    local v11 = Fabric or SmoothPlastic
+    Part_8.Name = "UpperArmR"
+    Part_8.Size = Vector3.new(0.30000001192092896, 0.6200000047683716, 0.30000001192092896)
+    Part_8.CFrame = v2
+    Part_8.Color = u29
+    Part_8.Material = v11
+    Part_8.Anchored = true
+    Part_8.CanCollide = false
+    Part_8.CanQuery = false
+    Part_8.CanTouch = false
+    Part_8.CastShadow = false
+    Part_8.Parent = v9
+    v7 = Vector3.new(v8 + 0.6, -0.64, 0.6699999999999999)
+    v2 = Vector3.new(v8 + 0.62, -0.77, -0.06000000000000005)
+
+    if not v12 then
+        v3 = v2 + (v7 - v2).Unit * 0.16
+        v4 = Vector3.new((v3 - v7).Magnitude, 0.27, 0.27)
+        local v13 = (CFrame.lookAt(v7:Lerp(v3, 0.5), v3)) * u84
+        v11 = Cylinder
+        local Part_9 = Instance.new("Part")
+        Part_9.Name = "ForearmR"
+        Part_9.Size = v4
+        Part_9.CFrame = v13
+        Part_9.Color = u29
+        Part_9.Material = Fabric or SmoothPlastic
+
+        if v11 then
+            Part_9.Shape = v11
+        end
+
+        Part_9.Anchored = true
+        Part_9.CanCollide = false
+        Part_9.CanQuery = false
+        Part_9.CanTouch = false
+        Part_9.CastShadow = false
+        Part_9.Parent = v9
+
+        ;(ReleaseHand.Glove(v9, mk, -1)).Pose(CFrame.lookAt(v3, v2 + Vector3.new(0, -0.10000000149011612, -0.20000000298023224)), 0.9, 0.85)
+    end
+
+    return v7, v2
+end
+
+function v1.Build()
+    -- Line: 95
+    -- upvalues: u11 (val), SmoothPlastic (val), fromRGB (val), Neon (val), Glass (val), u17 (val), Metal (val)
+    -- upvalues: u23 (val), u46 (val), Leather (val), Cylinder (val), mfd (val), ReleaseHand (val), mk (val), crew (val)
+    -- upvalues: Detail (val)
+    local Angles, Angles_2, Part_10, Part_14, Part_15, Part_16, Part_17, Part_18, Part_19, Part_20, Part_21, Part_22,
+        Part_23, Part_24, Part_25, Part_26, Part_8, Part_9, v1, v2, v3, v4, v5, v6, v7
+    local Model = Instance.new("Model")
+    Model.Name = "B2Cockpit"
+    local v8 = CFrame.new(0, -2.05, 0)
+    local Part = Instance.new("Part")
+    Part.Name = "Floor"
+    Part.Size = Vector3.new(4.800000190734863, 0.20000000298023224, 5.800000190734863)
+    Part.CFrame = v8
+    Part.Color = u11
+    Part.Material = SmoothPlastic
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Parent = Model
+    v8 = CFrame.new(0, 1.65, 0.95)
+    local Part_2 = Instance.new("Part")
+    Part_2.Name = "Ceiling"
+    Part_2.Size = Vector3.new(4.599999904632568, 0.20000000298023224, 3.9000000953674316)
+    Part_2.CFrame = v8
+    Part_2.Color = u11
+    Part_2.Material = SmoothPlastic
+    Part_2.Anchored = true
+    Part_2.CanCollide = false
+    Part_2.CanQuery = false
+    Part_2.CanTouch = false
+    Part_2.CastShadow = false
+    Part_2.Parent = Model
+    v8 = CFrame.new(0, -0.2, 2.9)
+    local Part_3 = Instance.new("Part")
+    Part_3.Name = "Bulkhead"
+    Part_3.Size = Vector3.new(4.800000190734863, 3.799999952316284, 0.20000000298023224)
+    Part_3.CFrame = v8
+    Part_3.Color = u11
+    Part_3.Material = SmoothPlastic
+    Part_3.Anchored = true
+    Part_3.CanCollide = false
+    Part_3.CanQuery = false
+    Part_3.CanTouch = false
+    Part_3.CastShadow = false
+    Part_3.Parent = Model
+    v8 = CFrame.new(0, 0.1, 2.78)
+    local v9, v10, v11 = fromRGB(62, 66, 70)
+    local Part_4 = Instance.new("Part")
+    local v12 = v10 or SmoothPlastic
+    Part_4.Name = "Hatch"
+    Part_4.Size = Vector3.new(1.2999999523162842, 1.600000023841858, 0.05999999865889549)
+    Part_4.CFrame = v8
+    Part_4.Color = v9
+    Part_4.Material = v12
+
+    if v11 then
+        Part_4.Shape = v11
+    end
+
+    Part_4.Anchored = true
+    Part_4.CanCollide = false
+    Part_4.CanQuery = false
+    Part_4.CanTouch = false
+    Part_4.CastShadow = false
+    Part_4.Parent = Model
+    v8 = CFrame.new(0.45, 0.1, 2.72)
+    v9 = fromRGB(210, 180, 40)
+    local Part_5 = Instance.new("Part")
+    local v13 = Neon or SmoothPlastic
+    Part_5.Name = "HatchHandle"
+    Part_5.Size = Vector3.new(0.4000000059604645, 0.07999999821186066, 0.07999999821186066)
+    Part_5.CFrame = v8
+    Part_5.Color = v9
+    Part_5.Material = v13
+    Part_5.Anchored = true
+    Part_5.CanCollide = false
+    Part_5.CanQuery = false
+    Part_5.CanTouch = false
+    Part_5.CastShadow = false
+    Part_5.Parent = Model
+    v8 = {-1, 1}
+    v9 = nil
+    v10 = nil
+
+    for i, j in v8, v9, v10 do
+        v6 = (CFrame.new(j * 2.4, -0.2, 0)) * CFrame.Angles(0, 0, j * -0.10471975511965978)
+        Part_18 = Instance.new("Part")
+        Part_18.Name = "Wall"
+        Part_18.Size = Vector3.new(0.25, 3.799999952316284, 5.800000190734863)
+        Part_18.CFrame = v6
+        Part_18.Color = u11
+        Part_18.Material = SmoothPlastic
+        Part_18.Anchored = true
+        Part_18.CanCollide = false
+        Part_18.CanQuery = false
+        Part_18.CanTouch = false
+        Part_18.CastShadow = false
+        Part_18.Parent = Model
+        v13 = (CFrame.new(j * 1.08, 0.55, -2.45)) * CFrame.Angles(-0.6108652381980153, 0, 0)
+        v12 = fromRGB(160, 200, 230)
+        v6 = Instance.new("Part")
+        v6.Name = "FrontPane"
+        v6.Size = Vector3.new(2.049999952316284, 1.149999976158142, 0.05999999865889549)
+        v6.CFrame = v13
+        v6.Color = v12
+        v6.Material = Glass or SmoothPlastic
+        v6.Anchored = true
+        v6.CanCollide = false
+        v6.CanQuery = false
+        v6.CanTouch = false
+        v6.CastShadow = false
+        v6.Parent = Model
+        v6.Transparency = 0.85
+        v13 = (CFrame.new(j * 2.18, 0.7, -1.55)) * CFrame.Angles(0, j * 0.3141592653589793, 0)
+        v12 = fromRGB(160, 200, 230)
+        v6 = Instance.new("Part")
+        v6.Name = "SidePane"
+        v6.Size = Vector3.new(0.05999999865889549, 0.8500000238418579, 1.399999976158142)
+        v6.CFrame = v13
+        v6.Color = v12
+        v6.Material = Glass or SmoothPlastic
+        v6.Anchored = true
+        v6.CanCollide = false
+        v6.CanQuery = false
+        v6.CanTouch = false
+        v6.CastShadow = false
+        v6.Parent = Model
+        v6.Transparency = 0.85
+        v6 = CFrame.new(j * 1.95, -1.35, 0.1)
+        Part_19 = Instance.new("Part")
+        Part_19.Name = "SideConsole"
+        Part_19.Size = Vector3.new(0.6000000238418579, 0.800000011920929, 2.299999952316284)
+        Part_19.CFrame = v6
+        Part_19.Color = u17
+        Part_19.Material = SmoothPlastic
+        Part_19.Anchored = true
+        Part_19.CanCollide = false
+        Part_19.CanQuery = false
+        Part_19.CanTouch = false
+        Part_19.CastShadow = false
+        Part_19.Parent = Model
+
+        for k = 0, 5 do
+            v7 = CFrame.new(j * 1.95 + k % 2 * 0.15 - 0.07, -0.94, k * 0.25 + -0.6)
+            v1 = if k % 3 ~= 0 then fromRGB(180, 184, 188) else fromRGB(240, 180, 40)
+            v2 = if k % 3 ~= 0 then Metal else Neon
+            Part_20 = Instance.new("Part")
+            Part_20.Name = "Switch"
+            Part_20.Size = Vector3.new(0.05999999865889549, 0.05999999865889549, 0.05999999865889549)
+            Part_20.CFrame = v7
+            Part_20.Color = v1
+            Part_20.Material = v2 or SmoothPlastic
+            Part_20.Anchored = true
+            Part_20.CanCollide = false
+            Part_20.CanQuery = false
+            Part_20.CanTouch = false
+            Part_20.CastShadow = false
+            Part_20.Parent = Model
+        end
+
+        v6 = (CFrame.new(j * 1.1, -1.25, -0.35)) * CFrame.Angles(-0.17453292519943295, 0, 0)
+        Part_21 = Instance.new("Part")
+        Part_21.Name = "Stick"
+        Part_21.Size = Vector3.new(0.09000000357627869, 0.6200000047683716, 0.09000000357627869)
+        Part_21.CFrame = v6
+        Part_21.Color = u23
+        Part_21.Material = Metal or SmoothPlastic
+        Part_21.Anchored = true
+        Part_21.CanCollide = false
+        Part_21.CanQuery = false
+        Part_21.CanTouch = false
+        Part_21.CastShadow = false
+        Part_21.Parent = Model
+        v6 = CFrame.new(j * 1.1, -0.86, -0.42)
+        v13, v12, v7 = fromRGB(30, 30, 30)
+        Part_22 = Instance.new("Part")
+        Part_22.Name = "Grip"
+        Part_22.Size = Vector3.new(0.1599999964237213, 0.25999999046325684, 0.1599999964237213)
+        Part_22.CFrame = v6
+        Part_22.Color = v13
+        Part_22.Material = v12 or SmoothPlastic
+
+        if v7 then
+            Part_22.Shape = v7
+        end
+
+        Part_22.Anchored = true
+        Part_22.CanCollide = false
+        Part_22.CanQuery = false
+        Part_22.CanTouch = false
+        Part_22.CastShadow = false
+        Part_22.Parent = Model
+        v6 = CFrame.new(j * 1.1, -1.32, 0.75)
+        Part_23 = Instance.new("Part")
+        Part_23.Name = "SeatPan"
+        Part_23.Size = Vector3.new(1.149999976158142, 0.2800000011920929, 1.149999976158142)
+        Part_23.CFrame = v6
+        Part_23.Color = u46
+        Part_23.Material = Leather or SmoothPlastic
+        Part_23.Anchored = true
+        Part_23.CanCollide = false
+        Part_23.CanQuery = false
+        Part_23.CanTouch = false
+        Part_23.CastShadow = false
+        Part_23.Parent = Model
+        v6 = (CFrame.new(j * 1.1, -0.35, 1.25)) * CFrame.Angles(-0.17453292519943295, 0, 0)
+        Part_24 = Instance.new("Part")
+        Part_24.Name = "SeatBack"
+        Part_24.Size = Vector3.new(1.149999976158142, 1.75, 0.3199999928474426)
+        Part_24.CFrame = v6
+        Part_24.Color = u46
+        Part_24.Material = Leather or SmoothPlastic
+        Part_24.Anchored = true
+        Part_24.CanCollide = false
+        Part_24.CanQuery = false
+        Part_24.CanTouch = false
+        Part_24.CastShadow = false
+        Part_24.Parent = Model
+        v6 = CFrame.new(j * 1.1, 0.72, 1.32)
+        v13 = fromRGB(36, 38, 36)
+        Part_25 = Instance.new("Part")
+        v3 = Leather or SmoothPlastic
+        Part_25.Name = "Headrest"
+        Part_25.Size = Vector3.new(0.8500000238418579, 0.550000011920929, 0.3799999952316284)
+        Part_25.CFrame = v6
+        Part_25.Color = v13
+        Part_25.Material = v3
+        Part_25.Anchored = true
+        Part_25.CanCollide = false
+        Part_25.CanQuery = false
+        Part_25.CanTouch = false
+        Part_25.CastShadow = false
+        Part_25.Parent = Model
+        v6 = {-0.62, 0.62}
+        v13 = nil
+        v12 = nil
+
+        for n, m in v6, v13, v12 do
+            v2 = CFrame.new(j * 1.1 + m, -1.12, 0.35)
+            v3 = fromRGB(230, 190, 30)
+            Part_26 = Instance.new("Part")
+            Part_26.Name = "EjectHandle"
+            Part_26.Size = Vector3.new(0.10000000149011612, 0.3199999928474426, 0.11999999731779099)
+            Part_26.CFrame = v2
+            Part_26.Color = v3
+            Part_26.Material = Neon or SmoothPlastic
+            Part_26.Anchored = true
+            Part_26.CanCollide = false
+            Part_26.CanQuery = false
+            Part_26.CanTouch = false
+            Part_26.CastShadow = false
+            Part_26.Parent = Model
+        end
+    end
+
+    for i5, i6 in {-2.15, 0, 2.15} do
+        v6 = (CFrame.new(i6, 0.55, -2.4)) * CFrame.Angles(-0.6108652381980153, 0, 0)
+        Part_17 = Instance.new("Part")
+        Part_17.Name = "Frame"
+        Part_17.Size = Vector3.new(0.1599999964237213, 1.399999976158142, 0.1599999964237213)
+        Part_17.CFrame = v6
+        Part_17.Color = u23
+        Part_17.Material = SmoothPlastic
+        Part_17.Anchored = true
+        Part_17.CanCollide = false
+        Part_17.CanQuery = false
+        Part_17.CanTouch = false
+        Part_17.CastShadow = false
+        Part_17.Parent = Model
+    end
+
+    v8 = CFrame.new(0, 1.1, -2)
+    local Part_6 = Instance.new("Part")
+    Part_6.Name = "FrameTop"
+    Part_6.Size = Vector3.new(4.5, 0.1599999964237213, 0.23999999463558197)
+    Part_6.CFrame = v8
+    Part_6.Color = u23
+    Part_6.Material = SmoothPlastic
+    Part_6.Anchored = true
+    Part_6.CanCollide = false
+    Part_6.CanQuery = false
+    Part_6.CanTouch = false
+    Part_6.CastShadow = false
+    Part_6.Parent = Model
+    v8 = CFrame.new(0, 1.5, 0.3)
+    local Part_7 = Instance.new("Part")
+    Part_7.Name = "Overhead"
+    Part_7.Size = Vector3.new(2.200000047683716, 0.1599999964237213, 1.5)
+    Part_7.CFrame = v8
+    Part_7.Color = u17
+    Part_7.Material = SmoothPlastic
+    Part_7.Anchored = true
+    Part_7.CanCollide = false
+    Part_7.CanQuery = false
+    Part_7.CanTouch = false
+    Part_7.CastShadow = false
+    Part_7.Parent = Model
+
+    for i7 = 0, 23 do
+        v11 = CFrame.new(i7 % 8 * 0.26 + -0.9, 1.41, i7 // 8 * 0.45 + -0.2)
+        v5 = v11 * CFrame.Angles(0, 0, 1.5707963267948966)
+        v6 = fromRGB(70, 72, 76)
+        v12 = Cylinder
+        Part_8 = Instance.new("Part")
+        Part_8.Name = "SwitchBase"
+        Part_8.Size = Vector3.new(0.019999999552965164, 0.07000000029802322, 0.07000000029802322)
+        Part_8.CFrame = v5
+        Part_8.Color = v6
+        Part_8.Material = Metal or SmoothPlastic
+
+        if v12 then
+            Part_8.Shape = v12
+        end
+
+        Part_8.Anchored = true
+        Part_8.CanCollide = false
+        Part_8.CanQuery = false
+        Part_8.CanTouch = false
+        Part_8.CastShadow = false
+        Part_8.Parent = Model
+
+        if i7 % 5 ~= 0 then
+            v6 = v11 * CFrame.new(0, -0.05, 0)
+            Angles = CFrame.Angles
+            v5 = v6 * Angles(math.rad(if i7 % 2 ~= 0 then -20 else 20), 0, 0)
+            v6 = fromRGB(200, 204, 208)
+            v12 = Cylinder
+            Part_10 = Instance.new("Part")
+            Part_10.Name = "Lever"
+            Part_10.Size = Vector3.new(0.02500000037252903, 0.10000000149011612, 0.02500000037252903)
+            Part_10.CFrame = v5
+            Part_10.Color = v6
+            Part_10.Material = Metal or SmoothPlastic
+
+            if v12 then
+                Part_10.Shape = v12
+            end
+
+            Part_10.Anchored = true
+            Part_10.CanCollide = false
+            Part_10.CanQuery = false
+            Part_10.CanTouch = false
+            Part_10.CastShadow = false
+            Part_10.Parent = Model
+        else
+            v5 = v11 * CFrame.new(0, -0.01, 0.12)
+            v6 = if i7 % 10 ~= 0 then fromRGB(90, 230, 120) else fromRGB(255, 170, 40)
+            Part_9 = Instance.new("Part")
+            Part_9.Name = "Annunciator"
+            Part_9.Size = Vector3.new(0.11999999731779099, 0.019999999552965164, 0.07000000029802322)
+            Part_9.CFrame = v5
+            Part_9.Color = v6
+            Part_9.Material = Neon or SmoothPlastic
+            Part_9.Anchored = true
+            Part_9.CanCollide = false
+            Part_9.CanQuery = false
+            Part_9.CanTouch = false
+            Part_9.CastShadow = false
+            Part_9.Parent = Model
+        end
+    end
+
+    v8 = CFrame.new(0, -0.02, -2)
+    local Part_11 = Instance.new("Part")
+    Part_11.Name = "Glare"
+    Part_11.Size = Vector3.new(4.599999904632568, 0.18000000715255737, 0.949999988079071)
+    Part_11.CFrame = v8
+    Part_11.Color = u23
+    Part_11.Material = SmoothPlastic
+    Part_11.Anchored = true
+    Part_11.CanCollide = false
+    Part_11.CanQuery = false
+    Part_11.CanTouch = false
+    Part_11.CastShadow = false
+    Part_11.Parent = Model
+    v8 = (CFrame.new(0, -0.68, -1.62)) * CFrame.Angles(-0.20943951023931956, 0, 0)
+    local Part_12 = Instance.new("Part")
+    Part_12.Name = "MainPanel"
+    Part_12.Size = Vector3.new(4.599999904632568, 1.149999976158142, 0.23999999463558197)
+    Part_12.CFrame = v8
+    Part_12.Color = u17
+    Part_12.Material = SmoothPlastic
+    Part_12.Anchored = true
+    Part_12.CanCollide = false
+    Part_12.CanQuery = false
+    Part_12.CanTouch = false
+    Part_12.CastShadow = false
+    Part_12.Parent = Model
+    v9 = {"eng", "pfd", "tsd", "sms", "pfd", "rad"}
+    v10 = {
+        fromRGB(80, 230, 120),
+        fromRGB(90, 220, 140),
+        fromRGB(90, 210, 240),
+        fromRGB(90, 235, 120),
+        fromRGB(90, 220, 140),
+        (fromRGB(110, 240, 150)),
+    }
+
+    for i8, i9 in {-1.85, -1.18, -0.5, 0.5, 1.18, 1.85} do
+        mfd(Model, v8 * CFrame.new(i9, 0.05, 0.15), v10[i8], v9[i8])
+    end
+
+    v11 = {-0.5, 0.5}
+    v5 = nil
+    v6 = nil
+
+    for i10, i11 in v11, v5, v6 do
+        v3 = fromRGB(90, 210, 240)
+        v4 = if i10 ~= 1 then "eng" else "tsd"
+
+        mfd(Model, v8 * CFrame.new(i11, -0.62, 0.17) * CFrame.Angles(-0.4363323129985824, 0, 0), v3, v4)
+    end
+
+    v11 = {-0.14, 0.14}
+    v5 = nil
+    v6 = nil
+
+    for i12, i13 in v11, v5, v6 do
+        v7 = v8 * CFrame.new(i13, 0.35, 0.14) * CFrame.Angles(0, 1.5707963267948966, 0)
+        v1 = fromRGB(14, 14, 16)
+        v3 = Cylinder
+        v10 = Instance.new("Part")
+        v10.Name = "Gauge"
+        v10.Size = Vector3.new(0.05000000074505806, 0.20000000298023224, 0.20000000298023224)
+        v10.CFrame = v7
+        v10.Color = v1
+        v10.Material = SmoothPlastic or SmoothPlastic
+
+        if v3 then
+            v10.Shape = v3
+        end
+
+        v10.Anchored = true
+        v10.CanCollide = false
+        v10.CanQuery = false
+        v10.CanTouch = false
+        v10.CastShadow = false
+        v10.Parent = Model
+        v7 = v8 * CFrame.new(i13, 0.35, 0.13) * CFrame.Angles(0, 1.5707963267948966, 0)
+        v1 = fromRGB(70, 72, 76)
+        v3 = Cylinder
+        v9 = Instance.new("Part")
+        v9.Name = "GaugeRim"
+        v9.Size = Vector3.new(0.03999999910593033, 0.23000000417232513, 0.23000000417232513)
+        v9.CFrame = v7
+        v9.Color = v1
+        v9.Material = Metal or SmoothPlastic
+
+        if v3 then
+            v9.Shape = v3
+        end
+
+        v9.Anchored = true
+        v9.CanCollide = false
+        v9.CanQuery = false
+        v9.CanTouch = false
+        v9.CastShadow = false
+        v9.Parent = Model
+        v1 = v8 * CFrame.new(i13, 0.37, 0.168)
+        Angles_2 = CFrame.Angles
+        v7 = v1 * Angles_2(0, 0, (math.rad(if not (i13 < 0) then 50 else -35)))
+        v1 = fromRGB(240, 240, 230)
+        Part_16 = Instance.new("Part")
+        Part_16.Name = "Needle"
+        Part_16.Size = Vector3.new(0.012000000104308128, 0.07999999821186066, 0.009999999776482582)
+        Part_16.CFrame = v7
+        Part_16.Color = v1
+        Part_16.Material = Neon or SmoothPlastic
+        Part_16.Anchored = true
+        Part_16.CanCollide = false
+        Part_16.CanQuery = false
+        Part_16.CanTouch = false
+        Part_16.CastShadow = false
+        Part_16.Parent = Model
+    end
+
+    v11 = CFrame.new(0, -1.2, -0.55)
+    local Part_13 = Instance.new("Part")
+    Part_13.Name = "Pedestal"
+    Part_13.Size = Vector3.new(0.949999988079071, 1, 2.0999999046325684)
+    Part_13.CFrame = v11
+    Part_13.Color = u17
+    Part_13.Material = SmoothPlastic
+    Part_13.Anchored = true
+    Part_13.CanCollide = false
+    Part_13.CanQuery = false
+    Part_13.CanTouch = false
+    Part_13.CastShadow = false
+    Part_13.Parent = Model
+
+    for i14 = 0, 3 do
+        v11 = i14 * 0.2 + -0.3
+        v12 = (CFrame.new(v11, -0.55, -0.1)) * CFrame.Angles(-0.3490658503988659, 0, 0)
+        v7 = fromRGB(150, 150, 150)
+        Part_14 = Instance.new("Part")
+        Part_14.Name = "Throttle"
+        Part_14.Size = Vector3.new(0.05999999865889549, 0.3799999952316284, 0.05999999865889549)
+        Part_14.CFrame = v12
+        Part_14.Color = v7
+        Part_14.Material = Metal or SmoothPlastic
+        Part_14.Anchored = true
+        Part_14.CanCollide = false
+        Part_14.CanQuery = false
+        Part_14.CanTouch = false
+        Part_14.CastShadow = false
+        Part_14.Parent = Model
+        v12 = CFrame.new(v11, -0.36, -0.17)
+        Part_15 = Instance.new("Part")
+        Part_15.Name = "ThrottleKnob"
+        Part_15.Size = Vector3.new(0.14000000059604645, 0.10000000149011612, 0.14000000059604645)
+        Part_15.CFrame = v12
+        Part_15.Color = u23
+        Part_15.Material = SmoothPlastic
+        Part_15.Anchored = true
+        Part_15.CanCollide = false
+        Part_15.CanQuery = false
+        Part_15.CanTouch = false
+        Part_15.CastShadow = false
+        Part_15.Parent = Model
+    end
+
+    v5 = ReleaseHand.Switch(Model, mk, (Vector3.new(0, -0.699999988079071, -1.25)))
+    local PointLight = Instance.new("PointLight")
+    PointLight.Color = (fromRGB(150, 220, 170))
+    PointLight.Range = 7
+    PointLight.Brightness = 0.7
+    PointLight.Parent = Model:FindFirstChild("MainPanel")
+    local PointLight_2 = Instance.new("PointLight")
+    PointLight_2.Color = (fromRGB(255, 236, 210))
+    PointLight_2.Range = 6
+    PointLight_2.Brightness = 0.45
+    PointLight_2.Parent = Model:FindFirstChild("Overhead")
+    v13, v12 = crew(Model, -1.1, 0.06981317007977318, true)
+
+    crew(Model, 1.1, 0.24434609527920614, false)
+
+    v6 = ReleaseHand.Rig(Model, mk, v13, v12, v5)
+    Detail.Add(Model, mk, v8)
+
+    Model.WorldPivot = CFrame.new()
+
+    return Model, {rig = v6}
+end
+
+return v1

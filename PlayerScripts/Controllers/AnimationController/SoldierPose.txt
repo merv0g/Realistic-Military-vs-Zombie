@@ -1,0 +1,324 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.AnimationController.SoldierPose
+-- Decompile time: 12.69 ms
+
+local v1 = {}
+local Perf = require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Perf"))
+
+local function gunPoints(a1) -- Line: 30
+    if a1.gunPts then
+        return a1.gunPts
+    end
+
+    local Part1 = a1.grip.Part1
+    local Parent = Part1.Parent
+    local Stock = Parent:FindFirstChild("Stock")
+    local PistolGrip = Parent:FindFirstChild("PistolGrip")
+    local Handguard = Parent:FindFirstChild("Handguard")
+        or Parent:FindFirstChild("HeatShield") or Parent:FindFirstChild("GasTube")
+
+    local function loc(a1) -- Line: 39; upvalues: Part1 (val); types: a1: vector
+        return Part1.CFrame:PointToObjectSpace(a1)
+    end
+
+    a1.gunPts = {
+        butt = if not Stock then
+            Vector3.new(0, 0, Part1.Size.Z)
+        else
+            Part1.CFrame:PointToObjectSpace(Stock.CFrame * Vector3.new(0, 0, Stock.Size.Z / 2)),
+        grip = if not PistolGrip then
+            Vector3.new(0, -0.20000000298023224, 0.30000001192092896)
+        else
+            Part1.CFrame:PointToObjectSpace(PistolGrip.Position)
+                + Vector3.new(0, 0.10000000149011612, 0),
+        fore = if not Handguard then
+            Vector3.new(0, -0.15000000596046448, -1.2000000476837158)
+        else
+            Part1.CFrame:PointToObjectSpace(Handguard.Position)
+                - Vector3.new(0, 0.18000000715255737, 0),
+    }
+
+    return a1.gunPts
+end
+
+local function pointArm(a1, a2) -- Line: 51; types: a1: userdata, a2: vector
+    local v1
+    local C0 = a1.C0
+    local C1 = a1.C1
+    local v2 = (C1:Inverse()) * Vector3.new(0, -1, 0)
+    local v3 = a2 - C0.Position
+    local v4 = v3.Magnitude - v2.Magnitude
+    local Unit = (a2 - (C0.Position + (if not (v4 > 0) then Vector3.new(0, 0, 0) else v3.Unit * math.min(v4, 0.7)))).Unit
+    local Unit_2 = v2.Unit
+    v2 = Unit_2:Cross(Unit)
+    local identity = if not (v2.Magnitude < 0.0001) then
+        CFrame.fromAxisAngle(v2.Unit, (math.acos((math.clamp(Unit_2:Dot(Unit), -1, 1)))))
+    else
+        CFrame.identity
+    v4 = C0.Rotation:Inverse()
+    a1.Transform = CFrame.new(v4 * v1) * v4 * identity
+
+    return C0 * a1.Transform * C1:Inverse()
+end
+
+local function smooth(a1) -- Line: 67; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function scan(a1, a2) -- Line: 73; types: a1: number, a2: number
+    local v1 = (a1 + a2) / 3.2
+    local v2 = math.floor(v1)
+    local v3 = math.noise(v2 * 1.7, a2) * 1.6
+    local v4 = (math.noise((v2 + 1) * 1.7, a2)) * 1.6 - v3
+    local v5 = math.clamp((v1 - v2 - 0.55) / 0.45, 0, 1)
+
+    return v3 + v4 * (v5 * v5 * (3 - v5 * 2))
+end
+
+function v1.Apply(a1, a2, a3)
+    -- Line: 82
+    -- upvalues: Perf (val), gunPoints (val), pointArm (val), scan (val)
+    -- types: a2: number, a3: number
+    local v1
+    local profile = a1.profile
+    local blend = a1.blend
+    local v2 = math.sin(a1.phase)
+    local v3 = math.cos(a1.phase)
+    local Parent = a1.root.Parent
+
+    if blend > 0.3 then
+        a1.walkT = a3
+    end
+
+    local v4 = false
+
+    if a1.walkT ~= nil then
+        v4 = a3 - a1.walkT < 0.9
+    end
+
+    a1.walking = v4
+    v4 = false
+
+    if Parent ~= nil then
+        v4 = Parent:GetAttribute("Sprinting") == true
+    end
+
+    local v5 = false
+
+    if Parent ~= nil then
+        v5 = Parent:GetAttribute("PossessedBy") ~= nil
+    end
+
+    local v6 = not v4
+
+    if v6 then
+        v6 = true
+
+        if not (a3 - a1.lastShot < 3) then
+            v6 = false
+
+            if Parent ~= nil then
+                v6 = true
+
+                if Parent:GetAttribute("SniperSet") ~= true then
+                    v6 = Parent:GetAttribute("Engaged") == true
+                end
+            end
+        end
+    end
+
+    if a1.aimOn == nil then
+        a1.aimOn = false
+        a1.stanceT = (-1 / 0)
+    end
+
+    if v6 ~= a1.aimOn and 0.8 < a3 - a1.stanceT then
+        a1.aimOn = v6
+        a1.stanceT = a3
+    end
+
+    local aimOn = a1.aimOn
+    local walking = not v4
+
+    if walking then
+        walking = aimOn
+
+        if not walking then
+            walking = a1.walking
+
+            if not walking then
+                if a1.walkT == nil then
+                    walking = a3 - a1.lastShot < 12
+                else
+                    walking = true
+
+                    if not (a3 - a1.walkT < 12) then
+                        walking = a3 - a1.lastShot < 12
+                    end
+                end
+            end
+        end
+    end
+
+    local aim = a1.aim
+    local v7 = (if not walking then 0 else 1) - a1.aim
+    a1.aim = aim + v7 * math.min(1, a2 * (if not walking then 2 else 6))
+
+    if not aimOn then
+        a1.aimPitch = a1.aimPitch + (0 - a1.aimPitch) * math.min(1, a2 * 2)
+    end
+
+    a1.carryW = (a1.carryW or 0)
+        + ((if not v4 then 0 else 1) - (a1.carryW or 0)) * math.min(1, a2 * 4)
+    a1.recoil = a1.recoil * math.exp(-a2 * 18)
+    v7 = math.clamp(a1.aim, 0, 1)
+    local v8 = v7 * v7 * (3 - v7 * 2)
+    local recoil_2 = a1.recoil
+    a1.reload = (a1.reload or 0)
+        + ((if not Parent then 0 else if not Parent:GetAttribute("Reloading") then 0 else 1)
+            - (a1.reload or 0))
+            * math.min(1, a2 * 8)
+    a1.kneel = (a1.kneel or 0)
+        + ((if a1.key == "HeavyGunner" then
+            if not aimOn then 0 else if not (blend < 0.3) then 0 else 1
+        else
+            if Parent == nil then
+                0
+            else
+                if Parent:GetAttribute("SniperSet") ~= true then
+                    0
+                else
+                    if not aimOn then 0 else if not (blend < 0.3) then 0 else 1)
+            - (a1.kneel or 0))
+            * math.min(1, a2 * 5)
+    local v9 = math.clamp(a1.reload, 0, 1)
+    v7 = v9 * v9 * (3 - v9 * 2)
+    v9 = math.clamp(a1.kneel, 0, 1)
+    local v10 = v9 * v9 * (3 - v9 * 2)
+    v8 = v8 * (1 - (if not v5 then v7 * 0.12 else v7) * (if not v5 then 0 else 0.6))
+    local v11 = math.clamp(a1.carryW, 0, 1)
+    v6 = v11 * v11 * (3 - v11 * 2) * (1 - v8) * (1 - v1)
+    v4 = a1.aimPitch * v8
+    local v12 = math.sin(a3 * 1.6 + a1.seed)
+    v9 = (math.sin(a3 * 0.45 + a1.seed)) * (1 - blend)
+    local v13 = v2 * profile.legAmp * blend
+
+    local function stride(a1) -- Line: 130; types: a1: number
+        if a1 > 0 then
+            return a1
+        end
+
+        return a1 * 0.65
+    end
+
+    if a1.rh then
+        a1.rh.Transform = CFrame.Angles((if not (v13 > 0) then v13 * 0.65 else v13) + v10 * 1.25, 0, 0.03 * v9)
+    end
+
+    if a1.lh then
+        local lh = a1.lh
+        local Angles_2 = CFrame.Angles
+        local v14 = -v13
+        lh.Transform = Angles_2((if not (v14 > 0) then v14 * 0.65 else v14) - v10 * 0.45, 0, 0.03 * v9 - v10 * 0.06)
+    end
+
+    if a1.root6 then
+        v11 = (math.abs(v3)) * profile.bob * blend - 0.06 * blend
+            + v12 * 0.025 * (1 - blend)
+            - v10 * 0.95
+        v13 = -0.08 * blend - v8 * 0.06 - recoil_2 * 0.05 - v10 * 0.08 - v6 * 0.06
+        a1.root6.Transform = (CFrame.new(v9 * 0.06, v11, 0))
+            * CFrame.Angles(v13 + v12 * 0.012, v2 * 0.07 * blend * (1 - v8), v9 * 0.035)
+    end
+
+    v9 = (math.abs(v2)) * (0.05 * blend + v6 * 0.06)
+    local PoseArmEps = Perf.PoseArmEps
+    local PoseArmAlways = Perf.PoseArmAlways
+
+    if not PoseArmAlways then
+        PoseArmAlways = v5
+
+        if not PoseArmAlways then
+            PoseArmAlways = true
+
+            if not (a3 - a1.lastShot < Perf.PoseFireHold) then
+                PoseArmAlways = true
+
+                if a1.armA ~= nil then
+                    PoseArmAlways = true
+
+                    if a1.gunPts ~= nil then
+                        PoseArmAlways = true
+
+                        if not (v7 > 0.05) then
+                            PoseArmAlways = true
+
+                            if not (PoseArmEps < math.abs(v8 - a1.armA)) then
+                                PoseArmAlways = true
+
+                                if not (PoseArmEps < math.abs(v6 - a1.armC)) then
+                                    PoseArmAlways = true
+
+                                    if not (PoseArmEps < math.abs(v1 - a1.armR)) then
+                                        PoseArmAlways = true
+
+                                        if not (PoseArmEps < math.abs(v7 - a1.armH)) then
+                                            PoseArmAlways = PoseArmEps < math.abs(v4 - a1.armP)
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    if PoseArmAlways then
+        a1.armA = v8
+        a1.armC = v6
+        a1.armR = v1
+        a1.armH = v7
+        a1.armP = v4
+    end
+
+    if PoseArmAlways and a1.grip and a1.rs and a1.ls and a1.grip.Part1 then
+        local v15
+        v10 = gunPoints(a1)
+        v5 = (Vector3.new(0.5, -0.20000000298023224, -0.699999988079071):Lerp(Vector3.new(0.41999998688697815, 0.41999998688697815, -0.5799999833106995), v8))
+            + Vector3.new(0, v9 + v12 * 0.01 + v6 * 0.18 - v1 * 0.25, v1 * 0.1)
+        local v16 = (CFrame.Angles(0, (1 - v8) * 0.42 + v8 * 0.04, 0))
+            * (CFrame.Angles((1 - v8) * -0.45 + v4 + recoil_2 * 0.14 + v12 * 0.008 + v6 * 0.75 - v1 * 0.35, 0, v1 * 0.6))
+        local v17 = CFrame.new(v5) * v16 * CFrame.new(0, 0, recoil_2 * 0.28)
+            * CFrame.new(-v10.butt)
+        v5 = pointArm(a1.rs, v17 * v10.grip)
+        a1.grip.Transform = (a1.grip.C0:Inverse()) * v5:Inverse() * v17 * a1.grip.C1
+        local v18 = v17 * v10.grip
+        local v19 = v17 * v10.fore
+        v5 = ((a1.ls.C1:Inverse()) * Vector3.new(0, -1, 0)).Magnitude + 0.7
+        v16 = v18:Lerp(v19, 0.35)
+
+        for i = 1, 0.35, -0.13 do
+            v15 = v18:Lerp(v19, i)
+
+            if (v15 - a1.ls.C0.Position).Magnitude <= v5 then
+                v16 = v15
+                break
+            end
+        end
+
+        if v7 > 0.05 then
+            v16 = v16:Lerp(v17 * ((v10.grip:Lerp(v10.fore, 0.25)) + Vector3.new(0, -0.35 - math.max(0, (math.sin(a3 * 6))) * 0.45, 0)), v7)
+        end
+
+        pointArm(a1.ls, v16)
+    end
+
+    if a1.neck then
+        v9 = (scan(a3, a1.seed)) * (1 - blend) * (1 - v8)
+        a1.neck.Transform = CFrame.Angles(v4 * 0.5 - v8 * 0.1 - v1 * 0.35, v9 - v2 * 0.05 * blend, v8 * 0.12)
+    end
+end
+
+return v1

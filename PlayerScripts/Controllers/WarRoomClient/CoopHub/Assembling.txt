@@ -1,0 +1,155 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CoopHub.Assembling
+-- Decompile time: 4.08 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local LocalPlayer = Players.LocalPlayer
+
+return {
+    Build = function() -- Line: 12; upvalues: LocalPlayer (val), HttpService (val)
+        local ScreenGui = Instance.new("ScreenGui")
+        ScreenGui.Name = "MissionAssembling"
+        ScreenGui.ResetOnSpawn = false
+        ScreenGui.IgnoreGuiInset = true
+        ScreenGui.DisplayOrder = 200
+        ScreenGui.Enabled = false
+        local Frame = Instance.new("Frame")
+        local v1 = UDim2.fromScale(1, 1)
+        local v2 = Color3.fromRGB(10, 12, 10)
+        Frame.Size = v1
+        Frame.BackgroundColor3 = v2
+        Frame.BackgroundTransparency = 0.05
+        Frame.BorderSizePixel = 0
+        Frame.Parent = ScreenGui
+
+        local function label(a1, a2, a3, a4)
+            -- Line: 18
+            -- upvalues: Frame (val)
+            -- types: a1: number, a2: number, a4: userdata
+            local TextLabel = Instance.new("TextLabel")
+            local v1 = Vector2.new(0.5, 0.5)
+            local v2 = UDim2.new(0.5, 0, 0.5, a1)
+            local v3 = UDim2.new(0.8, 0, 0, a2 + 8)
+            TextLabel.AnchorPoint = v1
+            TextLabel.Position = v2
+            TextLabel.Size = v3
+            TextLabel.BackgroundTransparency = 1
+            TextLabel.Font = a3
+            TextLabel.TextSize = a2
+            TextLabel.TextColor3 = a4
+            TextLabel.Text = ""
+            TextLabel.Parent = Frame
+
+            return TextLabel
+        end
+
+        local u32 = label(-40, 34, Enum.Font.GothamBlack, Color3.new(1, 1, 1))
+        local u42 = label(4, 18, Enum.Font.GothamMedium, Color3.fromRGB(196, 182, 128))
+        local u52 = label(40, 15, Enum.Font.Gotham, Color3.fromRGB(170, 170, 170))
+        ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+        local u58 = 0
+
+        local function paint()
+            -- Line: 31
+            -- upvalues: LocalPlayer (upval), ScreenGui (val), u32 (val), u42 (val), u52 (val), HttpService (upval)
+            -- upvalues: u58 (ref)
+            local v1
+            local v2 = LocalPlayer:GetAttribute("Assembling")
+            local v3 = LocalPlayer:GetAttribute("Teleporting") == true
+
+            if LocalPlayer:GetAttribute("IntroHop") == true then
+                ScreenGui.Enabled = false
+                pcall(function() -- Line: 35; upvalues: LocalPlayer (upval)
+                    local LoadingScreen = LocalPlayer.PlayerGui:FindFirstChild("LoadingScreen")
+
+                    if LoadingScreen then
+                        local v1 = LoadingScreen:Clone()
+                        v1.Enabled = true
+
+                        ;(game:GetService("TeleportService")):SetTeleportGui(v1)
+                    end
+                end)
+
+                return
+            end
+
+            if v3 then
+                v1 = true
+
+                if LocalPlayer:GetAttribute("HubState") ~= "Debrief" then
+                    v1 = LocalPlayer:GetAttribute("HubReturn") == true
+                end
+
+                u32.Text = if not v1 then "MOVING TO THE MISSION SERVER..." else "RETURNING TO THE HUB..."
+                u42.Text = ""
+                u52.Text = "Your progress is saved."
+                ScreenGui.Enabled = true
+
+                return
+            end
+
+            v1 = false
+            local v4 = nil
+
+            if type(v2) == "string" then
+                local v5 = HttpService
+                local success_2, err = pcall(HttpService.JSONDecode, v5, v2)
+                v1 = success_2
+                v4 = err
+            end
+
+            if v1 and type(v4) == "table" then
+                if u58 == 0 then
+                    u58 = os.clock()
+                end
+
+                u32.Text = ("ASSEMBLING SQUAD  %d / %d"):format(tonumber(v4.N) or 1, (tonumber(v4.M)) or 1)
+                u42.Text = tostring(v4.Op or "")
+                u52.Text = if not ((tonumber(v4.M) or 1) <= (tonumber(v4.N) or 0)) then
+                    ("Waiting for your squad - starting in %d s"):format((tonumber(v4.Left)) or 0)
+                else
+                    "Everyone is here - deploying..."
+
+                if 100 < os.clock() - u58 then
+                    u52.Text = "Taking longer than expected - you will be sent back to the hub if it does not start"
+                end
+
+                ScreenGui.Enabled = true
+
+                return
+            end
+
+            u58 = 0
+            ScreenGui.Enabled = false
+        end
+
+        for i, j in {"Assembling", "Teleporting", "HubState", "IntroHop"} do
+            (LocalPlayer:GetAttributeChangedSignal(j)):Connect(paint)
+        end
+
+        ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(function()
+            -- Line: 60
+            -- upvalues: LocalPlayer (upval)
+            if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+                if LocalPlayer:GetAttribute("MissionId") ~= nil
+                    or LocalPlayer:GetAttribute("IntroReplay") == true then
+                    pcall(function() -- Line: 62
+                        require(script.Parent.Parent.Parent:WaitForChild("LoadingScreenController")).Deploy(true)
+                    end)
+                end
+            end
+        end)
+
+        paint()
+
+        task.spawn(function() -- Line: 66; upvalues: ScreenGui (val), u58 (ref), paint (val)
+            while ScreenGui.Parent do
+                task.wait(5)
+
+                if u58 > 0 then
+                    paint()
+                end
+            end
+        end)
+    end,
+}

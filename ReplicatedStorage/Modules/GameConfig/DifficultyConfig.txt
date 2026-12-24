@@ -1,0 +1,59 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.DifficultyConfig
+-- Decompile time: 0.59 ms
+
+local v1 = {
+    Order = {"Recruit", "Regular", "Veteran", "Ironman"},
+    Recruit = {
+        Name = "RECRUIT",
+        Starts = 2,
+        Growth = 3,
+        Pressure = 0.7,
+        Retry = true,
+        Medals = 0.75,
+        Stars = -1,
+        FundsBonus = 1000,
+        Mutation = {10, 18, 26},
+    },
+    Regular = {
+        Name = "REGULAR",
+        Starts = 1,
+        Growth = 3,
+        Pressure = 0.7,
+        Collapse = 3,
+        Retry = true,
+        Medals = 1,
+        Stars = 0,
+        FundsBonus = 0,
+        Mutation = {6, 12, 18},
+    },
+    Veteran = {
+        Name = "VETERAN",
+        Starts = 1,
+        Growth = 5,
+        Pressure = 1,
+        Collapse = 3,
+        Retry = true,
+        Medals = 1.5,
+        Stars = 1,
+        FundsBonus = 0,
+        Mutation = {4, 9, 14},
+        Unlock = {Day = 15, Won = "Regular"},
+    },
+    Ironman = {
+        Name = "IRONMAN",
+        Starts = 1,
+        Growth = 5,
+        Pressure = 1,
+        Collapse = 2,
+        Retry = false,
+        Medals = 2,
+        Stars = 1,
+        FundsBonus = 0,
+        Hidden = true,
+        Mutation = {4, 9, 14},
+        Unlock = {Won = "Veteran"},
+    },
+}
+require(script.Parent.Parent:WaitForChild("U4")).Patch("Difficulty", v1)
+
+return v1

@@ -1,0 +1,227 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.ResupplyPanel
+-- Decompile time: 6.73 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Modules_2 = ReplicatedStorage_2:WaitForChild("Modules")
+local GameConfig = require(Modules_2:WaitForChild("GameConfig"))
+local LZRules = require(Modules_2:WaitForChild("LZRules"))
+local v1 = ReplicatedStorage_2:WaitForChild("Remotes")
+local u60 = v1:WaitForChild("CallResupplyRequest")
+local AirDropStatus = v1:WaitForChild("AirDropStatus")
+local Resupply = GameConfig.AirSupport.Resupply
+local u72 = Color3.fromRGB(255, 190, 60)
+
+return {
+    Init = function(a1, a2)
+        -- Line: 31
+        -- upvalues: Players (val), u72 (val), GamePause (val), u60 (val), LZRules (val), UserInputService (val)
+        -- upvalues: AirDropStatus (val), RunService (val)
+        -- types: a2: userdata
+        local Parent = script.Parent.Parent
+        local LZTargeting = require(Parent:WaitForChild("LZTargeting"))
+        local CameraController = require(Parent:WaitForChild("CameraController"))
+        local Colors = a1.Colors
+        local LocalPlayer = Players.LocalPlayer
+        local v1 = a1.MakePanel(a2, "AirSupportBox", UDim2.fromOffset(236, 0), UDim2.fromOffset(12, 466), Vector2.zero)
+        v1.AutomaticSize = Enum.AutomaticSize.Y
+        v1.Visible = false
+        local UIPadding = Instance.new("UIPadding")
+        local v2 = UDim.new(0, 5)
+        local v3 = UDim.new(0, 6)
+        local v4 = UDim.new(0, 6)
+        local v5 = UDim.new(0, 6)
+        UIPadding.PaddingTop = v2
+        UIPadding.PaddingBottom = v3
+        UIPadding.PaddingLeft = v4
+        UIPadding.PaddingRight = v5
+        UIPadding.Parent = v1
+        local UIListLayout = Instance.new("UIListLayout")
+        v2 = UDim.new(0, 4)
+        local LayoutOrder = Enum.SortOrder.LayoutOrder
+        UIListLayout.Padding = v2
+        UIListLayout.SortOrder = LayoutOrder
+        UIListLayout.Parent = v1
+        local v6 = a1.MakeLabel(v1, "AIR SUPPORT", UDim2.new(1, 0, 0, 16), UDim2.new(), 12, true, Colors.Cash)
+        local Left = Enum.TextXAlignment.Left
+        v6.Name = "Title"
+        v6.LayoutOrder = 0
+        v6.TextXAlignment = Left
+        local u96 = a1.MakeButton(v1, "AMMO DROP  //  UH-60 CRATE  [B]", UDim2.new(1, 0, 0, 28), UDim2.new(), Color3.fromRGB(30, 28, 18))
+        u96.Name = "ResupplyButton"
+        u96.LayoutOrder = 1
+        u96.TextSize = 12
+        u96.TextColor3 = u72
+        local UIStroke = u96:FindFirstChildOfClass("UIStroke")
+        UIStroke.Color = u72
+        local u120 = a1.MakeLabel(v1, "[B]  AMMO + VEHICLE REPAIR, 25 STUDS", UDim2.new(1, 0, 0, 14), UDim2.new(), 11, true, Colors.Muted)
+        local Left_2 = Enum.TextXAlignment.Left
+        u120.Name = "ResupplyNote"
+        u120.LayoutOrder = 2
+        u120.TextXAlignment = Left_2
+        local u124 = 0
+
+        local function say(a1, a2, a3)
+            -- Line: 57
+            -- upvalues: u120 (val), Colors (val), u124 (ref)
+            -- types: a1: string, a2: boolean, a3: boolean?
+            u120.Text = a1
+            local Good = if not a2 then Colors.Bad else Colors.Good
+            u120.TextColor3 = Good
+            u124 = if not a3 then os.clock() + 2.5 else (1 / 0)
+        end
+
+        local function left() -- Line: 62; upvalues: LocalPlayer (val), GamePause (upval)
+            local Attribute = LocalPlayer:GetAttribute("ResupplyReadyAt")
+
+            if typeof(Attribute) == "number" then
+                return (math.max(0, Attribute - (GamePause.ServerNow())))
+            end
+
+            return 0
+        end
+
+        local function hawks(a1) -- Line: 66; upvalues: LocalPlayer (val), GamePause (upval); types: a1: string?
+            local success, err = pcall(function() -- Line: 67; upvalues: LocalPlayer (upval)
+                return (game:GetService("HttpService")):JSONDecode((LocalPlayer:GetAttribute("HeliPool")))
+            end)
+            local v1 = success and not (type(err) ~= "table") and err[a1 or "UH60"] or nil
+
+            if type(v1) ~= "table" then
+                return 0, 0
+            end
+
+            local v2 = 0
+
+            for i, j in v1.Busy or {} do
+                if type(j) == "number" and GamePause.ServerNow() < j then
+                    v2 = v2 + 1
+                end
+            end
+
+            return (math.max(0, (v1.Owned or 0) - v2)), v1.Owned or 0
+        end
+
+        local function activate()
+            -- Line: 74
+            -- upvalues: LZTargeting (val), LocalPlayer (val), GamePause (upval), say (val), u120 (val), Colors (val)
+            -- upvalues: u124 (ref), u60 (upval), u72 (upval), LZRules (upval)
+            local v1 = LZTargeting.GetMode()
+
+            if v1 == "Resupply" then
+                return LZTargeting.Cancel()
+            end
+
+            if v1 then
+                LZTargeting.Cancel()
+            end
+
+            local leaderstats = LocalPlayer:FindFirstChild("leaderstats")
+
+            if leaderstats then
+                leaderstats:FindFirstChild("Cash")
+            end
+
+            local v2 = LocalPlayer:GetAttribute("ResupplyReadyAt")
+
+            if (if typeof(v2) ~= "number" then
+                0
+            else
+                math.max(0, v2 - (GamePause.ServerNow())))
+                > 0 then
+                return say("ON COOLDOWN", false)
+            end
+
+            u120.Text = "SELECT DROP ZONE  (RMB / ESC = CANCEL)"
+            u120.TextColor3 = Colors.Good
+            u124 = (1 / 0)
+            local Begin = LZTargeting.Begin
+            local v3 = {
+                mode = "Resupply",
+                label = "AMMO",
+                diameter = 50,
+                color = u72,
+                validate = LZRules.ValidateCrate,
+            }
+
+            Begin(
+                function(a1) -- Line: 87; upvalues: u124 (upval), GamePause (upval), u60 (upval); types: a1: vector
+                    u124 = 0
+                    GamePause.Fire(u60, a1)
+                end,
+                v3
+            )
+        end
+
+        u96.Activated:Connect(activate)
+
+        UserInputService.InputBegan:Connect(function(a1, a2)
+            -- Line: 94
+            -- upvalues: CameraController (val), UserInputService (upval), activate (val)
+            if not a2
+                and require(game:GetService("ReplicatedStorage").Modules.Keybinds).Is(a1, "Resupply")
+                and CameraController.GetState() == "RTS"
+                and not CameraController.Suspended
+                and not UserInputService:GetFocusedTextBox() then
+                activate()
+            end
+        end)
+
+        AirDropStatus.OnClientEvent:Connect(function(a1, a2, a3)
+            -- Line: 99
+            -- upvalues: u120 (val), Colors (val), u124 (ref)
+            if a3 == "Resupply" and typeof(a2) == "string" then
+                local v1 = a1 == true
+                u120.Text = a2
+                local Good = if not v1 then Colors.Bad else Colors.Good
+                u120.TextColor3 = Good
+                u124 = os.clock() + 2.5
+            end
+        end)
+
+        RunService.Heartbeat:Connect(function()
+            -- Line: 104
+            -- upvalues: u124 (ref), LZTargeting (val), LocalPlayer (val), GamePause (upval), hawks (val), u96 (val)
+            -- upvalues: u120 (val), Colors (val)
+            if u124 == (1 / 0) and LZTargeting.GetMode() ~= "Resupply" then
+                u124 = 0
+            end
+
+            local v1 = os.clock()
+
+            if u124 < v1 then
+                local Attribute = LocalPlayer:GetAttribute("ResupplyReadyAt")
+                v1 = math.ceil(if typeof(Attribute) ~= "number" then 0 else math.max(0, Attribute - (GamePause.ServerNow())))
+                local v2, v3 = hawks()
+                local CH47F, CH47F_2 = hawks("CH47F")
+                local v4 = false
+
+                if LocalPlayer:GetAttribute("ChinookResupply") == true then
+                    v4 = CH47F_2 > 0
+                end
+
+                u96.Text = if not v4 then
+                    "AMMO DROP  //  UH-60 CRATE  [B]"
+                else
+                    if not (CH47F > 0) then
+                        "AMMO DROP  //  UH-60 CRATE  [B]"
+                    else
+                        "AMMO DROP  //  CH-47 HEAVY CRATE  [B]"
+                u120.Text = if not (v1 > 0) then
+                    if not v4 then
+                        if not (v3 > 0) then
+                            "[B]  AMMO + VEHICLE REPAIR, 25 STUDS"
+                        else
+                            ("[B]  AMMO + VEHICLE REPAIR  -  %d/%d READY"):format(v2, v3)
+                    else
+                        ("[B]  CH-47 %d/%d  -  HAWKS %d/%d READY"):format(CH47F, CH47F_2, v2, v3)
+                else
+                    ("[B]  READY IN %ds"):format(v1)
+                u120.TextColor3 = Colors.Muted
+            end
+        end)
+    end,
+}

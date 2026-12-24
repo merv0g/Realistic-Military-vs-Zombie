@@ -1,0 +1,95 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.FirstLossVO
+-- Decompile time: 2.92 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+return {
+    Init = function() -- Line: 12; upvalues: Players (val), ReplicatedStorage (val)
+        task.spawn(function() -- Line: 13; upvalues: Players (upval), ReplicatedStorage (upval)
+            local FirstHints, HintCard, HubMode, LoadingScreen, v1, v2, v3
+            local LocalPlayer = Players.LocalPlayer
+            local FL1 = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("CommandVO")).FL1
+            local RadioBanner = require((script.Parent.Parent:WaitForChild("HUDController")):WaitForChild("RadioBanner"))
+            local HintRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("HintRequest", 30)
+
+            local function has(a1) -- Line: 18; upvalues: LocalPlayer (val); types: a1: string
+                return table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), a1)
+                    ~= nil
+            end
+
+            local v4 = 0
+
+            while FL1 do
+                if not HintRequest then
+                    break
+                end
+
+                task.wait(0.5)
+
+                if table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "firstloss")
+                    ~= nil then
+                    break
+                end
+
+                LoadingScreen = LocalPlayer.PlayerGui:FindFirstChild("LoadingScreen")
+                FirstHints = LocalPlayer.PlayerGui:FindFirstChild("FirstHints")
+                HintCard = FirstHints and FirstHints:FindFirstChild("HintCard")
+                v1 = LocalPlayer:GetAttribute("HubMenu")
+                v3 = table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "firstloss_due")
+                    ~= nil
+
+                if v3 then
+                    v3 = false
+
+                    if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+                        v3 = not (LoadingScreen and LoadingScreen.Enabled)
+
+                        if v3 then
+                            v3 = false
+
+                            if LocalPlayer:GetAttribute("CinematicGateBound") ~= true then
+                                if v1 == nil then
+                                    v3 = not (HintCard and HintCard.Visible)
+                                        and not RadioBanner.ChannelBusy()
+                                else
+                                    v3 = false
+
+                                    if v1 == "" then
+                                        v3 = not (HintCard and HintCard.Visible)
+                                            and not RadioBanner.ChannelBusy()
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+
+                v4 = if not v3 then 0 else v4 + 0.5
+
+                if v4 >= 6 then
+                    HubMode = require(script.Parent:WaitForChild("HubMode"))
+                    HubMode.Reveal("RadioComms", true)
+                    RadioBanner.Show(FL1.Speaker, FL1.Text, FL1.Tone, FL1.Voice, "Normal")
+                    HintRequest:FireServer("Seen", "firstloss")
+
+                    v2 = os.clock()
+                    task.wait(2)
+
+                    while RadioBanner.ChannelBusy() do
+                        if not (os.clock() - v2 < 30) then
+                            break
+                        end
+
+                        task.wait(0.5)
+                    end
+
+                    task.wait(1.5)
+                    HubMode.Reveal("RadioComms", false)
+
+                    return
+                end
+            end
+        end)
+    end,
+}

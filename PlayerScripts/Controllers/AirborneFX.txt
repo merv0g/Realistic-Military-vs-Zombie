@@ -1,0 +1,511 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.AirborneFX
+-- Decompile time: 13.86 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+game:GetService("RunService")
+
+local CollectionService = game:GetService("CollectionService")
+game:GetService("TweenService")
+
+local v1 = {}
+local u41 = Color3.fromRGB(92, 98, 66)
+local u46 = Color3.fromRGB(58, 60, 50)
+local u47 = {}
+local u48 = nil
+
+local function template(a1) -- Line: 32; upvalues: ReplicatedStorage (val); types: a1: string
+    local Assets = ReplicatedStorage:FindFirstChild("Assets")
+        and ReplicatedStorage.Assets:FindFirstChild("Units")
+    local Rifleman = Assets and (Assets:FindFirstChild(a1) or Assets:FindFirstChild("Rifleman"))
+
+    if Rifleman and Rifleman:IsA("Model") then
+        return Rifleman
+    end
+
+    return nil
+end
+
+local function strip(a1) -- Line: 38; upvalues: CollectionService (val); types: a1: userdata
+    for i, j in CollectionService:GetTags(a1) do
+        CollectionService:RemoveTag(a1, j)
+    end
+
+    for k in a1:GetAttributes() do
+        a1:SetAttribute(k, nil)
+    end
+end
+
+local function build(a1, a2)
+    -- Line: 43
+    -- upvalues: template (val), strip (val), u41 (val), u46 (val), u48 (ref)
+    -- types: a1: table, a2: string
+    local Attachment, v1, v2, v3, v4, v5
+    local v6 = template(a2)
+
+    if not v6 then
+        return
+    end
+
+    local v7 = v6:Clone()
+    v7.Name = "Paratrooper"
+
+    strip(v7)
+
+    for i, j in v7:GetDescendants() do
+        if j:IsA("Humanoid")
+            or j:IsA("LuaSourceContainer")
+            or j:IsA("Sound")
+            or j:IsA("BillboardGui")
+            or j:IsA("ProximityPrompt")
+            or j:IsA("ParticleEmitter") then
+            j:Destroy()
+        elseif not j:IsA("Light") then
+            strip(j)
+
+            if j:IsA("BasePart") then
+                j.Anchored = false
+                j.CanCollide = false
+                j.CanQuery = false
+                j.CanTouch = false
+                j.Massless = true
+            end
+
+            if j:IsA("Motor6D") then
+                v1.joints[j.Name] = j
+                v1.c0[j.Name] = j.C0
+            end
+        else
+            j:Destroy()
+        end
+    end
+
+    local PrimaryPart = v7:FindFirstChild("HumanoidRootPart") or v7.PrimaryPart
+
+    if not PrimaryPart then
+        v7:Destroy()
+        return
+    end
+
+    PrimaryPart.Anchored = true
+    PrimaryPart.Transparency = 1
+    local Part = Instance.new("Part")
+    Part.Name = "Canopy"
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = true
+    local Fabric = Enum.Material.Fabric
+    Part.Size = Vector3.new(1, 1, 1)
+    Part.Color = u41
+    Part.Material = Fabric
+    Part.Transparency = 1
+    local SpecialMesh = Instance.new("SpecialMesh")
+    SpecialMesh.MeshType = Enum.MeshType.Sphere
+    SpecialMesh.Parent = Part
+    Part.Parent = v7
+    local Torso = v7:FindFirstChild("Torso") or v7:FindFirstChild("UpperTorso") or PrimaryPart
+
+    for k = 1, 6 do
+        v5 = k / 6 * 2 * 3.141592653589793
+        v2 = Instance.new("Attachment")
+        Attachment = Instance.new("Attachment")
+        v2.Position = Vector3.new(0, 0.9, (if k % 2 ~= 0 then -1 else 1) * 0.3)
+        v3 = "Skirt" .. k
+        v4 = Vector3.new(math.cos(v5) * 15 * 0.46, -0.75, (math.sin(v5)) * 15 * 0.46)
+        Attachment.Name = v3
+        Attachment.Position = v4
+        v2.Parent = Torso
+        Attachment.Parent = Part
+        v5 = Instance.new("Beam")
+        v5.Attachment0 = v2
+        v5.Attachment1 = Attachment
+        v5.Width0 = 0.08
+        v5.Width1 = 0.08
+        v5.FaceCamera = true
+        v5.Color = (ColorSequence.new(u46))
+        v5.LightInfluence = 1
+        v5.Segments = 1
+        v5.Enabled = false
+        v5.Parent = Part
+
+        table.insert(v1.lines, v5)
+    end
+
+    v7.PrimaryPart = PrimaryPart
+    v7.Parent = u48
+    v1.rig = v7
+    v1.root = PrimaryPart
+    v1.canopy = Part
+end
+
+local function pose(a1, a2, a3) -- Line: 88; types: a1: table, a2: number, a3: number
+    local v1, v2, v3
+
+    local function set(a1_2, a2) -- Line: 89; upvalues: a1 (val); types: a1_2: string, a2: userdata
+        local v1 = a1.joints[a1_2]
+        local v2 = a1.c0[a1_2]
+
+        if v1 and v2 then
+            v1.C0 = v2 * a2
+        end
+    end
+
+    if a2 == 0 then
+        v1 = CFrame.Angles(0, 0, 1.2217304763960306)
+        v2 = a1.joints["Right Shoulder"]
+        v3 = a1.c0["Right Shoulder"]
+
+        if v2 and v3 then
+            v2.C0 = v3 * v1
+        end
+
+        v1 = CFrame.Angles(0, 0, -1.2217304763960306)
+        v2 = a1.joints["Left Shoulder"]
+        v3 = a1.c0["Left Shoulder"]
+
+        if v2 and v3 then
+            v2.C0 = v3 * v1
+        end
+
+        v1 = CFrame.Angles(0, 0, 0.13962634015954636)
+        v2 = a1.joints["Right Hip"]
+        v3 = a1.c0["Right Hip"]
+
+        if v2 and v3 then
+            v2.C0 = v3 * v1
+        end
+
+        v1 = CFrame.Angles(0, 0, -0.13962634015954636)
+        v2 = a1.joints["Left Hip"]
+        v3 = a1.c0["Left Hip"]
+
+        if v2 and v3 then
+            v2.C0 = v3 * v1
+            return
+        end
+
+        return
+    end
+
+    if a2 ~= 1 then
+        v1 = CFrame.Angles(0, 0, 0.6981317007977318)
+        v2 = a1.joints["Right Shoulder"]
+        v3 = a1.c0["Right Shoulder"]
+
+        if v2 and v3 then
+            v2.C0 = v3 * v1
+        end
+
+        v1 = CFrame.Angles(0, 0, -0.6981317007977318)
+        v2 = a1.joints["Left Shoulder"]
+        v3 = a1.c0["Left Shoulder"]
+
+        if v2 and v3 then
+            v2.C0 = v3 * v1
+        end
+
+        v1 = CFrame.Angles(0, 0, -0.4363323129985824)
+        v2 = a1.joints["Right Hip"]
+        v3 = a1.c0["Right Hip"]
+
+        if v2 and v3 then
+            v2.C0 = v3 * v1
+        end
+
+        v1 = CFrame.Angles(0, 0, 0.4363323129985824)
+        v2 = a1.joints["Left Hip"]
+        v3 = a1.c0["Left Hip"]
+
+        if v2 and v3 then
+            v2.C0 = v3 * v1
+        end
+
+        return
+    end
+
+    v1 = math.sin(a3 * 1.6) * 0.10471975511965978
+    v2 = CFrame.Angles(0, 0, 2.8797932657906435)
+    v3 = a1.joints["Right Shoulder"]
+    local v4 = a1.c0["Right Shoulder"]
+
+    if v3 and v4 then
+        v3.C0 = v4 * v2
+    end
+
+    v2 = CFrame.Angles(0, 0, -2.8797932657906435)
+    v3 = a1.joints["Left Shoulder"]
+    v4 = a1.c0["Left Shoulder"]
+
+    if v3 and v4 then
+        v3.C0 = v4 * v2
+    end
+
+    v2 = CFrame.Angles(0, 0, v1)
+    v3 = a1.joints["Right Hip"]
+    v4 = a1.c0["Right Hip"]
+
+    if v3 and v4 then
+        v3.C0 = v4 * v2
+    end
+
+    v2 = CFrame.Angles(0, 0, -v1)
+    v3 = a1.joints["Left Hip"]
+    v4 = a1.c0["Left Hip"]
+
+    if v3 and v4 then
+        v3.C0 = v4 * v2
+    end
+end
+
+local function collapse(a1, a2) -- Line: 106; upvalues: u48 (ref), GamePause (val); types: a1: table, a2: table
+    local canopy = a2.canopy
+
+    if not canopy then
+        return
+    end
+
+    a2.canopy = nil
+
+    for i, j in a2.lines do
+        j:Destroy()
+    end
+
+    table.clear(a2.lines)
+
+    canopy.Parent = u48
+    local SpecialMesh = canopy:FindFirstChildOfClass("SpecialMesh")
+    local v1 = a2.spot + a1.dir * 9 + Vector3.new(0, 0.6000000238418579, 0)
+
+    GamePause.Tween(
+        canopy,
+        TweenInfo.new(2.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+        {
+            Transparency = 1,
+            CFrame = (CFrame.new(v1)) * CFrame.Angles(0, 0, 1.3962634015954636),
+        }
+    ):Play()
+
+    if SpecialMesh then
+        GamePause.Tween(
+            SpecialMesh,
+            TweenInfo.new(2.4),
+            {Scale = Vector3.new(13.5, 1.2000000476837158, 7.5)}
+        ):Play()
+    end
+
+    GamePause.Delay(2.6, canopy.Destroy, canopy)
+end
+
+local function step(a1, a2)
+    -- Line: 120
+    -- upvalues: build (val), pose (val), collapse (val)
+    -- types: a1: table, a2: number
+    local Angles_3, canopy, cfg, identity, root, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10
+    local jumpers = a1.jumpers
+    local v11 = nil
+    local v12 = nil
+    local v13, v14 = a1, a2
+
+    for i2, j in jumpers, v11, v12 do
+        v9 = v14 - (v13.t0 + (j.i - 1) * v13.gap)
+
+        if not (v9 < 0) then
+            if not j.rig then
+                cfg = v13.cfg
+                v4 = "Key" .. j.i
+
+                build(j, cfg:GetAttribute(v4) or "Rifleman")
+            end
+
+            root = j.root
+
+            if root then
+                v10 = CFrame.lookAt(Vector3.new(0, 0, 0), v13.dir)
+
+                if not (v9 < v13.fall) then
+                    if not j.landed then
+                        j.landed = true
+                        collapse(v13, j)
+                    end
+
+                    v1 = math.clamp((v9 - v13.fall) / v13.roll, 0, 1)
+                    v2 = math.sin(v1 * 3.141592653589793) * 1.4835298641951802
+                    v3 = (math.sin(v1 * 3.141592653589793)) * 1.8
+                    v5 = CFrame.new(j.spot + Vector3.new(0, 3 - v3, 0)) * v10
+                    Angles_3 = CFrame.Angles
+                    root.CFrame = v5 * Angles_3(0, 0, if j.i % 2 ~= 0 then -v2 else v2)
+
+                    pose(j, 2, v9)
+                else
+                    v1 = v9 / v13.fall
+                    v2 = (Vector3.new(j.exit.X, 0, j.exit.Z)):Lerp(Vector3.new(j.spot.X, 0, j.spot.Z), 1 - (1 - v1) ^ 2)
+                    v3 = math.clamp((v9 - 0.7) / 0.8, 0, 1)
+                    v4 = if not (v9 < 1.5) then
+                        j.exit.Y - 22
+                            + (j.spot.Y + 3 - (j.exit.Y - 22)) * (v9 - 1.5)
+                                / (v13.fall - 1.5)
+                    else
+                        j.exit.Y - (v9 / 1.5) ^ 2 * 22
+                    v5 = (1 - v1) * 0.15707963267948966 * v3
+                    identity = if not (v9 < 1.5) then
+                        CFrame.identity
+                    else
+                        CFrame.Angles((1 - v3) * -0.6108652381980153, 0, 0)
+                    root.CFrame = CFrame.new(v2.X, v4, v2.Z) * v10 * identity
+                        * CFrame.Angles(math.sin(v9 * 1.4 + j.i) * v5, 0, math.cos(v9 * 1.1 + j.i) * v5)
+                    v7 = if not (v3 < 0.6) then if not (v13.fall - v9 < 0.6) then 1 else 2 else 0
+
+                    pose(j, v7, v9)
+
+                    canopy = j.canopy
+
+                    if canopy then
+                        v4 = canopy:FindFirstChildOfClass("SpecialMesh")
+                        canopy.Transparency = if not (v9 < 0.7) then 0 else 1
+                        v2 = v3 ^ 0.7 * 13.8 + 1.2
+
+                        if v4 then
+                            v4.Scale = Vector3.new(v2, 6 - v3 * -0.2999999999999998, v2)
+                        end
+
+                        canopy.CFrame = root.CFrame
+                            * CFrame.new(0, v3 * 9 + 4, (1 - v3) * 2)
+                        v6 = nil
+                        v7 = nil
+
+                        for k, n in j.lines, v6, v7 do
+                            v8 = v9 >= 0.7
+                            n.Enabled = v8
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+local function clear(a1) -- Line: 160; types: a1: table
+    a1.done = true
+    local v1 = nil
+    local v2 = nil
+
+    for i, j in a1.jumpers, v1, v2 do
+        if j.canopy then
+            j.canopy:Destroy()
+        end
+
+        if j.rig then
+            j.rig:Destroy()
+        end
+    end
+end
+
+local function add(a1) -- Line: 168; upvalues: u47 (val), clear (val); types: a1: userdata
+    if not a1:IsA("Configuration") then
+        return
+    end
+
+    local v1 = a1:GetAttribute("N") or 0
+    local u87 = {done = false, cfg = a1}
+    u87.t0 = a1:GetAttribute("T0")
+    u87.gap = a1:GetAttribute("Gap")
+    u87.fall = a1:GetAttribute("Fall")
+    u87.roll = a1:GetAttribute("Roll")
+    u87.dir = a1:GetAttribute("Dir")
+    u87.speed = a1:GetAttribute("Speed")
+    u87.jumpers = {}
+
+    if type(u87.t0) == "number" and typeof(u87.dir) == "Vector3" then
+        local Attribute_2
+        local Attribute = a1:GetAttribute("Exit")
+
+        for i = 1, v1 do
+            Attribute_2 = a1:GetAttribute("Spot" .. i)
+
+            if typeof(Attribute_2) == "Vector3" then
+                table.insert(
+                    u87.jumpers,
+                    {
+                        landed = false,
+                        i = i,
+                        lines = {},
+                        joints = {},
+                        c0 = {},
+                        spot = Attribute_2,
+                        exit = Attribute + u87.dir * u87.speed * u87.gap * (i - 1),
+                    }
+                )
+            end
+        end
+
+        table.insert(u47, u87)
+
+        a1.AncestryChanged:Connect(function() -- Line: 183; upvalues: a1 (val), clear (upval), u87 (val)
+            if not a1.Parent then
+                clear(u87)
+            end
+        end)
+    end
+end
+
+function v1.Init()
+    -- Line: 186
+    -- upvalues: u48 (ref), ReplicatedStorage (val), add (val), GamePause (val), u47 (val), clear (val), step (val)
+    u48 = Instance.new("Folder")
+    u48.Name = "AirborneFX"
+    u48.Parent = workspace
+
+    task.spawn(function() -- Line: 190; upvalues: ReplicatedStorage (upval), add (upval)
+        local AirborneSticks = ReplicatedStorage:WaitForChild("AirborneSticks")
+        AirborneSticks.ChildAdded:Connect(add)
+
+        for i, j in AirborneSticks:GetChildren() do
+            add(j)
+        end
+    end)
+
+    GamePause.RenderStepped:Connect(function()
+        -- Line: 195
+        -- upvalues: u47 (upval), GamePause (upval), clear (upval), step (upval)
+        local err, success, v1, v2
+
+        if #u47 == 0 then
+            return
+        end
+
+        local v3 = GamePause.ServerNow()
+
+        for i = #u47, 1, -1 do
+            v1 = u47[i]
+            v2 = v1.t0 + #v1.jumpers * v1.gap + v1.fall + v1.roll + 8
+                < v3
+
+            if v1.done then
+                if not v1.done then
+                    clear(v1)
+                end
+
+                table.remove(u47, i)
+            elseif not v2 then
+                success, err = pcall(step, v1, v3)
+
+                if not success then
+                    warn("[AirborneFX] " .. tostring(err))
+                    clear(v1)
+                    table.remove(u47, i)
+                end
+            else
+                if not v1.done then
+                    clear(v1)
+                end
+
+                table.remove(u47, i)
+            end
+        end
+    end)
+end
+
+return v1

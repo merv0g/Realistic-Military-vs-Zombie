@@ -1,0 +1,369 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.AirSmoothing
+-- Decompile time: 12.34 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local RunService = game:GetService("RunService")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local NOSE = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("B2CarpetSpec")).NOSE
+local GunshipOrbit = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("GunshipOrbit"))
+local v1 = {}
+local u47 = {}
+
+local function wanted(a1) -- Line: 21; types: a1: userdata
+    local v1 = a1:IsA("Model")
+
+    if v1 then
+        v1 = true
+
+        if a1:GetAttribute("UnitType") ~= "MQ9" then
+            v1 = a1:GetAttribute("CallIn") ~= nil
+        end
+    end
+
+    return v1
+end
+
+local function track(a1) -- Line: 25; upvalues: u47 (val), GamePause (val); types: a1: userdata
+    local v1 = a1:IsA("Model")
+
+    if v1 then
+        v1 = true
+
+        if a1:GetAttribute("UnitType") ~= "MQ9" then
+            v1 = a1:GetAttribute("CallIn") ~= nil
+        end
+    end
+
+    if v1 and not u47[a1] then
+        local PrimaryPart = a1.PrimaryPart
+
+        if PrimaryPart and PrimaryPart.Anchored then
+            local CFrame_2 = PrimaryPart.CFrame
+            u47[a1] = {
+                vel = Vector3.new(0, 0, 0),
+                off = Vector3.new(0, 0, 0),
+                root = PrimaryPart,
+                srv = CFrame_2,
+                t = GamePause.Now(),
+                rot = CFrame_2.Rotation,
+            }
+        end
+    end
+end
+
+local function sample(a1, a2, a3) -- Line: 33; types: a1: table, a2: userdata, a3: number
+    local Position = if not a1.written then a2.Position else a1.written.Position
+    local v1 = a3 - a1.t
+
+    if v1 > 0.005 then
+        local v2 = (a2.Position - a1.srv.Position) / v1
+
+        if v2.Magnitude < 1500 then
+            a1.vel = a1.vel:Lerp(v2, 0.4)
+        end
+    end
+
+    a1.srv = a2
+    a1.t = a3
+    v1 = Position - a2.Position
+    a1.off = if not (60 < v1.Magnitude) then v1 else Vector3.new(0, 0, 0)
+end
+
+local function step(a1)
+    -- Line: 45
+    -- upvalues: GamePause (val), u47 (val), NOSE (val), GunshipOrbit (val), sample (val)
+    -- types: a1: number
+    local Attribute, Attribute_2, CFrame_2, hubs, root, v1, v2, v3, v4, v5, v6
+    local v7 = GamePause.Now()
+    local v8 = math.exp(a1 * -10)
+    local v9 = nil
+    local v10 = nil
+
+    for i, j in u47, v9, v10 do
+        root = j.root
+
+        if not i.Parent or not root.Parent then
+            u47[i] = nil
+        elseif root.Anchored then
+            v6 = i:GetAttribute("PathT0")
+            v1 = i:GetAttribute("PathEntry")
+            v2 = i:GetAttribute("PathDir")
+            Attribute = i:GetAttribute("PathSpeed")
+
+            if type(v6) ~= "number" then
+                v3 = i:GetAttribute("OrbitT0")
+                v4 = i:GetAttribute("OrbitCentre")
+                Attribute_2 = i:GetAttribute("OrbitA0")
+
+                if type(v3) ~= "number"
+                    or typeof(v4) ~= "Vector3"
+                    or type(Attribute_2) ~= "number" then
+                    CFrame_2 = root.CFrame
+
+                    if j.written == nil or CFrame_2 ~= j.written then
+                        sample(j, CFrame_2, v7)
+                    end
+
+                    j.off = j.off * v8
+                    j.rot = j.srv.Rotation:Lerp(j.rot, v8)
+                    v5 = j.srv.Position + j.vel * math.min(v7 - j.t, 0.35)
+                        + j.off
+                    root.CFrame = j.rot + v5
+                else
+                    root.CFrame = GunshipOrbit.Pose(v4, Attribute_2, GamePause.ServerNow() - v3, (i:GetAttribute("OrbitDur")))
+                    hubs = j.hubs
+
+                    if not hubs then
+                        hubs = {}
+                        j.hubT = v7 + 1
+
+                        for k, n in i:GetDescendants() do
+                            if n.Name == "PropWeld" and n:IsA("Weld") then
+                                table.insert(
+                                    hubs,
+                                    {weld = n, c0 = n.C0}
+                                )
+                            end
+                        end
+
+                        j.hubs = hubs
+                    elseif #hubs == 0 and (j.hubT or 0) < v7 then
+                        hubs = {}
+                        j.hubT = v7 + 1
+
+                        for m, i5 in i:GetDescendants() do
+                            if i5.Name == "PropWeld" and i5:IsA("Weld") then
+                                table.insert(
+                                    hubs,
+                                    {weld = i5, c0 = i5.C0}
+                                )
+                            end
+                        end
+
+                        j.hubs = hubs
+                    end
+
+                    v2 = os.clock() * 24 % 6.283185307179586
+
+                    for i6, i7 in hubs do
+                        i7.weld.C0 = i7.c0 * CFrame.Angles(v2, 0, 0)
+                    end
+                end
+            elseif typeof(v1) ~= "Vector3" then
+                v3 = i:GetAttribute("OrbitT0")
+                v4 = i:GetAttribute("OrbitCentre")
+                Attribute_2 = i:GetAttribute("OrbitA0")
+
+                if type(v3) ~= "number"
+                    or typeof(v4) ~= "Vector3"
+                    or type(Attribute_2) ~= "number" then
+                    CFrame_2 = root.CFrame
+
+                    if j.written == nil or CFrame_2 ~= j.written then
+                        sample(j, CFrame_2, v7)
+                    end
+
+                    j.off = j.off * v8
+                    j.rot = j.srv.Rotation:Lerp(j.rot, v8)
+                    v5 = j.srv.Position + j.vel * math.min(v7 - j.t, 0.35)
+                        + j.off
+                    root.CFrame = j.rot + v5
+                else
+                    root.CFrame = GunshipOrbit.Pose(v4, Attribute_2, GamePause.ServerNow() - v3, (i:GetAttribute("OrbitDur")))
+                    hubs = j.hubs
+
+                    if not hubs then
+                        hubs = {}
+                        j.hubT = v7 + 1
+
+                        for i8, i9 in i:GetDescendants() do
+                            if i9.Name == "PropWeld" and i9:IsA("Weld") then
+                                table.insert(
+                                    hubs,
+                                    {weld = i9, c0 = i9.C0}
+                                )
+                            end
+                        end
+
+                        j.hubs = hubs
+                    elseif #hubs == 0 and (j.hubT or 0) < v7 then
+                        hubs = {}
+                        j.hubT = v7 + 1
+
+                        for i10, i11 in i:GetDescendants() do
+                            if i11.Name == "PropWeld" and i11:IsA("Weld") then
+                                table.insert(
+                                    hubs,
+                                    {weld = i11, c0 = i11.C0}
+                                )
+                            end
+                        end
+
+                        j.hubs = hubs
+                    end
+
+                    v2 = os.clock() * 24 % 6.283185307179586
+
+                    for i12, i13 in hubs do
+                        i13.weld.C0 = i13.c0 * CFrame.Angles(v2, 0, 0)
+                    end
+                end
+            elseif typeof(v2) ~= "Vector3" then
+                v3 = i:GetAttribute("OrbitT0")
+                v4 = i:GetAttribute("OrbitCentre")
+                Attribute_2 = i:GetAttribute("OrbitA0")
+
+                if type(v3) ~= "number"
+                    or typeof(v4) ~= "Vector3"
+                    or type(Attribute_2) ~= "number" then
+                    CFrame_2 = root.CFrame
+
+                    if j.written == nil or CFrame_2 ~= j.written then
+                        sample(j, CFrame_2, v7)
+                    end
+
+                    j.off = j.off * v8
+                    j.rot = j.srv.Rotation:Lerp(j.rot, v8)
+                    v5 = j.srv.Position + j.vel * math.min(v7 - j.t, 0.35)
+                        + j.off
+                    root.CFrame = j.rot + v5
+                else
+                    root.CFrame = GunshipOrbit.Pose(v4, Attribute_2, GamePause.ServerNow() - v3, (i:GetAttribute("OrbitDur")))
+                    hubs = j.hubs
+
+                    if not hubs then
+                        hubs = {}
+                        j.hubT = v7 + 1
+
+                        for i14, i15 in i:GetDescendants() do
+                            if i15.Name == "PropWeld" and i15:IsA("Weld") then
+                                table.insert(
+                                    hubs,
+                                    {weld = i15, c0 = i15.C0}
+                                )
+                            end
+                        end
+
+                        j.hubs = hubs
+                    elseif #hubs == 0 and (j.hubT or 0) < v7 then
+                        hubs = {}
+                        j.hubT = v7 + 1
+
+                        for i16, i17 in i:GetDescendants() do
+                            if i17.Name == "PropWeld" and i17:IsA("Weld") then
+                                table.insert(
+                                    hubs,
+                                    {weld = i17, c0 = i17.C0}
+                                )
+                            end
+                        end
+
+                        j.hubs = hubs
+                    end
+
+                    v2 = os.clock() * 24 % 6.283185307179586
+
+                    for i18, i19 in hubs do
+                        i19.weld.C0 = i19.c0 * CFrame.Angles(v2, 0, 0)
+                    end
+                end
+            elseif type(Attribute) ~= "number" then
+                v3 = i:GetAttribute("OrbitT0")
+                v4 = i:GetAttribute("OrbitCentre")
+                Attribute_2 = i:GetAttribute("OrbitA0")
+
+                if type(v3) ~= "number"
+                    or typeof(v4) ~= "Vector3"
+                    or type(Attribute_2) ~= "number" then
+                    CFrame_2 = root.CFrame
+
+                    if j.written == nil or CFrame_2 ~= j.written then
+                        sample(j, CFrame_2, v7)
+                    end
+
+                    j.off = j.off * v8
+                    j.rot = j.srv.Rotation:Lerp(j.rot, v8)
+                    v5 = j.srv.Position + j.vel * math.min(v7 - j.t, 0.35)
+                        + j.off
+                    root.CFrame = j.rot + v5
+                else
+                    root.CFrame = GunshipOrbit.Pose(v4, Attribute_2, GamePause.ServerNow() - v3, (i:GetAttribute("OrbitDur")))
+                    hubs = j.hubs
+
+                    if not hubs then
+                        hubs = {}
+                        j.hubT = v7 + 1
+
+                        for i20, i21 in i:GetDescendants() do
+                            if i21.Name == "PropWeld" and i21:IsA("Weld") then
+                                table.insert(
+                                    hubs,
+                                    {weld = i21, c0 = i21.C0}
+                                )
+                            end
+                        end
+
+                        j.hubs = hubs
+                    elseif #hubs == 0 and (j.hubT or 0) < v7 then
+                        hubs = {}
+                        j.hubT = v7 + 1
+
+                        for i22, i23 in i:GetDescendants() do
+                            if i23.Name == "PropWeld" and i23:IsA("Weld") then
+                                table.insert(
+                                    hubs,
+                                    {weld = i23, c0 = i23.C0}
+                                )
+                            end
+                        end
+
+                        j.hubs = hubs
+                    end
+
+                    v2 = os.clock() * 24 % 6.283185307179586
+
+                    for i24, i25 in hubs do
+                        i25.weld.C0 = i25.c0 * CFrame.Angles(v2, 0, 0)
+                    end
+                end
+            else
+                v3 = v1 + v2 * Attribute * (GamePause.ServerNow() - v6)
+                root.CFrame = (CFrame.lookAt(v3, v3 + v2)) * NOSE
+            end
+
+            j.written = root.CFrame
+        else
+            u47[i] = nil
+        end
+    end
+end
+
+function v1.Init() -- Line: 88; upvalues: track (val), GamePause (val), RunService (val), step (val)
+    local Aircraft = workspace:WaitForChild("Aircraft", 60)
+
+    if not Aircraft then
+        return
+    end
+
+    Aircraft.ChildAdded:Connect(function(a1) -- Line: 91; upvalues: track (upval)
+        task.defer(track, a1)
+    end)
+
+    for i, j in Aircraft:GetChildren() do
+        track(j)
+    end
+
+    task.spawn(function() -- Line: 93; upvalues: GamePause (upval), Aircraft (val), track (upval)
+        while true do
+            GamePause.Wait(1)
+
+            for i, j in Aircraft:GetChildren() do
+                track(j)
+            end
+        end
+    end)
+
+    RunService:BindToRenderStep("AirSmoothing", Enum.RenderPriority.Camera.Value - 20, step)
+end
+
+return v1

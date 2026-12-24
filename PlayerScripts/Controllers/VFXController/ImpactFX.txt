@@ -1,0 +1,133 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.VFXController.ImpactFX
+-- Decompile time: 3.16 ms
+
+local RunService = game:GetService("RunService")
+local u9 = CFrame.new(0, -10000, 0)
+local u14 = Color3.fromRGB(255, 150, 50)
+local v1 = {}
+local u16 = nil
+local u17 = {}
+local u18 = {}
+local u19 = nil
+local u20 = nil
+
+local function newBall() -- Line: 25; upvalues: u14 (val), u9 (val), u16 (ref)
+    local Part = Instance.new("Part")
+    Part.Name = "HEIPop"
+    Part.Shape = Enum.PartType.Ball
+    Part.Material = Enum.Material.Neon
+    Part.Color = u14
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.CFrame = u9
+    Part.Parent = u16
+
+    return Part
+end
+
+function v1.Pop(a1)
+    -- Line: 37
+    -- upvalues: u18 (val), u17 (val), u14 (val), u9 (val), u16 (ref), u19 (ref), u20 (ref)
+    -- types: a1: vector
+    local CurrentCamera = workspace.CurrentCamera
+
+    if #u18 >= 40 then
+        return
+    end
+
+    if CurrentCamera and 600 < (CurrentCamera.CFrame.Position - a1).Magnitude then
+        return
+    end
+
+    local Part = table.remove(u17)
+
+    if not Part then
+        Part = Instance.new("Part")
+        Part.Name = "HEIPop"
+        Part.Shape = Enum.PartType.Ball
+        Part.Material = Enum.Material.Neon
+        Part.Color = u14
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.CFrame = u9
+        Part.Parent = u16
+    end
+
+    local v1 = 2.2 + math.random() * 1.6
+    Part.Size = Vector3.new(1, 1, 1) * v1
+    Part.CFrame = CFrame.new(a1 + Vector3.new(0, 0.6000000238418579, 0))
+    Part.Transparency = 0.05
+
+    table.insert(
+        u18,
+        {part = Part, born = os.clock(), size = v1}
+    )
+
+    u19.CFrame = CFrame.new(a1 + Vector3.new(0, 0.4000000059604645, 0))
+    u20:Emit(6)
+end
+
+local function step() -- Line: 52; upvalues: u18 (val), u9 (val), u17 (val), u14 (val)
+    local v1, v2
+    local v3 = os.clock()
+    local v4 = 1
+
+    while v4 <= #u18 do
+        v1 = u18[v4]
+        v2 = (v3 - v1.born) / 0.22
+
+        if not (v2 >= 1) then
+            v1.part.Size = Vector3.new(1, 1, 1) * v1.size * (1 + v2 * 0.9)
+            v1.part.Transparency = 0.05 + 0.95 * v2
+            v1.part.Color = u14:Lerp(Color3.fromRGB(90, 70, 60), v2)
+            v4 = v4 + 1
+        else
+            v1.part.CFrame = u9
+            table.insert(u17, v1.part)
+
+            u18[v4] = u18[#u18]
+            u18[#u18] = nil
+        end
+    end
+end
+
+function v1.Init(a1)
+    -- Line: 72
+    -- upvalues: u16 (ref), u19 (ref), u9 (val), u20 (ref), RunService (val), step (val)
+    -- types: a1: userdata
+    u19 = Instance.new("Part")
+    u19.Name = "HEISparks"
+    u19.Size = Vector3.new(0.20000000298023224, 0.20000000298023224, 0.20000000298023224)
+    u19.Transparency = 1
+    local v1 = u19
+    local v2 = u19
+    local v3 = u19
+    u19.Anchored = true
+    v1.CanCollide = false
+    v2.CanQuery = false
+    v3.CanTouch = false
+    u19.CFrame = u9
+    u19.Parent = a1
+    u20 = Instance.new("ParticleEmitter")
+    u20.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+    u20.Color = ColorSequence.new(Color3.fromRGB(255, 200, 90), Color3.fromRGB(255, 110, 30))
+    u20.LightEmission = 1
+    u20.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.45), (NumberSequenceKeypoint.new(1, 0))})
+    u20.Lifetime = NumberRange.new(0.15, 0.35)
+    u20.Speed = NumberRange.new(18, 34)
+    u20.SpreadAngle = Vector2.new(80, 80)
+    u20.Acceleration = Vector3.new(0, -60, 0)
+    u20.EmissionDirection = Enum.NormalId.Top
+    u20.Rate = 0
+    u20.Parent = u19
+
+    RunService.RenderStepped:Connect(step)
+end
+
+return v1

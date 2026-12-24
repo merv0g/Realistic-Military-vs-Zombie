@@ -1,0 +1,208 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CommandController
+-- Decompile time: 5.80 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Keybinds = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Keybinds"))
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local CommandUnitsRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("CommandUnitsRequest")
+local BoardVehicleRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("BoardVehicleRequest")
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local ViperCommand = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("ViperCommand")
+local u81 = Color3.fromRGB(150, 220, 90)
+local u82 = {
+    DeltaOperator = true,
+    Rifleman = true,
+    HeavyGunner = true,
+    Radioman = true,
+    MortarTeam = true,
+    HMGTeam = true,
+    ThermoGunner = true,
+}
+local u87 = Color3.fromRGB(60, 255, 90)
+local v1 = {}
+local u89 = nil
+local u90 = nil
+local u91 = nil
+local u92 = nil
+local u93 = false
+
+local function spawnPing(a1, a2, a3)
+    -- Line: 32
+    -- upvalues: u87 (val), u92 (ref), TweenService (val)
+    -- types: a1: vector, a2: userdata?, a3: number?
+    local Part = Instance.new("Part")
+    Part.Name = "MovePing"
+    Part.Shape = Enum.PartType.Cylinder
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Material = Enum.Material.SmoothPlastic
+    Part.Color = a2 or u87
+    Part.Transparency = 0.2
+    Part.Size = Vector3.new(0.15000000596046448, 1.5, 1.5)
+    Part.CFrame = (CFrame.new(a1 + Vector3.new(0, 0.10000000149011612, 0)))
+        * CFrame.Angles(0, 0, 1.5707963267948966)
+    Part.Parent = u92
+    local v1 = TweenService:Create(
+        Part,
+        TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Transparency = 1, Size = Vector3.new(0.15, a3 or 7, a3 or 7)}
+    )
+
+    v1.Completed:Once(function() -- Line: 53; upvalues: Part (val)
+        Part:Destroy()
+    end)
+
+    v1:Play()
+end
+
+local function issueMoveOrder()
+    -- Line: 59
+    -- upvalues: u90 (ref), UserInputService (val), u91 (ref), u92 (ref), u82 (val), spawnPing (val)
+    -- upvalues: SoundController (val), GamePause (val), BoardVehicleRequest (val), ReplicatedStorage (val), u81 (val)
+    -- upvalues: ViperCommand (val), CommandUnitsRequest (val)
+    local v1 = u90.GetSelected()
+
+    if #v1 ~= 0 and game:GetService("Players").LocalPlayer:GetAttribute("HubState") ~= "WarRoom" then
+        local v2 = {}
+        local v3 = nil
+        local v4 = false
+
+        for i = #v1, 1, -1 do
+            if v1[i]:GetAttribute("AttackHelo") == true then
+                table.insert(v2, (v1[i]:GetAttribute("UnitType")) .. (if v1[i]:GetAttribute("HeliSlot") ~= 2 then "" else ":2"))
+                table.remove(v1, i)
+            elseif v1[i]:GetAttribute("UnitType") == "MQ9" then
+                v4 = true
+                table.remove(v1, i)
+            end
+        end
+
+        local MouseLocation = UserInputService:GetMouseLocation()
+        local v5 = workspace.CurrentCamera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y)
+        local v6 = RaycastParams.new()
+        v6.FilterType = Enum.RaycastFilterType.Exclude
+        v6.FilterDescendantsInstances = {u91, u92}
+        local v7 = RaycastParams.new()
+        v7.FilterType = Enum.RaycastFilterType.Include
+        v7.FilterDescendantsInstances = {u91}
+        local v8 = workspace:Raycast(v5.Origin, v5.Direction * 2000, v7)
+        local Instance_2 = v8 and v8.Instance
+
+        while Instance_2 do
+            if Instance_2.Parent == u91 then
+                break
+            end
+
+            Instance_2 = Instance_2.Parent
+        end
+
+        if Instance_2
+            and 0 < (Instance_2:GetAttribute("Seats") or 0)
+            and Instance_2:GetAttribute("Team") == "Military" then
+            v8 = {}
+
+            for j, k in v1 do
+                if u82[k:GetAttribute("ConfigKey")] then
+                    table.insert(v8, k)
+                end
+            end
+
+            if #v8 > 0 then
+                spawnPing(Instance_2:GetPivot().Position)
+                SoundController.PlayUI("RadioConfirm", 0.7)
+                GamePause.Fire(BoardVehicleRequest, v8, Instance_2)
+
+                return
+            end
+        end
+
+        v7 = workspace:Raycast(v5.Origin, v5.Direction * 2000, v6)
+
+        if not v7 then
+            return
+        end
+
+        v5 = ReplicatedStorage.Remotes:FindFirstChild("ReaperCommand")
+
+        if v4 and v5 then
+            spawnPing(v7.Position, u81, 34)
+            GamePause.Fire(v5, "Orbit", v7.Position)
+
+            if #v1 == 0 and not v3 then
+                return SoundController.PlayUI("RadioConfirm", 0.6)
+            end
+        end
+
+        if v3 then
+            spawnPing(v7.Position, u81, 26)
+
+            for n, m in v2 do
+                GamePause.Fire(ViperCommand, "Anchor", v7.Position, m)
+            end
+
+            if #v1 == 0 then
+                return SoundController.PlayUI("RadioConfirm", 0.6)
+            end
+        end
+
+        for i5 = #v1, 1, -1 do
+            if v1[i5]:GetAttribute("ConfigKey") == "HMGTeam" then
+                table.remove(v1, i5)
+            end
+        end
+
+        if #v1 == 0 then
+            return
+        end
+
+        spawnPing(v7.Position)
+        SoundController.PlayUI("RadioConfirm", 0.6)
+        GamePause.Fire(CommandUnitsRequest, v1, v7.Position)
+    end
+end
+
+function v1.Init(a1, a2)
+    -- Line: 133
+    -- upvalues: u89 (ref), u90 (ref), u91 (ref), u92 (ref), UserInputService (val), Keybinds (val), u93 (ref)
+    -- upvalues: issueMoveOrder (val)
+    u89 = a1
+    u90 = a2
+    u91 = workspace:WaitForChild("Units")
+    u92 = Instance.new("Folder")
+    u92.Name = "ClientFX"
+    u92.Parent = workspace
+
+    require(script.Parent:WaitForChild("HMGPlace")).Init(a1, a2)
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 143
+        -- upvalues: u90 (upval), Keybinds (upval), u89 (upval), u93 (upval)
+        if not a2
+            and not u90.InputBlocked
+            and Keybinds.Click(a1, 2)
+            and u89.GetState() == "RTS" then
+            u93 = true
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1)
+        -- Line: 149
+        -- upvalues: Keybinds (upval), u93 (upval), u89 (upval), issueMoveOrder (upval)
+        if not Keybinds.Click(a1, 2) then
+            return
+        end
+
+        if u93 and u89.GetState() == "RTS" and not u89.WasRightDrag() then
+            issueMoveOrder()
+        end
+
+        u93 = false
+    end)
+end
+
+return v1

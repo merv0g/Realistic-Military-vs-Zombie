@@ -1,0 +1,567 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.JetPilotController
+-- Decompile time: 15.46 ms
+
+local Keybinds = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Keybinds"))
+local Players = game:GetService("Players")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local GameConfig = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("GameConfig"))
+local JetHUD = require(script.Parent:WaitForChild("JetHUD"))
+local CrashSense = require(script.Parent:WaitForChild("CrashSense"))
+local Weapons = require(script:WaitForChild("Weapons"))
+local CarrierReturnPath = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("CarrierReturnPath"))
+local Remotes = ReplicatedStorage_2:WaitForChild("Remotes")
+local u86 = Remotes:WaitForChild("JetWeaponRequest")
+local UnpossessUnitRequest = Remotes:WaitForChild("UnpossessUnitRequest")
+local Jets = GameConfig.Jets
+local LocalPlayer = Players.LocalPlayer
+local v1 = {}
+local u94 = nil
+local u95 = nil
+local u96 = nil
+local u97 = nil
+local u98 = Vector3.new(0, 0, 0)
+local u99 = 0
+local u100 = 0
+local u101 = 0
+local u102 = 0
+local u103 = 0
+local u104 = 0
+local u105 = true
+local u106 = false
+local u107 = Vector3.new(0, 0, 0)
+local u108 = Vector3.new(0, 0, 1)
+local u109 = 0
+local u110 = 0
+local u111 = false
+local u112 = nil
+local u113 = false
+
+local function key(a1) -- Line: 50; upvalues: UserInputService (val)
+    return UserInputService:IsKeyDown(a1) and UserInputService:GetFocusedTextBox() == nil
+end
+
+local function resetDeck(a1)
+    -- Line: 54
+    -- upvalues: u98 (ref), u99 (ref), u100 (ref), u101 (ref), u102 (ref), u103 (ref), u104 (ref), u110 (ref)
+    -- upvalues: u105 (ref), u106 (ref), u113 (ref), u112 (ref), u107 (ref), u108 (ref), u109 (ref)
+    -- types: a1: userdata
+    local v1
+    u98 = a1.Position
+    local LookVector = a1.CFrame.LookVector
+    u99 = (math.atan2(-LookVector.X, -LookVector.Z))
+    u100 = 0
+    u101 = 0
+    u102 = if not (a1.Parent:GetAttribute("Airborne") == true) then 0 else 150
+    u103 = 0
+    u104 = 0
+    u110 = 0
+    u105 = not v1
+    u106 = v1
+    u113 = false
+    u112 = nil
+    local v2 = u98
+    local Unit = (Vector3.new(LookVector.X, 0, LookVector.Z)).Unit
+    u107 = v2
+    u108 = Unit
+    u109 = 0
+end
+
+local function enterJet(a1)
+    -- Line: 63
+    -- upvalues: u96 (ref), u97 (ref), resetDeck (val), u95 (ref), u94 (ref), JetHUD (val)
+    -- types: a1: userdata
+    local PrimaryPart = a1.PrimaryPart
+
+    if not PrimaryPart then
+        return
+    end
+
+    u96 = a1
+    u97 = PrimaryPart
+
+    resetDeck(PrimaryPart)
+    u95.Clear()
+    u94.EnterJet(a1)
+    JetHUD.Show(true)
+end
+
+local function exitJet()
+    -- Line: 75
+    -- upvalues: u96 (ref), u111 (ref), u86 (val), u97 (ref), u113 (ref), JetHUD (val), Weapons (val), u94 (ref)
+    if not u96 then
+        return
+    end
+
+    if u111 then
+        u111 = false
+        u86:FireServer("Trigger", false)
+    end
+
+    u96 = nil
+    u97 = nil
+    u113 = false
+
+    JetHUD.Show(false)
+    Weapons.Hide()
+    u94.EnterRTS()
+end
+
+local function watchJet(a1)
+    -- Line: 87
+    -- upvalues: LocalPlayer (val), u96 (ref), u111 (ref), u86 (val), u97 (ref), u113 (ref), JetHUD (val), Weapons (val)
+    -- upvalues: u94 (ref), resetDeck (val), u95 (ref)
+    -- types: a1: userdata
+    if not a1:IsA("Model") then
+        return
+    end
+
+    ;(a1:GetAttributeChangedSignal("PossessedBy")):Connect(function()
+        -- Line: 91
+        -- upvalues: a1 (val), LocalPlayer (upval), u96 (upval), u111 (upval), u86 (upval), u97 (upval), u113 (upval)
+        -- upvalues: JetHUD (upval), Weapons (upval), u94 (upval), resetDeck (upval), u95 (upval)
+        local Attribute = a1:GetAttribute("PossessedBy")
+
+        if Attribute == LocalPlayer.UserId and u96 ~= a1 then
+            if u96 then
+                if u111 then
+                    u111 = false
+                    u86:FireServer("Trigger", false)
+                end
+
+                u96 = nil
+                u97 = nil
+                u113 = false
+
+                JetHUD.Show(false)
+                Weapons.Hide()
+                u94.EnterRTS()
+            end
+
+            local PrimaryPart = a1.PrimaryPart
+
+            if not PrimaryPart then
+                return
+            end
+
+            u96 = a1
+            u97 = PrimaryPart
+
+            resetDeck(PrimaryPart)
+            u95.Clear()
+            u94.EnterJet(a1)
+            JetHUD.Show(true)
+
+            return
+        end
+
+        if u96 == a1 and Attribute ~= LocalPlayer.UserId then
+            if not u96 then
+                return
+            end
+
+            if u111 then
+                u111 = false
+                u86:FireServer("Trigger", false)
+            end
+
+            u96 = nil
+            u97 = nil
+            u113 = false
+
+            JetHUD.Show(false)
+            Weapons.Hide()
+            u94.EnterRTS()
+        end
+    end)
+end
+
+local function dropBomb() -- Line: 102; upvalues: u97 (ref), u105 (ref), u113 (ref), Weapons (val), u102 (ref)
+    if u97 and not u105 and not u113 then
+        Weapons.Fire(u97, u102)
+    end
+end
+
+local function stepDeck(a1)
+    -- Line: 106
+    -- upvalues: u106 (ref), Keybinds (val), UserInputService (val), u110 (ref), u102 (ref), Jets (val), u109 (ref)
+    -- upvalues: u98 (ref), u107 (ref), u108 (ref), u105 (ref), u100 (ref)
+    -- types: a1: number
+    if not (u106
+        or UserInputService:IsKeyDown((Keybinds.Key("Forward")))
+            and UserInputService:GetFocusedTextBox() == nil) then
+        return
+    end
+
+    u110 = 1
+    u102 = math.min(u102 + a1 * 75, Jets.CatapultSpeed)
+    u109 = u109 + u102 * a1
+    u98 = u107 + u108 * u109
+
+    if u109 >= 110 then
+        u105 = false
+        u100 = 0.15707963267948966
+    end
+end
+
+local function stepAir(a1)
+    -- Line: 121
+    -- upvalues: Keybinds (val), UserInputService (val), CarrierReturnPath (val), u98 (ref), u96 (ref), u112 (ref)
+    -- upvalues: u102 (ref), Jets (val), u110 (ref), u99 (ref), u103 (ref), u104 (ref), u100 (ref), u101 (ref)
+    -- types: a1: number
+    local v1 = UserInputService:IsKeyDown((Keybinds.Key("Forward")))
+        and UserInputService:GetFocusedTextBox() == nil
+    local v2 = UserInputService:IsKeyDown((Keybinds.Key("Back")))
+        and UserInputService:GetFocusedTextBox() == nil
+    local OverDeck = CarrierReturnPath.OverDeck
+    local Attribute = if not u96 then nil else u96:GetAttribute("HomeCarrier")
+    local v3, v4 = OverDeck(u98, Attribute)
+    local v5 = v3 and v4 < CarrierReturnPath.APPROACH_HEIGHT
+    u112 = if v5 then
+        if not (u102 < CarrierReturnPath.LANDING_SPEED) then "approach" else "ready"
+    else
+        nil
+    local APPROACH_MIN_SPEED = if not v5 then Jets.MinSpeed else CarrierReturnPath.APPROACH_MIN_SPEED
+    local MaxSpeed = if not v1 then
+        if not v2 then Jets.CruiseSpeed else APPROACH_MIN_SPEED
+    else
+        Jets.MaxSpeed
+    u102 = u102 + math.clamp(MaxSpeed - u102, a1 * -70, a1 * 45)
+    u110 = u110
+        + ((if not v1 then if not v2 then 0.45 else 0.1 else 1) - u110)
+            * (1 - math.exp(a1 * -5))
+    local MouseDelta = UserInputService:GetMouseDelta()
+    v4 = (if not UserInputService:IsKeyDown((Keybinds.Key("Right")))
+        or not (UserInputService:GetFocusedTextBox() == nil) then
+        0
+    else
+        1)
+        - (if not UserInputService:IsKeyDown((Keybinds.Key("Left")))
+            or not (UserInputService:GetFocusedTextBox() == nil) then
+            0
+        else
+            1)
+    v3 = (if not UserInputService:IsKeyDown(Enum.KeyCode.Down)
+        or not (UserInputService:GetFocusedTextBox() == nil) then
+        0
+    else
+        1)
+        - (if not UserInputService:IsKeyDown(Enum.KeyCode.Up)
+            or not (UserInputService:GetFocusedTextBox() == nil) then
+            0
+        else
+            1)
+
+    if 1600 < (math.max(math.abs(u98.X), (math.abs(u98.Z)))) then
+        v4 = v4
+            - math.sign(((math.atan2(u98.X, u98.Z)) - u99 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793)
+    end
+
+    u103 = math.clamp(u103 + MouseDelta.X * 0.0036 + v4 * 2.5 * a1, -1, 1)
+    u104 = math.clamp(u104 + MouseDelta.Y * 0.0036 + v3 * 2.5 * a1, -1, 1)
+    v5 = math.exp(a1 * -1.8)
+    local v6 = u103 * v5
+    local v7 = u104 * v5
+    u103 = v6
+    u99 = u99 - u103 * 1.25 * a1
+    v7 = u100 - v7 * 1.1 * a1
+    u100 = math.clamp(v7, -1.2217304763960306, 1.2217304763960306)
+
+    if 450 < u98.Y and u100 > 0 then
+        u100 = u100 * math.exp(a1 * -4)
+    end
+
+    u101 = u101 + (-u103 * 1.2217304763960306 - u101) * (1 - math.exp(a1 * -6))
+    local LookVector = (CFrame.fromEulerAnglesYXZ(u100, u99, 0)).LookVector
+    u98 = u98 + LookVector * u102 * a1
+    u98 = Vector3.new(math.clamp(u98.X, -2000, 2000), u98.Y, (math.clamp(u98.Z, -2000, 2000)))
+end
+
+local function step(a1)
+    -- Line: 158
+    -- upvalues: u97 (ref), u96 (ref), LocalPlayer (val), u111 (ref), u86 (val), u113 (ref), JetHUD (val), Weapons (val)
+    -- upvalues: u94 (ref), u112 (ref), resetDeck (val), u105 (ref), u106 (ref), Keybinds (val), UserInputService (val)
+    -- upvalues: u110 (ref), u102 (ref), Jets (val), u109 (ref), u98 (ref), u107 (ref), u108 (ref), u100 (ref)
+    -- upvalues: stepAir (val), u99 (ref), u101 (ref), CrashSense (val)
+    -- types: a1: number
+    local v1 = u97
+    local v2 = u96
+
+    if v1 and v2 then
+        if v2:IsDescendantOf(workspace) and (v2:GetAttribute("PossessedBy")) == LocalPlayer.UserId then
+            local Attribute_2 = v2:GetAttribute("JetState")
+
+            if Attribute_2 == "Trapped" then
+                u113 = true
+                u112 = "trapped"
+
+                v2:SetAttribute("Burner", 0)
+
+                JetHUD.Update({
+                    velocity = Vector3.new(0, 0, 0),
+                    speed = 0,
+                    onDeck = true,
+                    launched = false,
+                    burner = 0,
+                    bombReadyIn = 0,
+                    root = v1,
+                    approach = u112,
+                })
+
+                Weapons.Hide()
+
+                return
+            end
+
+            if u113 and Attribute_2 == "Piloted" then
+                resetDeck(v1)
+            end
+
+            if not u105 then
+                stepAir(a1)
+            elseif u106
+                or UserInputService:IsKeyDown((Keybinds.Key("Forward")))
+                    and UserInputService:GetFocusedTextBox() == nil then
+                u110 = 1
+                u102 = math.min(u102 + a1 * 75, Jets.CatapultSpeed)
+                u109 = u109 + u102 * a1
+                u98 = u107 + u108 * u109
+
+                if u109 >= 110 then
+                    u105 = false
+                    u100 = 0.15707963267948966
+                end
+            end
+
+            local v3 = (CFrame.new(u98)) * CFrame.fromEulerAnglesYXZ(u100, u99, u101)
+            local v4 = if not u105 then v3.LookVector * u102 else u108 * u102
+            v1.CFrame = v3
+            v1.AssemblyLinearVelocity = v4
+            v1.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+
+            if not u105 then
+                CrashSense.Check(v2, v1, v4, a1, u112 ~= nil, u86)
+            end
+
+            v2:SetAttribute("Burner", u110)
+
+            JetHUD.Update({
+                root = v1,
+                velocity = v4,
+                speed = u102,
+                onDeck = u105,
+                launched = u106,
+                burner = u110,
+                bombReadyIn = Weapons.ReadyIn(),
+                approach = u112,
+            })
+
+            if not u105 then
+                Weapons.Step(v2, v1, a1)
+            end
+
+            return
+        end
+
+        if not u96 then
+            return
+        end
+
+        if u111 then
+            u111 = false
+            u86:FireServer("Trigger", false)
+        end
+
+        u96 = nil
+        u97 = nil
+        u113 = false
+
+        JetHUD.Show(false)
+        Weapons.Hide()
+        u94.EnterRTS()
+    end
+end
+
+function v1.IsPiloting() -- Line: 193; upvalues: u96 (ref)
+    return u96 ~= nil
+end
+
+function v1.Init(a1, a2)
+    -- Line: 197
+    -- upvalues: u94 (ref), u95 (ref), JetHUD (val), Weapons (val), LocalPlayer (val), u96 (ref), exitJet (val)
+    -- upvalues: u111 (ref), u86 (val), u97 (ref), u113 (ref), resetDeck (val), watchJet (val), UserInputService (val)
+    -- upvalues: Keybinds (val), UnpossessUnitRequest (val), u105 (ref), u102 (ref), RunService (val), step (val)
+    u94 = a1
+    u95 = a2
+    local ClientFX = workspace:FindFirstChild("ClientFX") or Instance.new("Folder")
+    ClientFX.Name = "ClientFX"
+    ClientFX.Parent = workspace
+
+    JetHUD.Init(ClientFX)
+    Weapons.Init()
+
+    ;(require((script.Parent:WaitForChild("PilotGuard")))).Own(
+        "Jet",
+        (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("JetHUD"),
+        function() -- Line: 204; upvalues: u96 (upval)
+            return u96 ~= nil
+        end,
+        exitJet
+    )
+
+    task.spawn(function()
+        -- Line: 206
+        -- upvalues: LocalPlayer (upval), u96 (upval), u111 (upval), u86 (upval), u97 (upval), u113 (upval)
+        -- upvalues: JetHUD (upval), Weapons (upval), u94 (upval), resetDeck (upval), u95 (upval), watchJet (upval)
+        local Aircraft = workspace:WaitForChild("Aircraft")
+
+        for i, j in Aircraft:GetChildren() do
+            if j:IsA("Model") then
+                (j:GetAttributeChangedSignal("PossessedBy")):Connect(function()
+                    -- Line: 91
+                    -- upvalues: j (val), LocalPlayer (upval), u96 (upval), u111 (upval), u86 (upval), u97 (upval)
+                    -- upvalues: u113 (upval), JetHUD (upval), Weapons (upval), u94 (upval), resetDeck (upval)
+                    -- upvalues: u95 (upval)
+                    local Attribute = j:GetAttribute("PossessedBy")
+
+                    if Attribute == LocalPlayer.UserId and u96 ~= j then
+                        if u96 then
+                            if u111 then
+                                u111 = false
+                                u86:FireServer("Trigger", false)
+                            end
+
+                            u96 = nil
+                            u97 = nil
+                            u113 = false
+
+                            JetHUD.Show(false)
+                            Weapons.Hide()
+                            u94.EnterRTS()
+                        end
+
+                        local PrimaryPart = j.PrimaryPart
+
+                        if not PrimaryPart then
+                            return
+                        end
+
+                        u96 = j
+                        u97 = PrimaryPart
+
+                        resetDeck(PrimaryPart)
+                        u95.Clear()
+                        u94.EnterJet(j)
+                        JetHUD.Show(true)
+
+                        return
+                    end
+
+                    if u96 == j and Attribute ~= LocalPlayer.UserId then
+                        if not u96 then
+                            return
+                        end
+
+                        if u111 then
+                            u111 = false
+                            u86:FireServer("Trigger", false)
+                        end
+
+                        u96 = nil
+                        u97 = nil
+                        u113 = false
+
+                        JetHUD.Show(false)
+                        Weapons.Hide()
+                        u94.EnterRTS()
+                    end
+                end)
+            end
+        end
+
+        Aircraft.ChildAdded:Connect(watchJet)
+
+        Aircraft.ChildRemoved:Connect(function(a1)
+            -- Line: 212
+            -- upvalues: u96 (upval), u111 (upval), u86 (upval), u97 (upval), u113 (upval), JetHUD (upval)
+            -- upvalues: Weapons (upval), u94 (upval)
+            if a1 == u96 then
+                if not u96 then
+                    return
+                end
+
+                if u111 then
+                    u111 = false
+                    u86:FireServer("Trigger", false)
+                end
+
+                u96 = nil
+                u97 = nil
+                u113 = false
+
+                JetHUD.Show(false)
+                Weapons.Hide()
+                u94.EnterRTS()
+            end
+        end)
+    end)
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 219
+        -- upvalues: u96 (upval), Keybinds (upval), UnpossessUnitRequest (upval), u111 (upval), u86 (upval), u97 (upval)
+        -- upvalues: u113 (upval), JetHUD (upval), Weapons (upval), u94 (upval), u105 (upval), u102 (upval)
+        if u96 and not a2 then
+            if Keybinds.Is(a1, "Possess") then
+                UnpossessUnitRequest:FireServer()
+
+                if not u96 then
+                    return
+                end
+
+                if u111 then
+                    u111 = false
+                    u86:FireServer("Trigger", false)
+                end
+
+                u96 = nil
+                u97 = nil
+                u113 = false
+
+                JetHUD.Show(false)
+                Weapons.Hide()
+                u94.EnterRTS()
+
+                return
+            end
+
+            if Keybinds.Click(a1, 1) and not u105 and not u113 then
+                u111 = true
+                u86:FireServer("Trigger", true)
+
+                return
+            end
+
+            if Keybinds.Click(a1, 2) then
+                if u97 and not u105 and not u113 then
+                    Weapons.Fire(u97, u102)
+                end
+            elseif Keybinds.Is(a1, "Jump") and u97 and not u105 and not u113 then
+                Weapons.Fire(u97, u102)
+            end
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1)
+        -- Line: 233
+        -- upvalues: u111 (upval), Keybinds (upval), u86 (upval)
+        if u111 and Keybinds.Click(a1, 1) then
+            u111 = false
+            u86:FireServer("Trigger", false)
+        end
+    end)
+
+    RunService:BindToRenderStep("JetFlight", Enum.RenderPriority.Input.Value + 1, step)
+end
+
+return v1

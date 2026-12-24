@@ -1,0 +1,79 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.FleetConfig
+-- Decompile time: 0.70 ms
+
+return {
+    Fleet = {
+        RebuildSeconds = 3600,
+        MaxLostRecords = 50,
+        DefaultNation = "USA",
+        DefaultCarrier = "USS_Nimitz",
+        RebuildKinds = {
+            AbramsTank = true,
+            Humvee = true,
+            JLTV = true,
+            Stryker = true,
+            Dragoon = true,
+            Bradley = true,
+            SupplyTruck = true,
+            HEMTT = true,
+            FighterJet = true,
+            AH1Z = true,
+            UH60 = true,
+            UH1Y = true,
+            MV22 = true,
+            CH47F = true,
+            MH6 = true,
+        },
+    },
+    Carriers = {
+        USS_Nimitz = {
+            DisplayName = "USS Nimitz (CVN-68)",
+            Nation = "USA",
+            JetCapacity = 2,
+            HeloCapacity = 1,
+            Active = true,
+        },
+        USS_Kennedy = {
+            DisplayName = "USS John F. Kennedy (CVN-79)",
+            Nation = "USA",
+            JetCapacity = 3,
+            HeloCapacity = 1,
+            Active = false,
+        },
+    },
+    Aircraft = {
+        FighterJet = {DisplayName = "F/A-18E Super Hornet", Branch = "US Navy", Basing = "Carrier"},
+        AH1Z = {DisplayName = "AH-1Z Viper Attack Helicopter", Branch = "USMC", Basing = "Carrier"},
+        BlackHawk = {DisplayName = "UH-60M Black Hawk", Branch = "US Army", Basing = "Carrier"},
+    },
+    Nations = {
+        USA = {
+            DisplayName = "United States",
+            Active = true,
+            Carriers = {"USS_Nimitz", "USS_Kennedy"},
+            Ground = {
+                "Rifleman",
+                "HeavyGunner",
+                "Radioman",
+                "MortarTeam",
+                "HMGTeam",
+                "Humvee",
+                "JLTV",
+                "SupplyTruck",
+                "HEMTT",
+                "Stryker",
+                "Dragoon",
+                "Bradley",
+                "AbramsTank",
+            },
+            Air = {"FighterJet", "AH1Z", "BlackHawk"},
+        },
+        Russia = {
+            DisplayName = "Russian Federation",
+            Active = false,
+            Carriers = {},
+            Ground = {},
+            Air = {},
+        },
+    },
+}

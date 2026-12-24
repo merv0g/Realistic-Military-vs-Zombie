@@ -1,0 +1,9 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.HeaderColors
+-- Decompile time: 0.18 ms
+
+return {
+    Factory = {Bg = "#3A4F63", Text = "#E4EAF0", Sub = "#A8B6C4"},
+    Roster = {Bg = "#4A5A3C", Text = "#E6EBDD", Sub = "#B4BFA2"},
+    PaintShop = {Bg = "#5C4541", Text = "#F0E6E2", Sub = "#CBAEA6"},
+    Squads = {Bg = "#65523A", Text = "#EFE7DA", Sub = "#C9B694"},
+}

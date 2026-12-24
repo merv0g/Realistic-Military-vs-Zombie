@@ -1,0 +1,452 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ConvoyOrders
+-- Decompile time: 10.12 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Keybinds = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("Keybinds"))
+local u50 = Color3.fromRGB(255, 180, 50)
+local u55 = Color3.fromRGB(235, 238, 228)
+
+return {
+    Init = function()
+        -- Line: 17
+        -- upvalues: Players (val), ReplicatedStorage (val), u55 (val), u50 (val), GamePause (val)
+        -- upvalues: UserInputService (val), Keybinds (val), RunService (val)
+        local LocalPlayer = Players.LocalPlayer
+        local GameState = ReplicatedStorage:WaitForChild("GameState")
+        local CameraController = require(script.Parent:WaitForChild("CameraController"))
+        local SelectionController = require(script.Parent:WaitForChild("SelectionController"))
+        local u23 = nil
+
+        task.spawn(function() -- Line: 23; upvalues: u23 (ref), ReplicatedStorage (upval)
+            u23 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("ConvoyOrder", 120)
+        end)
+
+        local ScreenGui = Instance.new("ScreenGui")
+        ScreenGui.Name = "ConvoyOrders"
+        ScreenGui.ResetOnSpawn = false
+        ScreenGui.DisplayOrder = 6
+        ScreenGui.Enabled = false
+        ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+        local TextButton = Instance.new("TextButton")
+        local v1 = Vector2.new(0.5, 1)
+        local v2 = UDim2.new(0.5, 0, 1, -196)
+        local v3 = UDim2.fromOffset(300, 34)
+        TextButton.Name = "ConvoyOrder"
+        TextButton.AnchorPoint = v1
+        TextButton.Position = v2
+        TextButton.Size = v3
+        TextButton.BackgroundColor3 = (Color3.fromRGB(20, 22, 18))
+        TextButton.BackgroundTransparency = 0.1
+        TextButton.BorderSizePixel = 0
+        TextButton.Font = Enum.Font.GothamBold
+        TextButton.TextSize = 14
+        TextButton.TextColor3 = u55
+        local UICorner = Instance.new("UICorner")
+        UICorner.CornerRadius = UDim.new(0, 4)
+        UICorner.Parent = TextButton
+        local UIStroke = Instance.new("UIStroke")
+        local Border = Enum.ApplyStrokeMode.Border
+        v2 = u50
+        UIStroke.ApplyStrokeMode = Border
+        UIStroke.Color = v2
+        UIStroke.Thickness = 1.5
+        UIStroke.Parent = TextButton
+        TextButton.Parent = ScreenGui
+        local u79 = false
+        local u80 = {}
+
+        local function running() -- Line: 38; upvalues: GameState (val), LocalPlayer (val)
+            local Attribute = GameState:GetAttribute("ConvoyPhase")
+            local v1 = false
+
+            if Attribute ~= nil then
+                v1 = false
+
+                if Attribute ~= "Done" then
+                    v1 = false
+
+                    if Attribute ~= "Lost" then
+                        v1 = true
+
+                        if LocalPlayer:GetAttribute("Mission") ~= "Convoy" then
+                            v1 = LocalPlayer:GetAttribute("Mission") == "CanyonConvoy"
+                        end
+                    end
+                end
+            end
+
+            return v1
+        end
+
+        local function alive(a1) -- Line: 42; types: a1: userdata
+            local Humanoid = a1:IsA("Model") and a1:FindFirstChildOfClass("Humanoid")
+            local v1 = false
+
+            if Humanoid ~= nil then
+                v1 = 0 < Humanoid.Health
+            end
+
+            return v1
+        end
+
+        local function set(a1) -- Line: 46; upvalues: u79 (ref), u80 (val), u50 (upval); types: a1: boolean
+            local AlwaysOnTop, Highlight, Humanoid, v1, v2
+            u79 = a1
+
+            for i, j in u80 do
+                j:Destroy()
+            end
+
+            table.clear(u80)
+
+            if not a1 then
+                return
+            end
+
+            local Convoy = workspace:FindFirstChild("Convoy")
+            local v3 = if not Convoy then {} else Convoy:GetChildren()
+            local v4 = nil
+            local v5 = nil
+
+            for k, n in v3, v4, v5 do
+                Humanoid = n:IsA("Model") and n:FindFirstChildOfClass("Humanoid")
+                v2 = false
+
+                if Humanoid ~= nil then
+                    v2 = 0 < Humanoid.Health
+                end
+
+                if v2 then
+                    Highlight = Instance.new("Highlight")
+                    AlwaysOnTop = Enum.HighlightDepthMode.AlwaysOnTop
+                    Highlight.Name = "ConvoySelect"
+                    Highlight.Adornee = n
+                    Highlight.DepthMode = AlwaysOnTop
+                    v1 = u50
+                    Highlight.FillColor = u50
+                    Highlight.FillTransparency = 0.8
+                    Highlight.OutlineColor = v1
+                    Highlight.Parent = n
+
+                    table.insert(u80, Highlight)
+                end
+            end
+        end
+
+        local function drives() -- Line: 62; upvalues: GameState (val)
+            local Attribute = GameState:GetAttribute("ConvoyPhase")
+            local v1 = true
+
+            if GameState:GetAttribute("ConvoyHold") ~= true then
+                v1 = true
+
+                if Attribute ~= "Repair" then
+                    v1 = true
+
+                    if Attribute ~= "Pickup" then
+                        v1 = Attribute == "Setup"
+                    end
+                end
+            end
+
+            return v1
+        end
+
+        local function truckAt(a1) -- Line: 69; types: a1: userdata
+            local Convoy = workspace:FindFirstChild("Convoy")
+
+            if not Convoy then
+                return false
+            end
+
+            local v1 = workspace.CurrentCamera:ViewportPointToRay(a1.X, a1.Y)
+            local v2 = RaycastParams.new()
+            v2.FilterType = Enum.RaycastFilterType.Include
+            v2.FilterDescendantsInstances = {Convoy}
+            local v3 = workspace:Raycast(v1.Origin, v1.Direction * 2000, v2)
+            local Instance_2 = v3 and v3.Instance
+
+            while Instance_2 do
+                if Instance_2.Parent == Convoy then
+                    break
+                end
+
+                Instance_2 = Instance_2.Parent
+            end
+
+            local v4 = false
+
+            if Instance_2 ~= nil then
+                v3 = Instance_2:IsA("Model") and Instance_2:FindFirstChildOfClass("Humanoid")
+                v4 = false
+
+                if v3 ~= nil then
+                    v4 = 0 < v3.Health
+                end
+            end
+
+            return v4
+        end
+
+        TextButton.Activated:Connect(function()
+            -- Line: 66
+            -- upvalues: u23 (ref), GameState (val), LocalPlayer (val), GamePause (upval)
+            if u23 then
+                local Attribute = GameState:GetAttribute("ConvoyPhase")
+                local v1 = false
+
+                if Attribute ~= nil then
+                    v1 = false
+
+                    if Attribute ~= "Done" then
+                        v1 = false
+
+                        if Attribute ~= "Lost" then
+                            v1 = true
+
+                            if LocalPlayer:GetAttribute("Mission") ~= "Convoy" then
+                                v1 = LocalPlayer:GetAttribute("Mission") == "CanyonConvoy"
+                            end
+                        end
+                    end
+                end
+
+                if v1 then
+                    local Fire = GamePause.Fire
+                    local Attribute_2 = GameState:GetAttribute("ConvoyPhase")
+                    local v2 = true
+
+                    if GameState:GetAttribute("ConvoyHold") ~= true then
+                        v2 = true
+
+                        if Attribute_2 ~= "Repair" then
+                            v2 = true
+
+                            if Attribute_2 ~= "Pickup" then
+                                v2 = Attribute_2 == "Setup"
+                            end
+                        end
+                    end
+
+                    Fire(u23, not v2)
+                end
+            end
+        end)
+
+        UserInputService.InputEnded:Connect(function(a1, a2)
+            -- Line: 82
+            -- upvalues: Keybinds (upval), CameraController (val), SelectionController (val), GameState (val)
+            -- upvalues: LocalPlayer (val), truckAt (val), UserInputService (upval), u79 (ref), set (val)
+            if not a2
+                and Keybinds.Click(a1, 1)
+                and CameraController.GetState() == "RTS"
+                and not SelectionController.InputBlocked then
+                local Attribute = GameState:GetAttribute("ConvoyPhase")
+                local v1 = false
+
+                if Attribute ~= nil then
+                    v1 = false
+
+                    if Attribute ~= "Done" then
+                        v1 = false
+
+                        if Attribute ~= "Lost" then
+                            v1 = true
+
+                            if LocalPlayer:GetAttribute("Mission") ~= "Convoy" then
+                                v1 = LocalPlayer:GetAttribute("Mission") == "CanyonConvoy"
+                            end
+                        end
+                    end
+                end
+
+                if v1 then
+                    v1 = truckAt(UserInputService:GetMouseLocation())
+                end
+
+                if v1 or u79 then
+                    set(v1)
+                end
+            end
+        end)
+
+        UserInputService.InputBegan:Connect(function(a1, a2)
+            -- Line: 87
+            -- upvalues: u79 (ref), SelectionController (val), u23 (ref), GameState (val), LocalPlayer (val)
+            -- upvalues: GamePause (upval), u80 (val)
+            if not a2 and u79 then
+                if a1.KeyCode == Enum.KeyCode.H and not SelectionController.InputBlocked then
+                    if u23 then
+                        local Attribute = GameState:GetAttribute("ConvoyPhase")
+                        local v1 = false
+
+                        if Attribute ~= nil then
+                            v1 = false
+
+                            if Attribute ~= "Done" then
+                                v1 = false
+
+                                if Attribute ~= "Lost" then
+                                    v1 = true
+
+                                    if LocalPlayer:GetAttribute("Mission") ~= "Convoy" then
+                                        v1 = LocalPlayer:GetAttribute("Mission") == "CanyonConvoy"
+                                    end
+                                end
+                            end
+                        end
+
+                        if v1 then
+                            local Fire = GamePause.Fire
+                            local Attribute_2 = GameState:GetAttribute("ConvoyPhase")
+                            local v2 = true
+
+                            if GameState:GetAttribute("ConvoyHold") ~= true then
+                                v2 = true
+
+                                if Attribute_2 ~= "Repair" then
+                                    v2 = true
+
+                                    if Attribute_2 ~= "Pickup" then
+                                        v2 = Attribute_2 == "Setup"
+                                    end
+                                end
+                            end
+
+                            Fire(u23, not v2)
+
+                            return
+                        end
+                    end
+
+                    return
+                end
+
+                if a1.KeyCode == Enum.KeyCode.Escape then
+                    u79 = false
+
+                    for i, j in u80 do
+                        j:Destroy()
+                    end
+
+                    table.clear(u80)
+                end
+            end
+        end)
+
+        local u104 = 0
+        RunService.Heartbeat:Connect(function(a1)
+            -- Line: 93
+            -- upvalues: u104 (ref), u79 (ref), GameState (val), LocalPlayer (val), u80 (val), ScreenGui (val)
+            -- upvalues: CameraController (val), TextButton (val), UIStroke (val), u50 (upval)
+            local Adornee, Humanoid, v1, v2
+            u104 = u104 + a1
+
+            if u104 < 0.2 then
+                return
+            end
+
+            u104 = 0
+
+            if u79 then
+                local Attribute = GameState:GetAttribute("ConvoyPhase")
+                v1 = false
+
+                if Attribute ~= nil then
+                    v1 = false
+
+                    if Attribute ~= "Done" then
+                        v1 = false
+
+                        if Attribute ~= "Lost" then
+                            v1 = true
+
+                            if LocalPlayer:GetAttribute("Mission") ~= "Convoy" then
+                                v1 = LocalPlayer:GetAttribute("Mission") == "CanyonConvoy"
+                            end
+                        end
+                    end
+                end
+
+                if not v1 then
+                    u79 = false
+
+                    for i, j in u80 do
+                        j:Destroy()
+                    end
+
+                    table.clear(u80)
+                end
+            end
+
+            for k = #u80, 1, -1 do
+                Adornee = u80[k].Adornee
+
+                if not Adornee or not Adornee.Parent then
+                    u80[k]:Destroy()
+                    table.remove(u80, k)
+                else
+                    Humanoid = Adornee:IsA("Model") and Adornee:FindFirstChildOfClass("Humanoid")
+                    v2 = false
+
+                    if Humanoid ~= nil then
+                        v2 = 0 < Humanoid.Health
+                    end
+
+                    if not v2 then
+                        u80[k]:Destroy()
+                        table.remove(u80, k)
+                    end
+                end
+            end
+
+            local v3 = u79
+
+            if v3 then
+                v3 = false
+
+                if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+                    v3 = false
+
+                    if LocalPlayer:GetAttribute("InCinematic") ~= true then
+                        v3 = CameraController.GetState() == "RTS"
+                    end
+                end
+            end
+
+            ScreenGui.Enabled = v3
+            v1 = GameState:GetAttribute("ConvoyHold") == true
+            local Attribute_2 = GameState:GetAttribute("ConvoyPhase")
+            TextButton.Text = if not v1 then
+                if Attribute_2 ~= "Repair" then
+                    if Attribute_2 ~= "Pickup" then
+                        if Attribute_2 ~= "Setup" then "[ HALT CONVOY ]   H" else "[ ROLL OUT NOW ]   H"
+                    else
+                        "[ DRIVE ON - LEAVE THEM ]   H"
+                else
+                    "[ DRIVE ON - LEAVE THE TRUCK ]   H"
+            else
+                "[ DRIVE ON ]   H"
+            v3 = GameState:GetAttribute("ConvoyPhase")
+            v2 = true
+
+            if GameState:GetAttribute("ConvoyHold") ~= true then
+                v2 = true
+
+                if v3 ~= "Repair" then
+                    v2 = true
+
+                    if v3 ~= "Pickup" then
+                        v2 = v3 == "Setup"
+                    end
+                end
+            end
+
+            UIStroke.Color = if not v2 then u50 else Color3.fromRGB(140, 225, 120)
+        end)
+    end,
+}

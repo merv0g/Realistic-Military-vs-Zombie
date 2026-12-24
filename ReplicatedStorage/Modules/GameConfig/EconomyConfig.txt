@@ -1,0 +1,166 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.EconomyConfig
+-- Decompile time: 3.55 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u5 = {MI = 2400, MS = 80}
+
+local function lever(a1) -- Line: 15; upvalues: ReplicatedStorage (val); types: a1: string
+    local LiveOps = ReplicatedStorage:FindFirstChild("LiveOps")
+    local v1 = LiveOps and tonumber((LiveOps:GetAttribute("Economy_" .. a1 .. "Mult")))
+
+    if v1 and v1 > 0 then
+        return (math.clamp(v1, 0.25, 4))
+    end
+
+    return 1
+end
+
+function u5.Mult(a1) -- Line: 20; upvalues: ReplicatedStorage (val); types: a1: string
+    local LiveOps = ReplicatedStorage:FindFirstChild("LiveOps")
+    local v1 = LiveOps and tonumber((LiveOps:GetAttribute("Economy_" .. a1 .. "Mult")))
+
+    if v1 and v1 > 0 then
+        return (math.clamp(v1, 0.25, 4))
+    end
+
+    return 1
+end
+
+function u5.Samples(a1) -- Line: 21; upvalues: ReplicatedStorage (val); types: a1: number
+    local LiveOps = ReplicatedStorage:FindFirstChild("LiveOps")
+    local v1 = LiveOps and tonumber((LiveOps:GetAttribute("Economy_SampleMult")))
+
+    return a1 * (if not v1 then 1 else if not (v1 > 0) then 1 else math.clamp(v1, 0.25, 4))
+end
+
+function u5.Funds(a1) -- Line: 22; upvalues: ReplicatedStorage (val); types: a1: number
+    local LiveOps = ReplicatedStorage:FindFirstChild("LiveOps")
+    local v1 = LiveOps and tonumber((LiveOps:GetAttribute("Economy_FundsMult")))
+
+    return (math.floor(a1 * (if not v1 then 1 else if not (v1 > 0) then 1 else math.clamp(v1, 0.25, 4)) + 0.5))
+end
+
+function u5.Price(a1) -- Line: 23; upvalues: ReplicatedStorage (val); types: a1: number
+    local LiveOps = ReplicatedStorage:FindFirstChild("LiveOps")
+    local v1 = LiveOps and tonumber((LiveOps:GetAttribute("Economy_PriceMult")))
+
+    return (math.floor(a1 * (if not v1 then 1 else if not (v1 > 0) then 1 else math.clamp(v1, 0.25, 4)) + 0.5))
+end
+
+function u5.SellPrice(a1) -- Line: 24; upvalues: u5 (val); types: a1: number
+    return (math.floor((u5.Price(a1)) * 0.5))
+end
+
+u5.SampleBudget = {
+    Victory = 24,
+    Milestones = 32,
+    PoolMax = 30,
+    StarBase = 1.35,
+    PartialShare = 0.5,
+    Defeat = 0,
+    Cache = 4,
+}
+
+function u5.StarScale(a1) -- Line: 28; upvalues: u5 (val); types: a1: number?
+    local StarBase = tonumber(a1) or u5.SampleBudget.StarBase
+    return StarBase / u5.SampleBudget.StarBase
+end
+
+u5.KillWeight = {
+    Walker = 1,
+    Runner = 1.2,
+    Armored = 2,
+    Spitter = 2,
+    Brute = 5,
+    Brood = 5,
+    Mother = 15,
+    Default = 1,
+}
+u5.K0 = {
+    Liberation = 1200,
+    Inland = 1200,
+    FullCity = 2000,
+    Defense = 700,
+    Convoy = 250,
+    CanyonConvoy = 250,
+    CanyonGates = 700,
+    CanyonDemo = 400,
+    AA = 400,
+    Default = 300,
+}
+u5.CoopShare = 0.35
+
+function u5.Salvage(a1, a2, a3) -- Line: 33; upvalues: u5 (val); types: a1: number, a2: number?, a3: number?
+    local v1 = u5.Samples(u5.SampleBudget.PoolMax * u5.StarScale(a3))
+    local v2 = -math.max(a1, 0)
+
+    return v1 * (1 - math.exp(v2 / (a2 or u5.K0.Default)))
+end
+
+u5.Milestones = {
+    DefenseWave = 4,
+    DefenseHeld = 12,
+    ConvoyTruck = 8,
+    CanyonPass = 6,
+    CanyonPassMax = 2,
+    CanyonWave = 4,
+    CanyonDemoTotal = 32,
+    ObjectivesTotal = 32,
+    Liberation = {10, 10, 12},
+    FullCity = {5, 6, 6, 7, 8},
+}
+u5.Rewards = {
+    Victory = 560,
+    PerTier = 240,
+    Withdrawn = 200,
+    Defeat = 130,
+    Training = 300,
+}
+u5.Kills = {PerKill = 0.5, Cap = 400}
+u5.RankFundsPct = 0.01
+
+function u5.LevelFunds(a1) -- Line: 51; types: a1: number
+    return a1 * 20 + 100
+end
+
+u5.TurnIncome = 180
+u5.OrderFundsMult = 0.5
+u5.Refugees = 250
+u5.FieldSalvage = {PerLevel = 0.1, MaxLevel = 5}
+u5.CallIn = {
+    AC130U = 600,
+    AC130 = 750,
+    B2Carpet = 900,
+    B2Moab = 1000,
+    B1B = 800,
+    B52 = 1200,
+}
+u5.Strikes = {Decay = 3, Optional = 0.5, Max = {Regular = 3, Veteran = 3, Ironman = 2}}
+u5.RequisitionDays = 10
+u5.Retry = {RefundShare = 0.5, PerDay = 1}
+u5.TwoFront = {StartShare = 0.6, Income = {{Below = 6, Mult = 0.5}, {Below = 12, Mult = 0.75}}}
+
+function u5.TwoFrontIncome(a1) -- Line: 67; upvalues: u5 (val); types: a1: number
+    for i, j in u5.TwoFront.Income do
+        if a1 < j.Below then
+            return j.Mult
+        end
+    end
+
+    return 1
+end
+
+function u5.StartFunds(a1, a2, a3) -- Line: 68; upvalues: u5 (val); types: a1: number, a2: number, a3: boolean
+    return u5.Funds(a1 * (if not a3 then 1 else u5.TwoFront.StartShare) + a2)
+end
+
+function u5.FixedParts(a1) -- Line: 71; types: a1: number
+    local v1 = math.floor(a1 * 32 / 82)
+    local v2 = math.floor(a1 * 30 / 82)
+
+    return a1 - v1 - v2, v1, v2
+end
+
+u5.Prices = require(script:WaitForChild("Prices"))
+
+return u5

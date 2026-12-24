@@ -1,0 +1,343 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.B2StrikeFX.Cinematic.Sky
+-- Decompile time: 8.16 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Lighting = game:GetService("Lighting")
+
+game:GetService("TweenService")
+
+local B2CarpetSpec = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("B2CarpetSpec"))
+local fromRGB = Color3.fromRGB
+local new = NumberSequence.new
+local new_2 = NumberSequenceKeypoint.new
+local u43 = {}
+local u44 = {}
+
+local function emitter(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 25
+    -- upvalues: new (val), new_2 (val)
+    -- types: a1: userdata, a2: number, a3: table, a4: table, a5: number, a6: vector?, a7: vector?
+    local Attachment = Instance.new("Attachment")
+    Attachment.Position = a7 or Vector3.new(0, 0, 0)
+    Attachment.Parent = a1
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    local v1 = NumberRange.new(0, 1.5)
+    ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.Speed = v1
+    ParticleEmitter.LightEmission = 0.1
+    ParticleEmitter.LightInfluence = 0.75
+    local Box = Enum.ParticleEmitterShape.Box
+    local Volume = Enum.ParticleEmitterShapeStyle.Volume
+    ParticleEmitter.Shape = Box
+    ParticleEmitter.ShapeStyle = Volume
+    ParticleEmitter.Color = ColorSequence.new(a4[1], a4[2])
+    ParticleEmitter.Size = new({new_2(0, a3[1]), (new_2(1, a3[2]))})
+    ParticleEmitter.Transparency = new({new_2(0, 1), new_2(0.03, a5), new_2(0.95, a5 + 0.1), (new_2(1, 1))})
+    local v2 = NumberRange.new(45, 45)
+    local v3 = NumberRange.new(0, 360)
+    v1 = NumberRange.new(-1.5, 1.5)
+    ParticleEmitter.Lifetime = v2
+    ParticleEmitter.Rotation = v3
+    ParticleEmitter.RotSpeed = v1
+    ParticleEmitter.Orientation = Enum.ParticleOrientation.FacingCamera
+    ParticleEmitter.Parent = Attachment
+
+    if a6 then
+        local Part = Instance.new("Part")
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.Transparency = 1
+        v3 = a1.CFrame * (CFrame.new(a7 or Vector3.new(0, 0, 0)))
+        Part.Size = a6
+        Part.CFrame = v3
+        Part.Parent = a1
+        ParticleEmitter.Parent = Part
+
+        Attachment:Destroy()
+    end
+
+    ParticleEmitter:Emit(a2)
+end
+
+function u43.Clouds(a1) -- Line: 49; upvalues: B2CarpetSpec (val), emitter (val), fromRGB (val)
+    local dir = a1.dir
+    local v1 = (Vector3.new(a1.target.X, B2CarpetSpec.CLOUDS, a1.target.Z))
+        - dir * 800
+    local Part = Instance.new("Part")
+    Part.Name = "B2CloudSea"
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Transparency = 1
+    local v2 = CFrame.lookAt(v1, v1 + dir)
+    Part.Size = Vector3.new(1600, 40, 3200)
+    Part.CFrame = v2
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    Part.Parent = ClientFX
+
+    emitter(
+        Part,
+        460,
+        {130, 180},
+        {fromRGB(255, 255, 255), (fromRGB(222, 228, 238))},
+        0.22
+    )
+
+    emitter(
+        Part,
+        220,
+        {160, 210},
+        {fromRGB(176, 186, 200), (fromRGB(150, 160, 176))},
+        0.3,
+        Vector3.new(1600, 30, 2900),
+        (Vector3.new(0, -60, 0))
+    )
+
+    emitter(
+        Part,
+        70,
+        {90, 140},
+        {fromRGB(255, 252, 246), (fromRGB(236, 238, 244))},
+        0.15,
+        Vector3.new(700, 140, 2600),
+        (Vector3.new(0, 70, 0))
+    )
+
+    local v3 = {fromRGB(255, 255, 255), (fromRGB(240, 244, 250))}
+    local v4 = B2CarpetSpec.ALT - B2CarpetSpec.CLOUDS - 90
+
+    emitter(
+        Part,
+        90,
+        {60, 110},
+        v3,
+        0.72,
+        Vector3.new(900, 120, 2900),
+        (Vector3.new(0, v4, 0))
+    )
+
+    return Part
+end
+
+local u47 = {}
+u47.cockpit = {
+    cc = {0.02, 0.18, -0.05, fromRGB(255, 238, 220)},
+    bloom = {0.9, 18, 0.85},
+    dof = {0.6, 4, 1.2, 0},
+    rays = {0, 0.1},
+}
+u47.high = {
+    cc = {0.03, 0.14, 0.08, fromRGB(225, 236, 255)},
+    bloom = {0.5, 30, 0.92},
+    dof = {0.12, 160, 0, 0},
+    rays = {0.22, 0.12},
+}
+u47.fall = {
+    cc = {0, 0.1, -0.12, fromRGB(236, 240, 248)},
+    bloom = {0.35, 24, 0.95},
+    dof = {0, 200, 0, 0},
+    rays = {0.05, 0.1},
+}
+u47.ground = {
+    cc = {0, 0.14, -0.06, fromRGB(255, 244, 232)},
+    bloom = {0.4, 24, 0.94},
+    dof = {0, 300, 0, 0},
+    rays = {0.04, 0.1},
+}
+u47.top = {
+    cc = {0.02, 0.18, -0.02, fromRGB(255, 248, 240)},
+    bloom = {0.35, 24, 0.95},
+    dof = {0, 600, 0, 0},
+    rays = {0, 0.1},
+    atmo = {0.2, 1.4},
+}
+local u161 = nil
+
+local function haze(a1) -- Line: 76; upvalues: Lighting (val), u161 (ref), GamePause (val)
+    local Atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+
+    if a1 and a1.atmo and Atmosphere then
+        if not u161 then
+            u161 = {a = Atmosphere, d = Atmosphere.Density, h = Atmosphere.Haze}
+        end
+
+        GamePause.Tween(
+            Atmosphere,
+            TweenInfo.new(1),
+            {Density = a1.atmo[1], Haze = a1.atmo[2]}
+        ):Play()
+
+        return
+    end
+
+    if u161 then
+        local v1 = u161
+        u161 = nil
+
+        if v1.a.Parent then
+            GamePause.Tween(
+                v1.a,
+                TweenInfo.new(0.9),
+                {Density = v1.d, Haze = v1.h}
+            ):Play()
+        end
+    end
+end
+
+local u163 = nil
+
+function u43.Grade(a1)
+    -- Line: 89
+    -- upvalues: Lighting (val), u161 (ref), GamePause (val), u44 (val), u163 (ref), u47 (val), haze (val)
+    -- types: a1: string?
+    local v1, v2
+
+    if not a1 then
+        Lighting:FindFirstChildOfClass("Atmosphere")
+
+        if u161 then
+            v1 = u161
+            u161 = nil
+
+            if v1.a.Parent then
+                GamePause.Tween(
+                    v1.a,
+                    TweenInfo.new(0.9),
+                    {Density = v1.d, Haze = v1.h}
+                ):Play()
+            end
+        end
+
+        for k, n in u44 do
+            n:Destroy()
+        end
+
+        table.clear(u44)
+
+        if u163 then
+            u163.CelestialBodiesShown = true
+            u163 = nil
+        end
+
+        return
+    end
+
+    local v3 = u47[a1]
+
+    if not v3 then
+        return
+    end
+
+    haze(v3)
+
+    if not u44.cc then
+        v1 = Instance.new("ColorCorrectionEffect")
+        local v4 = Instance.new("BloomEffect")
+        v2 = Instance.new("DepthOfFieldEffect")
+        local SunRaysEffect = Instance.new("SunRaysEffect")
+        v1.Name = "B2Cine_CC"
+        v4.Name = "B2Cine_Bloom"
+        v2.Name = "B2Cine_DOF"
+        SunRaysEffect.Name = "B2Cine_Rays"
+        v4.Intensity = 0
+        SunRaysEffect.Intensity = 0
+        u44.cc = v1
+        u44.bloom = v4
+        u44.dof = v2
+        u44.rays = SunRaysEffect
+
+        for i, j in u44 do
+            j.Parent = Lighting
+        end
+    end
+
+    v1 = TweenInfo.new(0.35)
+    GamePause.Tween(
+        u44.cc,
+        v1,
+        {
+            Brightness = v3.cc[1],
+            Contrast = v3.cc[2],
+            Saturation = v3.cc[3],
+            TintColor = v3.cc[4],
+        }
+    ):Play()
+
+    GamePause.Tween(
+        u44.bloom,
+        v1,
+        {
+            Intensity = v3.bloom[1],
+            Size = v3.bloom[2],
+            Threshold = v3.bloom[3],
+        }
+    ):Play()
+
+    local dof = u44.dof
+    v2 = v3.dof[1]
+    local v5 = v3.dof[2]
+    local v6 = v3.dof[3]
+    local v7 = v3.dof[4]
+    dof.FarIntensity = v2
+    dof.FocusDistance = v5
+    dof.InFocusRadius = v6
+    dof.NearIntensity = v7
+
+    GamePause.Tween(
+        u44.rays,
+        v1,
+        {Intensity = v3.rays[1], Spread = v3.rays[2]}
+    ):Play()
+end
+
+function u43.Focus(a1, a2) -- Line: 115; upvalues: u44 (val); types: a1: number, a2: number
+    local dof = u44.dof
+
+    if dof then
+        dof.FocusDistance = a1
+        dof.InFocusRadius = a2
+    end
+end
+
+function u43.Body() -- Line: 120; upvalues: Lighting (val)
+    local SunDirection = Lighting:GetSunDirection()
+
+    if -0.05 < SunDirection.Y then
+        return SunDirection
+    end
+
+    return (Lighting:GetMoonDirection())
+end
+
+function u43.Guard(a1, a2)
+    -- Line: 127
+    -- upvalues: u43 (val), u163 (ref), Lighting (val)
+    -- types: a1: userdata, a2: number
+    local CurrentCamera = workspace.CurrentCamera
+    local ViewportSize = if not CurrentCamera then
+        Vector2.new(16, 9)
+    else
+        CurrentCamera.ViewportSize
+    local v1 = ViewportSize.X / math.max(ViewportSize.Y, 1)
+    local v2 = math.deg((math.atan((math.tan((math.rad(a2)) / 2)) * (math.sqrt(1 + v1 * v1)))))
+    v1 = math.deg((math.acos((math.clamp(a1.LookVector:Dot((u43.Body())), -1, 1)))))
+        - v2
+        - 12
+
+    if v1 < 0 and not u163 then
+        local Sky = Lighting:FindFirstChildOfClass("Sky")
+
+        if Sky and Sky.CelestialBodiesShown then
+            Sky.CelestialBodiesShown = false
+            u163 = Sky
+        end
+    end
+
+    return v1
+end
+
+return u43

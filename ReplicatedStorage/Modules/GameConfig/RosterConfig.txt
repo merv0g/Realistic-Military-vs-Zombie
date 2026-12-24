@@ -1,0 +1,216 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.RosterConfig
+-- Decompile time: 3.16 ms
+
+local v1, v2, v3
+local u0 = {MaxSquads = 8, MaxAssigned = 4, NameMax = 24}
+u0.Types = {
+    Conscripts = {
+        Order = 0,
+        Name = "CONSCRIPT SQUAD",
+        Short = "Conscripts",
+        Unit = "Rifleman",
+        Max = 8,
+        Train = 0,
+        Reinforce = 0,
+        Radio = 1,
+        Damage = 0.7,
+        HP = 0.75,
+        Note = "70% dmg/75% HP",
+    },
+    USMC_Rifle = {
+        Order = 1,
+        Name = "USMC RIFLE SQUAD",
+        Short = "Rifle Squad",
+        Unit = "Rifleman",
+        Max = 8,
+        Train = 600,
+        Reinforce = 60,
+        Radio = 1,
+    },
+    Heavy_Weapons = {
+        Order = 2,
+        Name = "HEAVY WEAPONS SQUAD",
+        Short = "Weapons Squad",
+        Unit = "HeavyGunner",
+        Max = 6,
+        Train = 900,
+        Reinforce = 120,
+        Radio = 1,
+    },
+    Mortar_Team = {
+        Order = 3,
+        Name = "MORTAR TEAM",
+        Short = "Mortar Team",
+        Unit = "MortarTeam",
+        Max = 4,
+        Train = 1100,
+        Reinforce = 220,
+        Grant = "Tech_Mortar",
+        Note = "M252 81mm - research it in the ARMY tree",
+    },
+    HMG_Team = {
+        Order = 3.5,
+        Name = "HMG TEAM",
+        Short = "HMG Team",
+        Unit = "HMGTeam",
+        Max = 3,
+        Train = 1200,
+        Reinforce = 240,
+        Grant = "Tech_HMG",
+        Note = "M2 .50 cal - emplaced arc, rounds go through the file",
+    },
+    Thermo_Team = {
+        Order = 6,
+        Name = "THERMOBARIC TEAM",
+        Short = "Thermo Team",
+        Unit = "ThermoGunner",
+        Note = "SMAW-NE - burns out packed streets",
+        Max = 4,
+        Train = 1500,
+        Reinforce = 280,
+        Grant = "ThermoTeam",
+    },
+    USMC_Marines = {
+        Order = 7,
+        Name = "USMC 13-MAN RIFLE SQUAD",
+        Short = "Marine Squad",
+        Unit = "Rifleman",
+        Max = 13,
+        Radio = 1,
+        Train = 1400,
+        Reinforce = 90,
+        Variant = "USMC",
+        Grant = "Squad_USMC",
+        Note = "MARPAT - melee assault, M4A1, Carl Gustaf",
+    },
+    Army_Infantry = {
+        Order = 8,
+        Name = "US ARMY INFANTRY SQUAD",
+        Short = "Army Squad",
+        Unit = "Rifleman",
+        Max = 9,
+        Radio = 1,
+        Train = 1300,
+        Reinforce = 100,
+        Variant = "ARMY",
+        Grant = "Squad_ARMY",
+        Note = "OCP - holds the line, M4A1/XM250, Javelin",
+    },
+    SEAL_Team = {
+        Order = 10,
+        Name = "NAVY SEAL TEAM",
+        Short = "SEAL Team",
+        Unit = "Rifleman",
+        Max = 8,
+        Radio = 1,
+        Train = 3600,
+        Reinforce = 240,
+        HP = 1.25,
+        Variant = "SEAL",
+        Grant = "Squad_SEAL",
+        Note = "Suppressed - silent to the swarm, sees further into the fog",
+    },
+    Delta_Force = {
+        Order = 4,
+        Name = "DELTA FORCE TEAM",
+        Short = "Delta Team",
+        Unit = "DeltaOperator",
+        Note = "Suppressed - draws few zombies",
+        Max = 7,
+        Radio = 1,
+        Train = 1800,
+        Reinforce = 400,
+        Pass = "DELTA",
+        Delta = true,
+        Damage = 1.35 * (require(script.Parent:WaitForChild("DeltaInsertConfig")).DamageBoost or 1),
+    },
+    Airborne_82nd = {
+        Order = 9,
+        Name = "82ND AIRBORNE SQUAD",
+        Short = "Airborne Squad",
+        Unit = "Rifleman",
+        Max = 9,
+        Train = 1500,
+        Reinforce = 110,
+        Radio = 1,
+        Variant = "AIRBORNE",
+        Grant = "Squad_AIRBORNE",
+        Note = "Jumps from the C-17",
+    },
+    Combat_Engineers = {
+        Order = 5,
+        Name = "COMBAT ENGINEER SQUAD",
+        Short = "Sappers",
+        Unit = "Rifleman",
+        Max = 6,
+        Train = 1300,
+        Reinforce = 160,
+        Grant = "Tech_Engineers",
+        Engineer = true,
+        HP = 1.1,
+        Note = "Wire, Claymores, sandbags, demolition",
+    },
+}
+u0.Levels = {
+    {Title = "Recruit", XP = 0, Fire = 1, HP = 1},
+    {Title = "Private", XP = 120, Fire = 1.03, HP = 1},
+    {Title = "Private First Class", XP = 300, Fire = 1.05, HP = 1.05},
+    {Title = "Lance Corporal", XP = 550, Fire = 1.08, HP = 1.05},
+    {Title = "Corporal", XP = 900, Fire = 1.1, HP = 1.1},
+    {Title = "Sergeant", XP = 1400, Fire = 1.13, HP = 1.1},
+    {Title = "Staff Sergeant", XP = 2100, Fire = 1.16, HP = 1.15},
+    {Title = "Gunnery Sergeant", XP = 3000, Fire = 1.19, HP = 1.15},
+    {Title = "Master Sergeant", XP = 4200, Fire = 1.22, HP = 1.2},
+    {Title = "Sergeant Major", XP = 6000, Fire = 1.25, HP = 1.2},
+}
+u0.Starter = {
+    {"USMC_Rifle", "1st Rifle Squad"},
+    {"USMC_Rifle", "2nd Rifle Squad"},
+    {"Heavy_Weapons", "Alpha Weapons Squad"},
+}
+
+function u0.LevelOf(a1) -- Line: 51; upvalues: u0 (val); types: a1: number
+    local v1 = 1
+
+    for i, j in u0.Levels do
+        if j.XP <= (a1 or 0) then
+            v1 = i
+        end
+    end
+
+    return v1, u0.Levels[v1]
+end
+
+function u0.LevelByTitle(a1) -- Line: 60; upvalues: u0 (val); types: a1: string?
+    for i, j in u0.Levels do
+        if j.Title == a1 then
+            return i
+        end
+    end
+
+    return 1
+end
+
+function u0.RankOf(a1) -- Line: 67; upvalues: u0 (val); types: a1: number
+    return select(2, u0.LevelOf(a1)).Title
+end
+
+function u0.Label(a1, a2, a3, a4)
+    -- Line: 72
+    -- upvalues: u0 (val)
+    -- types: a1: string, a2: number, a3: number, a4: string
+    return ("%s (%d/%d) [LV%d %s]"):format(a1, a2, a3, u0.LevelByTitle(a4), (a4:upper()))
+end
+
+for i, j in require((script.Parent:WaitForChild("EconomyConfig")):WaitForChild("Prices")).Roster do
+    v1 = u0.Types[i]
+
+    if v1 then
+        v2 = j[1]
+        v3 = j[2]
+        v1.Train = v2
+        v1.Reinforce = v3
+    end
+end
+
+return u0

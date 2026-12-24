@@ -1,0 +1,145 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.B2StrikeFX.Cinematic.Cockpit.Detail
+-- Decompile time: 6.75 ms
+
+local fromRGB = Color3.fromRGB
+local SmoothPlastic = Enum.Material.SmoothPlastic
+local Metal = Enum.Material.Metal
+local Fabric = Enum.Material.Fabric
+local Neon = Enum.Material.Neon
+local Cylinder = Enum.PartType.Cylinder
+local Ball = Enum.PartType.Ball
+local u12 = fromRGB(20, 21, 24)
+local u18 = fromRGB(44, 47, 52)
+local u23 = fromRGB(42, 44, 48)
+local Screens = require(script.Parent:WaitForChild("Screens"))
+local rad = math.rad
+
+return {
+    Add = function(a1, a2, a3)
+        -- Line: 16
+        -- upvalues: u12 (val), Metal (val), Cylinder (val), fromRGB (val), SmoothPlastic (val), u23 (val), Neon (val)
+        -- upvalues: Screens (val), u18 (val), Fabric (val), Ball (val)
+        -- types: a1: userdata, a3: userdata
+        local v1, v2, v3, v4, v5, v6, v7, v8, v9
+
+        for i, j in {-2.15, 0, 2.15} do
+            v2 = (CFrame.new(j, 0.55, -2.38)) * CFrame.Angles(-0.6108652381980153, 0, 0)
+                * CFrame.Angles(0, 0, 1.5707963267948966)
+            a2(a1, "PostRound", Vector3.new(1.4500000476837158, 0.2199999988079071, 0.2199999988079071), v2, u12, Metal, Cylinder)
+        end
+
+        local v10 = CFrame.new(0, 1.12, -1.98)
+        a2(a1, "Bow", Vector3.new(4.5, 0.25999999046325684, 0.25999999046325684), v10, u12, Metal, Cylinder)
+
+        v10 = CFrame.new(0, -0.03, -1.53)
+        local v11 = fromRGB(28, 29, 32)
+
+        a2(a1, "GlareLip", Vector3.new(4.599999904632568, 0.23999999463558197, 0.23999999463558197), v10, v11, SmoothPlastic, Cylinder)
+
+        v10 = (CFrame.new(0, -0.55, -5.9)) * CFrame.Angles(-0.15707963267948966, 0, 0)
+        a2(a1, "NoseDeck", Vector3.new(6.199999809265137, 0.4000000059604645, 7), v10, u23)
+
+        for k, n in {-1, 1} do
+            v2 = (CFrame.new(n * 4.6, -1.1, -5.6))
+                * CFrame.Angles(-0.15707963267948966, 0, n * -0.24434609527920614)
+            a2(a1, "NoseCheek", Vector3.new(4, 0.4000000059604645, 7), v2, u23)
+        end
+
+        for m, i5 in {-1, 1} do
+            v2 = CFrame.new(i5 * 0.95, 0.1, -1.72)
+            v3 = fromRGB(255, 170, 30)
+
+            Screens.Label(a2(a1, "MasterCaution", Vector3.new(0.4000000059604645, 0.05999999865889549, 0.20000000298023224), v2, v3, Neon), "MASTER CAUTION", Enum.NormalId.Top, fromRGB(40, 20, 0))
+        end
+
+        for i6 = 0, 3 do
+            v1 = CFrame.new(i6 * 0.2 + -0.3, 0.12, -1.66)
+            Screens.Label(a2(a1, "FireHandle", Vector3.new(0.1599999964237213, 0.07999999821186066, 0.10000000149011612), v1, fromRGB(220, 30, 26)), tostring(i6 + 1), Enum.NormalId.Top, fromRGB(255, 255, 255))
+        end
+
+        v10 = CFrame.new(0, -0.667, -0.93)
+        Screens.Label(a2(a1, "Placard", Vector3.new(0.6000000238418579, 0.029999999329447746, 0.14000000059604645), v10, fromRGB(24, 24, 26)), "WEAPON RELEASE", Enum.NormalId.Top, fromRGB(255, 215, 40))
+
+        v11 = (CFrame.new(0, -0.66, -1.25)) * CFrame.Angles(0, 0, 1.5707963267948966)
+        local v12 = fromRGB(60, 62, 66)
+
+        a2(a1, "Collar", Vector3.new(0.05999999865889549, 0.25999999046325684, 0.25999999046325684), v11, v12, Metal, Cylinder)
+
+        for i7, i8 in {-1, 1} do
+            v3 = (CFrame.new(i8 * 0.47, -0.7, -0.55)) * CFrame.Angles(0, 1.5707963267948966, 0)
+            v4 = fromRGB(40, 42, 46)
+
+            a2(a1, "PedEdge", Vector3.new(2.0999999046325684, 0.14000000059604645, 0.14000000059604645), v3, v4, Metal, Cylinder)
+        end
+
+        v10 = CFrame.new(0, -0.69, 0.3)
+        Screens.Label(a2(a1, "QuadrantPlate", Vector3.new(0.8600000143051147, 0.029999999329447746, 0.30000001192092896), v10, fromRGB(30, 31, 34)), "1   2   3   4", Enum.NormalId.Top, fromRGB(220, 220, 220))
+
+        local v13 = {-1, 1}
+        local v14 = nil
+        local v15 = nil
+        local v16, v17, v18 = a2, a1, a3
+
+        for i9, i10 in v13, v14, v15 do
+            for i11 = 0, 3 do
+                v6 = (CFrame.new(i10 * 2.25, -0.2, i11 * 1.2 + -1.2))
+                    * CFrame.Angles(0, 0, 1.5707963267948966 + i10 * -0.10471975511965978)
+                v16(v17, "Rib", Vector3.new(3.5999999046325684, 0.1599999964237213, 0.1599999964237213), v6, u18, Metal, Cylinder)
+            end
+
+            v3 = (CFrame.new(i10 * 2.2, 0.35, 0.9))
+                * CFrame.Angles(0, 0, i10 * -0.10471975511965978)
+            v9 = v16(v17, "BreakerPanel", Vector3.new(0.05000000074505806, 0.800000011920929, 1.2999999523162842), v3, fromRGB(30, 32, 34))
+
+            for i12 = 0, 4 do
+                for i13 = 0, 7 do
+                    v7 = v9.CFrame
+                        * CFrame.new(-i10 * 0.04, 0.3 - i12 * 0.15, i13 * 0.155 + -0.55)
+                        * CFrame.Angles(0, 0, 0)
+                    v8 = if (i12 + i13) % 9 ~= 0 then fromRGB(12, 12, 14) else fromRGB(240, 240, 240)
+
+                    v16(v17, "Breaker", Vector3.new(0.05999999865889549, 0.07000000029802322, 0.07000000029802322), v7, v8, SmoothPlastic, Cylinder)
+                end
+            end
+
+            v3 = (CFrame.new(i10 * 2.1, -1.88, 0)) * CFrame.Angles(0, 1.5707963267948966, 0)
+            v4 = fromRGB(30, 32, 30)
+
+            v16(v17, "Loom", Vector3.new(5.199999809265137, 0.11999999731779099, 0.11999999731779099), v3, v4, Fabric, Cylinder)
+
+            v3 = (CFrame.new(i10 * 2.05, -1.78, 0.05)) * CFrame.Angles(0, 1.5707963267948966, 0)
+            v4 = fromRGB(80, 60, 30)
+
+            v16(v17, "Loom", Vector3.new(5.199999809265137, 0.07999999821186066, 0.07999999821186066), v3, v4, Fabric, Cylinder)
+
+            v3 = CFrame.new(i10 * 1.1, 1, 1.32)
+            v4 = fromRGB(36, 38, 36)
+
+            v16(v17, "HeadrestRound", Vector3.new(0.8500000238418579, 0.4000000059604645, 0.4000000059604645), v3, v4, Enum.Material.Leather, Cylinder)
+
+            v3 = (CFrame.new(i10 * 1.1, -0.62, 0.62)) * CFrame.Angles(0, 1.5707963267948966, 0)
+            v4 = fromRGB(150, 150, 150)
+
+            v16(v17, "Rotary", Vector3.new(0.07999999821186066, 0.2199999988079071, 0.2199999988079071), v3, v4, Metal, Cylinder)
+        end
+
+        v11 = (CFrame.new(-1.95, -0.93, 0.75)) * CFrame.Angles(0, -0.13962634015954636, 0)
+        Screens.Label(v16(v17, "Checklist", Vector3.new(0.41999998688697815, 0.019999999552965164, 0.5600000023841858), v11, fromRGB(236, 232, 214)), "BOMB RUN\nMASTER ARM - ON\nBAY DOORS - AUTO\nREL MODE - RIPPLE\nCONSENT - GIVEN", Enum.NormalId.Top, fromRGB(20, 20, 20))
+
+        v11 = v18 * CFrame.new(0, -0.15, 0.14) * CFrame.Angles(0, 1.5707963267948966, 0)
+        v12 = fromRGB(16, 16, 16)
+        v13 = v16(v17, "Clock", Vector3.new(0.03999999910593033, 0.20000000298023224, 0.20000000298023224), v11, v12, SmoothPlastic, Cylinder)
+        v13.Name = "Clock"
+        v12 = v18 * CFrame.new(0, -0.12, 0.165) * CFrame.Angles(0, 0, 0.6981317007977318)
+        v1 = fromRGB(240, 240, 240)
+
+        v16(v17, "ClockHand", Vector3.new(0.009999999776482582, 0.07999999821186066, 0.012000000104308128), v12, v1, Neon)
+
+        for i14, i15 in {-1, 1} do
+            v4 = CFrame.new(i15 * 1.1, 1.53, 0.9)
+            v5 = fromRGB(255, 236, 200)
+
+            v16(v17, "Dome", Vector3.new(0.30000001192092896, 0.11999999731779099, 0.30000001192092896), v4, v5, Neon, Ball)
+        end
+    end,
+}

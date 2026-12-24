@@ -1,0 +1,587 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.FactoryPanel
+-- Decompile time: 22.08 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UI = require(script.Parent:WaitForChild("UI"))
+local WarData = require(script.Parent:WaitForChild("WarData"))
+local FinishNowButton = require(script.Parent:WaitForChild("FinishNowButton"))
+local Confirm = require(script.Parent:WaitForChild("Confirm"))
+local Units = require((script.Parent:WaitForChild("CarrierView")):WaitForChild("Units"))
+local CampaignConfig = require(ReplicatedStorage.Modules.GameConfig.CampaignConfig)
+local Div = WarData.Div
+local C = UI.C
+local DivisionRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("DivisionRequest")
+local u69 = {}
+local v1 = {
+    "AIRCRAFT",
+    ((require(((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Release")))).Strip({
+        "FA18E",
+        "F35C",
+        "A10C",
+        "F15E",
+        "F16CJ",
+        "E2D",
+        "MQ9",
+        "AC130U",
+        "AC130J",
+        "B2",
+        "B1B",
+        "B52",
+        "UH60",
+        "CH47F",
+        "UH1Y",
+        "MV22",
+        "MH6",
+        "HH60M",
+        "AH6",
+        "AH64E",
+        "MH60D",
+        "DAP",
+    })),
+}
+u69[1] = {
+    "GROUND VEHICLES",
+    {
+        "M1151",
+        "M1278",
+        "M1083",
+        "M977",
+        "M1126",
+        "M1296",
+        "M2A3",
+        "M1A2",
+        "M777",
+        "PALADIN",
+        "HIMARS",
+        "MARS",
+    },
+}
+u69[2] = v1
+u69[3] = {"SHIPS", {"DDG", "CG"}}
+local v2 = {}
+
+local function itemName(a1) -- Line: 31; upvalues: CampaignConfig (val), Div (val); types: a1: string
+    local v1 = CampaignConfig.Contingent.Items[a1]
+
+    if v1 then
+        return v1.Name
+    end
+
+    return Div.Items[a1].Short or a1
+end
+
+local function researched(a1) -- Line: 38; upvalues: Div (val), WarData (val); types: a1: string
+    local v1 = Div.ItemNode[a1]
+    local v2 = v1 and Div.Nodes[v1]
+
+    if v2 and not v2.Root then
+        if WarData.Tech()[v1] == true then
+            return true
+        end
+
+        local v3 = false
+
+        if v2.Owned ~= nil then
+            v3 = (game:GetService("Players")).LocalPlayer:GetAttribute(v2.Owned) == true
+        end
+
+        return v3
+    end
+
+    return true
+end
+
+local function state(a1)
+    -- Line: 47
+    -- upvalues: Div (val), researched (val), C (val), WarData (val)
+    -- types: a1: string
+    local v1 = Div.Items[a1]
+
+    if not researched(a1) then
+        return "LOCKED  ·  RESEARCH FIRST", C.Muted, false
+    end
+
+    if v1.Pass and not WarData.HasPass(v1.Pass) then
+        return v1.Pass .. " PASS", C.Muted, false
+    end
+
+    local v2 = 0
+
+    for i, j in WarData.Production() do
+        if j.Item == a1 then
+            v2 = v2 + 1
+        end
+    end
+
+    local v3 = (WarData.Hangar()[a1] or 0) + v2
+    local Max = v1.Max or Div.MaxPerItem
+
+    if Max <= v3 then
+        return "FULL", C.Amber, false
+    end
+
+    if Div.MaxLines <= #WarData.Production() then
+        return "ALL LINES BUSY", C.Amber, false
+    end
+
+    if WarData.Funds() < v1.Funds then
+        return "NOT ENOUGH FUNDS", C.Bad, false
+    end
+
+    return "READY", C.Good, true
+end
+
+function v2.Build(a1, a2)
+    -- Line: 58
+    -- upvalues: UI (val), C (val), u69 (val), state (val), DivisionRequest (val), Units (val), RunService (val)
+    -- upvalues: Div (val), researched (val), CampaignConfig (val), WarData (val), FinishNowButton (val), Confirm (val)
+    -- types: a1: userdata
+    local v1
+    local u10, v2 = UI.Window(
+        a1,
+        "FactoryWindow",
+        "FACTORY",
+        C.Line,
+        function() -- Line: 59; upvalues: a2 (val)
+            a2.close()
+        end
+    )
+    local u12 = 1
+    local u16 = u69[1][2][1]
+    local u17 = {}
+
+    for i, j in u69 do
+        v1 = UI.Button(v2, j[1], UDim2.fromOffset(170, 32), UDim2.fromOffset((i - 1) * 178, 0), C.Btn, 13)
+        v1.Name = "Cat" .. i
+        u17[i] = v1
+
+        v1.Activated:Connect(function() -- Line: 66; upvalues: u12 (ref), u16 (ref), i (val), u69 (upval), a2 (val)
+            local v1 = u69[i][2][1]
+            u12 = i
+            u16 = v1
+
+            a2.factoryRefresh(true)
+        end)
+    end
+
+    local u42 = UI.Scroll(v2, UDim2.new(0.55, 0, 1, -44), UDim2.fromOffset(0, 44))
+    u42:FindFirstChildOfClass("UIListLayout"):Destroy()
+
+    local UIGridLayout = Instance.new("UIGridLayout")
+    local v3 = UDim2.new(0.3333333333333333, -8, 0, 116)
+    local v4 = UDim2.fromOffset(6, 6)
+    local LayoutOrder = Enum.SortOrder.LayoutOrder
+    UIGridLayout.CellSize = v3
+    UIGridLayout.CellPadding = v4
+    UIGridLayout.SortOrder = LayoutOrder
+    UIGridLayout.Parent = u42
+    local v5 = UI.Frame(v2, "Detail", UDim2.new(0.43, 0, 1, -44), UDim2.new(0.57, 0, 0, 44), C.Panel)
+
+    UI.Corner(v5, 6)
+    UI.Glass(v5)
+
+    local ViewportFrame = Instance.new("ViewportFrame")
+    local v6 = UDim2.new(1, -20, 0, 170)
+    v1 = UDim2.fromOffset(10, 10)
+    ViewportFrame.Name = "Preview"
+    ViewportFrame.Size = v6
+    ViewportFrame.Position = v1
+    v4 = Color3.fromRGB(10, 12, 14)
+    v1 = Color3.fromRGB(150, 155, 160)
+    local v7 = Color3.fromRGB(255, 250, 240)
+    ViewportFrame.BackgroundColor3 = v4
+    ViewportFrame.BackgroundTransparency = 0
+    ViewportFrame.Ambient = v1
+    ViewportFrame.LightColor = v7
+    ViewportFrame.Parent = v5
+
+    UI.Corner(ViewportFrame, 4)
+
+    local Camera = Instance.new("Camera")
+    Camera.FieldOfView = 40
+    Camera.Parent = ViewportFrame
+    ViewportFrame.CurrentCamera = Camera
+    local u150 = UI.Label(v5, "", UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 188), 18, C.Text, nil, Enum.Font.GothamBlack)
+    local u170 = UI.Label(v5, "", UDim2.new(1, -20, 0, 34), UDim2.fromOffset(10, 212), 13, C.Muted, nil, Enum.Font.Gotham)
+    local u190 = UI.Label(v5, "", UDim2.new(1, -20, 0, 16), UDim2.fromOffset(10, 256), 12, C.Good, nil, Enum.Font.GothamBold)
+    local u208 = UI.Button(v5, "BUILD", UDim2.new(1, -20, 0, 40), UDim2.fromOffset(10, 278), C.BtnHot, 15)
+    u208.Name = "BuildButton"
+    u208.Font = Enum.Font.GothamBlack
+    local u230 = UI.Label(v5, "", UDim2.new(1, -20, 0, 16), UDim2.fromOffset(10, 334), 12, C.Line, nil, Enum.Font.Code)
+    local u248 = UI.Frame(v5, "Lines", UDim2.new(1, -20, 1, -358), UDim2.fromOffset(10, 354), C.BG, 1)
+    v5 = Instance.new("UIListLayout")
+    v5.Padding = UDim.new(0, 5)
+    v5.Parent = u248
+
+    u208.Activated:Connect(function()
+        -- Line: 98
+        -- upvalues: state (upval), u16 (ref), DivisionRequest (upval), a2 (val)
+        local v1
+        _, _, v1 = state(u16)
+
+        if v1 then
+            DivisionRequest:FireServer("Build", u16)
+            return
+        end
+
+        a2.toast((state(u16)))
+    end)
+
+    local u264 = nil
+    local u265 = nil
+    local u266 = 0
+    local u267 = 30
+    local u268 = 0
+
+    local function preview()
+        -- Line: 106
+        -- upvalues: u265 (ref), u16 (ref), u264 (ref), Units (upval), u267 (ref), u268 (ref), ViewportFrame (val)
+        local BoundingBox_2
+
+        if u265 == u16 then
+            return
+        end
+
+        u265 = u16
+
+        if u264 then
+            u264:Destroy()
+        end
+
+        u264 = Units.Vehicle(u16)
+
+        if not u264 then
+            return
+        end
+
+        Units.Place(u264, CFrame.identity)
+
+        _, BoundingBox_2 = u264:GetBoundingBox()
+        local v1 = math.max(BoundingBox_2.X, BoundingBox_2.Z, BoundingBox_2.Y) * 1.25
+            + 6
+        local v2 = BoundingBox_2.Y * 0.45
+        u267 = v1
+        u268 = v2
+        u264.Parent = ViewportFrame
+    end
+
+    RunService.RenderStepped:Connect(function(a1)
+        -- Line: 117
+        -- upvalues: u10 (val), u264 (ref), u266 (ref), Camera (val), u267 (ref), u268 (ref)
+        if u10.Visible and u264 then
+            u266 = u266 + a1 * 0.35
+            Camera.CFrame = CFrame.lookAt(Vector3.new((math.sin(u266)) * u267, u268 + u267 * 0.35, (math.cos(u266)) * u267), (Vector3.new(0, u268, 0)))
+        end
+    end)
+
+    local u277 = {}
+    local u297 = UI.Label(v2, "Nothing researched here yet - research units at the RESEARCH bench.", UDim2.new(0.55, 0, 0, 40), UDim2.fromOffset(0, 70), 14, C.Muted, Enum.TextXAlignment.Center, Enum.Font.GothamMedium)
+    local u298 = ""
+
+    local function keyOf() -- Line: 126; upvalues: u69 (upval), u12 (ref), Div (upval), researched (upval)
+        local v1 = {}
+
+        for i, j in u69[u12][2] do
+            if Div.Items[j] and not Div.Items[j].NoFactory and researched(j) then
+                table.insert(v1, j)
+            end
+        end
+
+        return table.concat(v1, ",")
+    end
+
+    local function still(a1, a2) -- Line: 131; upvalues: UI (upval), Units (upval); types: a1: userdata, a2: string
+        local BoundingBox_2
+        local ViewportFrame = Instance.new("ViewportFrame")
+        local v1 = UDim2.new(1, -8, 0, 70)
+        local v2 = UDim2.fromOffset(4, 4)
+        local v3 = Color3.fromRGB(12, 14, 16)
+        ViewportFrame.Size = v1
+        ViewportFrame.Position = v2
+        ViewportFrame.BackgroundColor3 = v3
+        v1 = Color3.fromRGB(150, 155, 160)
+        v2 = Color3.fromRGB(255, 250, 240)
+        ViewportFrame.Ambient = v1
+        ViewportFrame.LightColor = v2
+        ViewportFrame.Parent = a1
+
+        UI.Corner(ViewportFrame, 4)
+
+        v1 = Units.Vehicle(a2)
+
+        if not v1 then
+            return ViewportFrame
+        end
+
+        Units.Place(v1, CFrame.identity)
+
+        _, BoundingBox_2 = v1:GetBoundingBox()
+        local v4 = math.max(BoundingBox_2.X, BoundingBox_2.Y, BoundingBox_2.Z) * 0.95
+            + 2
+        local v5 = BoundingBox_2.Y * 0.45
+        v1.Parent = ViewportFrame
+        v3 = Instance.new("Camera")
+        local v6 = CFrame.lookAt(Vector3.new(v4 * 0.75, v5 + v4 * 0.42, -v4 * 0.85), (Vector3.new(0, v5, 0)))
+        v3.FieldOfView = 38
+        v3.CFrame = v6
+        v3.Parent = ViewportFrame
+        ViewportFrame.CurrentCamera = v3
+
+        return ViewportFrame
+    end
+
+    local function rebuildList()
+        -- Line: 147
+        -- upvalues: u42 (val), u277 (val), u69 (upval), u12 (ref), Div (upval), researched (upval), UI (upval)
+        -- upvalues: C (upval), still (val), CampaignConfig (upval), WarData (upval), u16 (ref), a2 (val), u298 (ref)
+        -- upvalues: keyOf (val), u297 (val)
+        local AtEnd, Label, v1, v2, v3, v4, v5, v6, v7
+
+        for i, j in u42:GetChildren() do
+            if j:IsA("GuiObject") then
+                j:Destroy()
+            end
+        end
+
+        table.clear(u277)
+
+        local v8 = u69[u12][2]
+        local v9 = nil
+        local v10 = nil
+
+        for k, n in v8, v9, v10 do
+            v3 = Div.Items[n]
+
+            if v3 and not v3.NoFactory and researched(n) then
+                v4 = UI.Button(u42, "", UDim2.new(), UDim2.new(), C.Card, 13)
+                v4.Name = "Item_" .. n
+                v4.LayoutOrder = k
+                v4.BackgroundTransparency = 0
+                v5 = UI.Stroke(v4, C.Line, 1, 0.75)
+                v6 = still(v4, n)
+                Label = UI.Label
+                v2 = CampaignConfig.Contingent.Items[n]
+                v7 = Label(v4, if not v2 then Div.Items[n].Short or n else v2.Name, UDim2.new(1, -12, 0, 16), UDim2.fromOffset(7, 79), 13, C.Text, nil, Enum.Font.GothamBold)
+                AtEnd = Enum.TextTruncate.AtEnd
+                v7.TextWrapped = false
+                v7.TextTruncate = AtEnd
+
+                UI.Label(v4, ("$%s  ·  %s"):format(WarData.Money(v3.Funds), (WarData.BuildText(n))), UDim2.new(1, -12, 0, 14), UDim2.fromOffset(7, 97), 12, C.Amber, nil, Enum.Font.GothamMedium)
+
+                v3 = UI.Label(v6, "", UDim2.fromOffset(40, 14), UDim2.fromOffset(6, 4), 11, C.Text, nil, Enum.Font.GothamBold)
+                v1 = UI.Label(v6, "", UDim2.new(1, -10, 0, 14), UDim2.fromOffset(4, 4), 10, C.Muted, Enum.TextXAlignment.Right, Enum.Font.GothamBold)
+
+                v4.Activated:Connect(function() -- Line: 162; upvalues: u16 (upval), n (val), a2 (upval)
+                    u16 = n
+                    a2.factoryRefresh(false)
+                end)
+
+                u277[n] = {
+                    frame = v4,
+                    have = v3,
+                    chip = v1,
+                    view = v6,
+                    name = v7,
+                    stroke = v5,
+                }
+            end
+        end
+
+        u298 = keyOf()
+        v8 = string.match(u298, "^[^,]+")
+
+        if not u277[u16] and v8 then
+            u16 = v8
+        end
+
+        u297.Visible = v8 == nil
+    end
+
+    local function drawLines()
+        -- Line: 171
+        -- upvalues: u248 (val), WarData (upval), u230 (val), Div (upval), UI (upval), C (upval), CampaignConfig (upval)
+        -- upvalues: FinishNowButton (upval), Confirm (upval), DivisionRequest (upval)
+        local Bad, Item, Label_2, v1, v2, v3, v4, v5
+
+        for i, j in u248:GetChildren() do
+            if j:IsA("GuiObject") then
+                j:Destroy()
+            end
+        end
+
+        local v6 = WarData.Production()
+        u230.Text = ("PRODUCTION LINES  %d / %d"):format(#v6, Div.MaxLines)
+        local v7 = #v6 + 1
+        local MaxLines_2 = Div.MaxLines
+
+        for k = v7, MaxLines_2 do
+            v2 = UI.Frame(u248, "Idle", UDim2.new(1, 0, 0, 32), UDim2.new(), C.Card, 0.6)
+            UI.Corner(v2, 4)
+            UI.Label(v2, "IDLE", UDim2.new(1, -16, 0, 16), UDim2.fromOffset(8, 8), 11, C.Grey, nil, Enum.Font.GothamBold)
+        end
+
+        local v8 = nil
+        v7 = nil
+
+        for n, m in v6, v8, v7 do
+            local u92 = Div.Items[m.Item]
+
+            if u92 then
+                v3 = UI.Frame(u248, "Line", UDim2.new(1, 0, 0, 32), UDim2.new(), C.Card, 0)
+                UI.Corner(v3, 4)
+
+                Label_2 = UI.Label
+                Item = m.Item
+                v1 = CampaignConfig.Contingent.Items[Item]
+                v4 = Label_2(v3, if not v1 then Div.Items[Item].Short or Item else v1.Name, UDim2.new(1, -(FinishNowButton.WIDTH + 204), 0, 16), UDim2.fromOffset(8, 3), 12, C.Text, nil, Enum.Font.GothamBold)
+                v4.TextTruncate = Enum.TextTruncate.AtEnd
+
+                UI.Label(v3, WarData.LineText(m), UDim2.fromOffset(120, 16), UDim2.new(1, -(FinishNowButton.WIDTH + 196), 0, 3), 12, C.Amber, Enum.TextXAlignment.Right, Enum.Font.Code)
+                FinishNowButton.Set(FinishNowButton.Make(v3), m)
+
+                v4 = tonumber(m.Ops) or 0
+
+                if v4 > 0 then
+                    v4 = tonumber(m.DoneAt) or (1 / 0)
+
+                    if workspace:GetServerTimeNow() < v4 then
+                        v4 = UI.Button(v3, "CANCEL", UDim2.fromOffset(60, 22), UDim2.new(1, -(FinishNowButton.WIDTH + 70), 0.5, -11), C.Btn, 11)
+                        Bad = C.Bad
+                        v4.Name = "Cancel"
+                        v4.TextColor3 = Bad
+
+                        v4.MouseButton1Down:Connect(function()
+                            -- Line: 188
+                            -- upvalues: Confirm (upval), m (val), CampaignConfig (upval), Div (upval), WarData (upval)
+                            -- upvalues: u92 (val), DivisionRequest (upval)
+                            local Ask = Confirm.Ask
+                            local Item = m.Item
+                            local v1 = CampaignConfig.Contingent.Items[Item]
+
+                            Ask(
+                                ("CANCEL %s?  REFUND $%s"):format((if not v1 then Div.Items[Item].Short or Item else v1.Name):upper(), (WarData.Money(tonumber(m.Paid) or u92.Funds))),
+                                "CANCEL BUILD",
+                                function() -- Line: 188; upvalues: DivisionRequest (upval), m (upval)
+                                    DivisionRequest:FireServer("Cancel", m.Item, m.Start)
+                                end
+                            )
+                        end)
+                    end
+                end
+
+                _, v5 = UI.Bar(v3, "Bar", UDim2.new(1, -(FinishNowButton.WIDTH + 86), 0, 5), UDim2.new(0, 8, 1, -9), C.Amber)
+                v5.Size = UDim2.fromScale(WarData.Frac(m), 1)
+            end
+        end
+    end
+
+    function a2.factoryRefresh(a1)
+        -- Line: 194
+        -- upvalues: rebuildList (val), u17 (val), u12 (ref), C (upval), WarData (upval), u277 (val), state (upval)
+        -- upvalues: Div (upval), u16 (ref), CampaignConfig (upval), u150 (val), u170 (val), u190 (val), u208 (val)
+        -- upvalues: preview (val), drawLines (val)
+        -- types: a1: boolean?
+        local Amber, Card, Card_2, Muted, Text_2, frame, name, stroke, stroke_2, v1, v2, v3, view
+
+        if a1 then
+            rebuildList()
+        end
+
+        local v4 = nil
+        local v5 = nil
+
+        for i, j in u17, v4, v5 do
+            Card_2 = if i ~= u12 then C.Btn else C.Card
+            j.BackgroundColor3 = Card_2
+            Text_2 = if i ~= u12 then C.Muted else C.Text
+            j.TextColor3 = Text_2
+        end
+
+        local v6 = WarData.Hangar()
+        v5 = nil
+        local v7 = nil
+
+        for k, n in u277, v5, v7 do
+            v2 = state(k)
+            v3 = true
+
+            if v2:sub(1, 6) ~= "LOCKED" then
+                v3 = v2:find("PASS") ~= nil
+            end
+
+            n.have.Text = ("%d/%d"):format(v6[k] or 0, Div.Items[k].Max or Div.MaxPerItem)
+            n.chip.Text = if not v3 then "" else if not v2:find("PASS") then "LOCKED" else "PASS"
+            view = n.view
+            name = n.name
+            Muted = if not v3 then C.Text else C.Muted
+            view.ImageTransparency = if not v3 then 0 else 0.7
+            name.TextColor3 = Muted
+            frame = n.frame
+            Card = if k ~= u16 then C.Card else Color3.fromRGB(52, 44, 30)
+            frame.BackgroundColor3 = Card
+            stroke = n.stroke
+            stroke_2 = n.stroke
+            Amber = if k ~= u16 then C.Line else C.Amber
+            v1 = if k ~= u16 then 0.75 else 0.1
+            stroke.Color = Amber
+            stroke_2.Transparency = v1
+        end
+
+        v6 = Div.Items[u16]
+        v4 = CampaignConfig.Contingent.Items[u16]
+        local v8 = u16
+        local v9 = CampaignConfig.Contingent.Items[v8]
+        u150.Text = if not v9 then Div.Items[v8].Short or v8 else v9.Name
+        u170.Text = if not v4 then "" else if not v4.Role then "" else v4.Role
+        v5, v7, v8 = state(u16)
+        u190.Text = v5
+        u190.TextColor3 = v7
+        u208.Text = ("BUILD  -  $%s"):format((WarData.Money(v6.Funds)))
+        local BtnHot = if not v8 then C.Locked else C.BtnHot
+        local Text = if not v8 then C.Muted else C.Text
+        u208.BackgroundColor3 = BtnHot
+        u208.TextColor3 = Text
+
+        preview()
+        drawLines()
+    end
+
+    local u306 = false
+
+    WarData.OnChange(function() -- Line: 233; upvalues: u10 (val), a2 (val), keyOf (val), u298 (ref)
+        if u10.Visible then
+            a2.factoryRefresh(keyOf() ~= u298)
+        end
+    end)
+
+    return {
+        window = u10,
+        Open = function() -- Line: 223; upvalues: UI (upval), u10 (val), a2 (val), u306 (ref), drawLines (val)
+            UI.Pop(u10)
+            a2.factoryRefresh(true)
+
+            if u306 then
+                return
+            end
+
+            u306 = true
+            task.spawn(function() -- Line: 228; upvalues: u10 (upval), drawLines (upval), u306 (upval)
+                while u10.Visible do
+                    task.wait(1)
+
+                    if u10.Visible then
+                        drawLines()
+                    end
+                end
+
+                u306 = false
+            end)
+        end,
+        Refresh = function() -- Line: 234; upvalues: a2 (val)
+            a2.factoryRefresh(false)
+        end,
+    }
+end
+
+return v2

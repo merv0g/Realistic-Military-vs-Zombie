@@ -1,0 +1,72 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.LandJets
+-- Decompile time: 1.17 ms
+
+local ParkedJets = require(script.Parent:WaitForChild("GameConfig")).Jets.ParkedJets
+local u10 = {Order = {"A10C", "F15E", "F16CJ"}}
+u10.Count = #u10.Order
+u10.Spec = {
+    A10C = {
+        Key = "A10",
+        Variant = "A10C",
+        Name = "A-10C THUNDERBOLT II",
+        Callsign = "HAWG 1",
+        Spoken = "Hawg One",
+        Gun = "30MM",
+        Menu = "GBU-12/CBU-97 %d  |  AGM-65 %d  |  APKWS %d  |  GAU-8 30MM %d  |  8 FLARES, TIC GUN RUNS",
+        Index = ParkedJets + 1,
+    },
+    F15E = {
+        Key = "F15E",
+        Variant = "F15E",
+        Name = "F-15E STRIKE EAGLE",
+        Callsign = "DUDE 1",
+        Spoken = "Dude One",
+        Gun = "20MM",
+        Menu = "GBU-31/GBU-39 %d  |  AGM-65 %d  |  -  %d  |  M61A1 20MM %d",
+        Index = ParkedJets + 2,
+    },
+    F16CJ = {
+        Key = "F16CJ",
+        Variant = "F16CJ",
+        Name = "F-16CJ WILD WEASEL",
+        Callsign = "WEASEL 1",
+        Spoken = "Weasel One",
+        Gun = "20MM",
+        Menu = "CBU-97 %d  |  HARM %d  |  -  %d  |  M61A1 20MM %d",
+        Index = ParkedJets + 3,
+    },
+}
+
+function u10.Is(a1) -- Line: 22; upvalues: u10 (val)
+    local v1 = false
+
+    if type(a1) == "string" then
+        v1 = u10.Spec[a1] ~= nil
+    end
+
+    return v1
+end
+
+function u10.ByIndex(a1) -- Line: 27; upvalues: u10 (val); types: a1: number
+    for i, j in u10.Spec do
+        if j.Index == a1 then
+            return i, j
+        end
+    end
+
+    return nil, nil
+end
+
+function u10.ByKey(a1) -- Line: 34; upvalues: u10 (val)
+    for i, j in u10.Spec do
+        if j.Key == a1 then
+            return i, j
+        end
+    end
+
+    return nil, nil
+end
+
+require(script.Parent:WaitForChild("U1Air")).Patch("LandJets", u10)
+
+return u10

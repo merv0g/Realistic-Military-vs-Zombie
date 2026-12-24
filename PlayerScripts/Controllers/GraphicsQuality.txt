@@ -1,0 +1,87 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GraphicsQuality
+-- Decompile time: 1.97 ms
+
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local u10 = {"Bloom", "SunRays", "DepthOfField"}
+local u14 = {}
+local u15 = true
+local u16 = nil
+
+local function capture() -- Line: 12; upvalues: u16 (ref), Lighting (val), u10 (val)
+    local Enabled, v1
+
+    if u16 then
+        return
+    end
+
+    local v2 = {Shadows = Lighting.GlobalShadows}
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in u10, v3, v4 do
+        v1 = Lighting:FindFirstChild(j)
+        Enabled = false
+
+        if v1 ~= nil then
+            Enabled = v1.Enabled
+        end
+
+        v2[j] = Enabled
+    end
+
+    u16 = v2
+end
+
+local u18 = false
+
+function u14.SetAuto() -- Line: 24; upvalues: u18 (ref), u14 (val)
+    if u18 then
+        u18 = false
+        u14.Set(true, true)
+    end
+end
+
+function u14.Set(a1, a2)
+    -- Line: 28
+    -- upvalues: u18 (ref), capture (val), u16 (ref), u15 (ref), Lighting (val), u10 (val), Players (val)
+    -- types: a1: boolean, a2: boolean?
+    local v1
+
+    if not a2 then
+        u18 = true
+    end
+
+    capture()
+
+    local v2 = u16
+    u15 = a1
+    Lighting.GlobalShadows = a1 and v2.Shadows
+    local v3 = nil
+    local v4 = nil
+    local v5 = a1
+
+    for i, j in u10, v3, v4 do
+        v1 = Lighting:FindFirstChild(j)
+
+        if v1 then
+            v1.Enabled = v5 and v2[j]
+        end
+    end
+
+    Players.LocalPlayer:SetAttribute("GraphicsQuality", if not v5 then "LOW" else "HIGH")
+end
+
+function u14.IsHigh() -- Line: 41; upvalues: u15 (ref)
+    return u15
+end
+
+function u14.IsManual() -- Line: 45; upvalues: u18 (ref)
+    return u18
+end
+
+task.defer(function() -- Line: 49; upvalues: u14 (val)
+    require(script.Parent:WaitForChild("GFXAdaptive")).Init(u14)
+end)
+
+return u14

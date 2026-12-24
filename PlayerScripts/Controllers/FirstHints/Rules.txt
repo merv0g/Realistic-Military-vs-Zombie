@@ -1,0 +1,216 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.FirstHints.Rules
+-- Decompile time: 4.03 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Keybinds = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("Keybinds"))
+local u15 = {}
+
+function u15.Keys(a1) -- Line: 12; upvalues: Keybinds (val); types: a1: string
+    local u1 = {LMB = "Left-click", RMB = "Right-click"}
+    u1.V = "[" .. (Keybinds.Label("Possess")) .. "]"
+    u1.K = "[" .. (Keybinds.Label("AirSupport")) .. "]"
+    u1.SHIFT = "[" .. (Keybinds.Label("Modifier")) .. "]"
+
+    return (a1:gsub(
+        "{(%u+)}",
+        function(a1) -- Line: 18; upvalues: u1 (val); types: a1: string
+            return u1[a1] or a1
+        end
+    ))
+end
+
+local function v1(a1) -- Line: 21
+    return a1.deployed and a1.rts
+end
+
+local u18 = {}
+
+function u18.select(a1) -- Line: 24
+    local deployed = a1.deployed and a1.rts
+
+    if deployed then
+        deployed = false
+
+        if 0 < a1.units then
+            deployed = false
+
+            if a1.sel == 0 then
+                deployed = 6 < a1.deployedFor
+            end
+        end
+    end
+
+    return deployed
+end
+
+function u18.order(a1) -- Line: 25
+    return a1.deployed and a1.rts and 0 < a1.sel
+end
+
+function u18.possess(a1, a2) -- Line: 26
+    local deployed = a1.deployed and a1.rts
+
+    if deployed then
+        deployed = false
+
+        if 0 < a1.sel then
+            deployed = a2.order == true
+        end
+    end
+
+    return deployed
+end
+
+function u18.sweep(a1) -- Line: 27
+    local deployed = a1.deployed and a1.rts
+
+    if deployed then
+        deployed = a1.sweepBar
+
+        if deployed then
+            deployed = false
+
+            if a1.target ~= nil then
+                deployed = a1.target.status == "Infested"
+            end
+        end
+    end
+
+    return deployed
+end
+
+function u18.airwing(a1) -- Line: 28
+    return a1.deployed and a1.rts and a1.airWing
+end
+
+function u18.callin(a1) -- Line: 29
+    return a1.deployed and a1.rts and a1.callIn
+end
+
+function u18.artillery(a1) -- Line: 30
+    return a1.deployed and a1.rts and 0 < a1.guns
+end
+
+function u18.hub(a1) -- Line: 31
+    return a1.hub
+end
+
+function u18.armament(a1, a2) -- Line: 32
+    local hub = a1.hub
+
+    if hub then
+        hub = false
+
+        if a2.hub == true then
+            hub = a1.jets == true
+        end
+    end
+
+    return hub
+end
+
+function u18.research(a1, a2) -- Line: 33
+    local hub = a1.hub
+
+    if hub then
+        hub = false
+
+        if a2.hub == true then
+            hub = true
+
+            if a1.research == nil then
+                hub = 0 < a1.samples
+            end
+        end
+    end
+
+    return hub
+end
+
+function u18.production(a1, a2) -- Line: 34
+    return a1.hub and a2.hub == true
+end
+
+function u18.cmdview(a1) -- Line: 36
+    return a1.skipped and a1.deployed and a1.rts and 3 < a1.deployedFor
+end
+
+function u18.sd(a1) -- Line: 37
+    return a1.skipped and a1.deployed and a1.rts and a1.sd
+end
+
+function u18.strike(a1) -- Line: 38
+    return a1.skipped and a1.deployed and a1.strike
+end
+
+function u18.hunt(a1, a2) -- Line: 39
+    return a1.skipped
+        and a1.deployed and a1.rts and a1.airWing and a2.airwing == true
+end
+
+u15.HubOnly = {armament = true, hub = true, research = true, production = true}
+
+function u15.Fits(a1, a2, a3) -- Line: 44; upvalues: u18 (val); types: a1: string, a3: table
+    local v1 = u18[a1]
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = v1(a2, a3)
+    end
+
+    return v2
+end
+
+function u15.Next(a1) -- Line: 49; upvalues: u15 (val)
+    if a1.hub then
+        local research = a1.research
+
+        if research then
+            return ("Walk to RESEARCH (E): your %d samples can unlock the %s."):format(a1.samples, research.name)
+        end
+
+        return "Walk to DEPLOY (E), pick an operation on the map and launch it."
+    end
+
+    if not a1.deployed then
+        return nil
+    end
+
+    if not a1.rts then
+        return u15.Keys("{V} takes you back to the command view.")
+    end
+
+    if a1.retreat then
+        return "Retreat: get your units into the green zone, then press [DEPART]."
+    end
+
+    if a1.defense then
+        return "Hold the line: keep the horde away from your HQ until the last wave."
+    end
+
+    if a1.convoy then
+        return "Escort the convoy: keep your troops and guns next to the trucks."
+    end
+
+    if a1.units == 0 then
+        return nil
+    end
+
+    local target = a1.target
+
+    if not target then
+        return nil
+    end
+
+    if a1.sel == 0 then
+        return u15.Keys(("Select your troops ({LMB} or drag a box), then move on %s."):format(target.name))
+    end
+
+    if target.status ~= "Infested" then
+        return u15.Keys(("{RMB} into %s to scout it and lift the fog."):format(target.name))
+    end
+
+    return u15.Keys(("Clear %s: %d zombies left. {RMB} to move in, or AREA SWEEP."):format(target.name, target.left))
+end
+
+return u15

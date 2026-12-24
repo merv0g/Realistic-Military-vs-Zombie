@@ -1,0 +1,19 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.U6Config
+-- Decompile time: 0.24 ms
+
+return {
+    Drowned = {
+        First = 25,
+        Every = 40,
+        Pack = 6,
+        MaxAlive = 30,
+        HP = 1.2,
+        Speed = 0.85,
+        BeachX = -822,
+        Spread = 10,
+        Keys = {"Walker", "Walker", "Runner"},
+        Lanes = {0, 26, -26},
+        Inland = {6, 14},
+    },
+    Supercarrier = {RespawnMult = 0.6},
+}

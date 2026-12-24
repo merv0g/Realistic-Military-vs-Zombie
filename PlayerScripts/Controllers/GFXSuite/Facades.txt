@@ -1,0 +1,139 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXSuite.Facades
+-- Decompile time: 2.99 ms
+
+local v1 = {}
+local u1 = nil
+local u2 = {
+    [Enum.Material.Concrete] = "GFX8_FacadeConcrete3",
+    [Enum.Material.Brick] = "GFX8_FacadeBrick1",
+    [Enum.Material.Metal] = "GFX8_FacadeGlass3",
+}
+local u9 = {}
+local u10 = false
+
+local function pick(a1) -- Line: 21; upvalues: u2 (val); types: a1: userdata
+    local Name = a1.Name
+
+    if Name ~= "Building" and Name ~= "Crown" then
+        if a1.Material == Enum.Material.Fabric then
+            if Name:sub(1, 7) == "Sandbag" and Name ~= "SandbagCollider" then
+                return "GFX8_Sandbag1"
+            end
+
+            if Name == "HESCO" then
+                return "GFX8_Hesco2"
+            end
+        end
+
+        return nil
+    end
+
+    return u2[a1.Material]
+end
+
+local function try(a1) -- Line: 31; upvalues: u9 (val), u2 (val), u10 (ref); types: a1: userdata
+    if a1:IsA("BasePart") and not u9[a1] then
+        local Name = a1.Name
+        local v1 = if Name == "Building" then
+            u2[a1.Material]
+        else
+            if Name ~= "Crown" then
+                if a1.Material ~= Enum.Material.Fabric then
+                    nil
+                else
+                    if Name:sub(1, 7) ~= "Sandbag" then
+                        if Name ~= "HESCO" then nil else "GFX8_Hesco2"
+                    else
+                        if Name == "SandbagCollider" then
+                            if Name ~= "HESCO" then nil else "GFX8_Hesco2"
+                        else
+                            "GFX8_Sandbag1"
+            else
+                u2[a1.Material]
+
+        if v1 and a1.MaterialVariant == "" then
+            u9[a1] = v1
+            a1:SetAttribute("GFX8", true)
+
+            if not u10 then
+                a1.MaterialVariant = v1
+            end
+        end
+    end
+end
+
+local function apply(a1) -- Line: 40; upvalues: u10 (ref), u9 (val); types: a1: boolean
+    u10 = not a1
+    local v1 = nil
+    local v2 = nil
+    local v3 = a1
+
+    for i, j in u9, v1, v2 do
+        if not i.Parent then
+            u9[i] = nil
+        elseif not v3 then
+            if not v3 and i.MaterialVariant == j then
+                i.MaterialVariant = ""
+            end
+        elseif i.MaterialVariant == "" then
+            i.MaterialVariant = j
+        elseif not v3 and i.MaterialVariant == j then
+            i.MaterialVariant = ""
+        end
+    end
+end
+
+local function watch(a1) -- Line: 53; upvalues: try (val), u9 (val); types: a1: userdata
+    for i, j in a1:GetDescendants() do
+        try(j)
+    end
+
+    a1.DescendantAdded:Connect(try)
+
+    a1.DescendantRemoving:Connect(function(a1) -- Line: 56; upvalues: u9 (upval); types: a1: userdata
+        if a1:IsA("BasePart") then
+            u9[a1] = nil
+        end
+    end)
+end
+
+function v1.Count() -- Line: 61; upvalues: u9 (val)
+    local v1 = 0
+
+    for i in u9 do
+        v1 = v1 + 1
+    end
+
+    return v1
+end
+
+function v1.Init(a1) -- Line: 67; upvalues: u1 (ref), u10 (ref), watch (val), apply (val)
+    u1 = a1
+    u10 = u1.Off()
+
+    for i, j in {"Map", "CommandBaseLobby"} do
+        task.spawn(function() -- Line: 71; upvalues: j (val), watch (upval)
+            local v1 = workspace:WaitForChild(j, 30)
+
+            if v1 then
+                watch(v1)
+            end
+        end)
+    end
+
+    task.spawn(function() -- Line: 76; upvalues: u1 (upval), u10 (upval), apply (upval)
+        local v1
+
+        while true do
+            task.wait(2)
+
+            v1 = u1.Off()
+
+            if v1 ~= u10 then
+                apply(not v1)
+            end
+        end
+    end)
+end
+
+return v1

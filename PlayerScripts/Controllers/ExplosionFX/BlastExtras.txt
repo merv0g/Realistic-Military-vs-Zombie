@@ -1,0 +1,252 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ExplosionFX.BlastExtras
+-- Decompile time: 6.32 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+
+game:GetService("TweenService")
+
+local GroundMark = require(script.Parent.Parent:WaitForChild("GroundMark"))
+local u39 = {}
+
+CFrame.Angles(0, 0, 1.5707963267948966)
+
+local v1 = {}
+local u46 = 0
+RaycastParams.new().FilterType = Enum.RaycastFilterType.Exclude
+
+local function low() -- Line: 29; upvalues: Players (val)
+    return Players.LocalPlayer:GetAttribute("GraphicsQuality") == "LOW"
+end
+
+local function holder(a1, a2, a3)
+    -- Line: 33
+    -- upvalues: GamePause (val)
+    -- types: a1: userdata, a2: vector, a3: number
+    local Part = Instance.new("Part")
+    local v1 = CFrame.new(a2)
+    Part.Size = Vector3.new(1, 1, 1)
+    Part.CFrame = v1
+    Part.Transparency = 1
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Parent = a1
+
+    GamePause.Delay(
+        a3,
+        function() -- Line: 38; upvalues: Part (val)
+            Part:Destroy()
+        end
+    )
+
+    return Part
+end
+
+function v1.Begin() -- Line: 43; upvalues: u46 (ref), GamePause (val), Players (val)
+    u46 = u46 + 1
+    GamePause.Delay(
+        4,
+        function() -- Line: 45; upvalues: u46 (upval)
+            u46 = u46 - 1
+        end
+    )
+
+    local v1 = false
+
+    if u46 <= 6 then
+        v1 = not (Players.LocalPlayer:GetAttribute("GraphicsQuality") == "LOW")
+    end
+
+    return v1
+end
+
+function v1.Sparks(a1, a2, a3, a4)
+    -- Line: 49
+    -- upvalues: holder (val)
+    -- types: a1: userdata, a2: vector, a3: number, a4: number
+    local v1 = holder(a1, a2 + Vector3.new(0, 1, 0), 2.6)
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+    ParticleEmitter.Color = ColorSequence.new(Color3.fromRGB(255, 244, 200), Color3.fromRGB(255, 120, 30))
+    ParticleEmitter.LightEmission = 1
+    ParticleEmitter.Brightness = 3
+    ParticleEmitter.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, (math.clamp(a3 * 0.045, 0.25, 1.1))),
+        NumberSequenceKeypoint.new(1, 0),
+    })
+    ParticleEmitter.Lifetime = NumberRange.new(0.7, 1.8)
+    ParticleEmitter.Speed = NumberRange.new(a3 * 1.6, a3 * 4.2)
+    ParticleEmitter.SpreadAngle = Vector2.new(75, 75)
+    ParticleEmitter.Acceleration = Vector3.new(0, -70, 0)
+    ParticleEmitter.Drag = 1.2
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.Parent = v1
+
+    ParticleEmitter:Emit(a4)
+end
+
+function v1.Dust(a1, a2, a3) -- Line: 66; upvalues: holder (val); types: a1: userdata, a2: vector, a3: number
+    local v1 = holder(a1, a2 + Vector3.new(0, 0.5, 0), 5)
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    ParticleEmitter.Color = ColorSequence.new(Color3.fromRGB(150, 136, 116), Color3.fromRGB(110, 102, 92))
+    ParticleEmitter.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, a3 * 0.25),
+        (NumberSequenceKeypoint.new(1, a3 * 0.9)),
+    })
+    ParticleEmitter.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.45),
+        NumberSequenceKeypoint.new(0.5, 0.7),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    ParticleEmitter.Lifetime = NumberRange.new(2.2, 3.8)
+    ParticleEmitter.Speed = NumberRange.new(a3 * 1.2, a3 * 2.4)
+    ParticleEmitter.SpreadAngle = Vector2.new(88, 88)
+    ParticleEmitter.Acceleration = Vector3.new(0, -a3 * 0.9, 0)
+    ParticleEmitter.Drag = 3
+    local v2 = NumberRange.new(0, 360)
+    local v3 = NumberRange.new(-25, 25)
+    ParticleEmitter.Rotation = v2
+    ParticleEmitter.RotSpeed = v3
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.Parent = v1
+
+    ParticleEmitter:Emit((math.clamp(math.floor(a3 * 0.7), 8, 22)))
+end
+
+function v1.Scorch(a1, a2, a3)
+    -- Line: 84
+    -- upvalues: GroundMark (val), u39 (val), GamePause (val)
+    -- types: a1: userdata, a2: vector, a3: number
+    local v1
+    local v2 = {a1}
+
+    for i, j in {"Units", "Aircraft", "AirSupport", "Drops", "AIDefense"} do
+        v1 = workspace:FindFirstChild(j)
+
+        if v1 then
+            table.insert(v2, v1)
+        end
+    end
+
+    local v3, v4, v5 = GroundMark.Fit(a2, a3 * 0.75, v2)
+
+    if not v3 then
+        return
+    end
+
+    local u48 = GroundMark.Mark(a1, v3, v4, v5, a3 >= 16)
+    table.insert(u39, u48)
+
+    if #u39 > 90 then
+        table.remove(u39, 1):Destroy()
+    end
+
+    GamePause.Delay(
+        255,
+        function() -- Line: 95; upvalues: u48 (val), GamePause (upval)
+            local Tween, v1
+
+            if not u48.Parent then
+                return
+            end
+
+            for i, j in u48:GetDescendants() do
+                if j:IsA("BasePart") then
+                    Tween = GamePause.Tween
+                    v1 = TweenInfo.new(45)
+
+                    Tween(
+                        j,
+                        v1,
+                        {Transparency = 1}
+                    ):Play()
+                end
+            end
+        end
+    )
+
+    GamePause.Delay(
+        300,
+        function() -- Line: 99; upvalues: u39 (upval), u48 (val)
+            local v1 = table.find(u39, u48)
+
+            if v1 then
+                table.remove(u39, v1)
+            end
+
+            u48:Destroy()
+        end
+    )
+end
+
+function v1.Afterglow(a1, a2, a3, a4)
+    -- Line: 106
+    -- upvalues: holder (val), GamePause (val)
+    -- types: a1: userdata, a2: vector, a3: number, a4: number
+    local u13 = holder(a1, a2 + Vector3.new(0, a3 * 0.25, 0), a4 + 0.2)
+    local PointLight = Instance.new("PointLight")
+    local v1 = Color3.fromRGB(255, 130, 50)
+    local v2 = math.min(a3 * 3, 60)
+    PointLight.Color = v1
+    PointLight.Range = v2
+    PointLight.Brightness = 3
+    PointLight.Shadows = false
+    PointLight.Parent = u13
+
+    task.spawn(function() -- Line: 111; upvalues: GamePause (upval), u13 (val), a4 (val), PointLight (val)
+        local v1
+        local v2 = GamePause.Now()
+
+        while u13.Parent do
+            if not (GamePause.Now() - v2 < a4) then
+                break
+            end
+
+            v1 = 1 - (GamePause.Now() - v2) / a4
+            PointLight.Brightness = (2 + math.random() * 2.5) * v1
+
+            GamePause.Wait(0.07)
+        end
+    end)
+end
+
+function v1.Flash(a1, a2)
+    -- Line: 121
+    -- upvalues: Players (val), Lighting (val), GamePause (val)
+    -- types: a1: number, a2: number
+    if not (a1 > 170) then
+        local v1 = Players.LocalPlayer:GetAttribute("GraphicsQuality") == "LOW"
+
+        if not v1 then
+            local BlastFlash = Lighting:FindFirstChild("BlastFlash")
+
+            if not BlastFlash then
+                BlastFlash = Instance.new("ColorCorrectionEffect")
+                BlastFlash.Name = "BlastFlash"
+                BlastFlash.Parent = Lighting
+            end
+
+            local v2 = BlastFlash
+            v1 = (1 - a1 / 170) * math.clamp(a2 / 30, 0.25, 1) * 0.28
+
+            if v2.Brightness < v1 then
+                local v3 = Color3.fromRGB(255, 236, 205)
+                v2.Brightness = v1
+                v2.TintColor = v3
+
+                GamePause.Tween(
+                    v2,
+                    TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                    {Brightness = 0, TintColor = Color3.new(1, 1, 1)}
+                ):Play()
+            end
+        end
+    end
+end
+
+return v1

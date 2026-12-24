@@ -1,0 +1,184 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HeatHUD
+-- Decompile time: 5.19 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local v1 = {}
+local u16 = {}
+u16.QUIET = Color3.fromRGB(120, 200, 255)
+u16.ELEVATED = Color3.fromRGB(255, 200, 70)
+u16.HIGH = Color3.fromRGB(255, 130, 40)
+u16.CRITICAL = Color3.fromRGB(255, 50, 50)
+
+function v1.Init() -- Line: 13; upvalues: ReplicatedStorage (val), Players (val), u16 (val), RunService (val)
+    local GameState = ReplicatedStorage:WaitForChild("GameState")
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "HeatHUD"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 40
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+    local Frame = Instance.new("Frame")
+    local v1 = UDim2.fromOffset(190, 34)
+    local v2 = UDim2.new(1, -16, 0, 66)
+    local v3 = Vector2.new(1, 0)
+    Frame.Size = v1
+    Frame.Position = v2
+    Frame.AnchorPoint = v3
+    Frame.BackgroundColor3 = (Color3.fromRGB(10, 18, 30))
+    Frame.BackgroundTransparency = 0.25
+    Frame.BorderSizePixel = 0
+    Frame.Visible = false
+    Frame.Parent = ScreenGui
+    local TextLabel = Instance.new("TextLabel")
+    v2 = UDim2.new(1, -8, 0, 16)
+    v3 = UDim2.fromOffset(4, 1)
+    TextLabel.Size = v2
+    TextLabel.Position = v3
+    TextLabel.BackgroundTransparency = 1
+    local GothamBold = Enum.Font.GothamBold
+    local Left = Enum.TextXAlignment.Left
+    local QUIET = u16.QUIET
+    TextLabel.Font = GothamBold
+    TextLabel.TextSize = 12
+    TextLabel.TextXAlignment = Left
+    TextLabel.TextColor3 = QUIET
+    TextLabel.Parent = Frame
+    local Frame_3 = Instance.new("Frame")
+    v3 = UDim2.new(1, -8, 0, 8)
+    local v4 = UDim2.fromOffset(4, 21)
+    local v5 = Color3.fromRGB(35, 45, 60)
+    Frame_3.Size = v3
+    Frame_3.Position = v4
+    Frame_3.BackgroundColor3 = v5
+    Frame_3.BorderSizePixel = 0
+    Frame_3.Parent = Frame
+    local Frame_2 = Instance.new("Frame")
+    v4 = UDim2.fromScale(0, 1)
+    local QUIET_2 = u16.QUIET
+    Frame_2.Size = v4
+    Frame_2.BackgroundColor3 = QUIET_2
+    Frame_2.BorderSizePixel = 0
+    Frame_2.Parent = Frame_3
+    local u94 = Instance.new("TextLabel")
+    v4 = UDim2.fromOffset(120, 44)
+    v5 = Vector2.new(0.5, 0.5)
+    u94.Size = v4
+    u94.AnchorPoint = v5
+    u94.BackgroundTransparency = 1
+    u94.Visible = false
+    local GothamBold_2 = Enum.Font.GothamBold
+    local v6 = Color3.fromRGB(255, 70, 60)
+    u94.Font = GothamBold_2
+    u94.TextSize = 14
+    u94.TextColor3 = v6
+    u94.TextStrokeTransparency = 0.3
+    u94.Parent = ScreenGui
+
+    local function refresh()
+        -- Line: 39
+        -- upvalues: GameState (val), Frame (val), TextLabel (val), Frame_2 (val), u16 (upval)
+        local Attribute = GameState:GetAttribute("Heat")
+        Frame.Visible = type(Attribute) == "number"
+
+        if type(Attribute) ~= "number" then
+            return
+        end
+
+        local v1 = GameState:GetAttribute("HeatStage") or "QUIET"
+        local v2 = ("NOISE: %s  %d%%"):format(v1, Attribute)
+        local QUIET = u16[v1] or u16.QUIET
+        local QUIET_2 = u16[v1] or u16.QUIET
+        TextLabel.Text = v2
+        TextLabel.TextColor3 = QUIET
+        Frame_2.BackgroundColor3 = QUIET_2
+        Frame_2.Size = UDim2.fromScale(math.clamp(Attribute / 100, 0, 1), 1)
+    end
+
+    for i, j in {"Heat", "HeatStage"} do
+        (GameState:GetAttributeChangedSignal(j)):Connect(refresh)
+    end
+
+    refresh()
+
+    RunService.RenderStepped:Connect(function() -- Line: 50; upvalues: GameState (val), u94 (val), ScreenGui (val)
+        local v1 = GameState:GetAttribute("MegaState")
+        local Attribute = GameState:GetAttribute("MegaPos")
+        local CurrentCamera = workspace.CurrentCamera
+
+        if v1 and typeof(Attribute) == "Vector3" and CurrentCamera then
+            local v2, v3 = CurrentCamera:WorldToViewportPoint(Attribute + Vector3.new(0, 20, 0))
+            local AbsoluteSize = ScreenGui.AbsoluteSize
+            local v4 = AbsoluteSize / 2
+            local v5 = Vector2.new(v2.X, v2.Y)
+
+            if v2.Z < 0 then
+                v5 = v4 - (v5 - v4)
+            end
+
+            local v6 = v5 - v4
+
+            if v6.Magnitude < 1 then
+                v6 = Vector2.new(0, -1)
+            end
+
+            local v7 = not v3
+
+            if not v7 then
+                v7 = true
+
+                if not (v2.Z < 0) then
+                    v7 = true
+
+                    if not (v5.X < 40) then
+                        v7 = true
+                        local X = v5.X
+
+                        if not (AbsoluteSize.X - 40 < X) then
+                            v7 = true
+
+                            if not (v5.Y < 60) then
+                                local Y = v5.Y
+                                v7 = AbsoluteSize.Y - 40 < Y
+                            end
+                        end
+                    end
+                end
+            end
+
+            if v7 then
+                v5 = v4
+                    + v6
+                        * math.min((AbsoluteSize.X / 2 - 60) / math.max(math.abs(v6.X), 0.001), (AbsoluteSize.Y / 2 - 70) / (math.max(math.abs(v6.Y), 0.001)))
+            end
+
+            u94.Position = UDim2.fromOffset(v5.X, v5.Y)
+            v5 = GameState:GetAttribute("MegaLeft")
+
+            if v7 then
+                local v8 = math.abs(v6.X)
+                v2 = if not (math.abs(v6.Y) < v8) then
+                    if not (0 < v6.Y) then "▲" else "▼"
+                else
+                    if not (0 < v6.X) then "◀" else "▶"
+            else
+                v2 = "▼"
+            end
+
+            u94.Text = v2
+                .. "\n" .. (if v1 ~= "warn" then "HORDE " .. tostring(v5 or "") else "HORDE INBOUND")
+            u94.TextTransparency = if v1 ~= "warn" then
+                0
+            else
+                if math.floor((os.clock()) * 3) % 2 ~= 0 then 0.6 else 0
+            u94.Visible = true
+
+            return
+        end
+
+        u94.Visible = false
+    end)
+end
+
+return v1

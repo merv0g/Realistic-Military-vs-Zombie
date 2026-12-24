@@ -1,0 +1,87 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.ReconRules
+-- Decompile time: 1.94 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u5 = {}
+
+function u5.DistrictAt(a1) -- Line: 13; types: a1: vector
+    local Attribute, Attribute_2, v1
+    local Map = workspace:FindFirstChild("Map")
+    local Districts = Map and Map:FindFirstChild("Districts")
+
+    if not Districts then
+        return nil, nil
+    end
+
+    for i, j in Districts:GetChildren() do
+        v1 = j:GetAttribute("BoundsMin")
+        Attribute = j:GetAttribute("BoundsMax")
+
+        if typeof(v1) == "Vector2"
+            and typeof(Attribute) == "Vector2"
+            and v1.X <= a1.X
+            and a1.X <= Attribute.X
+            and v1.Y <= a1.Z
+            and a1.Z <= Attribute.Y then
+            Attribute_2 = j:GetAttribute("DistrictId") or j.Name
+            return Attribute_2, j
+        end
+    end
+
+    return nil, nil
+end
+
+function u5.State(a1) -- Line: 30; upvalues: ReplicatedStorage (val); types: a1: string
+    local GameState = ReplicatedStorage:FindFirstChild("GameState")
+    local Districts = GameState and GameState:FindFirstChild("Districts")
+    local v1 = Districts and Districts:FindFirstChild(a1)
+
+    if not v1 then
+        return nil, nil
+    end
+
+    return (v1:GetAttribute("Status")), (v1:GetAttribute("DisplayName"))
+end
+
+function u5.Validate(a1) -- Line: 41; upvalues: u5 (val)
+    if typeof(a1) == "Vector3"
+        and a1.X == a1.X
+        and a1.Y == a1.Y
+        and a1.Z == a1.Z then
+        local v1 = math.abs(a1.X)
+
+        if not (v1 > 800) then
+            v1 = math.abs(a1.Z)
+
+            if not (v1 > 800) then
+                v1 = u5.DistrictAt(a1)
+
+                if not v1 then
+                    return false, "NO SECTOR HERE"
+                end
+
+                if u5.State(v1) == "Liberated" then
+                    return false, "SECTOR ALREADY LIBERATED"
+                end
+
+                return true, (Vector3.new(a1.X, math.clamp(a1.Y, 0, 200), a1.Z))
+            end
+        end
+
+        return false, "OUTSIDE THE CITY"
+    end
+
+    return false, "INVALID TARGET"
+end
+
+function u5.ScanLocked(a1) -- Line: 60; upvalues: u5 (val); types: a1: string
+    local v1 = false
+
+    if u5.State(a1) == "Fogged" then
+        v1 = not require(script.Parent:WaitForChild("FogLiftRules")).IsCandidate(a1, nil)
+    end
+
+    return v1
+end
+
+return u5

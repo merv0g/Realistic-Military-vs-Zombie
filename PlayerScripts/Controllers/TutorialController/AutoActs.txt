@@ -1,0 +1,472 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialController.AutoActs
+-- Decompile time: 11.46 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Parent = script.Parent.Parent
+local GameConfig = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig"))
+local TutorialGate = require(ReplicatedStorage.Modules:WaitForChild("TutorialGate"))
+local v1 = Parent:WaitForChild("HUDController")
+local RadioBanner = require(v1:WaitForChild("RadioBanner"))
+local AirWingPanel = require(v1:WaitForChild("AirWingPanel"))
+local u53 = require(Parent:WaitForChild("TutorialPointer"))
+local LocalPlayer = Players.LocalPlayer
+local Tomahawk = GameConfig.Tutorial.Tomahawk
+local v2 = {}
+local u58 = false
+
+local function find(a1) -- Line: 30; upvalues: LocalPlayer (val); types: a1: string
+    local v1 = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild(a1, true)
+
+    if v1 and v1:IsA("GuiObject") then
+        return v1
+    end
+
+    return nil
+end
+
+local function shown(a1) -- Line: 35; types: a1: userdata?
+    if not a1 then
+        return false
+    end
+
+    local Parent = a1
+
+    while Parent do
+        if not Parent:IsA("GuiObject") then
+            break
+        end
+
+        if not Parent.Visible then
+            return false
+        end
+
+        Parent = Parent.Parent
+    end
+
+    return not (Parent and Parent:IsA("ScreenGui") and not Parent.Enabled)
+end
+
+local function viper(a1) -- Line: 45; upvalues: LocalPlayer (val); types: a1: table
+    local ViperSelect = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("ViperSelect", true)
+    local v1 = if not ViperSelect then
+        nil
+    else
+        if not ViperSelect:IsA("GuiObject") then nil else ViperSelect
+    local Parent = v1 and v1.Parent
+
+    if not Parent then
+        return nil
+    end
+
+    for i, j in Parent:GetDescendants() do
+        if j:IsA("TextButton") and a1[j.Text] then
+            return j
+        end
+    end
+
+    return nil
+end
+
+local u62 = {}
+
+function u62.SD() -- Line: 56; upvalues: LocalPlayer (val)
+    local SearchDestroy = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("SearchDestroy", true)
+
+    if SearchDestroy and SearchDestroy:IsA("GuiObject") then
+        return SearchDestroy
+    end
+
+    return nil
+end
+
+function u62.HUNT() -- Line: 57; upvalues: AirWingPanel (val)
+    return AirWingPanel.Button("FreeHunt")
+end
+
+function u62.JET() -- Line: 58; upvalues: LocalPlayer (val)
+    local AirWingPanel = (LocalPlayer:WaitForChild("PlayerGui")):FindFirstChild("AirWingPanel", true)
+    local v1 = if not AirWingPanel then
+        nil
+    else
+        if not AirWingPanel:IsA("GuiObject") then nil else AirWingPanel
+    local v2 = v1 and v1:FindFirstChild("JET-1")
+
+    if v2 and v2:IsA("GuiObject") then
+        return v2
+    end
+
+    return nil
+end
+
+function u62.LAUNCH() -- Line: 59; upvalues: viper (val)
+    return (viper({LAUNCH = true, ["TAKING OFF..."] = true, ["SWEEP PERIMETER"] = true, ["STOP SWEEP"] = true}))
+end
+
+function u62.AUTO() -- Line: 60; upvalues: viper (val)
+    return (viper({["AUTO: OFF"] = true, ["AUTO: ON"] = true}))
+end
+
+local u68 = {}
+local v3 = {tag = "TA4", ptr = {"LAUNCH"}, max = Tomahawk.AutoHeliArrow or 4}
+u68[1] = {tag = "TA1"}
+u68[2] = {tag = "TA2", ptr = {"SD"}}
+u68[3] = {tag = "TA3", ptr = {"HUNT", "JET", "SD"}}
+u68[4] = v3
+u68[5] = {tag = "TA5", ptr = {"AUTO"}}
+u68[6] = {tag = "TA6"}
+
+local function ok() -- Line: 67; upvalues: u58 (ref), LocalPlayer (val), TutorialGate (val)
+    local v1 = u58
+
+    if v1 then
+        v1 = false
+
+        if LocalPlayer.Parent ~= nil then
+            v1 = TutorialGate.Active(LocalPlayer)
+
+            if v1 then
+                v1 = false
+
+                if LocalPlayer:GetAttribute("TutorialStage") == "Financial" then
+                    v1 = LocalPlayer:GetAttribute("TutorialHintsOff") ~= true
+                end
+            end
+        end
+    end
+
+    return v1
+end
+
+local function clearAir() -- Line: 71; upvalues: u58 (ref), LocalPlayer (val), TutorialGate (val), RadioBanner (val)
+    local v1
+    local v2 = os.clock()
+
+    while true do
+        v1 = u58
+
+        if v1 then
+            v1 = false
+
+            if LocalPlayer.Parent ~= nil then
+                v1 = TutorialGate.Active(LocalPlayer)
+
+                if v1 then
+                    v1 = false
+
+                    if LocalPlayer:GetAttribute("TutorialStage") == "Financial" then
+                        v1 = LocalPlayer:GetAttribute("TutorialHintsOff") ~= true
+                    end
+                end
+            end
+        end
+
+        if not v1 or not RadioBanner.ChannelBusy() or not (os.clock() - v2 < 25) then
+            break
+        end
+
+        task.wait(0.25)
+    end
+end
+
+local function step(a1, a2, a3)
+    -- Line: 76
+    -- upvalues: clearAir (val), u58 (ref), LocalPlayer (val), TutorialGate (val), RadioBanner (val), shown (val)
+    -- upvalues: u62 (val), u53 (val)
+    -- types: a2: number, a3: boolean
+    local v1, v2, v3, v4, v5, v6, v7, v8, v9, v10
+    clearAir()
+
+    local v11 = u58
+
+    if v11 then
+        v11 = false
+
+        if LocalPlayer.Parent ~= nil then
+            v11 = TutorialGate.Active(LocalPlayer)
+
+            if v11 then
+                v11 = false
+
+                if LocalPlayer:GetAttribute("TutorialStage") == "Financial" then
+                    v11 = LocalPlayer:GetAttribute("TutorialHintsOff") ~= true
+                end
+            end
+        end
+    end
+
+    if not v11 then
+        return a3
+    end
+
+    RadioBanner.PlayScript(a2)
+
+    v11 = os.clock()
+
+    while true do
+        v8 = u58
+
+        if v8 then
+            v8 = false
+
+            if LocalPlayer.Parent ~= nil then
+                v8 = TutorialGate.Active(LocalPlayer)
+
+                if v8 then
+                    v8 = false
+
+                    if LocalPlayer:GetAttribute("TutorialStage") == "Financial" then
+                        v8 = LocalPlayer:GetAttribute("TutorialHintsOff") ~= true
+                    end
+                end
+            end
+        end
+
+        if not v8 or RadioBanner.HasPlayed(v2) or not (os.clock() - v11 < 30) then
+            break
+        end
+
+        task.wait(0.1)
+    end
+
+    v8 = ""
+    local v12 = nil
+    local v13 = {}
+    local v14 = v7
+
+    while true do
+        v9 = u58
+
+        if v9 then
+            v9 = false
+
+            if LocalPlayer.Parent ~= nil then
+                v9 = TutorialGate.Active(LocalPlayer)
+
+                if v9 then
+                    v9 = false
+
+                    if LocalPlayer:GetAttribute("TutorialStage") == "Financial" then
+                        v9 = LocalPlayer:GetAttribute("TutorialHintsOff") ~= true
+                    end
+                end
+            end
+        end
+
+        if not v9 or RadioBanner.HasFinished(v2) or not (os.clock() - v11 < 45) then
+            break
+        end
+
+        v9 = {}
+        v10 = {}
+
+        if v1.ptr then
+            if not v1.max then
+                v4 = nil
+                v5 = nil
+
+                for i, j in v1.ptr, v4, v5 do
+                    if j ~= "SD" or v1.tag ~= "TA3" or not v7 then
+                        if j ~= "JET" or not shown(u62.HUNT()) then
+                            v6 = u62[j]()
+
+                            if v6 and shown(v6) then
+                                table.insert(v9, v6)
+                                table.insert(v10, j)
+
+                                v13[j] = true
+
+                                if j == "SD" then
+                                    v14 = true
+                                end
+                            end
+                        end
+                    end
+                end
+            elseif not v12 then
+                v4 = nil
+                v5 = nil
+
+                for k, n in v1.ptr, v4, v5 do
+                    if n ~= "SD" or v1.tag ~= "TA3" or not v7 then
+                        if n ~= "JET" or not shown(u62.HUNT()) then
+                            v6 = u62[n]()
+
+                            if v6 and shown(v6) then
+                                table.insert(v9, v6)
+                                table.insert(v10, n)
+
+                                v13[n] = true
+
+                                if n == "SD" then
+                                    v14 = true
+                                end
+                            end
+                        end
+                    end
+                end
+            elseif not (v1.max < os.clock() - v12) then
+                v4 = nil
+                v5 = nil
+
+                for m, i5 in v1.ptr, v4, v5 do
+                    if i5 ~= "SD" or v1.tag ~= "TA3" or not v7 then
+                        if i5 ~= "JET" or not shown(u62.HUNT()) then
+                            v6 = u62[i5]()
+
+                            if v6 and shown(v6) then
+                                table.insert(v9, v6)
+                                table.insert(v10, i5)
+
+                                v13[i5] = true
+
+                                if i5 == "SD" then
+                                    v14 = true
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        v3 = table.concat(v10, ",")
+
+        if v3 ~= v8 then
+            v8 = v3
+            u53.Set("AutoActs", nil, table.unpack(v9))
+
+            if #v9 > 0 and not v12 then
+                v12 = os.clock()
+            end
+        end
+
+        task.wait(0.2)
+    end
+
+    u53.Clear("AutoActs")
+
+    v12 = {}
+
+    for i6 in v13 do
+        table.insert(v12, i6)
+    end
+
+    print(("[AutoActs] %s (line %d) over, arrows: %s"):format(v1.tag, v2, if not (#v12 > 0) then "none" else table.concat(v12, ",")))
+
+    return v14
+end
+
+function v2.Run()
+    -- Line: 111
+    -- upvalues: u58 (ref), LocalPlayer (val), TutorialGate (val), GameConfig (val), RadioBanner (val), u68 (val)
+    -- upvalues: step (val), Tomahawk (val), u53 (val)
+    local v1
+
+    if u58 then
+        return
+    end
+
+    u58 = true
+    local v2 = u58
+
+    if v2 then
+        v2 = false
+
+        if LocalPlayer.Parent ~= nil then
+            v2 = TutorialGate.Active(LocalPlayer)
+
+            if v2 then
+                v2 = false
+
+                if LocalPlayer:GetAttribute("TutorialStage") == "Financial" then
+                    v2 = LocalPlayer:GetAttribute("TutorialHintsOff") ~= true
+                end
+            end
+        end
+    end
+
+    if not v2 then
+        u58 = false
+        return
+    end
+
+    v2 = {}
+    local v3 = nil
+
+    for i, j in GameConfig.RadioScriptConfig, v3 do
+        if type(j) == "table" and j.Tag then
+            v2[j.Tag] = i
+        end
+    end
+
+    local v4 = os.clock()
+
+    while true do
+        v3 = u58
+
+        if v3 then
+            v3 = false
+
+            if LocalPlayer.Parent ~= nil then
+                v3 = TutorialGate.Active(LocalPlayer)
+
+                if v3 then
+                    v3 = false
+
+                    if LocalPlayer:GetAttribute("TutorialStage") == "Financial" then
+                        v3 = LocalPlayer:GetAttribute("TutorialHintsOff") ~= true
+                    end
+                end
+            end
+        end
+
+        if not v3 or not RadioBanner.StoryBusy() or not (os.clock() - v4 < 30) then
+            break
+        end
+
+        task.wait(0.25)
+    end
+
+    v4 = false
+    local v5 = nil
+    local v6 = nil
+
+    for k, n in u68, v5, v6 do
+        v1 = u58
+
+        if v1 then
+            v1 = false
+
+            if LocalPlayer.Parent ~= nil then
+                v1 = TutorialGate.Active(LocalPlayer)
+
+                if v1 then
+                    v1 = false
+
+                    if LocalPlayer:GetAttribute("TutorialStage") == "Financial" then
+                        v1 = LocalPlayer:GetAttribute("TutorialHintsOff") ~= true
+                    end
+                end
+            end
+        end
+
+        if not v1 then
+            break
+        end
+
+        v1 = v2[n.tag]
+
+        if v1 then
+            v4 = step(n, v1, v4) or v4
+        end
+
+        task.wait(Tomahawk.AutoGap or 1)
+    end
+
+    u53.Clear("AutoActs")
+
+    u58 = false
+end
+
+return v2

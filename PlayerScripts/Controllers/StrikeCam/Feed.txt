@@ -1,0 +1,355 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.StrikeCam.Feed
+-- Decompile time: 10.07 ms
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local Blast = require(script.Parent:WaitForChild("Blast"))
+local Live = require(script.Parent:WaitForChild("Live"))
+local Overlay = require(script.Parent:WaitForChild("Overlay"))
+local u34 = {}
+u34.__index = u34
+local u35 = {"DataModelMesh", "Decal", "Texture", "SurfaceAppearance"}
+local fromRGB = Color3.fromRGB
+local u45 = fromRGB(255, 184, 76)
+
+local function ease(a1) -- Line: 25; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function strip(a1) -- Line: 27; upvalues: u35 (val); types: a1: userdata
+    local v1
+    local v2 = a1
+
+    for i, j in a1:GetChildren() do
+        v1 = false
+
+        for k, n in u35 do
+            if j:IsA(n) then
+                v1 = true
+                break
+            end
+        end
+
+        if not v1 then
+            j:Destroy()
+        end
+    end
+
+    v2.Anchored = true
+    v2.CanCollide = false
+    v2.CanQuery = false
+    v2.CanTouch = false
+    v2.CastShadow = false
+end
+
+local function ground(a1) -- Line: 36; upvalues: Players (val), fromRGB (val); types: a1: vector
+    local v1 = RaycastParams.new()
+    v1.FilterType = Enum.RaycastFilterType.Exclude
+    local v2 = {workspace.CurrentCamera}
+    local Character = Players.LocalPlayer.Character
+
+    if Character then
+        table.insert(v2, Character)
+    end
+
+    v1.FilterDescendantsInstances = v2
+    local v3 = workspace:Raycast(a1 + Vector3.new(0, 30, 0), Vector3.new(0, -90, 0), v1)
+
+    if not v3 then
+        return a1, (fromRGB(96, 92, 84)), Enum.Material.Concrete
+    end
+
+    local Instance_2 = v3.Instance
+
+    if Instance_2:IsA("Terrain") then
+        return v3.Position, (Instance_2:GetMaterialColor(v3.Material)), v3.Material
+    end
+
+    return v3.Position, Instance_2.Color, v3.Material
+end
+
+function u34.New(a1, a2)
+    -- Line: 50
+    -- upvalues: Players (val), u34 (val), ground (val), fromRGB (val), u45 (val), Lighting (val), strip (val)
+    -- upvalues: Live (val), Overlay (val)
+    -- types: a1: vector, a2: number
+    local err, success_2, v1, v2, v3
+    local v4 = {
+        t = 0,
+        peak = 0,
+        blasts = {},
+        classic = Players.LocalPlayer:GetAttribute("StrikeCamClassic") == true,
+    }
+    local v5 = setmetatable(v4, u34)
+    v5.lift = if not v5.classic then 0.78 else 0.42
+    v4, v2, v3 = ground(a1)
+    v5.at = v4
+    v5.r = a2
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "StrikeCamGui"
+    ScreenGui.DisplayOrder = 8
+    ScreenGui.IgnoreGuiInset = false
+    ScreenGui.ResetOnSpawn = false
+    local CurrentCamera = workspace.CurrentCamera
+    local v6 = math.clamp(CurrentCamera.ViewportSize.X * 0.2, 250, 360)
+    local Frame = Instance.new("Frame")
+    local v7 = Vector2.new(1, 1)
+    local v8 = UDim2.fromOffset(v6, v6 * 9 / 16)
+    Frame.Name = "Window"
+    Frame.AnchorPoint = v7
+    Frame.Size = v8
+    local v9 = UDim2.new(1, -18, 1, -150)
+    v7 = fromRGB(8, 10, 12)
+    Frame.Position = v9
+    Frame.BackgroundColor3 = v7
+    Frame.BackgroundTransparency = 0.2
+    Frame.BorderSizePixel = 0
+    Frame.Active = false
+    Frame.Selectable = false
+
+    pcall(function() -- Line: 64; upvalues: Frame (val)
+        Frame.Interactable = false
+    end)
+
+    Frame.Parent = ScreenGui
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u45
+    UIStroke.Transparency = 0.45
+    UIStroke.Thickness = 1
+    UIStroke.Parent = Frame
+    local ViewportFrame = Instance.new("ViewportFrame")
+    ViewportFrame.Size = (UDim2.fromScale(1, 1))
+    ViewportFrame.BackgroundTransparency = 1
+    ViewportFrame.Active = false
+    v8 = fromRGB(138, 138, 134)
+    local v10 = fromRGB(255, 242, 222)
+    ViewportFrame.Ambient = v8
+    ViewportFrame.LightColor = v10
+    ViewportFrame.LightDirection = -Lighting:GetSunDirection()
+    ViewportFrame.Parent = Frame
+    local TextLabel = Instance.new("TextLabel")
+    local GothamBold = Enum.Font.GothamBold
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = GothamBold
+    TextLabel.TextSize = 11
+    TextLabel.TextColor3 = u45
+    local Left = Enum.TextXAlignment.Left
+    local v11 = UDim2.fromOffset(8, 5)
+    local v12 = UDim2.new(1, -16, 0, 14)
+    TextLabel.TextXAlignment = Left
+    TextLabel.Position = v11
+    TextLabel.Size = v12
+    TextLabel.ZIndex = 3
+    TextLabel.TextStrokeTransparency = 0.4
+    TextLabel.Text = "● STRIKE CAM"
+    TextLabel.Parent = Frame
+    v10 = TextLabel:Clone()
+    local Right = Enum.TextXAlignment.Right
+    local v13 = fromRGB(226, 230, 220)
+    v10.TextXAlignment = Right
+    v10.Text = ""
+    v10.TextColor3 = v13
+    v10.Parent = Frame
+    v5.gui = ScreenGui
+    v5.box = Frame
+    v5.vpf = ViewportFrame
+    v5.label = TextLabel
+    v5.count = v10
+    v5.stroke = UIStroke
+    v5.w = v6
+    v10 = os.clock()
+    v8 = Instance.new("Folder")
+    v8.Name = "Set"
+    v9 = OverlapParams.new()
+    v9.FilterType = Enum.RaycastFilterType.Exclude
+    v6 = {CurrentCamera}
+
+    for i, j in {"Units", "SwarmVisuals", "ClientFX"} do
+        v1 = workspace:FindFirstChild(j)
+
+        if v1 then
+            table.insert(v6, v1)
+        end
+    end
+
+    v9.FilterDescendantsInstances = v6
+    v6 = {}
+
+    for k, n in workspace:GetPartBoundsInRadius(v4, 110, v9) do
+        if n.Transparency < 0.9 and not n:IsA("Terrain") and n.Size.Magnitude < 900 then
+            table.insert(
+                v6,
+                {p = n, d = (n.Position - v4).Magnitude}
+            )
+        end
+    end
+
+    table.sort(
+        v6,
+        function(a1, a2) -- Line: 97
+            return a1.d < a2.d
+        end
+    )
+
+    v11 = 0
+    v12 = {}
+    v13 = v6
+    local v14 = nil
+
+    for m, i5 in v13, v14 do
+        if v11 >= 260 then
+            break
+        end
+
+        success_2, err = pcall(function() -- Line: 101; upvalues: i5 (val)
+            return i5.p:Clone()
+        end)
+
+        if success_2 and err then
+            strip(err)
+
+            err.Parent = v8
+            v11 = v11 + 1
+
+            table.insert(v12, i5.p)
+        end
+    end
+
+    v9 = Instance.new("Part")
+    v9.Anchored = true
+    v9.Size = Vector3.new(286, 1, 286)
+    v9.Color = v2
+    v9.Material = v3
+    v9.CFrame = CFrame.new(v4 - Vector3.new(0, 0.550000011920929, 0))
+    v9.Parent = v8
+    v8.Parent = ViewportFrame
+
+    if not v5.classic then
+        v13 = Live.New(ViewportFrame, v4)
+        v14 = Overlay.New(Frame)
+        v5.live = v13
+        v5.ov = v14
+        ViewportFrame.ImageColor3 = fromRGB(222, 230, 214)
+    end
+
+    v5.cloneMs = (os.clock() - v10) * 1000
+    v5.parts = v11
+    v11 = Instance.new("Folder")
+    v11.Name = "FX"
+    v11.Parent = ViewportFrame
+    v5.fx = v11
+    local LookVector = CurrentCamera.CFrame.LookVector
+    v10 = math.atan2(-LookVector.Z, -LookVector.X) + 0.6108652381980153
+    v11 = math.clamp(a2 * 2.6, 52, 130)
+    v8 = RaycastParams.new()
+    v8.FilterType = Enum.RaycastFilterType.Include
+    v8.FilterDescendantsInstances = v12
+    v5.az = v10
+    v5.d = v11
+
+    for i6, i7 in {0, 1, -1, 2, -2, 3, -3, 4} do
+        v12 = v10 + i7 * 3.141592653589793 / 4
+        v9 = v4
+            + Vector3.new(math.cos(v12) * v11, v11 * v5.lift, (math.sin(v12)) * v11)
+
+        if not workspace:Raycast(v4 + Vector3.new(0, 6, 0), v9 - v4 - Vector3.new(0, 6, 0), v8) then
+            v5.az = v12
+            break
+        end
+    end
+
+    v11 = Instance.new("Camera")
+    v5.fov0 = if not v5.classic then 40 else 52
+    v5.push = not v5.classic and workspace:GetAttribute("StrikeCamPushIn") ~= false
+    v11.FieldOfView = v5.fov0
+    v11.Parent = ViewportFrame
+    ViewportFrame.CurrentCamera = v11
+    v5.vc = v11
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+    v5:Add(a1, a2)
+
+    return v5
+end
+
+function u34:Add(a2, a3) -- Line: 137; upvalues: Blast (val); types: self: table, a2: vector, a3: number
+    table.insert(
+        self.blasts,
+        {
+            b = Blast.New(self.fx, Vector3.new(a2.X, self.at.Y, a2.Z), a3, #self.blasts + math.floor(a2.X)),
+            t0 = self.t,
+        }
+    )
+
+    self.count.Text = if not (#self.blasts > 1) then "" else ("x%d"):format(#self.blasts)
+end
+
+function u34:Step(a2, a3) -- Line: 143; types: self: table, a2: number, a3: number
+    local v1
+    self.t = a2
+    local v2 = math.clamp(a2 / a3, 0, 1)
+    local v3 = self.az + v2 * 0.3839724354387525
+    local v4 = self.d * (1.08 - v2 * 0.16)
+
+    if not self.push then
+        v2 = 0
+    else
+        v1 = math.clamp((a2 - 0.5) / 1.8, 0, 1)
+        v2 = v1 * v1 * (3 - v1 * 2)
+    end
+
+    v4 = v4 * (1 - v2 * 0.55)
+    self.vc.FieldOfView = self.fov0 - v2 * 16
+    v1 = math.max(0, 1 - a2 / 0.5) * 0.9
+    local v5 = self.at
+        + Vector3.new(math.cos(v3) * v4, v4 * self.lift, (math.sin(v3)) * v4)
+        + Vector3.new(math.sin(a2 * 61) * v1, math.cos(a2 * 47) * v1, 0)
+    self.vc.CFrame = CFrame.lookAt(v5, self.at + Vector3.new(0, self.r * (0.45 - v2 * 0.3), 0))
+
+    for i, j in self.blasts do
+        j.b:Step(a2 - j.t0)
+    end
+
+    if self.live then
+        self.live:Step(a2)
+
+        self.peak = math.max(self.peak, self.live.n)
+    end
+
+    v1 = math.clamp(math.max(1 - a2 / 0.2, (a2 - (a3 - 0.3)) / 0.3), 0, 1)
+
+    if self.ov then
+        self.ov:Step(a2, self.at, (v5 - self.at).Magnitude, v1)
+    end
+
+    local vpf = self.vpf
+    local box = self.box
+    local v6 = v1 * 0.8 + 0.2
+    vpf.ImageTransparency = v1
+    box.BackgroundTransparency = v6
+    local label = self.label
+    local count = self.count
+    local stroke = self.stroke
+    local v7 = v1 * 0.55 + 0.45
+    label.TextTransparency = v1
+    count.TextTransparency = v1
+    stroke.Transparency = v7
+    self.label.Text = if math.floor(a2 * 2) % 2 ~= 0 then "○ STRIKE CAM" else "● STRIKE CAM"
+
+    return a2 < a3
+end
+
+function u34:Destroy() -- Line: 165
+    for i, j in self.blasts do
+        j.b:Destroy()
+    end
+
+    if self.live then
+        self.live:Destroy()
+    end
+
+    self.gui:Destroy()
+end
+
+return u34

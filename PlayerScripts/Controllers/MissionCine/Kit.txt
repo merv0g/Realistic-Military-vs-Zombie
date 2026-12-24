@@ -1,0 +1,353 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionCine.Kit
+-- Decompile time: 9.06 ms
+
+local v1
+local u0 = {}
+u0.HIDDEN = CFrame.new(0, -1000, 0)
+
+Color3.fromRGB(70, 76, 60)
+Color3.fromRGB(44, 46, 42)
+Color3.fromRGB(24, 32, 40)
+
+local Cylinder = Enum.PartType.Cylinder
+
+local function part(a1, a2, a3, a4, a5, a6)
+    -- Line: 15
+    -- upvalues: u0 (val)
+    -- types: a1: userdata, a2: vector, a3: CFrame, a5: number?
+    local Part = Instance.new("Part")
+    local SmoothPlastic = a4 or Enum.Material.SmoothPlastic
+    Part.Size = a2
+    Part.Color = a3
+    Part.Material = SmoothPlastic
+    Part.Transparency = a5 or 0
+
+    if a6 then
+        Part.Shape = a6
+    end
+
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.CFrame = u0.HIDDEN
+    Part.Parent = a1
+
+    return Part
+end
+
+u0.SKID = 5.5
+u0.CRUISE = 75
+
+function u0.DOOR(a1, a2) -- Line: 29; types: a1: number, a2: number
+    return CFrame.new(a1 * 4.8, 0, a2 % 2 * 1.6 + -2)
+end
+
+function u0.FLOOR(a1, a2) -- Line: 30; types: a1: number, a2: number
+    return CFrame.new(a1 * 1.2, -2.9, a2 % 2 * 1.6 + -2)
+end
+
+function u0.ROPE(a1) -- Line: 31; types: a1: number
+    return CFrame.new(a1 * 3.9, -1, -0.8)
+end
+
+local u30 = {
+    "LuaSourceContainer",
+    "JointInstance",
+    "BillboardGui",
+    "SurfaceGui",
+    "Sound",
+    "ProximityPrompt",
+    "Highlight",
+    "SelectionBox",
+}
+
+function u0.Heli(a1) -- Line: 34; upvalues: u30 (val), Cylinder (val), u0 (val); types: a1: userdata
+    local v1, v2
+    local BlackHawk = (((game:GetService("ReplicatedStorage")):WaitForChild("Assets")):WaitForChild("Vehicles")):WaitForChild("BlackHawk")
+    local Archivable = BlackHawk.Archivable
+    BlackHawk.Archivable = true
+    local v3 = BlackHawk:Clone()
+    BlackHawk.Archivable = Archivable
+    local v4 = game:GetService("CollectionService")
+
+    for i, j in v4:GetTags(v3) do
+        v4:RemoveTag(v3, j)
+    end
+
+    for k in v3:GetAttributes() do
+        v3:SetAttribute(k, nil)
+    end
+
+    for n, m in v3:GetDescendants() do
+        for i5, i6 in u30 do
+            if m:IsA(i6) then
+                m:Destroy()
+                break
+            end
+        end
+    end
+
+    local u330 = v3:GetPivot()
+    local v5 = v3:FindFirstChild("MainRotor")
+    local TailRotor = v3:FindFirstChild("TailRotor")
+
+    local function hub(a1, a2, a3) -- Line: 46; upvalues: u330 (val); types: a1: userdata?, a2: string, a3: vector
+        local v1 = a1 and a1:FindFirstChild(a2, true)
+        return CFrame.new(if not v1 or not v1:IsA("BasePart") then a3 else u330:PointToObjectSpace(v1.Position))
+    end
+
+    local v6 = {
+        parts = {},
+        offs = {},
+        rot = {},
+        roff = {},
+        tailp = {},
+        model = v3,
+    }
+    local RotorHub = v5 and v5:FindFirstChild("RotorHub", true)
+    v6.hubM = CFrame.new(if not RotorHub or not RotorHub:IsA("BasePart") then Vector3.new(0, 7.099999904632568, -0.5) else u330:PointToObjectSpace(RotorHub.Position))
+    local TailHub = TailRotor and TailRotor:FindFirstChild("TailHub", true)
+    v6.hubT = CFrame.new(if not TailHub or not TailHub:IsA("BasePart") then Vector3.new(0.75, 8.600000381469727, 24.600000381469727) else u330:PointToObjectSpace(TailHub.Position))
+
+    for i7, i8 in v3:GetDescendants() do
+        if i8:IsA("BasePart") then
+            i8.Anchored = true
+            i8.CanCollide = false
+            i8.CanQuery = false
+            i8.CanTouch = false
+            v2 = u330:ToObjectSpace(i8.CFrame)
+
+            if not v5 then
+                if not TailRotor or not i8:IsDescendantOf(TailRotor) then
+                    if i8.Name == "BayDoor_L"
+                        or i8.Name == "BayDoor_R"
+                        or i8.Name == "DoorWindow" then
+                        v2 = CFrame.new(0, 0, 5.4) * v2
+                    end
+
+                    table.insert(v6.parts, i8)
+                    table.insert(v6.offs, v2)
+                else
+                    table.insert(v6.rot, i8)
+                    table.insert(v6.roff, (v6.hubT:ToObjectSpace(v2)))
+
+                    v6.tailp[#v6.rot] = true
+                end
+            elseif i8:IsDescendantOf(v5) then
+                table.insert(v6.rot, i8)
+                table.insert(v6.roff, (v6.hubM:ToObjectSpace(v2)))
+
+                v6.tailp[#v6.rot] = false
+            elseif not TailRotor or not i8:IsDescendantOf(TailRotor) then
+                if i8.Name == "BayDoor_L"
+                    or i8.Name == "BayDoor_R"
+                    or i8.Name == "DoorWindow" then
+                    v2 = CFrame.new(0, 0, 5.4) * v2
+                end
+
+                table.insert(v6.parts, i8)
+                table.insert(v6.offs, v2)
+            else
+                table.insert(v6.rot, i8)
+                table.insert(v6.roff, (v6.hubT:ToObjectSpace(v2)))
+
+                v6.tailp[#v6.rot] = true
+            end
+        end
+    end
+
+    local v7 = Color3.fromRGB(30, 30, 30)
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    local v8 = Cylinder
+    local v9 = Instance.new("Part")
+    local SmoothPlastic_2 = SmoothPlastic or Enum.Material.SmoothPlastic
+    v9.Size = Vector3.new(0.05000000074505806, 28.600000381469727, 28.600000381469727)
+    v9.Color = v7
+    v9.Material = SmoothPlastic_2
+    v9.Transparency = 0.88
+
+    if v8 then
+        v9.Shape = v8
+    end
+
+    v9.Anchored = true
+    v9.CanCollide = false
+    v9.CanQuery = false
+    v9.CanTouch = false
+    v9.CastShadow = false
+    v9.CFrame = u0.HIDDEN
+    v9.Parent = v1
+
+    table.insert(v6.parts, v9)
+    table.insert(v6.offs, v6.hubM * (CFrame.Angles(0, 0, 1.5707963267948966)))
+
+    v3.Name = "CineBlackHawk"
+    v3:PivotTo(u0.HIDDEN)
+
+    v3.Parent = v1
+    local Fuselage = v3:FindFirstChild("Fuselage") or v6.parts[1]
+    v6.body = Fuselage
+
+    return v6
+end
+
+function u0.PoseHeli(a1, a2, a3, a4, a5) -- Line: 75; types: a2: userdata, a3: number, a4: table, a5: table
+    local v1
+
+    for i, j in a1.parts do
+        table.insert(a4, j)
+        table.insert(a5, a2 * a1.offs[i])
+    end
+
+    local v2 = a2 * a1.hubM * CFrame.Angles(0, a3 * 28, 0)
+    local v3 = a2 * a1.hubT * CFrame.Angles(a3 * 70, 0, 0)
+    local rot = a1.rot
+    local v4 = nil
+    local v5 = nil
+    local v6, v7 = a4, a1
+
+    for k, n in rot, v4, v5 do
+        table.insert(v6, n)
+
+        v1 = (if not v7.tailp[k] then v2 else v3) * v7.roff[k]
+        table.insert(v8, v1)
+    end
+end
+
+function u0.Climb(a1, a2) -- Line: 90; upvalues: u0 (val); types: a1: number, a2: number
+    local v1 = math.max(a1, 0)
+    local v2 = u0.CRUISE / (a2 * 2)
+    local v3 = if not (v1 < v2) then
+        a2 * v2 * v2 + u0.CRUISE * (v1 - v2)
+    else
+        a2 * v1 * v1
+    v2 = if not (v1 < 1.1666666666666667) then
+        (v1 - 1.1666666666666667) * 15 + 13.416666666666668
+    else
+        v1 * 8 + v1 * 3 * v1
+
+    return v2, v3
+end
+
+function u0.Figure(a1) -- Line: 98; upvalues: u0 (val); types: a1: userdata
+    local v1 = {}
+    local v2, v3, v4, v5 = Color3.fromRGB(86, 92, 66)
+    local v6 = Instance.new("Part")
+    local SmoothPlastic = v3 or Enum.Material.SmoothPlastic
+    v6.Size = Vector3.new(1, 1.2999999523162842, 0.6000000238418579)
+    v6.Color = v2
+    v6.Material = SmoothPlastic
+    v6.Transparency = v4 or 0
+
+    if v5 then
+        v6.Shape = v5
+    end
+
+    v6.Anchored = true
+    v6.CanCollide = false
+    v6.CanQuery = false
+    v6.CanTouch = false
+    v6.CastShadow = false
+    v6.CFrame = u0.HIDDEN
+    v6.Parent = a1
+    v1.torso = v6
+    v2, v3, v4, v5 = Color3.fromRGB(74, 80, 58)
+    v6 = Instance.new("Part")
+    local SmoothPlastic_2 = v3 or Enum.Material.SmoothPlastic
+    v6.Size = Vector3.new(0.8999999761581421, 1.100000023841858, 0.550000011920929)
+    v6.Color = v2
+    v6.Material = SmoothPlastic_2
+    v6.Transparency = v4 or 0
+
+    if v5 then
+        v6.Shape = v5
+    end
+
+    v6.Anchored = true
+    v6.CanCollide = false
+    v6.CanQuery = false
+    v6.CanTouch = false
+    v6.CastShadow = false
+    v6.CFrame = u0.HIDDEN
+    v6.Parent = a1
+    v1.legs = v6
+    v2, v3, v4, v5 = Color3.fromRGB(96, 100, 74)
+    v6 = Instance.new("Part")
+    local SmoothPlastic_3 = v3 or Enum.Material.SmoothPlastic
+    v6.Size = Vector3.new(0.6200000047683716, 0.6200000047683716, 0.6200000047683716)
+    v6.Color = v2
+    v6.Material = SmoothPlastic_3
+    v6.Transparency = v4 or 0
+
+    if v5 then
+        v6.Shape = v5
+    end
+
+    v6.Anchored = true
+    v6.CanCollide = false
+    v6.CanQuery = false
+    v6.CanTouch = false
+    v6.CastShadow = false
+    v6.CFrame = u0.HIDDEN
+    v6.Parent = a1
+    v1.head = v6
+
+    return v1
+end
+
+function u0.PoseFigure(a1, a2, a3, a4) -- Line: 106; types: a2: userdata, a3: table, a4: table
+    table.insert(a3, a1.legs)
+    table.insert(a4, a2 * (CFrame.new(0, 0.55, 0)))
+    table.insert(a3, a1.torso)
+    table.insert(a4, a2 * (CFrame.new(0, 1.75, 0)))
+    table.insert(a3, a1.head)
+    table.insert(a4, a2 * (CFrame.new(0, 2.72, 0)))
+end
+
+function u0.Rope(a1) -- Line: 112; upvalues: u0 (val); types: a1: userdata
+    local v1, v2, v3, v4 = Color3.fromRGB(28, 26, 22)
+    local v5 = Instance.new("Part")
+    local SmoothPlastic = v2 or Enum.Material.SmoothPlastic
+    v5.Size = Vector3.new(0.14000000059604645, 1, 0.14000000059604645)
+    v5.Color = v1
+    v5.Material = SmoothPlastic
+    v5.Transparency = v3 or 0
+
+    if v4 then
+        v5.Shape = v4
+    end
+
+    v5.Anchored = true
+    v5.CanCollide = false
+    v5.CanQuery = false
+    v5.CanTouch = false
+    v5.CastShadow = false
+    v5.CFrame = u0.HIDDEN
+    v5.Parent = a1
+
+    return v5
+end
+
+function u0.Hide(a1, a2, a3) -- Line: 116; upvalues: u0 (val); types: a1: table, a2: table, a3: table
+    for i, j in a1 do
+        table.insert(a2, j)
+        table.insert(a3, u0.HIDDEN)
+    end
+end
+
+function u0.Ground(a1, a2) -- Line: 123; types: a1: vector, a2: table
+    local v1 = RaycastParams.new()
+    v1.FilterType = Enum.RaycastFilterType.Exclude
+    v1.FilterDescendantsInstances = a2
+    local v2 = workspace:Raycast(a1 + Vector3.new(0, 300, 0), Vector3.new(0, -600, 0), v1)
+
+    if v2 then
+        return v2.Position.Y
+    end
+
+    return a1.Y
+end
+
+return u0

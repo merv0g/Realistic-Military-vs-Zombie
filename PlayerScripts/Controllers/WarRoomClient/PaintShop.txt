@@ -1,0 +1,643 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.PaintShop
+-- Decompile time: 24.50 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UI = require(script.Parent:WaitForChild("UI"))
+local WarData = require(script.Parent:WaitForChild("WarData"))
+local Units = require((script.Parent:WaitForChild("CarrierView")):WaitForChild("Units"))
+local Modules = ReplicatedStorage:WaitForChild("Modules")
+local VehicleSkins = require(Modules:WaitForChild("VehicleSkins"))
+local Release = require((Modules:WaitForChild("GameConfig")):WaitForChild("Release"))
+local CampaignConfig = require(Modules.GameConfig.CampaignConfig)
+local Config = VehicleSkins.Config
+local C = UI.C
+local LocalPlayer = Players.LocalPlayer
+local u74 = ReplicatedStorage:WaitForChild("Remotes")
+local u79 = u74:WaitForChild("StoreRequest")
+local u84 = Color3.fromRGB(52, 44, 30)
+local u85 = {}
+local v1 = Color3.fromRGB(92, 98, 84)
+local v2 = Color3.fromRGB(110, 114, 104)
+local v3 = Color3.fromRGB(76, 80, 72)
+u85[1] = v1
+u85[2] = v2
+u85[3] = v3
+u85[4] = Color3.fromRGB(48, 50, 46)
+local u106 = {Ground = "GROUND VEHICLES", Jet = "JETS", Helo = "HELICOPTERS"}
+
+local function itemName(a1) -- Line: 29; upvalues: CampaignConfig (val), WarData (val); types: a1: string
+    local v1 = CampaignConfig.Contingent.Items[a1]
+
+    if v1 then
+        return v1.Name
+    end
+
+    local v2 = WarData.Div.Items[a1] or {}
+
+    return v2.Short or a1
+end
+
+local function listOf(a1) -- Line: 33; upvalues: Config (val); types: a1: table
+    local v1 = {}
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in a1, v2, v3 do
+        if Config.Items[j] or Config.Factory[j] then
+            table.insert(v1, j)
+        end
+    end
+
+    return v1
+end
+
+local u109 = {}
+local v4 = {"GROUND", (listOf(Units.GROUND))}
+local v5 = {"AIR", (listOf(Units.AIR))}
+u109[1] = v4
+u109[2] = v5
+
+return {
+    Build = function(a1, a2)
+        -- Line: 42
+        -- upvalues: Release (val), UI (val), C (val), u109 (val), Config (val), WarData (val), VehicleSkins (val)
+        -- upvalues: LocalPlayer (val), u74 (val), Units (val), RunService (val), u79 (val), u85 (val)
+        -- upvalues: CampaignConfig (val), u84 (val), u106 (val)
+        -- types: a1: userdata
+        local AtEnd, Center, GothamBlack, Label_3, Label_4, Name, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11
+
+        if Release.VehicleSkinsEnabled ~= true then
+            return nil
+        end
+
+        local u736, v12 = UI.Window(
+            a1,
+            "PaintShopWindow",
+            "PAINT SHOP",
+            C.Line,
+            function() -- Line: 44; upvalues: a2 (val)
+                a2.close()
+            end
+        )
+        local v13 = UI.Scroll(v12, UDim2.new(0.36, 0, 1, 0), UDim2.new())
+        local v14 = UI.Frame(v12, "Detail", UDim2.new(0.62, 0, 1, 0), UDim2.new(0.38, 0, 0, 0), C.Panel)
+
+        UI.Corner(v14, 6)
+        UI.Glass(v14)
+
+        local u58 = Instance.new("ViewportFrame")
+        local v15 = UDim2.new(1, -20, 1, -262)
+        local v16 = UDim2.fromOffset(10, 10)
+        u58.Name = "Preview"
+        u58.Size = v15
+        u58.Position = v16
+        local v17 = Color3.fromRGB(10, 12, 14)
+        v16 = Color3.fromRGB(150, 155, 160)
+        local v18 = Color3.fromRGB(255, 250, 240)
+        u58.BackgroundColor3 = v17
+        u58.BackgroundTransparency = 0
+        u58.Ambient = v16
+        u58.LightColor = v18
+        u58.Parent = v14
+
+        UI.Corner(u58, 4)
+
+        local Camera = Instance.new("Camera")
+        Camera.FieldOfView = 40
+        Camera.Parent = u58
+        u58.CurrentCamera = Camera
+        local u742 = UI.Label(v14, "", UDim2.new(1, -20, 0, 22), UDim2.new(0, 10, 1, -244), 18, C.Text, nil, Enum.Font.GothamBlack)
+        local u745 = UI.Label(v14, "", UDim2.new(1, -20, 0, 16), UDim2.new(0, 10, 1, -220), 12, C.Muted, nil, Enum.Font.GothamMedium)
+        v18 = UI.Frame(v14, "Swatches", UDim2.new(1, -20, 0, 84), UDim2.new(0, 10, 1, -196), C.BG, 1)
+        local UIGridLayout = Instance.new("UIGridLayout")
+        local v19 = UDim2.new(0.2, -6, 1, 0)
+        local v20 = UDim2.fromOffset(6, 0)
+        local LayoutOrder = Enum.SortOrder.LayoutOrder
+        UIGridLayout.CellSize = v19
+        UIGridLayout.CellPadding = v20
+        UIGridLayout.SortOrder = LayoutOrder
+        UIGridLayout.Parent = v18
+        local v21 = UI.Frame(v14, "Unlocks", UDim2.new(1, -20, 0, 34), UDim2.new(0, 10, 1, -104), C.BG, 1)
+        local u752 = UI.Button(v14, "", UDim2.new(1, -20, 0, 40), UDim2.new(0, 10, 1, -52), C.Btn, 13)
+        local GothamBold = Enum.Font.GothamBold
+        u752.Name = "ApplyAll"
+        u752.Font = GothamBold
+        local u755 = u109[1][2][1]
+        local u657 = nil
+        local u759 = nil
+        local u659 = nil
+
+        local function owned(a1) -- Line: 70; upvalues: Config (upval), WarData (upval); types: a1: string
+            local v1 = Config.Sets[a1]
+            local v2 = true
+
+            if a1 ~= Config.Default then
+                v2 = false
+
+                if v1.Pass ~= nil then
+                    v2 = WarData.HasPass(v1.Pass)
+                end
+            end
+
+            return v2
+        end
+
+        local function applied(a1)
+            -- Line: 71
+            -- upvalues: Config (upval), VehicleSkins (upval), LocalPlayer (upval)
+            -- types: a1: string
+            if Config.Factory[a1] then
+                return Config.Default
+            end
+
+            return (VehicleSkins.Choice(LocalPlayer:GetAttribute("VehicleSkins"), a1))
+        end
+
+        local function send(...) -- Line: 74; upvalues: u74 (upval)
+            local PaintRequest = u74:FindFirstChild("PaintRequest")
+
+            if PaintRequest then
+                PaintRequest:FireServer(...)
+            end
+        end
+
+        local u766 = nil
+        local u769 = ""
+        local u227 = 0
+        local u228 = 30
+        local u229 = 0
+
+        local function preview()
+            -- Line: 81
+            -- upvalues: u657 (ref), u759 (ref), u755 (ref), Config (upval), VehicleSkins (upval), LocalPlayer (upval)
+            -- upvalues: u769 (ref), u766 (ref), Units (upval), u228 (ref), u229 (ref), u58 (val)
+            local BoundingBox_2, v1
+            local Default = u657
+
+            if not Default then
+                Default = u759
+
+                if not Default then
+                    v1 = u755
+                    Default = if not Config.Factory[v1] then
+                        VehicleSkins.Choice(LocalPlayer:GetAttribute("VehicleSkins"), v1)
+                    else
+                        Config.Default
+                end
+            end
+
+            if u769 == u755 .. "/" .. Default then
+                return
+            end
+
+            u769 = u755 .. "/" .. Default
+
+            if u766 then
+                u766:Destroy()
+
+                u766 = nil
+            end
+
+            v1 = Units.Vehicle(u755, Default)
+
+            if not v1 then
+                return
+            end
+
+            Units.Place(v1, CFrame.identity)
+
+            _, BoundingBox_2 = v1:GetBoundingBox()
+            local v2 = math.max(BoundingBox_2.X, BoundingBox_2.Y, BoundingBox_2.Z)
+                * 0.85
+                + 4
+            local v3 = BoundingBox_2.Y * 0.45
+            u228 = v2
+            u229 = v3
+            v1.Parent = u58
+            u766 = v1
+        end
+
+        RunService.RenderStepped:Connect(function(a1)
+            -- Line: 94
+            -- upvalues: u736 (val), u766 (ref), u227 (ref), Camera (val), u228 (ref), u229 (ref)
+            if u736.Visible and u766 then
+                u227 = u227 + a1 * 0.35
+                Camera.CFrame = CFrame.lookAt(Vector3.new((math.sin(u227)) * u228, u229 + u228 * 0.35, (math.cos(u227)) * u228), (Vector3.new(0, u229, 0)))
+            end
+        end)
+
+        local u730 = {}
+
+        local function pick(a1)
+            -- Line: 102
+            -- upvalues: Config (upval), u755 (ref), a2 (val), u759 (ref), WarData (upval), u659 (ref), u79 (upval)
+            -- upvalues: send (val)
+            -- types: a1: string
+            if Config.Factory[u755] then
+                return a2.toast("Textured factory finish - this vehicle cannot be painted")
+            end
+
+            if not Config.InSet(u755, a1) then
+                return a2.toast("Not part of " .. (Config.PassName(a1)) .. " - this vehicle gets skins in a later set")
+            end
+
+            u759 = a1
+            local v1 = Config.Sets[a1]
+            local v2 = true
+
+            if a1 ~= Config.Default then
+                v2 = false
+
+                if v1.Pass ~= nil then
+                    v2 = WarData.HasPass(v1.Pass)
+                end
+            end
+
+            if not v2 then
+                u659()
+                return u79:FireServer("Buy", Config.Sets[a1].Pass)
+            end
+
+            send("Set", u755, a1)
+        end
+
+        local v22 = nil
+        local v23 = nil
+
+        for i, j in Config.Order, v22, v23 do
+            v1 = UI.Button(v18, "", UDim2.new(), UDim2.new(), C.Card, 12)
+            v1.Name = "Set_" .. j
+            v1.LayoutOrder = i
+            v1.AutoButtonColor = false
+            v2 = UI.Stroke(v1, C.Line, 1, 0.75)
+            v3 = {}
+
+            for k = 1, 4 do
+                v7 = UI.Frame(v1, "Chip" .. k, UDim2.new(0.25, -4, 0, 28), UDim2.new((k - 1) * 0.25, 2, 0, 6), u85[k], 0)
+                UI.Corner(v7, 3)
+
+                v3[k] = v7
+            end
+
+            UI.Label(v1, Config.Sets[j].Name, UDim2.new(1, -6, 0, 16), UDim2.fromOffset(3, 40), 12, C.Text, Enum.TextXAlignment.Center, Enum.Font.GothamBold)
+
+            v4 = UI.Label(v1, "", UDim2.new(1, -6, 0, 14), UDim2.fromOffset(3, 60), 10, C.Muted, Enum.TextXAlignment.Center, Enum.Font.GothamBold)
+            v1.MouseEnter:Connect(function() -- Line: 124; upvalues: u657 (ref), j (val), u659 (ref)
+                u657 = j
+                u659()
+            end)
+
+            v1.MouseLeave:Connect(function() -- Line: 125; upvalues: u657 (ref), j (val), u659 (ref)
+                if u657 == j then
+                    u657 = nil
+                    u659()
+                end
+            end)
+
+            v1.Activated:Connect(function() -- Line: 126; upvalues: pick (val), j (val)
+                pick(j)
+            end)
+
+            v5 = UI.Button(v21, "UNLOCK", UDim2.new(0.2, -6, 1, 0), UDim2.new((i - 1) * 0.2, 0, 0, 0), C.BtnHot, 12)
+            v6 = "Unlock_" .. j
+            GothamBlack = Enum.Font.GothamBlack
+            v8 = j ~= Config.Default
+            v5.Name = v6
+            v5.Font = GothamBlack
+            v5.Visible = v8
+
+            v5.Activated:Connect(function() -- Line: 129; upvalues: Config (upval), j (val), u79 (upval)
+                local Pass = Config.Sets[j].Pass
+
+                if Pass then
+                    u79:FireServer("Buy", Pass)
+                end
+            end)
+
+            u730[j] = {
+                b = v1,
+                stroke = v2,
+                chips = v3,
+                tag = v4,
+                unlock = v5,
+            }
+        end
+
+        u752.Activated:Connect(function()
+            -- Line: 132
+            -- upvalues: Config (upval), u755 (ref), u759 (ref), VehicleSkins (upval), LocalPlayer (upval)
+            -- upvalues: WarData (upval), send (val), u79 (upval)
+            local v1
+            local v2 = Config.Items[u755]
+            local Default = u759
+
+            if not Default then
+                v1 = u755
+                Default = if not Config.Factory[v1] then
+                    VehicleSkins.Choice(LocalPlayer:GetAttribute("VehicleSkins"), v1)
+                else
+                    Config.Default
+            end
+
+            if v2 and Default ~= Config.Default and Config.InSet(u755, Default) then
+                local v3 = Config.Sets[Default]
+                v1 = true
+
+                if Default ~= Config.Default then
+                    v1 = false
+
+                    if v3.Pass ~= nil then
+                        v1 = WarData.HasPass(v3.Pass)
+                    end
+                end
+
+                if v1 then
+                    send("All", v2.Class, Default)
+                    return
+                end
+
+                u79:FireServer("Buy", Config.Sets[Default].Pass)
+            end
+        end)
+
+        local u505 = {}
+        v18 = 0
+        v22 = nil
+        v23 = nil
+
+        for n, m in u109, v22, v23 do
+            v18 = v18 + 1
+            Label_3 = UI.Label
+            v3 = m[1]
+            v4 = UDim2.new(1, -8, 0, 20)
+            Label_3(v13, v3, v4, UDim2.new(), 12, C.Line, nil, Enum.Font.Code).LayoutOrder = v18
+            v3 = nil
+            v4 = nil
+
+            for i5, i6 in m[2], v3, v4 do
+                v18 = v18 + 1
+                v1 = UI.Button(v13, "", UDim2.new(1, -8, 0, 40), UDim2.new(), C.Card, 13)
+                v1.Name = "Item_" .. i6
+                v1.LayoutOrder = v18
+                v1.AutoButtonColor = false
+                v7 = UI.Stroke(v1, C.Line, 1, 0.75)
+                Label_4 = UI.Label
+                v10 = CampaignConfig.Contingent.Items[i6]
+
+                if not v10 then
+                    v11 = WarData.Div.Items[i6] or {}
+                    Name = v11.Short or i6
+                else
+                    Name = v10.Name
+                end
+
+                v8 = Label_4(v1, Name, UDim2.new(0.58, -10, 1, 0), UDim2.fromOffset(10, 0), 13, C.Text, nil, Enum.Font.GothamBold)
+                AtEnd = Enum.TextTruncate.AtEnd
+                Center = Enum.TextYAlignment.Center
+                v8.TextTruncate = AtEnd
+                v8.TextYAlignment = Center
+                v9 = UI.Label(v1, "", UDim2.new(0.42, -10, 1, 0), UDim2.new(0.58, 0, 0, 0), 11, C.Muted, Enum.TextXAlignment.Right, Enum.Font.GothamBold)
+
+                v1.Activated:Connect(function()
+                    -- Line: 154
+                    -- upvalues: u755 (ref), u657 (ref), u759 (ref), i6 (val), u659 (ref)
+                    u755 = i6
+                    u657 = nil
+                    u759 = nil
+
+                    u659()
+                end)
+
+                v9.TextYAlignment = Enum.TextYAlignment.Center
+                u505[i6] = {b = v1, stroke = v7, name = v8, set = v9}
+            end
+        end
+
+        function u659()
+            -- Line: 160
+            -- upvalues: Config (upval), u755 (ref), u505 (val), VehicleSkins (upval), LocalPlayer (upval), C (upval)
+            -- upvalues: u84 (upval), u742 (val), CampaignConfig (upval), WarData (upval), u745 (val), u730 (val)
+            -- upvalues: u85 (upval), u657 (ref), u759 (ref), u752 (val), u106 (upval), preview (val)
+            local Amber, Default_2, Good, Good_2, Grey, Muted, Name, name, set_2, stroke, stroke_2, stroke_3,
+                stroke_4, tag, tag_2, v1, v2, v3, v4, v5, v6, v7, v8
+            local v9 = Config.Factory[u755] == true
+            local v10 = nil
+            local v11 = nil
+
+            for i, j in u505, v10, v11 do
+                v5 = Config.Factory[i] == true
+                Default_2 = if not Config.Factory[i] then
+                    VehicleSkins.Choice(LocalPlayer:GetAttribute("VehicleSkins"), i)
+                else
+                    Config.Default
+                j.set.Text = if not v5 then Config.Sets[Default_2].Name else "FACTORY FINISH ONLY"
+                name = j.name
+                Muted = if not v5 then C.Text else C.Muted
+                name.TextColor3 = Muted
+                set_2 = j.set
+                Grey = if not v5 then
+                    if Default_2 == Config.Default then C.Muted else C.Amber
+                else
+                    C.Grey
+                set_2.TextColor3 = Grey
+                j.b.BackgroundColor3 = if i ~= u755 then C.Card else u84
+                stroke_3 = j.stroke
+                stroke_4 = j.stroke
+                Amber = if i ~= u755 then C.Line else C.Amber
+                v2 = if i ~= u755 then 0.75 else 0.1
+                stroke_3.Color = Amber
+                stroke_4.Transparency = v2
+            end
+
+            v10 = u755
+            local Default = if not Config.Factory[v10] then
+                VehicleSkins.Choice(LocalPlayer:GetAttribute("VehicleSkins"), v10)
+            else
+                Config.Default
+            local v12 = u755
+            local v13 = CampaignConfig.Contingent.Items[v12]
+
+            if not v13 then
+                v5 = WarData.Div.Items[v12] or {}
+                Name = v5.Short or v12
+            else
+                Name = v13.Name
+            end
+
+            u742.Text = Name
+            u745.Text = if not v9 then
+                "Hover a set to preview, click to paint (missions, carrier deck, co-op partners see it). Each camo is its own pass."
+            else
+                "FACTORY FINISH ONLY - textured model, it keeps its factory paint"
+            v11 = nil
+            v12 = nil
+
+            for k, n in u730, v11, v12 do
+                v6 = Config.Palette(u755, k)
+                v7 = if not v6 then u85 else {v6.Base, v6.B1, v6.B2, v6.Trim}
+
+                for m, i5 in n.chips do
+                    i5.BackgroundColor3 = v7[m]
+                end
+
+                v8 = not Config.InSet(u755, k)
+                v7 = Config.Sets[k]
+                v1 = true
+
+                if k ~= Config.Default then
+                    v1 = false
+
+                    if v7.Pass ~= nil then
+                        v1 = WarData.HasPass(v7.Pass)
+                    end
+                end
+
+                tag = n.tag
+
+                if not v8 then
+                    v3 = if k ~= Default then
+                        if v1 then if k ~= u657 then "" else "PREVIEW" else "LOCKED"
+                    else
+                        "APPLIED"
+                elseif not v9 then
+                    v4 = Config.LineOf(k) or {}
+                    v3 = "NOT IN " .. (v4.Short or "SET")
+                else
+                    v3 = "N/A"
+                end
+
+                tag.Text = v3
+                n.unlock.Visible = not v1
+                tag_2 = n.tag
+                Good = if k ~= Default then C.Muted else C.Good
+                tag_2.TextColor3 = Good
+                v3 = if not v8 then 0 else 0.6
+                n.b.BackgroundTransparency = v3
+                v1 = true
+
+                if k ~= Default then
+                    v1 = true
+
+                    if k ~= u657 then
+                        v1 = k == u759
+                    end
+                end
+
+                stroke = n.stroke
+                stroke_2 = n.stroke
+                Good_2 = if k ~= Default then
+                    if k == u657 then
+                        C.Amber
+                    else
+                        if k ~= u759 then C.Line else C.Amber
+                else
+                    C.Good
+                stroke.Color = Good_2
+                stroke_2.Transparency = if not v1 then 0.75 else 0.05
+            end
+
+            v9 = Config.Items[u755]
+            v10 = u759 or Default
+            local v14 = false
+
+            if v10 ~= Config.Default then
+                v12 = Config.Sets[v10]
+                v11 = true
+
+                if v10 ~= Config.Default then
+                    v11 = false
+
+                    if v12.Pass ~= nil then
+                        v11 = WarData.HasPass(v12.Pass)
+                    end
+                end
+
+                v14 = not v11
+            end
+
+            v12 = false
+
+            if v9 ~= nil then
+                v12 = false
+
+                if v10 ~= Config.Default then
+                    v12 = Config.InSet(u755, v10)
+                end
+            end
+
+            u752.Visible = v12
+            u752.Text = if not u752.Visible then
+                ""
+            else
+                if not v14 then
+                    ("APPLY %s TO ALL %s IN %s"):format(
+                        Config.Sets[v10].Name,
+                        u106[v9.Class] or v9.Class,
+                        (Config.LineOf(v10) or {}).Short or ""
+                    )
+                else
+                    "🔒  BUY " .. Config.PassName(v10)
+            local BtnHot = if not v14 then C.Btn else C.BtnHot
+            u752.BackgroundColor3 = BtnHot
+
+            preview()
+        end
+
+        local function live() -- Line: 195; upvalues: u736 (val), u659 (ref)
+            if u736.Visible then
+                u659()
+            end
+        end
+
+        ;(LocalPlayer:GetAttributeChangedSignal("VehicleSkins")):Connect(live)
+
+        for i7, i8 in Config.Sets do
+            if i8.Pass then
+                (LocalPlayer:GetAttributeChangedSignal("Pass_" .. i8.Pass)):Connect(live)
+            end
+        end
+
+        task.spawn(function() -- Line: 198; upvalues: u74 (upval), u736 (val), a2 (val)
+            local v1
+
+            for i, j in {"PaintRequest", "StoreEvent"} do
+                v1 = u74:WaitForChild(j, 30)
+
+                if v1 then
+                    v1.OnClientEvent:Connect(function(a1, a2_2, a3)
+                        -- Line: 201
+                        -- upvalues: u736 (upval), a2 (upval), j (val)
+                        if a1 == "Result" and u736.Visible and type(a3) == "string" then
+                            a2.toast(if not a2_2 then a3 else if j ~= "PaintRequest" then a3 else "PAINTED: " .. a3)
+                        end
+                    end)
+                end
+            end
+        end)
+
+        return {
+            window = u736,
+            Open = function() -- Line: 207; upvalues: u657 (ref), u759 (ref), u769 (ref), UI (upval), u736 (val), u659 (ref)
+                u657 = nil
+                u759 = nil
+                u769 = ""
+
+                UI.Pop(u736)
+                u659()
+            end,
+            Close = function() -- Line: 212; upvalues: u657 (ref), u766 (ref), u769 (ref)
+                u657 = nil
+
+                if u766 then
+                    u766:Destroy()
+
+                    u766 = nil
+                    u769 = ""
+                end
+            end,
+            Refresh = live,
+        }
+    end,
+}

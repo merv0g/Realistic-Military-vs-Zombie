@@ -1,0 +1,177 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionCine.DefenseWin.Cast
+-- Decompile time: 6.38 ms
+
+local Actors = require((script.Parent.Parent.Parent:WaitForChild("IntroMelee")):WaitForChild("Actors"))
+local v1 = {}
+local u16 = {}
+local u17 = {
+    {o = -2.6, s0 = -14, stop = 6.6, pile = 3},
+    {o = 2.6, s0 = -15.5, stop = 6.6, pile = 4},
+    {o = 0.2, s0 = -18, stop = 11.4},
+}
+v1.KICK = 12.7
+v1.KS = u17[3].s0 + 4 * (u17[3].stop - 0.3) + 1.25
+local KICK = v1.KICK
+
+local function ease(a1) -- Line: 23; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function yawOf(a1) -- Line: 24; types: a1: vector
+    return (math.atan2(-a1.X, -a1.Z))
+end
+
+local function wrap(a1) -- Line: 25; types: a1: number
+    return (a1 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+end
+
+local function walk(a1, a2) -- Line: 27; types: a2: number
+    local v1 = a1.stop - 0.6
+    local v2 = math.clamp((a2 - v1) / 0.6, 0, 1)
+
+    return a1.s0 + ((math.min(a2, v1)) + (v2 - v2 * v2 / 2) * 0.6) * 4
+end
+
+local function gaze(a1, a2, a3) -- Line: 33; upvalues: u17 (val); types: a2: number, a3: number
+    local men = a1.men
+
+    if not (a2 < 3) then
+        if a3 < 10.4 then
+            return nil
+        end
+
+        if a3 < 13.6 then
+            return a1.kp + Vector3.new(0, 0.30000001192092896, 0)
+        end
+
+        return (men[1].a.torso.Position + men[2].a.torso.Position) / 2
+            + Vector3.new(0, 1.5, 0)
+    end
+
+    if a3 < 5.6 then
+        return nil
+    end
+
+    if a3 < 10.3 then
+        return a1.piles[u17[a2].pile] + Vector3.new(0, 0.800000011920929, 0)
+    end
+
+    if a3 < 11.5 then
+        return men[3 - a2].a.torso.Position + Vector3.new(0, 1.5, 0)
+    end
+
+    return men[3].a.torso.Position + Vector3.new(0, 1.2000000476837158, 0)
+end
+
+local function kick(a1) -- Line: 46; upvalues: KICK (val); types: a1: number
+    if not (a1 < KICK - 0.45) and not (KICK + 0.55 < a1) then
+        local v1
+
+        if a1 < KICK - 0.15 then
+            local v2 = math.clamp((a1 - KICK + 0.45) / 0.3, 0, 1)
+            return v2 * v2 * (3 - v2 * 2) * -0.55
+        end
+
+        if a1 < KICK + 0.08 then
+            v1 = math.clamp((a1 - KICK + 0.15) / 0.23, 0, 1)
+            return v1 * v1 * (3 - v1 * 2) * 1.65 + -0.55
+        end
+
+        v1 = math.clamp((a1 - KICK - 0.08) / 0.47, 0, 1)
+
+        return (1 - v1 * v1 * (3 - v1 * 2)) * 1.1
+    end
+
+    return 0
+end
+
+function v1.Make(a1, a2) -- Line: 53; upvalues: u17 (val), Actors (val); types: a2: userdata
+    local d, men, v1, v2
+    a1.men = {}
+
+    for i in u17 do
+        v1 = Actors.Make(a2, a1.folder, i * 1.7)
+        assert(v1, "Rifleman clone failed")
+
+        v1.model.Name = "DefenseWinMarine"
+        men = a1.men
+        v2 = {ny = 0, np = 0, w = 0, a = v1}
+        d = a1.d
+        v2.yaw = math.atan2(-d.X, -d.Z)
+        men[i] = v2
+    end
+end
+
+function v1.Step(a1, a2, a3)
+    -- Line: 63
+    -- upvalues: u17 (val), gaze (val), Actors (val), u16 (val), kick (val)
+    -- types: a2: number, a3: number
+    local at, r, root6, v1, v2, v3, v4, v5, v6, v7
+    local d = a1.d
+    local v8 = math.atan2(-d.X, -d.Z)
+    local v9 = nil
+    local v10 = nil
+    local v11, v12, v13 = a1, a2, a3
+
+    for i, j in u17, v9, v10 do
+        v7 = v11.men[i]
+        at = v11.at
+        v4 = j.stop - 0.6
+        v5 = math.clamp((v12 - v4) / 0.6, 0, 1)
+        v1 = at(v11, j.s0 + ((math.min(v12, v4)) + (v5 - v5 * v5 / 2) * 0.6) * 4, j.o)
+        v2 = gaze(v11, i, v12)
+
+        if not v2 or not (j.stop - 0.2 < v12) then
+            v3 = v8
+        else
+            v6 = v2 - v1
+            v3 = v8
+                + ((math.atan2(-v6.X, -v6.Z) - v8 + 3.141592653589793)
+                    % 6.283185307179586
+                    - 3.141592653589793)
+                    * 0.55
+        end
+
+        v7.yaw = v7.yaw
+            + ((v3 - v7.yaw + 3.141592653589793) % 6.283185307179586 - 3.141592653589793)
+                * math.min(1, v13 * 4)
+        Actors.Pose(v7.a, v1, v7.yaw, nil, v12, v13, u16)
+
+        v3 = math.min(1, v13 * 6)
+        v7.w = v7.w + ((if not v2 then 0 else 1) - v7.w) * v3
+
+        if v2 then
+            v1 = v2 - (v7.a.torso.Position + Vector3.new(0, 1.5, 0))
+            v7.ny = v7.ny
+                + ((math.clamp(((math.atan2(-v1.X, -v1.Z)) - v7.yaw + 3.141592653589793) % 6.283185307179586 - 3.141592653589793, -1.1, 1.1))
+                    - v7.ny)
+                    * v3
+            v7.np = v7.np
+                + ((math.clamp(math.atan2(v1.Y, (Vector3.new(v1.X, 0, v1.Z)).Magnitude), -0.7, 0.45))
+                    - v7.np)
+                    * v3
+        end
+
+        r = v7.a.r
+
+        if r.neck and 0.01 < v7.w then
+            r.neck.Transform = r.neck.Transform:Lerp(CFrame.Angles(v7.np, v7.ny, 0), v7.w)
+        end
+
+        if i == 3 then
+            v2 = kick(v12)
+
+            if v2 ~= 0 and r.rh then
+                r.rh.Transform = CFrame.Angles(v2, 0, 0.03)
+            end
+
+            if v2 > 0 and r.root6 then
+                root6 = r.root6
+                root6.Transform = root6.Transform * CFrame.Angles(v2 * 0.16, 0, 0)
+            end
+        end
+    end
+end
+
+return v1

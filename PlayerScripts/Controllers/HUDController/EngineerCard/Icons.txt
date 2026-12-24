@@ -1,0 +1,225 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.EngineerCard.Icons
+-- Decompile time: 5.61 ms
+
+local v1 = {}
+
+local function bar(a1, a2, a3, a4, a5, a6, a7, a8, a9)
+    -- Line: 7
+    -- types: a1: userdata, a2: userdata, a3: number, a4: number, a5: number, a6: number, a7: number?, a8: number?
+    -- types: a9: number?
+    local Frame = Instance.new("Frame")
+    local v1 = Vector2.new(0.5, 0.5)
+    local v2 = UDim2.fromScale(a3, a4)
+    local v3 = UDim2.fromScale(a5, a6)
+    Frame.AnchorPoint = v1
+    Frame.Position = v2
+    Frame.Size = v3
+    Frame.Rotation = a7 or 0
+    Frame.BackgroundColor3 = a2
+    Frame.BorderSizePixel = 0
+    Frame.BackgroundTransparency = a9 or 0
+
+    if a8 then
+        local UICorner = Instance.new("UICorner")
+        UICorner.CornerRadius = UDim.new(a8, 0)
+        UICorner.Parent = Frame
+    end
+
+    Frame.Parent = a1
+end
+
+function v1.Draw(a1, a2, a3) -- Line: 19; upvalues: bar (val); types: a1: userdata, a2: string, a3: userdata
+    local v1, v2, v3
+    local v4 = a3:Lerp(Color3.new(0, 0, 0), 0.45)
+
+    if a2 == "Wire" then
+        local Frame_3, v5, v6, v7, v8
+        local Frame = Instance.new("Frame")
+        v1 = Vector2.new(0.5, 0.5)
+        v2 = UDim2.fromScale(0.1, 0.5)
+        v3 = UDim2.fromScale(0.07, 0.86)
+        Frame.AnchorPoint = v1
+        Frame.Position = v2
+        Frame.Size = v3
+        Frame.Rotation = 0
+        Frame.BackgroundColor3 = v4
+        Frame.BorderSizePixel = 0
+        Frame.BackgroundTransparency = 0
+        Frame.Parent = a1
+        local Frame_2 = Instance.new("Frame")
+        v1 = Vector2.new(0.5, 0.5)
+        v2 = UDim2.fromScale(0.9, 0.5)
+        v3 = UDim2.fromScale(0.07, 0.86)
+        Frame_2.AnchorPoint = v1
+        Frame_2.Position = v2
+        Frame_2.Size = v3
+        Frame_2.Rotation = 0
+        Frame_2.BackgroundColor3 = v4
+        Frame_2.BorderSizePixel = 0
+        Frame_2.BackgroundTransparency = 0
+        Frame_2.Parent = a1
+
+        for i = 0, 5 do
+            v8 = if i % 2 ~= 0 then -35 else 35
+            Frame_3 = Instance.new("Frame")
+            v5 = Vector2.new(0.5, 0.5)
+            v6 = UDim2.fromScale(i * 0.12 + 0.2, 0.5)
+            v7 = UDim2.fromScale(0.045, 0.66)
+            Frame_3.AnchorPoint = v5
+            Frame_3.Position = v6
+            Frame_3.Size = v7
+            Frame_3.Rotation = v8 or 0
+            Frame_3.BackgroundColor3 = a3
+            Frame_3.BorderSizePixel = 0
+            Frame_3.BackgroundTransparency = 0
+            Frame_3.Parent = a1
+        end
+
+        local Frame_4 = Instance.new("Frame")
+        v1 = Vector2.new(0.5, 0.5)
+        v2 = UDim2.fromScale(0.5, 0.2)
+        v3 = UDim2.fromScale(0.8, 0.045)
+        Frame_4.AnchorPoint = v1
+        Frame_4.Position = v2
+        Frame_4.Size = v3
+        Frame_4.Rotation = 0
+        Frame_4.BackgroundColor3 = a3
+        Frame_4.BorderSizePixel = 0
+        Frame_4.BackgroundTransparency = 0
+        Frame_4.Parent = a1
+        local Frame_5 = Instance.new("Frame")
+        v1 = Vector2.new(0.5, 0.5)
+        v2 = UDim2.fromScale(0.5, 0.8)
+        v3 = UDim2.fromScale(0.8, 0.045)
+        Frame_5.AnchorPoint = v1
+        Frame_5.Position = v2
+        Frame_5.Size = v3
+        Frame_5.Rotation = 0
+        Frame_5.BackgroundColor3 = a3
+        Frame_5.BorderSizePixel = 0
+        Frame_5.BackgroundTransparency = 0
+        Frame_5.Parent = a1
+
+        return
+    end
+
+    if a2 ~= "Claymore" then
+        if a2 == "Sandbags" then
+            bar(a1, a3, 0.28, 0.72, 0.46, 0.28, 0, 0.5)
+            bar(a1, a3, 0.72, 0.72, 0.46, 0.28, 0, 0.5)
+            bar(a1, a3, 0.5, 0.42, 0.46, 0.28, 0, 0.5)
+
+            local Frame_11 = Instance.new("Frame")
+            v1 = Vector2.new(0.5, 0.5)
+            v2 = UDim2.fromScale(0.5, 0.42)
+            v3 = UDim2.fromScale(0.06, 0.18)
+            Frame_11.AnchorPoint = v1
+            Frame_11.Position = v2
+            Frame_11.Size = v3
+            Frame_11.Rotation = 0
+            Frame_11.BackgroundColor3 = v4
+            Frame_11.BorderSizePixel = 0
+            Frame_11.BackgroundTransparency = 0
+            Frame_11.Parent = a1
+
+            return
+        end
+
+        bar(a1, a3, 0.42, 0.6, 0.56, 0.46, 0, 0.12)
+
+        local Frame_12 = Instance.new("Frame")
+        v1 = Vector2.new(0.5, 0.5)
+        v2 = UDim2.fromScale(0.42, 0.6)
+        v3 = UDim2.fromScale(0.56, 0.08)
+        Frame_12.AnchorPoint = v1
+        Frame_12.Position = v2
+        Frame_12.Size = v3
+        Frame_12.Rotation = 0
+        Frame_12.BackgroundColor3 = v4
+        Frame_12.BorderSizePixel = 0
+        Frame_12.BackgroundTransparency = 0
+        Frame_12.Parent = a1
+        local Frame_13 = Instance.new("Frame")
+        v1 = Vector2.new(0.5, 0.5)
+        v2 = UDim2.fromScale(0.74, 0.3)
+        v3 = UDim2.fromScale(0.06, 0.36)
+        Frame_13.AnchorPoint = v1
+        Frame_13.Position = v2
+        Frame_13.Size = v3
+        Frame_13.Rotation = 35
+        Frame_13.BackgroundColor3 = v4
+        Frame_13.BorderSizePixel = 0
+        Frame_13.BackgroundTransparency = 0
+        Frame_13.Parent = a1
+
+        bar(a1, Color3.fromRGB(255, 210, 80), 0.86, 0.12, 0.2, 0.2, 45, 0.3)
+
+        return
+    end
+
+    local Frame_6 = Instance.new("Frame")
+    v1 = Vector2.new(0.5, 0.5)
+    v2 = UDim2.fromScale(0.5, 0.18)
+    v3 = UDim2.fromScale(0.06, 0.32)
+    Frame_6.AnchorPoint = v1
+    Frame_6.Position = v2
+    Frame_6.Size = v3
+    Frame_6.Rotation = -32
+    Frame_6.BackgroundColor3 = a3
+    Frame_6.BorderSizePixel = 0
+    Frame_6.BackgroundTransparency = 0.55
+    Frame_6.Parent = a1
+    local Frame_7 = Instance.new("Frame")
+    v1 = Vector2.new(0.5, 0.5)
+    v2 = UDim2.fromScale(0.5, 0.18)
+    v3 = UDim2.fromScale(0.06, 0.32)
+    Frame_7.AnchorPoint = v1
+    Frame_7.Position = v2
+    Frame_7.Size = v3
+    Frame_7.Rotation = 32
+    Frame_7.BackgroundColor3 = a3
+    Frame_7.BorderSizePixel = 0
+    Frame_7.BackgroundTransparency = 0.55
+    Frame_7.Parent = a1
+
+    bar(a1, a3, 0.5, 0.48, 0.72, 0.3, 0, 0.3)
+
+    local Frame_8 = Instance.new("Frame")
+    v1 = Vector2.new(0.5, 0.5)
+    v2 = UDim2.fromScale(0.5, 0.48)
+    v3 = UDim2.fromScale(0.5, 0.07)
+    Frame_8.AnchorPoint = v1
+    Frame_8.Position = v2
+    Frame_8.Size = v3
+    Frame_8.Rotation = 0
+    Frame_8.BackgroundColor3 = v4
+    Frame_8.BorderSizePixel = 0
+    Frame_8.BackgroundTransparency = 0
+    Frame_8.Parent = a1
+    local Frame_9 = Instance.new("Frame")
+    v1 = Vector2.new(0.5, 0.5)
+    v2 = UDim2.fromScale(0.3, 0.8)
+    v3 = UDim2.fromScale(0.07, 0.3)
+    Frame_9.AnchorPoint = v1
+    Frame_9.Position = v2
+    Frame_9.Size = v3
+    Frame_9.Rotation = 18
+    Frame_9.BackgroundColor3 = a3
+    Frame_9.BorderSizePixel = 0
+    Frame_9.BackgroundTransparency = 0
+    Frame_9.Parent = a1
+    local Frame_10 = Instance.new("Frame")
+    v1 = Vector2.new(0.5, 0.5)
+    v2 = UDim2.fromScale(0.7, 0.8)
+    v3 = UDim2.fromScale(0.07, 0.3)
+    Frame_10.AnchorPoint = v1
+    Frame_10.Position = v2
+    Frame_10.Size = v3
+    Frame_10.Rotation = -18
+    Frame_10.BackgroundColor3 = a3
+    Frame_10.BorderSizePixel = 0
+    Frame_10.BackgroundTransparency = 0
+    Frame_10.Parent = a1
+end
+
+return v1

@@ -1,0 +1,211 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroMelee.Plan
+-- Decompile time: 8.71 ms
+
+local Cast = require(script.Parent:WaitForChild("Cast"))
+local Zed = require(script.Parent:WaitForChild("Zed"))
+local u16 = {END = 10.5}
+u16.LEN = u16.END + 2.3333333333333335 - 0.7
+u16.ORDER = {"A", "B", "C", "D"}
+u16.CUTS = {1.7, 3.6, 6, 7.6, 9.4}
+
+function u16.Warp(a1) -- Line: 19; types: a1: number
+    if a1 < 6 then
+        return a1
+    end
+
+    if a1 < 8.333333333333334 then
+        return (a1 - 6) * 0.3 + 6
+    end
+
+    return a1 - 2.3333333333333335 + 0.7
+end
+
+function u16.Slow(a1) -- Line: 25; types: a1: number
+    local v1 = false
+
+    if a1 >= 6 then
+        v1 = a1 < 6.7
+    end
+
+    return v1
+end
+
+local function smooth(a1) -- Line: 27; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function wrap(a1) -- Line: 28; types: a1: number
+    return (a1 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+end
+
+function u16.Marine(a1, a2) -- Line: 30; upvalues: Zed (val), Cast (val); types: a1: string, a2: number
+    local v1, v2 = Zed.Path(Cast.M[a1].path, a2)
+    return v1, v2
+end
+
+function u16.Yaw(a1, a2, a3, a4)
+    -- Line: 36
+    -- upvalues: Cast (val)
+    -- types: a1: string, a2: number, a3: vector, a4: function
+    local face = Cast.M[a1].face
+    local v1 = 1
+
+    while face[v1 + 1] do
+        if not (face[v1 + 1][1] <= a2) then
+            break
+        end
+
+        v1 = v1 + 1
+    end
+
+    local function ang(a1) -- Line: 40; upvalues: a4 (val), a3 (val)
+        local v1 = (a4(a1[2])) - a3
+
+        if 0.01 < v1.X * v1.X + v1.Z * v1.Z then
+            return (math.atan2(-v1.X, -v1.Z))
+        end
+
+        return 0
+    end
+
+    local v2 = a4(face[v1][2]) - a3
+    local v3 = if not (0.01 < v2.X * v2.X + v2.Z * v2.Z) then
+        0
+    else
+        math.atan2(-v2.X, -v2.Z)
+
+    if v1 > 1 and a2 < face[v1][1] + 0.3 then
+        local v4
+        local v5 = a4(face[v1 - 1][2]) - a3
+        v5 = (v3
+            - (if not (0.01 < v5.X * v5.X + v5.Z * v5.Z) then
+                0
+            else
+                math.atan2(-v5.X, -v5.Z))
+            + 3.141592653589793)
+            % 6.283185307179586
+            - 3.141592653589793
+        local v6 = math.clamp((a2 - face[v1][1]) / 0.3, 0, 1)
+        v3 = v4 + v5 * (v6 * v6 * (3 - v6 * 2))
+    end
+
+    return v3
+end
+
+function u16.Aim(a1, a2) -- Line: 52; upvalues: Cast (val); types: a1: string, a2: number
+    local face = Cast.M[a1].face
+    local v1 = 1
+
+    while face[v1 + 1] do
+        if not (face[v1 + 1][1] <= a2) then
+            break
+        end
+
+        v1 = v1 + 1
+    end
+
+    if type(face[v1][2]) == "number" then
+        return face[v1][2]
+    end
+
+    return nil
+end
+
+local function shake(a1) -- Line: 59; upvalues: Cast (val); types: a1: number
+    local v1, v2
+    local v3 = 0
+    local v4 = 0
+
+    for i, j in Cast.SHAKE do
+        v1 = a1 - j[1]
+
+        if v1 >= 0 and v1 < 0.8 then
+            v2 = j[2] * 0.04 * math.exp(-v1 * 7)
+            v3 = v3 + math.noise(a1 * 31, i * 1.7, 0.3) * v2
+            v4 = v4 + math.noise(i * 2.3, a1 * 29, 0.7) * v2
+        end
+    end
+
+    return CFrame.Angles(v3, v4, v3 * 0.5)
+end
+
+function u16.Camera(a1, a2, a3)
+    -- Line: 72
+    -- upvalues: u16 (val), Zed (val), shake (val)
+    -- types: a1: number, a2: function, a3: function
+    local Magnitude, v1, v2, v3, v4, v5, v6
+
+    if a1 < 1.7 then
+        v5 = a3(1, (math.min(a1, 1.4)))
+        local Position = (v5 * (CFrame.new(0, 4.5, 0))).Position
+        v6 = a2(0, 3.2, -1.5)
+        local v7 = math.clamp((a1 - 0.95) / 0.75, 0, 1)
+        v1 = v7 * v7 * (3 - v7 * 2) * 2.55
+        local v8 = math.clamp(a1 / 0.95, 0, 1)
+        v7 = 2.5 - v8 * v8 * (3 - v8 * 2) * 0.35
+        v8 = math.clamp((a1 - 0.95) / 0.75, 0, 1)
+        local v9 = v7 + v8 * v8 * (3 - v8 * 2) * 1
+        local v10 = v5 * CFrame.Angles(0, -v1, 0)
+        local new_2 = CFrame.new
+        local v11 = math.clamp((a1 - 0.95) / 0.75, 0, 1)
+        local Position_2 = (v10 * new_2(0.35, v11 * v11 * (3 - v11 * 2) * 0.35 + 4.15, -v9)).Position
+        local v12 = math.clamp((a1 - 1) / 0.6, 0, 1)
+        v9 = Position:Lerp(v6, v12 * v12 * (3 - v12 * 2))
+        v2 = CFrame.lookAt(Position_2, v9)
+        v8 = math.clamp((a1 - 0.95) / 0.75, 0, 1)
+        v3 = v8 * v8 * (3 - v8 * 2) * 10 + 38
+        Magnitude = (v9 - Position_2).Magnitude
+        v4 = 0.75
+    else
+        local v13
+
+        if a1 < 3.6 then
+            v13 = a2(-4.4, 0.75, (a1 - 1.7) / 1.9 * 0.6 + -0.6)
+            v2 = CFrame.lookAt(v13, a2(0.3, 2.2, 10))
+            v3 = 60
+            Magnitude = (a2(-1.6, 2, 3) - v13).Magnitude
+            v4 = 0.3
+        elseif a1 < 6 then
+            v5, v13 = u16.Marine("A", a1)
+            v6 = a2(v5, 0, v13)
+            v13 = CFrame.lookAt(v6, (Vector3.new(0, v6.Y, 0)) + (a2(-1.7, 0, 9)) * Vector3.new(1, 0, 1))
+            local Position_3 = (v13 * CFrame.new(1.75, 4.6, 4.2)).Position
+            v2 = (CFrame.lookAt(Position_3, (v13 * CFrame.new(-0.6, 3.6, -10)).Position))
+                * CFrame.Angles(math.noise(a1 * 2.1, 3.1) * 0.012, math.noise(a1 * 1.7, 9.3) * 0.012, 0)
+            v3 = 54
+            Magnitude = (Zed.Chest(a3(4, a1)) - Position_3).Magnitude
+            v4 = 0.45
+        elseif a1 < 7.6 then
+            v13 = math.clamp((a1 - 6) / 1.6, 0, 1)
+            v5 = v13 * v13 * (3 - v13 * 2)
+            v13 = Zed.Chest(a3(6, a1))
+            v6 = a2(10.4 - v5 * 1.6, 1.9, 0.4 - v5 * 0.8)
+            v2 = CFrame.lookAt(v6, ((a2(4.6, 2.8, 4.2)):Lerp(v13, 0.65)))
+            v3 = 44 - v5 * 6
+            Magnitude = (v13 - v6).Magnitude
+            v4 = 0.6
+        elseif not (a1 < 9.4) then
+            v5 = a3(10, (math.min(a1, 9.99)))
+            local Position_4 = (v5 * CFrame.new(0, 4.5, 0)).Position
+            v1 = math.clamp((a1 - 10) / 0.5, 0, 1)
+            v6 = v1 * v1 * (3 - v1 * 2)
+            local Position_5 = (v5 * CFrame.new(v6 * 0.4 + 1.6, v6 * 0.5 + 4.2, -3.4 - v6 * 1.2)).Position
+            v2 = CFrame.lookAt(Position_5, Position_4)
+            v3 = v6 * 6 + 44
+            Magnitude = (Position_4 - Position_5).Magnitude
+            v4 = 0.7
+        else
+            v5 = (a1 - 7.6) / 1.8
+            v13 = a2(v5 * 0.6 + -8.6, 1.5, v5 * 0.4 + -3.2)
+            v2 = CFrame.lookAt(v13, a2(-2.4, 2.1, 1.6))
+            v3 = 58
+            Magnitude = (a2(-3.6, 2, 0.4) - v13).Magnitude
+            v4 = 0.3
+        end
+    end
+
+    return v2 * shake(a1), v3, Magnitude, v4
+end
+
+return u16

@@ -1,0 +1,44 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView.Picks
+-- Decompile time: 1.54 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local WarData = require(script.Parent.Parent:WaitForChild("WarData"))
+local CampaignConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("CampaignConfig"))
+
+return function() -- Line: 10; upvalues: WarData (val), CampaignConfig (val), Players (val), HttpService (val)
+    local v1, v2
+    local v3 = {}
+
+    for i, j in WarData.Hangar() do
+        v1 = CampaignConfig.Contingent.Items[i]
+
+        if v1 and v1.Kind ~= "Sea" then
+            v2 = j
+
+            for k = 1, v2 do
+                table.insert(
+                    v3,
+                    {Id = i, Ordnance = if not v1.Ordnance then nil else "JDAM"}
+                )
+            end
+        end
+    end
+
+    local Attribute = Players.LocalPlayer:GetAttribute("Roster")
+    local success, err = pcall(function() -- Line: 19; upvalues: HttpService (upval), Attribute (val)
+        return HttpService:JSONDecode(if type(Attribute) ~= "string" then "[]" else Attribute)
+    end)
+
+    for n, m in if not success then {} else if type(err) ~= "table" then {} else err do
+        if not m.Stored and 0 < (m.CurrentMembers or 0) then
+            table.insert(
+                v3,
+                {Id = "SQUAD", Squad = m.Id}
+            )
+        end
+    end
+
+    return v3
+end

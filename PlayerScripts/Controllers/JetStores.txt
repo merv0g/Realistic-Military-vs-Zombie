@@ -1,0 +1,241 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.JetStores
+-- Decompile time: 7.30 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local CollectionService = game:GetService("CollectionService")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local JetStoresConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("JetStoresConfig"))
+local LocalPlayer = Players.LocalPlayer
+local v1 = {}
+local u61 = {}
+local u62 = nil
+local u63 = nil
+
+local function projectile(a1) -- Line: 24; upvalues: u62 (ref); types: a1: string
+    local v1
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Size = if not (a1 == "Rocket") then
+        Vector3.new(0.699999988079071, 0.699999988079071, 4.199999809265137)
+    else
+        Vector3.new(0.3499999940395355, 0.3499999940395355, 2.5999999046325684)
+    Part.Material = if not v1 then Enum.Material.SmoothPlastic else Enum.Material.Neon
+    local v2 = if not v1 then Color3.fromRGB(225, 228, 222) else Color3.fromRGB(255, 170, 70)
+    Part.Color = v2
+    v2 = Instance.new("Attachment")
+    local Attachment = Instance.new("Attachment")
+    v2.Position = Vector3.new(0, 0.20000000298023224, 1)
+    Attachment.Position = Vector3.new(0, -0.20000000298023224, 1)
+    v2.Parent = Part
+    Attachment.Parent = Part
+    local Trail = Instance.new("Trail")
+    Trail.Attachment0 = v2
+    Trail.Attachment1 = Attachment
+    Trail.Lifetime = if not v1 then 1.1 else 0.25
+    Trail.Color = ColorSequence.new(if not v1 then Color3.fromRGB(235, 235, 230) else Color3.fromRGB(255, 200, 120))
+    Trail.Transparency = NumberSequence.new(if not v1 then 0.35 else 0.2, 1)
+    Trail.WidthScale = NumberSequence.new(1, if not v1 then 3 else 0.3)
+    Trail.LightEmission = if not v1 then 0.2 else 1
+    Trail.Parent = Part
+
+    if not v1 then
+        local PointLight = Instance.new("PointLight")
+        PointLight.Color = (Color3.fromRGB(255, 190, 120))
+        PointLight.Range = 10
+        PointLight.Brightness = 3
+        PointLight.Parent = Part
+    end
+
+    Part.Parent = u62
+
+    return Part
+end
+
+local function myJet() -- Line: 51; upvalues: CollectionService (val), LocalPlayer (val)
+    for i, j in CollectionService:GetTagged("FighterJet") do
+        if (j:GetAttribute("PossessedBy")) == LocalPlayer.UserId
+            and j:GetAttribute("JetState") == "Piloted" then
+            return j
+        end
+    end
+
+    return nil
+end
+
+local function stripText(a1) -- Line: 58; upvalues: HttpService (val), JetStoresConfig (val); types: a1: userdata
+    local success, err = pcall(function() -- Line: 59; upvalues: HttpService (upval), a1 (val)
+        return HttpService:JSONDecode((a1:GetAttribute("BombQueue")))
+    end)
+    local Short = if not success then
+        "-"
+    else
+        if type(err) ~= "table" then
+            "-"
+        else
+            if not err[1] then
+                "-"
+            else
+                if not JetStoresConfig.Stores[err[1]] then
+                    "-"
+                else
+                    JetStoresConfig.Stores[err[1]].Short
+
+    local function n(a1_2) -- Line: 61; upvalues: a1 (val); types: a1_2: string
+        return a1:GetAttribute(a1_2) or 0
+    end
+
+    local v1 = {(("BOMBS %d (next %s)"):format(a1:GetAttribute("Bombs") or 0, Short))}
+
+    if 0 < (a1:GetAttribute("Rockets") or 0) then
+        local Attribute = a1:GetAttribute("Rockets")
+        table.insert(v1, (("%s %d"):format(if a1:GetAttribute("RocketStore") ~= "APKWS" then "ZUNI" else "APKWS", Attribute or 0)))
+    end
+
+    if 0 < (a1:GetAttribute("Mavericks") or 0) then
+        table.insert(v1, (("MISSILES %d"):format((a1:GetAttribute("Mavericks")) or 0)))
+    end
+
+    if 0 < (a1:GetAttribute("HARMs") or 0) then
+        table.insert(v1, (("HARM %d AUTO"):format((a1:GetAttribute("HARMs")) or 0)))
+    end
+
+    if 0 < (a1:GetAttribute("FuelTanks") or 0) then
+        table.insert(v1, (("TANKS %d"):format((a1:GetAttribute("FuelTanks")) or 0)))
+    end
+
+    if a1:GetAttribute("GunPod") == false then
+        table.insert(v1, "NO GUN")
+    end
+
+    if a1:GetAttribute("Stealth") ~= nil then
+        table.insert(v1, if not a1:GetAttribute("Stealth") then "STEALTH LOST" else "STEALTH")
+    end
+
+    return "STORES   " .. table.concat(v1, "   |   ")
+end
+
+local u67 = 0
+
+local function step(a1)
+    -- Line: 72
+    -- upvalues: GamePause (val), u61 (val), u67 (ref), myJet (val), u63 (ref), stripText (val)
+    -- types: a1: number
+    local at, lookAt, part, v1, v2, v3, v4
+    local v5 = GamePause.ServerNow()
+
+    for i = #u61, 1, -1 do
+        local u12 = u61[i]
+        v3 = (v5 - u12.t0) / u12.flight
+
+        if not (v3 >= 1) then
+            function at(a1) -- Line: 81; upvalues: u12 (val); types: a1: number
+                return (u12.from:Lerp(u12.to, a1))
+                    + Vector3.new(0, u12.loft * 4 * a1 * (1 - a1), 0)
+            end
+
+            v4 = math.max(v3, 0)
+            part = u12.part
+            lookAt = CFrame.lookAt
+            v1 = (u12.from:Lerp(u12.to, v4))
+                + Vector3.new(0, u12.loft * 4 * v4 * (1 - v4), 0)
+            v2 = math.min(v4 + 0.02, 1)
+            part.CFrame = lookAt(v1, (u12.from:Lerp(u12.to, v2)) + Vector3.new(0, u12.loft * 4 * v2 * (1 - v2), 0))
+        else
+            u12.part:Destroy()
+            table.remove(u61, i)
+        end
+    end
+
+    u67 = u67 + a1
+
+    if u67 >= 0.2 then
+        u67 = 0
+        v5 = myJet()
+        u63.Visible = v5 ~= nil
+
+        if v5 then
+            u63.Text = stripText(v5)
+        end
+    end
+end
+
+function v1.Init()
+    -- Line: 97
+    -- upvalues: u62 (ref), ReplicatedStorage (val), LocalPlayer (val), u63 (ref), u61 (val), projectile (val)
+    -- upvalues: GamePause (val), UserInputService (val), myJet (val), RunService (val), step (val)
+    u62 = workspace:FindFirstChild("ClientFX") or workspace
+    local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+    local JetWeaponRequest = Remotes:WaitForChild("JetWeaponRequest")
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "JetStoresUI"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 6
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    u63 = Instance.new("TextLabel")
+    u63.Name = "StoresStrip"
+    local v1 = u63
+    local v2 = u63
+    local v3 = u63
+    local v4 = Vector2.new(0.5, 1)
+    local v5 = UDim2.new(0.5, 0, 1, -128)
+    local v6 = UDim2.fromOffset(640, 30)
+    v1.AnchorPoint = v4
+    v2.Position = v5
+    v3.Size = v6
+    v2 = u63
+    u63.BackgroundColor3 = (Color3.fromRGB(12, 22, 16))
+    v2.BackgroundTransparency = 0.3
+    v1 = u63
+    v2 = u63
+    v3 = u63
+    v4 = u63
+    local GothamBold = Enum.Font.GothamBold
+    local v7 = Color3.fromRGB(170, 255, 170)
+    v1.Font = GothamBold
+    v2.TextSize = 14
+    v3.TextColor3 = v7
+    v4.Visible = false
+    u63.Parent = ScreenGui
+    local UIStroke = Instance.new("UIStroke")
+    v1 = Color3.fromRGB(90, 200, 90)
+    local Border = Enum.ApplyStrokeMode.Border
+    UIStroke.Color = v1
+    UIStroke.Thickness = 1
+    UIStroke.ApplyStrokeMode = Border
+    UIStroke.Parent = u63
+
+    ;(Remotes:WaitForChild("StoreFX")).OnClientEvent:Connect(function(a1, a2, a3, a4)
+        -- Line: 113
+        -- upvalues: u61 (upval), projectile (upval), GamePause (upval)
+        if typeof(a2) == "Vector3" and typeof(a3) == "Vector3" and type(a4) == "number" then
+            local v1 = if a1 ~= "Rocket" then math.min((a3 - a2).Magnitude * 0.06, 40) else 0
+            table.insert(
+                u61,
+                {
+                    part = projectile(a1),
+                    from = a2,
+                    to = a3,
+                    t0 = GamePause.ServerNow(),
+                    flight = a4,
+                    loft = v1,
+                }
+            )
+        end
+    end)
+
+    UserInputService.InputBegan:Connect(function(a1, a2) -- Line: 118; upvalues: myJet (upval), JetWeaponRequest (val)
+        if not a2 and myJet() then end
+    end)
+
+    RunService.RenderStepped:Connect(step)
+end
+
+return v1

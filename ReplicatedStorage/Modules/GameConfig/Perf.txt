@@ -1,0 +1,37 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.Perf
+-- Decompile time: 0.27 ms
+
+return {
+    LowFullMax = 60,
+    LowMidMax = 200,
+    LowMidEvery = 3,
+    LowImpEvery = 4,
+    LowHideExtras = true,
+    PoseViewCos = 0.45,
+    PoseNear = 15,
+    PoseFarDist = 130,
+    PoseFarEvery = 3,
+    PoseMaxCatchUp = 0.5,
+    PoseFireHold = 0.4,
+    PoseArmEps = 0.01,
+    GoreLowGibs = false,
+    GoreLowHitChunks = 0,
+    GoreLowBreakRing = 0,
+    GoreLowSplatCap = 24,
+    GoreLowKillsPerSec = 6,
+    GunVoices = 12,
+    GunUnitGap = 0.15,
+    FlashViewCos = 0.45,
+    FlashNear = 10,
+    PoseArmAlways = false,
+    AutoUpWindow = 20,
+    AutoUpFps = 55,
+    AutoDownWindow = 10,
+    AutoDownFps = 45,
+    FacingMinYawDeg = 5,
+    FacingMinInterval = 0.1,
+    Modes = {
+        Optimized = {PoseFarEvery = 3, PoseArmAlways = false, GunVoices = 12, GunUnitGap = 0.15},
+        Full = {PoseFarEvery = 1, PoseArmAlways = true, GunVoices = 64, GunUnitGap = 0},
+    },
+}

@@ -1,0 +1,371 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.AlertPing
+-- Decompile time: 8.56 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local v1 = {}
+local u16 = Color3.fromRGB(255, 40, 32)
+local u21 = Color3.fromRGB(255, 96, 86)
+local u22 = {}
+local u23 = nil
+local u24 = nil
+local u25 = nil
+
+local function where(a1) -- Line: 24; types: a1: table
+    local unit = a1.unit
+
+    if unit and unit.Parent then
+        local success, err = pcall(unit.GetPivot, unit)
+
+        if success then
+            a1.pos = err.Position
+        end
+    end
+
+    return a1.pos
+end
+
+local function drop(a1) -- Line: 33; upvalues: u22 (val); types: a1: number
+    local v1 = table.remove(u22, a1)
+
+    if v1.hl then
+        v1.hl:Destroy()
+    end
+
+    if v1.mark then
+        v1.mark:Destroy()
+    end
+
+    if v1.att then
+        v1.att:Destroy()
+    end
+
+    v1.arrow:Destroy()
+end
+
+local function setup() -- Line: 41; upvalues: u23 (ref), u24 (ref), Players (val)
+    if not u23 or not u23.Parent then
+        local Folder = Instance.new("Folder")
+        Folder.Name = "AlertPings"
+        Folder.Parent = workspace.CurrentCamera
+        u23 = Folder
+    end
+
+    if not u24 or not u24.Parent then
+        local ScreenGui = Instance.new("ScreenGui")
+        ScreenGui.Name = "AlertPingArrows"
+        ScreenGui.ResetOnSpawn = false
+        ScreenGui.IgnoreGuiInset = true
+        ScreenGui.DisplayOrder = 9
+        ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+        u24 = ScreenGui
+    end
+end
+
+local function focus(a1) -- Line: 56; types: a1: vector
+    local success, err = pcall(require, (script.Parent.Parent:WaitForChild("CameraController")))
+
+    if success
+        and type(err) == "table"
+        and err.GetState
+        and err.GetState() == "RTS"
+        and err.SetFocus then
+        err.SetFocus(a1)
+    end
+end
+
+local function place(a1, a2) -- Line: 61; types: a1: userdata, a2: vector
+    local CurrentCamera = workspace.CurrentCamera
+    local ViewportSize = CurrentCamera.ViewportSize
+    local v1 = ViewportSize.X / 2
+    local v2 = ViewportSize.Y / 2
+    local v3, v4 = CurrentCamera:WorldToViewportPoint(a2)
+    local v5 = v3.Z < 0
+
+    if v4 and not v5 then
+        a1.Visible = false
+        return
+    end
+
+    local v6 = v3.X - v1
+    local v7 = v3.Y - v2
+
+    if v5 then
+        v6 = -v6
+        v7 = -v7
+    end
+
+    if (math.abs(v6)) < 0.001 and (math.abs(v7)) < 0.001 then
+        v7 = 1
+    end
+
+    v4 = math.min((v1 - 46) / math.max(math.abs(v6), 0.001), (v2 - 46) / (math.max(math.abs(v7), 0.001)))
+    a1.Position = UDim2.fromOffset(v1 + v6 * v4, v2 + v7 * v4)
+    a1.Rotation = math.deg((math.atan2(v7, v6))) + 90
+    a1.Visible = true
+end
+
+local function newArrow(a1) -- Line: 77; upvalues: setup (val), u24 (ref); types: a1: userdata
+    setup()
+
+    local TextButton = Instance.new("TextButton")
+    local v1 = UDim2.fromOffset(40, 40)
+    local v2 = Vector2.new(0.5, 0.5)
+    TextButton.Name = "AlertArrow"
+    TextButton.Size = v1
+    TextButton.AnchorPoint = v2
+    TextButton.Visible = false
+    v1 = Color3.new(1, 1, 1)
+    local GothamBlack = Enum.Font.GothamBlack
+    TextButton.BackgroundColor3 = a1
+    TextButton.Text = "▲"
+    TextButton.TextColor3 = v1
+    TextButton.TextSize = 22
+    TextButton.Font = GothamBlack
+    TextButton.AutoButtonColor = true
+    local v3 = Instance.new("UICorner", TextButton)
+    v3.CornerRadius = UDim.new(1, 0)
+    v3 = Instance.new("UIStroke", TextButton)
+    v1 = Color3.new(1, 1, 1)
+    local Border = Enum.ApplyStrokeMode.Border
+    v3.Color = v1
+    v3.Thickness = 2
+    v3.ApplyStrokeMode = Border
+    TextButton.Parent = u24
+
+    return TextButton
+end
+
+v1.Arrow = newArrow
+v1.Place = place
+v1.Focus = focus
+
+local function step() -- Line: 91; upvalues: u22 (val), drop (val), place (val), u25 (ref)
+    local arrow, err, success, unit, v1
+    local v2 = os.clock()
+
+    for i = #u22, 1, -1 do
+        v1 = u22[i]
+
+        if not (v1.untilT <= v2) then
+            arrow = v1.arrow
+            unit = v1.unit
+
+            if unit and unit.Parent then
+                success, err = pcall(unit.GetPivot, unit)
+
+                if success then
+                    v1.pos = err.Position
+                end
+            end
+
+            place(arrow, v1.pos)
+        else
+            drop(i)
+        end
+    end
+
+    if #u22 == 0 and u25 then
+        u25:Disconnect()
+
+        u25 = nil
+    end
+end
+
+function v1.Ping(a1)
+    -- Line: 101
+    -- upvalues: setup (val), u22 (val), drop (val), newArrow (val), u16 (val), focus (val), u21 (val), u23 (ref)
+    -- upvalues: Players (val), u25 (ref), RunService (val), step (val)
+    local u162 = nil
+    local p = nil
+
+    local function asModel(a1) -- Line: 104
+        if typeof(a1) ~= "Instance" then
+            return nil
+        end
+
+        if a1:IsA("Model") then
+            return a1
+        end
+
+        return (a1:FindFirstAncestorOfClass("Model"))
+    end
+
+    if type(a1) == "table" then
+        local u = a1.u
+        u162 = if typeof(u) == "Instance" then
+            if not u:IsA("Model") then u:FindFirstAncestorOfClass("Model") else u
+        else
+            nil
+
+        if typeof(a1.p) == "Vector3" then
+            p = a1.p
+        end
+    elseif typeof(a1) ~= "Vector3" then
+        u162 = if typeof(a1) == "Instance" then
+            if not a1:IsA("Model") then a1:FindFirstAncestorOfClass("Model") else a1
+        else
+            nil
+    else
+        p = a1
+    end
+
+    if u162 and not u162.Parent then
+        u162 = nil
+    end
+
+    if u162 then
+        pcall(function() -- Line: 117; upvalues: p (ref), u162 (ref)
+            p = u162:GetPivot().Position
+        end)
+    end
+
+    if not p then
+        return
+    end
+
+    setup()
+
+    local v1 = os.clock() + 4
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in u22, v2, v3 do
+        if u162 and j.unit == u162 then
+            j.untilT = v1
+            return
+        end
+
+        if not u162 and not j.unit and (j.pos - p).Magnitude < 4 then
+            j.untilT = v1
+            return
+        end
+    end
+
+    while true do
+        if not (#u22 >= 6) then
+            break
+        end
+
+        drop(1)
+    end
+
+    local v4 = newArrow(u16)
+    local u84 = {unit = u162, pos = p, untilT = v1, arrow = v4}
+
+    v4.Activated:Connect(function() -- Line: 127; upvalues: focus (upval), u84 (val)
+        local v1 = focus
+        local v2 = u84
+        local unit = v2.unit
+
+        if unit and unit.Parent then
+            local success, err = pcall(unit.GetPivot, unit)
+
+            if success then
+                v2.pos = err.Position
+            end
+        end
+
+        v1(v2.pos)
+    end)
+
+    if not u162 then
+        v1 = Instance.new("Attachment")
+        v1.Name = "AlertPingSpot"
+        v1.WorldPosition = p
+        v1.Parent = workspace.Terrain
+        local BillboardGui = Instance.new("BillboardGui")
+        local v5 = UDim2.fromOffset(44, 44)
+        BillboardGui.Name = "AlertPingMark"
+        BillboardGui.Size = v5
+        BillboardGui.StudsOffset = Vector3.new(0, 3, 0)
+        BillboardGui.AlwaysOnTop = true
+        BillboardGui.Adornee = v1
+        local v6 = Instance.new("TextLabel", BillboardGui)
+        v5 = UDim2.fromScale(1, 1)
+        local GothamBlack = Enum.Font.GothamBlack
+        v6.Size = v5
+        v6.BackgroundTransparency = 1
+        v6.Text = "X"
+        v6.TextColor3 = u16
+        v6.TextSize = 34
+        v6.Font = GothamBlack
+        local v7 = Color3.new(0, 0, 0)
+        v6.TextStrokeTransparency = 0.2
+        v6.TextStrokeColor3 = v7
+        BillboardGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+        u84.mark = BillboardGui
+        u84.att = v1
+    else
+        v4 = Instance.new("Highlight")
+        local AlwaysOnTop = Enum.HighlightDepthMode.AlwaysOnTop
+        v4.Name = "AlertPing"
+        v4.Adornee = u162
+        v4.DepthMode = AlwaysOnTop
+        v4.OutlineColor = u16
+        v4.OutlineTransparency = 0
+        v4.FillColor = u21
+        v4.FillTransparency = 0.6
+        v4.Parent = u23
+        u84.hl = v4
+    end
+
+    table.insert(u22, u84)
+
+    if not u25 then
+        u25 = RunService.RenderStepped:Connect(step)
+    end
+end
+
+local u34 = 0
+
+function v1.Flash(a1) -- Line: 152; upvalues: setup (val), u24 (ref), u16 (val), u34 (ref); types: a1: string
+    setup()
+
+    local v1 = u24
+    local AlertFlash = v1:FindFirstChild("AlertFlash")
+
+    if not AlertFlash then
+        local TextLabel = Instance.new("TextLabel")
+        local v2 = Vector2.new(0.5, 0)
+        local v3 = UDim2.new(0.5, 0, 0, 96)
+        local v4 = UDim2.fromOffset(420, 30)
+        TextLabel.Name = "AlertFlash"
+        TextLabel.AnchorPoint = v2
+        TextLabel.Position = v3
+        TextLabel.Size = v4
+        local v5 = Color3.fromRGB(60, 8, 6)
+        local GothamBlack = Enum.Font.GothamBlack
+        TextLabel.BackgroundColor3 = v5
+        TextLabel.BackgroundTransparency = 0.25
+        TextLabel.TextColor3 = u16
+        TextLabel.Font = GothamBlack
+        TextLabel.TextSize = 18
+        v5 = Instance.new("UICorner", TextLabel)
+        v5.CornerRadius = UDim.new(0, 6)
+        v5 = Instance.new("UIStroke", TextLabel)
+        local Border = Enum.ApplyStrokeMode.Border
+        v5.Color = u16
+        v5.Thickness = 1.5
+        v5.ApplyStrokeMode = Border
+        TextLabel.Parent = v1
+        AlertFlash = TextLabel
+    end
+
+    local u52 = AlertFlash
+    u34 = u34 + 1
+    local u55 = u34
+    u52.Text = "⚠  " .. a1
+    u52.Visible = true
+
+    task.delay(
+        2.5,
+        function() -- Line: 170; upvalues: u34 (upval), u55 (val), u52 (val)
+            if u34 == u55 then
+                u52.Visible = false
+            end
+        end
+    )
+end
+
+return v1

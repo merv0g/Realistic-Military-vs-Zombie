@@ -1,0 +1,140 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.Release
+-- Decompile time: 3.26 ms
+
+local u0 = {
+    AC130Enabled = true,
+    DragoonEnabled = true,
+    VehicleSkinsEnabled = true,
+    B1BEnabled = false,
+    B52Enabled = false,
+    WeaselEnabled = false,
+}
+local u7 = {
+    AC130U = "AC130Enabled",
+    AC130J = "AC130Enabled",
+    AC130 = "AC130Enabled",
+    USAF_AC130 = "AC130Enabled",
+    USAF_AC130J = "AC130Enabled",
+    B1B = "B1BEnabled",
+    USAF_B1B = "B1BEnabled",
+    B52 = "B52Enabled",
+    USAF_B52 = "B52Enabled",
+    F16CJ = "WeaselEnabled",
+    USAF_WEASEL = "WeaselEnabled",
+    M1296 = "DragoonEnabled",
+    ARMY_DRAGOON = "DragoonEnabled",
+    Dragoon = "DragoonEnabled",
+}
+
+function u0.Off(a1) -- Line: 24; upvalues: u7 (val), u0 (val)
+    local v1 = if type(a1) ~= "string" then nil else u7[a1]
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = u0[v1] == false
+    end
+
+    return v2
+end
+
+function u0.Strip(a1) -- Line: 30; upvalues: u0 (val); types: a1: table
+    local v1 = {}
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in a1, v2, v3 do
+        if not u0.Off(if type(j) ~= "table" then j else j.id or j.Id or j[1]) then
+            table.insert(v1, j)
+        end
+    end
+
+    return v1
+end
+
+function u0.Rewire(a1) -- Line: 40; upvalues: u0 (val); types: a1: table
+    local Col, v1, v2, v3, v4, v5
+    local v6 = nil
+    local v7 = nil
+
+    for i, j in a1, v6, v7 do
+        if not u0.Off(i) and j.Requires then
+            local u145 = {}
+            local u146 = {}
+
+            local function add(a1_2, a2)
+                -- Line: 44
+                -- upvalues: u0 (upval), a1 (val), add (val), u146 (val), u145 (val)
+                -- types: a1_2: string, a2: number
+                if u0.Off(a1_2) and a2 < 8 then
+                    local v1 = a1[a1_2]
+
+                    for i, j in if not v1 then {} else if not v1.Requires then {} else v1.Requires do
+                        add(j, a2 + 1)
+                    end
+
+                    return
+                end
+
+                if not u146[a1_2] and not u0.Off(a1_2) then
+                    u146[a1_2] = true
+                    table.insert(u145, a1_2)
+                end
+            end
+
+            for k, n in j.Requires do
+                add(n, 0)
+            end
+
+            v5 = if not (#u145 > 0) then nil else u145
+            j.Requires = v5
+        end
+    end
+
+    local v8 = {}
+    v7 = nil
+    local v9 = nil
+
+    for m, i5 in a1, v7, v9 do
+        if i5.Branch and i5.Col and i5.Row then
+            v3 = i5.Branch .. "/" .. tostring(i5.Row)
+            v4 = v8[v3] or {}
+            v8[v3] = v4
+
+            table.insert(v8[v3], m)
+        end
+    end
+
+    v7 = nil
+    v9 = nil
+
+    for i6, i7 in v8, v7, v9 do
+        v3 = {}
+
+        for i8, i9 in i7 do
+            if u0.Off(i9) then
+                table.insert(v3, a1[i9].Col)
+            end
+        end
+
+        v4 = if not (#v3 > 0) then {} else i7
+        v5 = nil
+        v1 = nil
+
+        for i10, i11 in v4, v5, v1 do
+            if not u0.Off(i11) then
+                Col = a1[i11].Col
+                v2 = 0
+
+                for i12, i13 in v3 do
+                    if i13 < Col then
+                        v2 = v2 + 1
+                    end
+                end
+
+                a1[i11].Col = Col - v2
+            end
+        end
+    end
+end
+
+return u0

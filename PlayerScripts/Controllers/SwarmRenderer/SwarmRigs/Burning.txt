@@ -1,0 +1,403 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SwarmRenderer.SwarmRigs.Burning
+-- Decompile time: 11.78 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local fromRGB = Color3.fromRGB
+local new = NumberSequence.new
+local new_2 = NumberSequenceKeypoint.new
+local u22 = fromRGB(30, 24, 20)
+local u49 = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, fromRGB(255, 226, 140)),
+    ColorSequenceKeypoint.new(0.5, fromRGB(255, 110, 24)),
+    (ColorSequenceKeypoint.new(1, fromRGB(110, 20, 0))),
+})
+local u61 = ColorSequence.new(fromRGB(255, 190, 90), fromRGB(255, 80, 10))
+local u73 = ColorSequence.new(fromRGB(44, 38, 34), fromRGB(16, 14, 12))
+local v1 = {}
+local u75 = {}
+local u79 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local u80 = 0
+local u81 = 0
+
+local function emitter(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
+    -- Line: 29
+    -- upvalues: new (val), new_2 (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: number, a5: number, a6: number, a7: number, a8: number
+    -- types: a9: number, a10: number
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = a2
+    ParticleEmitter.Color = a3
+    ParticleEmitter.Rate = a8
+    ParticleEmitter.LightEmission = a9
+    local v1 = new({new_2(0, a4), (new_2(1, a5))})
+    local v2 = new({new_2(0, 0.2), new_2(0.7, 0.55), (new_2(1, 1))})
+    ParticleEmitter.Size = v1
+    ParticleEmitter.Transparency = v2
+    v1 = NumberRange.new(a6, a7)
+    v2 = NumberRange.new(a10 * 0.4, a10)
+    ParticleEmitter.Lifetime = v1
+    ParticleEmitter.Speed = v2
+    v1 = Vector2.new(30, 30)
+    v2 = NumberRange.new(0, 360)
+    local v3 = NumberRange.new(-60, 60)
+    ParticleEmitter.SpreadAngle = v1
+    ParticleEmitter.Rotation = v2
+    ParticleEmitter.RotSpeed = v3
+    ParticleEmitter.Acceleration = Vector3.new(0, 9, 0)
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+local function toEmbers(a1, a2)
+    -- Line: 40
+    -- upvalues: u61 (val), new (val), new_2 (val)
+    -- types: a1: userdata, a2: number
+    a1.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+    a1.Color = u61
+    a1.LightEmission = 1
+    a1.Rate = 9
+    local v1 = new({new_2(0, a2 * 0.35), (new_2(1, 0))})
+    local v2 = NumberRange.new(0.8, 1.6)
+    a1.Size = v1
+    a1.Lifetime = v2
+end
+
+local function puff(a1, a2)
+    -- Line: 46
+    -- upvalues: emitter (val), u49 (val), toEmbers (val), u73 (val), GamePause (val)
+    -- types: a1: vector, a2: number
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    local Part = Instance.new("Part")
+    local v1 = Vector3.new(2, 0.20000000298023224, 2) * a2
+    local v2 = CFrame.new(a1)
+    Part.Size = v1
+    Part.CFrame = v2
+    Part.Transparency = 1
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    local u35 = emitter(Part, "rbxasset://textures/particles/fire_main.dds", u49, a2 * 1.6, a2 * 0.3, 0.3, 0.6, 14, 1, 2)
+
+    toEmbers(emitter(Part, "rbxasset://textures/particles/fire_main.dds", u49, 1, 1, 1, 1, 0, 1, 3), a2)
+    emitter(Part, "rbxasset://textures/particles/smoke_main.dds", u73, a2 * 1.5, a2 * 5, 1.5, 2.6, 4, 0, 3)
+
+    Part.Parent = ClientFX
+    task.spawn(function() -- Line: 55; upvalues: GamePause (upval), u35 (val)
+        GamePause.Wait(0.8)
+
+        u35.Rate = 0
+    end)
+
+    task.spawn(function() -- Line: 56; upvalues: GamePause (upval), Part (val)
+        GamePause.Wait(3)
+
+        for i, j in Part:GetChildren() do
+            j.Rate = 0
+        end
+    end)
+
+    task.spawn(function() -- Line: 57; upvalues: GamePause (upval), Part (val)
+        GamePause.Wait(6)
+        Part:Destroy()
+    end)
+end
+
+local function strip(a1, a2) -- Line: 60; upvalues: u75 (val), u80 (ref), u81 (ref), u79 (val); types: a2: table
+    for i, j in a2.atts do
+        j:Destroy()
+    end
+
+    u75[a1] = nil
+    u80 = u80 - 1
+
+    if a2.anim then
+        u81 = u81 - 1
+    end
+
+    u79[a1] = a2.cols
+end
+
+function v1.Has(a1) -- Line: 68; upvalues: u75 (val)
+    return u75[a1] ~= nil
+end
+
+function v1.Count() -- Line: 72; upvalues: u80 (ref), u81 (ref)
+    return u80, u81
+end
+
+function v1.Start(a1, a2, a3, a4)
+    -- Line: 77
+    -- upvalues: GamePause (val), u75 (val), u81 (ref), u79 (val), u22 (val), emitter (val), u49 (val), u73 (val)
+    -- upvalues: u80 (ref)
+    -- types: a2: number, a3: boolean, a4: boolean
+    local v1
+    local v2 = GamePause.Now()
+    local v3 = u75[a1]
+
+    if v3 then
+        v3.untilT = math.max(v3.untilT, v2 + a2)
+
+        if a3 and not v3.anim then
+            v1 = u81 + 1
+            v3.anim = true
+            u81 = v1
+        end
+
+        a1.burnUntil = v3.untilT
+
+        if v3.anim then
+            a1.burnT = a1.burnT or v2
+        end
+
+        return
+    end
+
+    local parts = a1.parts
+
+    if parts and parts[3] and parts[3].Parent then
+        local v4, v5, v6, v7, v8, v9, v10
+        local v11 = a1.s or 1
+        v1 = u79[a1] or {}
+
+        if u79[a1] then
+            v5, v8, v4, v10 = a2, a3, a1, a4
+        else
+            local Color
+
+            for i = 1, 6 do
+                Color = if not parts[i] then u22 else parts[i].Color
+                v1[i] = Color
+            end
+        end
+
+        local v12 = {out = false, t0 = v2, untilT = v2 + v5, cols = v1}
+        v12.fire = {}
+        v12.atts = {}
+        v12.anim = v8
+        local v13 = {3, 5, 6}
+        local v14 = nil
+        local v15 = nil
+
+        for j, k in v13, v14, v15 do
+            if v10 and j > 1 then
+                break
+            end
+
+            v1 = Instance.new("Attachment")
+            v6 = if k ~= 3 then Vector3.new(0, -0.5 * v11, 0) else Vector3.new(0, 0, 0)
+            v1.Name = "Burn"
+            v1.Position = v6
+            v1.Parent = parts[k]
+
+            table.insert(v12.atts, v1)
+            table.insert(v12.fire, (emitter(v1, "rbxasset://textures/particles/fire_main.dds", u49, (if k ~= 3 then 1.7 else 2.6) * v11, 0.4 * v11, 0.35, 0.7, if k ~= 3 then 14 else 26, 1, 3)))
+
+            if k == 3 then
+                v7 = 6 * v11
+                v9 = if not v10 then 8 else 4
+
+                emitter(v1, "rbxasset://textures/particles/smoke_main.dds", u73, 1.8 * v11, v7, 1.4, 2.4, v9, 0, 4)
+            end
+        end
+
+        u75[v4] = v12
+        u80 = u80 + 1
+        v4.burnUntil = v12.untilT
+
+        if v8 then
+            u81 = u81 + 1
+            v4.burnT = v2
+        end
+    end
+end
+
+function v1.Pose(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
+    -- Line: 112
+    -- upvalues: GamePause (val)
+    -- types: a2: number, a3: number, a4: number, a5: number, a6: number, a7: number, a8: number, a9: number
+    -- types: a10: vector
+    local v1 = GamePause.Now()
+    local burnT = a1.burnT
+    local burnUntil = a1.burnUntil
+    local v2 = (math.min(1, (v1 - burnT) / 0.35))
+        * math.clamp(((burnUntil or 0) + 0.6 - v1) / 0.6, 0, 1)
+
+    if a1.dk then
+        v2 = v2 * math.max(0, 1 - a1.dk * 1.5)
+    end
+
+    if v2 <= 0 then
+        return a4, a5, a6, a7, a8, a9, a10
+    end
+
+    local v3 = a3 * 3.7
+    local v4 = a1.s or 1
+    local sin = math.sin
+
+    return a4 + v2 * (sin(v1 * 3.3 + v3) * 0.3 - 0.12), a5 + v2 * sin(v1 * 4.1 + v3) * 0.32,
+        a6 + v2 * (sin(v1 * 8.7 + v3) * 0.35 - 0.15),
+        a7 * (1 - v2) + v2 * (sin(v1 * 11.3 + v3) * 0.45 + 2.75),
+        a8 * (1 - v2) + v2 * (sin(v1 * 12.7 + v3 + 2) * 0.45 + 2.75),
+        a9 + v2 * (sin(v1 * 9.1 + v3) * 0.2 + 0.25),
+        a10
+            + (Vector3.new(sin(v1 * 2.3 + v3) * 0.7, 0, (sin(v1 * 1.7 + v3 + 1)) * 0.5))
+                * (v2 * v4)
+end
+
+function v1.Tick(a1)
+    -- Line: 130
+    -- upvalues: u80 (ref), u75 (val), u81 (ref), u79 (val), u22 (val), toEmbers (val)
+    -- types: a1: number
+    local parts, v1
+
+    if u80 == 0 then
+        return
+    end
+
+    local v2 = nil
+    local v3 = nil
+    local v4 = a1
+
+    for i, j in u75, v2, v3 do
+        parts = i.parts
+
+        if not parts[3] then
+            for k, n in j.atts do
+                n:Destroy()
+            end
+
+            u75[i] = nil
+            u80 = u80 - 1
+
+            if j.anim then
+                u81 = u81 - 1
+            end
+
+            u79[i] = j.cols
+        elseif parts[3].Parent then
+            if not j.out then
+                v1 = math.clamp((v4 - j.t0) / math.max(j.untilT - j.t0, 2), 0, 1)
+                    * 0.85
+
+                for m = 1, 6 do
+                    if parts[m] then
+                        parts[m].Color = j.cols[m]:Lerp(u22, v1)
+                    end
+                end
+            end
+
+            if not i.dk then
+                if j.out then
+                    if j.out and j.untilT + 3 <= v4 then
+                        for i5, i6 in j.atts do
+                            i6:Destroy()
+                        end
+
+                        u75[i] = nil
+                        u80 = u80 - 1
+
+                        if j.anim then
+                            u81 = u81 - 1
+                        end
+
+                        u79[i] = j.cols
+                    end
+                elseif j.untilT <= v4 then
+                    j.out = true
+
+                    for i9, i10 in j.fire do
+                        toEmbers(i10, i.s or 1)
+                    end
+                elseif j.out and j.untilT + 3 <= v4 then
+                    for i7, i8 in j.atts do
+                        i8:Destroy()
+                    end
+
+                    u75[i] = nil
+                    u80 = u80 - 1
+
+                    if j.anim then
+                        u81 = u81 - 1
+                    end
+
+                    u79[i] = j.cols
+                end
+
+                if i.burnT and (i.burnUntil or 0) + 0.6 < v4 then
+                    i.burnT = nil
+                end
+            end
+        else
+            for i11, i12 in j.atts do
+                i12:Destroy()
+            end
+
+            u75[i] = nil
+            u80 = u80 - 1
+
+            if j.anim then
+                u81 = u81 - 1
+            end
+
+            u79[i] = j.cols
+        end
+    end
+end
+
+function v1.Off(a1) -- Line: 156; upvalues: u75 (val), u79 (val), puff (val), u80 (ref), u81 (ref)
+    local v1
+    local v2 = u75[a1]
+
+    if not v2 and not u79[a1] and not a1.burnUntil then
+        return
+    end
+
+    if v2 then
+        local v3 = a1.parts[3]
+
+        if v3 and a1.dk and not v2.out then
+            puff(v3.Position - Vector3.new(0, 1.5 * (a1.s or 1), 0), a1.s or 1)
+        end
+
+        for i, j in v2.atts do
+            j:Destroy()
+        end
+
+        u75[a1] = nil
+        u80 = u80 - 1
+
+        if v2.anim then
+            u81 = u81 - 1
+        end
+
+        u79[a1] = v2.cols
+    end
+
+    v2 = u79[a1]
+
+    if not v2 then
+        v1 = a1
+    else
+        local v4
+        v1 = a1
+
+        for k = 1, 6 do
+            if v1.parts[k] then
+                v4 = v1.parts[k]
+                v4.Color = v2[k]
+            end
+        end
+    end
+
+    u79[v1] = nil
+    v1.burnT = nil
+    v1.burnUntil = nil
+end
+
+return v1

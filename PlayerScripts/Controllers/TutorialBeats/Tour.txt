@@ -1,0 +1,668 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialBeats.Tour
+-- Decompile time: 16.67 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
+local TutorialGate = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("TutorialGate"))
+local TutorialPointer = require(script.Parent.Parent:WaitForChild("TutorialPointer"))
+local Recruit = require(script:WaitForChild("Recruit"))
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u53 = Color3.fromRGB(255, 196, 70)
+
+local function station(a1) -- Line: 32; types: a1: string
+    local CommandBaseLobby = workspace:FindFirstChild("CommandBaseLobby")
+
+    for i, j in if not CommandBaseLobby then {} else CommandBaseLobby:GetDescendants() do
+        if j:IsA("ProximityPrompt")
+            and j:GetAttribute("Station") == a1
+            and j.Parent
+            and j.Parent:IsA("BasePart") then
+            return j.Parent.Parent, j.Parent
+        end
+    end
+
+    return nil, nil
+end
+
+local function card() -- Line: 42; upvalues: u53 (val), LocalPlayer (val)
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "TourCard"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 5
+    ScreenGui.Enabled = false
+    local Frame = Instance.new("Frame")
+    local v1 = UDim2.fromOffset(620, 74)
+    local v2 = UDim2.new(0.5, 0, 0, 118)
+    local v3 = Vector2.new(0.5, 0)
+    Frame.Size = v1
+    Frame.Position = v2
+    Frame.AnchorPoint = v3
+    Frame.BackgroundColor3 = (Color3.fromRGB(16, 20, 24))
+    Frame.BackgroundTransparency = 0.15
+    Frame.Parent = ScreenGui
+    v1 = Instance.new("UICorner", Frame)
+    v1.CornerRadius = UDim.new(0, 8)
+    v1 = Instance.new("UIStroke", Frame)
+    v1.Color = u53
+    v1.Thickness = 2
+    local TextLabel = Instance.new("TextLabel")
+    v3 = UDim2.new(1, -120, 0, 20)
+    local v4 = UDim2.fromOffset(16, 8)
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Size = v3
+    TextLabel.Position = v4
+    local GothamBlack = Enum.Font.GothamBlack
+    local Left = Enum.TextXAlignment.Left
+    TextLabel.Font = GothamBlack
+    TextLabel.TextSize = 14
+    TextLabel.TextColor3 = u53
+    TextLabel.TextXAlignment = Left
+    TextLabel.Text = "WAR ROOM BRIEFING"
+    TextLabel.Parent = Frame
+    local TextLabel_2 = Instance.new("TextLabel")
+    v4 = UDim2.new(1, -120, 0, 40)
+    local v5 = UDim2.fromOffset(16, 28)
+    TextLabel_2.Name = "Text"
+    TextLabel_2.BackgroundTransparency = 1
+    TextLabel_2.Size = v4
+    TextLabel_2.Position = v5
+    local GothamMedium = Enum.Font.GothamMedium
+    v4 = Color3.new(1, 1, 1)
+    TextLabel_2.Font = GothamMedium
+    TextLabel_2.TextSize = 15
+    TextLabel_2.TextColor3 = v4
+    TextLabel_2.TextWrapped = true
+    local Left_2 = Enum.TextXAlignment.Left
+    local Top = Enum.TextYAlignment.Top
+    TextLabel_2.TextXAlignment = Left_2
+    TextLabel_2.TextYAlignment = Top
+    TextLabel_2.Parent = Frame
+    local TextButton = Instance.new("TextButton")
+    v4 = UDim2.fromOffset(84, 36)
+    v5 = UDim2.new(1, -12, 0.5, 0)
+    local v6 = Vector2.new(1, 0.5)
+    TextButton.Name = "Skip"
+    TextButton.Size = v4
+    TextButton.Position = v5
+    TextButton.AnchorPoint = v6
+    v3 = Color3.fromRGB(60, 66, 74)
+    local GothamBold = Enum.Font.GothamBold
+    v6 = Color3.new(1, 1, 1)
+    TextButton.BackgroundColor3 = v3
+    TextButton.Font = GothamBold
+    TextButton.TextSize = 15
+    TextButton.TextColor3 = v6
+    TextButton.Text = "SKIP"
+    TextButton.Parent = Frame
+    v3 = Instance.new("UICorner", TextButton)
+    v3.CornerRadius = UDim.new(0, 6)
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+    return ScreenGui, TextLabel_2, TextButton
+end
+
+function v1.Init(a1, a2)
+    -- Line: 70
+    -- upvalues: card (val), TutorialPointer (val), station (val), u53 (val), LocalPlayer (val), CollectionService (val)
+    -- upvalues: ReplicatedStorage (val), Recruit (val), RunService (val), TutorialGate (val)
+    local Text = a2.Text
+    local Stations = a2.Stations
+    local u5, u6, u7 = card()
+    local u8 = false
+    local u9 = 0
+    local u10 = 0
+    local u11 = false
+    local u12 = {}
+
+    local function mark(a1)
+        -- Line: 80
+        -- upvalues: u12 (val), TutorialPointer (upval), station (upval), u53 (upval), LocalPlayer (upval)
+        -- types: a1: string
+        for i, j in u12 do
+            j:Destroy()
+        end
+
+        table.clear(u12)
+        TutorialPointer.Set("Tour")
+
+        local v1, v2 = station(a1)
+
+        if v1 and v2 then
+            local Highlight = Instance.new("Highlight")
+            local v3 = u53
+            local v4 = u53
+            Highlight.FillTransparency = 0.8
+            Highlight.OutlineColor = v3
+            Highlight.FillColor = v4
+            Highlight.Parent = v1
+            v1 = Instance.new("BillboardGui")
+            v1.Size = (UDim2.fromOffset(200, 40))
+            v1.StudsOffset = Vector3.new(0, 6, 0)
+            v1.AlwaysOnTop = true
+            local v5 = Instance.new("TextLabel", v1)
+            v3 = UDim2.fromScale(1, 1)
+            local GothamBlack = Enum.Font.GothamBlack
+            v5.Size = v3
+            v5.BackgroundTransparency = 1
+            v5.Font = GothamBlack
+            v5.TextSize = 22
+            v3 = u53
+            local upper = string.upper
+            local v6 = "v  " .. (upper(if a1 ~= "Logistics" then a1 else "Production")) .. "  v"
+            v5.TextColor3 = v3
+            v5.TextStrokeTransparency = 0.3
+            v5.Text = v6
+            local PlayerGui = LocalPlayer.PlayerGui
+            v1.Adornee = v2
+            v1.Parent = PlayerGui
+
+            table.insert(u12, Highlight)
+            table.insert(u12, v1)
+        end
+    end
+
+    local u15 = nil
+    local ringOn = nil
+
+    local function markNav(a1)
+        -- Line: 98
+        -- upvalues: LocalPlayer (upval), ringOn (ref), u15 (ref), u9 (ref), u11 (ref)
+        -- types: a1: string
+        local WarRoomHUD = LocalPlayer.PlayerGui:FindFirstChild("WarRoomHUD")
+        local v1 = WarRoomHUD and WarRoomHUD:FindFirstChild("Nav_" .. a1, true)
+
+        if v1 and v1:IsA("GuiButton") then
+            ringOn(v1)
+
+            if u15 then
+                u15:Disconnect()
+            end
+
+            u15 = v1.Activated:Connect(function() -- Line: 104; upvalues: u9 (upval), u11 (upval)
+                if u9 == 4 then
+                    u11 = true
+                end
+            end)
+        end
+    end
+
+    function ringOn(a1) -- Line: 106; upvalues: TutorialPointer (upval); types: a1: userdata
+        TutorialPointer.Set("Tour", nil, a1)
+    end
+
+    local u19 = nil
+
+    local function armTick()
+        -- Line: 110
+        -- upvalues: LocalPlayer (upval), u11 (ref), CollectionService (upval), u19 (ref), u12 (val)
+        -- upvalues: TutorialPointer (upval), u6 (val), Text (val), markNav (val), ringOn (ref), u53 (upval)
+        local WarRoomHUD = LocalPlayer.PlayerGui:FindFirstChild("WarRoomHUD")
+        local CarrierWindow = WarRoomHUD and WarRoomHUD:FindFirstChild("CarrierWindow")
+        local v1 = CarrierWindow and CarrierWindow:FindFirstChild("Armament")
+
+        if v1 and v1:IsA("GuiObject") and v1.Visible then
+            u11 = true
+            return
+        end
+
+        local v2 = "nav"
+        local v3 = nil
+
+        if CarrierWindow and CarrierWindow:IsA("GuiObject") and CarrierWindow.Visible then
+            v1 = CarrierWindow:FindFirstChild("UnitPopup")
+
+            if v1 and v1:IsA("GuiObject") and v1.Visible then
+                for i, j in v1:GetChildren() do
+                    if j:IsA("TextButton")
+                        and j.Visible
+                        and string.find(string.upper(j.Text), "ARMAMENT", 1, true) then
+                        v2 = j
+                    end
+                end
+            end
+
+            if v2 == "nav" then
+                local _workspace
+
+                for k, n in CollectionService:GetTagged("ArmJet") do
+                    if n:IsA("Model") then
+                        _workspace = workspace
+
+                        if n:IsDescendantOf(_workspace) then
+                            v3 = n
+                            break
+                        end
+                    end
+                end
+
+                if not v3 then
+                    u11 = true
+                    return
+                end
+
+                v2 = v3
+            end
+        end
+
+        if v2 == u19 then
+            return
+        end
+
+        u19 = v2
+        local v4 = nil
+        local v5 = nil
+
+        for m, i5 in u12, v4, v5 do
+            i5:Destroy()
+        end
+
+        table.clear(u12)
+        TutorialPointer.Set("Tour")
+
+        if v2 == "nav" then
+            u6.Text = Text.ArmNav or "Open LOADOUT to see your jets on the flight deck."
+            markNav("Carrier")
+
+            return
+        end
+
+        if typeof(v2) == "Instance" and v2:IsA("GuiObject") then
+            u6.Text = Text.ArmPick or "Now choose ADJUST ARMAMENT."
+            ringOn(v2)
+
+            return
+        end
+
+        if v3 then
+            u6.Text = Text.ArmJet or "Click the highlighted jet on the flight deck."
+            local v6 = Instance.new("Highlight")
+            v4 = u53
+            v5 = u53
+            local AlwaysOnTop = Enum.HighlightDepthMode.AlwaysOnTop
+            v6.FillTransparency = 0.7
+            v6.OutlineColor = v4
+            v6.FillColor = v5
+            v6.DepthMode = AlwaysOnTop
+            v6.Parent = v3
+
+            table.insert(u12, v6)
+
+            local PrimaryPart = v3.PrimaryPart or v3:FindFirstChildWhichIsA("BasePart", true)
+
+            if PrimaryPart then
+                local BillboardGui = Instance.new("BillboardGui")
+                BillboardGui.Size = (UDim2.fromOffset(220, 40))
+                BillboardGui.StudsOffset = Vector3.new(0, 7, 0)
+                BillboardGui.AlwaysOnTop = true
+                v4 = Instance.new("TextLabel", BillboardGui)
+                v5 = UDim2.fromScale(1, 1)
+                local GothamBlack = Enum.Font.GothamBlack
+                v4.Size = v5
+                v4.BackgroundTransparency = 1
+                v4.Font = GothamBlack
+                v4.TextSize = 22
+                v4.TextColor3 = u53
+                v4.TextStrokeTransparency = 0.3
+                v4.Text = "v  CLICK THE JET  v"
+                local PlayerGui = LocalPlayer.PlayerGui
+                BillboardGui.Adornee = PrimaryPart
+                BillboardGui.Parent = PlayerGui
+
+                table.insert(u12, BillboardGui)
+            end
+        end
+    end
+
+    local Frame = u5:FindFirstChildOfClass("Frame")
+
+    local function show(a1)
+        -- Line: 159
+        -- upvalues: u5 (val), Frame (val), u6 (val), LocalPlayer (upval), u9 (ref)
+        -- types: a1: string?
+        u5.Enabled = a1 ~= nil
+        Frame.Visible = a1 ~= nil
+        u6.Text = a1 or ""
+
+        LocalPlayer:SetAttribute("TourActive", if not a1 then nil else if not (u9 >= 2) then nil else true)
+    end
+
+    local function go(a1_2)
+        -- Line: 165
+        -- upvalues: u9 (ref), u10 (ref), u11 (ref), u5 (val), LocalPlayer (upval), Frame (val), u7 (val), a1 (val)
+        -- upvalues: Text (val), u6 (val), u12 (val), TutorialPointer (upval), mark (val), Stations (val), a2 (val)
+        -- upvalues: ReplicatedStorage (upval), Recruit (upval), markNav (val), u19 (ref), u15 (ref), u8 (ref)
+        -- types: a1_2: number
+        local v1
+        local v2 = os.clock()
+        u9 = a1_2
+        u10 = v2
+        u11 = false
+        u5.DisplayOrder = 60
+        local WarRoomHUD = LocalPlayer.PlayerGui:FindFirstChild("WarRoomHUD")
+        local AfterActionReport = LocalPlayer.PlayerGui:FindFirstChild("AfterActionReport")
+        Frame.Parent = if not (a1_2 >= 2) then
+            if a1_2 ~= 1 then u5 else if not AfterActionReport then u5 else AfterActionReport
+        else
+            if not WarRoomHUD then
+                if a1_2 ~= 1 then u5 else if not AfterActionReport then u5 else AfterActionReport
+            else
+                WarRoomHUD
+        Frame.ZIndex = if not (a1_2 >= 2) then 5 else 0
+
+        for i, j in Frame:GetDescendants() do
+            if j:IsA("GuiObject") then
+                j.ZIndex = Frame.ZIndex + 1
+            end
+        end
+
+        local v3 = if a1_2 ~= 1 then UDim2.new(0.5, 0, 0, 132) else UDim2.new(0.5, 0, 1, -82)
+        Frame.Position = v3
+        u7.Visible = a1_2 >= 2
+
+        if a1_2 == 1 then
+            a1.Radio(38)
+
+            local Debrief = Text.Debrief
+            u5.Enabled = Debrief ~= nil
+            Frame.Visible = Debrief ~= nil
+            u6.Text = Debrief or ""
+
+            LocalPlayer:SetAttribute("TourActive", if not Debrief then nil else if not (u9 >= 2) then nil else true)
+
+            for i10, i11 in u12 do
+                i11:Destroy()
+            end
+
+            table.clear(u12)
+            TutorialPointer.Set("Tour")
+
+            return
+        end
+
+        if a1_2 == 2 then
+            a1.Radio(39)
+
+            local Research = Text.Research
+            u5.Enabled = Research ~= nil
+            Frame.Visible = Research ~= nil
+            u6.Text = Research or ""
+
+            LocalPlayer:SetAttribute("TourActive", if not Research then nil else if not (u9 >= 2) then nil else true)
+            mark(Stations.Research)
+
+            return
+        end
+
+        if a1_2 == 3 then
+            if not a2.Choices.FreeFirstBuild or LocalPlayer:GetAttribute("TourGrant") == true then
+                local Production = Text.Production
+                u5.Enabled = Production ~= nil
+                Frame.Visible = Production ~= nil
+                u6.Text = Production or ""
+
+                LocalPlayer:SetAttribute("TourActive", if not Production then nil else if not (u9 >= 2) then nil else true)
+            else
+                a1.Fire("Grant")
+
+                local v4 = require(ReplicatedStorage.Modules.GameConfig:WaitForChild("DivisionConfig")).Items[a2.Choices.FreeBuildItem]
+                v1 = Text.ProductionFree:format(v4 and v4.Funds or 0)
+                u5.Enabled = v1 ~= nil
+                Frame.Visible = v1 ~= nil
+                u6.Text = v1 or ""
+
+                LocalPlayer:SetAttribute("TourActive", if not v1 then nil else if not (u9 >= 2) then nil else true)
+            end
+
+            a1.Radio(40)
+            mark(Stations.Production)
+
+            return
+        end
+
+        if a1_2 == 3.5 then
+            local Recruit_2 = Text.Recruit
+            u5.Enabled = Recruit_2 ~= nil
+            Frame.Visible = Recruit_2 ~= nil
+            u6.Text = Recruit_2 or ""
+
+            LocalPlayer:SetAttribute("TourActive", if not Recruit_2 then nil else if not (u9 >= 2) then nil else true)
+
+            for i8, i9 in u12 do
+                i9:Destroy()
+            end
+
+            table.clear(u12)
+            TutorialPointer.Set("Tour")
+            Recruit.Start(a1, a2)
+
+            return
+        end
+
+        if a1_2 == 4 then
+            a1.Radio(42)
+
+            local Loadout = Text.Loadout
+            u5.Enabled = Loadout ~= nil
+            Frame.Visible = Loadout ~= nil
+            u6.Text = Loadout or ""
+
+            LocalPlayer:SetAttribute("TourActive", if not Loadout then nil else if not (u9 >= 2) then nil else true)
+
+            for i6, i7 in u12 do
+                i7:Destroy()
+            end
+
+            table.clear(u12)
+            TutorialPointer.Set("Tour")
+            markNav("Carrier")
+
+            return
+        end
+
+        if a1_2 == 5 then
+            v1 = Text.ArmNav or ""
+            u5.Enabled = v1 ~= nil
+            Frame.Visible = v1 ~= nil
+            u6.Text = v1 or ""
+
+            LocalPlayer:SetAttribute("TourActive", if not v1 then nil else if not (u9 >= 2) then nil else true)
+
+            for m, i5 in u12 do
+                i5:Destroy()
+            end
+
+            table.clear(u12)
+            TutorialPointer.Set("Tour")
+
+            u19 = nil
+
+            return
+        end
+
+        if a1_2 == 6 then
+            a1.Radio(41)
+
+            local Map = Text.Map
+            u5.Enabled = Map ~= nil
+            Frame.Visible = Map ~= nil
+            u6.Text = Map or ""
+
+            LocalPlayer:SetAttribute("TourActive", if not Map then nil else if not (u9 >= 2) then nil else true)
+            mark(Stations.Map)
+
+            return
+        end
+
+        if u15 then
+            u15:Disconnect()
+
+            u15 = nil
+        end
+
+        u8 = false
+        u5.Enabled = false
+        Frame.Visible = false
+        u6.Text = ""
+
+        LocalPlayer:SetAttribute("TourActive", nil)
+
+        for k, n in u12 do
+            n:Destroy()
+        end
+
+        table.clear(u12)
+        TutorialPointer.Set("Tour")
+    end
+
+    u7.Activated:Connect(function() -- Line: 198; upvalues: u9 (ref), go (val)
+        if u9 >= 2 then
+            go(7)
+        end
+    end)
+
+    local u32 = {
+        [2] = {Tech = true, Research = true},
+        [3] = {Factory = true, Roster = true, Squads = true, Production = true},
+        [4] = {Carrier = true, Hangar = true},
+    }
+    ;(LocalPlayer:GetAttributeChangedSignal("HubMenu")):Connect(function()
+        -- Line: 200
+        -- upvalues: u32 (val), u9 (ref), LocalPlayer (upval), u11 (ref)
+        local v1 = u32[u9]
+
+        if v1 and v1[tostring((LocalPlayer:GetAttribute("HubMenu")))] then
+            u11 = true
+        end
+    end)
+
+    local u45 = {mark = mark}
+
+    function u45.unmark() -- Line: 75; upvalues: u12 (val), TutorialPointer (upval)
+        for i, j in u12 do
+            j:Destroy()
+        end
+
+        table.clear(u12)
+        TutorialPointer.Set("Tour")
+    end
+
+    function u45.ring(a1) -- Line: 201; upvalues: ringOn (ref); types: a1: userdata
+        ringOn(a1)
+    end
+
+    local u47 = 0
+
+    RunService.Heartbeat:Connect(function(a1)
+        -- Line: 203
+        -- upvalues: u47 (ref), LocalPlayer (upval), u8 (ref), u9 (ref), TutorialGate (upval), u10 (ref), ringOn (ref)
+        -- upvalues: Recruit (upval), u45 (val), u11 (ref), armTick (val), go (val), a2 (val), Frame (val)
+        u47 = u47 + a1
+
+        if u47 < 0.25 then
+            return
+        end
+
+        u47 = 0
+
+        if LocalPlayer:GetAttribute("ForceTour") == true then
+            LocalPlayer:SetAttribute("ForceTour", nil)
+
+            u8 = true
+            u9 = 0
+        end
+
+        if TutorialGate.Active(LocalPlayer)
+            and LocalPlayer:GetAttribute("TutorialStage") == "Evacuate"
+            and u9 == 0 then
+            u8 = true
+        end
+
+        if not u8 then
+            return
+        end
+
+        local Attribute = LocalPlayer:GetAttribute("HubState")
+        local WarRoomHUD = LocalPlayer.PlayerGui:FindFirstChild("WarRoomHUD")
+        local Enabled = false
+
+        if Attribute == "WarRoom" then
+            Enabled = false
+
+            if WarRoomHUD ~= nil then
+                Enabled = WarRoomHUD.Enabled
+
+                if Enabled then
+                    local HubLoadingScreen = LocalPlayer.PlayerGui:FindFirstChild("HubLoadingScreen")
+                        and LocalPlayer.PlayerGui.HubLoadingScreen.Enabled
+                    Enabled = not HubLoadingScreen
+                end
+            end
+        end
+
+        if u9 >= 2 and u9 <= 6 and not Enabled then
+            u10 = u10 + 0.25
+        end
+
+        if u9 == 2 and Enabled then
+            local Nav_Tech = WarRoomHUD and WarRoomHUD:FindFirstChild("Nav_Tech", true)
+
+            if Nav_Tech and Nav_Tech:IsA("GuiObject") then
+                ringOn(Nav_Tech)
+            end
+        end
+
+        if u9 == 3.5 and Enabled and Recruit.Tick(u45) then
+            u11 = true
+        end
+
+        if u9 == 5 and Enabled then
+            armTick()
+        end
+
+        if u9 == 0 and Attribute == "Debrief" then
+            go(1)
+            return
+        end
+
+        if u9 <= 1 and Attribute == "WarRoom" then
+            go(2)
+            return
+        end
+
+        if u9 >= 2 and u9 <= 6 and Attribute == "Deployed" then
+            go(7)
+            return
+        end
+
+        if u9 >= 2 and u9 <= 5 then
+            if not u11 then
+                local v1 = os.clock() - u10
+
+                if not ((if u9 ~= 3.5 then
+                    a2.Timeouts.Tour
+                else
+                    a2.Timeouts.TourRecruit or 90)
+                    < v1) then
+                    if u9 >= 2 and u9 <= 6 then
+                        Frame.Visible = Enabled
+                    end
+
+                    return
+                end
+            end
+
+            go(if u9 ~= 3 then if u9 ~= 3.5 then u9 + 1 else 4 else 3.5)
+
+            return
+        end
+
+        if u9 >= 2 and u9 <= 6 then
+            Frame.Visible = Enabled
+        end
+    end)
+end
+
+return v1

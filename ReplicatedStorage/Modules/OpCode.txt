@@ -1,0 +1,920 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.OpCode
+-- Decompile time: 29.18 ms
+
+local v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local U8Config = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("U8Config"))
+local u19 = {}
+
+local function index(a1, a2, a3) -- Line: 18; types: a1: table, a3: string?
+    local v1 = nil
+    local v2 = nil
+    local v3 = a3
+
+    for i, j in a1, v1, v2 do
+        if (if not v3 then j else j[v3]) == v4 then
+            return i
+        end
+    end
+
+    return nil
+end
+
+local function typeOf(a1) -- Line: 25; upvalues: U8Config (val)
+    local v1
+
+    for i, j in U8Config.Types do
+        if j.Key == a1.Type then
+            v1 = i
+
+            if v1 then
+                return U8Config.Types[v1]
+            end
+
+            return nil
+        end
+    end
+
+    v1 = nil
+
+    if v1 then
+        return U8Config.Types[v1]
+    end
+
+    return nil
+end
+
+function u19.Validate(a1) -- Line: 30; upvalues: U8Config (val)
+    local Mods, v1, v2, v3, v4, v5, v6, v7
+
+    if type(a1) ~= "table" then
+        return false, "No operation"
+    end
+
+    local v8 = U8Config.Types
+    local v9 = nil
+
+    for i, j in v8, nil, v9 do
+        if j.Key == a1.Type then
+            v4 = i
+
+            if not (if not v4 then nil else U8Config.Types[v4]) then
+                return false, "Unknown mission type"
+            end
+
+            if not table.find(v2.Looks, a1.Look) then
+                return false, "That map look is not available for " .. v2.Key
+            end
+
+            if not table.find(U8Config.Weather, a1.Weather) then
+                return false, "Unknown weather"
+            end
+
+            v5 = nil
+            v6 = nil
+            v1 = a1
+
+            for k, n in U8Config.Rules.Weather, v5, v6 do
+                if v1.Weather == n.Weather then
+                    if n.Only and not table.find(n.Only, v1.Look) then
+                        return false, n.Why
+                    end
+
+                    if n.Not and table.find(n.Not, v1.Look) then
+                        return false, n.Why
+                    end
+                end
+            end
+
+            v6 = nil
+
+            for m, i5 in {{"Tier", 1, 3}, {"Stars", 1, 5}, {"Mutation", 0, 3}, {"Seed", 0, 65535}}, nil, v6 do
+                v9 = v1[i5[1]]
+
+                if type(v9) == "number"
+                    and v9 == math.floor(v9)
+                    and not (v9 < i5[2])
+                    and not (i5[3] < v9) then
+                    continue
+                end
+
+                return false, i5[1] .. " out of range"
+            end
+
+            Mods = v1.Mods
+
+            if type(Mods) == "table" and not (U8Config.MaxMods < #Mods) then
+                v6 = nil
+                v8 = nil
+
+                for i6, i7 in Mods, v6, v8 do
+                    if not table.find(U8Config.Mods, i7) then
+                        return false, "Unknown modifier"
+                    end
+
+                    if table.find(Mods, i7) ~= i6 then
+                        return false, "Modifier listed twice"
+                    end
+
+                    v7 = U8Config.Rules.Mods[i7]
+
+                    if v7 and v7.Defense ~= nil and v2.Defense == true ~= v7.Defense then
+                        v3 = if not v7.Defense then " needs an attack op" else " needs a defense op"
+                        return false, i7 .. v3
+                    end
+
+                    if v7 and v7.Carrier and v2.NoCarrier then
+                        return false, i7 .. " needs a carrier op"
+                    end
+
+                    if v7 and v7.Districts and not v2.Districts then
+                        return false, i7 .. " needs an op with districts"
+                    end
+                end
+
+                return true, nil
+            end
+
+            return false, "Too many modifiers"
+        end
+    end
+
+    v4 = nil
+
+    if not (if not v4 then nil else U8Config.Types[v4]) then
+        return false, "Unknown mission type"
+    end
+
+    if not table.find(v2.Looks, a1.Look) then
+        return false, "That map look is not available for " .. v2.Key
+    end
+
+    if not table.find(U8Config.Weather, a1.Weather) then
+        return false, "Unknown weather"
+    end
+
+    v5 = nil
+    v6 = nil
+    v1 = a1
+
+    for i8, i9 in U8Config.Rules.Weather, v5, v6 do
+        if v1.Weather == i9.Weather then
+            if i9.Only and not table.find(i9.Only, v1.Look) then
+                return false, i9.Why
+            end
+
+            if i9.Not and table.find(i9.Not, v1.Look) then
+                return false, i9.Why
+            end
+        end
+    end
+
+    v6 = nil
+
+    for i10, i11 in {{"Tier", 1, 3}, {"Stars", 1, 5}, {"Mutation", 0, 3}, {"Seed", 0, 65535}}, nil, v6 do
+        v9 = v1[i11[1]]
+
+        if type(v9) == "number"
+            and v9 == math.floor(v9)
+            and not (v9 < i11[2])
+            and not (i11[3] < v9) then
+            continue
+        end
+
+        return false, i11[1] .. " out of range"
+    end
+
+    Mods = v1.Mods
+
+    if type(Mods) == "table" and not (U8Config.MaxMods < #Mods) then
+        v6 = nil
+        v8 = nil
+
+        for i12, i13 in Mods, v6, v8 do
+            if not table.find(U8Config.Mods, i13) then
+                return false, "Unknown modifier"
+            end
+
+            if table.find(Mods, i13) ~= i12 then
+                return false, "Modifier listed twice"
+            end
+
+            v7 = U8Config.Rules.Mods[i13]
+
+            if v7 and v7.Defense ~= nil and v2.Defense == true ~= v7.Defense then
+                v3 = if not v7.Defense then " needs an attack op" else " needs a defense op"
+                return false, i13 .. v3
+            end
+
+            if v7 and v7.Carrier and v2.NoCarrier then
+                return false, i13 .. " needs a carrier op"
+            end
+
+            if v7 and v7.Districts and not v2.Districts then
+                return false, i13 .. " needs an op with districts"
+            end
+        end
+
+        return true, nil
+    end
+
+    return false, "Too many modifiers"
+end
+
+local function checksum(a1) -- Line: 58; types: a1: table
+    local v1 = 0
+    local v2 = #a1
+
+    for i = 1, v2 do
+        v1 = v1 + i * a1[i]
+    end
+
+    return v1 % 256
+end
+
+function u19.Encode(a1) -- Line: 64; upvalues: u19 (val), U8Config (val)
+    local Mutation, Stars, Tier, v1, v2, v3, v4, v5
+    local v6, v7 = u19.Validate(a1)
+
+    if not v6 then
+        return nil, v7
+    end
+
+    v7 = 0
+    local v8 = nil
+    local v9 = nil
+    local v10 = a1
+
+    for i, j in a1.Mods, v8, v9 do
+        for k, n in U8Config.Mods do
+            if n == j then
+                v7 = v7 + 2 ^ (k - 1)
+                break
+            end
+        end
+
+        v7 = v7 + 2 ^ (nil - 1)
+    end
+
+    v6 = {}
+    local v11 = U8Config.Types
+
+    for m, i5 in v11 do
+        if i5.Key == v10.Type then
+            v8 = m
+            v1 = nil
+
+            for i6, i7 in U8Config.Looks, nil, v1 do
+                if i7 == v10.Look then
+                    v1 = nil
+                    v2 = nil
+
+                    for i8, i9 in U8Config.Weather, v1, v2 do
+                        if i9 == v10.Weather then
+                            Tier = v10.Tier
+                            Stars = v10.Stars
+                            Mutation = v10.Mutation
+                            v1 = v7 % 256
+                            v2 = v7 // 256
+                            v3 = v10.Seed % 256
+                            v6[1] = 1
+                            v6[2] = v8
+                            v6[3] = i6
+                            v6[4] = i8
+                            v6[5] = Tier
+                            v6[6] = Stars
+                            v6[7] = Mutation
+                            v6[8] = v1
+                            v6[9] = v2
+                            v6[10] = v3
+                            v6[11] = v10.Seed // 256
+                            v7 = 0
+                            v5 = #v6
+
+                            for i10 = 1, v5 do
+                                v7 = v7 + i10 * v6[i10]
+                            end
+
+                            table.insert(v6, v7 % 256)
+
+                            v4 = {}
+
+                            for i11, i12 in v6 do
+                                table.insert(v4, i12 // 128 % 2)
+                                table.insert(v4, i12 // 64 % 2)
+                                table.insert(v4, i12 // 32 % 2)
+                                table.insert(v4, i12 // 16 % 2)
+                                table.insert(v4, i12 // 8 % 2)
+                                table.insert(v4, i12 // 4 % 2)
+                                table.insert(v4, i12 // 2 % 2)
+                                table.insert(v4, i12 // 1 % 2)
+                            end
+
+                            while #v4 % 5 ~= 0 do
+                                table.insert(v4, 0)
+                            end
+
+                            v6 = {}
+                            v8 = #v4
+
+                            for i13 = 1, v8, 5 do
+                                v11 = v4[i13] * 16 + v4[i13 + 1] * 8 + v4[i13 + 2] * 4
+                                    + v4[i13 + 3] * 2
+                                    + v4[i13 + 4]
+                                table.insert(v6, (string.sub("0123456789ABCDEFGHJKMNPQRSTVWXYZ", v11 + 1, v11 + 1)))
+
+                                if i13 + 5 <= #v4 and #v6 % 6 == 5 then
+                                    table.insert(v6, "-")
+                                end
+                            end
+
+                            return U8Config.Prefix .. table.concat(v6), nil
+                        end
+                    end
+
+                    Tier = v10.Tier
+                    Stars = v10.Stars
+                    Mutation = v10.Mutation
+                    v1 = v7 % 256
+                    v2 = v7 // 256
+                    v3 = v10.Seed % 256
+                    v6[1] = 1
+                    v6[2] = v8
+                    v6[3] = v9
+                    v6[4] = nil
+                    v6[5] = Tier
+                    v6[6] = Stars
+                    v6[7] = Mutation
+                    v6[8] = v1
+                    v6[9] = v2
+                    v6[10] = v3
+                    v6[11] = v10.Seed // 256
+                    v7 = 0
+                    v5 = #v6
+
+                    for i14 = 1, v5 do
+                        v7 = v7 + i14 * v6[i14]
+                    end
+
+                    table.insert(v6, v7 % 256)
+
+                    v4 = {}
+
+                    for i15, i16 in v6 do
+                        table.insert(v4, i16 // 128 % 2)
+                        table.insert(v4, i16 // 64 % 2)
+                        table.insert(v4, i16 // 32 % 2)
+                        table.insert(v4, i16 // 16 % 2)
+                        table.insert(v4, i16 // 8 % 2)
+                        table.insert(v4, i16 // 4 % 2)
+                        table.insert(v4, i16 // 2 % 2)
+                        table.insert(v4, i16 // 1 % 2)
+                    end
+
+                    while #v4 % 5 ~= 0 do
+                        table.insert(v4, 0)
+                    end
+
+                    v6 = {}
+                    v8 = #v4
+
+                    for i17 = 1, v8, 5 do
+                        v11 = v4[i17] * 16 + v4[i17 + 1] * 8 + v4[i17 + 2] * 4
+                            + v4[i17 + 3] * 2
+                            + v4[i17 + 4]
+                        table.insert(v6, (string.sub("0123456789ABCDEFGHJKMNPQRSTVWXYZ", v11 + 1, v11 + 1)))
+
+                        if i17 + 5 <= #v4 and #v6 % 6 == 5 then
+                            table.insert(v6, "-")
+                        end
+                    end
+
+                    return U8Config.Prefix .. table.concat(v6), nil
+                end
+            end
+
+            v1 = nil
+            v2 = nil
+
+            for i18, i19 in U8Config.Weather, v1, v2 do
+                if i19 == v10.Weather then
+                    Tier = v10.Tier
+                    Stars = v10.Stars
+                    Mutation = v10.Mutation
+                    v1 = v7 % 256
+                    v2 = v7 // 256
+                    v3 = v10.Seed % 256
+                    v6[1] = 1
+                    v6[2] = v8
+                    v6[3] = nil
+                    v6[4] = i18
+                    v6[5] = Tier
+                    v6[6] = Stars
+                    v6[7] = Mutation
+                    v6[8] = v1
+                    v6[9] = v2
+                    v6[10] = v3
+                    v6[11] = v10.Seed // 256
+                    v7 = 0
+                    v5 = #v6
+
+                    for i20 = 1, v5 do
+                        v7 = v7 + i20 * v6[i20]
+                    end
+
+                    table.insert(v6, v7 % 256)
+
+                    v4 = {}
+
+                    for i21, i22 in v6 do
+                        table.insert(v4, i22 // 128 % 2)
+                        table.insert(v4, i22 // 64 % 2)
+                        table.insert(v4, i22 // 32 % 2)
+                        table.insert(v4, i22 // 16 % 2)
+                        table.insert(v4, i22 // 8 % 2)
+                        table.insert(v4, i22 // 4 % 2)
+                        table.insert(v4, i22 // 2 % 2)
+                        table.insert(v4, i22 // 1 % 2)
+                    end
+
+                    while #v4 % 5 ~= 0 do
+                        table.insert(v4, 0)
+                    end
+
+                    v6 = {}
+                    v8 = #v4
+
+                    for i23 = 1, v8, 5 do
+                        v11 = v4[i23] * 16 + v4[i23 + 1] * 8 + v4[i23 + 2] * 4
+                            + v4[i23 + 3] * 2
+                            + v4[i23 + 4]
+                        table.insert(v6, (string.sub("0123456789ABCDEFGHJKMNPQRSTVWXYZ", v11 + 1, v11 + 1)))
+
+                        if i23 + 5 <= #v4 and #v6 % 6 == 5 then
+                            table.insert(v6, "-")
+                        end
+                    end
+
+                    return U8Config.Prefix .. table.concat(v6), nil
+                end
+            end
+
+            Tier = v10.Tier
+            Stars = v10.Stars
+            Mutation = v10.Mutation
+            v1 = v7 % 256
+            v2 = v7 // 256
+            v3 = v10.Seed % 256
+            v6[1] = 1
+            v6[2] = v8
+            v6[3] = v9
+            v6[4] = nil
+            v6[5] = Tier
+            v6[6] = Stars
+            v6[7] = Mutation
+            v6[8] = v1
+            v6[9] = v2
+            v6[10] = v3
+            v6[11] = v10.Seed // 256
+            v7 = 0
+            v5 = #v6
+
+            for i24 = 1, v5 do
+                v7 = v7 + i24 * v6[i24]
+            end
+
+            table.insert(v6, v7 % 256)
+
+            v4 = {}
+
+            for i25, i26 in v6 do
+                table.insert(v4, i26 // 128 % 2)
+                table.insert(v4, i26 // 64 % 2)
+                table.insert(v4, i26 // 32 % 2)
+                table.insert(v4, i26 // 16 % 2)
+                table.insert(v4, i26 // 8 % 2)
+                table.insert(v4, i26 // 4 % 2)
+                table.insert(v4, i26 // 2 % 2)
+                table.insert(v4, i26 // 1 % 2)
+            end
+
+            while #v4 % 5 ~= 0 do
+                table.insert(v4, 0)
+            end
+
+            v6 = {}
+            v8 = #v4
+
+            for i27 = 1, v8, 5 do
+                v11 = v4[i27] * 16 + v4[i27 + 1] * 8 + v4[i27 + 2] * 4
+                    + v4[i27 + 3] * 2
+                    + v4[i27 + 4]
+                table.insert(v6, (string.sub("0123456789ABCDEFGHJKMNPQRSTVWXYZ", v11 + 1, v11 + 1)))
+
+                if i27 + 5 <= #v4 and #v6 % 6 == 5 then
+                    table.insert(v6, "-")
+                end
+            end
+
+            return U8Config.Prefix .. table.concat(v6), nil
+        end
+    end
+
+    v8 = nil
+    v1 = nil
+
+    for i28, i29 in U8Config.Looks, nil, v1 do
+        if i29 == v10.Look then
+            v1 = nil
+            v2 = nil
+
+            for i30, i31 in U8Config.Weather, v1, v2 do
+                if i31 == v10.Weather then
+                    Tier = v10.Tier
+                    Stars = v10.Stars
+                    Mutation = v10.Mutation
+                    v1 = v7 % 256
+                    v2 = v7 // 256
+                    v3 = v10.Seed % 256
+                    v6[1] = 1
+                    v6[2] = v8
+                    v6[3] = i28
+                    v6[4] = i30
+                    v6[5] = Tier
+                    v6[6] = Stars
+                    v6[7] = Mutation
+                    v6[8] = v1
+                    v6[9] = v2
+                    v6[10] = v3
+                    v6[11] = v10.Seed // 256
+                    v7 = 0
+                    v5 = #v6
+
+                    for i32 = 1, v5 do
+                        v7 = v7 + i32 * v6[i32]
+                    end
+
+                    table.insert(v6, v7 % 256)
+
+                    v4 = {}
+
+                    for i33, i34 in v6 do
+                        table.insert(v4, i34 // 128 % 2)
+                        table.insert(v4, i34 // 64 % 2)
+                        table.insert(v4, i34 // 32 % 2)
+                        table.insert(v4, i34 // 16 % 2)
+                        table.insert(v4, i34 // 8 % 2)
+                        table.insert(v4, i34 // 4 % 2)
+                        table.insert(v4, i34 // 2 % 2)
+                        table.insert(v4, i34 // 1 % 2)
+                    end
+
+                    while #v4 % 5 ~= 0 do
+                        table.insert(v4, 0)
+                    end
+
+                    v6 = {}
+                    v8 = #v4
+
+                    for i35 = 1, v8, 5 do
+                        v11 = v4[i35] * 16 + v4[i35 + 1] * 8 + v4[i35 + 2] * 4
+                            + v4[i35 + 3] * 2
+                            + v4[i35 + 4]
+                        table.insert(v6, (string.sub("0123456789ABCDEFGHJKMNPQRSTVWXYZ", v11 + 1, v11 + 1)))
+
+                        if i35 + 5 <= #v4 and #v6 % 6 == 5 then
+                            table.insert(v6, "-")
+                        end
+                    end
+
+                    return U8Config.Prefix .. table.concat(v6), nil
+                end
+            end
+
+            Tier = v10.Tier
+            Stars = v10.Stars
+            Mutation = v10.Mutation
+            v1 = v7 % 256
+            v2 = v7 // 256
+            v3 = v10.Seed % 256
+            v6[1] = 1
+            v6[2] = v8
+            v6[3] = v9
+            v6[4] = nil
+            v6[5] = Tier
+            v6[6] = Stars
+            v6[7] = Mutation
+            v6[8] = v1
+            v6[9] = v2
+            v6[10] = v3
+            v6[11] = v10.Seed // 256
+            v7 = 0
+            v5 = #v6
+
+            for i36 = 1, v5 do
+                v7 = v7 + i36 * v6[i36]
+            end
+
+            table.insert(v6, v7 % 256)
+
+            v4 = {}
+
+            for i37, i38 in v6 do
+                table.insert(v4, i38 // 128 % 2)
+                table.insert(v4, i38 // 64 % 2)
+                table.insert(v4, i38 // 32 % 2)
+                table.insert(v4, i38 // 16 % 2)
+                table.insert(v4, i38 // 8 % 2)
+                table.insert(v4, i38 // 4 % 2)
+                table.insert(v4, i38 // 2 % 2)
+                table.insert(v4, i38 // 1 % 2)
+            end
+
+            while #v4 % 5 ~= 0 do
+                table.insert(v4, 0)
+            end
+
+            v6 = {}
+            v8 = #v4
+
+            for i39 = 1, v8, 5 do
+                v11 = v4[i39] * 16 + v4[i39 + 1] * 8 + v4[i39 + 2] * 4
+                    + v4[i39 + 3] * 2
+                    + v4[i39 + 4]
+                table.insert(v6, (string.sub("0123456789ABCDEFGHJKMNPQRSTVWXYZ", v11 + 1, v11 + 1)))
+
+                if i39 + 5 <= #v4 and #v6 % 6 == 5 then
+                    table.insert(v6, "-")
+                end
+            end
+
+            return U8Config.Prefix .. table.concat(v6), nil
+        end
+    end
+
+    v1 = nil
+    v2 = nil
+
+    for i40, i41 in U8Config.Weather, v1, v2 do
+        if i41 == v10.Weather then
+            Tier = v10.Tier
+            Stars = v10.Stars
+            Mutation = v10.Mutation
+            v1 = v7 % 256
+            v2 = v7 // 256
+            v3 = v10.Seed % 256
+            v6[1] = 1
+            v6[2] = v8
+            v6[3] = nil
+            v6[4] = i40
+            v6[5] = Tier
+            v6[6] = Stars
+            v6[7] = Mutation
+            v6[8] = v1
+            v6[9] = v2
+            v6[10] = v3
+            v6[11] = v10.Seed // 256
+            v7 = 0
+            v5 = #v6
+
+            for i42 = 1, v5 do
+                v7 = v7 + i42 * v6[i42]
+            end
+
+            table.insert(v6, v7 % 256)
+
+            v4 = {}
+
+            for i43, i44 in v6 do
+                table.insert(v4, i44 // 128 % 2)
+                table.insert(v4, i44 // 64 % 2)
+                table.insert(v4, i44 // 32 % 2)
+                table.insert(v4, i44 // 16 % 2)
+                table.insert(v4, i44 // 8 % 2)
+                table.insert(v4, i44 // 4 % 2)
+                table.insert(v4, i44 // 2 % 2)
+                table.insert(v4, i44 // 1 % 2)
+            end
+
+            while #v4 % 5 ~= 0 do
+                table.insert(v4, 0)
+            end
+
+            v6 = {}
+            v8 = #v4
+
+            for i45 = 1, v8, 5 do
+                v11 = v4[i45] * 16 + v4[i45 + 1] * 8 + v4[i45 + 2] * 4
+                    + v4[i45 + 3] * 2
+                    + v4[i45 + 4]
+                table.insert(v6, (string.sub("0123456789ABCDEFGHJKMNPQRSTVWXYZ", v11 + 1, v11 + 1)))
+
+                if i45 + 5 <= #v4 and #v6 % 6 == 5 then
+                    table.insert(v6, "-")
+                end
+            end
+
+            return U8Config.Prefix .. table.concat(v6), nil
+        end
+    end
+
+    Tier = v10.Tier
+    Stars = v10.Stars
+    Mutation = v10.Mutation
+    v1 = v7 % 256
+    v2 = v7 // 256
+    v3 = v10.Seed % 256
+    v6[1] = 1
+    v6[2] = v8
+    v6[3] = v9
+    v6[4] = nil
+    v6[5] = Tier
+    v6[6] = Stars
+    v6[7] = Mutation
+    v6[8] = v1
+    v6[9] = v2
+    v6[10] = v3
+    v6[11] = v10.Seed // 256
+    v7 = 0
+    v5 = #v6
+
+    for i46 = 1, v5 do
+        v7 = v7 + i46 * v6[i46]
+    end
+
+    table.insert(v6, v7 % 256)
+
+    v4 = {}
+
+    for i47, i48 in v6 do
+        table.insert(v4, i48 // 128 % 2)
+        table.insert(v4, i48 // 64 % 2)
+        table.insert(v4, i48 // 32 % 2)
+        table.insert(v4, i48 // 16 % 2)
+        table.insert(v4, i48 // 8 % 2)
+        table.insert(v4, i48 // 4 % 2)
+        table.insert(v4, i48 // 2 % 2)
+        table.insert(v4, i48 // 1 % 2)
+    end
+
+    while #v4 % 5 ~= 0 do
+        table.insert(v4, 0)
+    end
+
+    v6 = {}
+    v8 = #v4
+
+    for i49 = 1, v8, 5 do
+        v11 = v4[i49] * 16 + v4[i49 + 1] * 8 + v4[i49 + 2] * 4
+            + v4[i49 + 3] * 2
+            + v4[i49 + 4]
+        table.insert(v6, (string.sub("0123456789ABCDEFGHJKMNPQRSTVWXYZ", v11 + 1, v11 + 1)))
+
+        if i49 + 5 <= #v4 and #v6 % 6 == 5 then
+            table.insert(v6, "-")
+        end
+    end
+
+    return U8Config.Prefix .. table.concat(v6), nil
+end
+
+function u19.Decode(a1) -- Line: 87; upvalues: U8Config (val), u19 (val)
+    if type(a1) == "string" and not (#a1 > 48) then
+        local v1
+        local v2 = string.upper(a1):gsub("[%s%-]", "")
+        local v3 = string.gsub(U8Config.Prefix, "%-", "")
+
+        if #v2 == #v3 + 20
+            and string.gsub(string.sub(v2, 1, #v3), "0", "O") == v3 then
+            v2 = string.sub(v2, #v3 + 1)
+        end
+
+        v2 = (v2:gsub("O", "0")):gsub("[IL]", "1")
+
+        if #v2 ~= 20 then
+            return nil, "Wrong length"
+        end
+
+        v3 = {}
+        local v4 = #v2
+
+        for i = 1, v4 do
+            v1 = string.find("0123456789ABCDEFGHJKMNPQRSTVWXYZ", string.sub(v2, i, i), 1, true)
+
+            if not v1 then
+                return nil, "Bad character"
+            end
+
+            table.insert(v3, (v1 - 1) // 16 % 2)
+            table.insert(v3, (v1 - 1) // 8 % 2)
+            table.insert(v3, (v1 - 1) // 4 % 2)
+            table.insert(v3, (v1 - 1) // 2 % 2)
+            table.insert(v3, (v1 - 1) // 1 % 2)
+        end
+
+        v2 = {}
+
+        for j = 1, 12 do
+            v1 = 0
+
+            for k = 0, 7 do
+                v1 = v1 * 2 + v3[(j - 1) * 8 + k + 1]
+            end
+
+            v2[j] = v1
+        end
+
+        v3 = v2[12]
+        v2[12] = nil
+        local v5 = 0
+        local v6 = #v2
+
+        for n = 1, v6 do
+            v5 = v5 + n * v2[n]
+        end
+
+        if v5 % 256 ~= v3 then
+            return nil, "Checksum mismatch - typo?"
+        end
+
+        if v2[1] ~= 1 then
+            return nil, "Code from a newer version"
+        end
+
+        v4 = U8Config.Types[v2[2]]
+        v5 = U8Config.Looks[v2[3]]
+        v6 = U8Config.Weather[v2[4]]
+
+        if v4 and v5 and v6 then
+            v1 = {}
+            local v7 = v2[8] + v2[9] * 256
+
+            for m, i5 in U8Config.Mods do
+                if v7 // 2 ^ (m - 1) % 2 == 1 then
+                    table.insert(v1, i5)
+                end
+            end
+
+            if 2 ^ (#U8Config.Mods) <= v7 then
+                return nil, "Unknown modifier"
+            end
+
+            v7 = {
+                Type = v4.Key,
+                Look = v5,
+                Weather = v6,
+                Tier = v2[5],
+                Stars = v2[6],
+                Mutation = v2[7],
+                Mods = v1,
+                Seed = v2[10] + v2[11] * 256,
+            }
+            local v8, v9 = u19.Validate(v7)
+
+            if not v8 then
+                return nil, v9
+            end
+
+            return v7, nil
+        end
+
+        return nil, "Unknown entry"
+    end
+
+    return nil, "Not a code"
+end
+
+function u19.Summary(a1) -- Line: 124; upvalues: U8Config (val)
+    local Name, Weather, v1, v2
+    local v3 = nil
+
+    for i, j in U8Config.Types, v3 do
+        if j.Key == a1.Type then
+            v2 = i
+            v1 = if not v2 then nil else U8Config.Types[v2]
+            v2 = if not (#a1.Mods > 0) then
+                ""
+            else
+                " - " .. string.upper(table.concat(a1.Mods, " + "))
+            Name = v1 and v1.Name or "?"
+            v3 = string.upper(a1.Look)
+            Weather = U8Config.WeatherNames[a1.Weather] or a1.Weather
+
+            return ("%s - %s - %s - TIER %d - %d STARS - MUTATION %d%s"):format(Name, v3, Weather, a1.Tier, a1.Stars, a1.Mutation, v2)
+        end
+    end
+
+    v2 = nil
+    v1 = if not v2 then nil else U8Config.Types[v2]
+    v2 = if not (#a1.Mods > 0) then
+        ""
+    else
+        " - " .. string.upper(table.concat(a1.Mods, " + "))
+    Name = v1 and v1.Name or "?"
+    v3 = string.upper(a1.Look)
+    Weather = U8Config.WeatherNames[a1.Weather] or a1.Weather
+
+    return ("%s - %s - %s - TIER %d - %d STARS - MUTATION %d%s"):format(Name, v3, Weather, a1.Tier, a1.Stars, a1.Mutation, v2)
+end
+
+return u19

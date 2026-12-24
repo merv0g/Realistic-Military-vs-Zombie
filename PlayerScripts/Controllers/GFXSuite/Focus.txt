@@ -1,0 +1,183 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXSuite.Focus
+-- Decompile time: 3.51 ms
+
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local v1 = {}
+local u16 = nil
+local u17 = nil
+local u18 = nil
+local u19 = nil
+local u20 = nil
+
+local function effect() -- Line: 19; upvalues: u17 (ref), Lighting (val)
+    local DepthOfFieldEffect = u17 or Lighting:FindFirstChildOfClass("DepthOfFieldEffect")
+
+    if not DepthOfFieldEffect then
+        DepthOfFieldEffect = Instance.new("DepthOfFieldEffect")
+        DepthOfFieldEffect.Name = "DepthOfField"
+        DepthOfFieldEffect.Enabled = false
+        DepthOfFieldEffect.Parent = Lighting
+    end
+
+    u17 = DepthOfFieldEffect
+
+    return DepthOfFieldEffect
+end
+
+local function posOf(a1) -- Line: 30
+    if typeof(a1) == "Vector3" then
+        return a1
+    end
+
+    if typeof(a1) == "Instance" then
+        if a1:IsA("BasePart") then
+            return a1.Position
+        end
+
+        if a1:IsA("Model") then
+            return a1:GetPivot().Position
+        end
+    end
+
+    return nil
+end
+
+function v1.Pull(a1, a2, a3)
+    -- Line: 39
+    -- upvalues: u16 (ref), u17 (ref), Lighting (val), u18 (ref), TweenService (val), u19 (ref), u20 (ref)
+    -- upvalues: RunService (val)
+    -- types: a2: number?, a3: number?
+    if u16 and not u16.Off() and not u16.Low() then
+        local DepthOfFieldEffect = u17
+
+        if not DepthOfFieldEffect then
+            DepthOfFieldEffect = Lighting:FindFirstChildOfClass("DepthOfFieldEffect")
+        end
+
+        if not DepthOfFieldEffect then
+            DepthOfFieldEffect = Instance.new("DepthOfFieldEffect")
+            DepthOfFieldEffect.Name = "DepthOfField"
+            DepthOfFieldEffect.Enabled = false
+            DepthOfFieldEffect.Parent = Lighting
+        end
+
+        u17 = DepthOfFieldEffect
+
+        if not u18 then
+            u18 = {
+                Enabled = DepthOfFieldEffect.Enabled,
+                FocusDistance = DepthOfFieldEffect.FocusDistance,
+                InFocusRadius = DepthOfFieldEffect.InFocusRadius,
+                FarIntensity = DepthOfFieldEffect.FarIntensity,
+                NearIntensity = DepthOfFieldEffect.NearIntensity,
+            }
+        end
+
+        local CurrentCamera = workspace.CurrentCamera
+        local Position = if typeof(a1) ~= "Vector3" then
+            if typeof(a1) ~= "Instance" then
+                nil
+            else
+                if not a1:IsA("BasePart") then
+                    if not a1:IsA("Model") then nil else a1:GetPivot().Position
+                else
+                    a1.Position
+        else
+            a1
+
+        if CurrentCamera and Position then
+            local Magnitude = (Position - CurrentCamera.CFrame.Position).Magnitude
+            DepthOfFieldEffect.Enabled = true
+
+            TweenService:Create(
+                DepthOfFieldEffect,
+                TweenInfo.new(a2 or 0.6, Enum.EasingStyle.Sine),
+                {
+                    FocusDistance = Magnitude,
+                    InFocusRadius = math.clamp(Magnitude * 0.25, 6, 60),
+                    FarIntensity = a3 or 0.6,
+                    NearIntensity = (a3 or 0.6) * 0.6,
+                }
+            ):Play()
+
+            u19 = if typeof(a1) ~= "Instance" then nil else a1
+
+            if u20 then
+                u20:Disconnect()
+            end
+
+            u20 = RunService.RenderStepped:Connect(function()
+                -- Line: 56
+                -- upvalues: u19 (upval), DepthOfFieldEffect (val)
+                local Position = u19
+
+                if Position then
+                    local v1 = u19
+                    Position = if typeof(v1) ~= "Vector3" then
+                        if typeof(v1) ~= "Instance" then
+                            nil
+                        else
+                            if not v1:IsA("BasePart") then
+                                if not v1:IsA("Model") then nil else v1:GetPivot().Position
+                            else
+                                v1.Position
+                    else
+                        v1
+                end
+
+                local CurrentCamera = workspace.CurrentCamera
+
+                if Position and CurrentCamera then
+                    DepthOfFieldEffect.FocusDistance = DepthOfFieldEffect.FocusDistance
+                        + ((Position - CurrentCamera.CFrame.Position).Magnitude
+                            - DepthOfFieldEffect.FocusDistance)
+                            * 0.2
+                end
+            end)
+        end
+    end
+end
+
+function v1.Clear(a1)
+    -- Line: 63
+    -- upvalues: u20 (ref), u19 (ref), u17 (ref), u18 (ref), TweenService (val)
+    -- types: a1: number?
+    if u20 then
+        u20:Disconnect()
+
+        u20 = nil
+    end
+
+    u19 = nil
+    local u8 = u17
+    local u9 = u18
+
+    if u8 and u9 then
+        u18 = nil
+        local v1 = TweenService:Create(
+            u8,
+            TweenInfo.new(a1 or 0.6),
+            {FarIntensity = 0, NearIntensity = 0}
+        )
+
+        v1.Completed:Connect(function() -- Line: 70; upvalues: u18 (upval), u9 (val), u8 (val)
+            if u18 then
+                return
+            end
+
+            for i, j in u9 do
+                u8[i] = j
+            end
+        end)
+
+        v1:Play()
+    end
+end
+
+function v1.Init(a1) -- Line: 77; upvalues: u16 (ref)
+    u16 = a1
+end
+
+return v1
