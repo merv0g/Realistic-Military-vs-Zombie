@@ -1,0 +1,151 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.AARScreen.Squads
+-- Decompile time: 6.06 ms
+
+local v1
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local Anim = require(script.Parent:WaitForChild("Anim"))
+local C = UI.C
+local v2 = {}
+local u19 = {}
+u19.Intact = {"INTACT", C.Good}
+u19.Losses = {"", C.Amber}
+u19.Wiped = {"WIPED OUT", C.Bad}
+u19.Aboard = {"STAYED ABOARD", C.Muted}
+
+local function card(a1, a2, a3, a4)
+    -- Line: 17
+    -- upvalues: u19 (val), UI (val), C (val), Anim (val)
+    -- types: a1: userdata, a3: number, a4: number
+    local BG, Frame_4, v1, v2, v3, v4, v5, v6
+    local Intact = u19[a2.State] or u19.Intact
+    local v7 = UI.Frame(a1, "Squad_" .. tostring(a2.Id), UDim2.new(), UDim2.new(), C.Card, 0.05)
+    v7.LayoutOrder = a3
+
+    UI.Corner(v7, 6)
+    UI.Stroke(v7, C.Line, 1, 0.8)
+    UI.Corner(UI.Frame(v7, "State", UDim2.new(0, 3, 1, -14), UDim2.fromOffset(6, 7), Intact[2]), 2)
+
+    local v8 = UI.Label(v7, tostring(a2.Name or "SQUAD"):upper(), UDim2.new(1, -112, 0, 18), UDim2.fromOffset(16, 7), 14, C.Text, nil, Enum.Font.GothamBold)
+    local AtEnd = Enum.TextTruncate.AtEnd
+    v8.TextWrapped = false
+    v8.TextTruncate = AtEnd
+    local v9 = UI.Label(v7, ("%s%s  ·  %s"):format(if not (1 < (a2.Lv1 or 1)) then "LV1 RECRUIT" else ("LV%d %s"):format(a2.Lv1, (tostring(a2.Title or ""):upper())), if a2.State ~= "Aboard" then ("  ·  %d KILLS"):format(a2.Kills or 0) else "", (tostring(a2.Type or ""))), UDim2.new(1, -24, 0, 14), UDim2.fromOffset(16, 27), 11, C.Muted, nil, Enum.Font.Gotham)
+    local AtEnd_2 = Enum.TextTruncate.AtEnd
+    v9.TextWrapped = false
+    v9.TextTruncate = AtEnd_2
+
+    UI.Label(v7, if a2.State ~= "Losses" then Intact[1] else ("-%d LOST"):format(a2.Lost or 0), UDim2.new(0, 92, 0, 16), UDim2.new(1, -100, 0, 8), 12, Intact[2], Enum.TextXAlignment.Right, Enum.Font.GothamBlack)
+
+    local Frame_3 = Instance.new("Frame")
+    local v10 = UDim2.new(1, -110, 0, 12)
+    local v11 = UDim2.fromOffset(16, 48)
+    Frame_3.Name = "Pips"
+    Frame_3.BackgroundTransparency = 1
+    Frame_3.Size = v10
+    Frame_3.Position = v11
+    Frame_3.Parent = v7
+    local v12 = a2.End or 0
+    local v13 = a2.Lost or 0
+
+    for i = 1, (math.min(math.max(1, a2.Max or 1), 12)) do
+        v6 = if not (i <= v12) then if not (i <= v12 + v13) then "Empty" else "Lost" else "Alive"
+        Frame_4 = UI.Frame
+        v2 = UDim2.fromOffset(12, 12)
+        v3 = UDim2.fromOffset((i - 1) * 16, 0)
+        BG = if v6 ~= "Empty" then C.Text else C.BG
+        v4 = if v6 ~= "Empty" then 0 else 0.2
+        v8 = Frame_4(Frame_3, v6 .. i, v2, v3, BG, v4)
+
+        UI.Corner(v8, 3)
+
+        if v6 == "Empty" then
+            UI.Stroke(v8, C.Grey, 1, 0.3)
+        end
+
+        if v6 == "Lost" then
+            Anim.Pulse(v8, C.Bad, v5 + 0.55 + (i - v12) * 0.12)
+        end
+    end
+
+    v11 = v1.Lv1 or 1
+
+    if (v1.Lv0 or 1) < v11 then
+        v10 = UI.Label(v7, "PROMOTED", UDim2.fromOffset(78, 18), UDim2.new(1, -86, 0, 45), 10, C.BG, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+        local Amber = C.Amber
+        local Center = Enum.TextYAlignment.Center
+        v10.BackgroundColor3 = Amber
+        v10.BackgroundTransparency = 0
+        v10.TextYAlignment = Center
+
+        UI.Corner(v10, 4)
+        Anim.Pop(v10, 0.4, 0.4, v5 + 0.8)
+    end
+
+    return v7
+end
+
+function v2.Build(a1, a2, a3)
+    -- Line: 55
+    -- upvalues: UI (val), C (val), card (val)
+    -- types: a1: userdata, a2: userdata, a3: userdata
+    local v1 = UI.Frame(a1, "Squads", a2, a3, C.Panel, 0.1)
+    UI.Corner(v1, 6)
+    UI.Label(v1, "SQUADS", UDim2.new(0.5, 0, 0, 16), UDim2.fromOffset(12, 9), 13, C.Amber, nil, Enum.Font.GothamBlack)
+
+    local v2 = UI.Label(v1, "<font color=\"#eceef0\">ALIVE</font>   ·   <font color=\"#dc5c50\">LOST THIS OP</font>   ·   <font color=\"#6e767e\">EMPTY SLOT</font>", UDim2.new(0.6, 0, 0, 14), UDim2.new(0.4, -12, 0, 10), 10, C.Muted, Enum.TextXAlignment.Right, Enum.Font.Gotham)
+    v2.TextWrapped = false
+    local u74 = UI.Scroll(v1, UDim2.new(1, -16, 1, -40), UDim2.fromOffset(8, 32))
+    u74.Name = "List"
+
+    u74:FindFirstChildOfClass("UIListLayout"):Destroy()
+
+    local UIGridLayout = Instance.new("UIGridLayout")
+    local v3 = UDim2.new(0.5, -5, 0, 72)
+    local v4 = UDim2.fromOffset(8, 8)
+    local LayoutOrder = Enum.SortOrder.LayoutOrder
+    UIGridLayout.CellSize = v3
+    UIGridLayout.CellPadding = v4
+    UIGridLayout.SortOrder = LayoutOrder
+    UIGridLayout.Parent = u74
+    local u116 = UI.Label(v1, "No Barracks squads in this operation.", UDim2.new(1, -24, 0, 18), UDim2.fromOffset(12, 40), 12, C.Muted, nil, Enum.Font.Gotham)
+
+    return {
+        Fill = function(a1, a2) -- Line: 71; upvalues: u74 (val), card (upval), u116 (val); types: a1: table?, a2: number
+            local v1, v2, v3, v4
+
+            for i, j in u74:GetChildren() do
+                if j:IsA("Frame") then
+                    j:Destroy()
+                end
+            end
+
+            local v5 = 0
+            local v6 = 0
+            local v7 = {}
+            local v8 = nil
+            local v9 = nil
+
+            for k, n in a1 or {}, v8, v9 do
+                v5 = v5 + (n.Lost or 0)
+                v1 = n.Lv1 or 1
+
+                if (n.Lv0 or 1) < v1 then
+                    v6 = v6 + 1
+                end
+
+                v2 = card
+                v4 = (k - 1) * 0.07
+                v3 = v10 + v4
+                v2 = v2(u74, n, k, v3)
+
+                table.insert(v7, v2)
+            end
+
+            u116.Visible = #v7 == 0
+
+            return v5, v6, v7
+        end,
+    }
+end
+
+return v2

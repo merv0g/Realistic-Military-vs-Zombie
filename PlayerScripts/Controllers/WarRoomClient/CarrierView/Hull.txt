@@ -1,0 +1,159 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CarrierView.Hull
+-- Decompile time: 5.59 ms
+
+local v1 = {}
+local fromRGB = Color3.fromRGB
+local u7 = fromRGB(104, 110, 116)
+local u13 = fromRGB(48, 52, 56)
+local u19 = fromRGB(96, 40, 36)
+local u25 = fromRGB(176, 138, 66)
+local u30 = fromRGB(232, 190, 70)
+
+function v1.Build(a1, a2, a3)
+    -- Line: 15
+    -- upvalues: u7 (val), u19 (val), u13 (val), u25 (val), fromRGB (val), u30 (val)
+    -- types: a1: userdata, a2: userdata
+    local v1, v2, v3, v4, v5, v6
+
+    local function shape(a1_2, a2_2, a3, a4, a5, a6, a7)
+        -- Line: 16
+        -- upvalues: a2 (val), a1 (val)
+        -- types: a1_2: string, a2_2: string, a3: vector, a4: vector, a5: userdata?, a6: CFrame
+        local v1 = Instance.new(a1_2)
+        local v2 = a2 * CFrame.new(a4)
+        local v3 = v2 * (a5 or CFrame.identity)
+        local Metal = a7 or Enum.Material.Metal
+        v1.Name = a2_2
+        v1.Size = a3
+        v1.CFrame = v3
+        v1.Color = a6
+        v1.Material = Metal
+        v1.Anchored = true
+        v1.CanCollide = false
+        v1.CanQuery = false
+        v1.CanTouch = false
+        local Smooth = Enum.SurfaceType.Smooth
+        local Smooth_2 = Enum.SurfaceType.Smooth
+        v1.TopSurface = Smooth
+        v1.BottomSurface = Smooth_2
+        v1.Parent = a1
+
+        return v1
+    end
+
+    local function cyl(a1, a2, a3, a4, a5, a6, a7)
+        -- Line: 25
+        -- upvalues: shape (val)
+        -- types: a1: string, a2: number, a3: number, a4: vector, a5: string, a6: CFrame
+        local identity = if a5 ~= "y" then
+            if a5 ~= "z" then CFrame.identity else CFrame.Angles(0, 1.5707963267948966, 0)
+        else
+            CFrame.Angles(0, 0, 1.5707963267948966)
+        local v1 = shape("Part", a1, Vector3.new(a3, a2, a2), a4, identity, a6, a7)
+        v1.Shape = Enum.PartType.Cylinder
+
+        return v1
+    end
+
+    local v7 = CFrame.Angles(0, 0, 3.141592653589793)
+
+    shape("WedgePart", "BowFlare", Vector3.new(32, 31, 37), Vector3.new(16, -15.5, -186.5), v7, u7)
+
+    local v8 = shape("Part", "BowBulb", Vector3.new(16, 10, 30), Vector3.new(11, -38.5, -172), nil, u19)
+    local SpecialMesh = Instance.new("SpecialMesh")
+    SpecialMesh.MeshType = Enum.MeshType.Sphere
+    SpecialMesh.Parent = v8
+    local v9 = (CFrame.Angles(0, 3.141592653589793, 0)) * CFrame.Angles(0, 0, 3.141592653589793)
+
+    shape("WedgePart", "SternCounter", Vector3.new(32, 16, 13), Vector3.new(16, -8, 198.5), v9, u7)
+    cyl("PropShaft", 1.6, 96, Vector3.new(13, -40, 152), "z", u13)
+    cyl("PropHub", 4, 5, Vector3.new(13, -40, 200), "z", u25)
+
+    for i = 0, 3 do
+        v1 = (CFrame.Angles(0, 0, i * 1.5707963267948966 + 0.4)) * CFrame.new(0, 5, 0)
+            * CFrame.Angles(0, 0.5, 0)
+        shape("Part", "PropBlade", Vector3.new(1.600000023841858, 9, 0.5), Vector3.new(13, -40, 200), v1, u25)
+    end
+
+    a3(a1, a2, "Rudder", Vector3.new(1.2000000476837158, 15, 10), Vector3.new(13, -36, 210), u13)
+    a3(a1, a2, "RudderPost", Vector3.new(1.600000023841858, 6, 1.600000023841858), Vector3.new(13, -26, 207), u13)
+    a3(a1, a2, "Antifouling", Vector3.new(0.5, 12.600000381469727, 360), Vector3.new(31.100000381469727, -37.5, 12), u19, Enum.Material.SmoothPlastic)
+
+    local v10 = fromRGB(214, 226, 236)
+    a3(a1, a2, "WaterMark", Vector3.new(0.6000000238418579, 0.6000000238418579, 360), Vector3.new(31, -22, 12), v10, Enum.Material.SmoothPlastic)
+
+    v10 = fromRGB(14, 40, 68)
+    a3(a1, a2, "SeaBehind", Vector3.new(2, 400, 2400), Vector3.new(90, -222, 12), v10, Enum.Material.SmoothPlastic)
+
+    v10 = fromRGB(96, 136, 166)
+    a3(a1, a2, "SeaLine", Vector3.new(2.200000047683716, 1.399999976158142, 2400), Vector3.new(89.80000305175781, -22.600000381469727, 12), v10, Enum.Material.SmoothPlastic)
+
+    for j = -123, 147, 45 do
+        v1 = Vector3.new(16, -37.3, j)
+        a3(a1, a2, "Bulkhead", Vector3.new(30, 11.399999618530273, 0.800000011920929), v1, fromRGB(72, 77, 84))
+    end
+
+    local v11 = {-146, -101}
+    local v12 = nil
+    local v13 = nil
+
+    for k, n in v11, v12, v13 do
+        cyl("FuelTank", 8.5, 34, Vector3.new(16, -38, n), "z", if k ~= 1 then fromRGB(126, 132, 96) else fromRGB(150, 122, 62))
+        cyl("TankBand", 8.9, 1.2, Vector3.new(16, -38, n), "z", u13)
+    end
+
+    for m, i5 in {-55.5, -10.5} do
+        cyl("Reactor", 9.5, 9.5, Vector3.new(16, -37.8, i5), "y", fromRGB(178, 184, 190))
+        cyl("ReactorBand", 9.9, 1.1, Vector3.new(16, -36, i5), "y", u30, Enum.Material.SmoothPlastic)
+        cyl("ReactorCap", 5, 1.6, Vector3.new(16, -32.4, i5), "y", u13)
+
+        v2 = Vector3.new(16, -42.6, i5)
+        a3(a1, a2, "Shield", Vector3.new(14, 0.6000000238418579, 30), v2, fromRGB(88, 92, 60))
+    end
+
+    v11 = {34.5, 79.5}
+    v12 = nil
+    v13 = nil
+
+    for i6, i7 in v11, v12, v13 do
+        for i8, i9 in {10, 22} do
+            v5 = i7 - 4
+            cyl("Turbine", 5.6, 22, Vector3.new(i9, -39.4, v5), "z", fromRGB(92, 112, 132))
+
+            v5 = i7 - 9
+            cyl("TurbineCase", 6.6, 6, Vector3.new(i9, -39.4, v5), "z", fromRGB(60, 74, 90))
+
+            v6 = i7 + 13
+            v4 = Vector3.new(i9, -40, v6)
+
+            a3(a1, a2, "Generator", Vector3.new(5, 5, 8), v4, fromRGB(96, 100, 74))
+        end
+    end
+
+    a3(a1, a2, "Gearbox", Vector3.new(12, 6, 12), Vector3.new(13, -39.599998474121094, 118), fromRGB(74, 80, 88))
+
+    for i10, i11 in {fromRGB(170, 60, 52), fromRGB(64, 110, 160), u30} do
+        cyl("Pipe", 0.8, 344, Vector3.new(30 - i10 * 1.4, -32.4 - i10 * 0.2, 12), "z", i11, Enum.Material.SmoothPlastic)
+    end
+
+    v11 = {-28, 72}
+    v12 = nil
+    v13 = nil
+
+    for i12, i13 in v11, v12, v13 do
+        v2 = Vector3.new(26, -15.4, i13)
+        v3 = fromRGB(84, 88, 92)
+
+        a3(a1, a2, "Lift", Vector3.new(11, 0.699999988079071, 24), v2, v3, Enum.Material.DiamondPlate)
+
+        v2 = Vector3.new(20.4, -15.4, i13)
+        a3(a1, a2, "LiftEdge", Vector3.new(0.5, 0.800000011920929, 24), v2, u30, Enum.Material.SmoothPlastic)
+
+        for i14, i15 in {-11.6, 11.6} do
+            v4 = Vector3.new(30.4, -8.2, i13 + i15)
+            a3(a1, a2, "LiftRail", Vector3.new(0.699999988079071, 15.600000381469727, 0.699999988079071), v4, u13)
+        end
+    end
+end
+
+return v1

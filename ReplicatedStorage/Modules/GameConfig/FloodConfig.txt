@@ -1,0 +1,36 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.FloodConfig
+-- Decompile time: 0.25 ms
+
+return {
+    Reserve = 0.35,
+    ReinforcePack = 14,
+    ReinforceInterval = 2,
+    SpawnClear = 110,
+    FrontRange = 180,
+    Assault = 25,
+    AssaultPerSecond = 3,
+    Hordes = {
+        City = {
+            Harbor = 2000,
+            Financial = 3000,
+            Central = 2600,
+            Industrial = 2800,
+            Fortress = 3200,
+        },
+        Procedural = {Harbor = 1200, Financial = 2000, Central = 2600},
+    },
+    ReserveSpawn = {
+        GroupMin = 8,
+        GroupMax = 15,
+        GroupsAtOnce = 3,
+        EveryMin = 1,
+        EveryMax = 2,
+        Clear = 120,
+        View = 220,
+        Spacing = 40,
+        Candidates = 12,
+        EdgeInset = 10,
+        EdgeSnap = 14,
+        Scatter = 9,
+    },
+}

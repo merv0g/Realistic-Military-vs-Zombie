@@ -1,0 +1,585 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.Keybinds
+-- Decompile time: 23.79 ms
+
+local Id, v1, v2, v3, v4
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local KeybindDefs = require(script.Parent:WaitForChild("KeybindDefs"))
+local u175 = {}
+local LocalPlayer = Players.LocalPlayer
+local u179 = "PC"
+u175.LAPTOP = false
+local u181 = {PC = {}, Laptop = {}}
+local u165 = {PC = {}, Laptop = {}}
+local BindableEvent = Instance.new("BindableEvent")
+u175.Changed = BindableEvent.Event
+local u185 = {
+    LeftShift = "Shift",
+    RightShift = "R-Shift",
+    LeftControl = "Ctrl",
+    RightControl = "R-Ctrl",
+    LeftAlt = "Alt",
+    RightAlt = "R-Alt",
+    Return = "Enter",
+}
+local u187 = {
+    LeftShift = "L-Shift",
+    RightShift = "R-Shift",
+    LeftControl = "L-Ctrl",
+    RightControl = "R-Ctrl",
+    LeftAlt = "L-Alt",
+    RightAlt = "R-Alt",
+    Return = "Enter",
+}
+
+local function toKeys(a1) -- Line: 31; types: a1: string
+    local err, success
+    local v1 = {}
+
+    if a1 == "None" then
+        return v1
+    end
+
+    for i in string.gmatch(a1, "[^,]+") do
+        success, err = pcall(function() -- Line: 35; upvalues: i (val)
+            return Enum.KeyCode[i]
+        end)
+
+        if success and err and err ~= Enum.KeyCode.Unknown then
+            table.insert(v1, err)
+        end
+    end
+
+    return v1
+end
+
+local function toStr(a1) -- Line: 41; types: a1: table
+    if #a1 == 0 then
+        return "None"
+    end
+
+    local v1 = {}
+
+    for i, j in a1 do
+        table.insert(v1, j.Name)
+    end
+
+    return table.concat(v1, ",")
+end
+
+local v5 = nil
+local v6 = nil
+
+for i, j in KeybindDefs.Actions, v5, v6 do
+    v1 = {"PC", "Laptop"}
+    v2 = nil
+    v3 = nil
+
+    for k, n in v1, v2, v3 do
+        v4 = u165[n]
+        Id = j.Id
+        v4[Id] = (toKeys(#j[n] > 0 and table.concat(j[n], ",") or "None"))
+    end
+end
+
+local function send(...) -- Line: 52; upvalues: ReplicatedStorage (val)
+    local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+    local PrefsRequest = Remotes and Remotes:FindFirstChild("PrefsRequest")
+
+    if PrefsRequest then
+        PrefsRequest:FireServer(...)
+    end
+end
+
+local function reload()
+    -- Line: 58
+    -- upvalues: LocalPlayer (val), HttpService (val), u179 (ref), u175 (val), u181 (ref), KeybindDefs (val)
+    -- upvalues: toKeys (val), BindableEvent (val)
+    local Attribute = LocalPlayer:GetAttribute("PrefsJson")
+
+    if type(Attribute) ~= "string" then
+        return
+    end
+
+    local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+
+    if success and type(err) == "table" then
+        local v1
+        u179 = if err.Platform ~= "Laptop" then "PC" else if not u175.LAPTOP then "PC" else "Laptop"
+        u181 = {PC = {}, Laptop = {}}
+        local Keys_2 = if type(err.Keys) ~= "table" then {} else err.Keys
+        local v2 = nil
+        local v3 = nil
+
+        for i, j in Keys_2, v2, v3 do
+            if u181[i] and type(j) == "table" then
+                for k, n in j do
+                    if KeybindDefs.ById[k] and type(n) == "string" then
+                        v1 = u181[i]
+                        v1[k] = (toKeys(n))
+                    end
+                end
+            end
+        end
+
+        BindableEvent:Fire()
+    end
+end
+
+function u175.Profile() -- Line: 75; upvalues: u179 (ref)
+    return u179
+end
+
+function u175.Keys(a1) -- Line: 77; upvalues: u181 (ref), u179 (ref), u165 (val); types: a1: string
+    return u181[u179][a1] or u165[u179][a1] or {}
+end
+
+function u175.Key(a1) -- Line: 81; upvalues: u175 (val); types: a1: string
+    return u175.Keys(a1)[1] or Enum.KeyCode.Unknown
+end
+
+function u175.Is(a1, a2) -- Line: 83; upvalues: u175 (val); types: a1: userdata, a2: string
+    local v1 = false
+
+    if a1.UserInputType == Enum.UserInputType.Keyboard then
+        v1 = table.find(u175.Keys(a2), a1.KeyCode) ~= nil
+    end
+
+    return v1
+end
+
+function u175.Down(a1) -- Line: 87; upvalues: u175 (val), UserInputService (val); types: a1: string
+    for i, j in u175.Keys(a1) do
+        if UserInputService:IsKeyDown(j) then
+            return true
+        end
+    end
+
+    return false
+end
+
+function u175.Click(a1, a2) -- Line: 94; upvalues: u175 (val); types: a1: userdata, a2: number
+    local v1 = true
+    local UserInputType = a1.UserInputType
+
+    if UserInputType
+        ~= (if a2 ~= 1 then
+            Enum.UserInputType.MouseButton2
+        else
+            Enum.UserInputType.MouseButton1) then
+        v1 = u175.Is(a1, "Click" .. a2)
+    end
+
+    return v1
+end
+
+function u175.Held(a1) -- Line: 98; upvalues: UserInputService (val), u175 (val); types: a1: number
+    return UserInputService:IsMouseButtonPressed(if a1 ~= 1 then Enum.UserInputType.MouseButton2 else Enum.UserInputType.MouseButton1)
+        or u175.Down("Click" .. a1)
+end
+
+function u175.Short(a1) -- Line: 102; upvalues: u175 (val), u185 (val); types: a1: string
+    local v1 = u175.Keys(a1)[1]
+
+    if v1 then
+        return u185[v1.Name] or v1.Name
+    end
+
+    if a1 == "Click1" then
+        return "LMB"
+    end
+
+    if a1 == "Click2" then
+        return "RMB"
+    end
+
+    return "-"
+end
+
+function u175.KeyText(a1) -- Line: 108; upvalues: UserInputService (val), u185 (val)
+    local success, err = pcall(UserInputService.GetStringForKeyCode, UserInputService, a1)
+
+    if success and type(err) == "string" and utf8.len(err) == 1 then
+        if not err:match("^[%w%p]$") and not (128 <= (err:byte(1) or 0)) then
+            return u185[a1.Name] or a1.Name
+        end
+
+        return err:upper()
+    end
+
+    return u185[a1.Name] or a1.Name
+end
+
+function u175.Display(a1) -- Line: 114; upvalues: u175 (val), u187 (val); types: a1: string
+    local v1 = u175.Keys(a1)
+
+    if #v1 == 0 then
+        return u175.Label(a1)
+    end
+
+    local v2 = {}
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in v1, v3, v4 do
+        table.insert(v2, u187[j.Name] or u175.KeyText(j))
+    end
+
+    return table.concat(v2, " / ")
+end
+
+function u175.Label(a1) -- Line: 122; upvalues: u175 (val), u187 (val); types: a1: string
+    local v1 = u175.Keys(a1)
+
+    if #v1 == 0 then
+        if a1 == "Click1" then
+            return "Mouse left"
+        end
+
+        if a1 == "Click2" then
+            return "Mouse right"
+        end
+
+        return "unbound"
+    end
+
+    local v2 = {}
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in v1, v3, v4 do
+        table.insert(v2, u187[j.Name] or j.Name)
+    end
+
+    return table.concat(v2, " / ")
+end
+
+function u175.SetProfile(a1)
+    -- Line: 130
+    -- upvalues: u175 (val), u179 (ref), send (val), BindableEvent (val)
+    -- types: a1: string
+    if a1 ~= "PC" and a1 ~= "Laptop" then
+        return
+    end
+
+    if a1 == "Laptop" and not u175.LAPTOP then
+        return
+    end
+
+    u179 = a1
+    send("Platform", a1)
+    BindableEvent:Fire()
+end
+
+function u175.Rebind(a1, a2)
+    -- Line: 138
+    -- upvalues: KeybindDefs (val), u175 (val), u181 (ref), u179 (ref), send (val), toStr (val), BindableEvent (val)
+    -- types: a1: string
+    local v1, v2, v3, v4
+    local v5 = {}
+    local Actions = KeybindDefs.Actions
+    local v6 = nil
+    local v7 = nil
+    local v8, v9 = a2, a1
+
+    for i, j in Actions, v6, v7 do
+        v3 = u175.Keys(j.Id)
+        v4 = if j.Id == v9 then nil else table.find(v3, v8)
+
+        if v4 then
+            v1 = table.clone(v3)
+            table.remove(v1, v4)
+
+            v2 = u181[u179]
+            v2[j.Id] = v1
+
+            send("Bind", u179, j.Id, toStr(v1))
+            table.insert(v5, j.Label)
+        end
+    end
+
+    local v10 = u181[u179]
+    v10[v9] = {v8}
+
+    send(
+        "Bind",
+        u179,
+        v9,
+        toStr({v8})
+    )
+
+    BindableEvent:Fire()
+
+    return v5
+end
+
+function u175.Reset() -- Line: 157; upvalues: u181 (ref), u179 (ref), send (val), BindableEvent (val)
+    u181[u179] = {}
+    send("Reset", u179)
+    BindableEvent:Fire()
+end
+
+local function L(a1) -- Line: 164; upvalues: u175 (val); types: a1: string
+    local success, err = pcall(function() -- Line: 165; upvalues: a1 (val)
+        return Enum.KeyCode[a1]
+    end)
+
+    if success and err then
+        return (u175.KeyText(err))
+    end
+
+    return a1
+end
+
+local function wasd() -- Line: 168; upvalues: u175 (val)
+    local u0 = "W"
+    local success, err = pcall(function() -- Line: 165; upvalues: u0 (val)
+        return Enum.KeyCode[u0]
+    end)
+    local v1 = if not success then "W" else if not err then "W" else u175.KeyText(err)
+    local u11 = "A"
+    local success_2, err_2 = pcall(function() -- Line: 165; upvalues: u11 (val)
+        return Enum.KeyCode[u11]
+    end)
+    local v2 = if not success_2 then "A" else if not err_2 then "A" else u175.KeyText(err_2)
+    local u22 = "S"
+    local success_3, err_3 = pcall(function() -- Line: 165; upvalues: u22 (val)
+        return Enum.KeyCode[u22]
+    end)
+    local v3 = if not success_3 then "S" else if not err_3 then "S" else u175.KeyText(err_3)
+    local u33 = "D"
+    local success_4, err_4 = pcall(function() -- Line: 165; upvalues: u33 (val)
+        return Enum.KeyCode[u33]
+    end)
+
+    return v1
+        .. v2
+            .. v3
+                .. (if not success_4 then "D" else if not err_4 then "D" else u175.KeyText(err_4))
+end
+
+function u175.Localize(a1) -- Line: 169; upvalues: u175 (val), L (val), wasd (val); types: a1: string
+    return ((a1:gsub(
+        "%[([^%]]+)%]",
+        function(a1) -- Line: 170; upvalues: u175 (upval), L (upval); types: a1: string
+            if a1 ~= "WASD" then
+                return "[" .. (a1:gsub("%f[%w](%u)%f[%W]", L)) .. "]"
+            end
+
+            local u2 = "W"
+            local success, err = pcall(function() -- Line: 165; upvalues: u2 (val)
+                return Enum.KeyCode[u2]
+            end)
+            local v1 = if not success then "W" else if not err then "W" else u175.KeyText(err)
+            local u13 = "A"
+            local success_2, err_2 = pcall(function() -- Line: 165; upvalues: u13 (val)
+                return Enum.KeyCode[u13]
+            end)
+            local v2 = if not success_2 then
+                "A"
+            else
+                if not err_2 then "A" else u175.KeyText(err_2)
+            local u24 = "S"
+            local success_3, err_3 = pcall(function() -- Line: 165; upvalues: u24 (val)
+                return Enum.KeyCode[u24]
+            end)
+            local v3 = if not success_3 then
+                "S"
+            else
+                if not err_3 then "S" else u175.KeyText(err_3)
+            local u35 = "D"
+            local success_4, err_4 = pcall(function() -- Line: 165; upvalues: u35 (val)
+                return Enum.KeyCode[u35]
+            end)
+
+            return "["
+                .. (v1
+                    .. v2
+                        .. v3
+                            .. (if not success_4 then
+                                "D"
+                            else
+                                if not err_4 then "D" else u175.KeyText(err_4)))
+                    .. "]"
+        end
+    ):gsub("%f[%w]WASD%f[%W]", wasd)):gsub(
+        "([Pp]ress )(%u)%f[%W]",
+        function(a1, a2) -- Line: 175; upvalues: u175 (upval); types: a1: string, a2: string
+            local success, err = pcall(function() -- Line: 165; upvalues: a2 (val)
+                return Enum.KeyCode[a2]
+            end)
+            return a1
+                .. (if not success then a2 else if not err then a2 else u175.KeyText(err))
+        end
+    ))
+end
+
+local function rep(a1, a2, a3) -- Line: 179; types: a1: string, a2: string, a3: string
+    return (a1:gsub(
+        a2,
+        function() -- Line: 179; upvalues: a3 (val)
+            return a3
+        end
+    ))
+end
+
+local function tr(a1) -- Line: 181; upvalues: u175 (val); types: a1: string
+    local u5 = u175.Short("Click1")
+    local u10 = u175.Short("Click2")
+    local v1 = u175.Short("Jump")
+    local Modifier = u175.Short("Modifier")
+    local u26 = ("[%*/%*]"):format(u10, v1)
+    local v2 = a1:gsub(
+        "%[RMB/Space%]",
+        function() -- Line: 179; upvalues: u26 (val)
+            return u26
+        end
+    )
+    local u38 = ("[%*/E]"):format(v1)
+    v2 = v2:gsub(
+        "%[Space/E%]",
+        function() -- Line: 179; upvalues: u38 (val)
+            return u38
+        end
+    )
+    local u50 = ("[%*]"):format(u5)
+    v2 = v2:gsub(
+        "%[LMB%]",
+        function() -- Line: 179; upvalues: u50 (val)
+            return u50
+        end
+    )
+    local u62 = ("[%*]"):format(u10)
+    v2 = v2:gsub(
+        "%[RMB%]",
+        function() -- Line: 179; upvalues: u62 (val)
+            return u62
+        end
+    )
+    local u77 = ("[%*]"):format((u175.Short("Possess")))
+    v2 = v2:gsub(
+        "%[V%]",
+        function() -- Line: 179; upvalues: u77 (val)
+            return u77
+        end
+    )
+    local u89 = ("Ctrl/%*+1-9"):format(Modifier)
+    local v3 = v2:gsub(
+        "Ctrl/Shift%+1%-9",
+        function() -- Line: 179; upvalues: u89 (val)
+            return u89
+        end
+    )
+
+    if #u175.Keys("Click2") > 0 then
+        v3 = (v3:gsub(
+            "[Rr]ight%-click",
+            function() -- Line: 179; upvalues: u10 (val)
+                return u10
+            end
+        )):gsub(
+            "%f[%a]RMB%f[%A]",
+            function() -- Line: 179; upvalues: u10 (val)
+                return u10
+            end
+        )
+    end
+
+    if #u175.Keys("Click1") > 0 then
+        v3 = (v3:gsub(
+            "[Ll]eft%-[Cc]lick",
+            function() -- Line: 179; upvalues: u5 (val)
+                return u5
+            end
+        )):gsub(
+            "%f[%a]LMB%f[%A]",
+            function() -- Line: 179; upvalues: u5 (val)
+                return u5
+            end
+        )
+    end
+
+    return u175.Localize(v3)
+end
+
+local u95 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local u99 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+
+local function apply(a1) -- Line: 195; upvalues: u99 (val), u95 (val), tr (val); types: a1: userdata
+    local Text = a1.Text
+
+    if Text ~= u99[a1] then
+        u95[a1] = Text
+    else
+        Text = u95[a1]
+    end
+
+    if not Text:find("LMB")
+        and not Text:find("RMB")
+        and not Text:find("Space")
+        and not Text:find("Shift")
+        and not Text:find("%[")
+        and not Text:find("WASD")
+        and not Text:find("ress %u")
+        and not Text:lower():find("click") then
+        return
+    end
+
+    local v1 = tr(Text)
+
+    if v1 ~= a1.Text then
+        u99[a1] = v1
+        a1.Text = v1
+    end
+end
+
+local function watch(a1) -- Line: 206; upvalues: u95 (val), apply (val); types: a1: userdata
+    if a1:IsA("TextLabel") then
+        if not u95[a1] then
+            u95[a1] = a1.Text
+            ;(a1:GetPropertyChangedSignal("Text")):Connect(function() -- Line: 209; upvalues: apply (upval), a1 (val)
+                apply(a1)
+            end)
+
+            apply(a1)
+        end
+    elseif a1:IsA("TextButton") and not u95[a1] then
+        u95[a1] = a1.Text
+        ;(a1:GetPropertyChangedSignal("Text")):Connect(function() -- Line: 209; upvalues: apply (upval), a1 (val)
+            apply(a1)
+        end)
+
+        apply(a1)
+    end
+end
+
+task.spawn(function() -- Line: 214; upvalues: LocalPlayer (val), watch (val), u175 (val), u95 (val), apply (val)
+    local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+    for i, j in PlayerGui:GetDescendants() do
+        watch(j)
+    end
+
+    PlayerGui.DescendantAdded:Connect(watch)
+
+    u175.Changed:Connect(function() -- Line: 218; upvalues: u95 (upval), apply (upval)
+        for i in u95 do
+            if i.Parent then
+                apply(i)
+            end
+        end
+    end)
+end)
+
+;(LocalPlayer:GetAttributeChangedSignal("PrefsJson")):Connect(reload)
+reload()
+
+return u175

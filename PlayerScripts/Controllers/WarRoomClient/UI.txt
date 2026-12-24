@@ -1,0 +1,219 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.UI
+-- Decompile time: 5.26 ms
+
+local TweenService = game:GetService("TweenService")
+local u5 = {}
+u5.C = {
+    BG = Color3.fromRGB(15, 17, 19),
+    Panel = Color3.fromRGB(25, 28, 31),
+    Card = Color3.fromRGB(33, 37, 41),
+    Line = Color3.fromRGB(176, 184, 192),
+    Text = Color3.fromRGB(236, 238, 240),
+    Muted = Color3.fromRGB(140, 148, 156),
+    Amber = Color3.fromRGB(232, 160, 44),
+    Good = Color3.fromRGB(116, 190, 134),
+    Bad = Color3.fromRGB(220, 92, 80),
+    Btn = Color3.fromRGB(44, 48, 53),
+    BtnHot = Color3.fromRGB(150, 98, 22),
+    Locked = Color3.fromRGB(34, 36, 39),
+    Grey = Color3.fromRGB(96, 102, 110),
+}
+u5.GLASS = 0.03
+
+function u5.Glass(a1, a2, a3) -- Line: 18; upvalues: u5 (val); types: a1: userdata, a2: userdata?, a3: number?
+    a1.BackgroundTransparency = u5.GLASS
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u5.C.Line
+    UIStroke.Thickness = 1
+    UIStroke.Transparency = 0.72
+    UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    UIStroke.Parent = a1
+
+    return UIStroke
+end
+
+function u5.Bar(a1, a2, a3, a4, a5)
+    -- Line: 28
+    -- upvalues: u5 (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: userdata?
+    local v1 = u5.Frame(a1, a2, a3, a4, Color3.fromRGB(4, 8, 14), 0.3)
+    u5.Corner(v1, 3)
+
+    local v2 = u5.Frame(v1, "Fill", UDim2.fromScale(0, 1), UDim2.new(), a5 or u5.C.Amber)
+    u5.Corner(v2, 3)
+
+    return v1, v2
+end
+
+function u5.Corner(a1, a2) -- Line: 36; types: a1: userdata, a2: number?
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, a2 or 6)
+    UICorner.Parent = a1
+end
+
+function u5.Stroke(a1, a2, a3, a4)
+    -- Line: 42
+    -- upvalues: u5 (val)
+    -- types: a1: userdata, a2: userdata?, a3: number?, a4: number?
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = a2 or u5.C.Line
+    UIStroke.Thickness = a3 or 1
+    UIStroke.Transparency = a4 or 0.4
+    UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    UIStroke.Parent = a1
+
+    return UIStroke
+end
+
+function u5.Frame(a1, a2, a3, a4, a5, a6)
+    -- Line: 52
+    -- upvalues: u5 (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: userdata?, a6: number?
+    local Frame = Instance.new("Frame")
+    Frame.Name = a2
+    Frame.Size = a3
+    Frame.Position = a4
+    Frame.BackgroundColor3 = a5 or u5.C.Panel
+    Frame.BackgroundTransparency = a6 or 0
+    Frame.BorderSizePixel = 0
+    Frame.Parent = a1
+
+    return Frame
+end
+
+function u5.Label(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 63
+    -- upvalues: u5 (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: number, a6: userdata?
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.Size = a3
+    TextLabel.Position = a4
+    TextLabel.Text = a2
+    TextLabel.TextSize = a5
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Font = a8 or Enum.Font.GothamBold
+    TextLabel.TextColor3 = a6 or u5.C.Text
+    TextLabel.TextXAlignment = a7 or Enum.TextXAlignment.Left
+    TextLabel.TextYAlignment = Enum.TextYAlignment.Top
+    TextLabel.TextWrapped = true
+    TextLabel.RichText = true
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+function u5.Button(a1, a2, a3, a4, a5, a6)
+    -- Line: 77
+    -- upvalues: u5 (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: userdata?, a6: number?
+    local TextButton = Instance.new("TextButton")
+    TextButton.Size = a3
+    TextButton.Position = a4
+    TextButton.Text = a2
+    TextButton.BackgroundColor3 = a5 or u5.C.Btn
+    TextButton.Font = Enum.Font.GothamBold
+    TextButton.TextSize = a6 or 14
+    TextButton.TextColor3 = u5.C.Text
+    TextButton.TextWrapped = true
+    TextButton.AutoButtonColor = true
+    TextButton.BorderSizePixel = 0
+    TextButton.BackgroundTransparency = 0.15
+    TextButton.Parent = a1
+
+    u5.Corner(TextButton, 4)
+
+    return TextButton
+end
+
+function u5.Window(a1, a2, a3, a4, a5)
+    -- Line: 94
+    -- upvalues: u5 (val)
+    -- types: a1: userdata, a2: string, a3: string, a4: userdata, a5: function
+    local v1 = u5.Frame(a1, a2, UDim2.fromScale(0.86, 0.78), UDim2.fromScale(0.5, 0.56), u5.C.BG, u5.GLASS)
+    v1.AnchorPoint = Vector2.new(0.5, 0.5)
+    v1.Visible = false
+
+    u5.Corner(v1, 8)
+    u5.Glass(v1, a4, 0.15)
+
+    local UISizeConstraint = Instance.new("UISizeConstraint")
+    UISizeConstraint.MaxSize = Vector2.new(1040, 620)
+    UISizeConstraint.Parent = v1
+    local v2 = u5.Frame(v1, "TitleBar", UDim2.new(1, 0, 0, 44), UDim2.new(), u5.C.Panel, 0.35)
+
+    u5.Corner(v2, 8)
+    u5.Frame(v2, "Accent", UDim2.new(0, 3, 1, -20), UDim2.fromOffset(14, 10), u5.C.Amber)
+    u5.Label(v2, a3, UDim2.new(1, -120, 0, 26), UDim2.fromOffset(28, 11), 18, u5.C.Text, nil, Enum.Font.GothamBold)
+
+    local v3 = u5.Button(v2, "X", UDim2.fromOffset(32, 32), UDim2.new(1, -42, 0, 6), u5.C.Btn, 16)
+    v3.Name = "Close"
+
+    v3.Activated:Connect(a5)
+
+    return v1,
+        (u5.Frame(v1, "Body", UDim2.new(1, -24, 1, -60), UDim2.fromOffset(12, 52), u5.C.BG, 1))
+end
+
+local ChatSafe = require(script.Parent:WaitForChild("ChatSafe"))
+local Chat = ChatSafe.Chat
+local OnChat = ChatSafe.OnChat
+u5.Chat = Chat
+u5.OnChat = OnChat
+
+function u5.Scroll(a1, a2, a3) -- Line: 118; upvalues: u5 (val); types: a1: userdata, a2: userdata, a3: userdata
+    local ScrollingFrame = Instance.new("ScrollingFrame")
+    ScrollingFrame.Size = a2
+    ScrollingFrame.Position = a3
+    ScrollingFrame.BackgroundTransparency = 1
+    ScrollingFrame.BorderSizePixel = 0
+    ScrollingFrame.ScrollBarThickness = 5
+    ScrollingFrame.ScrollBarImageColor3 = u5.C.Line
+    ScrollingFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    ScrollingFrame.CanvasSize = UDim2.new()
+    ScrollingFrame.Parent = a1
+    local UIListLayout = Instance.new("UIListLayout")
+    UIListLayout.Padding = UDim.new(0, 6)
+    UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    UIListLayout.Parent = ScrollingFrame
+
+    return ScrollingFrame
+end
+
+function u5.Pop(a1) -- Line: 135; upvalues: TweenService (val); types: a1: userdata
+    a1.Visible = true
+    local UIScale = a1:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+    UIScale.Parent = a1
+    UIScale.Scale = 0.94
+
+    TweenService:Create(
+        UIScale,
+        TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+        {Scale = 1}
+    ):Play()
+end
+
+function u5.Clock(a1) -- Line: 143; types: a1: number
+    local v1 = math.max(0, (math.floor(a1)))
+
+    if v1 >= 3600 then
+        return ("%dh %02dm"):format(v1 // 3600, v1 % 3600 // 60)
+    end
+
+    return ("%02d:%02d"):format(v1 // 60, v1 % 60)
+end
+
+function u5.Track(a1, a2, a3) -- Line: 150; types: a1: string
+    task.spawn(
+        pcall,
+        function() -- Line: 151; upvalues: a1 (val), a2 (val), a3 (val)
+            local Modules = (game:GetService("ReplicatedStorage")):FindFirstChild("Modules")
+            local AnalyticsUI = Modules and Modules:FindFirstChild("AnalyticsUI")
+
+            if AnalyticsUI then
+                (require(AnalyticsUI))[a1](a2, a3)
+            end
+        end
+    )
+end
+
+return u5

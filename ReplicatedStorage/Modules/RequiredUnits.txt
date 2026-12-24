@@ -1,0 +1,131 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.RequiredUnits
+-- Decompile time: 4.21 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+local GameConfig = (ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")
+local u18 = {}
+local u19 = nil
+
+local function types() -- Line: 16; upvalues: GameConfig (val)
+    return require(GameConfig:WaitForChild("RosterConfig")).Types
+end
+
+function u18.Need(a1) -- Line: 18; upvalues: u19 (ref), GameConfig (val)
+    local v1
+
+    if not u19 then
+        v1 = {}
+
+        for i, j in require(GameConfig:WaitForChild("CampaignConfig")).Operations do
+            v1[j.Id] = j
+        end
+
+        u19 = v1
+    end
+
+    v1 = if type(a1) ~= "string" then nil else u19[a1]
+
+    if v1 and type(v1.RequiresUnit) == "string" then
+        return v1.RequiresUnit
+    end
+
+    return nil
+end
+
+function u18.Is(a1, a2) -- Line: 28; upvalues: GameConfig (val); types: a2: string
+    local v1 = if type(a1) ~= "string" then
+        nil
+    else
+        require(GameConfig:WaitForChild("RosterConfig")).Types[a1]
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = v1[a2] == true
+    end
+
+    return v2
+end
+
+function u18.Name(a1) -- Line: 33; upvalues: GameConfig (val); types: a1: string
+    local Name = string.upper(a1)
+    local v1 = (1 / 0)
+
+    for i, j in require(GameConfig:WaitForChild("RosterConfig")).Types do
+        if j[a1] == true and (j.Order or 0) < v1 then
+            Name = j.Name
+            v1 = j.Order or 0
+        end
+    end
+
+    return Name
+end
+
+function u18.Why(a1) -- Line: 41; upvalues: u18 (val); types: a1: string
+    return "REQUIRES " .. u18.Name(a1)
+end
+
+function u18.ClientHas(a1) -- Line: 43; upvalues: HttpService (val), u18 (val); types: a1: string
+    local Attribute = game:GetService("Players").LocalPlayer:GetAttribute("Roster")
+    local success, err = pcall(function() -- Line: 45; upvalues: HttpService (upval), Attribute (val)
+        return HttpService:JSONDecode(if type(Attribute) ~= "string" then "[]" else Attribute)
+    end)
+
+    for i, j in if not success then {} else if type(err) ~= "table" then {} else err do
+        if not j.Stored and 0 < (j.CurrentMembers or 0) and u18.Is(j.UnitType, a1) then
+            return true
+        end
+    end
+
+    return false
+end
+
+function u18.Owns(a1, a2) -- Line: 52; upvalues: u18 (val); types: a1: userdata, a2: string
+    local v1 = require(game:GetService("ServerScriptService").Managers.PlayerDataManager:WaitForChild("WarEconomy")).Get(a1)
+
+    for i, j in if not v1 then {} else if type(v1.Roster) ~= "table" then {} else v1.Roster do
+        if not j.Stored
+            and 0 < (j.CurrentMembers or 0)
+            and u18.Is(j.UnitType, a2)
+            and string.sub(tostring(j.Id), 1, 4) ~= "LOAN" then
+            return true
+        end
+    end
+
+    return false
+end
+
+function u18.Server(a1, a2, a3, a4) -- Line: 61; upvalues: u18 (val); types: a1: userdata
+    local Squad
+    local v1 = u18.Need(a2)
+
+    if not v1 then
+        return true, nil
+    end
+
+    if type(a4) == "table" and 0 < (tonumber(a4[v1]) or 0) then
+        return true, nil
+    end
+
+    local ServerScriptService = game:GetService("ServerScriptService")
+    local SquadRoster = require(ServerScriptService.Managers.PlayerDataManager:WaitForChild("SquadRoster"))
+    local v2 = if type(a3) ~= "table" then {} else a3
+    local v3 = nil
+    local v4 = nil
+
+    for i, j in v2, v3, v4 do
+        Squad = false
+
+        if type(j) == "table" then
+            Squad = j.Squad and SquadRoster.Check(a1, j.Squad)
+        end
+
+        if Squad and u18.Is(Squad.UnitType, v1) then
+            return true, nil
+        end
+    end
+
+    return false, (u18.Why(v1)) .. " - put one aboard the carrier"
+end
+
+return u18

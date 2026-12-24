@@ -1,0 +1,249 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SelectionController.AllyUnits
+-- Decompile time: 6.44 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+local PartyColors = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("PartyColors"))
+local UserId = Players.LocalPlayer.UserId
+local u32 = Color3.fromRGB(70, 160, 255)
+local u33 = {"Artillery", "AirSupport", "Aircraft", "LandingCraft"}
+local u38 = {}
+local u39 = nil
+
+local function u40() -- Line: 26
+    return 0
+end
+
+local u41 = nil
+local u42 = {}
+local u43 = {}
+local u44 = 0
+
+local function partyMap() -- Line: 32; upvalues: ReplicatedStorage (val), u41 (ref), u42 (ref), HttpService (val)
+    local GameState = ReplicatedStorage:FindFirstChild("GameState")
+    local Attribute = GameState and GameState:GetAttribute("CoopTags")
+
+    if type(Attribute) ~= "string" then
+        return nil
+    end
+
+    if Attribute ~= u41 then
+        u41 = Attribute
+        u42 = {}
+        local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+
+        if success and type(err) == "table" and type(err.P) == "table" then
+            u42 = err.P
+        end
+    end
+
+    return u42
+end
+
+function u38.Is(a1) -- Line: 44; upvalues: UserId (val), partyMap (val); types: a1: userdata
+    local Attribute = a1:GetAttribute("OwnerUserId")
+
+    if type(Attribute) == "number" and Attribute ~= UserId then
+        local v1 = partyMap()
+        local v2 = false
+
+        if v1 ~= nil then
+            v2 = v1[tostring(Attribute)] ~= nil
+        end
+
+        return v2
+    end
+
+    return false
+end
+
+local function colourOf(a1) -- Line: 51; upvalues: u42 (ref), PartyColors (val), u32 (val); types: a1: userdata
+    local v1 = tonumber(u42[(tostring((a1:GetAttribute("OwnerUserId"))))])
+    return (if not v1 then nil else PartyColors[v1]) or u32
+end
+
+local function dist(a1, a2) -- Line: 56; types: a1: userdata, a2: userdata?
+    if a2 then
+        return (a1:GetPivot().Position - a2.CFrame.Position).Magnitude
+    end
+
+    return 0
+end
+
+local function drop(a1) -- Line: 60; upvalues: u43 (val), u44 (ref); types: a1: userdata
+    local v1 = u43[a1]
+
+    if v1 then
+        v1:Destroy()
+    end
+
+    u43[a1] = nil
+    u44 = u44 - 1
+end
+
+local function refresh()
+    -- Line: 67
+    -- upvalues: u39 (ref), partyMap (val), u33 (val), u38 (val), u43 (val), u44 (ref), u40 (ref), u42 (ref)
+    -- upvalues: PartyColors (val), u32 (val)
+    local v1, v2, v3, v4, v5
+    local v6 = {}
+
+    if u39 and partyMap() then
+        local Children_2, Humanoid
+        local Children = u39:GetChildren()
+
+        for i, j in u33 do
+            v4 = workspace:FindFirstChild(j)
+
+            if v4 then
+                Children_2 = v4:GetChildren()
+                table.move(Children_2, 1, #Children_2, #Children + 1, Children)
+            end
+        end
+
+        v1 = nil
+        v2 = nil
+
+        for k, n in Children, v1, v2 do
+            if n:IsA("Model")
+                and not n:GetAttribute("InVehicle")
+                and not n:GetAttribute("Aboard")
+                and u38.Is(n) then
+                Humanoid = n:FindFirstChildOfClass("Humanoid")
+
+                if not Humanoid or 0 < Humanoid.Health then
+                    v6[n] = true
+                end
+            end
+        end
+    end
+
+    local v7 = nil
+    v1 = nil
+
+    for m, i5 in u43, v7, v1 do
+        if not v6[m] or i5.Parent ~= m then
+            v3 = u43[m]
+
+            if v3 then
+                v3:Destroy()
+            end
+
+            u43[m] = nil
+            u44 = u44 - 1
+        end
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+    v7 = math.clamp(255 - u40() - 25, 0, 200)
+
+    if v7 < u44 then
+        local v8
+        v1 = {}
+
+        for i6 in u43 do
+            table.insert(v1, i6)
+        end
+
+        table.sort(
+            v1,
+            function(a1, a2) -- Line: 93; upvalues: CurrentCamera (val)
+                local Magnitude = if not CurrentCamera then
+                    0
+                else
+                    (a1:GetPivot().Position - CurrentCamera.CFrame.Position).Magnitude
+                return (if not CurrentCamera then
+                    0
+                else
+                    (a2:GetPivot().Position - CurrentCamera.CFrame.Position).Magnitude)
+                    < Magnitude
+            end
+        )
+
+        v2 = u44 - v7
+
+        for i7 = 1, v2 do
+            v4 = v1[i7]
+            v8 = u43[v4]
+
+            if v8 then
+                v8:Destroy()
+            end
+
+            u43[v4] = nil
+            u44 = u44 - 1
+        end
+    end
+
+    v1 = {}
+
+    for i8 in v6 do
+        if not u43[i8] then
+            table.insert(v1, i8)
+        end
+    end
+
+    v2 = #v1
+
+    if v7 - u44 < v2 then
+        table.sort(
+            v1,
+            function(a1, a2) -- Line: 100; upvalues: CurrentCamera (val)
+                return (if not CurrentCamera then
+                    0
+                else
+                    (a1:GetPivot().Position - CurrentCamera.CFrame.Position).Magnitude)
+                    < (if not CurrentCamera then
+                        0
+                    else
+                        (a2:GetPivot().Position - CurrentCamera.CFrame.Position).Magnitude)
+            end
+        )
+    end
+
+    for i9, i10 in v1 do
+        if v7 <= u44 then
+            break
+        end
+
+        v6 = Instance.new("Highlight")
+        v6.Name = "AllyOutline"
+        v6.FillTransparency = 1
+        v6.OutlineTransparency = 0
+        v6.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+        v6.Adornee = i10
+        v6.Parent = i10
+        u43[i10] = v6
+        u44 = u44 + 1
+    end
+
+    local v9 = nil
+    v3 = nil
+
+    for i11, i12 in u43, v9, v3 do
+        v1 = tonumber(u42[(tostring((i11:GetAttribute("OwnerUserId"))))])
+        v5 = (if not v1 then nil else PartyColors[v1]) or u32
+        i12.OutlineColor = v5
+    end
+end
+
+function u38.Refresh() -- Line: 116; upvalues: u39 (ref), refresh (val)
+    if u39 then
+        pcall(refresh)
+    end
+end
+
+function u38.Init(a1, a2) -- Line: 120; upvalues: u39 (ref), u40 (ref), u38 (val); types: a1: userdata, a2: function
+    u39 = a1
+    u40 = a2
+
+    task.spawn(function() -- Line: 122; upvalues: u38 (upval)
+        while true do
+            task.wait(0.3)
+            u38.Refresh()
+        end
+    end)
+end
+
+return u38

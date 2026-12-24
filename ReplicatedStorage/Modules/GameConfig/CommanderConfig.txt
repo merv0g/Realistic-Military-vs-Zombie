@@ -1,0 +1,64 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.CommanderConfig
+-- Decompile time: 0.87 ms
+
+local u0 = {
+    Order = {"Harlan", "Reyes", "Moreno"},
+    Harlan = {
+        Name = "GENERAL SPEARHEAD",
+        Title = "MARINE EXPEDITIONARY",
+        Branch = "USMC",
+        Cost = 0,
+        Plus = "Unlocks USMC 13-man squads + 2 MV-22 Ospreys",
+        Minus = "HOLD THE LINE: one district's squads dig in for 30 s",
+        Grants = {Research = {"USMC_MARINES", "USMC_OSPREY"}, Hangar = {MV22 = 2}},
+        Ability = {
+            Id = "HoldTheLine",
+            Name = "HOLD THE LINE",
+            Cooldown = 180,
+            Target = "district",
+            Desc = "Every squad in one district digs in for 30 s: no retreat, faster fire, no melee knock-back.",
+        },
+        Mods = {},
+    },
+    Reyes = {
+        Name = "ADMIRAL TRIDENT",
+        Title = "NAVAL SPECIAL WARFARE",
+        Branch = "NAVY",
+        Cost = 75,
+        Plus = "NAVY SEALS researched from day one",
+        Minus = "ARLEIGH BURKE DESTROYER researched + 1 in your fleet",
+        Grants = {Research = {"NAVY_DESTROYER", "NAVY_SEAL"}},
+        Mods = {},
+    },
+    Moreno = {
+        Name = "GENERAL SKYFALL",
+        Title = "AIR MOBILITY",
+        Branch = "USAF",
+        Cost = 75,
+        Plus = "82nd Airborne squads + C-17 drops from day one",
+        Minus = "AIRBORNE FROM DAY ONE: 2 paratrooper squads ready to jump",
+        Grants = {Research = {"USAF_C17", "ARMY_AIRBORNE"}, Squads = {Airborne_82nd = 2}},
+        Mods = {},
+    },
+    Legacy = {Hale = "Harlan", Price = "Reyes"},
+}
+local Harlan = u0.Harlan
+local Reyes = u0.Reyes
+u0.Hale = Harlan
+u0.Price = Reyes
+
+function u0.Resolve(a1) -- Line: 40; upvalues: u0 (val)
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local v1 = u0.Legacy[a1] or a1
+
+    if table.find(u0.Order, v1) then
+        return v1
+    end
+
+    return nil
+end
+
+return u0

@@ -1,0 +1,1351 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CoopHub.JointLobby
+-- Decompile time: 53.95 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Parent = script.Parent.Parent
+local UI = require(Parent:WaitForChild("UI"))
+local WarData = require(Parent:WaitForChild("WarData"))
+local GameConfig = (ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")
+local u44 = require(GameConfig:WaitForChild("DivisionConfig"))
+local CampaignConfig = require(GameConfig:WaitForChild("CampaignConfig"))
+local CoopConfig = require(GameConfig:WaitForChild("CoopConfig"))
+local C = UI.C
+local LocalPlayer = Players.LocalPlayer
+local u64 = Color3.fromRGB(196, 182, 128)
+local u70 = Color3.fromRGB(70, 96, 58)
+local u75 = Color3.fromRGB(120, 200, 110)
+local u76 = {
+    {"Planes", "JETS"},
+    {"Helos", "HELOS"},
+    {"Vehicles", "VEHICLES"},
+    {"Squads", "SQUADS"},
+    {"Escorts", "ESCORTS"},
+    {"Runway", "AIR BASE"},
+}
+local v1 = {}
+
+local function party() -- Line: 34; upvalues: LocalPlayer (val), HttpService (val)
+    local Attribute = LocalPlayer:GetAttribute("Party")
+
+    if type(Attribute) ~= "string" then
+        return nil
+    end
+
+    local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+
+    if success and type(err) == "table" and type(err.M) == "table" and #err.M >= 2 then
+        return err
+    end
+
+    return nil
+end
+
+local function hostName(a1) -- Line: 40
+    for i, j in a1.M do
+        if j.H then
+            return (tostring(j.N))
+        end
+    end
+
+    return "The host"
+end
+
+function v1.Build(a1, a2, a3, a4)
+    -- Line: 42
+    -- upvalues: Parent (val), party (val), LocalPlayer (val), UI (val), C (val), u64 (val), HttpService (val)
+    -- upvalues: WarData (val), u75 (val), u76 (val), CoopConfig (val), CampaignConfig (val), u44 (val), u70 (val)
+    -- types: a1: userdata, a3: function, a4: function
+    local JointDeck = require((Parent:WaitForChild("CarrierView")):WaitForChild("JointDeck"))
+    local u15 = {}
+
+    function u15.InParty() -- Line: 45; upvalues: party (upval)
+        return party() ~= nil
+    end
+
+    function u15.IsHost() -- Line: 46; upvalues: party (upval), LocalPlayer (upval)
+        local v1 = party()
+
+        if not v1 then
+            return true
+        end
+
+        for i, j in v1.M do
+            if j.U == LocalPlayer.UserId then
+                return j.H == true
+            end
+        end
+
+        return false
+    end
+
+    function u15.Hint() -- Line: 52; upvalues: party (upval)
+        local P_2
+        local v1 = party()
+
+        if not v1 then
+            return "Joint operations are coming soon"
+        end
+
+        if not (if type(v1.P) ~= "table" then {} else v1.P).O then
+            for k, n in v1.M do
+                if n.H then
+                    return (tostring(n.N)) .. " is choosing the operation"
+                end
+            end
+
+            return "The host is choosing the operation"
+        end
+
+        for i, j in v1.M do
+            if j.H then
+                return ("%s picked %s - fill your spots on the shared carrier, then READY"):format(tostring(j.N), (tostring(P_2.O)))
+            end
+        end
+
+        return ("%s picked %s - fill your spots on the shared carrier, then READY"):format("The host", (tostring(P_2.O)))
+    end
+
+    function u15.Pick(a1) -- Line: 59; upvalues: a3 (val), a2 (val), party (upval); types: a1: string
+        a3("Joint", "Pick", a1)
+
+        if a2.moveOut then
+            a2.moveOut.Close()
+        end
+
+        a2.close()
+
+        task.delay(
+            0.5,
+            function() -- Line: 63; upvalues: party (upval), a2 (upval)
+                if party() then
+                    a2.open("Carrier")
+                end
+            end
+        )
+    end
+
+    local function carrierOpen() -- Line: 65; upvalues: a2 (val)
+        local panels = a2.panels and a2.panels.Carrier
+        local v1 = false
+
+        if panels ~= nil then
+            v1 = false
+
+            if panels.window ~= nil then
+                v1 = panels.window.Visible == true
+            end
+        end
+
+        return v1
+    end
+
+    local u38 = UI.Frame(a1, "JointLobby", UDim2.fromOffset(410, 100), UDim2.new(1, -232, 0, 160), C.Panel, 0.02)
+    u38.AnchorPoint = (Vector2.new(1, 0))
+    u38.Visible = false
+    u38.ZIndex = 20
+
+    UI.Corner(u38, 6)
+    UI.Stroke(u38, u64, 1, 0.4)
+
+    local u74 = UI.Frame(u38, "Body", UDim2.new(1, -24, 1, -20), UDim2.fromOffset(12, 10), C.Panel, 1)
+    local u75_2 = ""
+    local u93 = UI.Button(a1, "JOINT OP  >", UDim2.fromOffset(150, 30), UDim2.new(1, -16, 0, 60), C.Btn, 13)
+    local v1 = Vector2.new(1, 0)
+    u93.Name = "JointOpTab"
+    u93.AnchorPoint = v1
+    u93.Visible = false
+    u93.ZIndex = 20
+
+    UI.Corner(u93, 6)
+    UI.Stroke(u93, u64, 1, 0.4)
+
+    local Drag = require(script.Parent:WaitForChild("Drag"))
+    Drag.Make(u38, a1, "JointLobby", 32)
+
+    local u127 = false
+    u93.Activated:Connect(function() -- Line: 81; upvalues: u127 (ref)
+        u127 = not u127
+    end)
+
+    local function sub(a1) -- Line: 82; upvalues: a2 (val); types: a1: string
+        local panels = a2.panels and a2.panels.Carrier
+        local window = panels and panels.window and panels.window:FindFirstChild(a1)
+        local v1 = false
+
+        if window ~= nil then
+            v1 = window:IsA("GuiObject") and window.Visible == true
+        end
+
+        return v1
+    end
+
+    local function paint()
+        -- Line: 88
+        -- upvalues: party (upval), a2 (val), LocalPlayer (upval), HttpService (upval), WarData (upval), u75_2 (ref)
+        -- upvalues: u74 (val), Drag (val), u38 (val), UI (upval), u15 (val), JointDeck (val), u64 (upval), C (upval)
+        -- upvalues: u75 (upval), u76 (upval), CoopConfig (upval), CampaignConfig (upval), u44 (upval), a3 (val)
+        -- upvalues: u70 (upval)
+        local Amber, Amber_2, Amber_3, Btn_4, C_3, Center, Gotham, GothamBlack, GothamBlack_2, GothamBold,
+            GothamBold_2, GothamMedium, GothamMedium_2, GothamMedium_3, GothamMedium_4, Gotham_2, Gotham_3, Label_13,
+            Muted, P_2, Text, Text_2, Text_3, color, u155, u1646, u1663, u920, v1, v2, v3, v4, v5, v6, v7, v8, v9,
+            v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22
+        local v23 = party()
+        local panels = a2.panels and a2.panels.Carrier
+        local v24 = false
+
+        if panels ~= nil then
+            v24 = false
+
+            if panels.window ~= nil then
+                v24 = panels.window.Visible == true
+            end
+        end
+
+        if (if not v23 then
+            ""
+        else
+            (LocalPlayer:GetAttribute("Party"))
+                .. (HttpService:JSONEncode((WarData.Hangar()))) .. tostring(v24))
+            == u75_2 then
+            return
+        end
+
+        u75_2 = v7
+
+        for i, j in u74:GetChildren() do
+            j:Destroy()
+        end
+
+        if not v23 then
+            return
+        end
+
+        if not Drag.Moved("JointLobby") then
+            local v25 = if not v24 then UDim2.new(1, -232, 0, 160) else UDim2.new(1, -16, 0, 60)
+            u38.Position = v25
+        end
+
+        local u71 = 0
+
+        local function line(a1, a2, a3, a4, a5)
+            -- Line: 98
+            -- upvalues: UI (upval), u74 (upval), u71 (ref)
+            -- types: a1: string, a2: number, a3: userdata, a5: number?
+            local Label = UI.Label
+            local v1 = UDim2.new(1, 0, 0, a5 or a2 + 4)
+            local v2 = UDim2.fromOffset(0, u71)
+            local v3 = Label(u74, a1, v1, v2, a2, a3, nil, a4)
+            v3.RichText = false
+            v3.TextWrapped = true
+            local v4 = u71
+            u71 = v4 + ((a5 or a2 + 4) + 2)
+
+            return v3
+        end
+
+        local function button(a1, a2, a3, a4, a5)
+            -- Line: 104
+            -- upvalues: UI (upval), u74 (upval), u71 (ref)
+            -- types: a1: string, a2: number, a3: number, a4: userdata, a5: function
+            local v1 = UI.Button(u74, a1, UDim2.new(a3, -4, 0, 28), UDim2.new(a2, 0, 0, u71), a4, 12)
+            v1.Activated:Connect(a5)
+
+            return v1
+        end
+
+        local R_2 = if type(
+            (if type(v23.P) ~= "table" then {} else v23.P).R
+        )
+            ~= "table" then
+            {}
+        else
+            P_2.R
+        local v26 = u15.IsHost()
+        local v27 = nil
+
+        for k, n in v23.M, v27 do
+            if n.H then
+                v21 = tostring(n.N)
+                v22 = tostring(LocalPlayer.UserId)
+                v1 = JointDeck.Info()
+                v27 = {}
+
+                if v1 then
+                    for m, i5 in v1.mates do
+                        v27[i5.U] = i5
+                    end
+                end
+
+                u1646 = {}
+
+                for i6, i7 in v23.M do
+                    if R_2[tostring(i7.U)] ~= true and i7.U ~= LocalPlayer.UserId then
+                        table.insert(u1646, (tostring(i7.N)))
+                    end
+                end
+
+                u1663 = R_2[v22] == true
+                u155 = u1663
+
+                if u155 then
+                    u155 = #u1646 == 0
+                end
+
+                v2 = u64
+                GothamBlack = Enum.Font.GothamBlack
+                v4 = UI.Label(u74, "JOINT OPERATION", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, u71), 16, v2, nil, GothamBlack)
+                v4.RichText = false
+                v4.TextWrapped = true
+                u71 = u71 + 22
+                v2 = false
+                v4 = nil
+                v5 = nil
+
+                for i8, i9 in v23.M, v4, v5 do
+                    if i9.H and i9.K then
+                        v2 = true
+                    end
+                end
+
+                if v2 then
+                    v3 = UI.Frame(u74, "HardcoreBanner", UDim2.new(1, 24, 0, 24), UDim2.fromOffset(-12, u71), Color3.fromRGB(165, 30, 30), 0)
+                    v4 = UI.Label(v3, "HARDCORE - FRIENDLY FIRE ON", UDim2.fromScale(1, 1), UDim2.new(), 13, Color3.new(1, 1, 1), Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+                    Center = Enum.TextYAlignment.Center
+                    v4.RichText = false
+                    v4.TextYAlignment = Center
+                    u71 = u71 + 28
+                end
+
+                v3 = if not P_2.O then "No operation picked yet" else tostring(P_2.O)
+                Amber = C.Amber
+                GothamMedium = Enum.Font.GothamMedium
+                v2 = UI.Label(u74, v3, UDim2.new(1, 0, 0, 17), UDim2.fromOffset(0, u71), 13, Amber, nil, GothamMedium)
+                v2.RichText = false
+                v2.TextWrapped = true
+                u71 = u71 + 19
+
+                if P_2.St then
+                    v3 = "LAUNCHING  ·  every loadout is locked"
+                elseif not P_2.O then
+                    v3 = "STEP 1/3  ·  "
+                        .. (if not v26 then (v21:upper()) .. " PICKS THE OPERATION" else "PICK THE OPERATION")
+                elseif u155 then
+                    v3 = "STEP 3/3  ·  ALL READY  ·  "
+                        .. (if not v26 then (v21:upper()) .. " STARTS" else "START THE OPERATION")
+                else
+                    v3 = "STEP 2/3  ·  FILL YOUR SPOTS, THEN READY"
+                end
+
+                Text = C.Text
+                GothamBold = Enum.Font.GothamBold
+                v6 = UI.Label(u74, v3, UDim2.new(1, 0, 0, 17), UDim2.fromOffset(0, u71), 13, Text, nil, GothamBold)
+                v6.RichText = false
+                v6.TextWrapped = true
+                u71 = u71 + 19
+                v3 = false
+                C_3 = nil
+
+                for i10, i11 in v23.M do
+                    if i11.C ~= "A" then
+                        v3 = true
+                    end
+                end
+
+                v6 = nil
+                v8 = nil
+
+                for i12, i13 in v23.M, v6, v8 do
+                    v10 = tostring(i13.U)
+
+                    if not v3 then
+                        v11 = v27[i13.U]
+                    else
+                        v11 = {n = i12}
+                        v13 = JointDeck.COLORS[i12] or JointDeck.COLORS[1]
+                        v11.color = v13
+                    end
+
+                    v12 = i13.U == LocalPlayer.UserId
+
+                    if v3 and i13.C ~= C_3 then
+                        C_3 = i13.C
+                        u71 = u71 + 4
+                        v13 = ("CARRIER %s%s"):format(tostring(i13.C), if not v1 then "" else if i13.C ~= v1.C then "" else "  ·  YOUR CARRIER")
+                        v14 = u64
+                        GothamBlack_2 = Enum.Font.GothamBlack
+                        v15 = UI.Label(u74, v13, UDim2.new(1, 0, 0, 17), UDim2.fromOffset(0, u71), 13, v14, nil, GothamBlack_2)
+                        v15.RichText = false
+                        v15.TextWrapped = true
+                        u71 = u71 + 19
+                    end
+
+                    u71 = u71 + 4
+                    v14 = ("%s%s%s  ·  %s"):format(if not v11 then "" else "P" .. v11.n .. "  ", tostring(i13.N), if not v12 then "" else " (YOU)", if not i13.H then "WINGMAN" else "HOST")
+                    color = if not v11 then C.Muted else v11.color
+                    GothamBold_2 = Enum.Font.GothamBold
+                    v13 = UI.Label(u74, v14, UDim2.new(1, 0, 0, 17), UDim2.fromOffset(0, u71), 13, color, nil, GothamBold_2)
+                    v13.RichText = false
+                    v13.TextWrapped = true
+                    u71 = u71 + 19
+
+                    UI.Label(v13, if not P_2.O then "" else if R_2[v10] ~= true then "NOT READY" else "READY", UDim2.new(0, 90, 1, 0), UDim2.new(1, -90, 0, 0), 12, if R_2[v10] ~= true then C.Muted else u75, Enum.TextXAlignment.Right, Enum.Font.GothamBold)
+
+                    v13 = not (type(P_2.S) ~= "table") and P_2.S[v10] or {}
+                    v11 = {}
+                    v15 = false
+
+                    if type(P_2.B) == "table" then
+                        v15 = P_2.B[v10]
+                    end
+
+                    v14 = tonumber(v15) or 0
+                    v15 = nil
+                    v16 = nil
+
+                    for i14, i15 in u76, v15, v16 do
+                        v10 = tonumber(v13[i15[1]]) or 0
+
+                        if v10 > 0 then
+                            table.insert(v11, i15[2] .. " " .. v10 .. (if i15[1] ~= "Runway" then "" else if not (v14 > 0) then "" else ("  (+%d EXPANSION PASS)"):format(v14)))
+                        end
+                    end
+
+                    Text_3 = if not v12 then C.Muted else C.Text
+                    Gotham_3 = Enum.Font.Gotham
+                    Label_13 = UI.Label
+                    v17 = u74
+                    v18 = UDim2.new(1, 0, 0, 26)
+                    v19 = UDim2.fromOffset(0, u71)
+                    v14 = Label_13(v17, "spots:  " .. table.concat(v11, "  ·  "), v18, v19, 11, Text_3, nil, Gotham_3)
+                    v14.RichText = false
+                    v14.TextWrapped = true
+                    u71 = u71 + 28
+                end
+
+                if v1 and type(P_2.N) == "table" then
+                    v4 = {}
+                    v6 = nil
+                    v8 = nil
+
+                    for i16, i17 in u76, v6, v8 do
+                        if i17[1] ~= "Escorts" and i17[1] ~= "Runway" then
+                            v27 = {}
+                            v11 = nil
+                            v12 = nil
+
+                            for i18, i19 in v1.mates, v11, v12 do
+                                table.insert(
+                                    v27,
+                                    (tostring(
+                                        (tonumber(
+                                            (P_2.S[tostring(i19.U)] or {})[i17[1]]
+                                        ))
+                                            or 0
+                                    ))
+                                )
+                            end
+
+                            table.insert(v4, (("%s %s of %d"):format(i17[2], table.concat(v27, "+"), (tonumber(P_2.N[i17[1]])) or 0)))
+                        end
+                    end
+
+                    u71 = u71 + 2
+                    v5 = (if not v3 then
+                        "SHARED CARRIER:  "
+                    else
+                        "CARRIER " .. (tostring(v1.C)) .. ":  ")
+                        .. table.concat(v4, "  ·  ")
+                    v6 = u64
+                    GothamMedium_2 = Enum.Font.GothamMedium
+                    v20 = UI.Label(u74, v5, UDim2.new(1, 0, 0, 28), UDim2.fromOffset(0, u71), 11, v6, nil, GothamMedium_2)
+                    v20.RichText = false
+                    v20.TextWrapped = true
+                    u71 = u71 + 30
+                end
+
+                if P_2.St then
+                    v5 = if not CoopConfig.MissionServer then
+                        "Joint operations are coming soon"
+                    else
+                        "Saving every loadout and setting up the mission server..."
+                    Muted = C.Muted
+                    Gotham = Enum.Font.Gotham
+                    v3 = UI.Label(u74, v5, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, u71), 12, Muted, nil, Gotham)
+                    v3.RichText = false
+                    v3.TextWrapped = true
+                    u71 = u71 + 32
+                    u38.Size = UDim2.fromOffset(410, u71 + 22)
+
+                    return
+                end
+
+                v1 = false
+
+                if type(P_2.Nt) == "table" then
+                    v1 = P_2.Nt[v22]
+                end
+
+                if v1 then
+                    v5 = (tostring(v1)) .. " - press READY again"
+                    Amber_2 = C.Amber
+                    GothamMedium_3 = Enum.Font.GothamMedium
+                    v23 = UI.Label(u74, v5, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, u71), 12, Amber_2, nil, GothamMedium_3)
+                    v23.RichText = false
+                    v23.TextWrapped = true
+                    u71 = u71 + 32
+                end
+
+                v1 = type(P_2.Hd) == "table" and tonumber(P_2.Hd[v22]) or 0
+
+                if v1 > 0 then
+                    v5 = ("%d of your units are aboard outside your spots and stay home - click one of YOUR empty spots to bring them in"):format(v1)
+                    Amber_3 = C.Amber
+                    Gotham_2 = Enum.Font.Gotham
+                    v9 = UI.Label(u74, v5, UDim2.new(1, 0, 0, 28), UDim2.fromOffset(0, u71), 11, Amber_3, nil, Gotham_2)
+                    v9.RichText = false
+                    v9.TextWrapped = true
+                    u71 = u71 + 30
+                end
+
+                v5 = if P_2.O then
+                    if u1663 then
+                        if not (#u1646 > 0) then
+                            if not v26 then
+                                "Waiting for " .. v21 .. " to START"
+                            else
+                                "Everyone is READY - press START"
+                        else
+                            "Waiting for READY: " .. table.concat(u1646, ", ")
+                    else
+                        "Fill YOUR spots on the shared carrier, then press READY"
+                else
+                    if not v26 then
+                        "Waiting for " .. v21 .. " to pick the operation"
+                    else
+                        "Pick an operation - your wingman follows you to the shared carrier"
+                Text_2 = C.Text
+                GothamMedium_4 = Enum.Font.GothamMedium
+                v1 = UI.Label(u74, v5, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, u71), 12, Text_2, nil, GothamMedium_4)
+                v1.RichText = false
+                v1.TextWrapped = true
+                u71 = u71 + 32
+                u71 = u71 + 2
+
+                if not v24 then
+                    button(
+                        "OPEN SHARED CARRIER",
+                        0,
+                        1,
+                        C.Btn,
+                        function() -- Line: 168; upvalues: a2 (upval)
+                            a2.open("Carrier")
+                        end
+                    )
+
+                    u71 = u71 + 32
+                end
+
+                if P_2.O then
+                    v21 = type(P_2.E) == "table"
+                        and not (type(P_2.E[v22]) ~= "table") and P_2.E[v22]
+                        or {}
+                    u920 = tonumber(
+                        (not (type(P_2.S) ~= "table") and P_2.S[v22] or {}).Escorts
+                    )
+                        or 0
+                    v24 = {}
+
+                    for i20, i21 in WarData.Hangar() do
+                        v10 = CampaignConfig.Contingent.Items[i20]
+
+                        if v10 and v10.Kind == "Sea" and i21 > 0 then
+                            table.insert(v24, i20)
+                        end
+                    end
+
+                    table.sort(v24)
+
+                    v6 = nil
+                    v8 = nil
+
+                    for i22, i23 in v24, v6, v8 do
+                        local u858 = WarData.Hangar()[i23] or 0
+                        local u863 = tonumber(v21[i23]) or 0
+
+                        button(
+                            ("ESCORT %s  %d / %d"):format(if not u44.Items[i23] then i23 else if not u44.Items[i23].Short then i23 else u44.Items[i23].Short, u863, (math.min(u858, u920))),
+                            (i22 - 1) % 2 * 0.5,
+                            0.5,
+                            C.Btn,
+                            function()
+                                -- Line: 178
+                                -- upvalues: a3 (upval), i23 (val), u863 (val), u858 (val), u920 (val)
+                                local v1 = a3
+                                local v2 = u863 + 1
+
+                                v1("Joint", "Sea", i23, if not (math.min(u858, u920) < v2) then u863 + 1 else 0)
+                            end
+                        )
+
+                        if i22 % 2 == 0 or i22 == #v24 then
+                            u71 = u71 + 32
+                        end
+                    end
+
+                    button(
+                        if not u1663 then "READY" else "NOT READY",
+                        0,
+                        1,
+                        if not u1663 then u70 else C.Btn,
+                        function() -- Line: 183; upvalues: a3 (upval), u1663 (val)
+                            a3("Joint", "Ready", not u1663)
+                        end
+                    )
+
+                    u71 = u71 + 32
+                end
+
+                if v26 then
+                    if not P_2.O then
+                        button(
+                            "PICK OPERATION",
+                            0,
+                            1,
+                            u70,
+                            function() -- Line: 194; upvalues: a2 (upval)
+                                a2.open("MoveOut")
+                            end
+                        )
+                    else
+                        v6 = if not u155 then "START  (waiting for READY)" else "START"
+                        Btn_4 = if not u155 then C.Btn else u70
+                        button(
+                            v6,
+                            0,
+                            1,
+                            Btn_4,
+                            function()
+                                -- Line: 187
+                                -- upvalues: u155 (val), a3 (upval), a2 (upval), u1663 (val), u1646 (val)
+                                if not u155 then
+                                    local v1
+                                    local toast = a2.toast
+
+                                    if not u1663 then
+                                        v1 = "Press READY first"
+                                    else
+                                        v1 = "Waiting for READY: " .. table.concat(u1646, ", ")
+                                    end
+
+                                    toast(v1)
+                                else
+                                    a3("Joint", "Start")
+                                end
+                            end
+                        ).AutoButtonColor = u155
+                        u71 = u71 + 32
+
+                        button(
+                            "CHANGE OPERATION",
+                            0,
+                            0.5,
+                            C.Btn,
+                            function() -- Line: 191; upvalues: a2 (upval)
+                                a2.open("MoveOut")
+                            end
+                        )
+
+                        button(
+                            "CANCEL OPERATION",
+                            0.5,
+                            0.5,
+                            C.Btn,
+                            function() -- Line: 192; upvalues: a3 (upval)
+                                a3("Joint", "Cancel")
+                            end
+                        )
+                    end
+
+                    u71 = u71 + 32
+                end
+
+                button(
+                    "LEAVE PARTY",
+                    0,
+                    1,
+                    C.Btn,
+                    function() -- Line: 197; upvalues: a3 (upval)
+                        a3("Leave")
+                    end
+                )
+
+                u71 = u71 + 32
+                u38.Size = UDim2.fromOffset(410, u71 + 22)
+
+                return
+            end
+        end
+
+        v21 = "The host"
+        v22 = tostring(LocalPlayer.UserId)
+        v1 = JointDeck.Info()
+        v27 = {}
+
+        if v1 then
+            for i24, i25 in v1.mates do
+                v27[i25.U] = i25
+            end
+        end
+
+        u1646 = {}
+
+        for i26, i27 in v23.M do
+            if R_2[tostring(i27.U)] ~= true and i27.U ~= LocalPlayer.UserId then
+                table.insert(u1646, (tostring(i27.N)))
+            end
+        end
+
+        u1663 = R_2[v22] == true
+        u155 = u1663
+
+        if u155 then
+            u155 = #u1646 == 0
+        end
+
+        v2 = u64
+        GothamBlack = Enum.Font.GothamBlack
+        v4 = UI.Label(u74, "JOINT OPERATION", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, u71), 16, v2, nil, GothamBlack)
+        v4.RichText = false
+        v4.TextWrapped = true
+        u71 = u71 + 22
+        v2 = false
+        v4 = nil
+        v5 = nil
+
+        for i28, i29 in v23.M, v4, v5 do
+            if i29.H and i29.K then
+                v2 = true
+            end
+        end
+
+        if v2 then
+            v3 = UI.Frame(u74, "HardcoreBanner", UDim2.new(1, 24, 0, 24), UDim2.fromOffset(-12, u71), Color3.fromRGB(165, 30, 30), 0)
+            v4 = UI.Label(v3, "HARDCORE - FRIENDLY FIRE ON", UDim2.fromScale(1, 1), UDim2.new(), 13, Color3.new(1, 1, 1), Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+            Center = Enum.TextYAlignment.Center
+            v4.RichText = false
+            v4.TextYAlignment = Center
+            u71 = u71 + 28
+        end
+
+        v3 = if not P_2.O then "No operation picked yet" else tostring(P_2.O)
+        Amber = C.Amber
+        GothamMedium = Enum.Font.GothamMedium
+        v2 = UI.Label(u74, v3, UDim2.new(1, 0, 0, 17), UDim2.fromOffset(0, u71), 13, Amber, nil, GothamMedium)
+        v2.RichText = false
+        v2.TextWrapped = true
+        u71 = u71 + 19
+
+        if P_2.St then
+            v3 = "LAUNCHING  ·  every loadout is locked"
+        elseif not P_2.O then
+            v3 = "STEP 1/3  ·  "
+                .. (if not v26 then (v21:upper()) .. " PICKS THE OPERATION" else "PICK THE OPERATION")
+        elseif u155 then
+            v3 = "STEP 3/3  ·  ALL READY  ·  "
+                .. (if not v26 then (v21:upper()) .. " STARTS" else "START THE OPERATION")
+        else
+            v3 = "STEP 2/3  ·  FILL YOUR SPOTS, THEN READY"
+        end
+
+        Text = C.Text
+        GothamBold = Enum.Font.GothamBold
+        v6 = UI.Label(u74, v3, UDim2.new(1, 0, 0, 17), UDim2.fromOffset(0, u71), 13, Text, nil, GothamBold)
+        v6.RichText = false
+        v6.TextWrapped = true
+        u71 = u71 + 19
+        v3 = false
+        C_3 = nil
+
+        for i30, i31 in v23.M do
+            if i31.C ~= "A" then
+                v3 = true
+            end
+        end
+
+        v6 = nil
+        v8 = nil
+
+        for i32, i33 in v23.M, v6, v8 do
+            v10 = tostring(i33.U)
+
+            if not v3 then
+                v11 = v27[i33.U]
+            else
+                v11 = {n = i32}
+                v13 = JointDeck.COLORS[i32] or JointDeck.COLORS[1]
+                v11.color = v13
+            end
+
+            v12 = i33.U == LocalPlayer.UserId
+
+            if v3 and i33.C ~= C_3 then
+                C_3 = i33.C
+                u71 = u71 + 4
+                v13 = ("CARRIER %s%s"):format(tostring(i33.C), if not v1 then "" else if i33.C ~= v1.C then "" else "  ·  YOUR CARRIER")
+                v14 = u64
+                GothamBlack_2 = Enum.Font.GothamBlack
+                v15 = UI.Label(u74, v13, UDim2.new(1, 0, 0, 17), UDim2.fromOffset(0, u71), 13, v14, nil, GothamBlack_2)
+                v15.RichText = false
+                v15.TextWrapped = true
+                u71 = u71 + 19
+            end
+
+            u71 = u71 + 4
+            v14 = ("%s%s%s  ·  %s"):format(if not v11 then "" else "P" .. v11.n .. "  ", tostring(i33.N), if not v12 then "" else " (YOU)", if not i33.H then "WINGMAN" else "HOST")
+            color = if not v11 then C.Muted else v11.color
+            GothamBold_2 = Enum.Font.GothamBold
+            v13 = UI.Label(u74, v14, UDim2.new(1, 0, 0, 17), UDim2.fromOffset(0, u71), 13, color, nil, GothamBold_2)
+            v13.RichText = false
+            v13.TextWrapped = true
+            u71 = u71 + 19
+
+            UI.Label(v13, if not P_2.O then "" else if R_2[v10] ~= true then "NOT READY" else "READY", UDim2.new(0, 90, 1, 0), UDim2.new(1, -90, 0, 0), 12, if R_2[v10] ~= true then C.Muted else u75, Enum.TextXAlignment.Right, Enum.Font.GothamBold)
+
+            v13 = not (type(P_2.S) ~= "table") and P_2.S[v10] or {}
+            v11 = {}
+            v15 = false
+
+            if type(P_2.B) == "table" then
+                v15 = P_2.B[v10]
+            end
+
+            v14 = tonumber(v15) or 0
+            v15 = nil
+            v16 = nil
+
+            for i34, i35 in u76, v15, v16 do
+                v10 = tonumber(v13[i35[1]]) or 0
+
+                if v10 > 0 then
+                    table.insert(v11, i35[2] .. " " .. v10 .. (if i35[1] ~= "Runway" then "" else if not (v14 > 0) then "" else ("  (+%d EXPANSION PASS)"):format(v14)))
+                end
+            end
+
+            Text_3 = if not v12 then C.Muted else C.Text
+            Gotham_3 = Enum.Font.Gotham
+            Label_13 = UI.Label
+            v17 = u74
+            v18 = UDim2.new(1, 0, 0, 26)
+            v19 = UDim2.fromOffset(0, u71)
+            v14 = Label_13(v17, "spots:  " .. table.concat(v11, "  ·  "), v18, v19, 11, Text_3, nil, Gotham_3)
+            v14.RichText = false
+            v14.TextWrapped = true
+            u71 = u71 + 28
+        end
+
+        if v1 and type(P_2.N) == "table" then
+            v4 = {}
+            v6 = nil
+            v8 = nil
+
+            for i36, i37 in u76, v6, v8 do
+                if i37[1] ~= "Escorts" and i37[1] ~= "Runway" then
+                    v27 = {}
+                    v11 = nil
+                    v12 = nil
+
+                    for i38, i39 in v1.mates, v11, v12 do
+                        table.insert(
+                            v27,
+                            (tostring(
+                                (tonumber(
+                                    (P_2.S[tostring(i39.U)] or {})[i37[1]]
+                                )) or 0
+                            ))
+                        )
+                    end
+
+                    table.insert(v4, (("%s %s of %d"):format(i37[2], table.concat(v27, "+"), (tonumber(P_2.N[i37[1]])) or 0)))
+                end
+            end
+
+            u71 = u71 + 2
+            v5 = (if not v3 then "SHARED CARRIER:  " else "CARRIER " .. (tostring(v1.C)) .. ":  ")
+                .. table.concat(v4, "  ·  ")
+            v6 = u64
+            GothamMedium_2 = Enum.Font.GothamMedium
+            v20 = UI.Label(u74, v5, UDim2.new(1, 0, 0, 28), UDim2.fromOffset(0, u71), 11, v6, nil, GothamMedium_2)
+            v20.RichText = false
+            v20.TextWrapped = true
+            u71 = u71 + 30
+        end
+
+        if P_2.St then
+            v5 = if not CoopConfig.MissionServer then
+                "Joint operations are coming soon"
+            else
+                "Saving every loadout and setting up the mission server..."
+            Muted = C.Muted
+            Gotham = Enum.Font.Gotham
+            v3 = UI.Label(u74, v5, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, u71), 12, Muted, nil, Gotham)
+            v3.RichText = false
+            v3.TextWrapped = true
+            u71 = u71 + 32
+            u38.Size = UDim2.fromOffset(410, u71 + 22)
+
+            return
+        end
+
+        v1 = false
+
+        if type(P_2.Nt) == "table" then
+            v1 = P_2.Nt[v22]
+        end
+
+        if v1 then
+            v5 = (tostring(v1)) .. " - press READY again"
+            Amber_2 = C.Amber
+            GothamMedium_3 = Enum.Font.GothamMedium
+            v23 = UI.Label(u74, v5, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, u71), 12, Amber_2, nil, GothamMedium_3)
+            v23.RichText = false
+            v23.TextWrapped = true
+            u71 = u71 + 32
+        end
+
+        v1 = type(P_2.Hd) == "table" and tonumber(P_2.Hd[v22]) or 0
+
+        if v1 > 0 then
+            v5 = ("%d of your units are aboard outside your spots and stay home - click one of YOUR empty spots to bring them in"):format(v1)
+            Amber_3 = C.Amber
+            Gotham_2 = Enum.Font.Gotham
+            v9 = UI.Label(u74, v5, UDim2.new(1, 0, 0, 28), UDim2.fromOffset(0, u71), 11, Amber_3, nil, Gotham_2)
+            v9.RichText = false
+            v9.TextWrapped = true
+            u71 = u71 + 30
+        end
+
+        v5 = if P_2.O then
+            if u1663 then
+                if not (#u1646 > 0) then
+                    if not v26 then
+                        "Waiting for " .. v21 .. " to START"
+                    else
+                        "Everyone is READY - press START"
+                else
+                    "Waiting for READY: " .. table.concat(u1646, ", ")
+            else
+                "Fill YOUR spots on the shared carrier, then press READY"
+        else
+            if not v26 then
+                "Waiting for " .. v21 .. " to pick the operation"
+            else
+                "Pick an operation - your wingman follows you to the shared carrier"
+        Text_2 = C.Text
+        GothamMedium_4 = Enum.Font.GothamMedium
+        v1 = UI.Label(u74, v5, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, u71), 12, Text_2, nil, GothamMedium_4)
+        v1.RichText = false
+        v1.TextWrapped = true
+        u71 = u71 + 32
+        u71 = u71 + 2
+
+        if not v24 then
+            button(
+                "OPEN SHARED CARRIER",
+                0,
+                1,
+                C.Btn,
+                function() -- Line: 168; upvalues: a2 (upval)
+                    a2.open("Carrier")
+                end
+            )
+
+            u71 = u71 + 32
+        end
+
+        if P_2.O then
+            v21 = type(P_2.E) == "table"
+                and not (type(P_2.E[v22]) ~= "table") and P_2.E[v22]
+                or {}
+            u920 = tonumber(
+                (not (type(P_2.S) ~= "table") and P_2.S[v22] or {}).Escorts
+            )
+                or 0
+            v24 = {}
+
+            for i40, i41 in WarData.Hangar() do
+                v10 = CampaignConfig.Contingent.Items[i40]
+
+                if v10 and v10.Kind == "Sea" and i41 > 0 then
+                    table.insert(v24, i40)
+                end
+            end
+
+            table.sort(v24)
+
+            v6 = nil
+            v8 = nil
+
+            for i42, i43 in v24, v6, v8 do
+                local u858 = WarData.Hangar()[i43] or 0
+                local u863 = tonumber(v21[i43]) or 0
+
+                button(
+                    ("ESCORT %s  %d / %d"):format(if not u44.Items[i43] then i43 else if not u44.Items[i43].Short then i43 else u44.Items[i43].Short, u863, (math.min(u858, u920))),
+                    (i42 - 1) % 2 * 0.5,
+                    0.5,
+                    C.Btn,
+                    function() -- Line: 178; upvalues: a3 (upval), i43 (val), u863 (val), u858 (val), u920 (val)
+                        local v1 = a3
+                        local v2 = u863 + 1
+
+                        v1("Joint", "Sea", i43, if not (math.min(u858, u920) < v2) then u863 + 1 else 0)
+                    end
+                )
+
+                if i42 % 2 == 0 or i42 == #v24 then
+                    u71 = u71 + 32
+                end
+            end
+
+            button(
+                if not u1663 then "READY" else "NOT READY",
+                0,
+                1,
+                if not u1663 then u70 else C.Btn,
+                function() -- Line: 183; upvalues: a3 (upval), u1663 (val)
+                    a3("Joint", "Ready", not u1663)
+                end
+            )
+
+            u71 = u71 + 32
+        end
+
+        if v26 then
+            if not P_2.O then
+                button(
+                    "PICK OPERATION",
+                    0,
+                    1,
+                    u70,
+                    function() -- Line: 194; upvalues: a2 (upval)
+                        a2.open("MoveOut")
+                    end
+                )
+            else
+                v6 = if not u155 then "START  (waiting for READY)" else "START"
+                Btn_4 = if not u155 then C.Btn else u70
+                button(
+                    v6,
+                    0,
+                    1,
+                    Btn_4,
+                    function() -- Line: 187; upvalues: u155 (val), a3 (upval), a2 (upval), u1663 (val), u1646 (val)
+                        if not u155 then
+                            local v1
+                            local toast = a2.toast
+
+                            if not u1663 then
+                                v1 = "Press READY first"
+                            else
+                                v1 = "Waiting for READY: " .. table.concat(u1646, ", ")
+                            end
+
+                            toast(v1)
+                        else
+                            a3("Joint", "Start")
+                        end
+                    end
+                ).AutoButtonColor = u155
+                u71 = u71 + 32
+
+                button(
+                    "CHANGE OPERATION",
+                    0,
+                    0.5,
+                    C.Btn,
+                    function() -- Line: 191; upvalues: a2 (upval)
+                        a2.open("MoveOut")
+                    end
+                )
+
+                button(
+                    "CANCEL OPERATION",
+                    0.5,
+                    0.5,
+                    C.Btn,
+                    function() -- Line: 192; upvalues: a3 (upval)
+                        a3("Joint", "Cancel")
+                    end
+                )
+            end
+
+            u71 = u71 + 32
+        end
+
+        button(
+            "LEAVE PARTY",
+            0,
+            1,
+            C.Btn,
+            function() -- Line: 197; upvalues: a3 (upval)
+                a3("Leave")
+            end
+        )
+
+        u71 = u71 + 32
+        u38.Size = UDim2.fromOffset(410, u71 + 22)
+    end
+
+    task.spawn(function()
+        -- Line: 201
+        -- upvalues: party (upval), a2 (val), u127 (ref), u93 (val), u38 (val), a4 (val), JointDeck (val)
+        -- upvalues: LocalPlayer (upval), u15 (val), a3 (val), HttpService (upval), paint (val), Drag (val)
+        local DkB, N_2, P_2, panels, panels_2, panels_3, panels_4, toast, v1, v2, v3, v4, v5, v6, v7, v8, v9, window,
+            window_2, window_3
+        local v10 = false
+        local v11 = ""
+        local v12 = false
+        local v13 = 0
+        local v14 = false
+
+        while true do
+            task.wait(0.25)
+
+            v5 = party()
+            panels = a2.panels and a2.panels.Carrier
+            v6 = false
+
+            if panels ~= nil then
+                v6 = false
+
+                if panels.window ~= nil then
+                    v6 = panels.window.Visible == true
+                end
+            end
+
+            v7 = v6
+
+            if v7 then
+                panels_2 = a2.panels and a2.panels.Carrier
+                window = panels_2
+                    and panels_2.window and panels_2.window:FindFirstChild("Armament")
+                v7 = false
+
+                if window ~= nil then
+                    v7 = window:IsA("GuiObject") and window.Visible == true
+                end
+            end
+
+            if not v7 then
+                u127 = false
+            end
+
+            v1 = false
+
+            if v5 ~= nil then
+                v1 = v7
+            end
+
+            u93.Visible = v1
+            u93.Text = if not u127 then "JOINT OP  >" else "HIDE JOINT OP"
+            v8 = u38
+            v9 = false
+
+            if v5 ~= nil then
+                v9 = if a4() then not v7 or u127 else v6 and (not v7 or u127)
+            end
+
+            v8.Visible = v9
+
+            if v5 then
+                P_2 = if type(v5.P) ~= "table" then {} else v5.P
+                v9 = JointDeck.Info()
+                v1 = false
+
+                if v9 ~= nil then
+                    v1 = false
+
+                    if v9.C == "B" then
+                        v1 = v9.mates[1] ~= nil
+                    end
+                end
+
+                v2 = if not v1 then
+                    u15.IsHost()
+                else
+                    v9.mates[1].U == LocalPlayer.UserId
+                DkB = if not v1 then P_2.Dk else P_2.DkB
+
+                if v2
+                    and v6 ~= (DkB == true)
+                    and not P_2.St
+                    and 1 < os.clock() - v13 then
+                    v13 = os.clock()
+                    a3("Joint", "Deck", v6)
+                end
+
+                v3 = DkB == true
+
+                if v3
+                    and not v10
+                    and not v2
+                    and not v6
+                    and not P_2.St
+                    and LocalPlayer:GetAttribute("HubState") == "WarRoom"
+                    and LocalPlayer:GetAttribute("CinematicGateBound") ~= true then
+                    a2.open("Carrier")
+
+                    toast = a2.toast
+
+                    if not v1 then
+                        for i, j in v5.M do
+                            if j.H then
+                                toast((tostring(j.N)) .. " opened the shared carrier - fill your spots")
+
+                                v10 = v3
+                                v3 = HttpService:JSONEncode({P_2.S, P_2.D, P_2.St, v5.M})
+
+                                if v6 and v3 ~= v11 then
+                                    v14 = true
+                                end
+
+                                if not v6 then
+                                    v14 = false
+                                end
+
+                                if v14 and not v7 then
+                                    panels_3 = a2.panels and a2.panels.Carrier
+                                    window_2 = panels_3
+                                        and panels_3.window
+                                            and panels_3.window:FindFirstChild("UnitPopup")
+                                    v4 = false
+
+                                    if window_2 ~= nil then
+                                        v4 = window_2:IsA("GuiObject") and window_2.Visible == true
+                                    end
+
+                                    if not v4 and a2.panels.Carrier.Refresh then
+                                        v14 = false
+                                        a2.panels.Carrier.Refresh()
+                                    end
+                                end
+
+                                v11 = v3
+
+                                if u38.Visible then
+                                    paint()
+                                end
+
+                                if v6 and not Drag.Moved("JointLobby") then
+                                    u38.Position = UDim2.new(1, -16, 0, if not v7 then 60 else 96)
+                                end
+
+                                v12 = v5 ~= nil
+                                break
+                            end
+                        end
+
+                        N_2 = "The host"
+                    else
+                        N_2 = v9.mates[1].N
+                    end
+
+                    toast(N_2 .. " opened the shared carrier - fill your spots")
+                end
+
+                v10 = v3
+                v3 = HttpService:JSONEncode({P_2.S, P_2.D, P_2.St, v5.M})
+
+                if v6 and v3 ~= v11 then
+                    v14 = true
+                end
+
+                if not v6 then
+                    v14 = false
+                end
+
+                if v14 and not v7 then
+                    panels_3 = a2.panels and a2.panels.Carrier
+                    window_2 = panels_3
+                        and panels_3.window and panels_3.window:FindFirstChild("UnitPopup")
+                    v4 = false
+
+                    if window_2 ~= nil then
+                        v4 = window_2:IsA("GuiObject") and window_2.Visible == true
+                    end
+
+                    if not v4 and a2.panels.Carrier.Refresh then
+                        v14 = false
+                        a2.panels.Carrier.Refresh()
+                    end
+                end
+
+                v11 = v3
+
+                if u38.Visible then
+                    paint()
+                end
+
+                if v6 and not Drag.Moved("JointLobby") then
+                    u38.Position = UDim2.new(1, -16, 0, if not v7 then 60 else 96)
+                end
+            elseif v12 then
+                if not v6 or not a2.panels.Carrier.Refresh then
+                    if not v6 then
+                        v14 = false
+                    end
+                elseif v7 then
+                    v14 = true
+                else
+                    panels_4 = a2.panels and a2.panels.Carrier
+                    window_3 = panels_4
+                        and panels_4.window and panels_4.window:FindFirstChild("UnitPopup")
+                    v8 = false
+
+                    if window_3 ~= nil then
+                        v8 = window_3:IsA("GuiObject") and window_3.Visible == true
+                    end
+
+                    if not v8 then
+                        v14 = false
+                        a2.panels.Carrier.Refresh()
+                    else
+                        v14 = true
+                    end
+                end
+            elseif not v14 or not v6 or not a2.panels.Carrier.Refresh then
+                if not v6 then
+                    v14 = false
+                end
+            elseif v7 then
+                v14 = true
+            else
+                panels_4 = a2.panels and a2.panels.Carrier
+                window_3 = panels_4
+                    and panels_4.window and panels_4.window:FindFirstChild("UnitPopup")
+                v8 = false
+
+                if window_3 ~= nil then
+                    v8 = window_3:IsA("GuiObject") and window_3.Visible == true
+                end
+
+                if not v8 then
+                    v14 = false
+                    a2.panels.Carrier.Refresh()
+                else
+                    v14 = true
+                end
+            end
+
+            v12 = v5 ~= nil
+        end
+    end)
+
+    a2.joint = u15
+
+    return u15
+end
+
+return v1

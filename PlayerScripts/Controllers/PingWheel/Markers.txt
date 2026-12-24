@@ -1,0 +1,264 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.PingWheel.Markers
+-- Decompile time: 6.50 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Parent = script.Parent.Parent
+local AlertPing = require((Parent:WaitForChild("HUDController")):WaitForChild("AlertPing"))
+local SoundController = require(Parent:WaitForChild("SoundController"))
+local u49 = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("PartyColors"))
+local u50 = {}
+u50.KINDS = {
+    {
+        Id = "WatchOut",
+        Label = "WATCH OUT",
+        Icon = "⚠️",
+        Sound = "RadioNegative",
+        Color = Color3.fromRGB(235, 50, 45),
+    },
+    {
+        Id = "Push",
+        Label = "PUSH HERE",
+        Icon = "➡️",
+        Sound = "RadioConfirm",
+        Color = Color3.fromRGB(45, 130, 245),
+    },
+    {
+        Id = "Defend",
+        Label = "DEFEND HERE",
+        Icon = "🛡️",
+        Sound = "RadioBeep",
+        Color = Color3.fromRGB(50, 200, 85),
+    },
+    {
+        Id = "Resupply",
+        Label = "RESUPPLY HERE",
+        Icon = "📦",
+        Sound = "PurchaseClunk",
+        Color = Color3.fromRGB(245, 200, 40),
+    },
+}
+local u76 = {}
+local u77 = nil
+local u78 = nil
+
+local function remove(a1) -- Line: 34; upvalues: u76 (val); types: a1: number
+    local v1 = table.remove(u76, a1)
+    v1.spot:Destroy()
+    v1.bb:Destroy()
+    v1.arrow:Destroy()
+end
+
+local function step() -- Line: 41; upvalues: u76 (val), AlertPing (val), u78 (ref)
+    local v1, v2
+    local v3 = os.clock()
+
+    for i = #u76, 1, -1 do
+        v1 = u76[i]
+
+        if not (v1.untilT <= v3) then
+            AlertPing.Place(v1.arrow, v1.pos)
+        else
+            v2 = table.remove(u76, i)
+            v2.spot:Destroy()
+            v2.bb:Destroy()
+            v2.arrow:Destroy()
+        end
+    end
+
+    if #u76 == 0 and u78 then
+        u78:Disconnect()
+
+        u78 = nil
+    end
+end
+
+local function text(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 50
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: string, a6: userdata, a7: number
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.Name = a2
+    TextLabel.Position = a3
+    TextLabel.Size = a4
+    TextLabel.BackgroundTransparency = 1
+    local GothamBlack = Enum.Font.GothamBlack
+    TextLabel.Text = a5
+    TextLabel.TextColor3 = a6
+    TextLabel.TextSize = a7
+    TextLabel.Font = GothamBlack
+    local v1 = Color3.new(0, 0, 0)
+    TextLabel.TextStrokeTransparency = 0.2
+    TextLabel.TextStrokeColor3 = v1
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+local function add(a1, a2, a3, a4, a5, a6)
+    -- Line: 59
+    -- upvalues: u50 (val), u77 (ref), TweenService (val), text (val), u49 (val), Players (val), AlertPing (val)
+    -- upvalues: u76 (val), SoundController (val), u78 (ref), RunService (val), step (val)
+    -- types: a1: number, a2: number, a3: vector, a4: string, a5: number, a6: number?
+    local v1 = u50.KINDS[a2]
+
+    if not v1 then
+        return
+    end
+
+    if not u77 or not u77.Parent then
+        local Folder = Instance.new("Folder")
+        Folder.Name = "PartyPings"
+        Folder.Parent = workspace.CurrentCamera
+        u77 = Folder
+    end
+
+    local Part = Instance.new("Part")
+    Part.Name = "PartyPingSpot"
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    local v2 = CFrame.new(a3 + Vector3.new(0, 0.4000000059604645, 0))
+    Part.Transparency = 1
+    Part.Size = Vector3.new(1, 1, 1)
+    Part.CFrame = v2
+    Part.Parent = u77
+    local CylinderHandleAdornment = Instance.new("CylinderHandleAdornment")
+    v2 = CFrame.Angles(1.5707963267948966, 0, 0)
+    CylinderHandleAdornment.Name = "Ring"
+    CylinderHandleAdornment.Adornee = Part
+    CylinderHandleAdornment.CFrame = v2
+    local Color = v1.Color
+    CylinderHandleAdornment.Radius = 7
+    CylinderHandleAdornment.InnerRadius = 5.6
+    CylinderHandleAdornment.Height = 0.3
+    CylinderHandleAdornment.Color3 = Color
+    CylinderHandleAdornment.Transparency = 0.15
+    CylinderHandleAdornment.Parent = Part
+
+    TweenService:Create(
+        CylinderHandleAdornment,
+        TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {Radius = 9, InnerRadius = 7.6}
+    ):Play()
+
+    local BillboardGui = Instance.new("BillboardGui")
+    v2 = UDim2.fromOffset(160, 76)
+    BillboardGui.Name = "PartyPingMark"
+    BillboardGui.Size = v2
+    BillboardGui.StudsOffset = Vector3.new(0, 4, 0)
+    BillboardGui.AlwaysOnTop = true
+    BillboardGui.Adornee = Part
+    BillboardGui.ResetOnSpawn = false
+    local TextLabel = Instance.new("TextLabel")
+    local v3 = Vector2.new(0.5, 0)
+    local v4 = UDim2.fromScale(0.5, 0)
+    local v5 = UDim2.fromOffset(40, 40)
+    TextLabel.Name = "Icon"
+    TextLabel.AnchorPoint = v3
+    TextLabel.Position = v4
+    TextLabel.Size = v5
+    local Color_2 = v1.Color
+    local Icon = v1.Icon
+    local GothamBlack = Enum.Font.GothamBlack
+    TextLabel.BackgroundColor3 = Color_2
+    TextLabel.BackgroundTransparency = 0.1
+    TextLabel.Text = Icon
+    TextLabel.TextSize = 22
+    TextLabel.Font = GothamBlack
+    TextLabel.TextColor3 = Color3.new(1, 1, 1)
+    v2 = Instance.new("UICorner", TextLabel)
+    v2.CornerRadius = UDim.new(1, 0)
+    v2 = Instance.new("UIStroke", TextLabel)
+    v3 = Color3.new(1, 1, 1)
+    local Border = Enum.ApplyStrokeMode.Border
+    v2.Color = v3
+    v2.Thickness = 2
+    v2.ApplyStrokeMode = Border
+    TextLabel.Parent = BillboardGui
+
+    text(BillboardGui, "Kind", UDim2.fromOffset(0, 42), UDim2.new(1, 0, 0, 16), v1.Label, v1.Color, 14)
+
+    v2 = if not a6 then nil else u49[a6]
+    local v6 = UDim2.fromOffset(0, 58)
+    local v7 = UDim2.new(1, 0, 0, 14)
+    local v8 = v2 or Color3.new(1, 1, 1)
+
+    text(BillboardGui, "Who", v6, v7, if not v2 then a4 else ("P%d  ·  %s"):format(a6, a4), v8, 12)
+
+    BillboardGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+    local v9 = AlertPing.Arrow(v1.Color)
+    v9.Name = "PartyPingArrow"
+    local UIStroke = v9:FindFirstChildOfClass("UIStroke")
+
+    if v2 and UIStroke then
+        UIStroke.Color = v2
+        UIStroke.Thickness = 3
+    end
+
+    local u217 = {id = a1, pos = a3}
+    u217.untilT = os.clock() + a5
+    u217.spot = Part
+    u217.bb = BillboardGui
+    u217.arrow = v9
+
+    v9.Activated:Connect(function() -- Line: 96; upvalues: AlertPing (upval), u217 (val)
+        AlertPing.Focus(u217.pos)
+    end)
+
+    table.insert(u76, u217)
+    task.spawn(pcall, SoundController.PlayUI, v1.Sound)
+
+    if not u78 then
+        u78 = RunService.RenderStepped:Connect(step)
+    end
+
+    step()
+end
+
+local function gone(a1) -- Line: 103; upvalues: u76 (val); types: a1: number
+    local v1
+
+    for i = #u76, 1, -1 do
+        if u76[i].id == a1 then
+            v1 = table.remove(u76, i)
+            v1.spot:Destroy()
+            v1.bb:Destroy()
+            v1.arrow:Destroy()
+        end
+    end
+end
+
+function u50.Count() -- Line: 109; upvalues: u76 (val)
+    return #u76
+end
+
+function u50.Init() -- Line: 111; upvalues: ReplicatedStorage (val), add (val), gone (val)
+    task.spawn(function() -- Line: 112; upvalues: ReplicatedStorage (upval), add (upval), gone (upval)
+        ((ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("PingEvent")).OnClientEvent:Connect(function(a1, a2, a3, a4, a5, a6, a7)
+            -- Line: 114
+            -- upvalues: add (upval), gone (upval)
+            if a1 == "Ping"
+                and type(a2) == "number"
+                and type(a3) == "number"
+                and typeof(a4) == "Vector3" then
+                local v1 = add
+                local v2 = tostring(a5 or "?")
+                local v3 = if type(a7) ~= "number" then nil else a7
+
+                v1(a2, a3, a4, v2, if type(a6) ~= "number" then 8 else a6, v3)
+
+                return
+            end
+
+            if a1 == "Gone" and type(a2) == "number" then
+                gone(a2)
+            end
+        end)
+    end)
+end
+
+return u50

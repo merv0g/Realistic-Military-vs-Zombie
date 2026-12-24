@@ -1,0 +1,310 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.DivisionResearchUI.Panel
+-- Decompile time: 11.30 ms
+
+local RunService = game:GetService("RunService")
+local TextService = game:GetService("TextService")
+local Kit = require(script.Parent:WaitForChild("Kit"))
+local Preview = require(script.Parent:WaitForChild("Preview"))
+local UnlockNowConfig = require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("UnlockNowConfig"))
+local ModIcon = require(script.Parent:WaitForChild("ModIcon"))
+local UI = Kit.UI
+local Data = Kit.Data
+local Div = Kit.Div
+local C = UI.C
+local fromRGB = Color3.fromRGB
+local StoreRequest = ((game:GetService("ReplicatedStorage")):WaitForChild("Remotes")):WaitForChild("StoreRequest")
+
+return {
+    Build = function(a1, a2)
+        -- Line: 20
+        -- upvalues: UI (val), C (val), fromRGB (val), Kit (val), StoreRequest (val), TextService (val), Div (val)
+        -- upvalues: UnlockNowConfig (val), ModIcon (val), Data (val), Preview (val), RunService (val)
+        -- types: a1: userdata
+        local u2 = {}
+        local u3 = nil
+        local u4 = nil
+        local u5 = nil
+        local u25 = UI.Frame(a1, "UnitPanel", UDim2.new(0, 390, 1, -184), UDim2.new(1, -414, 0, 126), C.Panel, 0)
+        u25.Visible = false
+        u25.ZIndex = 5
+
+        UI.Corner(u25, 10)
+
+        local u40 = UI.Stroke(u25, C.Line, 1, 0.5)
+        local u61 = UI.Frame(u25, "Pic", UDim2.new(1, -20, 0, 176), UDim2.fromOffset(10, 10), Color3.new(1, 1, 1), 0)
+
+        UI.Corner(u61, 8)
+
+        local UIGradient = Instance.new("UIGradient")
+        UIGradient.Color = (ColorSequence.new(fromRGB(66, 74, 84), fromRGB(20, 22, 26)))
+        UIGradient.Rotation = 90
+        UIGradient.Parent = u61
+        local v1 = UI.Button(u25, "X", UDim2.fromOffset(28, 28), UDim2.new(1, -44, 0, 16), fromRGB(8, 9, 11), 13)
+        v1.ZIndex = 3
+
+        v1.Activated:Connect(function() -- Line: 34; upvalues: u2 (val), a2 (val)
+            u2.Hide()
+
+            if a2.closed then
+                a2.closed()
+            end
+        end)
+
+        local u127 = UI.Label(u25, "", UDim2.new(1, -28, 0, 30), UDim2.fromOffset(14, 194), 28, C.Text)
+        u127.FontFace = Kit.POSTER
+        u127.TextWrapped = false
+        u127.TextScaled = true
+        local u149 = UI.Label(u25, "", UDim2.new(1, -28, 0, 14), UDim2.fromOffset(14, 226), 11, C.Muted)
+        local u169 = UI.Label(u25, "", UDim2.new(1, -28, 0, 58), UDim2.fromOffset(14, 246), 12, C.Text, nil, Enum.Font.Gotham)
+        u169.TextTruncate = Enum.TextTruncate.AtEnd
+        u169.TextWrapped = true
+        local u189 = UI.Button(u25, "", UDim2.new(1, -28, 0, 42), UDim2.fromOffset(14, 310), C.BtnHot, 15)
+        u189.Font = Enum.Font.GothamBlack
+
+        UI.Corner(u189, 6)
+        u189:SetAttribute("UISound", "None")
+
+        u189.Activated:Connect(function() -- Line: 44; upvalues: u3 (ref), Kit (upval)
+            if u3 then
+                Kit.Research(u3)
+            end
+        end)
+
+        local u226 = UI.Button(u25, "", UDim2.new(1, -28, 0, 42), UDim2.fromOffset(14, 358), fromRGB(62, 30, 33), 14)
+        local GothamBlack = Enum.Font.GothamBlack
+        local v2 = fromRGB(232, 196, 196)
+        u226.Font = GothamBlack
+        u226.TextColor3 = v2
+        u226.Visible = false
+
+        UI.Corner(u226, 6)
+        UI.Stroke(u226, fromRGB(140, 64, 64), 1, 0.35)
+        u226:SetAttribute("UISound", "Purchase")
+
+        local u255 = 0
+        u226.Activated:Connect(function()
+            -- Line: 53
+            -- upvalues: u3 (ref), u226 (val), u255 (ref), StoreRequest (upval)
+            if u3 and u226.Visible and not (os.clock() < u255) then
+                u255 = os.clock() + 1.5
+                StoreRequest:FireServer("UnlockNow", u3)
+            end
+        end)
+
+        local u278 = UI.Label(u25, "ARMAMENT", UDim2.new(1, -28, 0, 14), UDim2.fromOffset(14, 366), 12, C.Amber)
+        local u292 = UI.Scroll(u25, UDim2.new(1, -20, 1, -392), UDim2.fromOffset(10, 386))
+
+        local function fit(a1, a2)
+            -- Line: 63
+            -- upvalues: u169 (val), TextService (upval), u226 (val), u189 (val), u278 (val), u292 (val)
+            -- types: a1: string, a2: boolean
+            local Y
+            u169.Text = a1
+            local v1 = a1:gsub("<[^>]->", "")
+            local Offset = if not a2 then u169.Size.Y.Offset else 118
+            local v2 = 12
+
+            while true do
+                Y = TextService:GetTextSize(v1, v2, Enum.Font.GothamBold, (Vector2.new(358, 10000))).Y
+
+                if Y <= Offset or v2 <= 10 then
+                    break
+                end
+
+                v2 = v2 - 1
+            end
+
+            u169.TextSize = v2
+
+            if not a2 then
+                return
+            end
+
+            local v3 = math.clamp(Y + 2, 58, 118)
+            v2 = v3 + 246 + 6
+            local v4 = if not u226.Visible then 0 else 48
+            local v5 = UDim2.new(1, -28, 0, v3)
+            local v6 = UDim2.fromOffset(14, v2)
+            local v7 = UDim2.fromOffset(14, v2 + 48)
+            local v8 = UDim2.fromOffset(14, v2 + 56 + v4)
+            u169.Size = v5
+            u189.Position = v6
+            u226.Position = v7
+            u278.Position = v8
+            local v9 = UDim2.fromOffset(10, v2 + 76 + v4)
+            local v10 = UDim2.new(1, -20, 1, -(v2 + 82 + v4))
+            u292.Position = v9
+            u292.Size = v10
+        end
+
+        local function texts(a1, a2)
+            -- Line: 82
+            -- upvalues: Div (upval), Kit (upval), u127 (val), u149 (val), UnlockNowConfig (upval), u226 (val)
+            -- upvalues: fit (val), u189 (val), C (upval), fromRGB (upval), u40 (val)
+            -- types: a1: string
+            local v1
+            local v2 = Div.Nodes[a1]
+            local v3 = Kit.State(a1, a2)
+            u127.Text = v2.Name
+            u149.Text = ("TIER %s   ·   %s"):format(Kit.ROMAN[Kit.Layout(v2.Branch).at[a1][1] + 1] or "?", v2.Class)
+            local v4 = (if v3 == "open" then
+                if Kit.PassLocked(a1) then nil else UnlockNowConfig.Price(a1, a2)
+            else
+                if v3 ~= "locked" then
+                    nil
+                else
+                    if Kit.PassLocked(a1) then nil else UnlockNowConfig.Price(a1, a2))
+                ~= nil
+            local v5 = if not v1 then "" else ("RESEARCH NOW   R$ %d"):format(v1.Price)
+            u226.Visible = v4
+            u226.Text = v5
+
+            fit(v2.Desc, true)
+
+            local v6, v7 = Kit.Action(a1, a2)
+            u189.Text = v6
+            u189.AutoButtonColor = v7
+            local BtnHot = if not v7 then
+                if v3 ~= "done" then C.Locked else fromRGB(30, 44, 34)
+            else
+                C.BtnHot
+            u189.BackgroundColor3 = BtnHot
+            local Text = if not v7 then
+                if v3 ~= "done" then C.Muted else Kit.COLOR.done
+            else
+                C.Text
+            u189.TextColor3 = Text
+            u189.TextSize = if not (#v6 > 22) then 15 else 12
+            u40.Color = Kit.COLOR[v3]
+        end
+
+        local function row(a1, a2, a3)
+            -- Line: 97
+            -- upvalues: Div (upval), Kit (upval), UI (upval), u292 (val), C (upval), fromRGB (upval), ModIcon (upval)
+            -- upvalues: fit (val), u3 (ref)
+            -- types: a1: string, a3: number
+            local v1
+            local u5 = Div.Nodes[a1]
+            local v2 = Kit.State(a1, a2)
+            local v3 = Kit.COLOR[v2]
+            local v4 = UI.Button(u292, "", UDim2.new(1, -8, 0, 46), UDim2.new(), C.Card, 12)
+            v4.LayoutOrder = a3
+            v4.AutoButtonColor = false
+            v4.BackgroundTransparency = 0
+            local Card = if v2 ~= "done" then C.Card else fromRGB(30, 44, 34)
+            v4.BackgroundColor3 = Card
+
+            UI.Corner(v4, 6)
+
+            local v5 = UI.Frame(v4, "Icon", UDim2.fromOffset(64, 38), UDim2.fromOffset(4, 4), C.BG, 1)
+            ModIcon.Draw(v5, a1, v3, v2)
+
+            v5 = UI.Label(v4, u5.Name, UDim2.new(1, -182, 0, 14), UDim2.fromOffset(74, 8), 11, if v2 ~= "locked" then C.Text else C.Muted)
+            v5.TextTruncate = Enum.TextTruncate.AtEnd
+            v5.TextWrapped = false
+            v5 = Kit.Reqs(u5)
+            v3 = UI.Label(v4, if v2 ~= "locked" then u5.Class else "needs " .. (v5[#v5] or "?"), UDim2.new(1, -182, 0, 12), UDim2.fromOffset(74, 25), 10, C.Muted, nil, Enum.Font.GothamMedium)
+            v3.TextTruncate = Enum.TextTruncate.AtEnd
+            v3.TextWrapped = false
+            _, v1 = Kit.Action(a1, a2)
+            local v6 = UI.Button(v4, if v2 == "done" then "✓ OWNED" else if v2 == "locked" then "LOCKED" else if v2 ~= "planned" then ("%d Sa"):format(u5.Sa) else "IN UPDATE", UDim2.fromOffset(96, 30), UDim2.new(1, -104, 0, 8), if not v1 then C.Locked else C.BtnHot, 12)
+            v6.AutoButtonColor = v1
+            local done = if v2 ~= "done" then
+                if not v1 then C.Muted else C.Text
+            else
+                Kit.COLOR.done
+            v6.TextColor3 = done
+
+            v6:SetAttribute("UISound", "None")
+
+            v6.Activated:Connect(function() -- Line: 117; upvalues: Kit (upval), a1 (val)
+                Kit.Research(a1)
+            end)
+
+            v4.MouseEnter:Connect(function() -- Line: 118; upvalues: fit (upval), u5 (val)
+                fit("<b>" .. u5.Name .. ":</b> " .. u5.Desc, false)
+            end)
+
+            v4.MouseLeave:Connect(function() -- Line: 119; upvalues: u3 (upval), fit (upval), Div (upval)
+                if u3 then
+                    fit(Div.Nodes[u3].Desc, false)
+                end
+            end)
+        end
+
+        function u2.Refresh()
+            -- Line: 122
+            -- upvalues: u3 (ref), u25 (val), Data (upval), texts (val), u292 (val), Kit (upval), u278 (val), row (val)
+            if u3 and u25.Visible then
+                local v1 = Data.Tech()
+                texts(u3, v1)
+
+                for i, j in u292:GetChildren() do
+                    if j:IsA("GuiObject") then
+                        j:Destroy()
+                    end
+                end
+
+                local v2 = Kit.Mods(u3)
+                local v3 = #v2 > 0
+                local v4 = #v2 > 0
+                u278.Visible = v3
+                u292.Visible = v4
+
+                for k, n in v2 do
+                    row(n, v1, k)
+                end
+            end
+        end
+
+        function u2.Show(a1)
+            -- Line: 134
+            -- upvalues: u3 (ref), u25 (val), u61 (val), Kit (upval), Data (upval), u4 (ref), Preview (upval)
+            -- upvalues: fromRGB (upval), C (upval), u5 (ref), RunService (upval), u2 (val)
+            -- types: a1: string
+            u3 = a1
+            u25.Visible = true
+
+            for i, j in u61:GetChildren() do
+                if j:IsA("GuiObject") then
+                    j:Destroy()
+                end
+            end
+
+            local v1 = Kit.State(a1, Data.Tech())
+            u4 = Preview.Thumb(u61, a1, Kit.COLOR[v1])
+
+            if u4.vp and v1 == "planned" then
+                u4.vp.ImageColor3 = fromRGB(60, 62, 68)
+            end
+
+            if u4.flat then
+                Kit.Sil.Tint(u4.flat, if v1 ~= "planned" then C.Line else fromRGB(70, 74, 80))
+            end
+
+            if not u5 then
+                local u62 = os.clock()
+                u5 = RunService.RenderStepped:Connect(function() -- Line: 146; upvalues: u4 (upval), u62 (val)
+                    if u4 and u4.Spin then
+                        u4.Spin(math.sin(((os.clock()) - u62) * 0.45) * 0.9)
+                    end
+                end)
+            end
+
+            u2.Refresh()
+        end
+
+        function u2.Hide() -- Line: 153; upvalues: u25 (val), u3 (ref), u5 (ref)
+            u25.Visible = false
+            u3 = nil
+
+            if u5 then
+                u5:Disconnect()
+
+                u5 = nil
+            end
+        end
+
+        return u2
+    end,
+}

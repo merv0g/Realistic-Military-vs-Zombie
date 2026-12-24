@@ -1,0 +1,664 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.DistrictBanners
+-- Decompile time: 20.24 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local GameState = ReplicatedStorage_2:WaitForChild("GameState")
+local Remotes = ReplicatedStorage_2:WaitForChild("Remotes")
+local DistrictEvent = Remotes:WaitForChild("DistrictEvent")
+local StartEscalationRequest = Remotes:WaitForChild("StartEscalationRequest")
+local u50 = require(script.Parent.Parent:WaitForChild("SoundController"))
+local GameConfig = require((ReplicatedStorage_2:WaitForChild("Modules")):WaitForChild("GameConfig"))
+
+local function GameConfigFirst() -- Line: 19; upvalues: GameConfig (val)
+    return GameConfig.Districts.FirstSector
+end
+
+local u66 = Color3.fromRGB(70, 160, 255)
+local u71 = Color3.fromRGB(255, 208, 84)
+local u76 = Color3.fromRGB(96, 220, 120)
+local u81 = Color3.fromRGB(255, 96, 80)
+
+return {
+    Init = function(a1, a2)
+        -- Line: 31
+        -- upvalues: u66 (val), u71 (val), StartEscalationRequest (val), GameState (val), TweenService (val)
+        -- upvalues: GamePause (val), DistrictEvent (val), GameConfig (val), u50 (val), u76 (val), u81 (val)
+        -- types: a2: userdata
+        local Colors = a1.Colors
+        local u20 = a1.MakePanel(a2, "DistrictToast", UDim2.fromOffset(560, 70), UDim2.new(0.5, 0, 0, 172), Vector2.new(0.5, 0))
+        u20.Visible = false
+        local u38 = a1.MakeLabel(u20, "", UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 8), 24, true, u66)
+        local u55 = a1.MakeLabel(u20, "", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 40), 14, true, Colors.Text)
+        local u56 = 0
+
+        local function showToast(a1, a2, a3)
+            -- Line: 40
+            -- upvalues: u56 (ref), u38 (val), u55 (val), u20 (val)
+            -- types: a1: string, a2: string, a3: userdata
+            u56 = u56 + 1
+            local u5 = u56
+            u38.Text = a1
+            u38.TextColor3 = a3
+            u55.Text = a2
+            u20.BackgroundTransparency = 0.15
+            u20.Visible = true
+
+            task.delay(
+                5,
+                function() -- Line: 47; upvalues: u5 (val), u56 (upval), u20 (upval)
+                    if u5 == u56 then
+                        u20.Visible = false
+                    end
+                end
+            )
+        end
+
+        local u73 = a1.MakePanel(a2, "VictoryBanner", UDim2.fromOffset(620, 176), UDim2.fromScale(0.5, 0.38), Vector2.new(0.5, 0.5))
+        u73.BackgroundColor3 = Color3.fromRGB(10, 26, 44)
+        u73.BackgroundTransparency = 0.1
+        u73.Visible = false
+        local v1 = a1.MakeLabel(u73, "CITY LIBERATED - VICTORY!", UDim2.new(1, 0, 0, 44), UDim2.fromOffset(0, 12), 36, true, u71)
+        v1.TextStrokeTransparency = 0.5
+        local u115 = a1.MakeLabel(u73, "", UDim2.new(1, -24, 0, 20), UDim2.fromOffset(12, 60), 15, false, Colors.Text)
+        local u132 = a1.MakeLabel(u73, "", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 84), 15, true, Colors.Muted)
+        local u152 = a1.MakeButton(u73, "START ESCALATION", UDim2.fromOffset(300, 40), UDim2.new(0.5, -150, 1, -54), Color3.fromRGB(30, 90, 50))
+        u152.TextSize = 16
+
+        u152.Activated:Connect(function() -- Line: 65; upvalues: StartEscalationRequest (upval)
+            StartEscalationRequest:FireServer()
+        end)
+
+        local UIScale = Instance.new("UIScale")
+        UIScale.Parent = u73
+        local u162 = false
+
+        local function refreshVictory()
+            -- Line: 72
+            -- upvalues: GameState (upval), u73 (val), u115 (val), u152 (val), UIScale (val), TweenService (upval)
+            -- upvalues: u162 (ref), GamePause (upval), u132 (val)
+            local v1 = GameState:GetAttribute("Victory") == true
+            local Visible = u73.Visible
+            u73.Visible = v1
+
+            if not v1 then
+                return
+            end
+
+            v1 = GameState:GetAttribute("EscalationTier") or 1
+            u115.Text = ("All 4 districts cleared. Escalation Tier %d brings bigger hordes, tougher zombies and bigger bonuses."):format(v1 + 1)
+            u115.TextWrapped = true
+            u152.Text = ("START ESCALATION TIER %d  >"):format(v1 + 1)
+
+            if not Visible then
+                UIScale.Scale = 0.6
+                TweenService:Create(
+                    UIScale,
+                    TweenInfo.new(0.45, Enum.EasingStyle.Back),
+                    {Scale = 1}
+                ):Play()
+            end
+
+            if u162 then
+                return
+            end
+
+            u162 = true
+            task.spawn(function()
+                -- Line: 91
+                -- upvalues: u73 (upval), GameState (upval), GamePause (upval), u132 (upval), u162 (upval)
+                local v1
+
+                while u73.Visible do
+                    v1 = math.max(0, (math.ceil(((GameState:GetAttribute("NextTierAt")) or 0) - (GamePause.ServerNow()))))
+                    u132.Text = ("Next tier auto-starts in %ds"):format(v1)
+
+                    task.wait(0.25)
+                end
+
+                u162 = false
+            end)
+        end
+
+        ;(GameState:GetAttributeChangedSignal("Victory")):Connect(refreshVictory)
+        refreshVictory()
+
+        local function sectorName(a1) -- Line: 105; upvalues: GameState (upval)
+            local Districts = false
+
+            if typeof(a1) == "string" then
+                Districts = GameState:FindFirstChild("Districts")
+                    and GameState.Districts:FindFirstChild(a1)
+            end
+
+            if not Districts then
+                return (tostring(a1))
+            end
+
+            return ("SECTOR %d: %s"):format(Districts:GetAttribute("Order") or 0, (Districts:GetAttribute("DisplayName")) or a1)
+        end
+
+        DistrictEvent.OnClientEvent:Connect(function(a1, a2, a3, a4)
+            -- Line: 112
+            -- upvalues: GameState (upval), sectorName (val), GameConfig (upval), u71 (upval), u56 (ref), u38 (val)
+            -- upvalues: u55 (val), u20 (val), u50 (upval), u76 (upval), u81 (upval), u66 (upval)
+            -- types: a1: string
+            local u100, u117, u138, u174, u205, u235, u267, u31, u58, u85, v1, v2, v3, v4
+
+            if GameState:GetAttribute("DefenseMode") ~= true then
+                if game:GetService("Players").LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+                    return
+                end
+
+                if a1 == "LandingInbound" then
+                    v1 = "Target: "
+                        .. (sectorName(GameConfig.Districts.FirstSector))
+                            .. "  -  Marines, stand by on the ramp"
+                    v2 = u71
+                    u56 = u56 + 1
+                    u31 = u56
+                    u38.Text = "LANDING CRAFT INBOUND"
+                    u38.TextColor3 = v2
+                    u55.Text = v1
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u31 (val), u56 (upval), u20 (upval)
+                            if u31 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    u50.PlayUI("Radio")
+
+                    return
+                end
+
+                if a1 == "Landed" then
+                    v1 = "Clear " .. (sectorName(a2)) .. " to establish your Forward Command HQ"
+                    v2 = u76
+                    u56 = u56 + 1
+                    u58 = u56
+                    u38.Text = "MARINES ASHORE!"
+                    u38.TextColor3 = v2
+                    u55.Text = v1
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u58 (val), u56 (upval), u20 (upval)
+                            if u58 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    return
+                end
+
+                if a1 == "Revealed" then
+                    v1 = "CONTACT! " .. sectorName(a2)
+                    v2 = ("Fog lifted - ~%d hostiles on the streets"):format(a3 or 0)
+                    v3 = u81
+                    u56 = u56 + 1
+                    u85 = u56
+                    u38.Text = v1
+                    u38.TextColor3 = v3
+                    u55.Text = v2
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u85 (val), u56 (upval), u20 (upval)
+                            if u85 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    return
+                end
+
+                if a1 == "Reinforce" then
+                    v1 = u81
+                    u56 = u56 + 1
+                    u100 = u56
+                    u38.Text = "LANDING FORCE LOST"
+                    u38.TextColor3 = v1
+                    u55.Text = "A fresh landing craft is launching from the carrier"
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u100 (val), u56 (upval), u20 (upval)
+                            if u100 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    return
+                end
+
+                if a1 == "HQInbound" then
+                    v1 = u71
+                    u56 = u56 + 1
+                    u117 = u56
+                    u38.Text = "FORWARD COMMAND HQ INBOUND"
+                    u38.TextColor3 = v1
+                    u55.Text = "Supply drop on the Harbor plaza - keep the drop zone clear"
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u117 (val), u56 (upval), u20 (upval)
+                            if u117 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    u50.PlayUI("Radio")
+
+                    return
+                end
+
+                if a1 == "HQEstablished" then
+                    v1 = u76
+                    u56 = u56 + 1
+                    u138 = u56
+                    u38.Text = "FORWARD COMMAND HQ ESTABLISHED"
+                    u38.TextColor3 = v1
+                    u55.Text = "Hold the HQ against raids - reinforce only with call-ins"
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u138 (val), u56 (upval), u20 (upval)
+                            if u138 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    u50.PlayUI("UpgradeChime")
+
+                    return
+                end
+
+                if a1 == "Liberated" and typeof(a2) == "string" then
+                    v2 = sectorName(a2) .. " LIBERATED"
+                    v3 = ("+%d Research Samples"):format(a4 or 0)
+                    v4 = u66
+                    u56 = u56 + 1
+                    u174 = u56
+                    u38.Text = v2
+                    u38.TextColor3 = v4
+                    u55.Text = v3
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u174 (val), u56 (upval), u20 (upval)
+                            if u174 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    u50.PlayUI("UpgradeChime")
+
+                    return
+                end
+
+                if a1 == "SubZone" and typeof(a2) == "string" then
+                    v1 = a2 .. " SECURED"
+                    v2 = sectorName(a3)
+                    v3 = u76
+                    u56 = u56 + 1
+                    u205 = u56
+                    u38.Text = v1
+                    u38.TextColor3 = v3
+                    u55.Text = v2
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u205 (val), u56 (upval), u20 (upval)
+                            if u205 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    u50.PlayUI("UpgradeChime")
+
+                    return
+                end
+
+                if a1 == "Banner" and typeof(a2) == "string" then
+                    v1 = if typeof(a3) ~= "string" then "" else a3
+                    v2 = u76
+                    u56 = u56 + 1
+                    u235 = u56
+                    u38.Text = a2
+                    u38.TextColor3 = v2
+                    u55.Text = v1
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u235 (val), u56 (upval), u20 (upval)
+                            if u235 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    u50.PlayUI("Radio")
+
+                    return
+                end
+
+                if a1 == "Victory" then
+                    u50.PlayUI("Radio")
+                    return
+                end
+
+                if a1 == "Escalation" then
+                    v1 = ("ESCALATION TIER %d"):format(a2 or 2)
+                    v2 = u76
+                    u56 = u56 + 1
+                    u267 = u56
+                    u38.Text = v1
+                    u38.TextColor3 = v2
+                    u55.Text = "The city is reinfested - new landing. Bigger, tougher hordes and bigger bonuses."
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u267 (val), u56 (upval), u20 (upval)
+                            if u267 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    u50.PlayUI("Radio")
+                end
+
+                return
+            end
+
+            if a1 ~= "Revealed" and a1 ~= "Liberated" then
+                if game:GetService("Players").LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+                    return
+                end
+
+                if a1 == "LandingInbound" then
+                    v1 = "Target: "
+                        .. (sectorName(GameConfig.Districts.FirstSector))
+                            .. "  -  Marines, stand by on the ramp"
+                    v2 = u71
+                    u56 = u56 + 1
+                    u31 = u56
+                    u38.Text = "LANDING CRAFT INBOUND"
+                    u38.TextColor3 = v2
+                    u55.Text = v1
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u31 (val), u56 (upval), u20 (upval)
+                            if u31 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    u50.PlayUI("Radio")
+
+                    return
+                end
+
+                if a1 == "Landed" then
+                    v1 = "Clear " .. (sectorName(a2)) .. " to establish your Forward Command HQ"
+                    v2 = u76
+                    u56 = u56 + 1
+                    u58 = u56
+                    u38.Text = "MARINES ASHORE!"
+                    u38.TextColor3 = v2
+                    u55.Text = v1
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u58 (val), u56 (upval), u20 (upval)
+                            if u58 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    return
+                end
+
+                if a1 == "Revealed" then
+                    v1 = "CONTACT! " .. sectorName(a2)
+                    v2 = ("Fog lifted - ~%d hostiles on the streets"):format(a3 or 0)
+                    v3 = u81
+                    u56 = u56 + 1
+                    u85 = u56
+                    u38.Text = v1
+                    u38.TextColor3 = v3
+                    u55.Text = v2
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u85 (val), u56 (upval), u20 (upval)
+                            if u85 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    return
+                end
+
+                if a1 == "Reinforce" then
+                    v1 = u81
+                    u56 = u56 + 1
+                    u100 = u56
+                    u38.Text = "LANDING FORCE LOST"
+                    u38.TextColor3 = v1
+                    u55.Text = "A fresh landing craft is launching from the carrier"
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u100 (val), u56 (upval), u20 (upval)
+                            if u100 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    return
+                end
+
+                if a1 == "HQInbound" then
+                    v1 = u71
+                    u56 = u56 + 1
+                    u117 = u56
+                    u38.Text = "FORWARD COMMAND HQ INBOUND"
+                    u38.TextColor3 = v1
+                    u55.Text = "Supply drop on the Harbor plaza - keep the drop zone clear"
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u117 (val), u56 (upval), u20 (upval)
+                            if u117 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    u50.PlayUI("Radio")
+
+                    return
+                end
+
+                if a1 == "HQEstablished" then
+                    v1 = u76
+                    u56 = u56 + 1
+                    u138 = u56
+                    u38.Text = "FORWARD COMMAND HQ ESTABLISHED"
+                    u38.TextColor3 = v1
+                    u55.Text = "Hold the HQ against raids - reinforce only with call-ins"
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u138 (val), u56 (upval), u20 (upval)
+                            if u138 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    u50.PlayUI("UpgradeChime")
+
+                    return
+                end
+
+                if a1 == "Liberated" and typeof(a2) == "string" then
+                    v2 = sectorName(a2) .. " LIBERATED"
+                    v3 = ("+%d Research Samples"):format(a4 or 0)
+                    v4 = u66
+                    u56 = u56 + 1
+                    u174 = u56
+                    u38.Text = v2
+                    u38.TextColor3 = v4
+                    u55.Text = v3
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u174 (val), u56 (upval), u20 (upval)
+                            if u174 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    u50.PlayUI("UpgradeChime")
+
+                    return
+                end
+
+                if a1 == "SubZone" and typeof(a2) == "string" then
+                    v1 = a2 .. " SECURED"
+                    v2 = sectorName(a3)
+                    v3 = u76
+                    u56 = u56 + 1
+                    u205 = u56
+                    u38.Text = v1
+                    u38.TextColor3 = v3
+                    u55.Text = v2
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u205 (val), u56 (upval), u20 (upval)
+                            if u205 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    u50.PlayUI("UpgradeChime")
+
+                    return
+                end
+
+                if a1 == "Banner" and typeof(a2) == "string" then
+                    v1 = if typeof(a3) ~= "string" then "" else a3
+                    v2 = u76
+                    u56 = u56 + 1
+                    u235 = u56
+                    u38.Text = a2
+                    u38.TextColor3 = v2
+                    u55.Text = v1
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u235 (val), u56 (upval), u20 (upval)
+                            if u235 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    u50.PlayUI("Radio")
+
+                    return
+                end
+
+                if a1 == "Victory" then
+                    u50.PlayUI("Radio")
+                    return
+                end
+
+                if a1 == "Escalation" then
+                    v1 = ("ESCALATION TIER %d"):format(a2 or 2)
+                    v2 = u76
+                    u56 = u56 + 1
+                    u267 = u56
+                    u38.Text = v1
+                    u38.TextColor3 = v2
+                    u55.Text = "The city is reinfested - new landing. Bigger, tougher hordes and bigger bonuses."
+                    u20.BackgroundTransparency = 0.15
+                    u20.Visible = true
+
+                    task.delay(
+                        5,
+                        function() -- Line: 47; upvalues: u267 (val), u56 (upval), u20 (upval)
+                            if u267 == u56 then
+                                u20.Visible = false
+                            end
+                        end
+                    )
+
+                    u50.PlayUI("Radio")
+                end
+            end
+        end)
+
+        require(script.Parent:WaitForChild("FogLiftPrompt")).Init(a1, a2)
+    end,
+}

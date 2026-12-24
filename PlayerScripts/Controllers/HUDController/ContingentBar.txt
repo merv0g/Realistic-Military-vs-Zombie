@@ -1,0 +1,251 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.ContingentBar
+-- Decompile time: 8.38 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameConfig = (ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")
+local CampaignConfig = require(GameConfig:WaitForChild("CampaignConfig"))
+local RosterConfig = require(GameConfig:WaitForChild("RosterConfig"))
+local u39 = ReplicatedStorage:WaitForChild("Remotes")
+local u40 = {
+    Ground = "LANDING CRAFT",
+    Artillery = "LANDING CRAFT",
+    Air = "AIR WING SORTIES",
+    CallIn = "CALL-IN",
+    Squad = "ASHORE",
+}
+local u41 = {
+    Ground = "BY AIR (FORCES)",
+    Artillery = "BY AIR (FORCES)",
+    CallIn = "CALL-IN",
+    Squad = "IN THE FIELD",
+    Sea = "OFFSHORE - TOMAHAWKS",
+}
+local u42 = {}
+u42.Ready = {"DEPLOY", Color3.fromRGB(0, 118, 152)}
+u42.Inbound = {"INBOUND", Color3.fromRGB(150, 104, 0)}
+u42.Deployed = {"IN FIELD", Color3.fromRGB(24, 72, 48)}
+u42.Lost = {"K.I.A.", Color3.fromRGB(110, 26, 26)}
+local v1 = {}
+
+local function decode(a1) -- Line: 31; upvalues: Players (val), HttpService (val); types: a1: string
+    local Attribute = Players.LocalPlayer:GetAttribute(a1)
+    local success, err = pcall(function() -- Line: 33; upvalues: HttpService (upval), Attribute (val)
+        return HttpService:JSONDecode(if type(Attribute) ~= "string" then "[]" else Attribute)
+    end)
+
+    if success and type(err) == "table" then
+        return err
+    end
+
+    return {}
+end
+
+function v1.Init(a1, a2)
+    -- Line: 37
+    -- upvalues: Players (val), u39 (val), decode (val), u42 (val), RosterConfig (val), CampaignConfig (val), u41 (val)
+    -- upvalues: u40 (val)
+    -- types: a2: userdata
+    local LocalPlayer = Players.LocalPlayer
+    local RosterRequest = u39:WaitForChild("RosterRequest")
+    local u26 = a1.MakePanel(a2, "ContingentBar", UDim2.fromOffset(340, 60), UDim2.new(1, -12, 0.58, 0), Vector2.new(1, 0))
+    u26.Visible = false
+
+    a1.MakeLabel(u26, "MISSION CONTINGENT", UDim2.new(1, -16, 0, 18), UDim2.fromOffset(8, 4), 13, true, a1.Colors.Accent or Color3.fromRGB(255, 184, 0))
+
+    local u81 = a1.MakeLabel(u26, "", UDim2.new(1, -16, 0, 14), UDim2.fromOffset(8, 22), 11, false, Color3.fromRGB(128, 156, 180))
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Rows"
+    Frame.BackgroundTransparency = 1
+    local v1 = UDim2.fromOffset(6, 40)
+    local v2 = UDim2.new(1, -12, 1, -46)
+    Frame.Position = v1
+    Frame.Size = v2
+    Frame.Parent = u26
+    local UIListLayout = Instance.new("UIListLayout")
+    v2 = UDim.new(0, 4)
+    local LayoutOrder = Enum.SortOrder.LayoutOrder
+    UIListLayout.Padding = v2
+    UIListLayout.SortOrder = LayoutOrder
+    UIListLayout.Parent = Frame
+
+    local function say(a1) -- Line: 52; upvalues: u81 (val); types: a1: string
+        u81.Text = a1
+        task.delay(
+            5,
+            function() -- Line: 54; upvalues: u81 (upval), a1 (val)
+                if u81.Text == a1 then
+                    u81.Text = ""
+                end
+            end
+        )
+    end
+
+    local function deploy(a1, a2, a3)
+        -- Line: 59
+        -- upvalues: RosterRequest (val), u81 (val)
+        -- types: a1: string, a2: string, a3: boolean?
+        if not a3 then
+            RosterRequest:FireServer("Deploy", a1)
+            return
+        end
+
+        local success, err = pcall(require, (script.Parent.Parent:WaitForChild("LZTargeting")))
+
+        if not success then
+            return
+        end
+
+        local u22 = "Pick a Landing Zone for " .. a2
+        u81.Text = u22
+
+        task.delay(
+            5,
+            function() -- Line: 54; upvalues: u81 (upval), u22 (val)
+                if u81.Text == u22 then
+                    u81.Text = ""
+                end
+            end
+        )
+
+        if not pcall(
+            err.Begin,
+            function(a1_2) -- Line: 64; upvalues: RosterRequest (upval), a1 (val); types: a1_2: vector
+                RosterRequest:FireServer("Deploy", a1, a1_2)
+            end
+        ) then
+            u81.Text = "Landing Zone targeting is not ready"
+            local delay_2 = task.delay
+            local u37 = "Landing Zone targeting is not ready"
+
+            delay_2(
+                5,
+                function() -- Line: 54; upvalues: u81 (upval), u37 (val)
+                    if u81.Text == u37 then
+                        u81.Text = ""
+                    end
+                end
+            )
+        end
+    end
+
+    local function refresh()
+        -- Line: 70
+        -- upvalues: Frame (val), LocalPlayer (val), decode (upval), u42 (upval), a1 (val), RosterConfig (upval)
+        -- upvalues: RosterRequest (val), deploy (val), CampaignConfig (upval), u41 (upval), u40 (upval), u26 (val)
+        -- upvalues: UIListLayout (val)
+        for i, j in Frame:GetChildren() do
+            if j:IsA("GuiObject") then
+                j:Destroy()
+            end
+        end
+
+        local v1 = 0
+        local v2 = false
+
+        if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+            v2 = LocalPlayer:GetAttribute("Mission") ~= "Replay"
+        end
+
+        local v3 = LocalPlayer:GetAttribute("NoCarrier") == true
+
+        if v2 then
+            local AtEnd, AtEnd_2, Label, MakeButton, Rank, Ready, v4, v5, v6, v7, v8, v9, v10
+
+            for k, n in decode("ContingentSquads") do
+                v1 = v1 + 1
+                Ready = u42[n.State] or u42.Ready
+                MakeButton = a1.MakeButton
+                Label = RosterConfig.Label
+                v7 = tostring(n.Name)
+                v8 = tonumber(n.Max) or 0
+                Rank = n.Rank
+                v10 = MakeButton(Frame, ("%s - %s"):format(Label(v7, tonumber(n.Alive) or 0, v8, (tostring(Rank))), Ready[1]), UDim2.new(1, 0, 0, 30), UDim2.new(), Ready[2])
+                v10.Name = "Squad_" .. tostring(n.Id)
+                AtEnd_2 = Enum.TextTruncate.AtEnd
+                v10.LayoutOrder = v1
+                v10.TextSize = 13
+                v10.TextTruncate = AtEnd_2
+                v10.AutoButtonColor = n.State == "Ready"
+
+                if n.State == "Ready" then
+                    v10.Activated:Connect(function() -- Line: 87; upvalues: n (val), RosterRequest (upval)
+                        local Id = n.Id
+                        tostring(n.Name)
+                        RosterRequest:FireServer("Deploy", Id)
+                    end)
+
+                    if LocalPlayer:GetAttribute("HasTransportHeli") == true then
+                        v10.Size = UDim2.new(1, -62, 0, 30)
+                        v9 = a1.MakeButton(v10, "HELO", UDim2.fromOffset(58, 30), UDim2.new(1, 4, 0, 0), Color3.fromRGB(46, 92, 60))
+                        v9.Name = "Helo"
+                        v9.TextSize = 12
+
+                        v9.Activated:Connect(function() -- Line: 92; upvalues: deploy (upval), n (val)
+                            deploy(n.Id, tostring(n.Name), true)
+                        end)
+                    end
+                end
+            end
+
+            for m, i5 in decode("Contingent") do
+                v9 = CampaignConfig.Contingent.Items[i5.Id]
+
+                if v9 and v9.Kind ~= "Roster" then
+                    if not v3 or v9.Kind ~= "Air" then
+                        v1 = v1 + 1
+                        v4 = a1.MakeLabel(Frame, ("  %s - %s"):format(v9.Name, (if v9.Kind ~= "Squad" then if not v3 then u40[v9.Kind] else u41[v9.Kind] else if LocalPlayer:GetAttribute("DeltaAboard") == nil then if not v3 then u40[v9.Kind] else u41[v9.Kind] else "ABOARD THE MH-6") or "ASSIGNED"), UDim2.new(1, 0, 0, 22), UDim2.new(), 12, false, Color3.fromRGB(200, 214, 228))
+                        v5 = "Asset_" .. i5.Id
+                        v6 = v1 + 100
+                        AtEnd = Enum.TextTruncate.AtEnd
+                        v4.Name = v5
+                        v4.LayoutOrder = v6
+                        v4.TextTruncate = AtEnd
+                    end
+                end
+            end
+        end
+
+        u26.Visible = v2 and v1 > 0
+        u26.Size = UDim2.fromOffset(340, 46 + UIListLayout.AbsoluteContentSize.Y + 4)
+    end
+
+    ;(UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize")):Connect(function()
+        -- Line: 109
+        -- upvalues: u26 (val), UIListLayout (val)
+        u26.Size = UDim2.fromOffset(340, 46 + UIListLayout.AbsoluteContentSize.Y + 4)
+    end)
+
+    for i, j in {
+        "ContingentSquads",
+        "Contingent",
+        "HubState",
+        "Mission",
+        "HasTransportHeli",
+        "DeltaAboard",
+        "NoCarrier",
+    } do
+        (LocalPlayer:GetAttributeChangedSignal(j)):Connect(refresh)
+    end
+
+    ;(u39:WaitForChild("RosterEvent")).OnClientEvent:Connect(function(a1, a2, a3) -- Line: 115; upvalues: u81 (val)
+        if a1 == "Result" then
+            local u5 = tostring(a3)
+            u81.Text = u5
+
+            task.delay(
+                5,
+                function() -- Line: 54; upvalues: u81 (upval), u5 (val)
+                    if u81.Text == u5 then
+                        u81.Text = ""
+                    end
+                end
+            )
+        end
+    end)
+
+    refresh()
+end
+
+return v1

@@ -1,0 +1,25 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.M134Config
+-- Decompile time: 0.17 ms
+
+return {
+    Grant = "Tech_M134",
+    Arc = 80,
+    Setup = 5,
+    Traverse = 120,
+    VTraverse = 240,
+    Rate = 40,
+    SpinUp = 0.5,
+    SpinDown = 1.4,
+    TracerEvery = 4,
+    Belt = 1500,
+    Reserve = 4500,
+    PierceMult = 0.6,
+    Unit = {
+        Damage = 12,
+        HitChance = 0.6,
+        Spread = 6,
+        Range = 125,
+        Pierce = 2,
+        BruteMult = 1,
+    },
+}

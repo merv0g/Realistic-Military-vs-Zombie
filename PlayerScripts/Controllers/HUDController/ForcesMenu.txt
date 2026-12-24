@@ -1,0 +1,687 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.ForcesMenu
+-- Decompile time: 22.21 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Modules_2 = ReplicatedStorage:WaitForChild("Modules")
+local GameConfig = require(Modules_2:WaitForChild("GameConfig"))
+local LZRules = require(Modules_2:WaitForChild("LZRules"))
+local RosterConfig = require((Modules_2:WaitForChild("GameConfig")):WaitForChild("RosterConfig"))
+local u65 = ReplicatedStorage:WaitForChild("Remotes")
+local Delivery = GameConfig.Delivery
+local u67 = {{"Squad", "SQUADS"}, {"Light", "LIGHT VEHICLES"}, {"Heavy", "HEAVY VEHICLES"}}
+local u77 = {
+    {"UH60", "UH-60 BLACK HAWK"},
+    {"UH1Y", "UH-1Y VENOM"},
+    {"MV22", "MV-22B OSPREY"},
+    {"CH47F", "CH-47F CHINOOK"},
+}
+local u95 = Color3.fromRGB(255, 184, 0)
+local u101 = Color3.fromRGB(110, 210, 130)
+local u107 = Color3.fromRGB(120, 128, 136)
+local u112 = Color3.fromRGB(120, 200, 255)
+local v1 = {}
+
+local function decode(a1) -- Line: 30; upvalues: Players (val), HttpService (val); types: a1: string
+    local Attribute = Players.LocalPlayer:GetAttribute(a1)
+    local success, err = pcall(function() -- Line: 32; upvalues: HttpService (upval), Attribute (val)
+        return HttpService:JSONDecode(if type(Attribute) ~= "string" then "null" else Attribute)
+    end)
+
+    if success and type(err) == "table" then
+        return err
+    end
+
+    return {}
+end
+
+function v1.Init(a1, a2)
+    -- Line: 36
+    -- upvalues: Players (val), u95 (val), u67 (val), u101 (val), decode (val), RosterConfig (val), Delivery (val)
+    -- upvalues: GamePause (val), u77 (val), u112 (val), GameConfig (val), u65 (val), LZRules (val), u107 (val)
+    -- upvalues: ReplicatedStorage (val), RunService (val)
+    -- types: a2: userdata
+    local refresh, v1
+    local LocalPlayer = Players.LocalPlayer
+    local Parent_2 = script.Parent.Parent
+    local LZTargeting = require(Parent_2:WaitForChild("LZTargeting"))
+    local u20 = require(script:WaitForChild("Airborne"))
+    local Mount = require(script:WaitForChild("Mount"))
+    local Colors = a1.Colors
+    local u29 = "Squad"
+    local u30 = nil
+    local u48 = a1.MakePanel(a2, "ForcesMenu", UDim2.fromOffset(600, 330), UDim2.new(0.5, 0, 1, -110), Vector2.new(0.5, 1))
+    u48.Visible = false
+    u48.ZIndex = 30
+    local v2 = a1.MakeLabel(u48, "DEPLOY FORCES", UDim2.fromOffset(200, 20), UDim2.fromOffset(10, 6), 15, true, u95)
+    v2.TextXAlignment = Enum.TextXAlignment.Left
+    local u94 = a1.MakeLabel(u48, "", UDim2.fromOffset(360, 18), UDim2.fromOffset(200, 8), 12, true, Colors.Bad or Color3.fromRGB(230, 90, 80))
+    u94.TextXAlignment = Enum.TextXAlignment.Right
+    local v3 = a1.MakeButton(u48, "X", UDim2.fromOffset(26, 24), UDim2.fromOffset(568, 5), Color3.fromRGB(40, 44, 48))
+    local u115 = {}
+
+    for i, j in u67 do
+        v1 = a1.MakeButton(u48, j[2], UDim2.fromOffset(186, 28), UDim2.fromOffset(10 + (i - 1) * 194, 32), Color3.fromRGB(30, 36, 40))
+        v1.Name = "Tab_" .. j[1]
+        v1.TextSize = 13
+        u115[j[1]] = v1
+    end
+
+    local ScrollingFrame = Instance.new("ScrollingFrame")
+    ScrollingFrame.Name = "Units"
+    ScrollingFrame.BackgroundTransparency = 1
+    ScrollingFrame.BorderSizePixel = 0
+    local v4 = UDim2.fromOffset(10, 68)
+    local v5 = UDim2.fromOffset(280, 230)
+    ScrollingFrame.Position = v4
+    ScrollingFrame.Size = v5
+    ScrollingFrame.ScrollBarThickness = 4
+    local Y = Enum.AutomaticSize.Y
+    v5 = UDim2.new()
+    ScrollingFrame.AutomaticCanvasSize = Y
+    ScrollingFrame.CanvasSize = v5
+    ScrollingFrame.Parent = u48
+    local UIListLayout = Instance.new("UIListLayout")
+    v5 = UDim.new(0, 4)
+    local LayoutOrder = Enum.SortOrder.LayoutOrder
+    UIListLayout.Padding = v5
+    UIListLayout.SortOrder = LayoutOrder
+    UIListLayout.Parent = ScrollingFrame
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Transports"
+    Frame.BackgroundTransparency = 1
+    v5 = UDim2.fromOffset(300, 68)
+    local v6 = UDim2.fromOffset(290, 230)
+    Frame.Position = v5
+    Frame.Size = v6
+    Frame.Parent = u48
+    local UIListLayout_2 = Instance.new("UIListLayout")
+    v6 = UDim.new(0, 4)
+    local LayoutOrder_2 = Enum.SortOrder.LayoutOrder
+    UIListLayout_2.Padding = v6
+    UIListLayout_2.SortOrder = LayoutOrder_2
+    UIListLayout_2.Parent = Frame
+    local u192 = a1.MakeLabel(u48, "", UDim2.fromOffset(580, 18), UDim2.new(0, 10, 1, -26), 12, true, Colors.Muted)
+    u192.TextXAlignment = Enum.TextXAlignment.Left
+
+    local function say(a1, a2)
+        -- Line: 75
+        -- upvalues: u192 (val), Colors (val), u101 (upval)
+        -- types: a1: string, a2: boolean?
+        local Bad = if a2 ~= false then
+            if not a2 then Colors.Muted else u101
+        else
+            Colors.Bad or Color3.fromRGB(230, 90, 80)
+        u192.Text = a1
+        u192.TextColor3 = Bad
+    end
+
+    local function noCarrier() -- Line: 78; upvalues: LocalPlayer (val)
+        return LocalPlayer:GetAttribute("NoCarrier") == true
+    end
+
+    local function units() -- Line: 81; upvalues: u29 (ref), decode (upval), RosterConfig (upval), Delivery (upval)
+        local Name, v1, v2, v3, v4
+        local v5 = {}
+
+        if u29 == "Squad" then
+            for k, n in decode("ContingentSquads") do
+                if n.State == "Ready" then
+                    table.insert(
+                        v5,
+                        {
+                            tostring(n.Id),
+                            (RosterConfig.Label(tostring(n.Name), tonumber(n.Alive) or 0, tonumber(n.Max) or 0, (tostring(n.Rank)))),
+                        }
+                    )
+                end
+            end
+
+            return v5
+        end
+
+        local Hangar = decode("Hangar")
+        local v6 = nil
+        local v7 = nil
+
+        for i, j in Delivery.Order, v6, v7 do
+            v2 = Delivery.Items[j]
+            v3 = v2.Weight ~= "Light"
+            v4 = tonumber(Hangar[j]) or 0
+
+            if v4 > 0 and v3 == (u29 == "Heavy") then
+                v1 = {}
+                Name = v2.Name
+                v1[1] = j
+                v1[2] = ("%s  x%d"):format(Name, v4)
+
+                table.insert(v5, v1)
+            end
+        end
+
+        return v5
+    end
+
+    local function transports()
+        -- Line: 100
+        -- upvalues: GamePause (upval), u29 (ref), Delivery (upval), u30 (ref), LocalPlayer (val), u95 (upval)
+        -- upvalues: decode (upval), u77 (upval), u112 (upval), u20 (val), Mount (val), GameConfig (upval)
+        local v1, v2, v3, v4, v5, v6, v7, v8, v9
+        local v10 = {}
+        local v11 = GamePause.ServerNow()
+        local Weight = if u29 ~= "Squad" then Delivery.Items[u30].Weight else "Squad"
+        local v12 = if LocalPlayer:GetAttribute("NoCarrier") == true then
+            nil
+        else
+            if Weight == "Squad" then
+                nil
+            else
+                if not Delivery.Methods.LandingCraft[Weight] then "too heavy" else nil
+        local v13 = {}
+        local v14 = v12 or (if not v8 then "lands on the beach" else "drives in from the FARP")
+        v13[1] = "LandingCraft"
+        v13[2] = if not v8 then "LANDING CRAFT" else "ROAD COLUMN"
+        v13[3] = v12
+        v13[4] = v14
+        v13[5] = u95
+
+        table.insert(v10, v13)
+
+        local HeliPool = decode("HeliPool")
+        v12 = u77
+        local v15 = nil
+        local v16 = nil
+
+        for i, j in v12, v15, v16 do
+            if j[1] ~= "CH47F" then
+                v9 = Weight == "Squad"
+            else
+                v9 = true
+
+                if Weight ~= "Squad" then
+                    v9 = Weight == "Light"
+                end
+            end
+
+            if v9 then
+                v1 = HeliPool[j[1]] or {}
+                v14 = tonumber(v1.Owned) or 0
+                v2 = 0
+                v3 = (1 / 0)
+
+                for k, n in v1.Busy or {} do
+                    if v11 < n then
+                        v2 = v2 + 1
+                        v3 = math.min(v3, n)
+                    end
+                end
+
+                v1 = if v14 <= 0 then
+                    "none in your inventory"
+                else
+                    if not (v14 <= v2) then
+                        nil
+                    else
+                        ("next ready in %ds"):format((math.ceil(v3 - v11)))
+                v4 = {}
+                v5 = j[1]
+                v6 = j[2]
+                v7 = v1 or ("%d / %d ready  -  any landing zone"):format(v14 - v2, v14)
+                v4[1] = v5
+                v4[2] = v6
+                v4[3] = v1
+                v4[4] = v7
+                v4[5] = u112
+
+                table.insert(v10, v4)
+            end
+        end
+
+        v8 = if Weight ~= "Squad" then nil else u20.Row(u30)
+
+        if v8 then
+            table.insert(v10, v8)
+        end
+
+        v8 = if Weight ~= "Squad" then nil else Mount.Row(u30)
+
+        if v8 then
+            table.insert(v10, v8)
+        end
+
+        if Weight ~= "Squad" then
+            local Attribute = LocalPlayer:GetAttribute("C17ReadyAt")
+            v12 = if LocalPlayer:GetAttribute(GameConfig.C17.Grant) ~= true then
+                "research C-17 Strategic Airdrop"
+            else
+                if not Delivery.Methods.C17[Weight] then
+                    "too heavy"
+                else
+                    if type(Attribute) ~= "number" or not (v11 < Attribute) then
+                        nil
+                    else
+                        ("ready in %ds"):format((math.ceil(Attribute - v11)))
+
+            table.insert(
+                v10,
+                {
+                    "C17",
+                    "C-17 AIRDROP",
+                    v12,
+                    v12 or "parachute drop  -  any drop zone",
+                    Color3.fromRGB(196, 170, 255),
+                }
+            )
+        end
+
+        return v10
+    end
+
+    local function go(a1)
+        -- Line: 129
+        -- upvalues: u30 (ref), say (val), u29 (ref), u48 (val), Mount (val), u65 (upval), LZTargeting (val), u20 (val)
+        -- upvalues: LZRules (upval)
+        local u1 = u30
+
+        if a1[3] then
+            return say(a1[2] .. ": " .. a1[3], false)
+        end
+
+        local u12 = u29 == "Squad"
+
+        if a1[1] == "Bradley" then
+            u48.Visible = false
+            Mount.Send(u1)
+
+            return
+        end
+
+        if a1[1] == "LandingCraft" then
+            if not u12 then
+                (u65:WaitForChild("DeployVehicleRequest")):FireServer(u1, "LandingCraft")
+            else
+                (u65:WaitForChild("RosterRequest")):FireServer("Deploy", u1)
+            end
+
+            u48.Visible = false
+
+            return
+        end
+
+        u48.Visible = false
+
+        if LZTargeting.GetMode() then
+            LZTargeting.Cancel()
+        end
+
+        local Begin = LZTargeting.Begin
+        local v1 = {
+            mode = "Forces",
+            diameter = 32,
+            label = if a1[1] ~= "C17Jump" then if a1[1] ~= "C17" then "LZ" else "DROP" else "DZ",
+            color = a1[5],
+        }
+        local Validate = if a1[1] ~= "C17Jump" then LZRules.Validate else u20.Validate
+        v1.validate = Validate
+
+        Begin(
+            function(a1_2)
+                -- Line: 142
+                -- upvalues: a1 (val), u20 (upval), u1 (val), u12 (val), u65 (upval)
+                -- types: a1_2: vector
+                if a1[1] == "C17Jump" then
+                    u20.Send(u1, a1_2)
+                    return
+                end
+
+                if u12 then
+                    (u65:WaitForChild("RosterRequest")):FireServer("Deploy", u1, a1_2, a1[1])
+                    return
+                end
+
+                ;(u65:WaitForChild("DeployVehicleRequest")):FireServer(u1, if a1[1] ~= "CH47F" then a1[1] else "Chinook", a1_2)
+            end,
+            v1
+        )
+    end
+
+    local u205 = ""
+    local u206 = {}
+
+    local function retext() -- Line: 152; upvalues: u30 (ref), transports (val), u206 (val), u107 (upval)
+        local sub, ti, v1, v2, v3
+
+        if not u30 then
+            return true
+        end
+
+        local v4 = transports()
+        local v5 = nil
+        local v6 = nil
+
+        for i, j in v4, v5, v6 do
+            v2 = u206[j[1]]
+
+            if not v2 then
+                return false
+            end
+
+            v2.t = j
+            ti = v2.ti
+            sub = v2.sub
+            v3 = if not j[3] then j[5] else u107
+            v1 = j[4]
+            ti.TextColor3 = v3
+            sub.Text = v1
+        end
+
+        return true
+    end
+
+    function refresh()
+        -- Line: 163
+        -- upvalues: units (val), u29 (ref), u30 (ref), LocalPlayer (val), u205 (ref), retext (val), u206 (val)
+        -- upvalues: ScrollingFrame (val), Frame (val), u115 (val), u94 (val), a1 (val), refresh (val), Colors (val)
+        -- upvalues: transports (val), u107 (upval), go (val)
+        local AtEnd, Left, Left_2, v1, v2, v3
+        local v4 = units()
+        local v5 = u29
+        local v6 = v5
+            .. "|"
+                .. (tostring(u30)) .. "|" .. tostring(LocalPlayer:GetAttribute("NoCarrier") == true)
+
+        for i, j in v4 do
+            v6 = v6 .. "|" .. j[1] .. j[2]
+        end
+
+        if v6 == u205 and retext() then
+            return
+        end
+
+        u205 = v6
+        table.clear(u206)
+
+        for k, n in ScrollingFrame:GetChildren() do
+            if n:IsA("GuiObject") then
+                n:Destroy()
+            end
+        end
+
+        for m, i5 in Frame:GetChildren() do
+            if i5:IsA("GuiObject") then
+                i5:Destroy()
+            end
+        end
+
+        local v7 = nil
+        local v8 = nil
+
+        for i6, i7 in u115, v7, v8 do
+            v2 = if i6 ~= u29 then Color3.fromRGB(30, 36, 40) else Color3.fromRGB(70, 56, 20)
+            i7.BackgroundColor3 = v2
+        end
+
+        u94.Text = if not (LocalPlayer:GetAttribute("NoCarrier") == true) then
+            ""
+        else
+            "NO CARRIER - BY ROAD FROM THE FARP OR BY AIR"
+        v6 = false
+
+        for i8, i9 in v4 do
+            if i9[1] == u30 then
+                v6 = true
+            end
+        end
+
+        if not v6 then
+            u30 = if not v4[1] then nil else v4[1][1]
+        end
+
+        v7 = nil
+        v8 = nil
+
+        for i10, i11 in v4, v7, v8 do
+            v6 = a1.MakeButton(ScrollingFrame, i11[2], UDim2.new(1, -6, 0, 30), UDim2.new(), if i11[1] ~= u30 then Color3.fromRGB(24, 30, 34) else Color3.fromRGB(70, 56, 20))
+            v2 = "Unit_" .. i11[1]
+            AtEnd = Enum.TextTruncate.AtEnd
+            v1 = #(ScrollingFrame:GetChildren())
+            v6.Name = v2
+            v6.TextSize = 12
+            v6.TextTruncate = AtEnd
+            v6.LayoutOrder = v1
+
+            v6.Activated:Connect(function() -- Line: 180; upvalues: u30 (upval), i11 (val), refresh (upval)
+                u30 = i11[1]
+                refresh()
+            end)
+        end
+
+        if #v4 == 0 then
+            local MakeLabel = a1.MakeLabel
+            local v9 = UDim2.new(1, -6, 0, 30)
+
+            MakeLabel(ScrollingFrame, if u29 ~= "Squad" then "Nothing of this weight in the hangar." else "No squad ready to deploy.", v9, UDim2.new(), 12, false, Colors.Muted)
+        end
+
+        if not u30 then
+            return
+        end
+
+        for i12, i13 in transports() do
+            v4 = a1.MakeButton(Frame, "", UDim2.new(1, 0, 0, 40), UDim2.new(), Color3.fromRGB(18, 26, 32))
+            v4.Name = "Via_" .. i13[1]
+            v4.LayoutOrder = i12
+            v2 = a1.MakeLabel(v4, i13[2], UDim2.new(1, -12, 0, 18), UDim2.fromOffset(8, 3), 13, true, if not i13[3] then i13[5] else u107)
+            v3 = a1.MakeLabel(v4, i13[4], UDim2.new(1, -12, 0, 16), UDim2.fromOffset(8, 21), 11, false, Colors.Muted)
+            Left = Enum.TextXAlignment.Left
+            Left_2 = Enum.TextXAlignment.Left
+            v2.TextXAlignment = Left
+            v3.TextXAlignment = Left_2
+            local u234 = {t = i13, ti = v2, sub = v3}
+            u206[i13[1]] = u234
+
+            v4.Activated:Connect(function() -- Line: 192; upvalues: go (upval), u234 (val)
+                go(u234.t)
+            end)
+        end
+    end
+
+    for k, n in u115 do
+        n.Activated:Connect(function() -- Line: 195; upvalues: u29 (ref), u30 (ref), k (val), refresh (val)
+            u29 = k
+            u30 = nil
+
+            refresh()
+        end)
+    end
+
+    v3.Activated:Connect(function() -- Line: 196; upvalues: u48 (val)
+        u48.Visible = false
+    end)
+
+    task.spawn(function()
+        -- Line: 199
+        -- upvalues: a2 (val), a1 (val), u95 (upval), Colors (val), u48 (val), refresh (val), LocalPlayer (val)
+        -- upvalues: u192 (val)
+        local RecruitDock = a2:WaitForChild("RecruitDock")
+        local u20 = a1.MakeButton(nil, "", UDim2.fromOffset(156, 66), UDim2.new(), Color3.fromRGB(40, 32, 12))
+        u20.Name = "ForcesCall"
+        u20.LayoutOrder = 105
+
+        a1.MakeLabel(u20, "DEPLOY FORCES", UDim2.new(1, -12, 0, 24), UDim2.fromOffset(6, 10), 16, true, u95)
+        a1.MakeLabel(u20, "squads + vehicles", UDim2.new(1, -12, 0, 18), UDim2.fromOffset(6, 38), 12, false, Colors.Muted)
+
+        u20.Parent = RecruitDock
+        u20.Activated:Connect(function() -- Line: 206; upvalues: u48 (upval), refresh (upval)
+            u48.Visible = not u48.Visible
+
+            if u48.Visible then
+                refresh()
+            end
+        end)
+
+        local v1 = nil
+
+        for i, j in {"HubState", "Mission"}, v1 do
+            (LocalPlayer:GetAttributeChangedSignal(j)):Connect(function()
+                -- Line: 207
+                -- upvalues: u20 (val), LocalPlayer (upval), u48 (upval), u192 (upval), Colors (upval)
+                local v1 = false
+
+                if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+                    v1 = LocalPlayer:GetAttribute("Mission") ~= "Replay"
+                end
+
+                u20.Visible = v1
+
+                if not u20.Visible then
+                    u48.Visible = false
+                    local v2 = u192
+                    v1 = u192
+                    local Muted = Colors.Muted
+                    v2.Text = ""
+                    v1.TextColor3 = Muted
+                end
+            end)
+        end
+
+        local v2 = false
+
+        if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+            v2 = LocalPlayer:GetAttribute("Mission") ~= "Replay"
+        end
+
+        u20.Visible = v2
+
+        if not u20.Visible then
+            u48.Visible = false
+            v2 = u192
+            v1 = u192
+            local Muted = Colors.Muted
+            v2.Text = ""
+            v1.TextColor3 = Muted
+        end
+    end)
+
+    local u242 = ReplicatedStorage:WaitForChild("GameState")
+
+    local function guard(a1, a2_2)
+        -- Line: 216
+        -- upvalues: a2 (val), u242 (val), LocalPlayer (val)
+        -- types: a1: string, a2_2: function
+        task.spawn(function()
+            -- Line: 217
+            -- upvalues: a2 (upval), a1 (val), a2_2 (val), u242 (upval), LocalPlayer (upval)
+            local u5 = a2:WaitForChild(a1, 30)
+
+            if not u5 then
+                return
+            end
+
+            local function apply() -- Line: 220; upvalues: a2_2 (upval), u5 (val)
+                if a2_2() and u5.Visible then
+                    u5.Visible = false
+                end
+            end
+
+            ;(u5:GetPropertyChangedSignal("Visible")):Connect(apply)
+            ;(u242:GetAttributeChangedSignal("DefenseMap")):Connect(apply)
+            ;(u242:GetAttributeChangedSignal("DefenseMode")):Connect(apply)
+            ;(LocalPlayer:GetAttributeChangedSignal("NoCarrier")):Connect(apply)
+
+            if a2_2() and u5.Visible then
+                u5.Visible = false
+            end
+        end)
+    end
+
+    local function u244() -- Line: 228; upvalues: u242 (val)
+        local v1 = true
+
+        if u242:GetAttribute("DefenseMap") == nil then
+            v1 = u242:GetAttribute("DefenseMode") == true
+        end
+
+        return v1
+    end
+
+    local spawn_2 = task.spawn
+    local u246 = "DistrictTracker"
+
+    spawn_2(function() -- Line: 217; upvalues: a2 (val), u246 (val), u244 (val), u242 (val), LocalPlayer (val)
+        local u5 = a2:WaitForChild(u246, 30)
+
+        if not u5 then
+            return
+        end
+
+        local function apply() -- Line: 220; upvalues: u244 (upval), u5 (val)
+            if u244() and u5.Visible then
+                u5.Visible = false
+            end
+        end
+
+        ;(u5:GetPropertyChangedSignal("Visible")):Connect(apply)
+        ;(u242:GetAttributeChangedSignal("DefenseMap")):Connect(apply)
+        ;(u242:GetAttributeChangedSignal("DefenseMode")):Connect(apply)
+        ;(LocalPlayer:GetAttributeChangedSignal("NoCarrier")):Connect(apply)
+
+        if u244() and u5.Visible then
+            u5.Visible = false
+        end
+    end)
+
+    for m, i5 in {"ContingentSquads", "Hangar", "HeliPool", "NoCarrier"} do
+        (LocalPlayer:GetAttributeChangedSignal(i5)):Connect(function()
+            -- Line: 231
+            -- upvalues: u48 (val), refresh (val)
+            if u48.Visible then
+                refresh()
+            end
+        end)
+    end
+
+    ;(u65:WaitForChild("RosterEvent")).OnClientEvent:Connect(function(a1, a2, a3)
+        -- Line: 233
+        -- upvalues: u192 (val), Colors (val), u101 (upval)
+        if a1 == "Result" then
+            local v1 = tostring(a3)
+            local v2 = a2 == true
+            local Bad = if v2 then
+                if not v2 then Colors.Muted else u101
+            else
+                Colors.Bad or Color3.fromRGB(230, 90, 80)
+            u192.Text = v1
+            u192.TextColor3 = Bad
+        end
+    end)
+
+    ;(u65:WaitForChild("AirDropStatus")).OnClientEvent:Connect(function(a1, a2, a3)
+        -- Line: 236
+        -- upvalues: u192 (val), Colors (val), u101 (upval)
+        if a3 == "Deploy" and typeof(a2) == "string" then
+            local v1 = a1 == true
+            local Bad = if v1 then
+                if not v1 then Colors.Muted else u101
+            else
+                Colors.Bad or Color3.fromRGB(230, 90, 80)
+            u192.Text = a2
+            u192.TextColor3 = Bad
+        end
+    end)
+
+    local u285 = 0
+    RunService.Heartbeat:Connect(function(a1) -- Line: 240; upvalues: u285 (ref), u48 (val), refresh (val)
+        u285 = u285 + a1
+
+        if not (u285 < 1) and u48.Visible then
+            u285 = 0
+            refresh()
+        end
+    end)
+end
+
+return v1

@@ -1,0 +1,39 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.DevSandboxMenu.ReplayTools
+-- Decompile time: 0.81 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+return {
+    Build = function(a1, a2) -- Line: 13; upvalues: ReplicatedStorage (val); types: a1: function, a2: function
+        local function send(a1) -- Line: 14; upvalues: ReplicatedStorage (upval); types: a1: string
+            local DevReplayRequest = (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("DevReplayRequest")
+
+            if DevReplayRequest then
+                DevReplayRequest:FireServer(a1)
+            end
+        end
+
+        a1("OPENING REPLAY")
+
+        a2(
+            "REPLAY INTRO + TUTORIAL",
+            function() -- Line: 19; upvalues: ReplicatedStorage (upval)
+                local DevReplayRequest = (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("DevReplayRequest")
+
+                if DevReplayRequest then
+                    DevReplayRequest:FireServer("ReplayAll")
+                end
+            end
+        )
+
+        a2(
+            "RESET SEEN CINEMATICS",
+            function() -- Line: 20; upvalues: ReplicatedStorage (upval)
+                local DevReplayRequest = (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("DevReplayRequest")
+
+                if DevReplayRequest then
+                    DevReplayRequest:FireServer("ResetCines")
+                end
+            end
+        )
+    end,
+}

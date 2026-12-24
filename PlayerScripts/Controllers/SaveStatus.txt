@@ -1,0 +1,118 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SaveStatus
+-- Decompile time: 3.01 ms
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u12 = nil
+local u13 = nil
+local u14 = false
+local u15 = 0
+
+local function build() -- Line: 18; upvalues: u12 (ref), u13 (ref), LocalPlayer (val)
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "SaveStatus"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 120
+    ScreenGui.IgnoreGuiInset = true
+    u12 = Instance.new("Frame")
+    local v1 = u12
+    local v2 = u12
+    local v3 = u12
+    local v4 = Vector2.new(0.5, 0)
+    local v5 = UDim2.new(0.5, 0, 0, 12)
+    local v6 = UDim2.fromOffset(440, 34)
+    v1.AnchorPoint = v4
+    v2.Position = v5
+    v3.Size = v6
+    v2 = u12
+    v3 = u12
+    u12.BackgroundColor3 = (Color3.fromRGB(25, 28, 31))
+    v2.BackgroundTransparency = 0.08
+    v3.Visible = false
+    u12.Parent = ScreenGui
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 6)
+    UICorner.Parent = u12
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Name = "Edge"
+    UIStroke.Thickness = 1.5
+    UIStroke.Parent = u12
+    u13 = Instance.new("TextLabel")
+    v3 = u13
+    u13.Size = (UDim2.fromScale(1, 1))
+    v3.BackgroundTransparency = 1
+    v2 = u13
+    v3 = u13
+    v4 = u13
+    local GothamBold = Enum.Font.GothamBold
+    local v7 = Color3.fromRGB(236, 238, 240)
+    v2.Font = GothamBold
+    v3.TextSize = 15
+    v4.TextColor3 = v7
+    u13.Parent = u12
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local function show(a1, a2, a3)
+    -- Line: 38
+    -- upvalues: u13 (ref), u12 (ref), TweenService (val), u15 (ref)
+    -- types: a1: string, a2: userdata, a3: number?
+    u13.Text = a1
+    u12:FindFirstChild("Edge").Color = a2
+    u12.Visible = true
+    u12.Size = UDim2.fromOffset(math.max(320, #a1 * 9 + 40), 34)
+    u12.BackgroundTransparency = 0.6
+
+    TweenService:Create(
+        u12,
+        TweenInfo.new(0.25),
+        {BackgroundTransparency = 0.08}
+    ):Play()
+
+    u15 = if not a3 then (1 / 0) else os.clock() + a3
+
+    if a3 then
+        task.delay(
+            a3,
+            function() -- Line: 47; upvalues: u15 (upval), u12 (upval)
+                local v1 = os.clock()
+
+                if u15 <= v1 then
+                    u12.Visible = false
+                end
+            end
+        )
+    end
+end
+
+local function refresh() -- Line: 51; upvalues: LocalPlayer (val), show (val), u14 (ref)
+    if LocalPlayer:GetAttribute("ServerClosing") then
+        show("SERVER RESTARTING  -  saving your progress...", Color3.fromRGB(232, 160, 44))
+        return
+    end
+
+    local Attribute = LocalPlayer:GetAttribute("SaveStatus")
+
+    if Attribute == "failed" then
+        u14 = true
+        show("PROGRESS NOT SAVED  -  retrying automatically", Color3.fromRGB(220, 92, 80))
+
+        return
+    end
+
+    if Attribute == "ok" and u14 then
+        u14 = false
+        show("PROGRESS SAVED", Color3.fromRGB(116, 190, 134), 3)
+    end
+end
+
+function v1.Init() -- Line: 66; upvalues: build (val), LocalPlayer (val), refresh (val)
+    build()
+    ;(LocalPlayer:GetAttributeChangedSignal("SaveStatus")):Connect(refresh)
+    ;(LocalPlayer:GetAttributeChangedSignal("ServerClosing")):Connect(refresh)
+    refresh()
+end
+
+return v1

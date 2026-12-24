@@ -1,0 +1,134 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.Markers
+-- Decompile time: 3.56 ms
+
+local u0 = {MAT = Enum.Material.SmoothPlastic}
+
+local function flat(a1, a2, a3, a4, a5, a6)
+    -- Line: 11
+    -- upvalues: u0 (val)
+    -- types: a1: userdata, a2: string, a3: vector, a4: userdata, a5: CFrame, a6: number
+    local Part = Instance.new("Part")
+    local MAT = u0.MAT
+    Part.Name = a2
+    Part.Size = a3
+    Part.CFrame = a4
+    Part.Color = a5
+    Part.Transparency = a6
+    Part.Material = MAT
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Parent = a1
+
+    return Part
+end
+
+function u0.Paint(a1) -- Line: 19; upvalues: u0 (val); types: a1: userdata
+    a1.Material = u0.MAT
+    a1.CastShadow = false
+end
+
+function u0.Smoke(a1, a2, a3, a4)
+    -- Line: 23
+    -- upvalues: u0 (val)
+    -- types: a1: userdata, a2: vector, a3: CFrame, a4: number?
+    local v1 = a4 or 1
+    local v2 = CFrame.new(a2 + Vector3.new(0, 0.5, 0))
+    local v3 = Instance.new("Part")
+    local MAT = u0.MAT
+    v3.Name = "SignalSmoke"
+    v3.Size = Vector3.new(1, 1, 1)
+    v3.CFrame = v2
+    v3.Color = a3
+    v3.Transparency = 1
+    v3.Material = MAT
+    v3.Anchored = true
+    v3.CanCollide = false
+    v3.CanQuery = false
+    v3.CanTouch = false
+    v3.CastShadow = false
+    v3.Parent = a1
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Name = "Smoke"
+    ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    local v4 = Color3.new(a3.R * 0.55, a3.G * 0.55, a3.B * 0.55)
+    ParticleEmitter.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, a3),
+        ColorSequenceKeypoint.new(0.5, a3:Lerp(v4, 0.6)),
+        (ColorSequenceKeypoint.new(1, v4)),
+    })
+    ParticleEmitter.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 2.5 * v1),
+        NumberSequenceKeypoint.new(0.35, 7 * v1),
+        (NumberSequenceKeypoint.new(1, 15 * v1)),
+    })
+    ParticleEmitter.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.05),
+        NumberSequenceKeypoint.new(0.45, 0.25),
+        NumberSequenceKeypoint.new(0.8, 0.6),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    ParticleEmitter.Lifetime = NumberRange.new(7, 10)
+    ParticleEmitter.Rate = 16
+    ParticleEmitter.Speed = NumberRange.new(5 * v1, 7 * v1)
+    ParticleEmitter.Acceleration = Vector3.new(1.2 * v1, 0.6 * v1, 0.5 * v1)
+    ParticleEmitter.SpreadAngle = Vector2.new(10, 10)
+    local v5 = NumberRange.new(0, 360)
+    local v6 = NumberRange.new(-20, 20)
+    ParticleEmitter.Rotation = v5
+    ParticleEmitter.RotSpeed = v6
+    ParticleEmitter.LightInfluence = 0.8
+    ParticleEmitter.LightEmission = 0
+    ParticleEmitter.Drag = 0.15
+    ParticleEmitter.Parent = v3
+
+    return v3
+end
+
+function u0.SetSmoke(a1, a2) -- Line: 44; types: a1: userdata?, a2: boolean
+    local Smoke = a1 and a1:FindFirstChild("Smoke")
+
+    if Smoke and Smoke:IsA("ParticleEmitter") then
+        Smoke.Enabled = a2
+    end
+end
+
+function u0.DashRing(a1, a2, a3, a4, a5, a6)
+    -- Line: 49
+    -- upvalues: u0 (val)
+    -- types: a1: userdata, a2: vector, a3: number, a4: CFrame, a5: number?, a6: number?
+    local MAT, v1, v2, v3, v4, v5, v6
+    local v7 = {}
+    local v8 = math.clamp(math.floor(6.283185307179586 * a3 / 7), 12, 72)
+    local v9 = 6.283185307179586 * a3 / v8 * 0.55
+
+    for i = 1, v8 do
+        v1 = (i - 0.5) / v8 * 2 * 3.141592653589793
+        v2 = a2 + Vector3.new(math.cos(v1) * a3, 0.18, (math.sin(v1)) * a3)
+        v3 = Vector3.new(-math.sin(v1), 0, (math.cos(v1)))
+        v5 = Vector3.new(a6 or 1.2, 0.1, v9)
+        v6 = CFrame.lookAt(v2, v2 + v3)
+        v4 = Instance.new("Part")
+        MAT = u0.MAT
+        v4.Name = "RingDash"
+        v4.Size = v5
+        v4.CFrame = v6
+        v4.Color = a4
+        v4.Transparency = a5 or 0.2
+        v4.Material = MAT
+        v4.Anchored = true
+        v4.CanCollide = false
+        v4.CanQuery = false
+        v4.CanTouch = false
+        v4.CastShadow = false
+        v4.Parent = a1
+
+        table.insert(v7, v4)
+    end
+
+    return v7
+end
+
+return u0

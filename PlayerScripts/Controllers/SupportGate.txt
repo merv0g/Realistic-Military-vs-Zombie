@@ -1,0 +1,121 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SupportGate
+-- Decompile time: 2.66 ms
+
+local HttpService = game:GetService("HttpService")
+local u5 = {}
+local u6 = ""
+local u7 = {}
+
+local function equipped(a1) -- Line: 16; upvalues: u6 (ref), u7 (ref), HttpService (val); types: a1: userdata
+    local Attribute = a1:GetAttribute("Contingent")
+
+    if typeof(Attribute) ~= "string" then
+        return {}
+    end
+
+    if Attribute ~= u6 then
+        u6 = Attribute
+        u7 = {}
+        local success, err = pcall(HttpService.JSONDecode, HttpService, Attribute)
+
+        if success and type(err) == "table" then
+            for i, j in err do
+                if type(j) == "table" and type(j.Id) == "string" then
+                    u7[j.Id] = true
+                end
+            end
+        end
+    end
+
+    return u7
+end
+
+function u5.Lost(a1, a2) -- Line: 35; types: a1: userdata, a2: string
+    return a1:GetAttribute("OpLost_" .. a2) == true
+end
+
+function u5.Allows(a1, a2) -- Line: 37; upvalues: u5 (val), equipped (val); types: a1: userdata, a2: string
+    if u5.Lost(a1, a2) then
+        return false
+    end
+
+    if a1:GetAttribute("SupportUnlock_" .. a2) == true then
+        return true
+    end
+
+    local v1 = equipped(a1)
+
+    if a2 == "A10" then
+        return v1.A10C == true
+    end
+
+    if a2 ~= "F15E" and a2 ~= "F16CJ" and a2 ~= "E2D" then
+        if a2 == "MQ9" then
+            return v1.MQ9 == true
+        end
+
+        if a2 ~= "M777" and a2 ~= "HIMARS" and a2 ~= "MARS" and a2 ~= "PALADIN" then
+            local v2
+
+            if a2 == "ArtyFire" then
+                v2 = true
+
+                if v1.M777 ~= true then
+                    v2 = true
+
+                    if v1.HIMARS ~= true then
+                        v2 = true
+
+                        if v1.MARS ~= true then
+                            v2 = v1.PALADIN == true
+                        end
+                    end
+                end
+
+                return v2
+            end
+
+            if a2 == "ArtyMove" then
+                v2 = true
+
+                if v1.HIMARS ~= true then
+                    v2 = true
+
+                    if v1.MARS ~= true then
+                        v2 = v1.PALADIN == true
+                    end
+                end
+
+                return v2
+            end
+
+            if a2 == "AC130U" then
+                return v1.AC130U == true
+            end
+
+            if a2 == "AC130" then
+                return v1.AC130J == true
+            end
+
+            if a2 == "B2Carpet" then
+                return v1.B2 == true
+            end
+
+            if a2 ~= "B1B" and a2 ~= "B52" then
+                if a2 == "Disco" then
+                    return v1.MH60D == true
+                end
+
+                return false
+            end
+
+            return v1[a2] == true
+        end
+
+        return v1[a2] == true
+    end
+
+    return v1[a2] == true
+end
+
+return u5

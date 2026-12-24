@@ -1,0 +1,300 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.CampStart.Cols
+-- Decompile time: 16.73 ms
+
+local v1
+local TweenService = game:GetService("TweenService")
+local Rig = require(script.Parent:WaitForChild("Rig"))
+local fromRGB = Color3.fromRGB
+local new = Vector3.new
+local u15 = {}
+local u20 = TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+u15.BRANCH = {
+    Harlan = {
+        "USMC",
+        "U.S. MARINE CORPS",
+        fromRGB(222, 86, 66),
+        fromRGB(30, 10, 16),
+        fromRGB(134, 40, 30),
+        (fromRGB(244, 150, 66)),
+    },
+    Reyes = {
+        "NAVY",
+        "U.S. NAVY",
+        fromRGB(240, 208, 112),
+        fromRGB(6, 14, 30),
+        fromRGB(12, 34, 66),
+        (fromRGB(20, 56, 100)),
+    },
+    Moreno = {
+        "USAF",
+        "U.S. AIR FORCE",
+        fromRGB(96, 160, 236),
+        fromRGB(6, 12, 26),
+        fromRGB(26, 54, 100),
+        (fromRGB(95, 143, 204)),
+    },
+}
+local u91 = {}
+local v2 = fromRGB(232, 160, 44)
+local v3 = fromRGB(12, 14, 18)
+local v4 = fromRGB(40, 46, 56)
+u91[1] = ""
+u91[2] = ""
+u91[3] = v2
+u91[4] = v3
+u91[5] = v4
+u91[6] = fromRGB(120, 128, 140)
+local u117 = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+
+local function label(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 24
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: number, a6: userdata
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Size = a3
+    TextLabel.Position = a4
+    TextLabel.Text = a2
+    TextLabel.TextSize = a5
+    TextLabel.TextColor3 = a6
+    TextLabel.FontFace = a7
+        or Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold)
+    TextLabel.TextXAlignment = Enum.TextXAlignment.Left
+    TextLabel.TextWrapped = true
+    TextLabel.ZIndex = 4
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+local function figure(a1, a2) -- Line: 34; upvalues: fromRGB (val), Rig (val); types: a1: userdata, a2: string
+    local ViewportFrame = Instance.new("ViewportFrame")
+    local v1 = UDim2.new(1, 0, 1, -64)
+    local v2 = UDim2.fromOffset(0, 26)
+    ViewportFrame.Name = "Figure"
+    ViewportFrame.BackgroundTransparency = 1
+    ViewportFrame.Size = v1
+    ViewportFrame.Position = v2
+    ViewportFrame.ZIndex = 2
+    local v3 = fromRGB(120, 118, 112)
+    local v4 = fromRGB(255, 246, 228)
+    ViewportFrame.Ambient = v3
+    ViewportFrame.LightColor = v4
+    ViewportFrame.LightDirection = Vector3.new(0.550000011920929, -0.550000011920929, 0.6499999761581421)
+    ViewportFrame.Parent = a1
+    local WorldModel = Instance.new("WorldModel")
+    WorldModel.Parent = ViewportFrame
+
+    Rig.Build(WorldModel, a2)
+
+    local Camera = Instance.new("Camera")
+    Camera.FieldOfView = 34
+    Camera.CFrame = CFrame.lookAt(Vector3.new(-1, 4.099999904632568, -8.800000190734863), (Vector3.new(0, 3.5, 0)))
+    Camera.Parent = ViewportFrame
+    ViewportFrame.CurrentCamera = Camera
+
+    return ViewportFrame
+end
+
+function u15.Build(a1, a2, a3, a4, a5, a6)
+    -- Line: 50
+    -- upvalues: TweenService (val), u20 (val), u15 (val), u91 (val), fromRGB (val), label (val), u117 (val)
+    -- upvalues: figure (val)
+    -- types: a1: userdata, a2: userdata, a3: userdata, a4: table, a5: function, a6: function
+    local AtEnd, Border, Center, Frame_2, TextButton, UICorner, UIGradient, UIGradient_2, UIStroke, v1, v2, v3, v4,
+        v5, v6, v7
+    local Frame = Instance.new("Frame")
+    Frame.Name = "Commanders"
+    Frame.BackgroundTransparency = 1
+    Frame.Size = a2
+    Frame.Position = a3
+    Frame.Parent = a1
+    local u335 = {}
+    local u12 = nil
+    local u337 = nil
+
+    local function layout(a1)
+        -- Line: 55
+        -- upvalues: Frame (val), a4 (val), u12 (ref), u337 (ref), u335 (val), TweenService (upval), u20 (upval)
+        -- types: a1: boolean?
+        local Position, Size, frame, frame_2, v1, v2, v3
+        local v4 = Frame.AbsoluteSize.X - (#a4 - 1) * 10
+        local v5 = 0
+        local v6 = nil
+        local v7 = nil
+
+        for i, j in a4, v6, v7 do
+            v5 = v5
+                + (if j == u12 then 1.6 else if u12 ~= nil then 1 else if j ~= u337 then 1 else 1.6)
+        end
+
+        local v8 = 0
+        v7 = nil
+        local v9 = nil
+
+        for k, n in a4, v7, v9 do
+            v3 = u335[n]
+            v1 = math.floor(v4 * (if n == u12 then 1.6 else if u12 ~= nil then 1 else if n ~= u337 then 1 else 1.6) / v5)
+            v2 = {Size = UDim2.new(0, v1, 1, 0), Position = UDim2.fromOffset(v8, 0)}
+
+            if not a1 then
+                TweenService:Create(v3.frame, u20, v2):Play()
+            else
+                frame = v3.frame
+                frame_2 = v3.frame
+                Size = v2.Size
+                Position = v2.Position
+                frame.Size = Size
+                frame_2.Position = Position
+            end
+
+            v8 = v8 + (v1 + 10)
+        end
+    end
+
+    local v8 = nil
+    local v9 = nil
+
+    for i, j in a4, v8, v9 do
+        v1 = a5(j)
+        v2 = u15.BRANCH[j] or u91
+        TextButton = Instance.new("TextButton")
+        v3 = "Cmd_" .. j
+        v7 = fromRGB(255, 255, 255)
+        TextButton.Name = v3
+        TextButton.Text = ""
+        TextButton.AutoButtonColor = false
+        TextButton.ClipsDescendants = true
+        TextButton.BackgroundColor3 = v7
+        TextButton.BorderSizePixel = 0
+        TextButton.Parent = Frame
+        UICorner = Instance.new("UICorner")
+        UICorner.CornerRadius = UDim.new(0, 8)
+        UICorner.Parent = TextButton
+        UIGradient = Instance.new("UIGradient")
+        v5 = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, v2[4]),
+            ColorSequenceKeypoint.new(0.58, v2[5]),
+            (ColorSequenceKeypoint.new(1, v2[6])),
+        })
+        UIGradient.Rotation = 90
+        UIGradient.Color = v5
+        UIGradient.Parent = TextButton
+        UIStroke = Instance.new("UIStroke")
+        Border = Enum.ApplyStrokeMode.Border
+        v5 = fromRGB(255, 255, 255)
+        UIStroke.ApplyStrokeMode = Border
+        UIStroke.Color = v5
+        UIStroke.Thickness = 1
+        UIStroke.Transparency = 0.82
+        UIStroke.Parent = TextButton
+        v4 = label(TextButton, v2[1], UDim2.new(1, 0, 0, 120), UDim2.fromOffset(0, 4), 110, fromRGB(255, 255, 255), u117)
+        v4.TextXAlignment = Enum.TextXAlignment.Center
+        v4.TextTransparency = 0.92
+        v4.TextWrapped = false
+        v4.ZIndex = 1
+
+        figure(TextButton, j)
+
+        Frame_2 = Instance.new("Frame")
+        v6 = fromRGB(15, 17, 20)
+        Frame_2.Name = "Scrim"
+        Frame_2.BackgroundColor3 = v6
+        Frame_2.BorderSizePixel = 0
+        Frame_2.ZIndex = 3
+        v5 = UDim2.new(1, 0, 0, 190)
+        v6 = UDim2.new(0, 0, 1, -190)
+        Frame_2.Size = v5
+        Frame_2.Position = v6
+        Frame_2.Parent = TextButton
+        UIGradient_2 = Instance.new("UIGradient")
+        v7 = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 1),
+            NumberSequenceKeypoint.new(0.4, 0.08),
+            (NumberSequenceKeypoint.new(1, 0.08)),
+        })
+        UIGradient_2.Rotation = 90
+        UIGradient_2.Transparency = v7
+        UIGradient_2.Parent = Frame_2
+        v5 = label(TextButton, "", UDim2.fromOffset(170, 20), UDim2.fromOffset(12, 12), 11, v2[3])
+        v7 = fromRGB(15, 17, 20)
+        Center = Enum.TextXAlignment.Center
+        v5.BackgroundTransparency = 0.15
+        v5.BackgroundColor3 = v7
+        v5.TextXAlignment = Center
+        v4 = Instance.new("UICorner")
+        v4.CornerRadius = UDim.new(0, 4)
+        v4.Parent = v5
+        v4 = label(TextButton, v2[2], UDim2.new(1, -24, 0, 14), UDim2.fromOffset(12, 16), 11, fromRGB(210, 214, 218))
+        v4.TextXAlignment = Enum.TextXAlignment.Right
+        v4 = label(TextButton, v1.Name, UDim2.new(1, -28, 0, 30), UDim2.new(0, 14, 1, -112), 28, fromRGB(236, 238, 240), u117)
+        AtEnd = Enum.TextTruncate.AtEnd
+        v4.TextWrapped = false
+        v4.TextTruncate = AtEnd
+
+        label(TextButton, v1.Title, UDim2.new(1, -28, 0, 14), UDim2.new(0, 14, 1, -80), 12, v2[3])
+        label(TextButton, v1.Plus, UDim2.new(1, -28, 0, 16), UDim2.new(0, 14, 1, -58), 13, fromRGB(236, 238, 240))
+        label(TextButton, v1.Minus, UDim2.new(1, -28, 0, 16), UDim2.new(0, 14, 1, -38), 12, v2[3])
+
+        TextButton.MouseEnter:Connect(function() -- Line: 102; upvalues: u12 (ref), j (val), layout (val)
+            u12 = j
+            layout()
+        end)
+
+        TextButton.MouseLeave:Connect(function() -- Line: 103; upvalues: u12 (ref), j (val), layout (val)
+            if u12 == j then
+                u12 = nil
+                layout()
+            end
+        end)
+
+        TextButton.Activated:Connect(function() -- Line: 104; upvalues: a6 (val), j (val)
+            a6(j)
+        end)
+
+        v6 = {frame = TextButton, stroke = UIStroke, tag = v5, color = v2[3]}
+        u335[j] = v6
+    end
+
+    ;(Frame:GetPropertyChangedSignal("AbsoluteSize")):Connect(function() -- Line: 107; upvalues: layout (val)
+        layout(true)
+    end)
+
+    local v10 = {
+        cols = u335,
+        holder = Frame,
+        Paint = function(a1, a2)
+            -- Line: 109
+            -- upvalues: u337 (ref), u335 (val), fromRGB (upval), layout (val)
+            -- types: a1: string, a2: function
+            local color, color_2, stroke, stroke_2, stroke_3, tag, tag_2, v1, v2, v3, v4
+            u337 = a1
+            local v5 = nil
+            local v6 = nil
+
+            for i, j in u335, v5, v6 do
+                v2 = i == a1
+                stroke = j.stroke
+                stroke_2 = j.stroke
+                stroke_3 = j.stroke
+                color = if not v2 then fromRGB(255, 255, 255) else j.color
+                stroke.Color = color
+                stroke_2.Thickness = if not v2 then 1 else 2
+                stroke_3.Transparency = if not v2 then 0.82 else 0
+                v3, v4 = v7(i)
+                tag = j.tag
+                tag_2 = j.tag
+                v1 = (if not v2 then "" else "SELECTED · ") .. v3
+                color_2 = if not v2 then v4 else j.color
+                tag.Text = v1
+                tag_2.TextColor3 = color_2
+            end
+
+            layout()
+        end,
+    }
+    layout(true)
+
+    return v10
+end
+
+return u15

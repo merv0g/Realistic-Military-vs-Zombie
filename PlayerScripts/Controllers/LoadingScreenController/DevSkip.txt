@@ -1,0 +1,142 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.LoadingScreenController.DevSkip
+-- Decompile time: 3.13 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local v1 = {}
+local u16 = Color3.fromRGB(79, 122, 58)
+local u22 = Color3.fromRGB(96, 143, 72)
+local u28 = Color3.new(1, 1, 1)
+local u33 = Color3.fromRGB(232, 190, 70)
+
+function v1.Build(a1, a2, a3)
+    -- Line: 16
+    -- upvalues: ReplicatedStorage (val), Players (val), u16 (val), u28 (val), u33 (val), u22 (val)
+    -- types: a1: userdata, a2: function, a3: function
+    if not require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("IsDev")) then
+        return
+    end
+
+    local LocalPlayer = Players.LocalPlayer
+    local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+    local u21 = false
+
+    local function waitFor(a1, a2) -- Line: 21; types: a1: function, a2: number
+        local v1 = 0
+
+        while not a1() do
+            if not (v1 < a2) then
+                break
+            end
+
+            v1 = v1 + task.wait(0.1)
+        end
+
+        return a1()
+    end
+
+    local function make(a1_2, a2, a3_2)
+        -- Line: 26
+        -- upvalues: u16 (upval), u28 (upval), u33 (upval), u22 (upval), u21 (ref), a3 (val), a1 (val)
+        -- types: a1_2: number, a2: string, a3_2: function
+        local TextButton = Instance.new("TextButton")
+        TextButton.Name = "DevSkip" .. a1_2
+        local v1 = Vector2.new(1, 1)
+        local v2 = UDim2.new(1, -24, 1, -24 - a1_2 * 40)
+        local v3 = UDim2.fromOffset(230, 32)
+        TextButton.AnchorPoint = v1
+        TextButton.Position = v2
+        TextButton.Size = v3
+        TextButton.BackgroundColor3 = u16
+        TextButton.BorderSizePixel = 0
+        TextButton.AutoButtonColor = false
+        v1 = u28
+        local GothamBlack = Enum.Font.GothamBlack
+        TextButton.Text = a2
+        TextButton.TextColor3 = v1
+        TextButton.Font = GothamBlack
+        TextButton.TextSize = 13
+        local UICorner = Instance.new("UICorner")
+        UICorner.CornerRadius = UDim.new(0, 6)
+        UICorner.Parent = TextButton
+        local UIStroke = Instance.new("UIStroke")
+        v2 = u33
+        local Border = Enum.ApplyStrokeMode.Border
+        UIStroke.Color = v2
+        UIStroke.Thickness = 1
+        UIStroke.ApplyStrokeMode = Border
+        UIStroke.Parent = TextButton
+
+        TextButton.MouseEnter:Connect(function() -- Line: 34; upvalues: TextButton (val), u22 (upval)
+            TextButton.BackgroundColor3 = u22
+        end)
+
+        TextButton.MouseLeave:Connect(function() -- Line: 35; upvalues: TextButton (val), u16 (upval)
+            TextButton.BackgroundColor3 = u16
+        end)
+
+        TextButton.Activated:Connect(function()
+            -- Line: 36
+            -- upvalues: u21 (upval), a3 (upval), TextButton (val), a2 (val), a3_2 (val)
+            if not u21 and a3() then
+                u21 = true
+                TextButton.Text = a2 .. "  ..."
+
+                task.spawn(a3_2)
+            end
+        end)
+
+        TextButton.Parent = a1
+    end
+
+    make(
+        0,
+        "DEV  -  SKIP INTRO",
+        function() -- Line: 44; upvalues: waitFor (val), LocalPlayer (val), Remotes (val), a2 (val)
+            waitFor(
+                function() -- Line: 45; upvalues: LocalPlayer (upval)
+                    local v1 = false
+
+                    if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+                        v1 = LocalPlayer:GetAttribute("Mission") == "Replay"
+                    end
+
+                    return v1
+                end,
+                20
+            )
+
+            Remotes:WaitForChild("IntroRequest"):FireServer("Skip")
+            a2(true)
+        end
+    )
+
+    make(
+        1,
+        "DEV  -  SKIP TO INTRO END",
+        function() -- Line: 50; upvalues: a2 (val), waitFor (val), LocalPlayer (val), Remotes (val)
+            a2(true)
+
+            local v1 = waitFor(
+                function() -- Line: 52; upvalues: LocalPlayer (upval)
+                    local Attribute = LocalPlayer:GetAttribute("TutorialStage")
+                    local v1 = false
+
+                    if Attribute ~= nil then
+                        v1 = Attribute ~= "Landing"
+                    end
+
+                    return v1
+                end,
+                90
+            )
+            local DevSandboxRequest = Remotes:WaitForChild("DevSandboxRequest")
+
+            if v1 then
+                DevSandboxRequest:FireServer("Stage", "Evacuate")
+            end
+        end
+    )
+end
+
+return v1

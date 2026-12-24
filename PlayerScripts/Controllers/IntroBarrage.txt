@@ -1,0 +1,476 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroBarrage
+-- Decompile time: 12.38 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+game:GetService("CollectionService")
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local IntroBarrageSpec = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("IntroBarrageSpec"))
+local TutorialGate = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("TutorialGate"))
+local Craft = require(script:WaitForChild("Craft"))
+local Voices = require(script:WaitForChild("Voices"))
+local Ordnance = require(script:WaitForChild("Ordnance"))
+local BeachFX = require(script:WaitForChild("BeachFX"))
+local Reaction = require(script:WaitForChild("Reaction"))
+local BeachHorde = require(script:WaitForChild("BeachHorde"))
+local LocalPlayer = Players.LocalPlayer
+local v1 = {}
+local u84 = nil
+local u85 = {}
+
+local function stop() -- Line: 44; upvalues: u84 (ref), u85 (val), Reaction (val)
+    local v1 = u84
+    u84 = nil
+
+    for i, j in u85 do
+        j:Disconnect()
+    end
+
+    table.clear(u85)
+
+    if not v1 then
+        return
+    end
+
+    Reaction.Restore(v1.craft)
+
+    for k, n in {v1.a, v1.h} do
+        if n then
+            n:Destroy()
+        end
+    end
+
+    local v2 = {v1.bombs, v1.rockets, v1.tracers}
+    local v3 = nil
+    local v4 = nil
+
+    for m, i5 in v2, v3, v4 do
+        for i6, i7 in i5 do
+            if typeof(i7) == "Instance" then
+                i7:Destroy()
+            end
+        end
+    end
+end
+
+local function stepJet(a1, a2)
+    -- Line: 57
+    -- upvalues: IntroBarrageSpec (val), Ordnance (val)
+    -- types: a1: table, a2: number
+    local v1, v2
+    local a = a1.a
+
+    if not a then
+        return
+    end
+
+    local v3 = IntroBarrageSpec.JetPose(a2)
+    a:PivotTo(v3)
+    Ordnance.Step(a1.bombs, a2)
+
+    _, _, v2 = v3:ToEulerAnglesYXZ()
+    local vapor = a1.vapor
+    local v4 = nil
+    local v5 = nil
+    local v6, v7 = a1, a2
+
+    for i, j in vapor, v4, v5 do
+        v1 = 0.75 < (math.abs(v2))
+        j.Enabled = v1
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+    local engine = v6.engine
+
+    if CurrentCamera and engine then
+        v2 = (IntroBarrageSpec.JetPose(v7 + 0.03).Position
+            - IntroBarrageSpec.JetPose(v7 - 0.03).Position)
+            / 0.06
+        local v8 = CurrentCamera.CFrame.Position - v3.Position
+        engine.PlaybackSpeed = math.clamp(1265 / (1100 - (if not (1 < v8.Magnitude) then 0 else v2:Dot(v8.Unit))), 0.8, 1.7)
+    end
+end
+
+local function findCraft() -- Line: 74; upvalues: LocalPlayer (val)
+    local LandingCraft = workspace:FindFirstChild("LandingCraft")
+
+    for i, j in if not LandingCraft then {} else LandingCraft:GetChildren() do
+        if j:IsA("Model")
+            and (j:GetAttribute("OwnerUserId")) == LocalPlayer.UserId
+            and j:GetAttribute("CallIn") ~= true then
+            return j
+        end
+    end
+
+    return nil
+end
+
+local function stepMarines(a1, a2)
+    -- Line: 82
+    -- upvalues: findCraft (val), Reaction (val)
+    -- types: a1: table, a2: number
+    if not (a2 < 2.8) then
+        if a1.posed then
+            a1.posed = false
+            Reaction.Restore(a1.craft)
+        end
+
+        return
+    end
+
+    local craft = a1.craft or findCraft()
+    a1.craft = craft
+
+    Reaction.Step(a1.craft, a2)
+
+    a1.posed = true
+end
+
+local function fly(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 93
+    -- upvalues: Craft (val)
+    -- types: a1: table, a2: table, a3: table, a4: number, a5: function, a6: function, a7: function?
+    local v1, v2, v3
+    local v4 = nil
+    local v5 = nil
+    local v6, v7, v8, v9, v10, v11 = a2, a4, a5, a6, a3, a7
+
+    for i, j in a1, v4, v5 do
+        v1 = j.t - j.fly
+        v2 = v6[i]
+
+        if not (v1 <= v7) then
+            if v2 and j.t <= v7 then
+                Craft.Retire(v2)
+
+                v6[i] = false
+            end
+        elseif v7 < j.t then
+            if not v2 then
+                v2 = v8()
+                v3 = v9(i)
+                v6[i] = v2
+                v10[i] = v3
+
+                if v11 then
+                    v11(i, v10[i])
+                end
+            end
+
+            v3 = v10[i]:Lerp(j.pos, (v7 - v1) / j.fly)
+
+            if 0.05 < (j.pos - v3).Magnitude then
+                v2.CFrame = CFrame.lookAt(v3, j.pos)
+            end
+        elseif v2 and j.t <= v7 then
+            Craft.Retire(v2)
+
+            v6[i] = false
+        end
+    end
+end
+
+local function stepHeli(a1, a2)
+    -- Line: 111
+    -- upvalues: IntroBarrageSpec (val), Craft (val), fly (val)
+    -- types: a1: table, a2: number
+    local h = a1.h
+
+    if not h then
+        return
+    end
+
+    h:PivotTo((IntroBarrageSpec.HeliPose(a2)))
+    Craft.Spin(h, a2)
+
+    fly(
+        IntroBarrageSpec.ROCKETS,
+        a1.rockets,
+        a1.rFrom,
+        a2,
+        Craft.Rocket,
+        function(a1) -- Line: 116; upvalues: IntroBarrageSpec (upval), a2 (val)
+            local v1 = IntroBarrageSpec.HeliPose(a2)
+            local new = CFrame.new
+
+            return (v1 * new(if a1 % 2 ~= 0 then -3.2 else 3.2, -1.6, -5)).Position
+        end,
+        function(a1, a2) -- Line: 118; upvalues: Craft (upval)
+            if a1 % 2 == 1 then
+                Craft.OneShot(a2, "MortarLaunch", 0.7)
+            end
+        end
+    )
+
+    fly(
+        IntroBarrageSpec.GUN,
+        a1.tracers,
+        a1.tFrom,
+        a2,
+        Craft.Tracer,
+        function() -- Line: 121; upvalues: IntroBarrageSpec (upval), a2 (val)
+            return ((IntroBarrageSpec.HeliPose(a2)) * CFrame.new(0, -2.6, -7)).Position
+        end,
+        function(a1_2, a2) -- Line: 123; upvalues: IntroBarrageSpec (upval), a1 (val), Craft (upval)
+            if IntroBarrageSpec.GUN[a1_2].first then
+                if a1.gunSound then
+                    a1.gunSound:Stop()
+                end
+
+                a1.gunSound = Craft.OneShot(a2, "HeavyMG", 1.4)
+                local v1 = #IntroBarrageSpec.GUN
+
+                for i = a1_2, v1 do
+                    if IntroBarrageSpec.GUN[i].last then
+                        a1.gunStop = IntroBarrageSpec.GUN[i].t + 0.1
+                        return
+                    end
+                end
+            end
+        end
+    )
+
+    local gunSound = a1.gunSound
+
+    if gunSound and a1.gunStop < a2 then
+        gunSound:Stop()
+
+        a1.gunSound = nil
+    end
+end
+
+local function stepVoices(a1, a2) -- Line: 135; upvalues: Voices (val); types: a1: table, a2: number
+    for i, j in a1.packs do
+        if j.alertAt and j.alertAt <= a2 and not a1.roared[j.key] then
+            a1.roared[j.key] = true
+            Voices.Roar(j)
+        end
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+
+    if CurrentCamera then
+        Voices.Tick(a1.packs, a2, CurrentCamera.CFrame.Position)
+    end
+end
+
+local function begin(a1)
+    -- Line: 143
+    -- upvalues: stop (val), IntroBarrageSpec (val), Craft (val), Ordnance (val), u84 (ref), BeachHorde (val)
+    -- upvalues: Voices (val), LocalPlayer (val), ReplicatedStorage (val), u85 (val), BeachFX (val), RunService (val)
+    -- upvalues: TutorialGate (val), stepJet (val), stepHeli (val), stepVoices (val), findCraft (val), Reaction (val)
+    -- types: a1: number
+    stop()
+
+    local v1 = workspace:GetServerTimeNow() - a1
+
+    if IntroBarrageSpec.LIFETIME - 1 < v1 then
+        return
+    end
+
+    local u11 = {gunStop = 0, posed = false, t0 = a1}
+    u11.bombs = {}
+    u11.from = {}
+    u11.rockets = {}
+    u11.rFrom = {}
+    u11.vapor = {}
+    u11.tracers = {}
+    u11.tFrom = {}
+    u11.packs = IntroBarrageSpec.Packs()
+    u11.roared = {}
+    local success, err = pcall(function()
+        -- Line: 148
+        -- upvalues: Craft (upval), IntroBarrageSpec (upval), u11 (val), Ordnance (upval)
+        local v1 = Craft.Jet(false)
+        v1:PivotTo((IntroBarrageSpec.JetPose(0)))
+        Craft.Burn(v1, true)
+
+        u11.engine = Craft.Loop(v1, "JetEngine", 2.4, 1.15)
+        u11.bombs = Ordnance.Mount(v1)
+        u11.vapor = Craft.Vapor(v1)
+        u11.a = v1
+        v1 = Craft.Heli()
+
+        v1:PivotTo((IntroBarrageSpec.HeliPose(0)))
+        Craft.Loop(v1, "HeliRotor", 2.5, 1)
+
+        u11.h = v1
+    end)
+
+    if not success then
+        warn("[IntroBarrage] " .. tostring(err))
+    end
+
+    u84 = u11
+    BeachHorde.Start(a1)
+    require(script:WaitForChild("Convoy")).Start(a1)
+    require(script:WaitForChild("Spectacle")).Start(a1)
+    require(script:WaitForChild("Flyover")).Start(a1)
+    Voices.Reset()
+    LocalPlayer:SetAttribute("IntroBarrageShown", a1)
+
+    table.insert(
+        u85,
+        (((ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("ExplosionFX")).OnClientEvent:Connect(function(a1, a2, a3)
+            -- Line: 170
+            -- upvalues: u84 (upval), Voices (upval), BeachFX (upval)
+            -- types: a1: vector, a2: number?, a3: string?
+            local v1 = u84
+
+            if v1 and typeof(a1) == "Vector3" then
+                Voices.Blast(v1.packs, a1, (workspace:GetServerTimeNow()) - v1.t0)
+
+                if a3 == "JDAM" then
+                    BeachFX.Impact(a1, a2 or 40)
+                end
+            end
+        end))
+    )
+
+    table.insert(
+        u85,
+        (RunService.RenderStepped:Connect(function()
+            -- Line: 176
+            -- upvalues: u84 (upval), IntroBarrageSpec (upval), TutorialGate (upval), LocalPlayer (upval), stop (upval)
+            -- upvalues: stepJet (upval), stepHeli (upval), stepVoices (upval), findCraft (upval), Reaction (upval)
+            local u0 = u84
+
+            if not u0 then
+                return
+            end
+
+            local u6 = (workspace:GetServerTimeNow()) - u0.t0
+
+            if not (IntroBarrageSpec.LIFETIME < u6) and TutorialGate.Active(LocalPlayer) then
+                local success, err = pcall(function()
+                    -- Line: 181
+                    -- upvalues: stepJet (upval), u0 (val), u6 (val), stepHeli (upval), stepVoices (upval)
+                    -- upvalues: findCraft (upval), Reaction (upval)
+                    stepJet(u0, u6)
+                    stepHeli(u0, u6)
+                    stepVoices(u0, u6)
+
+                    local v1 = u0
+                    local v2 = u6
+
+                    if not (v2 < 2.8) then
+                        if v1.posed then
+                            v1.posed = false
+                            Reaction.Restore(v1.craft)
+                        end
+
+                        return
+                    end
+
+                    local craft = v1.craft or findCraft()
+                    v1.craft = craft
+
+                    Reaction.Step(v1.craft, v2)
+
+                    v1.posed = true
+                end)
+
+                if not success then
+                    warn("[IntroBarrage] " .. tostring(err))
+                    stop()
+                end
+
+                return
+            end
+
+            return stop()
+        end))
+    )
+end
+
+function v1.Jet() -- Line: 186; upvalues: u84 (ref)
+    if u84 then
+        return u84.a
+    end
+
+    return nil
+end
+
+function v1.Heli() -- Line: 187; upvalues: u84 (ref)
+    if u84 then
+        return u84.h
+    end
+
+    return nil
+end
+
+function v1.Skip(a1)
+    -- Line: 192
+    -- upvalues: stop (val), BeachHorde (val), LocalPlayer (val), TutorialGate (val)
+    -- types: a1: boolean?
+    stop()
+    BeachHorde.Stop()
+
+    pcall(function() -- Line: 195
+        require(script:WaitForChild("Flyover")).Stop()
+    end)
+
+    if a1 then
+        pcall(function() -- Line: 196
+            require(script:WaitForChild("Spectacle")).Start(workspace:GetServerTimeNow() - 41)
+        end)
+    end
+
+    local u51 = nil
+    local LandingCraft = workspace:FindFirstChild("LandingCraft")
+
+    for i, j in if not LandingCraft then {} else LandingCraft:GetChildren() do
+        if (j:GetAttribute("OwnerUserId")) == LocalPlayer.UserId and j:GetAttribute("CallIn") ~= true then
+            u51 = j
+        end
+    end
+
+    if not u51 then
+        return
+    end
+
+    local Attribute = u51:GetAttribute("CraftStart")
+    task.spawn(function()
+        -- Line: 204
+        -- upvalues: u51 (ref), Attribute (val), TutorialGate (upval), LocalPlayer (upval)
+        local v1 = os.clock()
+
+        while u51.Parent do
+            if (u51:GetAttribute("CraftStart")) ~= Attribute or not (os.clock() - v1 < 3) then
+                break
+            end
+
+            task.wait(0.1)
+        end
+
+        if u51.Parent
+            and (u51:GetAttribute("CraftStart")) ~= Attribute
+            and TutorialGate.Active(LocalPlayer) then
+            pcall(function() -- Line: 208
+                require(script:WaitForChild("Convoy")).Start(0)
+            end)
+        end
+    end)
+end
+
+function v1.Init() -- Line: 213; upvalues: LocalPlayer (val), IntroBarrageSpec (val), begin (val)
+    (LocalPlayer:GetAttributeChangedSignal(IntroBarrageSpec.ATTR)):Connect(function()
+        -- Line: 214
+        -- upvalues: LocalPlayer (upval), IntroBarrageSpec (upval), begin (upval)
+        local Attribute = LocalPlayer:GetAttribute(IntroBarrageSpec.ATTR)
+
+        if typeof(Attribute) == "number" then
+            begin(Attribute)
+        end
+    end)
+
+    local Attribute = LocalPlayer:GetAttribute(IntroBarrageSpec.ATTR)
+
+    if typeof(Attribute) == "number" then
+        begin(Attribute)
+    end
+end
+
+return v1

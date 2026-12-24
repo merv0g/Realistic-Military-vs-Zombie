@@ -1,0 +1,163 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.VehicleUI
+-- Decompile time: 5.24 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local DismountVehicleRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("DismountVehicleRequest")
+local u31 = require(script.Parent:WaitForChild("SoundController"))
+local HumveeDrive = require(script.Parent:WaitForChild("HumveeDrive"))
+local v1 = {}
+local u41 = nil
+local u42 = nil
+local u43 = nil
+local u44 = nil
+local u45 = nil
+
+local function humvees() -- Line: 24; upvalues: HumveeDrive (val), u41 (ref)
+    local v1 = {}
+    local v2 = HumveeDrive.GetDriven()
+
+    if v2 and v2.Parent then
+        table.insert(v1, v2)
+    end
+
+    for i, j in u41.GetSelected() do
+        if 0 < (j:GetAttribute("Seats") or 0) and not table.find(v1, j) then
+            table.insert(v1, j)
+        end
+    end
+
+    return v1
+end
+
+local function unloadAll() -- Line: 38; upvalues: humvees (val), DismountVehicleRequest (val), u31 (val)
+    local v1 = humvees()
+    local v2 = false
+
+    for i, j in v1 do
+        if 0 < (j:GetAttribute("Passengers") or 0) then
+            DismountVehicleRequest:FireServer(j)
+
+            v2 = true
+        end
+    end
+
+    if v2 then
+        u31.PlayUI("RadioConfirm")
+        return
+    end
+
+    if #v1 > 0 then
+        u31.PlayUI("Click")
+    end
+end
+
+local function refresh() -- Line: 54; upvalues: humvees (val), u42 (ref), u43 (ref), u44 (ref), u45 (ref)
+    local v1 = humvees()
+    u42.Visible = #v1 > 0
+
+    if #v1 == 0 then
+        return
+    end
+
+    local v2 = 0
+    local v3 = 0
+    local v4 = v1
+
+    for i, j in v4 do
+        v2 = v2 + (j:GetAttribute("Passengers") or 0)
+        v3 = v3 + (j:GetAttribute("Seats") or 3)
+    end
+
+    if v1[1]:GetAttribute("ConfigKey") == "Stryker" then
+        v4 = "M1126 STRYKER  |  CREW: DRIVER + COMMANDER (REMOTE .50 CAL)"
+    elseif v1[1]:GetAttribute("ConfigKey") == "JLTV" then
+        v4 = "M1278 JLTV  |  CREW: DRIVER + CROWS REMOTE .50 CAL"
+    elseif v1[1]:GetAttribute("ConfigKey") == "Dragoon" then
+        v4 = "M1296 DRAGOON  |  CREW: DRIVER + COMMANDER (REMOTE 30 MM MCT-30)"
+    elseif v1[1]:GetAttribute("ConfigKey") == "Bradley" then
+        v4 = "M2A3 BRADLEY  |  CREW: DRIVER + GUNNER + COMMANDER (25 MM)"
+    else
+        local Attribute_2, v5, v6
+
+        if v1[1]:GetAttribute("ConfigKey") == "SupplyTruck" then
+            v5 = math.floor(((v1[1]:GetAttribute("SupplyStock")) or 0) + 0.5)
+            v6 = v1[1]:GetAttribute("SupplyMax") or 0
+            Attribute_2 = v1[1]:GetAttribute("SupplyRadius")
+            v4 = ("%s SUPPLY TRUCK  |  AMMO %d/%d  |  PARK IT: RE-ARMS %d STUDS"):format(if v1[1]:GetAttribute("Variant") ~= "HEMTT" then "M1083" else "M977 HEMTT", v5, v6, Attribute_2 or 0)
+        elseif v1[1]:GetAttribute("ConfigKey") ~= "HEMTT" then
+            v4 = "M1151 HUMVEE  |  CREW: DRIVER + M2 .50 CAL GUNNER"
+        else
+            v5 = math.floor(((v1[1]:GetAttribute("SupplyStock")) or 0) + 0.5)
+            v6 = v1[1]:GetAttribute("SupplyMax") or 0
+            Attribute_2 = v1[1]:GetAttribute("SupplyRadius")
+            v4 = ("%s SUPPLY TRUCK  |  AMMO %d/%d  |  PARK IT: RE-ARMS %d STUDS"):format(if v1[1]:GetAttribute("Variant") ~= "HEMTT" then "M1083" else "M977 HEMTT", v5, v6, Attribute_2 or 0)
+        end
+    end
+
+    u43.Text = ("%s%s\nTROOPS ABOARD %d/%d  -  select infantry + [RMB] the vehicle to board"):format(if not (#v1 > 1) then "" else #v1 .. "x ", v4, v2, v3)
+    u44.AutoButtonColor = v2 > 0
+    u44.BackgroundTransparency = if not (v2 > 0) then 0.65 else 0.2
+    u44.TextTransparency = if not (v2 > 0) then 0.5 else 0
+    v4 = 0
+
+    for k, n in v1 do
+        if n:GetAttribute("Winchester") == true then
+            v4 = v4 + 1
+        end
+    end
+
+    u45.Visible = v4 > 0
+    u45.Text = (if not (#v1 > 1) then "" else ("%d OF %d  "):format(v4, #v1))
+        .. "NO AMMO  -  CALL RESUPPLY [B]"
+end
+
+function v1.Init(a1, a2, a3)
+    -- Line: 79
+    -- upvalues: u41 (ref), u42 (ref), u43 (ref), u44 (ref), unloadAll (val), u45 (ref), UserInputService (val)
+    -- upvalues: RunService (val), refresh (val)
+    u41 = a3
+    u42 = a1.MakePanel(a1.Gui, "VehiclePanel", UDim2.fromOffset(560, 58), UDim2.new(1, -12, 1, -205), Vector2.new(1, 1))
+    u42.Visible = false
+    u43 = a1.MakeLabel(u42, "", UDim2.new(1, -190, 1, 0), UDim2.fromOffset(12, 0), 12, true)
+    u43.TextXAlignment = Enum.TextXAlignment.Left
+    u44 = a1.MakeButton(u42, "[U] UNLOAD TROOPS", UDim2.fromOffset(166, 40), UDim2.new(1, -176, 0, 9), Color3.fromRGB(40, 58, 34))
+
+    u44:SetAttribute("UISound", "None")
+
+    local v1 = unloadAll
+    u44.Activated:Connect(v1)
+
+    u45 = a1.MakeLabel(u42, "", UDim2.fromOffset(320, 16), UDim2.new(1, -4, 0, -4), 12, true, a1.Colors.Bad)
+    local v2 = u45
+    v1 = u45
+    u45.AnchorPoint = (Vector2.new(1, 1))
+    v2.Visible = false
+    v1.TextStrokeTransparency = 0.4
+    u45.TextXAlignment = Enum.TextXAlignment.Right
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 91
+        -- upvalues: UserInputService (upval), unloadAll (upval)
+        if not a2
+            and require(game:GetService("ReplicatedStorage").Modules.Keybinds).Is(a1, "Unload")
+            and not UserInputService:GetFocusedTextBox() then
+            unloadAll()
+        end
+    end)
+
+    local u107 = 0
+    RunService.Heartbeat:Connect(function(a1) -- Line: 97; upvalues: u107 (ref), refresh (upval)
+        u107 = u107 + a1
+
+        if u107 >= 0.25 then
+            u107 = 0
+            refresh()
+        end
+    end)
+
+    require(script.Parent:WaitForChild("HumveeFX")).Init()
+end
+
+return v1

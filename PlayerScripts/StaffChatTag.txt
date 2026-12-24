@@ -1,0 +1,34 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.StaffChatTag
+-- Decompile time: 1.17 ms
+
+local TextChatService = game:GetService("TextChatService")
+local StaffConfig = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("StaffConfig"))
+local GeneralRank = require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("GeneralRank"))
+
+if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+    function TextChatService.OnIncomingMessage(a1)
+        -- Line: 9
+        -- upvalues: StaffConfig (val), GeneralRank (val)
+        -- types: a1: userdata
+        local TextSource = a1.TextSource
+        local v1 = TextSource and StaffConfig.Of(TextSource.UserId)
+        local v2 = TextSource and GeneralRank.Place(TextSource.UserId)
+
+        if not v1 and not v2 then
+            return nil
+        end
+
+        local v3 = Instance.new("TextChatMessageProperties")
+        local v4 = if not v2 then
+            ""
+        else
+            ("<font color=\"#%s\">%s</font> "):format(GeneralRank.Styles[v2].Color:ToHex(), (GeneralRank.Tag(v2)))
+        local v5 = if not v1 then
+            v4 .. a1.PrefixText
+        else
+            ("<font color=\"#%s\">[%s]</font> %s"):format(v1.Color:ToHex(), v1.Tag, v4 .. a1.PrefixText)
+        v3.PrefixText = v5
+
+        return v3
+    end
+end

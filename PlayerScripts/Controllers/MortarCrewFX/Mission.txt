@@ -1,0 +1,351 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MortarCrewFX.Mission
+-- Decompile time: 10.17 ms
+
+local Splash
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+game:GetService("TweenService")
+
+local GameConfig = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig"))
+
+if not GameConfig.Units.MortarTeam then
+    Splash = 22
+else
+    Splash = GameConfig.Units.MortarTeam.Splash
+
+    if not Splash then
+        Splash = 22
+    end
+end
+
+local u51 = Color3.fromRGB(255, 190, 70)
+local u57 = Color3.fromRGB(120, 230, 120)
+local u62 = Color3.fromRGB(170, 176, 170)
+local u68 = Color3.fromRGB(240, 240, 232)
+local u74 = Color3.fromRGB(235, 85, 70)
+local u79 = Color3.fromRGB(110, 190, 110)
+local u85 = Color3.fromRGB(210, 225, 255)
+local v1 = {}
+
+local function label(a1, a2, a3, a4, a5)
+    -- Line: 25
+    -- upvalues: u68 (val)
+    -- types: a1: userdata, a2: number, a3: number, a4: number, a5: boolean
+    local TextLabel = Instance.new("TextLabel")
+    local v1 = UDim2.new(1, -10, 0, a3)
+    local v2 = UDim2.fromOffset(5, a2)
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Size = v1
+    TextLabel.Position = v2
+    TextLabel.Font = if not a5 then Enum.Font.Gotham else Enum.Font.GothamBold
+    local Left = Enum.TextXAlignment.Left
+    TextLabel.TextSize = a4
+    TextLabel.TextColor3 = u68
+    TextLabel.TextXAlignment = Left
+    TextLabel.TextStrokeTransparency = 0.6
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+function v1.Tag(a1) -- Line: 35; upvalues: u51 (val), label (val)
+    local BillboardGui = Instance.new("BillboardGui")
+    local root = a1.root
+    local v1 = UDim2.fromOffset(186, 42)
+    BillboardGui.Name = "MortarStatus"
+    BillboardGui.Adornee = root
+    BillboardGui.Size = v1
+    BillboardGui.StudsOffsetWorldSpace = Vector3.new(0, 6, 0)
+    BillboardGui.AlwaysOnTop = true
+    BillboardGui.MaxDistance = 900
+    BillboardGui.LightInfluence = 0
+    BillboardGui.Enabled = false
+    local Frame = Instance.new("Frame")
+    local v2 = UDim2.fromScale(1, 1)
+    v1 = Color3.fromRGB(14, 18, 14)
+    Frame.Size = v2
+    Frame.BackgroundColor3 = v1
+    Frame.BackgroundTransparency = 0.3
+    Frame.Parent = BillboardGui
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 4)
+    UICorner.Parent = Frame
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Thickness = 1
+    UIStroke.Transparency = 0.3
+    UIStroke.Parent = Frame
+    local Frame_2 = Instance.new("Frame")
+    local v3 = UDim2.new(0, 0, 1, -3)
+    local v4 = UDim2.new(0, 0, 0, 3)
+    Frame_2.BorderSizePixel = 0
+    Frame_2.BackgroundColor3 = u51
+    Frame_2.Position = v3
+    Frame_2.Size = v4
+    Frame_2.Parent = Frame
+    BillboardGui.Parent = a1.folder
+    a1.tag = {
+        bb = BillboardGui,
+        stroke = UIStroke,
+        bar = Frame_2,
+        top = label(Frame, 3, 18, 13, true),
+        sub = label(Frame, 21, 16, 11, false),
+    }
+    a1.markers = {}
+    a1.lastAct = -1000000
+end
+
+local function marker(a1, a2, a3, a4) -- Line: 57; types: a1: userdata, a2: number, a3: number, a4: vector
+    local Part = Instance.new("Part")
+    local Cylinder = Enum.PartType.Cylinder
+    local v1 = Vector3.new(0.08, a2, a2)
+    Part.Name = "MortarImpactMark"
+    Part.Shape = Cylinder
+    Part.Size = v1
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    Part.Color = a1
+    Part.Material = SmoothPlastic
+    Part.Transparency = a3
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.CFrame = (CFrame.new(a4)) * CFrame.Angles(0, 0, 1.5707963267948966)
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    Part.Parent = ClientFX
+
+    return Part
+end
+
+function v1.Shot(a1, a2, a3, a4, a5)
+    -- Line: 67
+    -- upvalues: u85 (val), u51 (val), marker (val), Splash (val), label (val), GamePause (val)
+    -- types: a2: string, a3: vector, a4: number, a5: number
+    local v1
+
+    if not a1.tag then
+        return
+    end
+
+    local v2 = a3 + Vector3.new(0, 0.20000000298023224, 0)
+    local v3 = Splash * 2
+    local v4 = marker(if a2 ~= "MortarIllum" then u51 else u85, v3, 0.82, v2)
+    local v5 = marker(v1, Splash * 2, 0.6, v2 + Vector3.new(0, 0.05000000074505806, 0))
+    local BillboardGui = Instance.new("BillboardGui")
+    local v6 = UDim2.fromOffset(110, 24)
+    BillboardGui.Adornee = v4
+    BillboardGui.Size = v6
+    BillboardGui.StudsOffsetWorldSpace = Vector3.new(0, 4, 0)
+    BillboardGui.AlwaysOnTop = true
+    BillboardGui.MaxDistance = 1200
+    BillboardGui.LightInfluence = 0
+    v6 = label(BillboardGui, 0, 24, 14, true)
+    v3 = UDim2.fromScale(0, 0)
+    local v7 = UDim2.fromScale(1, 1)
+    local Center = Enum.TextXAlignment.Center
+    v6.Position = v3
+    v6.Size = v7
+    v6.TextXAlignment = Center
+    v6.TextColor3 = v1
+    BillboardGui.Parent = v4
+
+    table.insert(
+        a1.markers,
+        {
+            outer = v4,
+            inner = v5,
+            bb = BillboardGui,
+            l = v6,
+            at = v2,
+            t0 = a4,
+            land = a4 + a5,
+            illum = a2 == "MortarIllum",
+        }
+    )
+
+    v3 = GamePause.Now()
+    v7 = GamePause.Now()
+    a1.lastAct = v3
+    a1.shotAt = v7
+end
+
+local function fade(a1) -- Line: 83; upvalues: GamePause (val)
+    local Tween, v1
+
+    for i, j in {a1.outer, a1.inner} do
+        Tween = GamePause.Tween
+        v1 = TweenInfo.new(0.8)
+
+        Tween(
+            j,
+            v1,
+            {Transparency = 1}
+        ):Play()
+    end
+
+    GamePause.Delay(
+        1.3,
+        function() -- Line: 87; upvalues: a1 (val)
+            a1.outer:Destroy()
+            a1.inner:Destroy()
+        end
+    )
+end
+
+local function stepMarkers(a1, a2)
+    -- Line: 90
+    -- upvalues: GamePause (val), fade (val), Splash (val)
+    -- types: a2: number
+    local v1, v2, v3, v4
+    local v5 = nil
+    local v6, v7 = a1, a2
+
+    for i = #a1.markers, 1, -1 do
+        v1 = v6.markers[i]
+        v2 = v1.land - v7
+
+        if not (v2 <= 0) then
+            if not v1.done then
+                v3 = math.clamp((v7 - v1.t0) / math.max(v1.land - v1.t0, 0.1), 0, 1)
+                v4 = Splash * 2 * (1 - v3 * 0.75)
+                v1.inner.Size = Vector3.new(0.08, v4, v4)
+                v1.l.Text = string.format(if not v1.illum then "SPLASH %.1f" else "ILLUM %.1f", v2)
+                v5 = if not v5 then v2 else math.min(v5, v2)
+            end
+        elseif not v1.done then
+            v1.done = true
+            v1.l.Text = if not v1.illum then "SPLASH" else "FLARE"
+
+            GamePause.Delay(1.2, fade, v1)
+        elseif not v1.done then
+            v3 = math.clamp((v7 - v1.t0) / math.max(v1.land - v1.t0, 0.1), 0, 1)
+            v4 = Splash * 2 * (1 - v3 * 0.75)
+            v1.inner.Size = Vector3.new(0.08, v4, v4)
+            v1.l.Text = string.format(if not v1.illum then "SPLASH %.1f" else "ILLUM %.1f", v2)
+            v5 = if not v5 then v2 else math.min(v5, v2)
+        end
+
+        if v1.done and not v1.outer.Parent then
+            table.remove(v6.markers, i)
+        end
+    end
+
+    return v5
+end
+
+function v1.Step(a1)
+    -- Line: 111
+    -- upvalues: GamePause (val), stepMarkers (val), u79 (val), u74 (val), u62 (val), u51 (val), u68 (val), u57 (val)
+    -- upvalues: ReplicatedStorage (val)
+    local tag = a1.tag
+
+    if not tag then
+        return
+    end
+
+    local unit = a1.unit
+    local v1 = GamePause.ServerNow()
+    local v2 = stepMarkers(a1, v1)
+
+    local function a(a1) -- Line: 117; upvalues: unit (val); types: a1: string
+        return unit:GetAttribute(a1)
+    end
+
+    local v3 = unit:GetAttribute("MortarState") or "Ready"
+    local Attribute = unit:GetAttribute("MortarHang")
+
+    if Attribute or v3 == "Emplacing" then
+        a1.lastAct = GamePause.Now()
+    end
+
+    local v4 = unit:FindFirstChild("SelectionHighlight") ~= nil
+    local bb = tag.bb
+    local v5 = v4
+
+    if not v5 then
+        v5 = true
+
+        if v2 == nil then
+            v5 = GamePause.Now() - a1.lastAct < 6
+        end
+    end
+
+    bb.Enabled = v5
+
+    if not tag.bb.Enabled then
+        return
+    end
+
+    local v6 = "READY - NO TARGET"
+    v5 = u79
+    local v7 = 0
+
+    if unit:GetAttribute("Winchester") == true then
+        v6 = "OUT OF ROUNDS"
+        v5 = u74
+    elseif v3 == "Packed" then
+        v6 = if not a1.moving then "HALTED" else "ON THE MOVE - PACKED"
+        v5 = u62
+    elseif v3 == "Emplacing" then
+        local v8 = unit:GetAttribute("MortarStateAt") or v1
+        local v9 = math.max(unit:GetAttribute("MortarStateDur") or 3, 0.1)
+        v7 = math.clamp((v1 - v8) / v9, 0, 1)
+        v6 = string.format("SETTING UP  %.1fs", (math.max(0, v8 + v9 - v1)))
+        v5 = u51
+    elseif Attribute then
+        v6 = if unit:GetAttribute("MortarRound") ~= "ILLUM" then "ROUND HANGING" else "ILLUM HANGING"
+        v5 = u51
+    elseif not a1.shotAt then
+        if v2 then
+            v6 = string.format("SPLASH IN %.1fs", v2)
+            v5 = u68
+        elseif unit:GetAttribute("Reloading") == true then
+            v6 = "RELOADING"
+            v5 = u51
+        elseif unit:GetAttribute("MortarTgt") then
+            v6 = string.format("FIRE MISSION  RD %d", unit:GetAttribute("MortarShots") or 0)
+            v5 = u57
+        end
+    elseif GamePause.Now() - a1.shotAt < 1.3 then
+        v6 = "SHOT, OUT"
+        v5 = u68
+    elseif v2 then
+        v6 = string.format("SPLASH IN %.1fs", v2)
+        v5 = u68
+    elseif unit:GetAttribute("Reloading") == true then
+        v6 = "RELOADING"
+        v5 = u51
+    elseif unit:GetAttribute("MortarTgt") then
+        v6 = string.format("FIRE MISSION  RD %d", unit:GetAttribute("MortarShots") or 0)
+        v5 = u57
+    end
+
+    local top = tag.top
+    local top_2 = tag.top
+    local stroke = tag.stroke
+    top.Text = v6
+    top_2.TextColor3 = v5
+    stroke.Color = v5
+    tag.bar.Size = UDim2.new(v7, 0, 0, if not (v7 > 0) then 0 else 3)
+    local format_2 = string.format
+    local v10 = unit:GetAttribute("MagSize") or 0
+    v7 = format_2("HE %d/%d  +%d", unit:GetAttribute("Mag") or 0, v10, unit:GetAttribute("Reserve") or 0)
+    v5 = ReplicatedStorage:FindFirstChild("GameState")
+    v6 = unit:GetAttribute("MortarIllum")
+
+    if v6 then
+        if v6 < 2 or v5 and v5:GetAttribute("Weather") == "Night" then
+            v7 = v7 .. string.format("   ILLUM %d", v6)
+        end
+    end
+
+    tag.sub.Text = v7
+end
+
+function v1.Own(a1) -- Line: 154; upvalues: Players (val); types: a1: userdata
+    return (a1:GetAttribute("OwnerUserId")) == Players.LocalPlayer.UserId
+end
+
+return v1

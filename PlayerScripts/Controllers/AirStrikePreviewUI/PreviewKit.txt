@@ -1,0 +1,81 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.AirStrikePreviewUI.PreviewKit
+-- Decompile time: 2.24 ms
+
+local v1
+local u4 = CFrame.new(0, -10000, 0)
+
+return {
+    Part = function(a1, a2, a3, a4) -- Line: 9; upvalues: u4 (val); types: a1: string, a3: number, a4: userdata
+        local Part = Instance.new("Part")
+        Part.Name = a1
+        Part.Shape = a2 or Enum.PartType.Block
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.Material = Enum.Material.SmoothPlastic
+        Part.Transparency = a3
+        Part.CFrame = u4
+        Part.Parent = a4
+
+        return Part
+    end,
+    HeadingName = function(a1) -- Line: 21; types: a1: vector
+        local v1 = {
+            {Vector3.new(1, 0, 0), "EAST"},
+            {Vector3.new(-0, -0, -1), "NORTH"},
+            {Vector3.new(-1, -0, -0), "WEST"},
+            {Vector3.new(0, 0, 1), "SOUTH"},
+        }
+        local v2 = -2
+        local v3 = ""
+
+        for i, j in v1 do
+            if v2 < j[1]:Dot(a1) then
+                v2 = j[1]:Dot(a1)
+                v3 = j[2]
+            end
+        end
+
+        if v2 > 0.95 then
+            return v3
+        end
+
+        return v3 .. "-ISH"
+    end,
+    BuildHint = function(a1, a2, a3, a4) -- Line: 30; types: a1: userdata, a3: function, a4: function
+        local v1 = a2.MakePanel(a1, "StrikePreviewHint", UDim2.fromOffset(900, 40), UDim2.new(0.5, 0, 1, -140), Vector2.new(0.5, 1))
+        v1.Visible = false
+        local v2 = a2.MakeLabel(v1, "", UDim2.new(1, -230, 1, 0), UDim2.fromOffset(10, 0), 13, true, a2.Colors.Text)
+        v2.TextXAlignment = Enum.TextXAlignment.Left
+        local v3 = {
+            {
+                "ROTATE",
+                function() -- Line: 35; upvalues: a3 (val)
+                    a3(1)
+                end,
+            },
+            {
+                "-",
+                function() -- Line: 35; upvalues: a4 (val)
+                    a4(-1)
+                end,
+            },
+            {
+                "+",
+                function() -- Line: 35; upvalues: a4 (val)
+                    a4(1)
+                end,
+            },
+        }
+        local v4 = nil
+        local v5 = nil
+
+        for i, j in v3, v4, v5 do
+            (v6.MakeButton(v1, j[1], UDim2.fromOffset(if i ~= 1 then 44 else 80, 30), (UDim2.new(1, if i ~= 1 then -132 + (i - 2) * 52 else -216, 0, 5)))).Activated:Connect(j[2])
+        end
+
+        return v1, v2
+    end,
+}

@@ -1,0 +1,451 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HMGCrewFX
+-- Decompile time: 12.50 ms
+
+local attach, v1
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local Modules = ReplicatedStorage:WaitForChild("Modules")
+local u25 = require(Modules:WaitForChild("GamePause"))
+local HMG = require((Modules:WaitForChild("GameConfig")):WaitForChild("CombatConfig")).HMG
+local u44 = require(script:WaitForChild("Gun"))
+local M134Gun = require(script:WaitForChild("M134Gun"))
+local Cone = require((script.Parent:WaitForChild("HMGPlace")):WaitForChild("Cone"))
+local u67 = math.rad(HMG.Arc) / 2
+local Range = HMG.Unit.Range
+local u70 = {Loader = true, Spotter = true}
+local u75 = Color3.fromRGB(240, 180, 60)
+local u76 = {Emplacing = "SETTING UP", PackingUp = "PACKING UP", Packed = "ON THE MOVE"}
+local v2 = {}
+local u78 = {}
+local u79 = nil
+local u80 = {}
+local u81 = 0
+local u82 = 0
+
+local function hideTemplate(a1, a2) -- Line: 36; upvalues: u70 (val); types: a1: userdata, a2: userdata
+    local Parent = a2
+
+    while Parent.Parent do
+        if Parent.Parent == a1 then
+            break
+        end
+
+        Parent = Parent.Parent
+    end
+
+    if not u70[Parent.Name] then
+        return
+    end
+
+    if a2:IsA("BasePart") then
+        a2.Transparency = 1
+        a2.CastShadow = false
+
+        return
+    end
+
+    if a2:IsA("Decal") or a2:IsA("Texture") then
+        a2.Transparency = 1
+    end
+end
+
+local function label(a1, a2, a3, a4, a5)
+    -- Line: 47
+    -- types: a1: userdata, a2: number, a3: number, a4: number, a5: boolean
+    local TextLabel = Instance.new("TextLabel")
+    local v1 = UDim2.new(1, 0, 0, a3)
+    local v2 = UDim2.fromOffset(0, a2)
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Size = v1
+    TextLabel.Position = v2
+    TextLabel.Font = if not a5 then Enum.Font.Gotham else Enum.Font.GothamBold
+    local v3 = Color3.new(1, 1, 1)
+    TextLabel.TextSize = a4
+    TextLabel.TextColor3 = v3
+    TextLabel.TextStrokeTransparency = 0.4
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+local function card(a1) -- Line: 56; upvalues: label (val), u75 (val)
+    local BillboardGui = Instance.new("BillboardGui")
+    local v1 = UDim2.fromOffset(170, 46)
+    BillboardGui.Name = "HMGStatus"
+    BillboardGui.AlwaysOnTop = true
+    BillboardGui.Size = v1
+    BillboardGui.StudsOffset = Vector3.new(0, 5.199999809265137, 0)
+    BillboardGui.MaxDistance = 900
+    BillboardGui.LightInfluence = 0
+    BillboardGui.Enabled = false
+    BillboardGui.Adornee = a1.root
+    a1.state = label(BillboardGui, 0, 16, 13, true)
+    a1.ammo = label(BillboardGui, 16, 14, 11, false)
+    local Frame = Instance.new("Frame")
+    local v2 = UDim2.new(1, -40, 0, 5)
+    v1 = UDim2.fromOffset(20, 34)
+    local v3 = Color3.fromRGB(20, 22, 20)
+    Frame.Size = v2
+    Frame.Position = v1
+    Frame.BackgroundColor3 = v3
+    Frame.BorderSizePixel = 0
+    Frame.Parent = BillboardGui
+    v2 = Frame:Clone()
+    v1 = UDim2.fromScale(0, 1)
+    v3 = UDim2.new()
+    v2.Size = v1
+    v2.Position = v3
+    v2.BackgroundColor3 = u75
+    v2.Parent = Frame
+    a1.bar = Frame
+    a1.fill = v2
+    a1.card = BillboardGui
+    BillboardGui.Parent = a1.folder
+end
+
+local function drop(a1) -- Line: 73; upvalues: u78 (val); types: a1: userdata
+    local v1 = u78[a1]
+
+    if not v1 then
+        return
+    end
+
+    u78[a1] = nil
+
+    if v1.cone then
+        v1.cone:Destroy()
+    end
+
+    if v1.folder.Parent then
+        v1.folder:Destroy()
+    end
+end
+
+function attach(a1)
+    -- Line: 81
+    -- upvalues: u78 (val), M134Gun (val), u44 (val), hideTemplate (val), Players (val), card (val), attach (val)
+    -- types: a1: userdata
+    if a1:IsA("Model") and not u78[a1] and a1:GetAttribute("ConfigKey") == "HMGTeam" then
+        task.spawn(function()
+            -- Line: 83
+            -- upvalues: a1 (val), u78 (upval), M134Gun (upval), u44 (upval), hideTemplate (upval), Players (upval)
+            -- upvalues: card (upval), attach (upval)
+            local HumanoidRootPart = a1:WaitForChild("HumanoidRootPart", 10)
+            local Humanoid = a1:WaitForChild("Humanoid", 10)
+
+            if HumanoidRootPart and Humanoid and not u78[a1] and a1.Parent then
+                local Folder = Instance.new("Folder")
+                Folder.Name = "HMGCrewFX"
+                local u32 = (if a1:GetAttribute("Gun") ~= "M134" then u44 else M134Gun).Team(Folder)
+                u32.unit = a1
+                u32.root = HumanoidRootPart
+                u32.hum = Humanoid
+                u32.folder = Folder
+                u32.u = 0
+                Folder.Parent = a1
+
+                for i, j in a1:GetDescendants() do
+                    hideTemplate(a1, j)
+                end
+
+                a1.DescendantAdded:Connect(function(a1_2)
+                    -- Line: 93
+                    -- upvalues: Folder (val), hideTemplate (upval), a1 (upval)
+                    if not a1_2:IsDescendantOf(Folder) then
+                        hideTemplate(a1, a1_2)
+                    end
+                end)
+
+                u32.own = (a1:GetAttribute("OwnerUserId")) == Players.LocalPlayer.UserId
+
+                if u32.own then
+                    card(u32)
+                end
+
+                u78[a1] = u32
+
+                if not u32.Mod then
+                    (a1:GetAttributeChangedSignal("Gun")):Once(function()
+                        -- Line: 99
+                        -- upvalues: u78 (upval), a1 (upval), u32 (val), attach (upval)
+                        local v1 = u78[a1]
+
+                        if v1 == u32 then
+                            v1 = a1
+                            local v2 = u78[v1]
+
+                            if v2 then
+                                u78[v1] = nil
+
+                                if v2.cone then
+                                    v2.cone:Destroy()
+                                end
+
+                                if v2.folder.Parent then
+                                    v2.folder:Destroy()
+                                end
+                            end
+
+                            attach(a1)
+                        end
+                    end)
+                end
+            end
+        end)
+    end
+end
+
+local function progress(a1, a2, a3, a4) -- Line: 103; types: a2: userdata, a3: number, a4: number
+    local Attribute = a2:GetAttribute("HMGState")
+    local v1 = math.max(a2:GetAttribute("HMGStateDur") or 1, 0.1)
+    local v2 = math.clamp((a4 - (a2:GetAttribute("HMGStateAt") or a4)) / v1, 0, 1)
+
+    if Attribute == "Emplacing" then
+        if v2 < a1.u then
+            return (math.max(v2, a1.u - a3 / 0.6))
+        end
+
+        return v2
+    end
+
+    if Attribute == "Ready" then
+        return (math.min(1, a1.u + a3 * 2))
+    end
+
+    if Attribute == "PackingUp" then
+        return (math.min(a1.u, 1 - v2))
+    end
+
+    return (math.max(0, a1.u - a3 / 0.6))
+end
+
+local function status(a1, a2, a3)
+    -- Line: 117
+    -- upvalues: u80 (val), u76 (val), u75 (val)
+    -- types: a2: userdata, a3: number
+    local v1 = a2:GetAttribute("HMGState") or "Packed"
+    local v2 = a2:GetAttribute("Mag") or 0
+    local v3 = a2:GetAttribute("MagSize") or 0
+    local v4 = a2:GetAttribute("Reserve") or 0
+    local v5 = a2:GetAttribute("Reloading") == true
+    local v6 = false
+
+    if v3 > 0 then
+        v6 = v2 + v4 <= 0
+    end
+
+    local v7 = true
+
+    if v1 ~= "Emplacing" then
+        v7 = v1 == "PackingUp"
+    end
+
+    local card = a1.card
+    local v8 = false
+
+    if 0 < a1.hum.Health then
+        v8 = v7 or v5 or v6 or u80[a2] == true
+    end
+
+    card.Enabled = v8
+
+    if not a1.card.Enabled then
+        return
+    end
+
+    local v9 = u76[v1] or (if a2:GetAttribute("HMGFiring") ~= true then "READY - NO TARGET" else "FIRING")
+
+    if v6 then
+        v9 = "OUT OF AMMO"
+    elseif v5 and v1 == "Ready" then
+        v9 = "BELT CHANGE"
+    end
+
+    if v7 then
+        local v10 = a2:GetAttribute("HMGStateDur") or 1
+        v1 = math.max(0, (a2:GetAttribute("HMGStateAt") or a3) + v10 - a3)
+        v9 = v9 .. (" %.1fs"):format(v1)
+        a1.fill.Size = UDim2.fromScale(math.clamp(1 - v1 / math.max(v10, 0.1), 0, 1), 1)
+    end
+
+    a1.bar.Visible = v7
+    a1.state.Text = v9
+    a1.state.TextColor3 = if not v6 then
+        if v7 then u75 else if not v5 then Color3.new(1, 1, 1) else u75
+    else
+        Color3.fromRGB(255, 90, 80)
+    a1.ammo.Text = if not (v3 > 0) then "" else ("BELT %d/%d   +%d"):format(v2, v3, v4)
+end
+
+local function arc(a1, a2)
+    -- Line: 138
+    -- upvalues: u80 (val), Cone (val), u75 (val), u67 (val), Range (val)
+    -- types: a2: userdata
+    local Attribute = a2:GetAttribute("HMGState")
+    local Attribute_2 = a2:GetAttribute("HMGYaw")
+    local own = a1.own
+
+    if own then
+        own = false
+
+        if u80[a2] == true then
+            if Attribute == "Ready" then
+                own = false
+
+                if typeof(Attribute_2) == "number" then
+                    own = 0 < a1.hum.Health
+                end
+            else
+                own = false
+
+                if Attribute == "Emplacing" then
+                    own = false
+
+                    if typeof(Attribute_2) == "number" then
+                        own = 0 < a1.hum.Health
+                    end
+                end
+            end
+        end
+    end
+
+    if not own then
+        if a1.cone then
+            a1.cone:Show(false)
+        end
+
+        return
+    end
+
+    local cone = a1.cone or Cone.new(u75, 0.86)
+    a1.cone = cone
+    local Position = a1.root.Position
+
+    a1.cone:Set(Vector3.new(Position.X, Position.Y - a1.root.Size.Y / 2 - a1.hum.HipHeight, Position.Z), Attribute_2, u67, a1.range or Range)
+    a1.cone:Show(true)
+end
+
+local function step(a1)
+    -- Line: 153
+    -- upvalues: u81 (ref), u25 (val), u82 (ref), u79 (ref), u80 (val), u78 (val), status (val), arc (val)
+    -- upvalues: progress (val), u44 (val)
+    -- types: a1: number
+    local CFrame_2, Frame, Magnitude, Mod, u, v1, v2, v3, v4, v5, v6, v7
+    u81 = u81 + 1
+    local CurrentCamera = workspace.CurrentCamera
+    local Position = if not CurrentCamera then
+        Vector3.new(0, 0, 0)
+    else
+        CurrentCamera.CFrame.Position
+    local v8 = u25.ServerNow()
+
+    if 0.2 < os.clock() - u82 and u79 then
+        u82 = os.clock()
+        table.clear(u80)
+
+        for i, j in u79.GetSelected() do
+            u80[j] = true
+        end
+    end
+
+    local v9 = nil
+    local v10 = nil
+
+    for k, n in u78, v9, v10 do
+        if not k.Parent then
+            v7 = u78[k]
+
+            if v7 then
+                u78[k] = nil
+
+                if v7.cone then
+                    v7.cone:Destroy()
+                end
+
+                if v7.folder.Parent then
+                    v7.folder:Destroy()
+                end
+            end
+        elseif n.root.Parent then
+            if n.own and v6 then
+                status(n, k, v8)
+                arc(n, k)
+            end
+
+            if not (n.hum.Health <= 0) then
+                CFrame_2 = n.root.CFrame
+                Magnitude = (CFrame_2.Position - Position).Magnitude
+
+                if not (Magnitude > 700) or u81 % 6 == 0 then
+                    v1 = if not (Magnitude > 700) then v11 else v11 * 6
+                    n.u = progress(n, k, v1, v8)
+                    _, v2 = CFrame_2:ToEulerAnglesYXZ()
+                    v3 = (CFrame.new(CFrame_2.Position.X, CFrame_2.Position.Y - n.root.Size.Y / 2 - n.hum.HipHeight, CFrame_2.Position.Z))
+                        * CFrame.Angles(0, v2, 0)
+                    Mod = n.Mod or u44
+                    Frame = Mod.Frame
+                    u = n.u
+                    v4 = {
+                        trav = k:GetAttribute("HMGTraverse") or 0,
+                        fire = k:GetAttribute("HMGFiring") == true,
+                        belt = k:GetAttribute("Reloading") == true,
+                    }
+                    v5 = Magnitude < 320
+
+                    Frame(n, v3, u, v4, v1, v5)
+                end
+            end
+        else
+            v7 = u78[k]
+
+            if v7 then
+                u78[k] = nil
+
+                if v7.cone then
+                    v7.cone:Destroy()
+                end
+
+                if v7.folder.Parent then
+                    v7.folder:Destroy()
+                end
+            end
+        end
+    end
+end
+
+function v2.Init(a1) -- Line: 188; upvalues: u79 (ref), attach (val), u78 (val), RunService (val), step (val)
+    u79 = a1
+    local Units = workspace:WaitForChild("Units")
+
+    for i, j in Units:GetChildren() do
+        attach(j)
+    end
+
+    Units.ChildAdded:Connect(attach)
+
+    Units.ChildRemoved:Connect(function(a1) -- Line: 193; upvalues: u78 (upval)
+        local v1 = u78[a1]
+
+        if not v1 then
+            return
+        end
+
+        u78[a1] = nil
+
+        if v1.cone then
+            v1.cone:Destroy()
+        end
+
+        if v1.folder.Parent then
+            v1.folder:Destroy()
+        end
+    end)
+
+    RunService.RenderStepped:Connect(step)
+end
+
+v2.Step = step
+v2.Attach = attach
+
+return v2

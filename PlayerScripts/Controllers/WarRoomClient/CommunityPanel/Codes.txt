@@ -1,0 +1,151 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CommunityPanel.Codes
+-- Decompile time: 4.13 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local C = UI.C
+local Codes = (require((((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("CommunityConfig")))).Codes
+
+return {
+    Build = function(a1, a2)
+        -- Line: 15
+        -- upvalues: Players (val), UI (val), C (val), ReplicatedStorage (val), Codes (val)
+        -- types: a1: userdata
+        local LocalPlayer = Players.LocalPlayer
+        local u21 = UI.Frame(a1, "Card_Codes", UDim2.new(1, -12, 0, 128), UDim2.fromOffset(6, 0), C.Panel, 0.1)
+
+        UI.Corner(u21, 8)
+
+        local v1 = UI.Label(u21, "REDEEM CODE", UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 8), 17, C.Amber, nil, Enum.Font.GothamBlack)
+        v1.TextScaled = true
+
+        UI.Label(u21, "Got a code from an update or our community? Enter it here.", UDim2.new(1, -20, 0, 16), UDim2.fromOffset(10, 32), 12, C.Muted)
+
+        local TextBox = Instance.new("TextBox")
+        local v2 = UDim2.new(1, -150, 0, 34)
+        local v3 = UDim2.fromOffset(10, 56)
+        TextBox.Name = "CodeBox"
+        TextBox.Size = v2
+        TextBox.Position = v3
+        TextBox.BackgroundColor3 = C.Card
+        TextBox.BackgroundTransparency = 0.1
+        TextBox.BorderSizePixel = 0
+        local GothamBold = Enum.Font.GothamBold
+        local Text = C.Text
+        TextBox.Font = GothamBold
+        TextBox.TextSize = 16
+        TextBox.TextColor3 = Text
+        local Muted = C.Muted
+        TextBox.PlaceholderText = "ENTER CODE"
+        TextBox.PlaceholderColor3 = Muted
+        TextBox.Text = ""
+        local Left = Enum.TextXAlignment.Left
+        TextBox.ClearTextOnFocus = false
+        TextBox.TextXAlignment = Left
+        TextBox.Parent = u21
+
+        UI.Corner(TextBox, 4)
+
+        local UIPadding = Instance.new("UIPadding")
+        UIPadding.PaddingLeft = UDim.new(0, 10)
+        UIPadding.Parent = TextBox
+        local v4 = UI.Button(u21, "REDEEM", UDim2.fromOffset(120, 34), UDim2.new(1, -130, 0, 56), C.BtnHot, 15)
+        v4.Name = "Redeem"
+        local u142 = UI.Label(u21, "", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 100), 12, C.Muted)
+        u142.Name = "Status"
+
+        local function send() -- Line: 36; upvalues: TextBox (val), ReplicatedStorage (upval), u142 (val), C (upval)
+            local v1 = (TextBox.Text:gsub("^%s+", "")):gsub("%s+$", "")
+
+            if v1 == "" then
+                return
+            end
+
+            local PromoRequest = (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("PromoRequest")
+
+            if not PromoRequest then
+                local Bad = C.Bad
+                u142.Text = "Not available right now"
+                u142.TextColor3 = Bad
+
+                return
+            end
+
+            local Muted = C.Muted
+            u142.Text = "Checking..."
+            u142.TextColor3 = Muted
+
+            PromoRequest:FireServer("Redeem", (v1:sub(1, 40)))
+        end
+
+        v4.Activated:Connect(send)
+
+        TextBox.FocusLost:Connect(function(a1) -- Line: 46; upvalues: send (val); types: a1: boolean
+            if a1 then
+                send()
+            end
+        end)
+
+        local u169 = if LocalPlayer.UserId ~= Codes.Owner then
+            nil
+        else
+            require(script:WaitForChild("CodesAdmin")).Build(a1)
+        task.spawn(function()
+            -- Line: 48
+            -- upvalues: ReplicatedStorage (upval), u142 (val), C (upval), TextBox (val), a2 (val), u169 (val)
+            local PromoResult = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("PromoResult", 30)
+
+            if not PromoResult then
+                return
+            end
+
+            PromoResult.OnClientEvent:Connect(function(a1, a2_2, a3, a4)
+                -- Line: 51
+                -- upvalues: u142 (upval), C (upval), TextBox (upval), a2 (upval), u169 (upval)
+                if typeof(a3) ~= "string" then
+                    return
+                end
+
+                if a1 ~= "Redeem" then
+                    if u169 then
+                        u169.Result(a1, a2_2 == true, a3, a4)
+                    end
+
+                    return
+                end
+
+                local v1 = u142
+                local v2 = u142
+                local Good = if a2_2 ~= true then C.Bad else C.Good
+                v1.Text = a3
+                v2.TextColor3 = Good
+
+                if a2_2 ~= true then
+                    return
+                end
+
+                TextBox.Text = ""
+                a2.toast(a3)
+            end)
+        end)
+
+        return {
+            Place = function(a1) -- Line: 62; upvalues: u21 (val), u169 (val); types: a1: number
+                u21.Position = UDim2.fromOffset(6, a1)
+                local v1 = a1 + 138
+
+                if u169 then
+                    v1 = u169.Place(v1)
+                end
+
+                return v1
+            end,
+            Open = function() -- Line: 68; upvalues: u169 (val)
+                if u169 then
+                    u169.Open()
+                end
+            end,
+        }
+    end,
+}

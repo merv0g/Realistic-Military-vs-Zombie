@@ -1,0 +1,224 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.DivisionConfig.U141Tree
+-- Decompile time: 6.21 ms
+
+local v1 = {}
+local u1 = {
+    ARMY_MORTAR = {
+        Name = "M252 MORTAR TEAM",
+        Class = "FIRE SUPPORT TEAM",
+        Icon = "SQUAD",
+        Sa = 20,
+        Grant = "Tech_Mortar",
+        Desc = "Four-man M252 81mm mortar team, trained in the BARRACKS (no longer issued for free). Range 160, fire control with the possess key, illumination rounds. Head of the artillery line: the M777, HIMARS, Paladin and MARS follow.",
+        Stats = {1, 4, 2},
+    },
+    USMC_HMG = {
+        Name = "M2 HMG TEAM",
+        Class = "HEAVY WEAPONS TEAM",
+        Icon = "SQUAD",
+        Sa = 30,
+        Grant = "Tech_HMG",
+        Desc = "Three-man M2A1 .50 cal heavy machine gun team, trained in the BARRACKS (U6-226). Right-click and drag to emplace it on an arc: once set up its rounds go through several zombies in a line - the arc becomes a no-go zone. Belt changes and resupply like any unit; a new order means packing up first.",
+        Stats = {1, 5, 2},
+    },
+    USMC_M134 = {
+        Name = "M134 MINIGUN",
+        Class = "HMG TEAM UPGRADE",
+        Icon = "GUN",
+        Sa = 40,
+        Grant = "Tech_M134",
+        Desc = "Swaps the M2 of every HMG team you deploy from now on for an M134 minigun on the same tripod: 40 rounds a second after a 0.5 s spin-up, light armour-piercing rounds through up to two more zombies, a 1500-round belt. The crew sweeps the pack on its own; with the possess key you man it yourself - the mouse aims, hold the left button to fire, R changes the belt.",
+        Stats = {1, 5, 3},
+    },
+    ARMY_SNIPER = {
+        Name = "SNIPER PAIR",
+        Class = "SPECIALIST SQUAD",
+        Icon = "SQUAD",
+        Sa = 50,
+        Planned = true,
+        Desc = "Planned: a stand-alone two-man sniper team. The sniper role already serves inside the SEAL and 82nd Airborne squads (unlocked by their own nodes).",
+        Stats = {1, 5, 2},
+    },
+    ARMY_BAIT = {
+        Name = "BAIT TRUCK",
+        Class = "ZOMBIE LURE",
+        Icon = "TRUCK",
+        Sa = 45,
+        Planned = true,
+        Desc = "Planned: a sacrificial truck with an alarm that pulls zombies into a kill zone.",
+        Stats = {3, 0, 2},
+    },
+    USAF_AC130J = {
+        Name = "AC-130J GHOSTRIDER",
+        Class = "PRECISION GUNSHIP",
+        Icon = "PLANE",
+        Sa = 180,
+        Item = "AC130J",
+        Desc = "AC-130J Ghostrider precision gunship: a 45 s left-hand orbit. 30mm GAU-23/A Bushmaster (accurate, 200 rounds a minute), 105mm M102 howitzer, 6 AGM-176 Griffin missiles that ride your laser spot onto moving targets and 3 GBU-39 glide bombs. 180 s cooldown; SAM sites can shoot it down.",
+        Stats = {2, 5, 3},
+    },
+    ARMY_MEDEVAC = {
+        Name = "COMBAT MEDICS + DUSTOFF",
+        Class = "MEDICAL",
+        Icon = "HELO",
+        Sa = 60,
+        Item = "HH60M",
+        Desc = "HH-60M DUSTOFF medevac Black Hawk with three combat medics. Build up to 5 for the AIR FLEET in the FACTORY (the first one is free). In an operation call it from the bottom bar (HH-60M DUSTOFF, then pick the landing zone): it hovers and 3 medics with M4A1s fast-rope down as a normal squad - send them to your troops. Each medic heals friendly infantry within 35 studs by 5 HP/s (at most two medics on one soldier; they patch each other up, never themselves; no vehicles). Medics are the ONLY infantry heal. Each HH-60M in the fleet = ONE medic team per operation; fallen medics are not replaced; the heli refuels 20 s after each flight.",
+        Stats = {2, 1, 4},
+    },
+    ARMY_SPLIT = {
+        Name = "SPLIT-SHOT ROCKETS",
+        Class = "GMLRS SPLIT ROUND",
+        Icon = "GUN",
+        Sa = 120,
+        Grant = "Shell_SPLIT",
+        Mod = "ARMY_MARS",
+        Desc = "Split-shot round for the HIMARS and MARS: the rocket bursts high above the target and eight glowing fragments slam down as a rolling carpet. Same damage as the standard rocket. Load it as the second round on the battery card.",
+        Stats = {0, 5, 0},
+    },
+    USAF_SIREN = {
+        Name = "SIREN POD",
+        Class = "ZOMBIE LURE CALL-IN",
+        Icon = "PLANE",
+        Sa = 60,
+        Planned = true,
+        Desc = "Planned: an air-dropped siren pod that draws the horde to one spot for artillery and bombers.",
+        Stats = {1, 0, 2},
+    },
+}
+local u47 = {
+    ARMY_SPLIT = {"ARMY", 6, 3, {"ARMY_MARS"}},
+    USMC_HMG = {"USMC", 1, 4, {}},
+    USMC_M134 = {"USMC", 1, 1, {"USMC_HMG"}},
+    ARMY_MORTAR = {"ARMY", 1, 3, {}},
+    ARMY_SNIPER = {"ARMY", 3, 0, {"ARMY_INFANTRY"}},
+    ARMY_BAIT = {"ARMY", 3, 5, {"ARMY_HEMTT"}},
+    USAF_SIREN = {"USAF", 2, 2, {"USAF_C17"}},
+    USAF_AC130J = {"USAF", 3, 0, {"USAF_AC130"}},
+    ARMY_MEDEVAC = {"ARMY", 1, 6, {}},
+}
+local u99 = {
+    ARMY_RANGERS = {"ARMY", 0, 0, false, {}, true},
+    ARMY_INFANTRY = {"ARMY", 1, 0, 40, {"ARMY_RANGERS"}},
+    ARMY_AIRBORNE = {"ARMY", 2, 0, false, {"ARMY_INFANTRY"}},
+    ARMY_HUMVEE = {"ARMY", 0, 1, false, {}, true},
+    ARMY_JLTV = {"ARMY", 1, 1, false, {"ARMY_HUMVEE"}},
+    ARMY_STRYKER = {"ARMY", 2, 1, 70, {"ARMY_JLTV"}},
+    ARMY_DRAGOON = {"ARMY", 3, 1, 90, {"ARMY_STRYKER"}},
+    ARMY_BRADLEY = {"ARMY", 1, 2, false, {}},
+    ARMY_ABRAMS = {"ARMY", 2, 2, 140, {"ARMY_BRADLEY"}},
+    USMC_M777 = {"ARMY", 2, 3, 60, {"ARMY_MORTAR"}},
+    ARMY_DPICM = {"ARMY", 3, 3, false, {"USMC_M777"}},
+    ARMY_HIMARS = {"ARMY", 3, 3, false, {"USMC_M777"}},
+    ARMY_PALADIN = {"ARMY", 4, 3, false, {"ARMY_HIMARS"}},
+    ARMY_MARS = {"ARMY", 5, 3, false, {"ARMY_PALADIN"}},
+    ARMY_BLACKHAWK = {"ARMY", 1, 4, 30, {}},
+    ARMY_CHINOOK = {"ARMY", 2, 4, false, {"ARMY_BLACKHAWK"}},
+    ARMY_APACHE = {"ARMY", 3, 4, false, {"ARMY_CHINOOK"}},
+    ARMY_CHINOOK_RES = {"ARMY", 3, 4, false, {"ARMY_CHINOOK"}},
+    ARMY_FMTV = {"ARMY", 1, 5, false, {}},
+    ARMY_HEMTT = {"ARMY", 2, 5, false, {"ARMY_FMTV"}},
+    USMC_RIFLE = {"USMC", 0, 0, false, {}, true},
+    USMC_MARINES = {"USMC", 1, 0, false, {"USMC_RIFLE"}},
+    USMC_THERMO = {"USMC", 2, 0, false, {"USMC_MARINES"}},
+    USMC_ENGINEERS = {"USMC", 1, 1, false, {}},
+    USMC_VIPER = {"USMC", 0, 2, false, {}},
+    USMC_VENOM = {"USMC", 1, 2, false, {"USMC_VIPER"}},
+    USMC_OSPREY = {"USMC", 2, 2, false, {"USMC_VENOM"}},
+    USMC_LCAC = {"USMC", 1, 3, false, {}},
+    USMC_ACV = {"USMC", 2, 3, false, {"USMC_LCAC"}},
+    NAVY_HORNET = {"NAVY", 0, 0, false, {}, true},
+    NAVY_HAWKEYE = {"NAVY", 1, 0, false, {"NAVY_HORNET"}},
+    NAVY_F35 = {"NAVY", 2, 0, false, {"NAVY_HAWKEYE"}},
+    NAVY_GROWLER = {"NAVY", 1, 1, false, {"NAVY_HORNET"}},
+    NAVY_DESTROYER = {"NAVY", 1, 2, false, {}},
+    NAVY_CRUISER = {"NAVY", 2, 2, false, {"NAVY_DESTROYER"}},
+    NAVY_LHD = {"NAVY", 3, 2, false, {"NAVY_CRUISER"}},
+    NAVY_SUPERCARRIER = {"NAVY", 4, 2, false, {"NAVY_LHD"}},
+    NAVY_SEAL = {"NAVY", 1, 3, false, {}},
+    USAF_FAC = {"USAF", 0, 1, false, {}, true},
+    USAF_A10 = {"USAF", 1, 0, false, {"USAF_FAC"}},
+    USAF_AC130 = {"USAF", 2, 0, false, {"USAF_A10"}},
+    USAF_REAPER = {"USAF", 1, 1, false, {"USAF_FAC"}},
+    USAF_WEASEL = {"USAF", 2, 1, false, {"USAF_REAPER"}},
+    USAF_F15E = {"USAF", 3, 1, false, {"USAF_WEASEL"}},
+    USAF_F35A = {"USAF", 4, 1, false, {"USAF_F15E"}},
+    USAF_C17 = {"USAF", 1, 2, false, {"USAF_FAC"}},
+    USAF_B2 = {"USAF", 1, 3, false, {"USAF_FAC"}},
+    USAF_B1B = {"USAF", 2, 3, false, {"USAF_B2"}},
+    USAF_B52 = {"USAF", 3, 3, false, {"USAF_B1B"}},
+    DELTA_OPERATOR = {"DELTA", 1, 0, false, {}},
+    DELTA_HALO = {"DELTA", 2, 0, false, {"DELTA_OPERATOR"}},
+    DELTA_MH47 = {"DELTA", 3, 0, false, {"DELTA_HALO"}},
+    DELTA_LITTLEBIRD = {"DELTA", 1, 1, false, {}},
+    DELTA_AH6 = {"DELTA", 2, 1, false, {"DELTA_LITTLEBIRD"}},
+    DELTA_DISCO = {"DELTA", 1, 2, false, {}},
+    DELTA_DAP = {"DELTA", 2, 2, false, {"DELTA_DISCO"}},
+}
+
+function v1.Apply(a1) -- Line: 69; upvalues: u1 (val), u47 (val), u99 (val)
+    local v1, v2, v3, v4, v5
+    local v6 = nil
+    local v7 = nil
+    local v8 = a1
+
+    for i, j in u1, v6, v7 do
+        if not v8.Nodes[i] then
+            v2 = u47[i]
+            v3 = v2[1]
+            v4 = v2[2]
+            v5 = v2[3]
+            v1 = if not (#v2[4] > 0) then nil else v2[4]
+            j.Branch = v3
+            j.Col = v4
+            j.Row = v5
+            j.Requires = v1
+            v8.Nodes[i] = j
+        end
+    end
+
+    v6 = nil
+    v7 = nil
+
+    for k, n in u99, v6, v7 do
+        v2 = v8.Nodes[k]
+
+        if v2 then
+            v3 = n[1]
+            v4 = n[2]
+            v5 = n[3]
+            v2.Branch = v3
+            v2.Col = v4
+            v2.Row = v5
+
+            if n[4] then
+                v2.Sa = n[4]
+            end
+
+            v2.Requires = if not (#n[5] > 0) then nil else n[5]
+            v2.Root = if not n[6] then nil else true
+        end
+    end
+
+    local ARMY_CHINOOK_RES = v8.Nodes.ARMY_CHINOOK_RES
+
+    if ARMY_CHINOOK_RES then
+        ARMY_CHINOOK_RES.Mod = "ARMY_CHINOOK"
+    end
+
+    local USMC_M134 = v8.Nodes.USMC_M134
+
+    if USMC_M134 then
+        USMC_M134.Mod = "USMC_HMG"
+    end
+
+    local MedicConfig = require(script.Parent.Parent:WaitForChild("MedicConfig"))
+    v8.Items[MedicConfig.Dustoff.Item] = MedicConfig.Item
+    local ARMY_RANGERS = v8.Nodes.ARMY_RANGERS
+
+    if ARMY_RANGERS then
+        ARMY_RANGERS.Desc = "Opens the US Army division: infantry, vehicles, helicopters and artillery lines. Mortar teams are researched separately (M252 MORTAR TEAM)."
+    end
+end
+
+return v1

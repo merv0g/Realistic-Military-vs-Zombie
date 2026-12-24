@@ -1,0 +1,374 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.Landing.Card
+-- Decompile time: 19.05 ms
+
+local UI = require(script.Parent.Parent.Parent:WaitForChild("UI"))
+local Icons = require(script.Parent:WaitForChild("Icons"))
+local RequiredUnits = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("RequiredUnits"))
+local C = UI.C
+local fromRGB = Color3.fromRGB
+local Center = Enum.TextXAlignment.Center
+local u36 = {"OBJECTIVE", "HORDE", "INSERTION", "BONUS"}
+local v1 = {W = 340}
+
+local function line(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 18
+    -- upvalues: UI (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: number, a6: UDim2
+    local v1 = UI.Label(a1, a2, a3, a4, a5, a6, a7, a8)
+    local AtEnd = Enum.TextTruncate.AtEnd
+    v1.TextWrapped = false
+    v1.TextTruncate = AtEnd
+
+    return v1
+end
+
+function v1.Build(a1, a2, a3)
+    -- Line: 24
+    -- upvalues: UI (val), C (val), Icons (val), Center (val), u36 (val), RequiredUnits (val), fromRGB (val)
+    -- types: a1: userdata
+    local AtEnd_5, AtEnd_6, AtEnd_7, AtEnd_8, Center_2, GothamMedium_2, Muted_3, v1, v2, v3, v4, v5, v6
+    local u20 = UI.Frame(a1, "MissionCard", UDim2.fromOffset(340, 300), UDim2.new(1, -40, 0, 124), C.Panel, 0)
+    u20.AnchorPoint = Vector2.new(1, 0)
+
+    UI.Corner(u20, 10)
+    UI.Stroke(u20, C.Line, 1, 0.7)
+
+    local u55 = UI.Frame(u20, "RareBar", UDim2.new(1, -24, 0, 3), UDim2.fromOffset(12, 0), C.Amber, 0)
+    local u71 = UI.Frame(u20, "Icon", UDim2.fromOffset(22, 22), UDim2.fromOffset(16, 16), C.BG, 1)
+    local u96 = UI.Label(u20, "", UDim2.new(1, -60, 0, 18), UDim2.fromOffset(46, 19), 15, C.Text, nil, Enum.Font.GothamBlack)
+    local AtEnd = Enum.TextTruncate.AtEnd
+    u96.TextWrapped = false
+    u96.TextTruncate = AtEnd
+    u96.Name = "Mode"
+    local u125 = UI.Label(u20, "", UDim2.fromOffset(140, 14), UDim2.new(1, -156, 0, 21), 11, C.Amber, Enum.TextXAlignment.Right, Enum.Font.GothamBlack)
+    local AtEnd_2 = Enum.TextTruncate.AtEnd
+    u125.TextWrapped = false
+    u125.TextTruncate = AtEnd_2
+    u125.Name = "Tag"
+    local u152 = UI.Label(u20, "", UDim2.new(1, -32, 0, 38), UDim2.fromOffset(16, 46), 32, C.Text, nil, nil)
+    local AtEnd_3 = Enum.TextTruncate.AtEnd
+    u152.TextWrapped = false
+    u152.TextTruncate = AtEnd_3
+    local POSTER = Icons.POSTER
+    u152.Name = "Place"
+    u152.FontFace = POSTER
+    u152.TextScaled = true
+    local UITextSizeConstraint = Instance.new("UITextSizeConstraint")
+    UITextSizeConstraint.MaxTextSize = 32
+    UITextSizeConstraint.Parent = u152
+    local u187 = UI.Label(u20, "", UDim2.new(1, -32, 0, 14), UDim2.fromOffset(16, 86), 12, C.Muted, nil, Enum.Font.GothamMedium)
+    local AtEnd_4 = Enum.TextTruncate.AtEnd
+    u187.TextWrapped = false
+    u187.TextTruncate = AtEnd_4
+    u187.Name = "Look"
+
+    UI.Frame(u20, "Rule", UDim2.new(1, -32, 0, 1), UDim2.fromOffset(16, 110), C.Line, 0.88)
+
+    local u209 = {}
+
+    for i, j in {"Stars", "Weather", "Reward"} do
+        v1 = UI.Frame(u20, j .. "Tile", UDim2.fromOffset(97, 64), UDim2.fromOffset(16 + (i - 1) * 105, 122), C.Card, 0)
+        UI.Corner(v1, 6)
+
+        v2 = UI.Label(v1, "", UDim2.new(1, -8, 0, 26), UDim2.fromOffset(4, 9), 17, C.Text, Center, Enum.Font.GothamBlack)
+        AtEnd_7 = Enum.TextTruncate.AtEnd
+        v2.TextWrapped = false
+        v2.TextTruncate = AtEnd_7
+        Center_2 = Enum.TextYAlignment.Center
+        v2.Name = "Value"
+        v2.TextYAlignment = Center_2
+        v3 = UI.Label(v1, "", UDim2.new(1, -8, 0, 12), UDim2.fromOffset(4, 42), 10, C.Muted, Center, Enum.Font.GothamBold)
+        AtEnd_8 = Enum.TextTruncate.AtEnd
+        v3.TextWrapped = false
+        v3.TextTruncate = AtEnd_8
+        v3.Name = "Word"
+        u209[j] = {big = v2, small = v3}
+    end
+
+    local u243 = UI.Label(u20, "", UDim2.new(1, -32, 0, 28), UDim2.fromOffset(16, 196), 11, C.Bad, nil, Enum.Font.GothamBold)
+    u243.Name = "LockLine"
+    local TextButton = Instance.new("TextButton")
+    TextButton.Name = "IntelToggle"
+    TextButton.BackgroundTransparency = 1
+    TextButton.AutoButtonColor = false
+    local v7 = UDim2.fromOffset(120, 22)
+    local GothamBold = Enum.Font.GothamBold
+    local Muted_2 = C.Muted
+    TextButton.Size = v7
+    TextButton.Font = GothamBold
+    TextButton.TextSize = 11
+    TextButton.TextColor3 = Muted_2
+    TextButton.TextXAlignment = Enum.TextXAlignment.Left
+    TextButton.Parent = u20
+    local u277 = UI.Frame(u20, "Intel", UDim2.new(1, -32, 0, #u36 * 20), UDim2.new(), C.BG, 1)
+    local u278 = {}
+
+    for k, n in u36 do
+        v4 = UDim2.fromOffset(84, 14)
+        v5 = UDim2.fromOffset(0, (k - 1) * 20 + 2)
+        Muted_3 = C.Muted
+        GothamMedium_2 = Enum.Font.GothamMedium
+        v6 = UI.Label(u277, n, v4, v5, 10, Muted_3, nil, GothamMedium_2)
+        AtEnd_5 = Enum.TextTruncate.AtEnd
+        v6.TextWrapped = false
+        v6.TextTruncate = AtEnd_5
+        v4 = UI.Label(u277, "", UDim2.new(1, -88, 0, 16), UDim2.fromOffset(88, (k - 1) * 20), 12, C.Text, nil, Enum.Font.GothamBold)
+        AtEnd_6 = Enum.TextTruncate.AtEnd
+        v4.TextWrapped = false
+        v4.TextTruncate = AtEnd_6
+        v4.Name = n
+        u278[n] = v4
+    end
+
+    local u305 = UI.Button(u20, "", UDim2.new(1, -32, 0, 50), UDim2.new(), C.Amber, 18)
+    local GothamBlack_3 = Enum.Font.GothamBlack
+    u305.Name = "LaunchButton"
+    u305.Font = GothamBlack_3
+    u305.BackgroundTransparency = 0
+
+    UI.Corner(u305, 6)
+
+    u305.Activated:Connect(function() -- Line: 75; upvalues: a2 (val)
+        a2.go()
+    end)
+
+    local u333 = UI.Button(u20, "DEV: WIN", UDim2.fromOffset(110, 24), UDim2.new(), C.Bad, 11)
+    u333.Name = "DevWin"
+    u333.Visible = false
+
+    u333.Activated:Connect(function() -- Line: 78
+        if cur and cur.Key then
+            (game:GetService("ReplicatedStorage").Remotes:WaitForChild("CampaignRequest")):FireServer("DevWin", cur.Key)
+        end
+    end)
+
+    local u341 = nil
+
+    local function layout()
+        -- Line: 81
+        -- upvalues: u243 (val), u341 (ref), TextButton (val), a3 (val), u277 (val), u36 (upval), u333 (val), u305 (val)
+        -- upvalues: u20 (val)
+        local v1 = 198
+        local v2 = false
+
+        if u341 ~= nil then
+            v2 = true
+
+            if u341.Locked ~= true then
+                v2 = u341._need ~= nil
+            end
+        end
+
+        u243.Visible = v2
+
+        if u243.Visible then
+            v1 = v1 + 32
+        end
+
+        TextButton.Visible = u341 ~= nil
+        TextButton.Position = UDim2.fromOffset(16, v1)
+        TextButton.Text = if not a3.intel then "INTEL  +" else "INTEL  -"
+
+        if u341 then
+            v1 = v1 + 26
+        end
+
+        v2 = false
+
+        if u341 ~= nil then
+            v2 = a3.intel == true
+        end
+
+        u277.Visible = v2
+        u277.Position = UDim2.fromOffset(16, v1)
+
+        if u277.Visible then
+            v1 = v1 + (#u36 * 20 + 6)
+        end
+
+        local IsDev = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("IsDev"))
+
+        if IsDev then
+            IsDev = false
+
+            if u341 ~= nil then
+                IsDev = false
+
+                if u341.Campaign ~= nil then
+                    IsDev = game:GetService("RunService"):IsStudio()
+
+                    if not IsDev then
+                        IsDev = true
+
+                        if game:GetService("Players").LocalPlayer:GetAttribute("DevFresh") ~= true then
+                            IsDev = true
+
+                            if game:GetService("Players").LocalPlayer:GetAttribute("DevPrivate") ~= true then
+                                IsDev = true
+
+                                if game:GetService("Players").LocalPlayer:GetAttribute("DevAll") ~= true then
+                                    IsDev = require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("DevConfig")).DevForAll
+                                        == true
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        u333.Visible = IsDev
+
+        if u333.Visible then
+            u333.Position = UDim2.fromOffset(16, v1 + 4)
+            v1 = v1 + 30
+        end
+
+        u305.Position = UDim2.fromOffset(16, v1 + 4)
+        u20.Size = UDim2.fromOffset(340, v1 + 4 + 50 + 16)
+    end
+
+    TextButton.Activated:Connect(function() -- Line: 97; upvalues: a3 (val), layout (val)
+        a3.intel = not a3.intel
+        layout()
+    end)
+
+    return {
+        frame = u20,
+        Show = function(a1)
+            -- Line: 103
+            -- upvalues: u341 (ref), u71 (val), u125 (val), u96 (val), u152 (val), u187 (val), u55 (val), u209 (val)
+            -- upvalues: u305 (val), C (upval), layout (val), Icons (upval), u243 (val), u278 (val)
+            -- upvalues: RequiredUnits (upval), fromRGB (upval)
+            local v1
+            u341 = a1
+
+            u71:ClearAllChildren()
+
+            if not a1 then
+                local big, small
+                u125.Text = ""
+                u96.Text = ""
+                u152.Text = "SELECT AN OPERATION"
+                u187.Text = "Click a marker on the map"
+                u55.Visible = false
+
+                for i, j in u209 do
+                    big = j.big
+                    small = j.small
+                    big.Text = "-"
+                    small.Text = ""
+                end
+
+                local Locked = C.Locked
+                local Muted = C.Muted
+                u305.Text = "DEPLOY"
+                u305.BackgroundColor3 = Locked
+                u305.TextColor3 = Muted
+                u305.AutoButtonColor = false
+
+                return layout()
+            end
+
+            local v2 = a1.Locked == true
+            local v3 = Icons.Mode(a1)
+            local v4 = math.clamp(a1.Stars or 1, 1, 5)
+
+            Icons.Icon(u71, v3, 22, if not v2 then C.Text else C.Muted, UDim2.new())
+
+            u96.Text = Icons.WORD[v3]
+            u125.Text = if type(a1.Tag) ~= "string" then "" else a1.Tag
+            local Bad = if a1.Tag ~= "AA THREAT" then C.Amber else C.Bad
+            u125.TextColor3 = Bad
+            local v5 = false
+
+            if v4 >= 4 then
+                v5 = not v2
+            end
+
+            u55.Visible = v5
+            u152.Text = string.upper(a1.Place or "UNKNOWN")
+            u187.Text = string.upper(a1.LookName or "")
+            local big_2 = u209.Stars.big
+            local small_2 = u209.Stars.small
+            local v6 = "<font color=\"#e8a02c\">" .. (Icons.Stars(v4)) .. "</font>"
+            local StarName = a1.StarName or Icons.LABELS[v4]
+            big_2.Text = v6
+            small_2.Text = StarName
+            u209.Stars.big.TextSize = 13
+            v1, v5 = Icons.Weather(a1)
+            local big_3 = u209.Weather.big
+            local small_3 = u209.Weather.small
+            big_3.Text = v1
+            small_3.Text = v5
+            u209.Weather.big.TextSize = 22
+            local big_4 = u209.Reward.big
+            local small_4 = u209.Reward.small
+            big_4.Text = (Icons.Money(a1.Funds or 0))
+            small_4.Text = "REWARD"
+            u243.Text = "🔒  " .. (a1.LockWhy or "NOT AVAILABLE")
+            u278.OBJECTIVE.Text = if not a1.Goal then
+                "-"
+            else
+                if a1.Goal == "" then "-" else a1.Goal
+            u278.HORDE.Text = ("%s  x%.2f"):format(a1.ThreatName or "STANDARD", a1.ThreatMult or 1)
+            u278.INSERTION.Text = if not a1.NoCarrier then
+                if not a1.NoCarrier then "CARRIER STRIKE GROUP" else "BY ROAD FROM THE FARP · NO CARRIER"
+            else
+                if game:GetService("Players").LocalPlayer:GetAttribute("Pass_AerialRefuel") ~= true then
+                    if not a1.NoCarrier then "CARRIER STRIKE GROUP" else "BY ROAD FROM THE FARP · NO CARRIER"
+                else
+                    "HELICOPTERS + CARRIER JETS VIA TANKER"
+            u278.BONUS.Text = ("+%d SAMPLES  ·  +%d XP"):format(a1.Reward or 0, a1.XP or 0)
+            v5 = RequiredUnits.Need(a1.Op)
+            v1 = false
+
+            if v5 ~= nil then
+                v1 = false
+
+                if type(a1.Lend) == "table" then
+                    v1 = 0 < (tonumber(a1.Lend[v5]) or 0)
+                end
+            end
+
+            v6 = if not v5 or v1 or RequiredUnits.ClientHas(v5) then
+                nil
+            else
+                (RequiredUnits.Why(v5)) .. " - PUT ONE ABOARD"
+            a1._need = v5
+            a1._blocked = v6
+
+            if v5 and not v2 then
+                local v7 = if not v1 then
+                    (if not a1._blocked then "" else "🔒  ") .. RequiredUnits.Why(v5)
+                else
+                    (RequiredUnits.Name(v5)) .. " ATTACHED"
+                u243.Text = v7
+            end
+
+            local Muted_3 = if v2 then
+                C.Bad
+            else
+                if not a1._blocked then C.Muted else C.Bad
+            u243.TextColor3 = Muted_3
+            v1 = v2 or a1._blocked ~= nil
+            u305.AutoButtonColor = not v1
+            u305.TextSize = if not a1._blocked then 18 else if v2 then 18 else 13
+            u305.Text = if not v2 then
+                if not v5 then
+                    "DEPLOY  ›"
+                else
+                    if not a1._blocked then "DEPLOY  ›" else RequiredUnits.Why(v5)
+            else
+                "LOCKED"
+            local Locked_2 = if not v1 then C.Amber else C.Locked
+            local Muted_4 = if not v1 then fromRGB(24, 17, 6) else C.Muted
+            u305.BackgroundColor3 = Locked_2
+            u305.TextColor3 = Muted_4
+
+            layout()
+        end,
+    }
+end
+
+return v1

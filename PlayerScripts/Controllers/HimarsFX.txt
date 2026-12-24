@@ -1,0 +1,517 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HimarsFX
+-- Decompile time: 16.34 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("Debris")
+game:GetService("RunService")
+game:GetService("SoundService")
+require(script.Parent:WaitForChild("SoundController"))
+
+local HeavySFX = require(script.Parent:WaitForChild("HeavySFX"))
+local Cluster = require(script:WaitForChild("Cluster"))
+local SPLIT = (require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("ClusterPattern")))).SPLIT
+local u69 = {HIMARS = true, MARS = true}
+local v1 = {}
+local u71 = {}
+local u72 = {}
+local u73 = nil
+
+local function wrap(a1) -- Line: 36; types: a1: number
+    return (a1 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+end
+
+local function emitter(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 40
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: Color3, a6: Color3, a7: number
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = a2
+    ParticleEmitter.Color = a3
+    ParticleEmitter.Size = a4
+    ParticleEmitter.Lifetime = a5
+    ParticleEmitter.Speed = a6
+    ParticleEmitter.SpreadAngle = Vector2.new(a7, a7)
+    ParticleEmitter.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.25), (NumberSequenceKeypoint.new(1, 1))})
+    local v1 = NumberRange.new(0, 360)
+    local v2 = NumberRange.new(-30, 30)
+    ParticleEmitter.Rotation = v1
+    ParticleEmitter.RotSpeed = v2
+    ParticleEmitter.Drag = 2
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+local function puff(a1, a2, a3, a4, a5)
+    -- Line: 50
+    -- upvalues: emitter (val), GamePause (val)
+    -- types: a1: userdata, a2: number, a3: number, a4: number, a5: CFrame
+    local Attachment = Instance.new("Attachment")
+    Attachment.WorldCFrame = a1 * CFrame.Angles(0, -1.5707963267948966, 0)
+    Attachment.Parent = workspace.Terrain
+
+    ;(emitter(
+        Attachment,
+        "rbxasset://textures/particles/smoke_main.dds",
+        ColorSequence.new(a5),
+        NumberSequence.new({
+            NumberSequenceKeypoint.new(0, a3),
+            (NumberSequenceKeypoint.new(1, a3 * 3.2)),
+        }),
+        NumberRange.new(1.6, 3),
+        NumberRange.new(a4 * 0.4, a4),
+        24
+    )):Emit(a2)
+
+    GamePause.AddItem(Attachment, 3.5)
+end
+
+local function rocket(a1) -- Line: 59; upvalues: emitter (val), u73 (ref); types: a1: userdata
+    local Part = Instance.new("Part")
+    Part.Name = "GMLRS"
+    local v1 = Color3.fromRGB(205, 205, 196)
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    Part.Size = Vector3.new(1, 1, 7)
+    Part.Color = v1
+    Part.Material = SmoothPlastic
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.CFrame = a1
+    local Attachment = Instance.new("Attachment")
+    Attachment.CFrame = (CFrame.new(0, 0, 3.6)) * CFrame.Angles(0, -1.5707963267948966, 0)
+    Attachment.Parent = Part
+    v1 = emitter(
+        Attachment,
+        "rbxasset://textures/particles/fire_main.dds",
+        ColorSequence.new(Color3.fromRGB(255, 236, 170), Color3.fromRGB(255, 120, 30)),
+        NumberSequence.new({NumberSequenceKeypoint.new(0, 2.6), (NumberSequenceKeypoint.new(1, 0.4))}),
+        NumberRange.new(0.12, 0.22),
+        NumberRange.new(30, 50),
+        6
+    )
+    v1.LightEmission = 1
+    v1.Rate = 90
+    local PointLight = Instance.new("PointLight")
+    PointLight.Color = (Color3.fromRGB(255, 180, 90))
+    PointLight.Range = 28
+    PointLight.Brightness = 5
+    PointLight.Parent = Part
+    local v2 = Instance.new("Attachment")
+    local Attachment_2 = Instance.new("Attachment")
+    v2.Position = Vector3.new(0, 0.5, 3.5999999046325684)
+    Attachment_2.Position = Vector3.new(0, -0.5, 3.5999999046325684)
+    v2.Parent = Part
+    Attachment_2.Parent = Part
+    v1 = Instance.new("Trail")
+    v1.Attachment0 = v2
+    v1.Attachment1 = Attachment_2
+    v1.FaceCamera = true
+    v1.Lifetime = 2.6
+    v1.WidthScale = NumberSequence.new(1.6, 16)
+    v1.Color = ColorSequence.new(Color3.fromRGB(240, 238, 230))
+    v1.Transparency = NumberSequence.new(0.15, 1)
+    v1.Parent = Part
+    Part.Parent = u73
+
+    return Part
+end
+
+local function retire(a1) -- Line: 87; upvalues: GamePause (val); types: a1: table
+    a1.part.Transparency = 1
+
+    for i, j in a1.part:GetDescendants() do
+        if j:IsA("ParticleEmitter") or j:IsA("PointLight") then
+            j.Enabled = false
+        end
+    end
+
+    GamePause.AddItem(a1.part, 2.8)
+end
+
+local function showRockets(a1, a2) -- Line: 95; types: a1: userdata, a2: table
+    local v1, v2, v3, v4, v5
+    local Attribute = a1:GetAttribute("Mag") or a2.tubes
+    a2.mag = Attribute
+
+    for i = 1, a2.tubes do
+        v2 = a2.rockets:FindFirstChild("Rocket" .. i)
+        v3 = if not v2 then {} else v2:GetChildren()
+        v4 = nil
+        v5 = nil
+
+        for j, k in v3, v4, v5 do
+            if k:IsA("BasePart") then
+                v1 = if not (i <= Attribute) then 1 else 0
+                k.Transparency = v1
+            end
+        end
+    end
+end
+
+local function launch(a1, a2)
+    -- Line: 106
+    -- upvalues: showRockets (val), u72 (val), rocket (val), GamePause (val), puff (val), HeavySFX (val)
+    -- types: a1: userdata, a2: table
+    showRockets(a1, a2)
+
+    local v1 = a2.cradle:FindFirstChild("Muzzle" .. (math.clamp(a2.mag + 1, 1, a2.tubes)))
+    local v2 = a2.cradle:FindFirstChild("Exhaust")
+    local LookVector = a2.cradle.CFrame.LookVector
+    local WorldPosition = if not v1 then a2.cradle.Position else v1.WorldPosition
+    local v3 = a1:GetAttribute("ShotAt")
+    local Attribute = a1:GetAttribute("ShotFlight")
+
+    if typeof(v3) ~= "Vector3" or typeof(Attribute) ~= "number" then
+        table.insert(
+            u72,
+            {
+                life = 1.8,
+                part = rocket(CFrame.lookAt(WorldPosition, WorldPosition + LookVector)),
+                from = WorldPosition,
+                dir = LookVector,
+                t0 = GamePause.Now(),
+            }
+        )
+    else
+        local Magnitude = (Vector3.new(v3.X - WorldPosition.X, 0, v3.Z - WorldPosition.Z)).Magnitude
+        local v4 = (WorldPosition + v3) / 2 + Vector3.new(0, Magnitude / 2, 0)
+        local v5 = {
+            part = rocket(CFrame.lookAt(WorldPosition, v4)),
+            from = WorldPosition,
+            dir = (v4 - WorldPosition).Unit,
+            to = v3,
+            ctrl = v4,
+            t0 = GamePause.Now(),
+            life = math.max(Attribute, 0.5),
+        }
+        local Attribute_2 = a1:GetAttribute("ShotCluster")
+        v5.cl = if typeof(Attribute_2) ~= "Vector3" then nil else Attribute_2
+
+        table.insert(u72, v5)
+    end
+
+    puff(CFrame.lookAt(WorldPosition, WorldPosition + LookVector), 8, 3, 30, Color3.fromRGB(235, 232, 225))
+
+    if v2 then
+        puff(CFrame.lookAt(v2.WorldPosition, v2.WorldPosition - LookVector), 18, 4.5, 70, Color3.fromRGB(225, 220, 208))
+
+        local v6 = (Vector3.new(v2.WorldPosition.X, a2.root.Position.Y + 1, v2.WorldPosition.Z))
+            - Vector3.new(LookVector.X, 0, LookVector.Z) * 8
+        puff(CFrame.lookAt(v6, v6 + Vector3.new(0, 1, 0)), 12, 5, 16, Color3.fromRGB(170, 152, 120))
+    end
+
+    HeavySFX.Rocket(WorldPosition)
+end
+
+local function attach(a1)
+    -- Line: 130
+    -- upvalues: u71 (val), u69 (val), showRockets (val), HeavySFX (val), emitter (val), launch (val)
+    -- types: a1: userdata
+    if a1:IsA("Model") and not u71[a1] then
+        task.spawn(function()
+            -- Line: 134
+            -- upvalues: u69 (upval), a1 (val), showRockets (upval), HeavySFX (upval), emitter (upval), u71 (upval)
+            -- upvalues: launch (upval)
+            if not u69[a1:GetAttribute("UnitType")] then
+                a1:GetAttributeChangedSignal("UnitType"):Wait()
+
+                if not u69[a1:GetAttribute("UnitType")] then
+                    return
+                end
+            end
+
+            local Root = a1:WaitForChild("Root", 10)
+            local Launcher = a1:WaitForChild("Launcher", 10)
+            local Turret = a1:WaitForChild("Turret", 10)
+            local Cradle = Launcher and Launcher:WaitForChild("Cradle", 10)
+            local Traverse = Root and Root:WaitForChild("Traverse", 10)
+            local Turret_2 = Turret and Turret:WaitForChild("Turret", 10)
+            local v1 = Turret_2 and Turret_2:WaitForChild("Elevate", 10)
+            local Rockets = Launcher and Launcher:WaitForChild("Rockets", 10)
+
+            if Root and Cradle and Traverse and v1 and Rockets then
+                local v2 = a1:GetAttribute("MagSize")
+                    or (if a1:GetAttribute("UnitType") ~= "MARS" then 6 else 12)
+                local u108 = {
+                    yaw = 0,
+                    pitch = 0,
+                    root = Root,
+                    cradle = Cradle,
+                    trav = Traverse,
+                    elev = v1,
+                    rockets = Rockets,
+                    mag = v2,
+                }
+                u108.engine = {}
+                u108.tubes = v2
+
+                Rockets.DescendantAdded:Connect(function()
+                    -- Line: 152
+                    -- upvalues: showRockets (upval), a1 (upval), u108 (val)
+                    task.defer(showRockets, a1, u108)
+                end)
+
+                u108.engine = HeavySFX.Engine(Root, "Truck")
+                local v3 = Root:FindFirstChild("Dust")
+
+                if v3 then
+                    local v4 = emitter(
+                        v3,
+                        "rbxasset://textures/particles/smoke_main.dds",
+                        ColorSequence.new(Color3.fromRGB(170, 152, 120)),
+                        NumberSequence.new({
+                            NumberSequenceKeypoint.new(0, 2),
+                            (NumberSequenceKeypoint.new(1, 7)),
+                        }),
+                        NumberRange.new(1, 1.8),
+                        NumberRange.new(2, 6),
+                        60
+                    )
+                    v4.Rate = 14
+                    v4.Enabled = false
+                    u108.dust = v4
+                end
+
+                u71[a1] = u108
+                showRockets(a1, u108)
+
+                ;(a1:GetAttributeChangedSignal("Mag")):Connect(function()
+                    -- Line: 162
+                    -- upvalues: showRockets (upval), a1 (upval), u108 (val)
+                    showRockets(a1, u108)
+                end)
+
+                ;(a1:GetAttributeChangedSignal("Firing")):Connect(function()
+                    -- Line: 163
+                    -- upvalues: launch (upval), a1 (upval), u108 (val)
+                    launch(a1, u108)
+                end)
+            end
+        end)
+    end
+end
+
+local function step(a1)
+    -- Line: 167
+    -- upvalues: GamePause (val), u72 (val), retire (val), Cluster (val), SPLIT (val), u71 (val)
+    -- types: a1: number
+    local Attribute, dir_2, pitch, v1, v2, v3, v4, v5, v6, v7, v8, v9, yaw, yaw_3
+    local v10 = GamePause.Now()
+
+    for i = #u72, 1, -1 do
+        v5 = u72[i]
+        v6 = v10 - v5.t0
+
+        if v5.life <= v6 then
+            table.remove(u72, i)
+            retire(v5)
+
+            if v5.cl and v5.to then
+                Cluster.Split(v5.to + Vector3.new(0, 6, 0), v5.to, v5.cl, v5.t0 + v5.life)
+            end
+        elseif v5.part.Parent then
+            v7 = v5.from + v5.dir * (35 * v6 + 130 * v6 * v6)
+            dir_2 = v5.dir
+
+            if v5.to and v5.ctrl then
+                v9 = v6 / v5.life
+                v7 = v5.from * (1 - v9) ^ 2 + v5.ctrl * (2 * (1 - v9) * v9)
+                    + v5.to * v9 * v9
+                v1 = (v5.ctrl - v5.from) * (1 - v9) + (v5.to - v5.ctrl) * v9
+
+                if 0.01 < v1.Magnitude then
+                    dir_2 = v1.Unit
+                end
+            end
+
+            v5.part.CFrame = CFrame.lookAt(v7, v7 + dir_2)
+
+            if v5.cl
+                and v5.to
+                and v5.life * 0.5 < v6
+                and v7.Y - v5.to.Y < SPLIT then
+                table.remove(u72, i)
+                retire(v5)
+                Cluster.Split(v7, v5.to, v5.cl, v5.t0 + v5.life)
+            end
+        else
+            table.remove(u72, i)
+            retire(v5)
+
+            if v5.cl and v5.to then
+                Cluster.Split(v5.to + Vector3.new(0, 6, 0), v5.to, v5.cl, v5.t0 + v5.life)
+            end
+        end
+    end
+
+    local v11 = nil
+    local v12 = nil
+
+    for j, k in u71, v11, v12 do
+        if not j.Parent then
+            u71[j] = nil
+        elseif k.root.Parent then
+            v10 = j:GetAttribute("Moving") == true
+            Attribute = j:GetAttribute("AimAt")
+            v8 = 0
+            v9 = if not v10 then 0.3839724354387525 else 0
+
+            if typeof(Attribute) == "Vector3" and not v10 then
+                v1 = Attribute - k.root.Position
+                _, v2 = k.root.CFrame:ToEulerAnglesYXZ()
+                v8 = (math.atan2(-v1.X, -v1.Z) - v2 + 3.141592653589793)
+                    % 6.283185307179586
+                    - 3.141592653589793
+                v9 = 0.7853981633974483
+            end
+
+            yaw = if not (0.19943951023931955 <= k.pitch) then k.yaw else v8
+            v8 = if not (0.05235987755982989 < (math.abs(k.yaw))) then
+                v9
+            else
+                math.max(v9, 0.20943951023931956)
+            yaw_3 = k.yaw
+            v2 = (yaw - k.yaw + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+            v3 = a1 * -0.8726646259971648
+            v4 = a1 * 0.8726646259971648
+            k.yaw = yaw_3 + math.clamp(v2, v3, v4)
+            pitch = k.pitch
+            v2 = v8 - k.pitch
+            v3 = a1 * -0.5585053606381855
+            v4 = a1 * 0.5585053606381855
+            k.pitch = pitch + math.clamp(v2, v3, v4)
+            k.trav.Transform = CFrame.Angles(0, k.yaw, 0)
+            k.elev.Transform = CFrame.Angles(k.pitch, 0, 0)
+
+            for n, m in k.engine do
+                if m.IsPlaying ~= v10 then
+                    if not v10 then
+                        m:Stop()
+                    else
+                        m:Play()
+                    end
+                end
+            end
+
+            if k.dust then
+                k.dust.Enabled = v10
+            end
+        else
+            u71[j] = nil
+        end
+    end
+end
+
+function v1.Init()
+    -- Line: 216
+    -- upvalues: u73 (ref), attach (val), u71 (val), u69 (val), showRockets (val), HeavySFX (val), emitter (val)
+    -- upvalues: launch (val), GamePause (val), step (val)
+    task.spawn(function()
+        -- Line: 217
+        -- upvalues: u73 (upval), attach (upval), u71 (upval), u69 (upval), showRockets (upval), HeavySFX (upval)
+        -- upvalues: emitter (upval), launch (upval), GamePause (upval), step (upval)
+        u73 = workspace:FindFirstChild("ClientFX") or Instance.new("Folder")
+        u73.Name = "ClientFX"
+        u73.Parent = workspace
+        local Artillery = workspace:WaitForChild("Artillery", 60)
+
+        if not Artillery then
+            return
+        end
+
+        Artillery.ChildAdded:Connect(attach)
+
+        for i, j in Artillery:GetChildren() do
+            if j:IsA("Model") and not u71[j] then
+                task.spawn(function()
+                    -- Line: 134
+                    -- upvalues: u69 (upval), j (val), showRockets (upval), HeavySFX (upval), emitter (upval)
+                    -- upvalues: u71 (upval), launch (upval)
+                    if not u69[j:GetAttribute("UnitType")] then
+                        j:GetAttributeChangedSignal("UnitType"):Wait()
+
+                        if not u69[j:GetAttribute("UnitType")] then
+                            return
+                        end
+                    end
+
+                    local Root = j:WaitForChild("Root", 10)
+                    local Launcher = j:WaitForChild("Launcher", 10)
+                    local Turret = j:WaitForChild("Turret", 10)
+                    local Cradle = Launcher and Launcher:WaitForChild("Cradle", 10)
+                    local Traverse = Root and Root:WaitForChild("Traverse", 10)
+                    local Turret_2 = Turret and Turret:WaitForChild("Turret", 10)
+                    local v1 = Turret_2 and Turret_2:WaitForChild("Elevate", 10)
+                    local Rockets = Launcher and Launcher:WaitForChild("Rockets", 10)
+
+                    if Root and Cradle and Traverse and v1 and Rockets then
+                        local v2 = j:GetAttribute("MagSize")
+                            or (if j:GetAttribute("UnitType") ~= "MARS" then 6 else 12)
+                        local u108 = {
+                            yaw = 0,
+                            pitch = 0,
+                            root = Root,
+                            cradle = Cradle,
+                            trav = Traverse,
+                            elev = v1,
+                            rockets = Rockets,
+                            mag = v2,
+                        }
+                        u108.engine = {}
+                        u108.tubes = v2
+
+                        Rockets.DescendantAdded:Connect(function()
+                            -- Line: 152
+                            -- upvalues: showRockets (upval), j (upval), u108 (val)
+                            task.defer(showRockets, j, u108)
+                        end)
+
+                        u108.engine = HeavySFX.Engine(Root, "Truck")
+                        local v3 = Root:FindFirstChild("Dust")
+
+                        if v3 then
+                            local v4 = emitter(
+                                v3,
+                                "rbxasset://textures/particles/smoke_main.dds",
+                                ColorSequence.new(Color3.fromRGB(170, 152, 120)),
+                                NumberSequence.new({
+                                    NumberSequenceKeypoint.new(0, 2),
+                                    (NumberSequenceKeypoint.new(1, 7)),
+                                }),
+                                NumberRange.new(1, 1.8),
+                                NumberRange.new(2, 6),
+                                60
+                            )
+                            v4.Rate = 14
+                            v4.Enabled = false
+                            u108.dust = v4
+                        end
+
+                        u71[j] = u108
+                        showRockets(j, u108)
+
+                        ;(j:GetAttributeChangedSignal("Mag")):Connect(function()
+                            -- Line: 162
+                            -- upvalues: showRockets (upval), j (upval), u108 (val)
+                            showRockets(j, u108)
+                        end)
+
+                        ;(j:GetAttributeChangedSignal("Firing")):Connect(function()
+                            -- Line: 163
+                            -- upvalues: launch (upval), j (upval), u108 (val)
+                            launch(j, u108)
+                        end)
+                    end
+                end)
+            end
+        end
+
+        local v1 = step
+        GamePause.RenderStepped:Connect(v1)
+    end)
+end
+
+return v1

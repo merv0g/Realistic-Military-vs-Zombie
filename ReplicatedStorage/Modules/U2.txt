@@ -1,0 +1,83 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.U2
+-- Decompile time: 1.98 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u5 = {
+    ENGINEERS = {
+        Branch = "USMC",
+        Col = 2,
+        Row = 3,
+        Name = "COMBAT ENGINEERS",
+        Class = "FOB BUILDERS",
+        Icon = "SQUAD",
+        Sa = 150,
+        U2 = true,
+        Desc = "Combat engineers dig in at your forward bases: unlocks the MORTAR PIT and HESCO BASTION and cuts every FOB build cost by 25 %.",
+        Requires = {"USMC_AP_ROUNDS"},
+        Stats = {2, 2, 3},
+    },
+}
+
+function u5.On(a1) -- Line: 21; upvalues: ReplicatedStorage (val); types: a1: string
+    if workspace:GetAttribute("ForceU2" .. a1) == true then
+        return true
+    end
+
+    local LiveOps = ReplicatedStorage:FindFirstChild("LiveOps")
+    local v1 = false
+
+    if LiveOps ~= nil then
+        v1 = LiveOps:GetAttribute("Flags_U2" .. a1) == true
+    end
+
+    return v1
+end
+
+function u5.Changed(a1, a2) -- Line: 27; upvalues: ReplicatedStorage (val); types: a1: string, a2: function
+    (workspace:GetAttributeChangedSignal("ForceU2" .. a1)):Connect(a2)
+
+    task.spawn(function() -- Line: 29; upvalues: ReplicatedStorage (upval), a1 (val), a2 (val)
+        local LiveOps = ReplicatedStorage:WaitForChild("LiveOps", 30)
+
+        if LiveOps then
+            (LiveOps:GetAttributeChangedSignal("Flags_U2" .. a1)):Connect(a2)
+        end
+    end)
+end
+
+local u15 = {}
+
+function u15.Division(a1) -- Line: 36; upvalues: u5 (val)
+    if a1.Nodes and not a1.Nodes.USMC_ENGINEERS then
+        a1.Nodes.USMC_ENGINEERS = table.clone(u5.ENGINEERS)
+    end
+end
+
+local u17 = {}
+
+function u5.Patch(a1, a2) -- Line: 42; upvalues: u15 (val), u17 (val), u5 (val); types: a1: string
+    local u3 = u15[a1]
+
+    if u3 and a2 ~= nil then
+        if not u17[a1] and u5.On("Base") then
+            u17[a1] = true
+            u3(a2)
+        end
+
+        u5.Changed(
+            "Base",
+            function() -- Line: 45; upvalues: u17 (upval), a1 (val), u5 (upval), u3 (val), a2 (val)
+                if not u17[a1] and u5.On("Base") then
+                    u17[a1] = true
+                    u3(a2)
+                end
+            end
+        )
+    end
+end
+
+function u5.Applied(a1) -- Line: 54; upvalues: u17 (val); types: a1: string
+    return u17[a1] == true
+end
+
+return u5

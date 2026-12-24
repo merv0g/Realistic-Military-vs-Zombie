@@ -1,0 +1,611 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SwarmRenderer
+-- Decompile time: 21.63 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+game:GetService("RunService")
+
+local GamePause = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GamePause"))
+local GameConfig = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig"))
+local SwarmRigs = require(script:WaitForChild("SwarmRigs"))
+
+require(script:WaitForChild("FocusReport")).Start()
+
+local C7 = require(script:WaitForChild("C7"))
+C7.Init(SwarmRigs)
+
+local Depth = require(script:WaitForChild("Depth"))
+local Swarm = GameConfig.Swarm
+local SimInterval = Swarm.SimInterval
+local u65 = SimInterval * 8
+local u66 = {Walker = 0.75, Runner = 0.5, Brute = 0.42}
+local u67 = {OnKill = nil}
+local u69 = {}
+local u70 = {}
+u67.List = u70
+local u71 = {}
+local u72 = nil
+local u73 = 0
+local u74 = 0
+local u75 = 0
+local u76 = 0
+local u77 = false
+local u78 = {}
+local u79 = {}
+local GroundY = SwarmRigs.GroundY
+
+local function current(a1, a2) -- Line: 53; types: a1: table, a2: number
+    local v1 = math.clamp((a2 - a1.t0) / a1.span, 0, 1)
+    return a1.fx + (a1.tx - a1.fx) * v1, a1.fz + (a1.tz - a1.fz) * v1
+end
+
+local function add(a1, a2, a3, a4, a5)
+    -- Line: 58
+    -- upvalues: u69 (val), Swarm (val), SwarmRigs (val), u70 (val), SimInterval (val)
+    -- types: a1: number, a2: number, a3: number, a4: number, a5: number
+    local v1
+    local v2 = u69[a1]
+
+    if not v2 then
+        v1 = Swarm.Types[a2] or "Walker"
+        v2 = {
+            qx = 0,
+            qz = 0,
+            fx = 0,
+            fz = 0,
+            tx = 0,
+            tz = 0,
+            blend = 0,
+            stale = true,
+            slot = a1,
+            key = Swarm.TypeBase[v1] or v1,
+            rig = SwarmRigs.Take(v1),
+            index = #u70 + 1,
+            seed = math.random() * 100,
+            t0 = a5,
+            span = SimInterval,
+            yaw = math.random() * 3.141592653589793 * 2,
+            phase = math.random() * 6,
+            lastT = a5,
+        }
+        u69[a1] = v2
+        u70[v2.index] = v2
+    end
+
+    v1 = v2
+    v1.qx = a3
+    v1.qz = a4
+    local v3 = a3 / 10
+    local v4 = a4 / 10
+    local v5 = a3 / 10
+    local v6 = a4 / 10
+    v1.fx = v3
+    v1.fz = v4
+    v1.tx = v5
+    v1.tz = v6
+    v1.t0 = a5
+end
+
+local function remove(a1, a2, a3)
+    -- Line: 75
+    -- upvalues: u70 (val), u69 (val), GroundY (val), u71 (val), u67 (val), SwarmRigs (val)
+    -- types: a1: table, a2: boolean, a3: number
+    local v1 = u70[#u70]
+    u70[a1.index] = v1
+    v1.index = a1.index
+    u70[#u70] = nil
+    u69[a1.slot] = nil
+
+    if not a2 then
+        SwarmRigs.Release(a1.rig)
+        return
+    end
+
+    v1 = math.clamp((a3 - a1.t0) / a1.span, 0, 1)
+    local v2 = a1.fx + (a1.tx - a1.fx) * v1
+    local v3 = a1.fz + (a1.tz - a1.fz) * v1
+    local v4 = (CFrame.new(v2, GroundY(v2, v3), v3)) * CFrame.Angles(0, a1.yaw, 0)
+
+    table.insert(
+        u71,
+        {
+            rig = a1.rig,
+            base = v4,
+            t0 = a3,
+            phase = a1.phase,
+            seed = a1.seed,
+        }
+    )
+
+    if not u67.OnKill then
+        return
+    end
+
+    u67.OnKill(v4.Position, a1.key, a1.rig)
+end
+
+local function move(a1, a2, a3, a4, a5) -- Line: 91; types: a1: table, a2: number, a3: number, a4: number, a5: number
+    local v1 = math.clamp((a5 - a1.t0) / a1.span, 0, 1)
+    local v2 = a1.fx + (a1.tx - a1.fx) * v1
+    local v3 = a1.fz + (a1.tz - a1.fz) * v1
+    a1.fx = v2
+    a1.fz = v3
+    v2 = a1.qx + a2
+    v3 = a1.qz + a3
+    a1.qx = v2
+    a1.qz = v3
+    v2 = a1.qx / 10
+    v3 = a1.qz / 10
+    a1.tx = v2
+    a1.tz = v3
+    a1.t0 = a5
+    a1.span = a4
+end
+
+local function sparseMoves(a1, a2, a3) -- Line: 96; upvalues: u69 (val); types: a2: number, a3: number
+    local v1, v2, v3, v4, v5, v6
+    local v7 = (if typeof(a1) ~= "buffer" then 0 else buffer.len(a1)) - 4
+    local v8, v9, v10 = a1, a3, a2
+
+    for i = 0, v7, 4 do
+        v3 = u69[buffer.readu16(v8, i)]
+
+        if v3 then
+            v6 = i + 2
+            v4 = buffer.readi8(v8, v6)
+            v1 = i + 3
+            v5 = buffer.readi8(v8, v1)
+            v2 = math.clamp((v9 - v3.t0) / v3.span, 0, 1)
+            v6 = v3.fx + (v3.tx - v3.fx) * v2
+            v1 = v3.fz + (v3.tz - v3.fz) * v2
+            v3.fx = v6
+            v3.fz = v1
+            v6 = v3.qx + v4
+            v1 = v3.qz + v5
+            v3.qx = v6
+            v3.qz = v1
+            v6 = v3.qx / 10
+            v1 = v3.qz / 10
+            v3.tx = v6
+            v3.tz = v1
+            v3.t0 = v9
+            v3.span = v10
+        end
+    end
+end
+
+local function onSync(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 103
+    -- upvalues: GamePause (val), u70 (val), u69 (val), SwarmRigs (val), u77 (ref), remove (val), add (val)
+    -- upvalues: sparseMoves (val), SimInterval (val), u65 (val)
+    if typeof(a1) == "buffer"
+        and typeof(a2) == "buffer"
+        and typeof(a3) == "buffer"
+        and typeof(a4) == "number" then
+        local v1, v2, v3, v4, v5, v6, v7, v8
+        local v9 = GamePause.Now()
+
+        if a5 ~= true then
+            if not u77 then
+                return
+            end
+
+            v8 = buffer.len(a3) - 3
+
+            for i = 0, v8, 3 do
+                v1 = u69[buffer.readu16(a3, i)]
+
+                if v1 then
+                    v7 = i + 2
+                    remove(v1, buffer.readu8(a3, v7) == 1, v9)
+                end
+            end
+
+            v8 = buffer.len(a1) - 7
+
+            for j = 0, v8, 7 do
+                v2 = buffer.readu16(a1, j)
+                v5 = j + 2
+                v3 = buffer.readu8(a1, v5)
+                v6 = j + 3
+                v4 = buffer.readi16(a1, v6)
+                v7 = j + 5
+
+                add(v2, v3, v4, buffer.readi16(a1, v7), v9)
+            end
+
+            if a7 ~= true then
+                for k = 1, (math.min(a4, (buffer.len(a2)) // 2)) do
+                    v1 = u69[k]
+                    v2 = (k - 1) * 2
+                    v3 = buffer.readi8(a2, v2)
+                    v6 = v2 + 1
+                    v4 = buffer.readi8(a2, v6)
+
+                    if v1 then
+                        if v3 ~= 0 or v4 ~= 0 then
+                            v2 = math.clamp((v9 - v1.t0) / v1.span, 0, 1)
+                            v6 = v1.fx + (v1.tx - v1.fx) * v2
+                            v7 = v1.fz + (v1.tz - v1.fz) * v2
+                            v1.fx = v6
+                            v1.fz = v7
+                            v6 = v1.qx + v3
+                            v7 = v1.qz + v4
+                            v1.qx = v6
+                            v1.qz = v7
+                            v6 = v1.qx / 10
+                            v7 = v1.qz / 10
+                            v1.tx = v6
+                            v1.tz = v7
+                            v1.t0 = v9
+                            v1.span = SimInterval
+                        end
+                    end
+                end
+            else
+                sparseMoves(a2, SimInterval, v9)
+            end
+
+            sparseMoves(a6, u65, v9)
+            SwarmRigs.FlushHidden()
+
+            return
+        end
+
+        for n = #u70, 1, -1 do
+            v1 = u70[n]
+            v2 = u70[#u70]
+            u70[v1.index] = v2
+            v2.index = v1.index
+            u70[#u70] = nil
+            u69[v1.slot] = nil
+
+            SwarmRigs.Release(v1.rig)
+        end
+
+        u77 = true
+        v8 = buffer.len(a3) - 3
+
+        for m = 0, v8, 3 do
+            v1 = u69[buffer.readu16(a3, m)]
+
+            if v1 then
+                v7 = m + 2
+                remove(v1, buffer.readu8(a3, v7) == 1, v9)
+            end
+        end
+
+        v8 = buffer.len(a1) - 7
+
+        for i5 = 0, v8, 7 do
+            v2 = buffer.readu16(a1, i5)
+            v5 = i5 + 2
+            v3 = buffer.readu8(a1, v5)
+            v6 = i5 + 3
+            v4 = buffer.readi16(a1, v6)
+            v7 = i5 + 5
+
+            add(v2, v3, v4, buffer.readi16(a1, v7), v9)
+        end
+
+        if a7 ~= true then
+            for i6 = 1, (math.min(a4, (buffer.len(a2)) // 2)) do
+                v1 = u69[i6]
+                v2 = (i6 - 1) * 2
+                v3 = buffer.readi8(a2, v2)
+                v6 = v2 + 1
+                v4 = buffer.readi8(a2, v6)
+
+                if v1 then
+                    if v3 ~= 0 or v4 ~= 0 then
+                        v2 = math.clamp((v9 - v1.t0) / v1.span, 0, 1)
+                        v6 = v1.fx + (v1.tx - v1.fx) * v2
+                        v7 = v1.fz + (v1.tz - v1.fz) * v2
+                        v1.fx = v6
+                        v1.fz = v7
+                        v6 = v1.qx + v3
+                        v7 = v1.qz + v4
+                        v1.qx = v6
+                        v1.qz = v7
+                        v6 = v1.qx / 10
+                        v7 = v1.qz / 10
+                        v1.tx = v6
+                        v1.tz = v7
+                        v1.t0 = v9
+                        v1.span = SimInterval
+                    end
+                end
+            end
+        else
+            sparseMoves(a2, SimInterval, v9)
+        end
+
+        sparseMoves(a6, u65, v9)
+        SwarmRigs.FlushHidden()
+    end
+end
+
+local function step()
+    -- Line: 136
+    -- upvalues: u78 (val), u79 (val), u73 (ref), u74 (ref), Depth (val), GamePause (val), u70 (val), u66 (val)
+    -- upvalues: GroundY (val), u71 (val), SwarmRigs (val), C7 (val), u75 (ref), u76 (ref), u72 (ref)
+    local CFrame_2, Skip, Tier, blend, phase, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16,
+        v17, v18, yaw
+    table.clear(u78)
+    table.clear(u79)
+
+    u73 = u73 + 1
+    u74 = 0
+
+    Depth.Frame()
+
+    local v19 = GamePause.Now()
+    local v20 = GamePause.Now()
+    local CurrentCamera = workspace.CurrentCamera
+    local Position = (if not CurrentCamera then CFrame.identity else CurrentCamera.CFrame).Position
+    local LookVector = CFrame_2.LookVector
+    local v21 = nil
+    local v22 = nil
+
+    for i, j in u70, v21, v22 do
+        v15 = v19 - j.t0 < j.span * 1.5
+        v11 = math.clamp((v19 - j.t0) / j.span, 0, 1)
+        v2 = j.fx + (j.tx - j.fx) * v11
+        v3 = j.fz + (j.tz - j.fz) * v11
+        v4 = v2 - Position.X
+        v5 = -Position.Y
+        v6 = v3 - Position.Z
+        v7 = v4 * v4 + v5 * v5 + v6 * v6
+        v8 = v4 * LookVector.X + v5 * LookVector.Y + v6 * LookVector.Z
+
+        if not (v7 > 196) then
+            Tier = Depth.Tier
+            v12 = v7 > 10000
+            v8 = Tier(j, v7, v2, v3, v12, v19)
+            v9 = (j.tx - j.fx) / j.span
+            v10 = (j.tz - j.fz) / j.span
+            v7 = if not v15 then 0 else math.sqrt(v9 * v9 + v10 * v10)
+
+            if j.stale then
+                v6 = math.min(v19 - j.lastT, 0.25)
+                j.lastT = v19
+                j.stale = false
+
+                if v7 > 0.6 then
+                    v5 = ((math.atan2(-v9, -v10)) - j.yaw + 3.141592653589793)
+                        % 6.283185307179586
+                        - 3.141592653589793
+                    yaw = j.yaw
+                    v13 = v6 * 8
+                    j.yaw = yaw + v5 * math.min(1, v13)
+                end
+
+                blend = j.blend
+                v12 = (if not (v7 > 1) then 0 else 1) - j.blend
+                v14 = v6 * 6
+                j.blend = blend + v12 * math.min(1, v14)
+                phase = j.phase
+                v12 = v6 * math.max(v7, 4) * (u66[j.key] or 0.7)
+                j.phase = phase + v12 * j.blend
+                v10 = (CFrame.new(v2, GroundY(v2, v3), v3))
+                    * CFrame.Angles(0, j.yaw, 0)
+                u74 = u74 + 1
+
+                Depth.Draw(j, v8, v10, v19, u78, u79)
+            else
+                Skip = Depth.Skip
+                v12 = v7 > 4
+
+                if not Skip(v8, v12, u73 + j.slot) then
+                    v6 = math.min(v19 - j.lastT, 0.25)
+                    j.lastT = v19
+                    j.stale = false
+
+                    if v7 > 0.6 then
+                        v5 = ((math.atan2(-v9, -v10)) - j.yaw + 3.141592653589793)
+                            % 6.283185307179586
+                            - 3.141592653589793
+                        yaw = j.yaw
+                        v13 = v6 * 8
+                        j.yaw = yaw + v5 * math.min(1, v13)
+                    end
+
+                    blend = j.blend
+                    v12 = (if not (v7 > 1) then 0 else 1) - j.blend
+                    v14 = v6 * 6
+                    j.blend = blend + v12 * math.min(1, v14)
+                    phase = j.phase
+                    v12 = v6 * math.max(v7, 4) * (u66[j.key] or 0.7)
+                    j.phase = phase + v12 * j.blend
+                    v10 = (CFrame.new(v2, GroundY(v2, v3), v3))
+                        * CFrame.Angles(0, j.yaw, 0)
+                    u74 = u74 + 1
+
+                    Depth.Draw(j, v8, v10, v19, u78, u79)
+                end
+            end
+        elseif v8 <= 0 then
+            j.stale = true
+        elseif not (v8 * v8 < v7 * 0.43837114678907746 * 0.43837114678907746) then
+            Tier = Depth.Tier
+            v12 = v7 > 10000
+            v8 = Tier(j, v7, v2, v3, v12, v19)
+            v9 = (j.tx - j.fx) / j.span
+            v10 = (j.tz - j.fz) / j.span
+            v7 = if not v15 then 0 else math.sqrt(v9 * v9 + v10 * v10)
+
+            if j.stale then
+                v6 = math.min(v19 - j.lastT, 0.25)
+                j.lastT = v19
+                j.stale = false
+
+                if v7 > 0.6 then
+                    v5 = ((math.atan2(-v9, -v10)) - j.yaw + 3.141592653589793)
+                        % 6.283185307179586
+                        - 3.141592653589793
+                    yaw = j.yaw
+                    v13 = v6 * 8
+                    j.yaw = yaw + v5 * math.min(1, v13)
+                end
+
+                blend = j.blend
+                v12 = (if not (v7 > 1) then 0 else 1) - j.blend
+                v14 = v6 * 6
+                j.blend = blend + v12 * math.min(1, v14)
+                phase = j.phase
+                v12 = v6 * math.max(v7, 4) * (u66[j.key] or 0.7)
+                j.phase = phase + v12 * j.blend
+                v10 = (CFrame.new(v2, GroundY(v2, v3), v3))
+                    * CFrame.Angles(0, j.yaw, 0)
+                u74 = u74 + 1
+
+                Depth.Draw(j, v8, v10, v19, u78, u79)
+            else
+                Skip = Depth.Skip
+                v12 = v7 > 4
+
+                if not Skip(v8, v12, u73 + j.slot) then
+                    v6 = math.min(v19 - j.lastT, 0.25)
+                    j.lastT = v19
+                    j.stale = false
+
+                    if v7 > 0.6 then
+                        v5 = ((math.atan2(-v9, -v10)) - j.yaw + 3.141592653589793)
+                            % 6.283185307179586
+                            - 3.141592653589793
+                        yaw = j.yaw
+                        v13 = v6 * 8
+                        j.yaw = yaw + v5 * math.min(1, v13)
+                    end
+
+                    blend = j.blend
+                    v12 = (if not (v7 > 1) then 0 else 1) - j.blend
+                    v14 = v6 * 6
+                    j.blend = blend + v12 * math.min(1, v14)
+                    phase = j.phase
+                    v12 = v6 * math.max(v7, 4) * (u66[j.key] or 0.7)
+                    j.phase = phase + v12 * j.blend
+                    v10 = (CFrame.new(v2, GroundY(v2, v3), v3))
+                        * CFrame.Angles(0, j.yaw, 0)
+                    u74 = u74 + 1
+
+                    Depth.Draw(j, v8, v10, v19, u78, u79)
+                end
+            end
+        else
+            j.stale = true
+        end
+    end
+
+    for k = #u71, 1, -1 do
+        v17 = u71[k]
+        v16 = (v19 - v17.t0) / 1.5
+
+        if not (v16 >= 1) then
+            v18 = SwarmRigs.DeathPose(v17.rig, v17.base, v16, v19, v17.seed)
+
+            if v16 > 0.5 then
+                C7.Fade(v17.rig, (v16 - 0.5) * 2)
+            end
+
+            v1 = #u78
+            SwarmRigs.Pose(v17.rig, v17.base, v17.phase, 0, v19, v17.seed, true, u78, u79, v18)
+
+            if Depth.Low() then
+                v4 = #u78
+                v2 = v1 + 7
+
+                for n = v4, v2, -1 do
+                    u78[n] = nil
+                    u79[n] = nil
+                end
+            end
+        else
+            SwarmRigs.Release(v17.rig)
+
+            u71[k] = u71[#u71]
+            u71[#u71] = nil
+        end
+    end
+
+    if #u78 > 0 then
+        workspace:BulkMoveTo(u78, u79, (C7.Mode()))
+    end
+
+    SwarmRigs.FlushHidden()
+    C7.After(u71, v19)
+
+    if #u70 < 60 then
+        SwarmRigs.Prewarm()
+    end
+
+    v19 = (GamePause.Now() - v20) * 1000
+    local v23 = u75 + (v19 - u75) * 0.05
+    u76 = (math.max(u76, v19))
+
+    if u73 % 30 == 0 then
+        u72:SetAttribute("RenderMs", (math.round(v23 * 100)) / 100)
+        u72:SetAttribute("PeakMs", (math.round(u76 * 100)) / 100)
+        u72:SetAttribute("Drawn", u74)
+
+        v23, v21, v22 = Depth.Stats()
+        u72:SetAttribute("Tiers", (("%d/%d/%d"):format(v23, v21, v22)))
+
+        u76 = 0
+    end
+end
+
+function u67.Count() -- Line: 206; upvalues: u70 (val)
+    return #u70
+end
+
+function u67.RandomNear(a1, a2)
+    -- Line: 211
+    -- upvalues: u70 (val), GamePause (val), GroundY (val)
+    -- types: a1: vector, a2: number
+    local v1, v2, v3, v4
+
+    if #u70 == 0 then
+        return nil, nil
+    end
+
+    local v5 = GamePause.Now()
+
+    for i = 1, 8 do
+        v1 = u70[math.random(1, #u70)]
+        v4 = math.clamp((v5 - v1.t0) / v1.span, 0, 1)
+        v2 = v1.fx + (v1.tx - v1.fx) * v4
+        v3 = v1.fz + (v1.tz - v1.fz) * v4
+        v4 = Vector3.new(v2, (GroundY(v2, v3)) + 3 * v1.rig.s, v3)
+
+        if (v4 - a1).Magnitude <= a2 then
+            return v4, v1.key, v1.rig.key
+        end
+    end
+
+    return nil, nil
+end
+
+function u67.Init()
+    -- Line: 227
+    -- upvalues: u72 (ref), SwarmRigs (val), ReplicatedStorage (val), onSync (val), u77 (ref), GamePause (val)
+    -- upvalues: step (val)
+    u72 = Instance.new("Model")
+    u72.Name = "SwarmVisuals"
+    u72.Parent = workspace
+
+    SwarmRigs.InitPool(u72, workspace:WaitForChild("Map"))
+
+    local SwarmSyncEvent = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("SwarmSyncEvent")
+    SwarmSyncEvent.OnClientEvent:Connect(onSync)
+
+    task.spawn(function() -- Line: 234; upvalues: u77 (upval), SwarmSyncEvent (val), GamePause (upval)
+        while not u77 do
+            SwarmSyncEvent:FireServer("Snapshot")
+            GamePause.Wait(3)
+        end
+    end)
+
+    GamePause.RenderStepped:Connect(step)
+end
+
+return u67

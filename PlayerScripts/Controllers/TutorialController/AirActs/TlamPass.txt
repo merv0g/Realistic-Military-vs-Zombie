@@ -1,0 +1,380 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialController.AirActs.TlamPass
+-- Decompile time: 11.26 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Parent = script.Parent.Parent.Parent
+local ExplosionFX = require(Parent:WaitForChild("ExplosionFX"))
+local GamePause = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GamePause"))
+local SoundService = game:GetService("SoundService")
+local SoundController = require(Parent:WaitForChild("SoundController"))
+local u51 = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("ToppleSpec"))
+local u53 = 0
+
+local function sound(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 20
+    -- upvalues: SoundService (val), SoundController (val)
+    -- types: a1: string, a2: string?, a3: userdata, a4: number, a5: number, a6: number, a7: number, a8: boolean
+    local v1 = (SoundService:WaitForChild("Sounds")):FindFirstChild(a1)
+    local Sound = if not v1 then Instance.new("Sound") else v1:Clone()
+
+    if a2 then
+        Sound.SoundId = a2
+    end
+
+    Sound.Volume = a4
+    Sound.PlaybackSpeed = a5
+    Sound.Looped = a8
+    Sound.TimePosition = 0
+    Sound.RollOffMode = Enum.RollOffMode.InverseTapered
+    Sound.RollOffMinDistance = a6
+    Sound.RollOffMaxDistance = a7
+
+    SoundController.Route(Sound, true)
+
+    Sound.Parent = a3
+    Sound:Play()
+
+    return Sound
+end
+
+local function boom(a1) -- Line: 31; upvalues: u53 (ref), sound (val), u51 (val); types: a1: vector
+    if u53 >= 8 then
+        return
+    end
+
+    u53 = u53 + 1
+    local Attachment = Instance.new("Attachment")
+    Attachment.Name = "TomahawkBoom"
+    Attachment.WorldPosition = a1
+    Attachment.Parent = workspace.Terrain
+
+    sound("Explosion", nil, Attachment, 1.5, 0.58 + math.random() * 0.08, 120, 2400, false)
+    sound("Explosion", u51.SOUND.Boom, Attachment, 1.1, 0.75 + math.random() * 0.1, 120, 2400, false)
+
+    task.delay(
+        1.2,
+        function() -- Line: 39; upvalues: u53 (upval)
+            u53 = u53 - 1
+        end
+    )
+
+    task.delay(
+        10,
+        function() -- Line: 40; upvalues: Attachment (val)
+            Attachment:Destroy()
+        end
+    )
+end
+
+local function whoosh(a1) -- Line: 42; upvalues: sound (val); types: a1: userdata
+    return (sound("JetEngineF35", nil, a1, 0.6, 1.5 + math.random() * 0.2, 30, 600, true))
+end
+
+local new = Vector3.new
+local u63 = Color3.fromRGB(255, 250, 230)
+local u69 = Color3.fromRGB(255, 206, 110)
+local u74 = Color3.fromRGB(230, 96, 30)
+local u80 = Color3.fromRGB(40, 36, 34)
+local u86 = Color3.fromRGB(92, 86, 80)
+local u92 = Color3.fromRGB(226, 224, 218)
+local u97 = Color3.fromRGB(90, 80, 70)
+local Neon = Enum.Material.Neon
+local SmoothPlastic = Enum.Material.SmoothPlastic
+local v1 = {}
+local u101 = {}
+local u102 = nil
+local u104 = 0
+
+local function rank() -- Line: 57; upvalues: u101 (val)
+    local v1
+    local CurrentCamera = workspace.CurrentCamera
+
+    if not CurrentCamera then
+        return
+    end
+
+    local v2 = {}
+
+    for i, j in u101 do
+        if j.missile and j.snd then
+            j.d = (j.p.Position - CurrentCamera.CFrame.Position).Magnitude
+            table.insert(v2, j)
+        end
+    end
+
+    table.sort(
+        v2,
+        function(a1, a2) -- Line: 64
+            return a1.d < a2.d
+        end
+    )
+
+    local v3 = nil
+    local v4 = nil
+
+    for k, n in v2, v3, v4 do
+        v1 = k <= 8
+
+        if n.snd.Playing ~= v1 then
+            n.snd.Playing = v1
+        end
+    end
+end
+
+local function part(a1, a2, a3, a4) -- Line: 71; types: a1: vector, a2: userdata, a4: boolean
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Size = a1
+    Part.Color = a2
+    Part.Material = a3
+
+    if a4 then
+        Part.Shape = Enum.PartType.Ball
+    end
+
+    Part.CFrame = CFrame.new(0, -900, 0)
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    Part.Parent = ClientFX
+
+    return Part
+end
+
+local function grow(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
+    -- Line: 82
+    -- upvalues: u101 (val), part (val), new (val), GamePause (val)
+    -- types: a1: vector, a2: number, a3: number, a4: userdata, a5: userdata, a6: number, a7: number, a8: number
+    -- types: a9: number
+    table.insert(
+        u101,
+        {
+            p = part(new(a2, a2, a2), a4, a10, true),
+            t0 = GamePause.Now(),
+            life = a8,
+            pos = a1,
+            r0 = a2,
+            r1 = a3,
+            c0 = a4,
+            c1 = a5,
+            a0 = a6,
+            a1 = a7,
+            vy = a9,
+        }
+    )
+end
+
+local function chunk(a1, a2, a3, a4)
+    -- Line: 86
+    -- upvalues: u101 (val), part (val), new (val), SmoothPlastic (val), GamePause (val)
+    -- types: a1: vector, a2: number, a3: userdata, a4: vector
+    table.insert(
+        u101,
+        {
+            life = 3,
+            chunk = true,
+            p = part(new(a2, a2 * 0.7, a2 * 1.2), a3, SmoothPlastic, false),
+            t0 = GamePause.Now(),
+            pos = a1,
+            vel = a4,
+        }
+    )
+end
+
+local function blast(a1, a2)
+    -- Line: 90
+    -- upvalues: grow (val), new (val), u63 (val), u69 (val), Neon (val), u74 (val), u80 (val), u86 (val)
+    -- upvalues: SmoothPlastic (val), chunk (val), u97 (val), ExplosionFX (val), boom (val)
+    -- types: a1: vector, a2: number?
+    local v1, v2, v3, v4, v5, v6
+    local v7 = 22 * (a2 or 1)
+
+    grow(a1 + new(0, v7 * 0.4, 0), v7 * 0.6, v7 * 2, u63, u69, 0, 1, 0.25, 0, Neon)
+    grow(a1 + new(0, v7 * 0.6, 0), v7 * 0.5, v7 * 1.8, u69, u74, 0.02, 1, 1.5, v7 * 0.9, Neon)
+
+    for i = 1, 5 do
+        grow(a1 + new((i % 3 - 1) * v7 * 0.3, v7 * (i * 0.55 + 0.5), 0), v7 * 0.5, v7 * (i * 0.2 + 1.3), u80, u86, 0.05, 1, i * 0.5 + 5, i * 2.5 + 6, SmoothPlastic)
+    end
+
+    for j = 1, 12 do
+        v5 = j * 2.4
+        v6 = j % 4 * 10 + 20
+        v1 = j % 3 * 0.6 + 0.8
+        v2 = if j % 3 ~= 0 then u97 else u80
+        v3 = math.cos(v5) * v6
+        v4 = j % 5 * 12 + 55
+
+        chunk(a1 + Vector3.new(0, 2, 0), v1, v2, (new(v3, v4, math.sin(v5) * v6)))
+    end
+
+    pcall(ExplosionFX.Local, a1 + Vector3.new(0, 2, 0), 30 * (a2 or 1), "JDAM")
+
+    if a2 then
+        boom(a1)
+    end
+end
+
+local function bez(a1, a2) -- Line: 105; types: a2: number
+    local v1 = 1 - a2
+    return a1.a * (v1 * v1) + a1.c * (v1 * 2 * a2) + a1.b * (a2 * a2)
+end
+
+local function step()
+    -- Line: 110
+    -- upvalues: GamePause (val), u104 (ref), rank (val), u101 (val), blast (val), grow (val), u92 (val), u86 (val)
+    -- upvalues: SmoothPlastic (val), new (val), u102 (ref)
+    local flare, p, v1, v2, v3, v4, v5, v6, v7, v8
+    local v9 = GamePause.Now()
+
+    if u104 <= v9 then
+        u104 = v9 + 0.25
+        rank()
+    end
+
+    for i = #u101, 1, -1 do
+        v3 = u101[i]
+        v4 = (v9 - v3.t0) / v3.life
+
+        if not v3.missile then
+            if v4 >= 1 then
+                v3.p:Destroy()
+                table.remove(u101, i)
+            elseif v3.chunk then
+                v5 = v9 - v3.t0
+                v6 = v3.pos + v3.vel * v5 + new(0, -60 * v5 * v5, 0)
+
+                if v6.Y < v3.pos.Y then
+                    v6 = new(v6.X, v3.pos.Y, v6.Z)
+                end
+
+                v3.p.CFrame = (CFrame.new(v6)) * CFrame.Angles(v5 * 7, v5 * 5, v5 * 3)
+            elseif not v3.static then
+                v5 = 1 - (1 - v4) * (1 - v4)
+                v6 = v3.r0 + (v3.r1 - v3.r0) * v5
+                v3.p.Size = new(v6, v6, v6)
+                v3.p.CFrame = CFrame.new(v3.pos + new(0, v3.vy * v4 * v3.life, 0))
+                v3.p.Color = v3.c0:Lerp(v3.c1, v4)
+                v3.p.Transparency = v3.a0 + (v3.a1 - v3.a0) * v4
+            end
+        elseif not (v4 >= 1) then
+            v5 = v4 ^ 1.2
+            v8 = 1 - v5
+            v6 = v3.a * (v8 * v8) + v3.c * (v8 * 2 * v5) + v3.b * (v5 * v5)
+            v8 = math.min(v5 + 0.01, 1)
+            v1 = 1 - v8
+            v7 = v3.a * (v1 * v1) + v3.c * (v1 * 2 * v8) + v3.b * (v8 * v8)
+
+            if 0.001 < (v7 - v6).Magnitude then
+                v5 = CFrame.lookAt(v6, v7)
+                p = v3.p
+                flare = v3.flare
+                v2 = v5 * (CFrame.new(0, 0, 8.399999999999999))
+                p.CFrame = v5
+                flare.CFrame = v2
+            end
+
+            if v3.puff <= v9 then
+                v3.puff = v9 + 0.1
+                grow(v6, 2, 8, u92, u86, 0.2, 1, 3, 0.8, SmoothPlastic)
+            end
+        else
+            v3.flare:Destroy()
+
+            if v3.snd then
+                v3.snd:Destroy()
+            end
+
+            v3.p.Transparency = 1
+            v3.missile = false
+            v3.static = true
+            v3.t0 = v9
+            v3.life = 3
+
+            blast(v3.b, v3.s)
+        end
+    end
+
+    if #u101 == 0 and u102 then
+        u102:Disconnect()
+
+        u102 = nil
+    end
+end
+
+function v1.Fly(a1, a2, a3, a4, a5)
+    -- Line: 157
+    -- upvalues: new (val), part (val), SmoothPlastic (val), u69 (val), Neon (val), u92 (val), u101 (val)
+    -- upvalues: GamePause (val), sound (val), rank (val), u102 (ref), RunService (val), step (val)
+    -- types: a1: vector, a2: number, a3: number?, a4: vector?, a5: vector?
+    local v1 = if not (0 <= a1.Z) then -1 else 1
+    local v2 = math.random()
+    local v3 = a4 or a1 + new(-900 + v2 * 120, 130 + v2 * 50, -v1 * (60 + v2 * 140))
+    v2 = a5
+        or a1
+            + new(-300 + math.random() * 80, 210 + math.random() * 60, (math.random() - 0.5) * 70)
+    local v4 = Color3.fromRGB(206, 208, 210)
+    v1 = part(Vector3.new(2.240000009536743, 2.240000009536743, 15.399999618530273), v4, SmoothPlastic, false)
+    local v5 = part(Vector3.new(4.199999809265137, 4.199999809265137, 4.199999809265137), u69, Neon, true)
+    v1.CFrame = CFrame.lookAt(v3, v2)
+    v5.CFrame = v1.CFrame * CFrame.new(0, 0, 8.399999999999999)
+    local PointLight = Instance.new("PointLight")
+    PointLight.Color = u69
+    PointLight.Range = 22
+    PointLight.Brightness = 3
+    PointLight.Parent = v5
+    v4 = Instance.new("Attachment")
+    local Attachment = Instance.new("Attachment")
+    v4.Position = Vector3.new(0, 2.5199999809265137, 7.699999809265137)
+    Attachment.Position = Vector3.new(0, -2.5199999809265137, 7.699999809265137)
+    v4.Parent = v1
+    Attachment.Parent = v1
+    local v6 = Instance.new("Trail")
+    v6.Attachment0 = v4
+    v6.Attachment1 = Attachment
+    v6.FaceCamera = true
+    v6.Lifetime = 3
+    v6.MinLength = 0.3
+    v6.Color = ColorSequence.new(Color3.fromRGB(255, 236, 200), u92)
+    v6.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.05),
+        NumberSequenceKeypoint.new(0.5, 0.4),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    v6.WidthScale = NumberSequence.new(0.7, 2.4)
+    v6.LightEmission = 0.25
+    v6.LightInfluence = 0.5
+    v6.Parent = v1
+
+    table.insert(
+        u101,
+        {
+            missile = true,
+            puff = 0,
+            p = v1,
+            flare = v5,
+            t0 = GamePause.Now(),
+            life = math.max(a2, 1),
+            a = v3,
+            c = v2,
+            b = a1,
+            s = a3,
+            snd = if not a3 then
+                nil
+            else
+                sound("JetEngineF35", nil, v1, 0.6, 1.5 + math.random() * 0.2, 30, 600, true),
+        }
+    )
+
+    if a3 then
+        rank()
+    end
+
+    if not u102 then
+        u102 = RunService.RenderStepped:Connect(step)
+    end
+end
+
+return v1

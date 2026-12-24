@@ -1,0 +1,37 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.B2CarpetSpec
+-- Decompile time: 0.54 ms
+
+local u0 = {
+    ALT = 1100,
+    SPEED = 200,
+    ENTRY = 2500,
+    EXIT = 2200,
+    CLOUDS = 820,
+    COUNT = 36,
+    ROW = 12,
+    LATERAL = 40,
+    BAY = 8,
+    G = 55,
+    OPEN_ALT = 90,
+    BOMBLET_FALL = 1,
+    SUBS = 12,
+    SUB_R = 44,
+    SUB_DAMAGE = 320,
+    SUB_RADIUS = 16,
+    CORE_DAMAGE = 300,
+    CORE_RADIUS = 32,
+    FOLLOW = 3.2,
+    Line = "Spirit Two-One, flight level three-five-zero, target in sight. Thirty-six CBU-87 armed - opening the bay doors.",
+    Away = "Weapons away, weapons away. Spirit Two-One egressing.",
+}
+u0.NOSE = CFrame.Angles(0, 1.5707963267948966, 0)
+
+function u0.Pos(a1, a2, a3) -- Line: 25; upvalues: u0 (val); types: a1: vector, a2: vector, a3: number
+    return a1 + a2 * a3 - Vector3.new(0, 0.5 * u0.G * a3 * a3, 0)
+end
+
+function u0.FallTime() -- Line: 29; upvalues: u0 (val)
+    return (math.sqrt(2 * (u0.ALT - u0.OPEN_ALT) / u0.G))
+end
+
+return u0

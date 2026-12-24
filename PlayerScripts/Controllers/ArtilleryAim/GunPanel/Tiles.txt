@@ -1,0 +1,210 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ArtilleryAim.GunPanel.Tiles
+-- Decompile time: 6.48 ms
+
+local Look = require(script.Parent:WaitForChild("Look"))
+local ShellModel = require(script.Parent:WaitForChild("ShellModel"))
+local AMBER = Look.AMBER
+local TEXT = Look.TEXT
+local MUTED = Look.MUTED
+local GREY = Look.GREY
+local text = Look.text
+local button = Look.button
+local num = Look.num
+local u23 = {HIMARS = true, MARS = true}
+local u24 = {"HE", "DPICM", "ILLUM"}
+
+return {
+    Build = function(a1, a2, a3)
+        -- Line: 15
+        -- upvalues: u24 (val), button (val), ShellModel (val), text (val), TEXT (val), MUTED (val), GREY (val)
+        -- upvalues: AMBER (val), u23 (val), num (val)
+        -- types: a1: userdata, a2: number, a3: number
+        local Camera, ViewportFrame, st, v1, v2, v3, v4, v5, v6, v7
+        local Frame = Instance.new("Frame")
+        local v8 = UDim2.fromOffset(a2 - 20, a3)
+        Frame.Name = "Shells"
+        Frame.BackgroundTransparency = 1
+        Frame.Size = v8
+        Frame.Parent = a1
+        local u148 = {rack = Frame}
+        local u149 = {}
+        local u146 = {}
+        local v9 = math.floor((a2 - 20 - 10) / 3)
+        local v10 = nil
+        local v11 = nil
+        local v12 = a3
+
+        for i, j in u24, v10, v11 do
+            v1 = button(Frame, "Shell_" .. j, UDim2.fromOffset(v9, v12))
+            v2 = UDim2.fromOffset((i - 1) * (v9 + 5), 0)
+            v4 = Color3.fromRGB(22, 26, 20)
+            v1.Position = v2
+            v1.AutoButtonColor = false
+            v1.BackgroundColor3 = v4
+            ViewportFrame = Instance.new("ViewportFrame")
+            v3 = UDim2.fromOffset(v9, 34)
+            v4 = UDim2.fromOffset(0, 14)
+            ViewportFrame.Size = v3
+            ViewportFrame.Position = v4
+            ViewportFrame.BackgroundTransparency = 1
+            ViewportFrame.Active = false
+            v3 = Color3.fromRGB(135, 135, 135)
+            v4 = Color3.fromRGB(255, 250, 240)
+            ViewportFrame.Ambient = v3
+            ViewportFrame.LightColor = v4
+            ViewportFrame.LightDirection = Vector3.new(-0.4000000059604645, -1, -0.6000000238418579)
+            Camera = Instance.new("Camera")
+            v5 = CFrame.lookAt(Vector3.new(0.6000000238418579, 1.600000023841858, 6.400000095367432), (Vector3.new(0, 0, 0)))
+            Camera.FieldOfView = 32
+            Camera.CFrame = v5
+            Camera.Parent = ViewportFrame
+            ViewportFrame.CurrentCamera = Camera
+            ShellModel.Make(j).Parent = ViewportFrame
+            ViewportFrame.Parent = v1
+            v6 = UDim2.fromOffset(0, 2)
+            v7 = UDim2.new(1, 0, 0, 13)
+            v3 = text(v1, j, 11, v6, v7, TEXT)
+            v3.TextXAlignment = Enum.TextXAlignment.Center
+            v5 = {
+                b = v1,
+                vp = ViewportFrame,
+                n = v3,
+                c = text(v1, "", 11, UDim2.fromOffset(0, v12 - 15), UDim2.new(1, -5, 0, 14), MUTED, true),
+                kind = j,
+                st = v1:FindFirstChildOfClass("UIStroke"),
+            }
+            u149[i] = v5
+            v5 = u149[i]
+            st = u149[i].st and u149[i].st.Color
+            v5.sc = st
+
+            v1.Activated:Connect(function() -- Line: 38; upvalues: u146 (val), i (val), u148 (val), u149 (val)
+                if u146[i] and u148.OnPick then
+                    u148.OnPick(if i ~= 1 then u149[i].kind else "HE")
+                end
+            end)
+        end
+
+        local function show(a1, a2, a3, a4, a5)
+            -- Line: 43
+            -- upvalues: u149 (val), u146 (val), GREY (upval), AMBER (upval), TEXT (upval), MUTED (upval)
+            -- types: a1: number, a2: string, a3: string, a4: boolean, a5: boolean
+            local v1 = u149[a1]
+            u146[a1] = a4
+            local n = v1.n
+            local c = v1.c
+            n.Text = a2
+            c.Text = a3
+            local b = v1.b
+            local vp = v1.vp
+            b.BackgroundTransparency = if not a4 then 0.5 else 0
+            vp.ImageTransparency = if not a4 then 0.55 else 0
+            local v2 = if a4 then if not a5 then TEXT else AMBER else GREY
+            v1.n.TextColor3 = v2
+            v2 = if not a5 then MUTED else AMBER
+            v1.c.TextColor3 = v2
+
+            if v1.st then
+                local st = v1.st
+                local st_2 = v1.st
+                local st_3 = v1.st
+                st.Color = if not a5 then v1.sc else AMBER
+                st_2.Thickness = if not a5 then 1 else 2
+                st_3.Transparency = if not a5 then 0.6 else 0
+            end
+        end
+
+        function u148.Update(a1, a2)
+            -- Line: 53
+            -- upvalues: u23 (upval), num (upval), u149 (val), ShellModel (upval), show (val)
+            -- types: a1: table, a2: userdata
+            local v1, v2
+            local v3 = 0
+            local v4 = 0
+            local v5 = 0
+            local v6 = 0
+            local v7 = 0
+            local v8 = nil
+            local v9 = 0
+            local v10 = nil
+            local v11 = nil
+            local v12 = nil
+
+            for i, j in a1, v11, v12 do
+                if not u23[j:GetAttribute("UnitType")] then
+                    v3 = v3 + 1
+                    v4 = v4 + ((num(j, "Mag")) + num(j, "Reserve"))
+                    v6 = v6 + num(j, "DPICM")
+                    v7 = v7 + num(j, "ILLUM")
+                    v1 = j:GetAttribute("Shell") or "HE"
+                    v8 = if v3 ~= 1 then if v8 ~= v1 then "MIXED" else v1 else v1
+                else
+                    v5 = v5 + ((num(j, "Mag")) + num(j, "Reserve"))
+                    v9 = v9 + 1
+                    v1 = j:GetAttribute("Shell") or "HE"
+                    v10 = if v9 ~= 1 then if v10 ~= v1 then "MIXED" else v1 else v1
+                end
+            end
+
+            v9 = u149[1]
+            local v13 = if not (v3 > 0) then "GMLRS" else "HE"
+
+            if v9.kind ~= v13 then
+                v9.kind = v13
+
+                for k, n in v9.vp:GetChildren() do
+                    if n:IsA("Model") then
+                        n:Destroy()
+                    end
+                end
+
+                v11 = ShellModel.Make(v13)
+                v11.Parent = v9.vp
+            end
+
+            v9 = if not (v3 > 0) then "SPLIT" else "DPICM"
+            v11 = u149[2]
+
+            if v11.kind ~= v9 then
+                v11.kind = v9
+
+                for m, i5 in v11.vp:GetChildren() do
+                    if i5:IsA("Model") then
+                        i5:Destroy()
+                    end
+                end
+
+                v12 = ShellModel.Make(v9)
+                v12.Parent = v11.vp
+            end
+
+            v11 = a2:GetAttribute("Shell_DPICM") == true
+            local v14 = true
+
+            show(1, v13, tostring(if not (v3 > 0) then v5 else v4), v14, if not (v3 > 0) then v10 == "HE" else v8 == "HE")
+
+            if not (v3 > 0) then
+                v14 = v13 and v5 > 0
+                v2 = v10 == "SPLIT"
+
+                show(2, "SPLIT", if not (a2:GetAttribute("Shell_SPLIT") == true) then "RESEARCH" else tostring(v5), v14, v2)
+            else
+                v14 = v11 and v6 > 0
+                v2 = v8 == "DPICM"
+
+                show(2, "DPICM", if v11 then tostring(v6) else "RESEARCH", v14, v2)
+            end
+
+            v14 = false
+
+            if v3 > 0 then
+                v14 = v7 > 0
+            end
+
+            v2 = v8 == "ILLUM"
+            show(3, "ILLUM", if v3 ~= 0 then tostring(v7) else "—", v14, v2)
+        end
+
+        return u148
+    end,
+}

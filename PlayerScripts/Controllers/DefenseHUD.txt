@@ -1,0 +1,214 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.DefenseHUD
+-- Decompile time: 6.46 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+local u31 = Color3.fromRGB(255, 90, 70)
+local u37 = Color3.fromRGB(255, 190, 60)
+local u43 = Color3.fromRGB(140, 225, 120)
+local u48 = Color3.fromRGB(235, 238, 228)
+local v1 = {}
+
+local function mmss(a1) -- Line: 13; types: a1: number
+    local v1 = math.max(0, (math.ceil(a1)))
+    return ("%d:%02d"):format(v1 // 60, v1 % 60)
+end
+
+function v1.Init()
+    -- Line: 18
+    -- upvalues: ReplicatedStorage (val), LocalPlayer (val), u31 (val), u48 (val), GamePause (val), u37 (val)
+    -- upvalues: mmss (val), u43 (val)
+    local GameState = ReplicatedStorage:WaitForChild("GameState")
+    local CameraController = require(script.Parent:WaitForChild("CameraController"))
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "DefenseHUD"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 5
+    ScreenGui.Enabled = false
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    local Frame = Instance.new("Frame")
+    local v1 = Vector2.new(0.5, 0)
+    local v2 = UDim2.new(0.5, 0, 0, 64)
+    local v3 = UDim2.fromOffset(460, 54)
+    Frame.AnchorPoint = v1
+    Frame.Position = v2
+    Frame.Size = v3
+    Frame.BackgroundColor3 = (Color3.fromRGB(14, 16, 14))
+    Frame.BackgroundTransparency = 0.2
+    Frame.BorderSizePixel = 0
+    Frame.Parent = ScreenGui
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u31
+    UIStroke.Thickness = 1.5
+    UIStroke.Parent = Frame
+
+    local function label(a1, a2, a3, a4)
+        -- Line: 31
+        -- upvalues: u48 (upval), Frame (val)
+        -- types: a1: number, a2: number, a3: number, a4: boolean
+        local TextLabel = Instance.new("TextLabel")
+        local v1 = UDim2.fromOffset(10, a1)
+        local v2 = UDim2.new(1, -20, 0, a2)
+        local v3 = u48
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.Position = v1
+        TextLabel.Size = v2
+        TextLabel.TextSize = a3
+        TextLabel.TextColor3 = v3
+        TextLabel.Font = if not a4 then Enum.Font.GothamBold else Enum.Font.GothamBlack
+        TextLabel.TextTruncate = Enum.TextTruncate.AtEnd
+        TextLabel.Parent = Frame
+
+        return TextLabel
+    end
+
+    local u61 = label(5, 24, 19, true)
+    local u67 = label(30, 18, 13, false)
+    local u68 = false
+
+    task.spawn(function()
+        -- Line: 41
+        -- upvalues: GameState (val), LocalPlayer (upval), CameraController (val), Frame (val), ScreenGui (val)
+        -- upvalues: u68 (ref), GamePause (upval), u61 (val), UIStroke (val), u37 (upval), u67 (val), mmss (upval)
+        -- upvalues: u31 (upval), u43 (upval)
+        local Attribute, Attribute_2, Map, MilitaryHUD, WavePanel, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10
+
+        while true do
+            Attribute = GameState:GetAttribute("DefensePhase")
+            v1 = false
+
+            if Attribute ~= nil then
+                v1 = false
+
+                if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+                    v1 = false
+
+                    if LocalPlayer:GetAttribute("InCinematic") ~= true then
+                        v1 = CameraController.GetState() == "RTS"
+                    end
+                end
+            end
+
+            Attribute_2 = GameState:GetAttribute("DefenseMap")
+            v5 = true
+
+            if GameState:GetAttribute("RingMap") ~= true then
+                v5 = Attribute_2 == "Crossroads"
+            end
+
+            if v1 then
+                MilitaryHUD = LocalPlayer.PlayerGui:FindFirstChild("MilitaryHUD")
+                v7 = MilitaryHUD and MilitaryHUD:FindFirstChild("DistrictTracker")
+                WavePanel = MilitaryHUD and MilitaryHUD:FindFirstChild("WavePanel")
+                v6 = if not v7 then
+                    8
+                else
+                    if not v7.Visible then
+                        8
+                    else
+                        if not WavePanel then
+                            74
+                        else
+                            if not WavePanel.Visible then
+                                74
+                            else
+                                WavePanel.Position.Y.Offset + WavePanel.AbsoluteSize.Y
+                                    + 6
+
+                if Frame.Position.Y.Offset ~= v6 then
+                    Frame.Position = UDim2.new(0.5, 0, 0, v6)
+                end
+            end
+
+            ScreenGui.Enabled = v1
+
+            if not Attribute then
+                u68 = false
+            end
+
+            if v1 and v5 and Attribute == "Setup" and not u68 then
+                u68 = true
+                Map = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("HQ")
+
+                if Map and CameraController.SetFocus then
+                    CameraController.SetFocus((Vector3.new(Map.Position.X, 0, Map.Position.Z)))
+                end
+            end
+
+            if v1 then
+                v6 = GamePause.ServerNow()
+                v7 = (GameState:GetAttribute("DefenseTimer") or 0) - v6
+                v8 = GameState:GetAttribute("DefenseWave") or 0
+                v9 = GameState:GetAttribute("DefenseWaves") or 6
+                v6 = GameState:GetAttribute("DefenseLeft") or 0
+                v10 = GameState:GetAttribute("DefenseFrom") or "THE CITY"
+
+                if Attribute == "Setup" then
+                    v2 = if Attribute_2 ~= "Crossroads" then
+                        if not Attribute_2 then
+                            if not v5 then "HOLD THE LINE - DIG IN" else "FOB ENCIRCLED - DIG IN"
+                        else
+                            "COASTAL DEFENSE - DIG IN"
+                    else
+                        "INLAND DEFENSE - DIG IN"
+                    v3 = u37
+                    v4 = u37
+                    u61.Text = v2
+                    u61.TextColor3 = v3
+                    UIStroke.Color = v4
+                    v3 = math.max(0, (math.ceil(v7)))
+                    v4 = if not Attribute_2 then
+                        if not v5 then "DEFEND THE HQ" else "FLY IN, HOLD THE FOB"
+                    else
+                        "WAVES COME FROM THE CITY EDGE"
+                    u67.Text = ("FIRST WAVE IN %s  |  %d WAVES  |  %s"):format(("%d:%02d"):format(v3 // 60, v3 % 60), v9, v4)
+                elseif Attribute == "Incoming" then
+                    v2 = ("WAVE %d / %d INCOMING  %s"):format(v8, v9, (mmss(v7)))
+                    v3 = u31
+                    v4 = u31
+                    u61.Text = v2
+                    u61.TextColor3 = v3
+                    UIStroke.Color = v4
+                    u67.Text = ("%d HOSTILES  |  FROM %s  |  %s"):format(v6, v10, if not Attribute_2 then "RED BEACONS" else "HIT THEM ON THE MARCH")
+                elseif Attribute == "Assault" then
+                    v2 = ("WAVE %d / %d  -  %d HOSTILES LEFT"):format(v8, v9, v6)
+                    v3 = u31
+                    v4 = u31
+                    u61.Text = v2
+                    u61.TextColor3 = v3
+                    UIStroke.Color = v4
+                    u67.Text = "FROM " .. v10
+                elseif Attribute == "Lull" then
+                    v2 = ("WAVE %d BROKEN  -  NEXT IN %s"):format(v8, (mmss(v7)))
+                    v3 = u43
+                    v4 = u43
+                    u61.Text = v2
+                    u61.TextColor3 = v3
+                    UIStroke.Color = v4
+                    u67.Text = "RELOAD  |  REPAIR  |  REPOSITION"
+                elseif Attribute ~= "Push" then
+                    v3 = u43
+                    v4 = u43
+                    u61.Text = if not v5 then "THE LINE HELD" else "THE FOB HELD"
+                    u61.TextColor3 = v3
+                    UIStroke.Color = v4
+                    u67.Text = ("ALL %d WAVES REPELLED"):format(v9)
+                else
+                    v2 = if not (v6 > 0) then "FAR SIDE CLEARED" else "PUSH ACROSS - CLEAR THE FAR SIDE"
+                    v3 = u37
+                    v4 = u37
+                    u61.Text = v2
+                    u61.TextColor3 = v3
+                    UIStroke.Color = v4
+                    u67.Text = ("%d HOSTILES ON THE FAR SIDE"):format(v6)
+                end
+            end
+
+            task.wait(0.25)
+        end
+    end)
+end
+
+return v1

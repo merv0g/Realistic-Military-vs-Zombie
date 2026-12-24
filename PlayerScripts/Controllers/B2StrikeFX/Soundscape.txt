@@ -1,0 +1,265 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.B2StrikeFX.Soundscape
+-- Decompile time: 6.12 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("SoundService")
+
+local u20 = {"rbxassetid://9117876319", "rbxassetid://9117876706"}
+local u23 = {"rbxassetid://9116476627", "rbxassetid://9116477061", "rbxassetid://9116477638"}
+local v1 = {}
+local u28 = (-1 / 0)
+local u29 = (-1 / 0)
+local u30 = nil
+
+local function play(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 20
+    -- upvalues: GamePause (val)
+    -- types: a1: string, a2: vector, a3: number, a4: number, a5: number, a6: number, a7: number?
+    GamePause.Delay(
+        a7 or 0,
+        function()
+            -- Line: 21
+            -- upvalues: a2 (val), a1 (val), a3 (val), a4 (val), a5 (val), a6 (val), GamePause (upval)
+            local Attachment = Instance.new("Attachment")
+            Attachment.WorldPosition = a2
+            Attachment.Parent = workspace.Terrain
+            local Sound = Instance.new("Sound")
+            Sound.SoundId = a1
+            Sound.Volume = a3
+            Sound.PlaybackSpeed = a4
+            Sound.RollOffMode = Enum.RollOffMode.InverseTapered
+            Sound.RollOffMinDistance = a5
+            Sound.RollOffMaxDistance = a6
+            Sound.Parent = Attachment
+
+            require(script.Parent.Parent:WaitForChild("SoundController")).Route(Sound, true)
+            Sound:Play()
+
+            Sound.Ended:Once(function() -- Line: 31; upvalues: Attachment (val)
+                Attachment:Destroy()
+            end)
+
+            GamePause.Delay(
+                25,
+                function() -- Line: 32; upvalues: Attachment (val)
+                    if Attachment.Parent then
+                        Attachment:Destroy()
+                    end
+                end
+            )
+        end
+    )
+end
+
+local function camShake(a1, a2) -- Line: 36; upvalues: u30 (ref); types: a1: vector, a2: number
+    if not u30 then
+        local success, err = pcall(function() -- Line: 38
+            return (require(script.Parent.Parent:WaitForChild("ExplosionFX")))
+        end)
+        u30 = if not success then
+            function(a1) -- Line: 39; types: a1: number
+            end
+        else
+            err.Shake
+    end
+
+    local Magnitude = (workspace.CurrentCamera.CFrame.Position - a1).Magnitude
+    u30(a2 * math.clamp(1 - Magnitude / 1400, 0.15, 1))
+end
+
+function v1.Impact(a1)
+    -- Line: 45
+    -- upvalues: GamePause (val), u28 (ref), u20 (val), camShake (val), u29 (ref), u23 (val)
+    -- types: a1: vector
+    local v1 = GamePause.Now()
+
+    if 4 < v1 - u28 then
+        local u8 = u20[1]
+        local Delay = GamePause.Delay
+        local u12 = 3
+        local u13 = 0.85
+        local u14 = 220
+        local u15 = 3000
+
+        Delay(
+            0,
+            function()
+                -- Line: 21
+                -- upvalues: a1 (val), u8 (val), u12 (val), u13 (val), u14 (val), u15 (val), GamePause (upval)
+                local Attachment = Instance.new("Attachment")
+                Attachment.WorldPosition = a1
+                Attachment.Parent = workspace.Terrain
+                local Sound = Instance.new("Sound")
+                Sound.SoundId = u8
+                Sound.Volume = u12
+                Sound.PlaybackSpeed = u13
+                Sound.RollOffMode = Enum.RollOffMode.InverseTapered
+                Sound.RollOffMinDistance = u14
+                Sound.RollOffMaxDistance = u15
+                Sound.Parent = Attachment
+
+                require(script.Parent.Parent:WaitForChild("SoundController")).Route(Sound, true)
+                Sound:Play()
+
+                Sound.Ended:Once(function() -- Line: 31; upvalues: Attachment (val)
+                    Attachment:Destroy()
+                end)
+
+                GamePause.Delay(
+                    25,
+                    function() -- Line: 32; upvalues: Attachment (val)
+                        if Attachment.Parent then
+                            Attachment:Destroy()
+                        end
+                    end
+                )
+            end
+        )
+
+        local Delay_2 = GamePause.Delay
+        local u21 = "rbxassetid://9113169264"
+        local u22 = 2.6
+        local u23_2 = 0.9
+        local u24 = 300
+        local u25 = 4000
+
+        Delay_2(
+            0.15,
+            function()
+                -- Line: 21
+                -- upvalues: a1 (val), u21 (val), u22 (val), u23_2 (val), u24 (val), u25 (val), GamePause (upval)
+                local Attachment = Instance.new("Attachment")
+                Attachment.WorldPosition = a1
+                Attachment.Parent = workspace.Terrain
+                local Sound = Instance.new("Sound")
+                Sound.SoundId = u21
+                Sound.Volume = u22
+                Sound.PlaybackSpeed = u23_2
+                Sound.RollOffMode = Enum.RollOffMode.InverseTapered
+                Sound.RollOffMinDistance = u24
+                Sound.RollOffMaxDistance = u25
+                Sound.Parent = Attachment
+
+                require(script.Parent.Parent:WaitForChild("SoundController")).Route(Sound, true)
+                Sound:Play()
+
+                Sound.Ended:Once(function() -- Line: 31; upvalues: Attachment (val)
+                    Attachment:Destroy()
+                end)
+
+                GamePause.Delay(
+                    25,
+                    function() -- Line: 32; upvalues: Attachment (val)
+                        if Attachment.Parent then
+                            Attachment:Destroy()
+                        end
+                    end
+                )
+            end
+        )
+
+        camShake(a1, 3.2)
+    end
+
+    u28 = v1
+
+    if 0.07 <= v1 - u29 then
+        local Delay_3, v2
+        u29 = v1
+
+        for i = 1, (math.random(2, 3)) do
+            local u51 = u23[math.random(1, #u23)]
+            local u56 = 0.7 + math.random() * 0.35
+            v2 = (i - 1) * (0.05 + math.random() * 0.12)
+            Delay_3 = GamePause.Delay
+            local u68 = 2.2
+            local u69 = 160
+            local u70 = 2200
+
+            Delay_3(
+                v2 or 0,
+                function()
+                    -- Line: 21
+                    -- upvalues: a1 (val), u51 (val), u68 (val), u56 (val), u69 (val), u70 (val), GamePause (upval)
+                    local Attachment = Instance.new("Attachment")
+                    Attachment.WorldPosition = a1
+                    Attachment.Parent = workspace.Terrain
+                    local Sound = Instance.new("Sound")
+                    Sound.SoundId = u51
+                    Sound.Volume = u68
+                    Sound.PlaybackSpeed = u56
+                    Sound.RollOffMode = Enum.RollOffMode.InverseTapered
+                    Sound.RollOffMinDistance = u69
+                    Sound.RollOffMaxDistance = u70
+                    Sound.Parent = Attachment
+
+                    require(script.Parent.Parent:WaitForChild("SoundController")).Route(Sound, true)
+                    Sound:Play()
+
+                    Sound.Ended:Once(function() -- Line: 31; upvalues: Attachment (val)
+                        Attachment:Destroy()
+                    end)
+
+                    GamePause.Delay(
+                        25,
+                        function() -- Line: 32; upvalues: Attachment (val)
+                            if Attachment.Parent then
+                                Attachment:Destroy()
+                            end
+                        end
+                    )
+                end
+            )
+        end
+
+        camShake(a1, 1.1)
+    end
+end
+
+function v1.Finish(a1) -- Line: 62; upvalues: u20 (val), GamePause (val), camShake (val); types: a1: vector
+    local u2 = u20[2]
+    local Delay = GamePause.Delay
+    local u6 = 2.6
+    local u7 = 0.75
+    local u8 = 220
+    local u9 = 3000
+
+    Delay(
+        0.2,
+        function()
+            -- Line: 21
+            -- upvalues: a1 (val), u2 (val), u6 (val), u7 (val), u8 (val), u9 (val), GamePause (upval)
+            local Attachment = Instance.new("Attachment")
+            Attachment.WorldPosition = a1
+            Attachment.Parent = workspace.Terrain
+            local Sound = Instance.new("Sound")
+            Sound.SoundId = u2
+            Sound.Volume = u6
+            Sound.PlaybackSpeed = u7
+            Sound.RollOffMode = Enum.RollOffMode.InverseTapered
+            Sound.RollOffMinDistance = u8
+            Sound.RollOffMaxDistance = u9
+            Sound.Parent = Attachment
+
+            require(script.Parent.Parent:WaitForChild("SoundController")).Route(Sound, true)
+            Sound:Play()
+
+            Sound.Ended:Once(function() -- Line: 31; upvalues: Attachment (val)
+                Attachment:Destroy()
+            end)
+
+            GamePause.Delay(
+                25,
+                function() -- Line: 32; upvalues: Attachment (val)
+                    if Attachment.Parent then
+                        Attachment:Destroy()
+                    end
+                end
+            )
+        end
+    )
+
+    camShake(a1, 2.4)
+end
+
+return v1

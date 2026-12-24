@@ -1,0 +1,315 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.DivisionResearchUI.Kit
+-- Decompile time: 8.61 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local WarData = require(script.Parent.Parent:WaitForChild("WarData"))
+local Posters = require((script.Parent.Parent:WaitForChild("DivisionSelect")):WaitForChild("Posters"))
+local Div = WarData.Div
+local DivisionRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("DivisionRequest")
+local fromRGB = Color3.fromRGB
+local u46 = {UI = UI, Data = WarData, Div = Div}
+u46.Sil = require(script.Parent.Parent:WaitForChild("Silhouettes"))
+u46.POSTER = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+u46.ROMAN = {"I", "II", "III", "IV", "V", "VI", "VII"}
+u46.COLOR = {
+    done = fromRGB(116, 190, 134),
+    open = UI.C.Amber,
+    locked = fromRGB(110, 116, 124),
+    planned = fromRGB(78, 82, 88),
+}
+
+function u46.BranchPass(a1) -- Line: 26; upvalues: Div (val); types: a1: string
+    for i, j in Div.Branches do
+        if j.Id == a1 then
+            return j.Pass
+        end
+    end
+
+    return nil
+end
+
+function u46.PassLocked(a1) -- Line: 27; upvalues: Div (val), u46 (val); types: a1: string
+    local v1 = Div.Nodes[a1] and u46.BranchPass(Div.Nodes[a1].Branch)
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = game:GetService("Players").LocalPlayer:GetAttribute(v1) ~= true
+    end
+
+    return v2
+end
+
+function u46.State(a1, a2) -- Line: 32; upvalues: Div (val), u46 (val); types: a1: string, a2: table
+    local v1 = Div.Nodes[a1]
+
+    if u46.PassLocked(a1) then
+        return "locked"
+    end
+
+    if not a2[a1] and not v1.Root then
+        if v1.Planned then
+            return "planned"
+        end
+
+        for i, j in v1.Requires or {} do
+            if not a2[j] and not Div.Nodes[j].Root then
+                return "locked"
+            end
+        end
+
+        return "open"
+    end
+
+    return "done"
+end
+
+function u46.Reqs(a1) -- Line: 43; upvalues: Div (val)
+    local v1 = {}
+
+    for i, j in a1.Requires or {} do
+        table.insert(v1, Div.Nodes[j].Name)
+    end
+
+    return v1
+end
+
+function u46.Action(a1, a2) -- Line: 49; upvalues: Div (val), u46 (val), WarData (val); types: a1: string, a2: table
+    local v1 = Div.Nodes[a1]
+    local v2 = u46.State(a1, a2)
+    local v3 = WarData.Samples()
+
+    if v2 == "done" then
+        return "RESEARCHED", false
+    end
+
+    if v2 == "planned" then
+        return "COMING IN UPDATE", false
+    end
+
+    if v2 == "locked" and u46.PassLocked(a1) then
+        return "NEEDS THE PASS - R$ STORE", false
+    end
+
+    if v2 == "locked" then
+        return "NEEDS " .. (u46.Reqs(v1)[1] or "?"), false
+    end
+
+    if v1.Sa <= v3 then
+        return (("RESEARCH  %d Sa"):format(v1.Sa)), true
+    end
+
+    return (("NEED %d MORE Sa"):format(v1.Sa - v3)), false
+end
+
+function u46.Research(a1)
+    -- Line: 59
+    -- upvalues: Div (val), u46 (val), WarData (val), DivisionRequest (val)
+    -- types: a1: string
+    local SoundController = require(script.Parent.Parent.Parent:WaitForChild("SoundController"))
+    local v1 = Div.Nodes[a1]
+
+    if u46.State(a1, WarData.Tech()) == "open"
+        and not (WarData.Samples() < (v1.Sa or 0)) then
+        DivisionRequest:FireServer("Research", a1)
+
+        local u32 = false
+        local u33 = nil
+
+        local function finish(a1)
+            -- Line: 65
+            -- upvalues: u32 (ref), u33 (ref), SoundController (val)
+            -- types: a1: boolean
+            if u32 then
+                return
+            end
+
+            u32 = true
+
+            if u33 then
+                u33:Disconnect()
+            end
+
+            if not a1 then
+                SoundController.PlayUI("ClickDeny")
+                return
+            end
+
+            SoundController.PlayUI("PurchaseClunk")
+
+            task.delay(
+                0.1,
+                function() -- Line: 71; upvalues: SoundController (upval)
+                    SoundController.PlayUI("UpgradeChime")
+                end
+            )
+        end
+
+        u33 = ((game:GetService("Players").LocalPlayer:GetAttributeChangedSignal("DivisionTech")):Connect(function()
+            -- Line: 73
+            -- upvalues: WarData (upval), a1 (val), u32 (ref), u33 (ref), SoundController (val)
+            if WarData.Tech()[a1] then
+                if u32 then
+                    return
+                end
+
+                u32 = true
+
+                if u33 then
+                    u33:Disconnect()
+                end
+
+                SoundController.PlayUI("PurchaseClunk")
+
+                task.delay(
+                    0.1,
+                    function() -- Line: 71; upvalues: SoundController (upval)
+                        SoundController.PlayUI("UpgradeChime")
+                    end
+                )
+            end
+        end))
+
+        task.delay(
+            2.5,
+            function() -- Line: 76; upvalues: finish (val), WarData (upval), a1 (val)
+                finish(WarData.Tech()[a1] == true)
+            end
+        )
+
+        return
+    end
+
+    SoundController.PlayUI("ClickDeny")
+end
+
+function u46.Def(a1) -- Line: 79; upvalues: Posters (val); types: a1: string
+    return Posters.DEF[a1] or Posters.DEF.DEFAULT
+end
+
+local function order(a1, a2) -- Line: 81; upvalues: Div (val); types: a1: string, a2: string
+    local v1 = Div.Nodes[a1]
+    local v2 = Div.Nodes[a2]
+
+    if v1.Row ~= v2.Row then
+        return v1.Row < v2.Row
+    end
+
+    if v1.Col ~= v2.Col then
+        return v1.Col < v2.Col
+    end
+
+    return a1 < a2
+end
+
+function u46.Mods(a1) -- Line: 87; upvalues: Div (val), order (val); types: a1: string
+    local v1 = {}
+
+    for i, j in Div.Nodes do
+        if j.Mod == a1
+            and not require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Release")).Off(i) then
+            table.insert(v1, i)
+        end
+    end
+
+    table.sort(v1, order)
+
+    return v1
+end
+
+function u46.Layout(a1) -- Line: 96; upvalues: Div (val), order (val); types: a1: string
+    local Col, Mod, Requires, Row, v1, v2, v3
+    local v4 = {}
+    local v5 = {}
+    local v6 = {}
+
+    for i, j in Div.Nodes do
+        if j.Branch == a1
+            and not j.Mod
+            and not require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Release")).Off(i) then
+            table.insert(v4, i)
+
+            Col = j.Col
+            Row = j.Row
+            v5[Col] = true
+            v6[Row] = true
+        end
+    end
+
+    table.sort(v4, order)
+
+    local function pack(a1) -- Line: 105; types: a1: table
+        local v1 = {}
+        local v2 = {}
+
+        for i in a1 do
+            table.insert(v1, i)
+        end
+
+        table.sort(v1)
+
+        for j, k in v1 do
+            v2[k] = j - 1
+        end
+
+        return v2, #v1
+    end
+
+    local v7, v8 = pack(v5)
+    local v9, v10 = pack(v6)
+    local v11 = {}
+    local v12 = {}
+
+    for k, n in v4 do
+        v1 = {v7[Div.Nodes[n].Col], v9[Div.Nodes[n].Row]}
+        v11[n] = v1
+    end
+
+    local v13 = nil
+    local v14 = nil
+
+    for m, i5 in v4, v13, v14 do
+        v9 = {}
+        Requires = Div.Nodes[i5].Requires or {}
+        v2 = nil
+        v3 = nil
+
+        for i6, i7 in Requires, v2, v3 do
+            v7 = Div.Nodes[i7]
+            Mod = if not v7 then i7 else if not v7.Mod then i7 else v7.Mod
+
+            if v11[Mod] and Mod ~= i5 and not v9[Mod] then
+                v9[Mod] = true
+                table.insert(
+                    v12,
+                    {Mod, i5}
+                )
+            end
+        end
+    end
+
+    return {
+        ids = v4,
+        at = v11,
+        cols = v8,
+        rows = v10,
+        links = v12,
+    }
+end
+
+function u46.Line(a1, a2, a3, a4, a5, a6)
+    -- Line: 131
+    -- upvalues: UI (val)
+    -- types: a1: userdata, a2: userdata, a3: userdata, a4: number, a5: userdata, a6: number?
+    local v1 = a3 - a2
+    local v2 = UI.Frame(a1, "Edge", UDim2.fromOffset(v1.Magnitude + a4, a4), UDim2.fromOffset((a2.X + a3.X) / 2, (a2.Y + a3.Y) / 2), a5, a6 or 0)
+    local v3 = Vector2.new(0.5, 0.5)
+    local v4 = math.deg((math.atan2(v1.Y, v1.X)))
+    v2.AnchorPoint = v3
+    v2.Rotation = v4
+    v2.BorderSizePixel = 0
+
+    return v2
+end
+
+return u46

@@ -1,0 +1,261 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.AirWingPanel.WeaponRack.StoreModels
+-- Decompile time: 8.03 ms
+
+local v1 = {}
+local u6 = Color3.fromRGB(108, 113, 67)
+local u12 = Color3.fromRGB(226, 223, 214)
+local u18 = Color3.fromRGB(125, 130, 135)
+local u23 = Color3.fromRGB(190, 196, 201)
+local u29 = Color3.fromRGB(42, 45, 48)
+local u35 = Color3.fromRGB(214, 172, 46)
+local u41 = Color3.fromRGB(30, 60, 76)
+local u46 = Color3.fromRGB(224, 164, 60)
+local u52 = Color3.fromRGB(205, 210, 214)
+local u57 = Color3.fromRGB(150, 155, 120)
+
+local function part(a1, a2, a3, a4, a5, a6)
+    -- Line: 11
+    -- types: a1: userdata, a2: vector, a3: userdata, a4: CFrame, a5: boolean?
+    local Part = Instance.new("Part")
+    Part.Shape = if not a5 then Enum.PartType.Block else Enum.PartType.Cylinder
+    Part.Size = a2
+    Part.CFrame = a3
+    Part.Color = a4
+    Part.Material = a6 or Enum.Material.SmoothPlastic
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CastShadow = false
+    Part.Parent = a1
+
+    return Part
+end
+
+local function ell(a1, a2, a3, a4, a5)
+    -- Line: 21
+    -- upvalues: part (val)
+    -- types: a1: userdata, a2: vector, a3: userdata, a4: CFrame
+    local v1 = part(a1, a2, a3, a4, false, a5)
+    local SpecialMesh = Instance.new("SpecialMesh")
+    SpecialMesh.MeshType = Enum.MeshType.Sphere
+    SpecialMesh.Parent = v1
+
+    return v1
+end
+
+local function cyl(a1, a2, a3, a4, a5, a6)
+    -- Line: 29
+    -- upvalues: part (val)
+    -- types: a1: userdata, a2: number, a3: number, a4: number, a5: CFrame
+    return (part(a1, Vector3.new(a3, a4, a4), CFrame.new(a2, 0, 0), a5, true, a6))
+end
+
+local function fins(a1, a2, a3, a4, a5, a6)
+    -- Line: 33
+    -- upvalues: part (val)
+    -- types: a1: userdata, a2: number, a3: number, a4: number, a5: CFrame, a6: number?
+    local v1
+
+    for i = 0, 3 do
+        v1 = (a6 or 0.7853981633974483) + i * 3.141592653589793 / 2
+        part(a1, Vector3.new(a4, a3 / 2, 0.05), (CFrame.Angles(v1, 0, 0)) * CFrame.new(a2, a3 / 4, 0), a5)
+    end
+end
+
+local function bomb(a1, a2, a3, a4, a5)
+    -- Line: 40
+    -- upvalues: part (val), u18 (val), fins (val)
+    -- types: a1: userdata, a2: number, a3: CFrame, a4: CFrame?, a5: CFrame?
+    local v1 = a2 * 2
+    part(a1, Vector3.new(2.5, v1, v1), CFrame.new(-0.15, 0, 0), a3, true, nil)
+
+    local v2 = part(a1, Vector3.new(1.3, a2 * 2, a2 * 2), CFrame.new(1.1, 0, 0), a3, false, nil)
+    local SpecialMesh = Instance.new("SpecialMesh")
+    SpecialMesh.MeshType = Enum.MeshType.Sphere
+    SpecialMesh.Parent = v2
+    v1 = a2 * 1.5
+
+    part(a1, Vector3.new(0.6, v1, v1), CFrame.new(-1.6, 0, 0), a5 or u18, true, nil)
+
+    local v3 = a5 or u18
+    fins(a1, -1.7, a2 * 3.4, 0.6, v3)
+
+    if a4 then
+        v1 = a2 * 2 + 0.03
+        part(a1, Vector3.new(0.12, v1, v1), CFrame.new(0.95, 0, 0), a4, true, nil)
+    end
+end
+
+local function missile(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 48
+    -- upvalues: part (val), u41 (val), fins (val), u35 (val)
+    -- types: a1: userdata, a2: number, a3: CFrame, a4: CFrame, a5: number, a6: number, a7: number?
+    local v1 = a2 * 2
+    part(a1, Vector3.new(3.3, v1, v1), CFrame.new(-0.1, 0, 0), a3, true, nil)
+
+    local v2 = part(a1, Vector3.new(a7 or 0.6, a2 * 2, a2 * 2), CFrame.new(1.55, 0, 0), a4, false, if a4 ~= u41 then nil else Enum.Material.Glass)
+    local SpecialMesh = Instance.new("SpecialMesh")
+    SpecialMesh.MeshType = Enum.MeshType.Sphere
+    SpecialMesh.Parent = v2
+
+    fins(a1, a5, a6, 0.9, a3)
+    fins(a1, -1.55, a2 * 3.2, 0.4, a3)
+
+    v1 = a2 * 2 + 0.03
+    part(a1, Vector3.new(0.1, v1, v1), CFrame.new(1.05, 0, 0), u35, true, nil)
+end
+
+local function pod(a1, a2) -- Line: 56; upvalues: u18 (val), part (val), u29 (val); types: a1: userdata, a2: CFrame
+    local SpecialMesh_2, v1
+    local Metal = Enum.Material.Metal
+    local v2 = CFrame.new(0, 0, 0)
+
+    part(a1, Vector3.new(2.799999952316284, 1.100000023841858, 1.100000023841858), v2, u18, true, Metal)
+
+    local v3 = CFrame.new(-1.4, 0, 0)
+    local v4 = part(a1, Vector3.new(1.2000000476837158, 1.100000023841858, 1.100000023841858), v3, u18, false, Enum.Material.Metal)
+    local SpecialMesh = Instance.new("SpecialMesh")
+    SpecialMesh.MeshType = Enum.MeshType.Sphere
+    SpecialMesh.Parent = v4
+    local v5 = CFrame.new(1.42, 0, 0)
+
+    part(a1, Vector3.new(0.05999999865889549, 1, 1), v5, u29, true, nil)
+
+    for i, j in {
+        Vector2.new(0.22, 0.22),
+        Vector2.new(-0.22, 0.22),
+        Vector2.new(0.22, -0.22),
+        (Vector2.new(-0.22, -0.22)),
+    } do
+        v2 = CFrame.new(1.45, j.X, j.Y)
+        v1 = part(a1, Vector3.new(0.20000000298023224, 0.25999999046325684, 0.25999999046325684), v2, a2, false, Enum.Material.Neon)
+        SpecialMesh_2 = Instance.new("SpecialMesh")
+        SpecialMesh_2.MeshType = Enum.MeshType.Sphere
+        SpecialMesh_2.Parent = v1
+    end
+end
+
+local u66 = {}
+
+function u66.GBU32(a1) -- Line: 76; upvalues: bomb (val), u6 (val), u35 (val)
+    bomb(a1, 0.36, u6, u35)
+end
+
+function u66.GBU31(a1) -- Line: 77; upvalues: bomb (val), u6 (val), u35 (val)
+    bomb(a1, 0.46, u6, u35)
+end
+
+function u66.GBU12(a1) -- Line: 78; upvalues: bomb (val), u6 (val), u35 (val)
+    bomb(a1, 0.3, u6, u35)
+end
+
+function u66.MK82(a1) -- Line: 79; upvalues: bomb (val), u6 (val), u35 (val)
+    bomb(a1, 0.3, u6, u35, u6)
+end
+
+function u66.MK77(a1) -- Line: 80; upvalues: bomb (val), u52 (val)
+    bomb(a1, 0.42, u52, nil, u52)
+end
+
+function u66.SDB(a1) -- Line: 81; upvalues: bomb (val), u18 (val), u35 (val)
+    bomb(a1, 0.2, u18, u35)
+end
+
+function u66.GBU39(a1) -- Line: 82; upvalues: bomb (val), u18 (val), u35 (val)
+    bomb(a1, 0.2, u18, u35)
+end
+
+function u66.ROCKEYE(a1) -- Line: 83; upvalues: bomb (val), u57 (val), u35 (val)
+    bomb(a1, 0.34, u57, u35)
+end
+
+function u66.CBU97(a1) -- Line: 84; upvalues: bomb (val), u57 (val), u35 (val)
+    bomb(a1, 0.36, u57, u35)
+end
+
+function u66.JSOW(a1) -- Line: 85; upvalues: missile (val), u18 (val)
+    missile(a1, 0.32, u18, u18, 0.2, 2.6, 0.9)
+end
+
+function u66.AGM65(a1) -- Line: 86; upvalues: missile (val), u12 (val), u41 (val)
+    missile(a1, 0.3, u12, u41, -0.1, 1.9)
+end
+
+function u66.SLAMER(a1) -- Line: 87; upvalues: missile (val), u12 (val), u18 (val)
+    missile(a1, 0.3, u12, u18, 0.3, 1.4, 0.9)
+end
+
+function u66.AGM88(a1) -- Line: 88; upvalues: missile (val), u12 (val), u18 (val)
+    missile(a1, 0.22, u12, u18, 0.4, 1.4, 0.9)
+end
+
+function u66.ZUNI(a1) -- Line: 89; upvalues: pod (val), u46 (val)
+    pod(a1, u46)
+end
+
+function u66.APKWS(a1) -- Line: 90; upvalues: pod (val)
+    pod(a1, Color3.fromRGB(220, 200, 120))
+end
+
+function u66.GUN(a1) -- Line: 65; upvalues: u18 (val), part (val), u23 (val); types: a1: userdata
+    local Metal_2, v1, v2, v3
+    local Metal = Enum.Material.Metal
+    local v4 = CFrame.new(-1.25, 0, 0)
+
+    part(a1, Vector3.new(1.2999999523162842, 1, 1), v4, u18, true, Metal)
+
+    for i = 0, 5 do
+        v2 = i * 3.141592653589793 / 3
+        Metal_2 = Enum.Material.Metal
+        v1 = CFrame.new(0.55, 0, 0)
+        v3 = part(a1, Vector3.new(2.9000000953674316, 0.1599999964237213, 0.1599999964237213), v1, u23, true, Metal_2)
+        v3.CFrame = CFrame.new(0.55, math.cos(v2) * 0.24, math.sin(v2) * 0.24)
+    end
+
+    local Metal_3 = Enum.Material.Metal
+    v4 = CFrame.new(0.5, 0, 0)
+
+    part(a1, Vector3.new(0.14000000059604645, 0.7200000286102295, 0.7200000286102295), v4, u18, true, Metal_3)
+
+    local Metal_4 = Enum.Material.Metal
+    v4 = CFrame.new(1.8, 0, 0)
+
+    part(a1, Vector3.new(0.11999999731779099, 0.6600000262260437, 0.6600000262260437), v4, u18, true, Metal_4)
+end
+
+function u66.TANK(a1) -- Line: 92; upvalues: u18 (val), part (val), u29 (val)
+    local v1
+    local v2 = part(a1, Vector3.new(4.199999809265137, 0.9200000166893005, 0.9200000166893005), CFrame.new(), u18, false, Enum.Material.Metal)
+    local SpecialMesh = Instance.new("SpecialMesh")
+    SpecialMesh.MeshType = Enum.MeshType.Sphere
+    SpecialMesh.Parent = v2
+    local v3 = CFrame.new(0.2, 0, 0)
+
+    part(a1, Vector3.new(0.07999999821186066, 0.949999988079071, 0.949999988079071), v3, u29, true, nil)
+
+    for i = 0, 2 do
+        v1 = (CFrame.Angles(i * 2.094 + 0.52, 0, 0)) * CFrame.new(-1.75, 0.4, 0)
+        part(a1, Vector3.new(0.550000011920929, 0.5, 0.05000000074505806), v1, u18)
+    end
+
+    v2 = CFrame.new(0.1, 0.52, 0)
+    part(a1, Vector3.new(1, 0.18000000715255737, 0.18000000715255737), v2, u29)
+end
+
+function v1.Has(a1) -- Line: 100; upvalues: u66 (val); types: a1: string
+    return u66[a1] ~= nil
+end
+
+function v1.Make(a1) -- Line: 102; upvalues: u66 (val); types: a1: string
+    local Model = Instance.new("Model")
+    Model.Name = a1
+
+    ;(u66[a1] or u66.GBU32)(Model)
+
+    Model.WorldPivot = CFrame.new()
+    Model:PivotTo((CFrame.Angles(0, -0.45, 0)) * (CFrame.Angles(0, 0, 0.34)))
+
+    return Model
+end
+
+return v1

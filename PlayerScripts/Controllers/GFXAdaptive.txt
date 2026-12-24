@@ -1,0 +1,143 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXAdaptive
+-- Decompile time: 3.63 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local PerfMode = require(script.Parent:WaitForChild("PerfMode"))
+
+local function inMission(a1) -- Line: 21; types: a1: userdata
+    if a1:GetAttribute("HubState") == "Deployed" and a1:GetAttribute("InCinematic") ~= true then
+        local PlayerGui = a1:FindFirstChild("PlayerGui")
+        local LoadingScreen = PlayerGui
+            and (PlayerGui:FindFirstChild("LoadingScreen") or PlayerGui:FindFirstChild("HubLoadingScreen"))
+
+        return not (LoadingScreen and LoadingScreen:IsA("ScreenGui") and LoadingScreen.Enabled)
+    end
+
+    return false
+end
+
+return {
+    Init = function(a1)
+        -- Line: 30
+        -- upvalues: Players (val), UserInputService (val), RunService (val), PerfMode (val), inMission (val)
+        local LocalPlayer = Players.LocalPlayer
+        local TouchEnabled = UserInputService.TouchEnabled
+
+        if TouchEnabled then
+            TouchEnabled = not UserInputService.KeyboardEnabled
+        end
+
+        local success, err = pcall(function() -- Line: 33
+            return UserSettings():GetService("UserGameSettings").SavedQualityLevel.Value
+        end)
+
+        if not a1.IsManual() then
+            if TouchEnabled or success and typeof(err) == "number" and err >= 1 and err <= 3 then
+                a1.Set(false, true)
+                LocalPlayer:SetAttribute("GFXAuto", if not TouchEnabled then "LOW: Roblox quality " .. tostring(err) else "LOW: touch device")
+            end
+        end
+
+        local u43 = 0
+        local u44 = 0
+        local u45 = 0
+        local u46 = true
+        local u47 = 0
+        local u48 = false
+        local u49 = 0
+        local u50 = 0
+        local u51 = nil
+
+        UserInputService.WindowFocused:Connect(function() -- Line: 42; upvalues: u46 (ref), u43 (ref), u44 (ref)
+            u46 = true
+            u43 = 0
+            u44 = 0
+        end)
+
+        UserInputService.WindowFocusReleased:Connect(function() -- Line: 45; upvalues: u46 (ref)
+            u46 = false
+        end)
+
+        RunService.RenderStepped:Connect(function(a1_2)
+            -- Line: 48
+            -- upvalues: u45 (ref), PerfMode (upval), u51 (ref), u46 (ref), inMission (upval), LocalPlayer (val)
+            -- upvalues: u49 (ref), u50 (ref), RunService (upval), a1 (val), u43 (ref), u44 (ref), u47 (ref), u48 (ref)
+            -- upvalues: TouchEnabled (val)
+            -- types: a1_2: number
+            u45 = u45 + a1_2
+            local v1 = PerfMode.WindowLen()
+
+            if not v1 or v1 ~= u51 or not u46 then
+                u49 = 0
+                u50 = 0
+                u51 = v1
+            elseif inMission(LocalPlayer) then
+                u49 = u49 + 1
+                u50 = u50 + a1_2
+
+                if v1 <= u50 then
+                    local Attribute = if not RunService:IsStudio() then
+                        nil
+                    else
+                        workspace:GetAttribute("PerfFakeFps")
+                    PerfMode.Window(if typeof(Attribute) ~= "number" then u49 / u50 else Attribute)
+
+                    u49 = 0
+                    u50 = 0
+                    u51 = nil
+                end
+            else
+                u49 = 0
+                u50 = 0
+                u51 = v1
+            end
+
+            if u46
+                and not (u45 < 20)
+                and not a1.IsManual()
+                and LocalPlayer:GetAttribute("GFXPin") ~= true then
+                u43 = u43 + 1
+                u44 = u44 + a1_2
+
+                if u44 < 10 then
+                    return
+                end
+
+                v1 = u43 / u44
+                u43 = 0
+                u44 = 0
+
+                LocalPlayer:SetAttribute("GFXFps", (math.floor(v1 + 0.5)))
+
+                if RunService:IsStudio() then
+                    return
+                end
+
+                if a1.IsHigh() then
+                    if not (v1 < 38) then
+                        return
+                    end
+
+                    a1.Set(false, true)
+
+                    u47 = 0
+                    LocalPlayer:SetAttribute("GFXAuto", (string.format("LOW: %d fps", (math.floor(v1)))))
+
+                    return
+                end
+
+                if not u48 and not TouchEnabled then
+                    u47 = if not (v1 > 57) then 0 else u47 + 1
+
+                    if u47 >= 3 then
+                        u48 = true
+                        a1.Set(true, true)
+                        LocalPlayer:SetAttribute("GFXAuto", (string.format("HIGH: %d fps", (math.floor(v1)))))
+                    end
+                end
+            end
+        end)
+    end,
+}

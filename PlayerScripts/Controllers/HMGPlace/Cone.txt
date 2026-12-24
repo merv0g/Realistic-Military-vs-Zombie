@@ -1,0 +1,256 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HMGPlace.Cone
+-- Decompile time: 6.68 ms
+
+local TweenService = game:GetService("TweenService")
+local u5 = {}
+u5.__index = u5
+
+local function inert(a1, a2, a3) -- Line: 16; types: a1: userdata, a2: userdata, a3: number
+    a1.Anchored = true
+    a1.CanCollide = false
+    a1.CanQuery = false
+    a1.CanTouch = false
+    a1.CastShadow = false
+    a1.Material = Enum.Material.SmoothPlastic
+    a1.Color = a2
+    a1.Transparency = a3
+    local Smooth = Enum.SurfaceType.Smooth
+    local Smooth_2 = Enum.SurfaceType.Smooth
+    a1.TopSurface = Smooth
+    a1.BottomSurface = Smooth_2
+end
+
+local function fxFolder() -- Line: 22
+    return workspace:FindFirstChild("ClientFX") or workspace
+end
+
+function u5.new(a1, a2) -- Line: 26; upvalues: u5 (val); types: a1: userdata, a2: number?
+    local Part, Smooth, Smooth_2, Smooth_3, Smooth_4, WedgePart, v1
+    local v2 = setmetatable(
+        {},
+        u5
+    )
+    local Model = Instance.new("Model")
+    Model.Name = "HMGArc"
+    v2.model = Model
+    v2.fill = {}
+    v2.lines = {}
+    v2.alpha = {a2 or 0.78, 0.25}
+
+    for i = 1, 16 do
+        WedgePart = Instance.new("WedgePart")
+        v1 = v2.alpha[1]
+        WedgePart.Anchored = true
+        WedgePart.CanCollide = false
+        WedgePart.CanQuery = false
+        WedgePart.CanTouch = false
+        WedgePart.CastShadow = false
+        WedgePart.Material = Enum.Material.SmoothPlastic
+        WedgePart.Color = a1
+        WedgePart.Transparency = v1
+        Smooth = Enum.SurfaceType.Smooth
+        Smooth_2 = Enum.SurfaceType.Smooth
+        WedgePart.TopSurface = Smooth
+        WedgePart.BottomSurface = Smooth_2
+        WedgePart.Parent = Model
+        v2.fill[i] = WedgePart
+    end
+
+    for j = 1, 10 do
+        Part = Instance.new("Part")
+        v1 = v2.alpha[2]
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.Material = Enum.Material.SmoothPlastic
+        Part.Color = a1
+        Part.Transparency = v1
+        Smooth_3 = Enum.SurfaceType.Smooth
+        Smooth_4 = Enum.SurfaceType.Smooth
+        Part.TopSurface = Smooth_3
+        Part.BottomSurface = Smooth_4
+        Part.Parent = Model
+        v2.lines[j] = Part
+    end
+
+    return v2
+end
+
+local function tri(a1, a2, a3, a4, a5)
+    -- Line: 47
+    -- types: a1: userdata, a2: userdata, a3: vector, a4: vector, a5: vector
+    local v1, v2, v3
+    local v4 = a4 - a3
+    local v5 = a5 - a3
+    local v6 = a5 - a4
+    local v7 = v4:Dot(v4)
+    local v8 = v5:Dot(v5)
+    local v9 = v6:Dot(v6)
+
+    if not (v8 < v7) then
+        if not (v9 < v8) or not (v7 < v8) then
+            v2, v3 = a3, a5
+        else
+            v1 = a4
+            a4 = a3
+            v2 = v1
+            v3 = a5
+        end
+    elseif v9 < v7 then
+        v2 = a5
+        v3 = a3
+    elseif not (v9 < v8) or not (v7 < v8) then
+        v2, v3 = a3, a5
+    else
+        v1 = a4
+        a4 = a3
+        v2 = v1
+        v3 = a5
+    end
+
+    v4 = a4 - v2
+    v5 = v3 - v2
+    v6 = v3 - a4
+    local Unit = v5:Cross(v4).Unit
+    local Unit_2 = v6:Cross(Unit).Unit
+    local Unit_3 = v6.Unit
+    v6 = math.abs((v4:Dot(Unit_2)))
+    a1.Size = Vector3.new(0.05, v6, (math.abs((v4:Dot(Unit_3)))))
+    a1.CFrame = CFrame.fromMatrix((v2 + a4) / 2, Unit, Unit_2, Unit_3)
+    a2.Size = Vector3.new(0.05, v6, (math.abs((v5:Dot(Unit_3)))))
+    a2.CFrame = CFrame.fromMatrix((v2 + v3) / 2, -Unit, Unit_2, -Unit_3)
+end
+
+local function seg(a1, a2, a3) -- Line: 66; types: a1: userdata, a2: vector, a3: vector
+    local Magnitude = (a3 - a2).Magnitude
+
+    if Magnitude < 0.01 then
+        return
+    end
+
+    a1.Size = Vector3.new(0.3, 0.1, Magnitude)
+    a1.CFrame = CFrame.lookAt((a2 + a3) / 2, a3)
+end
+
+function u5.Set(a1, a2, a3, a4, a5)
+    -- Line: 73
+    -- upvalues: tri (val)
+    -- types: a1: table, a2: vector, a3: number, a4: number, a5: number
+    local Magnitude, v1, v2
+    local u92 = a2 + Vector3.new(0, 0.25, 0)
+
+    local function at(a1) -- Line: 75; upvalues: u92 (val), a5 (val); types: a1: number
+        return u92 + (Vector3.new(-math.sin(a1), 0, -(math.cos(a1)))) * a5
+    end
+
+    local v3 = a3 - a4
+    local v4 = u92 + Vector3.new(-math.sin(v3), 0, -(math.cos(v3))) * a5
+
+    for i = 1, 8 do
+        v2 = a3 - a4 + i * 2 * a4 / 8
+        v1 = u92 + Vector3.new(-math.sin(v2), 0, -(math.cos(v2))) * a5
+
+        tri(a1.fill[i * 2 - 1], a1.fill[i * 2], u92, v4, v1)
+
+        v2 = a1.lines[i]
+        Magnitude = (v1 - v4).Magnitude
+
+        if not (Magnitude < 0.01) then
+            v2.Size = Vector3.new(0.3, 0.1, Magnitude)
+            v2.CFrame = CFrame.lookAt((v4 + v1) / 2, v1)
+        end
+
+        v4 = v1
+    end
+
+    v3 = a1.lines[9]
+    local v5 = a3 - a4
+    local v6 = u92 + Vector3.new(-math.sin(v5), 0, -(math.cos(v5))) * a5
+    local Magnitude_2 = (v6 - u92).Magnitude
+
+    if not (Magnitude_2 < 0.01) then
+        v3.Size = Vector3.new(0.3, 0.1, Magnitude_2)
+        v3.CFrame = CFrame.lookAt((u92 + v6) / 2, v6)
+    end
+
+    v3 = a1.lines[10]
+    v5 = a3 + a4
+    v6 = u92 + Vector3.new(-math.sin(v5), 0, -(math.cos(v5))) * a5
+    local Magnitude_3 = (v6 - u92).Magnitude
+
+    if Magnitude_3 < 0.01 then
+        return
+    end
+
+    v3.Size = Vector3.new(0.3, 0.1, Magnitude_3)
+    v3.CFrame = CFrame.lookAt((u92 + v6) / 2, v6)
+end
+
+function u5:Show(a2) -- Line: 87; types: self: table, a2: boolean
+    if self.fading then
+        self.fading = nil
+
+        for i, j in self.tweens do
+            j:Cancel()
+        end
+
+        for k, n in self.fill do
+            n.Transparency = self.alpha[1]
+        end
+
+        for m, i5 in self.lines do
+            i5.Transparency = self.alpha[2]
+        end
+    end
+
+    local ClientFX = if not a2 then nil else workspace:FindFirstChild("ClientFX") or workspace
+
+    if self.model.Parent ~= ClientFX then
+        self.model.Parent = ClientFX
+    end
+end
+
+function u5.Fade(a1, a2) -- Line: 98; upvalues: TweenService (val); types: a1: table, a2: number
+    local v1
+
+    if not a1.model.Parent then
+        return
+    end
+
+    local u42 = {}
+    a1.fading = u42
+    local v2 = TweenInfo.new(a2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+    a1.tweens = {}
+    local v3 = {a1.fill, a1.lines}
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in v3, v4, v5 do
+        for k, n in j do
+            v1 = TweenService:Create(
+                n,
+                v2,
+                {Transparency = 1}
+            )
+            table.insert(a1.tweens, v1)
+            v1:Play()
+        end
+    end
+
+    task.delay(
+        a2,
+        function() -- Line: 111; upvalues: a1 (val), u42 (val)
+            if a1.fading == u42 then
+                a1:Show(false)
+            end
+        end
+    )
+end
+
+function u5:Destroy() -- Line: 116
+    self.model:Destroy()
+end
+
+return u5

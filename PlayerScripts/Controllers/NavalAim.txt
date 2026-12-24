@@ -1,0 +1,667 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.NavalAim
+-- Decompile time: 21.01 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Modules_2 = ReplicatedStorage:WaitForChild("Modules")
+local Keybinds = require(Modules_2:WaitForChild("Keybinds"))
+local GameConfig = require(Modules_2:WaitForChild("GameConfig"))
+local LZRules = require(Modules_2:WaitForChild("LZRules"))
+local v1 = require(script.Parent:WaitForChild("AimRing"))
+local Weapons = require(script:WaitForChild("Weapons"))
+local NavalGunfire = GameConfig.NavalGunfire
+local LocalPlayer = Players.LocalPlayer
+local u85 = Color3.fromRGB(255, 150, 60)
+local u91 = Color3.fromRGB(255, 70, 50)
+local u97 = Color3.fromRGB(170, 170, 170)
+local u102 = Color3.fromRGB(120, 200, 255)
+local v2 = {}
+local u104 = nil
+local u105 = nil
+local u106 = nil
+local u107 = nil
+local u108 = nil
+local u109 = nil
+local u110 = nil
+local u111 = nil
+local u112 = nil
+local u113 = nil
+local u114 = nil
+local u115 = nil
+local u116 = {}
+local u117 = {}
+local u118 = nil
+local u119 = false
+local u120 = false
+local u121 = 0
+local u122 = 0
+local u123 = 0
+local u124 = 0
+local u125 = nil
+local Part = v1.Part
+local Draw = v1.Draw
+local Ground = v1.Ground
+
+local function gunRing(a1) -- Line: 41; types: a1: userdata
+    return a1.PrimaryPart.CFrame
+        * CFrame.new(a1:GetAttribute("GunRing") or Vector3.new(0, 9.300000190734863, -55))
+end
+
+local function hovered() -- Line: 46; upvalues: UserInputService (val), CollectionService (val), LocalPlayer (val)
+    local CFrame_2, Magnitude, v1, v2, v3, v4, v5, v6, v7
+    local CurrentCamera = workspace.CurrentCamera
+    local MouseLocation = UserInputService:GetMouseLocation()
+    local v8 = nil
+    local v9 = 36
+
+    for i, j in CollectionService:GetTagged("Destroyer") do
+        if j:IsA("Model")
+            and j.PrimaryPart
+            and (j:GetAttribute("OwnerUserId")) == LocalPlayer.UserId then
+            CFrame_2 = j.PrimaryPart.CFrame
+            v1, v2 = CurrentCamera:WorldToViewportPoint((CFrame_2 * (CFrame.new(0, 12, -90))).Position)
+            v3, v4 = CurrentCamera:WorldToViewportPoint((CFrame_2 * (CFrame.new(0, 12, 90))).Position)
+
+            if v2 or v4 then
+                v5 = Vector2.new(v1.X, v1.Y)
+                v6 = Vector2.new(v3.X, v3.Y)
+                v7 = math.clamp(((MouseLocation - v5):Dot(v6 - v5)) / math.max((v6 - v5):Dot(v6 - v5), 1), 0, 1)
+                Magnitude = (MouseLocation - (v5 + (v6 - v5) * v7)).Magnitude
+
+                if Magnitude < v9 then
+                    v8 = j
+                    v9 = Magnitude
+                end
+            end
+        end
+    end
+
+    return v8
+end
+
+local function sendSail(a1)
+    -- Line: 66
+    -- upvalues: u108 (ref), u121 (ref), u124 (ref), GamePause (val), u106 (ref)
+    -- types: a1: number
+    if u108 then
+        if a1 ~= u121 or u124 <= os.clock() then
+            local v1 = (os.clock()) + 0.5
+            u121 = a1
+            u124 = v1
+
+            GamePause.Fire(u106, "Sail", u108, a1)
+        end
+    end
+end
+
+local function leave()
+    -- Line: 73
+    -- upvalues: u108 (ref), u121 (ref), GamePause (val), u106 (ref), u119 (ref), u125 (ref), u112 (ref), u111 (ref)
+    -- upvalues: u113 (ref), u114 (ref), Draw (val), u116 (val), u85 (val), u117 (val), u118 (ref)
+    if u108 and u121 ~= 0 then
+        GamePause.Fire(u106, "Sail", u108, 0)
+    end
+
+    u108 = nil
+    u119 = false
+    u125 = nil
+    u121 = 0
+    local v1 = u111
+    local v2 = u113
+    local v3 = u114
+    u112.Visible = false
+    v1.Visible = false
+    v2.Visible = false
+    v3.Visible = false
+
+    Draw(u116, Vector3.new(0, 0, 0), 1, 1, u85, false)
+    Draw(u117, Vector3.new(0, 0, 0), 1, 1, u85, false)
+
+    u118.Transparency = 1
+end
+
+local function enter(a1)
+    -- Line: 82
+    -- upvalues: u108 (ref), u107 (ref), u122 (ref), u123 (ref), u105 (ref), u112 (ref), u111 (ref), u113 (ref)
+    -- upvalues: u114 (ref)
+    -- types: a1: userdata
+    u108 = a1
+    u107 = a1
+    u122 = 0
+    u123 = 0
+
+    u105.Clear()
+
+    local v1 = u111
+    local v2 = u113
+    local v3 = u114
+    u112.Visible = true
+    v1.Visible = true
+    v2.Visible = true
+    v3.Visible = true
+end
+
+local function artilleryOpen() -- Line: 89; upvalues: LocalPlayer (val)
+    local ArtilleryAimUI = LocalPlayer.PlayerGui:FindFirstChild("ArtilleryAimUI")
+    local FireControlInfo = ArtilleryAimUI and ArtilleryAimUI:FindFirstChild("FireControlInfo")
+    local Visible = false
+
+    if FireControlInfo ~= nil then
+        Visible = FireControlInfo.Visible
+    end
+
+    return Visible
+end
+
+local function toggle()
+    -- Line: 95
+    -- upvalues: Weapons (val), u108 (ref), leave (val), u104 (ref), u105 (ref), LocalPlayer (val), u107 (ref)
+    -- upvalues: hovered (val), u122 (ref), u123 (ref), u112 (ref), u111 (ref), u113 (ref), u114 (ref)
+    if Weapons.Active() then
+        Weapons.Leave()
+        return
+    end
+
+    if u108 then
+        leave()
+        return
+    end
+
+    if u104.GetState() == "RTS"
+        and not u105.GetFirst()
+        and LocalPlayer:GetAttribute("InCinematic") ~= true then
+        local ArtilleryAimUI = LocalPlayer.PlayerGui:FindFirstChild("ArtilleryAimUI")
+        local FireControlInfo = ArtilleryAimUI and ArtilleryAimUI:FindFirstChild("FireControlInfo")
+        local Visible = false
+
+        if FireControlInfo ~= nil then
+            Visible = FireControlInfo.Visible
+        end
+
+        if not Visible then
+            local v1 = if not u107 then
+                hovered()
+            else
+                if not u107.Parent then hovered() else u107
+
+            if v1 then
+                u108 = v1
+                u107 = v1
+                u122 = 0
+                u123 = 0
+
+                u105.Clear()
+
+                local v2 = u111
+                local v3 = u113
+                local v4 = u114
+                u112.Visible = true
+                v2.Visible = true
+                v3.Visible = true
+                v4.Visible = true
+            end
+        end
+    end
+end
+
+local function stepAim(a1, a2)
+    -- Line: 103
+    -- upvalues: GamePause (val), Ground (val), u85 (val), u97 (val), NavalGunfire (val), u91 (val), LZRules (val)
+    -- upvalues: u111 (ref), Keybinds (val), Draw (val), u116 (val), u118 (ref), u119 (ref), u120 (ref), u122 (ref)
+    -- upvalues: u106 (ref), u123 (ref), u125 (ref), u117 (val), u102 (val), UserInputService (val), u113 (ref)
+    -- upvalues: u114 (ref), u121 (ref), u108 (ref), u124 (ref)
+    -- types: a1: userdata, a2: number
+    local v1, v2
+    local v3 = GamePause.ServerNow()
+    local v4 = a1.PrimaryPart.CFrame
+        * CFrame.new(a1:GetAttribute("GunRing") or Vector3.new(0, 9.300000190734863, -55))
+    local v5 = Vector3.new(v4.X, 0.8, v4.Z)
+    local v6 = math.max(0.8, workspace.CurrentCamera.CFrame.Position.Y / 70)
+    local v7 = Ground()
+    local v8 = a1:GetAttribute("Mag") or 0
+    local v9 = a1:GetAttribute("MagSize") or 0
+    local v10 = "READY"
+    local v11 = u85
+    local v12 = true
+    local Magnitude = 0
+
+    if not v7 then
+        v10 = "AIM AT THE GROUND"
+        v11 = u91
+        v12 = false
+    else
+        Magnitude = ((Vector3.new(v7.X, 0, v7.Z)) - Vector3.new(v5.X, 0, v5.Z)).Magnitude
+        v1 = v4:PointToObjectSpace((Vector3.new(v7.X, v4.Y, v7.Z)))
+        v2 = math.deg((math.atan2(-v1.X, -v1.Z)))
+
+        if not (v3 < (a1:GetAttribute("MissionUntil") or 0)) then
+            local Attribute = a1:GetAttribute("GunRange") or NavalGunfire.Range
+
+            if Attribute < Magnitude then
+                v10 = "OUT OF RANGE"
+                v11 = u91
+                v12 = false
+            elseif 150 < (math.abs(v2)) then
+                v10 = "NO CLEAR LINE OF FIRE"
+                v11 = u91
+                v12 = false
+            elseif not LZRules.ValidateStrike(v7) then
+                v10 = "NOT A STREET TARGET"
+                v11 = u91
+                v12 = false
+            elseif v8 < 1 then
+                v10 = "NO SHELLS - REFILLING"
+                v11 = u91
+                v12 = false
+            elseif 0 < (a1:GetAttribute("QueueN") or 0) then
+                v10 = ("%d TARGET(S) SAVED"):format((a1:GetAttribute("QueueN")))
+            elseif v3 < (a1:GetAttribute("NextShot") or 0) then
+                v10 = ("LOADING %.1f s"):format(((a1:GetAttribute("NextShot")) or 0) - v3)
+                v11 = u97
+            end
+        else
+            v10 = "FIRE MISSION IN PROGRESS"
+            v11 = u97
+            v12 = false
+        end
+    end
+
+    v4 = a1:GetAttribute("SailDir") or 0
+    v1 = u111
+    local Name = a1.Name
+    local v13 = math.floor(Magnitude)
+    local Attribute_4 = a1:GetAttribute("GunRange") or NavalGunfire.Range
+    local Possess = Keybinds.Short("Possess")
+    v1.Text = ("%s  MK 45 5-INCH   |   SHELLS %d / %d   |   RANGE %d / %d   |   %s%s\n[CLICK] save a target (one shell each, up to the magazine) - hold to keep adding     [UP / DOWN] sail the lane     [%s] back to command"):format(Name, v8, v9, v13, Attribute_4, v10, if not (v4 < 0) then if not (v4 > 0) then "" else "   |   SAILING SOUTH" else "   |   SAILING NORTH", Possess)
+    u111.TextColor3 = if v11 ~= u85 then v11 else Color3.fromRGB(255, 228, 200)
+    local v14 = NavalGunfire.Radius + NavalGunfire.Manual.Spread
+
+    if not v7 then
+        Draw(u116, Vector3.new(0, 0, 0), 1, 1, v11, false)
+
+        u118.Transparency = 1
+    else
+        v9 = Vector3.new(v7.X, 0.8, v7.Z)
+        Draw(u116, v9, v14, v6, v11, true)
+
+        v1 = u118
+        v2 = u118
+        local v15 = Vector3.new(0.2, v14 * 2, v14 * 2)
+        local v16 = (CFrame.new(v9)) * (CFrame.Angles(0, 0, 1.5707963267948966))
+        v1.Size = v15
+        v2.CFrame = v16
+        v2 = u118
+        u118.Color = v11
+        v2.Transparency = 0.86
+
+        if not v12 then
+            if v10 ~= "FIRE MISSION IN PROGRESS" and u123 <= a2 then
+                if not u125 or 15 < (u125 - v7).Magnitude or 1.6 < a2 - u123 then
+                    u123 = a2 + 0.35
+                    u125 = v7
+
+                    GamePause.Fire(u106, "Aim", a1, v7)
+                end
+            end
+        elseif u119 then
+            if not (u122 <= a2) then
+                if v10 ~= "FIRE MISSION IN PROGRESS" and u123 <= a2 then
+                    if not u125 or 15 < (u125 - v7).Magnitude or 1.6 < a2 - u123 then
+                        u123 = a2 + 0.35
+                        u125 = v7
+
+                        GamePause.Fire(u106, "Aim", a1, v7)
+                    end
+                end
+            elseif (a1:GetAttribute("QueueN") or 0) < v8 then
+                u122 = a2 + 0.3
+                u120 = false
+
+                GamePause.Fire(u106, "FireOne", a1, v7)
+            elseif v10 ~= "FIRE MISSION IN PROGRESS" and u123 <= a2 then
+                if not u125 or 15 < (u125 - v7).Magnitude or 1.6 < a2 - u123 then
+                    u123 = a2 + 0.35
+                    u125 = v7
+
+                    GamePause.Fire(u106, "Aim", a1, v7)
+                end
+            end
+        elseif not u120 or not (u122 <= a2) then
+            if v10 ~= "FIRE MISSION IN PROGRESS" and u123 <= a2 then
+                if not u125 or 15 < (u125 - v7).Magnitude or 1.6 < a2 - u123 then
+                    u123 = a2 + 0.35
+                    u125 = v7
+
+                    GamePause.Fire(u106, "Aim", a1, v7)
+                end
+            end
+        elseif (a1:GetAttribute("QueueN") or 0) < v8 then
+            u122 = a2 + 0.3
+            u120 = false
+
+            GamePause.Fire(u106, "FireOne", a1, v7)
+        elseif v10 ~= "FIRE MISSION IN PROGRESS" and u123 <= a2 then
+            if not u125 or 15 < (u125 - v7).Magnitude or 1.6 < a2 - u123 then
+                u123 = a2 + 0.35
+                u125 = v7
+
+                GamePause.Fire(u106, "Aim", a1, v7)
+            end
+        end
+    end
+
+    if not v12 then
+        u120 = false
+    end
+
+    Draw(u117, v5, a1:GetAttribute("GunRange") or NavalGunfire.Range, v6 * 1.5, u102, true)
+
+    v14 = if UserInputService:IsKeyDown(Enum.KeyCode.Up) then
+        -1
+    else
+        if not u113:GetAttribute("Held") then
+            if UserInputService:IsKeyDown(Enum.KeyCode.Down) then
+                1
+            else
+                if not u114:GetAttribute("Held") then 0 else 1
+        else
+            -1
+
+    if v14 ~= 0 then
+        if u108 then
+            if v14 ~= u121 or u124 <= os.clock() then
+                v1 = (os.clock()) + 0.5
+                u121 = v14
+                u124 = v1
+
+                GamePause.Fire(u106, "Sail", u108, v14)
+            end
+        end
+    elseif u121 ~= 0 and u108 then
+        if v14 ~= u121 or u124 <= os.clock() then
+            v1 = (os.clock()) + 0.5
+            u121 = v14
+            u124 = v1
+
+            GamePause.Fire(u106, "Sail", u108, v14)
+        end
+    end
+end
+
+local function step()
+    -- Line: 163
+    -- upvalues: u104 (ref), u108 (ref), LocalPlayer (val), leave (val), stepAim (val), u107 (ref), u105 (ref)
+    -- upvalues: u115 (ref), u109 (ref), u110 (ref), Weapons (val)
+    local v1 = os.clock()
+    local v2 = u104.GetState() == "RTS"
+    local v3 = u108
+
+    if v3 then
+        if not v3.Parent or not v2 then
+            leave()
+        elseif LocalPlayer:GetAttribute("InCinematic") ~= true then
+            stepAim(v3, v1)
+        else
+            leave()
+        end
+    end
+
+    if u107 then
+        if not u107.Parent or not u108 and u105.GetFirst() ~= nil then
+            u107 = nil
+        end
+    end
+
+    u115.Adornee = u107
+    u115.Parent = u107 or u109
+    u110.Visible = false
+
+    Weapons.Show(if u107 == nil then nil else if u108 ~= nil then nil else if not v2 then nil else u107)
+end
+
+function v2.Picked() -- Line: 177; upvalues: u107 (ref)
+    if u107 and u107.Parent then
+        return u107
+    end
+
+    return nil
+end
+
+function v2.Aiming() -- Line: 177; upvalues: u108 (ref)
+    return u108
+end
+
+function v2.Pick(a1) -- Line: 177; upvalues: u108 (ref), leave (val), u105 (ref), u107 (ref); types: a1: userdata
+    if u108 then
+        leave()
+    end
+
+    u105.Clear()
+
+    u107 = a1
+end
+
+function v2.Init(a1, a2)
+    -- Line: 178
+    -- upvalues: u104 (ref), u105 (ref), u106 (ref), ReplicatedStorage (val), u109 (ref), LocalPlayer (val), u112 (ref)
+    -- upvalues: u85 (val), u110 (ref), Keybinds (val), u111 (ref), u113 (ref), u114 (ref), u115 (ref), u116 (val)
+    -- upvalues: Part (val), u117 (val), u118 (ref), toggle (val), Weapons (val), enter (val), UserInputService (val)
+    -- upvalues: u108 (ref), leave (val), u119 (ref), u120 (ref), u107 (ref), hovered (val), RunService (val)
+    -- upvalues: step (val)
+    u104 = a1
+    u105 = a2
+    u106 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("ShipOrder")
+    u109 = Instance.new("ScreenGui")
+    local v1 = u109
+    local v2 = u109
+    local v3 = u109
+    u109.Name = "NavalAimUI"
+    v1.ResetOnSpawn = false
+    v2.DisplayOrder = 7
+    v3.IgnoreGuiInset = true
+    u109.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    u112 = Instance.new("TextButton")
+    v1 = u112
+    v2 = u112
+    v3 = u112
+    local v4 = u112
+    u112.Size = (UDim2.fromScale(1, 1))
+    v1.BackgroundTransparency = 1
+    v2.Text = ""
+    v3.AutoButtonColor = false
+    v4.Visible = false
+    u112.Parent = u109
+
+    u112:SetAttribute("WheelThrough", true)
+
+    local function panel(a1, a2, a3)
+        -- Line: 187
+        -- upvalues: u109 (upval), u85 (upval)
+        -- types: a1: string, a2: CFrame, a3: CFrame
+        local v1 = Instance.new(a1)
+        v1.AnchorPoint = Vector2.new(0.5, 1)
+        v1.Position = a3
+        v1.Size = a2
+        v1.BackgroundColor3 = (Color3.fromRGB(36, 26, 18))
+        v1.BackgroundTransparency = 0.2
+        local GothamBold = Enum.Font.GothamBold
+        local v2 = Color3.fromRGB(255, 228, 200)
+        v1.Font = GothamBold
+        v1.TextSize = 15
+        v1.TextColor3 = v2
+        v1.Visible = false
+        v1.ZIndex = 2
+        v1.Parent = u109
+        local UIStroke = Instance.new("UIStroke")
+        local v3 = u85
+        local Border = Enum.ApplyStrokeMode.Border
+        UIStroke.Color = v3
+        UIStroke.Thickness = 1.5
+        UIStroke.ApplyStrokeMode = Border
+        UIStroke.Parent = v1
+
+        return v1
+    end
+
+    u110 = panel("TextButton", UDim2.fromOffset(300, 46), UDim2.new(0.5, 0, 1, -196))
+    v2 = u110
+    u110.Name = "ShipControl"
+    v2.TextSize = 17
+    u110.Text = ("[ SHIP CONTROL (%s) ]"):format((Keybinds.Short("Possess")))
+    u111 = panel("TextLabel", UDim2.fromOffset(820, 58), UDim2.new(0.5, 0, 1, -196))
+    u111.Name = "ShipControlInfo"
+    u113 = panel("TextButton", UDim2.fromOffset(150, 40), UDim2.new(0.5, -330, 1, -262))
+    v2 = u113
+    u113.Name = "SailNorth"
+    v2.Text = "SAIL NORTH  (UP)"
+    u114 = panel("TextButton", UDim2.fromOffset(150, 40), UDim2.new(0.5, 330, 1, -262))
+    v2 = u114
+    u114.Name = "SailSouth"
+    v2.Text = "SAIL SOUTH  (DOWN)"
+
+    for i, j in {u113, u114} do
+        j.MouseButton1Down:Connect(function() -- Line: 207; upvalues: j (val)
+            j:SetAttribute("Held", true)
+        end)
+
+        j.MouseButton1Up:Connect(function() -- Line: 208; upvalues: j (val)
+            j:SetAttribute("Held", false)
+        end)
+
+        j.MouseLeave:Connect(function() -- Line: 209; upvalues: j (val)
+            j:SetAttribute("Held", false)
+        end)
+    end
+
+    u115 = Instance.new("Highlight")
+    v1 = u115
+    v2 = u115
+    v3 = u115
+    local v5 = u85
+    local AlwaysOnTop = Enum.HighlightDepthMode.AlwaysOnTop
+    v1.FillTransparency = 1
+    v2.OutlineColor = v5
+    v3.DepthMode = AlwaysOnTop
+    u115.Parent = u109
+
+    for k = 1, 40 do
+        table.insert(u116, (Part()))
+    end
+
+    for n = 1, 96 do
+        table.insert(u117, (Part()))
+    end
+
+    u118 = Part(Enum.PartType.Cylinder)
+    v3 = toggle
+
+    u110.Activated:Connect(v3)
+    Weapons.Init(u109, u104, u106, enter)
+
+    local function overSail() -- Line: 218; upvalues: UserInputService (upval), u113 (upval), u114 (upval)
+        local AbsolutePosition, AbsoluteSize
+        local MouseLocation = UserInputService:GetMouseLocation()
+
+        for i, j in {u113, u114} do
+            AbsolutePosition = j.AbsolutePosition
+            AbsoluteSize = j.AbsoluteSize
+
+            if AbsolutePosition.X <= MouseLocation.X
+                and MouseLocation.X <= AbsolutePosition.X + AbsoluteSize.X
+                and AbsolutePosition.Y <= MouseLocation.Y
+                and MouseLocation.Y <= AbsolutePosition.Y + AbsoluteSize.Y then
+                return true
+            end
+        end
+
+        return false
+    end
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 226
+        -- upvalues: u108 (upval), leave (upval), overSail (val), u119 (upval), u120 (upval), Keybinds (upval)
+        -- upvalues: toggle (upval)
+        if a1.KeyCode == Enum.KeyCode.Escape and u108 then
+            leave()
+            return
+        end
+
+        if u108 and a1.UserInputType == Enum.UserInputType.MouseButton1 and not overSail() then
+            u119 = true
+            u120 = true
+
+            return
+        end
+
+        if not a2 and Keybinds.Is(a1, "Possess") then
+            toggle()
+            return
+        end
+
+        if u108
+            and a1.UserInputType == Enum.UserInputType.Keyboard
+            and Keybinds.Click(a1, 1) then
+            u119 = true
+            u120 = true
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1, a2)
+        -- Line: 237
+        -- upvalues: Keybinds (upval), u108 (upval), u119 (upval), u104 (upval), u107 (upval), hovered (upval)
+        -- upvalues: u105 (upval)
+        if a1.UserInputType == Enum.UserInputType.MouseButton1 then
+            if u108 then
+                task.delay(
+                    0.05,
+                    function() -- Line: 240; upvalues: u119 (upval)
+                        u119 = false
+                    end
+                )
+                return
+            end
+
+            if not a2
+                and a1.UserInputType == Enum.UserInputType.MouseButton1
+                and u104.GetState() == "RTS" then
+                u107 = hovered()
+
+                if u107 then
+                    task.defer(u105.Clear)
+                end
+            end
+
+            return
+        end
+
+        if a1.UserInputType == Enum.UserInputType.Keyboard and Keybinds.Click(a1, 1) then
+            if u108 then
+                task.delay(
+                    0.05,
+                    function() -- Line: 240; upvalues: u119 (upval)
+                        u119 = false
+                    end
+                )
+                return
+            end
+
+            if not a2
+                and a1.UserInputType == Enum.UserInputType.MouseButton1
+                and u104.GetState() == "RTS" then
+                u107 = hovered()
+
+                if u107 then
+                    task.defer(u105.Clear)
+                end
+            end
+        end
+    end)
+
+    RunService.RenderStepped:Connect(step)
+end
+
+return v2

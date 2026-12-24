@@ -1,0 +1,16 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.U4Config
+-- Decompile time: 0.15 ms
+
+return {
+    Outbreak = {
+        Id = "OW1",
+        Name = "OUTBREAK WEEKEND",
+        Goal = 250000,
+        Mult = 1.5,
+        Start = 0,
+        End = 0,
+        Map = "U4Outbreak",
+        Flush = 15,
+        TTL = 691200,
+    },
+}

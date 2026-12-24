@@ -1,0 +1,445 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.B2StrikeFX.Cinematic.Cockpit.Screens
+-- Decompile time: 10.29 ms
+
+local fromRGB = Color3.fromRGB
+local v1 = {}
+
+local function gui(a1, a2) -- Line: 13; types: a1: userdata
+    local SurfaceGui = Instance.new("SurfaceGui")
+    SurfaceGui.Face = a2 or Enum.NormalId.Back
+    SurfaceGui.LightInfluence = 0
+    SurfaceGui.Brightness = 2.2
+    SurfaceGui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+    SurfaceGui.PixelsPerStud = 420
+    SurfaceGui.Parent = a1
+
+    return SurfaceGui
+end
+
+local function box(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 21
+    -- types: a1: userdata, a2: number, a3: number, a4: number, a5: number, a6: userdata, a7: number?
+    local Frame = Instance.new("Frame")
+    local v1 = UDim2.fromScale(a2, a3)
+    local v2 = UDim2.fromScale(a4, a5)
+    Frame.Position = v1
+    Frame.Size = v2
+    Frame.BackgroundColor3 = a6
+    Frame.BorderSizePixel = 0
+    Frame.BackgroundTransparency = a7 or 0
+    Frame.Parent = a1
+
+    return Frame
+end
+
+local function txt(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 29
+    -- types: a1: userdata, a2: string, a3: number, a4: number, a5: number, a6: number, a7: userdata
+    local TextLabel = Instance.new("TextLabel")
+    local v1 = UDim2.fromScale(a3, a4)
+    local v2 = UDim2.fromScale(a5, a6)
+    TextLabel.Position = v1
+    TextLabel.Size = v2
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Text = a2
+    TextLabel.TextColor3 = a7
+    local Code = Enum.Font.Code
+    local Center = a8 or Enum.TextXAlignment.Center
+    TextLabel.Font = Code
+    TextLabel.TextScaled = true
+    TextLabel.TextXAlignment = Center
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+local function ring(a1, a2, a3, a4, a5)
+    -- Line: 37
+    -- types: a1: userdata, a2: number, a3: number, a4: number, a5: userdata
+    local v1 = a2 - a4
+    local v2 = a3 - a4
+    local v3 = a4 * 2
+    local v4 = a4 * 2
+    local v5 = Instance.new("Frame")
+    local v6 = UDim2.fromScale(v1, v2)
+    local v7 = UDim2.fromScale(v3, v4)
+    v5.Position = v6
+    v5.Size = v7
+    v5.BackgroundColor3 = a5
+    v5.BorderSizePixel = 0
+    v5.BackgroundTransparency = 1
+    v5.Parent = a1
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = a5
+    UIStroke.Thickness = 2
+    UIStroke.Parent = v5
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(1, 0)
+    UICorner.Parent = v5
+end
+
+local u6 = {}
+
+function u6.pfd(a1, a2)
+    -- Line: 48
+    -- upvalues: fromRGB (val), ring (val), txt (val)
+    -- types: a1: userdata, a2: userdata
+    local v1, v2, v3
+    local v4, v5 = fromRGB(0, 0, 0)
+    local v6 = Instance.new("Frame")
+    local v7 = UDim2.fromScale(0.12, 0.08)
+    local v8 = UDim2.fromScale(0.76, 0.72)
+    v6.Position = v7
+    v6.Size = v8
+    v6.BackgroundColor3 = v4
+    v6.BorderSizePixel = 0
+    v6.BackgroundTransparency = v5 or 0
+    v6.Parent = a1
+    v6.ClipsDescendants = true
+    v5, v7 = fromRGB(40, 110, 190)
+    v4 = Instance.new("Frame")
+    v8 = UDim2.fromScale(-0.5, -0.45)
+    local v9 = UDim2.fromScale(2, 1)
+    v4.Position = v8
+    v4.Size = v9
+    v4.BackgroundColor3 = v5
+    v4.BorderSizePixel = 0
+    v4.BackgroundTransparency = v7 or 0
+    v4.Parent = v6
+    v4.Rotation = -4
+    v5, v7 = fromRGB(120, 82, 44)
+    local Frame = Instance.new("Frame")
+    v9 = UDim2.fromScale(0, 1)
+    local v10 = UDim2.fromScale(1, 1)
+    Frame.Position = v9
+    Frame.Size = v10
+    Frame.BackgroundColor3 = v5
+    Frame.BorderSizePixel = 0
+    Frame.BackgroundTransparency = v7 or 0
+    Frame.Parent = v4
+    v5, v7 = fromRGB(255, 255, 255)
+    local Frame_2 = Instance.new("Frame")
+    v9 = UDim2.fromScale(0, 0.995)
+    v10 = UDim2.fromScale(1, 0.012)
+    Frame_2.Position = v9
+    Frame_2.Size = v10
+    Frame_2.BackgroundColor3 = v5
+    Frame_2.BorderSizePixel = 0
+    Frame_2.BackgroundTransparency = v7 or 0
+    Frame_2.Parent = v4
+
+    for i = -2, 2 do
+        if i ~= 0 then
+            v9 = 0.5 - i * 0.13
+            v10, v3 = fromRGB(255, 255, 255)
+            v4 = Instance.new("Frame")
+            v1 = UDim2.fromScale(0.38, v9)
+            v2 = UDim2.fromScale(0.24, 0.012)
+            v4.Position = v1
+            v4.Size = v2
+            v4.BackgroundColor3 = v10
+            v4.BorderSizePixel = 0
+            v4.BackgroundTransparency = v3 or 0
+            v4.Parent = v6
+        end
+    end
+
+    v5, v7 = fromRGB(255, 220, 40)
+    local Frame_3 = Instance.new("Frame")
+    v9 = UDim2.fromScale(0.3, 0.495)
+    v10 = UDim2.fromScale(0.12, 0.022)
+    Frame_3.Position = v9
+    Frame_3.Size = v10
+    Frame_3.BackgroundColor3 = v5
+    Frame_3.BorderSizePixel = 0
+    Frame_3.BackgroundTransparency = v7 or 0
+    Frame_3.Parent = v6
+    v5, v7 = fromRGB(255, 220, 40)
+    local Frame_4 = Instance.new("Frame")
+    v9 = UDim2.fromScale(0.58, 0.495)
+    v10 = UDim2.fromScale(0.12, 0.022)
+    Frame_4.Position = v9
+    Frame_4.Size = v10
+    Frame_4.BackgroundColor3 = v5
+    Frame_4.BorderSizePixel = 0
+    Frame_4.BackgroundTransparency = v7 or 0
+    Frame_4.Parent = v6
+
+    ring(v6, 0.5, 0.5, 0.035, a2)
+
+    v5, v7 = fromRGB(20, 24, 22)
+    v6 = Instance.new("Frame")
+    v8 = UDim2.fromScale(0, 0.08)
+    v9 = UDim2.fromScale(0.11, 0.72)
+    v6.Position = v8
+    v6.Size = v9
+    v6.BackgroundColor3 = v5
+    v6.BorderSizePixel = 0
+    v6.BackgroundTransparency = v7 or 0
+    v6.Parent = a1
+
+    txt(a1, "410", 0, 0.4, 0.11, 0.1, a2)
+
+    v5, v7 = fromRGB(20, 24, 22)
+    local Frame_5 = Instance.new("Frame")
+    v9 = UDim2.fromScale(0.89, 0.08)
+    v10 = UDim2.fromScale(0.11, 0.72)
+    Frame_5.Position = v9
+    Frame_5.Size = v10
+    Frame_5.BackgroundColor3 = v5
+    Frame_5.BorderSizePixel = 0
+    Frame_5.BackgroundTransparency = v7 or 0
+    Frame_5.Parent = a1
+
+    txt(a1, "350", 0.89, 0.4, 0.11, 0.1, a2)
+    txt(a1, "HDG 087   M .82   FL350", 0.04, 0.84, 0.92, 0.12, a2)
+end
+
+function u6.tsd(a1, a2)
+    -- Line: 62
+    -- upvalues: fromRGB (val), ring (val), txt (val)
+    -- types: a1: userdata, a2: userdata
+    local Frame, Frame_2, v1, v2, v3
+
+    for i = 1, 4 do
+        v1 = i * 0.2
+        Frame = Instance.new("Frame")
+        v2 = UDim2.fromScale(v1, 0)
+        v3 = UDim2.fromScale(0.006, 1)
+        Frame.Position = v2
+        Frame.Size = v3
+        Frame.BackgroundColor3 = a2
+        Frame.BorderSizePixel = 0
+        Frame.BackgroundTransparency = 0.8
+        Frame.Parent = a1
+        v1 = i * 0.2
+        Frame_2 = Instance.new("Frame")
+        v2 = UDim2.fromScale(0, v1)
+        v3 = UDim2.fromScale(1, 0.006)
+        Frame_2.Position = v2
+        Frame_2.Size = v3
+        Frame_2.BackgroundColor3 = a2
+        Frame_2.BorderSizePixel = 0
+        Frame_2.BackgroundTransparency = 0.8
+        Frame_2.Parent = a1
+    end
+
+    local v4, v5 = fromRGB(255, 255, 255)
+    local v6 = Instance.new("Frame")
+    v1 = UDim2.fromScale(0.2, 0.55)
+    local v7 = UDim2.fromScale(0.62, 0.012)
+    v6.Position = v1
+    v6.Size = v7
+    v6.BackgroundColor3 = v4
+    v6.BorderSizePixel = 0
+    v6.BackgroundTransparency = v5 or 0
+    v6.Parent = a1
+    v6.Rotation = -28
+
+    ring(a1, 0.32, 0.36, 0.13, fromRGB(255, 70, 60))
+    ring(a1, 0.76, 0.7, 0.09, fromRGB(255, 170, 40))
+
+    v4, v5 = fromRGB(255, 60, 50)
+    v6 = Instance.new("Frame")
+    v1 = UDim2.fromScale(0.76, 0.2)
+    v7 = UDim2.fromScale(0.07, 0.07)
+    v6.Position = v1
+    v6.Size = v7
+    v6.BackgroundColor3 = v4
+    v6.BorderSizePixel = 0
+    v6.BackgroundTransparency = v5 or 0
+    v6.Parent = a1
+    v6.Rotation = 45
+    local Frame_3 = Instance.new("Frame")
+    v4 = UDim2.fromScale(0.18, 0.76)
+    v5 = UDim2.fromScale(0.05, 0.05)
+    Frame_3.Position = v4
+    Frame_3.Size = v5
+    Frame_3.BackgroundColor3 = a2
+    Frame_3.BorderSizePixel = 0
+    Frame_3.BackgroundTransparency = 0
+    Frame_3.Parent = a1
+
+    txt(a1, "TGT  12 NM", 0.02, 0.02, 0.5, 0.1, a2, Enum.TextXAlignment.Left)
+    txt(a1, "TSD  50", 0.6, 0.88, 0.38, 0.1, a2, Enum.TextXAlignment.Right)
+end
+
+function u6.sms(a1, a2) -- Line: 73; upvalues: txt (val), fromRGB (val); types: a1: userdata, a2: userdata
+    local Frame, v1, v2, v3, v4
+    txt(a1, "SMS   CBU-87  x36", 0.03, 0.02, 0.94, 0.11, a2)
+
+    for i = 0, 1 do
+        v3 = i * 0.48 + 0.06
+        txt(a1, if i ~= 0 then "R BAY" else "L BAY", v3, 0.15, 0.4, 0.08, fromRGB(200, 210, 200))
+
+        for j = 0, 17 do
+            v3 = i * 0.48 + 0.07 + j % 6 * 0.065
+            v4 = j // 6 * 0.14 + 0.26
+            Frame = Instance.new("Frame")
+            v1 = UDim2.fromScale(v3, v4)
+            v2 = UDim2.fromScale(0.05, 0.1)
+            Frame.Position = v1
+            Frame.Size = v2
+            Frame.BackgroundColor3 = a2
+            Frame.BorderSizePixel = 0
+            Frame.BackgroundTransparency = 0
+            Frame.Parent = a1
+        end
+    end
+
+    local v5, v6 = fromRGB(30, 160, 60)
+    local Frame_2 = Instance.new("Frame")
+    local v7 = UDim2.fromScale(0.05, 0.72)
+    local v8 = UDim2.fromScale(0.42, 0.11)
+    Frame_2.Position = v7
+    Frame_2.Size = v8
+    Frame_2.BackgroundColor3 = v5
+    Frame_2.BorderSizePixel = 0
+    Frame_2.BackgroundTransparency = v6 or 0
+    Frame_2.Parent = a1
+
+    txt(a1, "MASTER ARM", 0.05, 0.72, 0.42, 0.11, fromRGB(0, 0, 0))
+    txt(a1, "REL MODE RIPPLE", 0.5, 0.72, 0.46, 0.11, a2)
+    txt(a1, "FUZE PROX 300  INTV 60MS", 0.03, 0.86, 0.94, 0.1, fromRGB(200, 210, 200))
+end
+
+function u6.eng(a1, a2) -- Line: 85; upvalues: txt (val), fromRGB (val); types: a1: userdata, a2: userdata
+    local Frame, Frame_2, v1, v2, v3, v4, v5, v6, v7
+    txt(a1, "ENG   N1   EGT", 0.03, 0.02, 0.94, 0.11, a2)
+
+    for i = 0, 3 do
+        v3 = i * 0.23 + 0.08
+        v4, v5 = fromRGB(28, 30, 28)
+        Frame = Instance.new("Frame")
+        v7 = UDim2.fromScale(v3, 0.2)
+        v1 = UDim2.fromScale(0.12, 0.56)
+        Frame.Position = v7
+        Frame.Size = v1
+        Frame.BackgroundColor3 = v4
+        Frame.BorderSizePixel = 0
+        Frame.BackgroundTransparency = v5 or 0
+        Frame.Parent = a1
+        v4 = i % 2 * 0.04 + 0.72
+        v5 = (1 - v4) * 0.56 + 0.2
+        v6 = v4 * 0.56
+        Frame_2 = Instance.new("Frame")
+        v1 = UDim2.fromScale(v3, v5)
+        v2 = UDim2.fromScale(0.12, v6)
+        Frame_2.Position = v1
+        Frame_2.Size = v2
+        Frame_2.BackgroundColor3 = a2
+        Frame_2.BorderSizePixel = 0
+        Frame_2.BackgroundTransparency = 0
+        Frame_2.Parent = a1
+
+        txt(a1, ("%d"):format((math.floor(v4 * 100 + 12))), v3 - 0.03, 0.8, 0.18, 0.1, fromRGB(230, 230, 230))
+    end
+
+    txt(a1, "FUEL 118.4   GW 312", 0.03, 0.9, 0.94, 0.09, fromRGB(200, 210, 200))
+end
+
+function u6.rad(a1, a2)
+    -- Line: 96
+    -- upvalues: ring (val), fromRGB (val), txt (val)
+    -- types: a1: userdata, a2: userdata
+    local v1, v2, v3, v4, v5
+    ring(a1, 0.5, 0.95, 0.28, a2)
+    ring(a1, 0.5, 0.95, 0.56, a2)
+    ring(a1, 0.5, 0.95, 0.8400000000000001, a2)
+
+    local v6, v7 = fromRGB(170, 255, 190)
+    local v8 = Instance.new("Frame")
+    local v9 = UDim2.fromScale(0.5, 0.15)
+    local v10 = UDim2.fromScale(0.008, 0.8)
+    v8.Position = v9
+    v8.Size = v10
+    v8.BackgroundColor3 = v6
+    v8.BorderSizePixel = 0
+    v8.BackgroundTransparency = v7 or 0
+    v8.Parent = a1
+    v6 = Vector2.new(0.5, 1)
+    v7 = UDim2.fromScale(0.5, 0.95)
+    v8.AnchorPoint = v6
+    v8.Position = v7
+    v8.Rotation = 24
+
+    for i = 1, 6 do
+        v10 = i * 0.37 % 0.45 + 0.3
+        v3 = i * 0.23 % 0.4 + 0.3
+        v4, v5 = fromRGB(255, 240, 160)
+        v8 = Instance.new("Frame")
+        v1 = UDim2.fromScale(v10, v3)
+        v2 = UDim2.fromScale(0.02, 0.02)
+        v8.Position = v1
+        v8.Size = v2
+        v8.BackgroundColor3 = v4
+        v8.BorderSizePixel = 0
+        v8.BackgroundTransparency = v5 or 0
+        v8.Parent = a1
+    end
+
+    txt(a1, "GMTI  80", 0.03, 0.02, 0.5, 0.1, a2, Enum.TextXAlignment.Left)
+end
+
+function v1.Draw(a1, a2, a3)
+    -- Line: 104
+    -- upvalues: fromRGB (val), u6 (val)
+    -- types: a1: userdata, a2: string, a3: userdata
+    local SurfaceGui = Instance.new("SurfaceGui")
+    SurfaceGui.Face = Enum.NormalId.Back
+    SurfaceGui.LightInfluence = 0
+    SurfaceGui.Brightness = 2.2
+    SurfaceGui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+    SurfaceGui.PixelsPerStud = 420
+    SurfaceGui.Parent = a1
+    local v1, v2 = fromRGB(4, 8, 6)
+    local v3 = Instance.new("Frame")
+    local v4 = UDim2.fromScale(0, 0)
+    local v5 = UDim2.fromScale(1, 1)
+    v3.Position = v4
+    v3.Size = v5
+    v3.BackgroundColor3 = v1
+    v3.BorderSizePixel = 0
+    v3.BackgroundTransparency = v2 or 0
+    v3.Parent = SurfaceGui
+    local v6 = u6[a2]
+
+    if v6 then
+        v6(v3, a3)
+    end
+
+    v1 = fromRGB(255, 255, 255)
+    v6 = Instance.new("Frame")
+    v2 = UDim2.fromScale(0, 0)
+    v4 = UDim2.fromScale(1, 0.45)
+    v6.Position = v2
+    v6.Size = v4
+    v6.BackgroundColor3 = v1
+    v6.BorderSizePixel = 0
+    v6.BackgroundTransparency = 0.93
+    v6.Parent = v3
+    v6.ZIndex = 5
+end
+
+function v1.Label(a1, a2, a3, a4, a5)
+    -- Line: 113
+    -- upvalues: txt (val)
+    -- types: a1: userdata, a2: string, a4: userdata, a5: userdata?
+    local SurfaceGui = Instance.new("SurfaceGui")
+    SurfaceGui.Face = a3 or Enum.NormalId.Back
+    SurfaceGui.LightInfluence = 0
+    SurfaceGui.Brightness = 2.2
+    SurfaceGui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+    SurfaceGui.PixelsPerStud = 420
+    SurfaceGui.Parent = a1
+    SurfaceGui.Brightness = 1
+    local v1 = txt(SurfaceGui, a2, 0.03, 0.08, 0.94, 0.84, a4)
+    v1.Font = Enum.Font.GothamBold
+
+    if a5 then
+        v1.BackgroundColor3 = a5
+        v1.BackgroundTransparency = 0
+    end
+end
+
+return v1

@@ -1,0 +1,318 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.LoadingScreenController.Preload
+-- Decompile time: 7.56 ms
+
+local v1
+local ContentProvider = game:GetService("ContentProvider")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+local u15 = {}
+local u16 = {"CampaignConfig", "TutorialBeatsConfig", "CommandVO", "PanicVO"}
+local u21 = {"LandingCraft", "ArmorLandingCraft", "AH64E", "A10C", "F35C", "FighterJet", "AH1Z", "UH1Y"}
+local u30 = {"Rifleman", "HeavyGunner", "Radioman"}
+local u34 = {"Zombies", "ZombieSkins", "Helmets", "IntroProps"}
+local u39 = {
+    MeshPart = {"MeshId", "TextureID"},
+    SpecialMesh = {"MeshId", "TextureId"},
+    Decal = {"Texture"},
+    Texture = {"Texture"},
+    SurfaceAppearance = {"ColorMap", "NormalMap", "RoughnessMap", "MetalnessMap"},
+    Sound = {"SoundId"},
+    Animation = {"AnimationId"},
+    ParticleEmitter = {"Texture"},
+    Beam = {"Texture"},
+    Trail = {"Texture"},
+    ImageLabel = {"Image"},
+    ImageButton = {"Image"},
+    Shirt = {"ShirtTemplate"},
+    Pants = {"PantsTemplate"},
+}
+local u73 = {}
+local u74 = {}
+local u75 = {}
+
+local function addId(a1, a2) -- Line: 35; upvalues: u74 (val), u75 (val); types: a1: table
+    if type(a2) == "string" and a2 ~= "" and not u74[a2] then
+        u74[a2] = true
+        local Sound = Instance.new("Sound")
+        Sound.SoundId = a2
+
+        table.insert(u75, Sound)
+        table.insert(a1, Sound)
+    end
+end
+
+local function addTree(a1, a2) -- Line: 45; upvalues: u39 (val), u74 (val); types: a1: table, a2: userdata?
+    if not a2 then
+        return
+    end
+
+    local function one(a1_2) -- Line: 47; upvalues: u39 (upval), u74 (upval), a1 (val); types: a1_2: userdata
+        local err, success
+        local v1 = u39[a1_2.ClassName]
+
+        if not v1 then
+            return
+        end
+
+        local v2 = false
+
+        for i, j in v1 do
+            success, err = pcall(function() -- Line: 52; upvalues: a1_2 (val), j (val)
+                return a1_2[j]
+            end)
+
+            if success and type(err) == "string" and err ~= "" and not u74[err] then
+                v2 = true
+                u74[err] = true
+            end
+        end
+
+        if v2 then
+            table.insert(a1, a1_2)
+        end
+    end
+
+    one(a2)
+
+    for i, j in a2:GetDescendants() do
+        one(j)
+    end
+end
+
+local function req(a1) -- Line: 63; types: a1: userdata
+    local u1 = false
+    local u2 = nil
+
+    task.spawn(function() -- Line: 65; upvalues: a1 (val), u2 (ref), u1 (ref)
+        local success, err = pcall(require, a1)
+
+        if success then
+            u2 = err
+        end
+
+        u1 = true
+    end)
+
+    local v1 = os.clock()
+
+    while not u1 do
+        if not (os.clock() - v1 < 1.5) then
+            break
+        end
+
+        task.wait()
+    end
+
+    return u2
+end
+
+local function voiceIds(a1) -- Line: 75; upvalues: ReplicatedStorage (val), req (val); types: a1: table?
+    local walk
+    local u50 = {}
+    local u2 = {}
+
+    function walk(a1, a2, a3) -- Line: 77; upvalues: u2 (val), u50 (val), walk (val); types: a3: number
+        if type(a1) == "table" and not (a3 > 8) and not u2[a1] then
+            u2[a1] = true
+            local v1 = nil
+            local v2 = nil
+            local v3, v4 = a2, a3
+
+            for i, j in a1, v1, v2 do
+                if type(j) ~= "string" then
+                    if type(j) == "table" then
+                        walk(j, i, v4 + 1)
+                    end
+                elseif i == "Voice" then
+                    if j:sub(1, 13) == "rbxassetid://" then
+                        table.insert(u50, j)
+                    end
+                elseif v3 == "VoiceExtras" and j:sub(1, 13) == "rbxassetid://" then
+                    table.insert(u50, j)
+                end
+            end
+        end
+    end
+
+    local Modules = ReplicatedStorage:FindFirstChild("Modules")
+    local GameConfig = Modules and Modules:FindFirstChild("GameConfig")
+
+    if not GameConfig then
+        return u50
+    end
+
+    local v1 = a1
+
+    for i, j in GameConfig:GetChildren() do
+        if j:IsA("ModuleScript") then
+            if v1 == nil or table.find(v1, j.Name) ~= nil then
+                walk(req(j), nil, 0)
+            end
+        end
+    end
+
+    return u50
+end
+
+function u15.Intro()
+    -- Line: 97
+    -- upvalues: voiceIds (val), u16 (val), u74 (val), u75 (val), addTree (val), SoundService (val)
+    -- upvalues: ReplicatedStorage (val), u21 (val), u30 (val), u34 (val), u73 (ref)
+    local Sound_2
+    local v1 = {}
+
+    for i, j in voiceIds(u16) do
+        if type(j) == "string" and j ~= "" and not u74[j] then
+            u74[j] = true
+            Sound_2 = Instance.new("Sound")
+            Sound_2.SoundId = j
+
+            table.insert(u75, Sound_2)
+            table.insert(v1, Sound_2)
+        end
+    end
+
+    local v2 = #v1
+
+    if not u74["rbxassetid://1842948977"] then
+        u74["rbxassetid://1842948977"] = true
+        local Sound = Instance.new("Sound")
+        Sound.SoundId = "rbxassetid://1842948977"
+
+        table.insert(u75, Sound)
+        table.insert(v1, Sound)
+    end
+
+    addTree(v1, SoundService)
+
+    local Assets = ReplicatedStorage:FindFirstChild("Assets")
+
+    if Assets then
+        local v3 = Assets:FindFirstChild("Vehicles")
+        local Units = Assets:FindFirstChild("Units")
+        local v4 = nil
+        local v5 = nil
+
+        for k, n in u21, v4, v5 do
+            addTree(v1, v3 and v3:FindFirstChild(n))
+        end
+
+        v4 = nil
+        v5 = nil
+
+        for m, i5 in u30, v4, v5 do
+            addTree(v1, Units and Units:FindFirstChild(i5))
+        end
+
+        for i6, i7 in u34 do
+            addTree(v1, Assets:FindFirstChild(i7))
+        end
+    end
+
+    u73 = v1
+
+    return v1, v2
+end
+
+u15.Collect = u15.Intro
+
+function u15.Run(a1, a2, a3)
+    -- Line: 115
+    -- upvalues: ContentProvider (val)
+    -- types: a1: table, a2: number, a3: function?
+    local v1, v2
+    local v3 = #a1
+    local v4 = 1
+    local v5, v6 = a2, a1
+
+    while v4 <= v3 do
+        if not (os.clock() < v5) then
+            break
+        end
+
+        local u21 = table.move(
+            v6,
+            v4,
+            math.min(v4 + 24 - 1, v3),
+            1,
+            {}
+        )
+        local u22 = false
+
+        task.spawn(function() -- Line: 120; upvalues: ContentProvider (upval), u21 (val), u22 (ref)
+            local v1 = ContentProvider
+            pcall(ContentProvider.PreloadAsync, v1, u21)
+
+            u22 = true
+        end)
+
+        v1 = os.clock()
+
+        while not u22 do
+            if not (os.clock() - v1 < 3) or not (os.clock() < v5) then
+                break
+            end
+
+            task.wait()
+        end
+
+        v4 = v4 + #u21
+
+        if v7 then
+            v2 = math.min(v4 - 1, v3)
+            v7(v2, v3)
+        end
+    end
+end
+
+local u83 = false
+
+function u15.Background()
+    -- Line: 132
+    -- upvalues: u83 (ref), u73 (ref), voiceIds (val), u74 (val), u75 (val), addTree (val), ReplicatedStorage (val)
+    -- upvalues: u15 (val)
+    local Sound
+
+    if u83 then
+        return
+    end
+
+    u83 = true
+    task.wait(8)
+
+    local v1 = table.clone(u73)
+
+    for i, j in voiceIds(nil) do
+        if type(j) == "string" and j ~= "" and not u74[j] then
+            u74[j] = true
+            Sound = Instance.new("Sound")
+            Sound.SoundId = j
+
+            table.insert(u75, Sound)
+            table.insert(v1, Sound)
+        end
+    end
+
+    addTree(v1, ReplicatedStorage)
+
+    local v2 = #v1
+    local v3 = 1
+
+    while v3 <= v2 do
+        u15.Run(
+            table.move(
+                v1,
+                v3,
+                math.min(v3 + 47, v2),
+                1,
+                {}
+            ),
+            os.clock() + 15
+        )
+
+        v3 = v3 + 48
+        task.wait(0.5)
+    end
+end
+
+return u15

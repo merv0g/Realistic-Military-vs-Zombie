@@ -1,0 +1,308 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ThermoFX.Pose
+-- Decompile time: 10.51 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("RunService")
+
+local u20 = {
+    Gun = true,
+    TopRail = true,
+    Optic = true,
+    OpticLens = true,
+    Handguard = true,
+    Barrel = true,
+    FlashHider = true,
+    Magazine = true,
+    PistolGrip = true,
+    Stock = true,
+    ButtPad = true,
+}
+local u31 = (CFrame.new(0.6, 1.34, -0.55)) * CFrame.Angles(0, 1.5707963267948966, 0)
+local Unit = Vector3.new(0.699999988079071, 0.550000011920929, -0.44999998807907104).Unit
+local u44 = CFrame.fromMatrix(Vector3.new(0.75, 0.20000000298023224, -1.5499999523162842), Unit, Vector3.new(0, 0, 1):Cross(Unit).Unit)
+local u45 = {}
+u45.aim = {
+    u31 * Vector3.new(0.949999988079071, -0.3799999952316284, 0),
+    (Vector3.new(0.44999998807907104, 1.0499999523162842, -1.4500000476837158)),
+}
+u45.reload = {
+    u44 * Vector3.new(0.20000000298023224, -0.30000001192092896, 0),
+    u44 * Vector3.new(-1.7999999523162842, 0, 0),
+}
+local u55 = {}
+u55.aim = {
+    Vector3.new(0, 0.10000000149011612, -0.10000000149011612),
+    (Vector3.new(0.41999998688697815, 0.10000000149011612, -0.3499999940395355)),
+}
+u55.reload = {
+    Vector3.new(0, 0.05000000074505806, -0.10000000149011612),
+    (Vector3.new(0.20000000298023224, 0, -0.10000000149011612)),
+}
+local v1 = {}
+local u63 = {}
+
+local function between(a1, a2) -- Line: 30; types: a1: vector, a2: vector
+    local v1 = a1:Cross(a2)
+
+    if v1.Magnitude < 0.0001 then
+        return CFrame.identity
+    end
+
+    return CFrame.fromAxisAngle(v1.Unit, (math.acos((math.clamp(a1:Dot(a2), -1, 1)))))
+end
+
+local function armT(a1, a2, a3) -- Line: 37; types: a1: userdata, a2: vector, a3: vector
+    local Unit = ((a1.C1:Inverse()) * Vector3.new(0, -1, 0)).Unit
+    local v1 = a1.C0.Rotation:Inverse()
+    local Unit_2 = (v1 * (a2 - a1.C0.Position - a3)).Unit
+    local v2 = CFrame.new(v1 * a3)
+    local v3 = Unit:Cross(Unit_2)
+
+    return v2
+        * (if not (v3.Magnitude < 0.0001) then
+            CFrame.fromAxisAngle(v3.Unit, (math.acos((math.clamp(Unit:Dot(Unit_2), -1, 1)))))
+        else
+            CFrame.identity)
+end
+
+local function add(a1) -- Line: 44; upvalues: u63 (val), u20 (val); types: a1: userdata
+    if a1:IsA("Model") and a1:GetAttribute("ConfigKey") == "ThermoGunner" and not u63[a1] then
+        local Torso = a1:WaitForChild("Torso", 5)
+        local LauncherJoint = Torso and Torso:WaitForChild("LauncherJoint", 5)
+        local v1 = Torso and Torso:FindFirstChild("Right Shoulder")
+        local v2 = Torso and Torso:FindFirstChild("Left Shoulder")
+
+        if LauncherJoint and a1.PrimaryPart and v1 and v2 then
+            local v3 = {}
+
+            for i, j in a1:GetChildren() do
+                if j:IsA("BasePart") and u20[j.Name] then
+                    table.insert(v3, j)
+                end
+            end
+
+            u63[a1] = {
+                wa = 0,
+                wr = 0,
+                kick = 0,
+                posed = false,
+                u = a1,
+                root = a1.PrimaryPart,
+                joint = LauncherJoint,
+                rest = LauncherJoint.C0,
+                arms = {v1, v2},
+                rifle = v3,
+            }
+        end
+    end
+end
+
+function v1.Kick(a1) -- Line: 58; upvalues: u63 (val); types: a1: userdata
+    local v1 = u63[a1]
+
+    if v1 then
+        v1.kick = 1
+    end
+end
+
+local function approach(a1, a2, a3) -- Line: 63; types: a1: number, a2: number, a3: number
+    if a1 < a2 then
+        return (math.min(a2, a1 + a3 * 7))
+    end
+
+    return (math.max(a2, a1 - a3 * 7))
+end
+
+local function step(a1)
+    -- Line: 67
+    -- upvalues: GamePause (val), u63 (val), u31 (val), u44 (val), armT (val), u45 (val), u55 (val)
+    -- types: a1: number
+    local Attribute, Transform, v1, v2, v3, v4, v5, v6, v7, v8, wa, wr
+    local Position = workspace.CurrentCamera.CFrame.Position
+    local v9 = GamePause.Now()
+    local v10 = nil
+    local v11 = nil
+    local v12 = a1
+
+    for i, j in u63, v10, v11 do
+        if not i.Parent then
+            u63[i] = nil
+        elseif not (220 < (j.root.Position - Position).Magnitude) then
+            Attribute = i:GetAttribute("ThermoState")
+            v8 = true
+
+            if Attribute ~= "Aim" then
+                v8 = Attribute == "Fire"
+            end
+
+            v7 = not v8 and i:GetAttribute("CoaxReloading") == true
+            wa = j.wa
+            v3 = if not v8 then 0 else 1
+            v1 = if not (wa < v3) then
+                math.max(v3, wa - v12 * 7)
+            else
+                math.min(v3, wa + v12 * 7)
+            wr = j.wr
+            v4 = if not v7 then 0 else 1
+            v2 = if not (wr < v4) then
+                math.max(v4, wr - v12 * 7)
+            else
+                math.min(v4, wr + v12 * 7)
+            j.wa = v1
+            j.wr = v2
+            v3 = j.kick - v12 * 4
+            j.kick = math.max(0, v3)
+            v1 = j.wa + j.wr
+
+            if not (v1 <= 0.001) then
+                j.posed = true
+                v8 = j.kick * j.kick
+                v7 = u31 * CFrame.new(v8 * -0.35, 0, 0)
+                    * CFrame.Angles(0, 0, v8 * 0.12217304763960307)
+                v8 = math.sin(v9 * 7) * 0.12
+                v1 = j.rest:Lerp(v7, j.wa)
+
+                if 0 < j.wr then
+                    v1 = v1:Lerp(u44 * CFrame.new(0, v8, 0), j.wr)
+                end
+
+                j.joint.Transform = j.rest:Inverse() * v1
+                v3 = nil
+                v4 = nil
+
+                for k, n in j.arms, v3, v4 do
+                    Transform = n.Transform
+
+                    if 0 < j.wa then
+                        v5 = u45.aim[k]
+                        Transform = Transform:Lerp(armT(n, v5, u55.aim[k]), j.wa)
+                    end
+
+                    if 0 < j.wr then
+                        v6 = u45.reload[k]
+                        v5 = v6 + Vector3.new(0, if k ~= 2 then 0 else v8, 0)
+                        Transform = Transform:Lerp(armT(n, v5, u55.reload[k]), j.wr)
+                    end
+
+                    n.Transform = Transform
+                end
+
+                v8 = if not (0.5 < j.wa) then 0 else 1
+
+                for m, i5 in j.rifle do
+                    i5.LocalTransparencyModifier = v8
+                end
+            elseif j.posed then
+                j.posed = false
+                j.joint.Transform = CFrame.identity
+
+                for i6, i7 in j.arms do
+                    i7.Transform = CFrame.identity
+                end
+
+                for i8, i9 in j.rifle do
+                    i9.LocalTransparencyModifier = 0
+                end
+            end
+        elseif j.posed then
+            Attribute = i:GetAttribute("ThermoState")
+            v8 = true
+
+            if Attribute ~= "Aim" then
+                v8 = Attribute == "Fire"
+            end
+
+            v7 = not v8 and i:GetAttribute("CoaxReloading") == true
+            wa = j.wa
+            v3 = if not v8 then 0 else 1
+            v1 = if not (wa < v3) then
+                math.max(v3, wa - v12 * 7)
+            else
+                math.min(v3, wa + v12 * 7)
+            wr = j.wr
+            v4 = if not v7 then 0 else 1
+            v2 = if not (wr < v4) then
+                math.max(v4, wr - v12 * 7)
+            else
+                math.min(v4, wr + v12 * 7)
+            j.wa = v1
+            j.wr = v2
+            v3 = j.kick - v12 * 4
+            j.kick = math.max(0, v3)
+            v1 = j.wa + j.wr
+
+            if not (v1 <= 0.001) then
+                j.posed = true
+                v8 = j.kick * j.kick
+                v7 = u31 * CFrame.new(v8 * -0.35, 0, 0)
+                    * CFrame.Angles(0, 0, v8 * 0.12217304763960307)
+                v8 = math.sin(v9 * 7) * 0.12
+                v1 = j.rest:Lerp(v7, j.wa)
+
+                if 0 < j.wr then
+                    v1 = v1:Lerp(u44 * CFrame.new(0, v8, 0), j.wr)
+                end
+
+                j.joint.Transform = j.rest:Inverse() * v1
+                v3 = nil
+                v4 = nil
+
+                for i10, i11 in j.arms, v3, v4 do
+                    Transform = i11.Transform
+
+                    if 0 < j.wa then
+                        v5 = u45.aim[i10]
+                        Transform = Transform:Lerp(armT(i11, v5, u55.aim[i10]), j.wa)
+                    end
+
+                    if 0 < j.wr then
+                        v6 = u45.reload[i10]
+                        v5 = v6 + Vector3.new(0, if i10 ~= 2 then 0 else v8, 0)
+                        Transform = Transform:Lerp(armT(i11, v5, u55.reload[i10]), j.wr)
+                    end
+
+                    i11.Transform = Transform
+                end
+
+                v8 = if not (0.5 < j.wa) then 0 else 1
+
+                for i12, i13 in j.rifle do
+                    i13.LocalTransparencyModifier = v8
+                end
+            elseif j.posed then
+                j.posed = false
+                j.joint.Transform = CFrame.identity
+
+                for i14, i15 in j.arms do
+                    i15.Transform = CFrame.identity
+                end
+
+                for i16, i17 in j.rifle do
+                    i17.LocalTransparencyModifier = 0
+                end
+            end
+        end
+    end
+end
+
+function v1.Init() -- Line: 105; upvalues: add (val), GamePause (val), step (val)
+    task.spawn(function() -- Line: 106; upvalues: add (upval)
+        local Units = workspace:WaitForChild("Units", 60)
+
+        if not Units then
+            return
+        end
+
+        for i, j in Units:GetChildren() do
+            task.spawn(add, j)
+        end
+
+        Units.ChildAdded:Connect(function(a1) -- Line: 110; upvalues: add (upval)
+            task.defer(add, a1)
+        end)
+    end)
+
+    GamePause.Heartbeat:Connect(step)
+end
+
+return v1

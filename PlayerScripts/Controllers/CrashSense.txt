@@ -1,0 +1,80 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CrashSense
+-- Decompile time: 2.50 ms
+
+local v1 = {}
+local u2 = RaycastParams.new()
+u2.FilterType = Enum.RaycastFilterType.Include
+local u7 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local u11 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local u15 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+
+local function size(a1) -- Line: 18; upvalues: u7 (val); types: a1: userdata
+    local v1 = u7[a1]
+
+    if not v1 then
+        local ExtentsSize = a1:GetExtentsSize()
+        u7[a1] = {
+            reach = math.clamp(math.max(ExtentsSize.Z, ExtentsSize.X * 0.6) * 0.45, 4, 40),
+            r = math.clamp(math.min(ExtentsSize.X, ExtentsSize.Y) * 0.12, 1.5, 4),
+        }
+    end
+
+    return v1
+end
+
+local Carriers = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Carriers"))
+
+function v1.Check(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 29
+    -- upvalues: u15 (val), u11 (val), u2 (val), size (val), Carriers (val)
+    -- types: a1: userdata, a2: userdata, a3: vector, a4: number, a5: boolean, a6: userdata, a7: number?
+    local Magnitude = a3.Magnitude
+    local v1 = os.clock()
+    local v2 = u15[a1]
+
+    if not v2 or v2.v <= Magnitude or 0.4 < v1 - v2.t then
+        u15[a1] = {v = Magnitude, t = v1}
+    end
+
+    if not (Magnitude < 1) then
+        local v3 = v1 - (u11[a1] or -1)
+
+        if not (v3 < 0.6) and not (v2.v < (a7 or 0)) then
+            local Map = workspace:FindFirstChild("Map")
+
+            if not Map then
+                return
+            end
+
+            u2.FilterDescendantsInstances = {Map, workspace.Terrain}
+            v2 = size(a1)
+            v3 = workspace:Spherecast(a2.Position, v2.r, a3.Unit * (v2.reach + Magnitude * math.min(a4, 0.1) * 1.5), u2)
+
+            if not v3 then
+                return
+            end
+
+            if a5 then
+                for i, j in Carriers.All() do
+                    if v3.Instance:IsDescendantOf(j) then
+                        return
+                    end
+                end
+            end
+
+            u11[a1] = v1
+            a6:FireServer("Crash", v3.Position)
+        end
+    end
+end
+
+return v1

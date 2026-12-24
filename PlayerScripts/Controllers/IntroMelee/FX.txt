@@ -1,0 +1,182 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroMelee.FX
+-- Decompile time: 4.77 ms
+
+local SoundService = game:GetService("SoundService")
+local Debris = game:GetService("Debris")
+local u10 = {slow = false}
+local u11 = nil
+local GoreFX = script.Parent.Parent:FindFirstChild("GoreFX")
+local u22 = if not GoreFX then nil else require(GoreFX)
+local Spray = if not GoreFX then
+    nil
+else
+    if not GoreFX:FindFirstChild("Spray") then nil else require(GoreFX.Spray)
+local Gibs = if not GoreFX then
+    nil
+else
+    if not GoreFX:FindFirstChild("Gibs") then nil else require(GoreFX.Gibs)
+local Splats = if not GoreFX then
+    nil
+else
+    if not GoreFX:FindFirstChild("Splats") then nil else require(GoreFX.Splats)
+
+function u10.Folder(a1) -- Line: 16; upvalues: u11 (ref); types: a1: userdata
+    u11 = a1
+end
+
+local function part(a1, a2, a3, a4, a5)
+    -- Line: 18
+    -- upvalues: u11 (ref)
+    -- types: a1: vector, a2: userdata, a3: CFrame, a4: number, a5: boolean?
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Material = Enum.Material.Neon
+    Part.Shape = if not a5 then Enum.PartType.Block else Enum.PartType.Ball
+    Part.Size = a1
+    Part.CFrame = a2
+    Part.Color = a3
+    Part.Transparency = a4
+    Part.Parent = u11
+
+    return Part
+end
+
+function u10.Sound(a1, a2, a3, a4)
+    -- Line: 28
+    -- upvalues: SoundService (val), u10 (val), Debris (val)
+    -- types: a1: string, a2: vector, a3: number?, a4: number?
+    local Sounds = SoundService:FindFirstChild("Sounds")
+    local v1 = Sounds and Sounds:FindFirstChild(a1)
+
+    if v1 and v1:IsA("Sound") then
+        local v2 = Instance.new("Attachment")
+        v2.Parent = workspace.Terrain
+        v2.WorldPosition = a2
+        local v3 = v1:Clone()
+        v3.Looped = false
+        v3.Volume = v1.Volume * (a3 or 1)
+        local v4 = v1.PlaybackSpeed * (a4 or 1)
+        v3.PlaybackSpeed = v4 * (if not u10.slow then 1 else 0.6)
+        v3.RollOffMode = Enum.RollOffMode.InverseTapered
+        v3.RollOffMinDistance = 10
+        v3.RollOffMaxDistance = 250
+        v3.Parent = v2
+
+        v3:Play()
+        Debris:AddItem(v2, 4)
+    end
+end
+
+function u10.Shot(a1, a2)
+    -- Line: 46
+    -- upvalues: u11 (ref), u10 (val), part (val), Debris (val)
+    -- types: a1: vector, a2: vector
+    if not u11 then
+        return
+    end
+
+    local v1 = a2 - a1
+
+    if v1.Magnitude < 0.05 then
+        return
+    end
+
+    local v2 = CFrame.lookAt(a1, a2)
+    local v3 = if not u10.slow then 0.07 else 0.18
+    local v4 = CFrame.new(a1)
+    local v5 = Color3.fromRGB(255, 212, 120)
+    local v6 = part(Vector3.new(0.6499999761581421, 0.6499999761581421, 0.6499999761581421), v4, v5, 0.1, true)
+    v5 = v2 * CFrame.new(0, 0, -0.6)
+    local v7 = Color3.fromRGB(255, 236, 170)
+    local v8 = part(Vector3.new(0.1599999964237213, 0.1599999964237213, 1.399999976158142), v5, v7, 0.2)
+    local PointLight = Instance.new("PointLight")
+    local v9 = Color3.fromRGB(255, 190, 110)
+    PointLight.Brightness = 9
+    PointLight.Range = 14
+    PointLight.Color = v9
+    PointLight.Parent = v6
+    v4 = part(Vector3.new(0.07, 0.07, v1.Magnitude), v2 * CFrame.new(0, 0, -v1.Magnitude / 2), Color3.fromRGB(255, 240, 190), 0.3)
+
+    Debris:AddItem(v6, v3)
+    Debris:AddItem(v8, v3)
+    Debris:AddItem(v4, v3 * 0.7)
+    u10.Sound("Rifle", a1, 0.9, 0.95 + math.random() * 0.1)
+end
+
+function u10.Blood(a1, a2, a3, a4)
+    -- Line: 65
+    -- upvalues: u22 (val), Spray (val), Gibs (val), Splats (val)
+    -- types: a1: vector, a2: number, a3: vector?, a4: number?
+    if u22 and Spray and u22.IsOn() then
+        pcall(Spray.Burst, a1, a2, false)
+
+        if a3 and 0.05 < a3.Magnitude then
+            pcall(Spray.Hit, a1, a3.Unit, if not (a2 > 1) then 7 else 12)
+        end
+
+        if a4 then
+            if Gibs then
+                pcall(Gibs.Chunks, a1, 1, if not (a2 > 1) then 2 else 3, a4)
+            end
+
+            if Splats then
+                pcall(Splats.Pool, Vector3.new(a1.X, a4, a1.Z), 0.85, false)
+            end
+        end
+    end
+end
+
+function u10.Thud(a1) -- Line: 75; upvalues: u10 (val); types: a1: vector
+    u10.Sound("PurchaseClunk", a1, 1.3, 0.55)
+end
+
+local u102 = nil
+local u103 = {}
+
+function u10.Dof(a1, a2) -- Line: 82; upvalues: u102 (ref), u103 (val); types: a1: number, a2: number
+    if not u102 then
+        local Lighting = game:GetService("Lighting")
+
+        for i, j in Lighting:GetChildren() do
+            if j:IsA("DepthOfFieldEffect") and j.Enabled then
+                j.Enabled = false
+                table.insert(u103, j)
+            end
+        end
+
+        local DepthOfFieldEffect = Instance.new("DepthOfFieldEffect")
+        DepthOfFieldEffect.Name = "IntroMeleeDOF"
+        DepthOfFieldEffect.Parent = Lighting
+        u102 = DepthOfFieldEffect
+    end
+
+    local v1 = u102
+    local v2 = math.clamp(a1 * 0.35, 1.2, 8)
+    v1.FocusDistance = a1
+    v1.InFocusRadius = v2
+    v2 = a2 * 0.6
+    v1.FarIntensity = a2
+    v1.NearIntensity = v2
+end
+
+function u10.DofOff() -- Line: 97; upvalues: u102 (ref), u103 (val)
+    if u102 then
+        u102:Destroy()
+
+        u102 = nil
+    end
+
+    for i, j in u103 do
+        if j.Parent then
+            j.Enabled = true
+        end
+    end
+
+    table.clear(u103)
+end
+
+return u10

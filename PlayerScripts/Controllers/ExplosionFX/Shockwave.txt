@@ -1,0 +1,180 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ExplosionFX.Shockwave
+-- Decompile time: 4.83 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("TweenService")
+
+local u20 = {"118987440163311", "74769245504800", "132457128699700", "139826391278483"}
+local v1 = {}
+local u26 = {}
+local u27 = (-1 / 0)
+local u31 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+
+local function reindex() -- Line: 19; upvalues: GamePause (val), u27 (ref), u26 (val)
+    if GamePause.Now() - u27 < 20 then
+        return
+    end
+
+    u27 = GamePause.Now()
+    table.clear(u26)
+
+    local Map = workspace:FindFirstChild("Map")
+
+    for i, j in if not Map then {} else Map:GetDescendants() do
+        if j:IsA("BasePart") and j.Material == Enum.Material.Glass then
+            table.insert(u26, j)
+        end
+    end
+end
+
+local function shards(a1, a2, a3, a4)
+    -- Line: 29
+    -- upvalues: GamePause (val)
+    -- types: a1: userdata, a2: vector, a3: vector, a4: number
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Transparency = 1
+    Part.Size = Vector3.new(1, 1, 1)
+    local v1 = a3:Cross((Vector3.new(0, 1, 0)))
+    Part.CFrame = CFrame.fromMatrix(a2, if not (v1.Magnitude < 0.01) then v1.Unit else Vector3.new(1, 0, 0), a3)
+    Part.Parent = a1
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.LightEmission = 0.6
+    ParticleEmitter.Brightness = 2
+    ParticleEmitter.Color = ColorSequence.new(Color3.fromRGB(230, 245, 255), Color3.fromRGB(160, 200, 220))
+    ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.5), (NumberSequenceKeypoint.new(1, 0.15))})
+    local v2 = NumberRange.new(0.8, 1.8)
+    local v3 = NumberRange.new(18, 45)
+    local v4 = Vector2.new(35, 35)
+    ParticleEmitter.Lifetime = v2
+    ParticleEmitter.Speed = v3
+    ParticleEmitter.SpreadAngle = v4
+    local Top = Enum.NormalId.Top
+    ParticleEmitter.Acceleration = Vector3.new(0, -80, 0)
+    ParticleEmitter.Drag = 0.8
+    ParticleEmitter.EmissionDirection = Top
+    v2 = NumberRange.new(0, 360)
+    v3 = NumberRange.new(-400, 400)
+    ParticleEmitter.Rotation = v2
+    ParticleEmitter.RotSpeed = v3
+    ParticleEmitter.Parent = Part
+
+    ParticleEmitter:Emit(a4)
+    GamePause.Delay(2.5, Part.Destroy, Part)
+end
+
+local function shatterSound(a1) -- Line: 48; upvalues: u20 (val), GamePause (val); types: a1: vector
+    local Attachment = Instance.new("Attachment")
+    Attachment.WorldPosition = a1
+    Attachment.Parent = workspace.Terrain
+    local Sound = Instance.new("Sound")
+    Sound.SoundId = "rbxassetid://" .. u20[math.random(1, #u20)]
+    local v1 = 0.9 + math.random() * 0.25
+    Sound.Volume = 0.9
+    Sound.PlaybackSpeed = v1
+    Sound.RollOffMinDistance = 25
+    Sound.RollOffMaxDistance = 420
+    local SFX = (game:GetService("SoundService")):FindFirstChild("SFX")
+    Sound.SoundGroup = if not SFX then nil else if not SFX:IsA("SoundGroup") then nil else SFX
+    Sound.Parent = Attachment
+
+    Sound:Play()
+    GamePause.Delay(4, Attachment.Destroy, Attachment)
+end
+
+function v1.Play(a1, a2, a3)
+    -- Line: 62
+    -- upvalues: GamePause (val), reindex (val), u26 (val), u31 (val), shards (val), shatterSound (val)
+    -- types: a1: userdata, a2: vector, a3: number
+    local Magnitude, d
+    local Part = Instance.new("Part")
+    local Ball = Enum.PartType.Ball
+    local ForceField = Enum.Material.ForceField
+    local v1 = Color3.fromRGB(255, 236, 210)
+    Part.Shape = Ball
+    Part.Material = ForceField
+    Part.Color = v1
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    local v2 = CFrame.new(a2)
+    Part.Size = Vector3.new(4, 4, 4)
+    Part.CFrame = v2
+    Part.Transparency = 0
+    Part.Parent = a1
+
+    GamePause.Tween(
+        Part,
+        TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Transparency = 1, Size = Vector3.new(1, 1, 1) * a3 * 3.2 * 2}
+    ):Play()
+
+    GamePause.Delay(0.52, Part.Destroy, Part)
+    reindex()
+
+    local v3 = a3 * 1.9
+    local v4 = {}
+
+    for i, j in u26 do
+        if j.Parent and not u31[j] then
+            Magnitude = (j.Position - a2).Magnitude
+
+            if Magnitude < v3 + j.Size.Magnitude / 2 then
+                table.insert(
+                    v4,
+                    {p = j, d = Magnitude}
+                )
+            end
+        end
+    end
+
+    table.sort(
+        v4,
+        function(a1, a2) -- Line: 79
+            return a1.d < a2.d
+        end
+    )
+
+    for k = 1, (math.min(#v4, 10)) do
+        local p = v4[k].p
+        d = v4[k].d
+        u31[p] = true
+
+        GamePause.Delay(
+            d / 900,
+            function()
+                -- Line: 83
+                -- upvalues: p (val), a2 (val), shards (upval), a1 (val), k (val), shatterSound (upval)
+                local ClosestPointOnSurface = p:GetClosestPointOnSurface(a2)
+                local v1 = ClosestPointOnSurface - a2
+                local Unit = if not (0.1 < v1.Magnitude) then
+                    Vector3.new(0, 1, 0)
+                else
+                    (v1.Unit + Vector3.new(0, 0.25, 0)).Unit
+
+                shards(a1, ClosestPointOnSurface, Unit, (math.clamp(math.floor(p.Size.Magnitude * 1.5), 10, 30)))
+
+                if k <= 3 then
+                    shatterSound(ClosestPointOnSurface)
+                end
+
+                local v2 = math.max(p.Transparency, 0.75)
+                local v3 = Color3.fromRGB(20, 22, 26)
+                p.Transparency = v2
+                p.Color = v3
+            end
+        )
+    end
+end
+
+return v1

@@ -1,0 +1,69 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.InfantryVariants.AIRBORNE
+-- Decompile time: 0.52 ms
+
+return {
+    Type = "Airborne_82nd",
+    Name = "82ND AIRBORNE SQUAD",
+    Node = "ARMY_AIRBORNE",
+    Grant = "Squad_AIRBORNE",
+    Doctrine = "Airborne",
+    Delivery = {"C17", "Helo"},
+    Camo = {
+        Pattern = "Blotch",
+        Base = Color3.fromRGB(160, 146, 112),
+        Legs = Color3.fromRGB(146, 134, 102),
+        Gear = Color3.fromRGB(118, 108, 82),
+        Helmet = Color3.fromRGB(126, 116, 88),
+        Spots = {
+            Color3.fromRGB(112, 102, 74),
+            Color3.fromRGB(128, 122, 92),
+            (Color3.fromRGB(92, 84, 62)),
+        },
+    },
+    Roles = {
+        {
+            Id = "SL",
+            Name = "Squad Leader",
+            Weapon = "M4A1 + AN/PRC-152",
+            Template = "Radioman",
+            Count = 1,
+        },
+        {
+            Id = "AR",
+            Name = "Automatic Rifleman",
+            Weapon = "M249 SAW",
+            Template = "HeavyGunner",
+            Count = 2,
+        },
+        {
+            Id = "AT",
+            Name = "Anti-Tank Gunner",
+            Weapon = "M3E1 Carl Gustaf",
+            Template = "Rifleman",
+            Count = 1,
+            AT = "CarlG",
+        },
+        {
+            Id = "TL",
+            Name = "Team Leader",
+            Weapon = "M4A1",
+            Template = "Rifleman",
+            Count = 2,
+        },
+        {
+            Id = "SN",
+            Name = "Designated Marksman",
+            Weapon = "M110 SASS 7.62mm",
+            Template = "Rifleman",
+            Count = 1,
+            Sniper = true,
+        },
+        {
+            Id = "RF",
+            Name = "Rifleman",
+            Weapon = "M4A1",
+            Template = "Rifleman",
+            Count = 2,
+        },
+    },
+}

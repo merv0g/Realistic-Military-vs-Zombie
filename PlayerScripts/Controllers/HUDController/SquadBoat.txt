@@ -1,0 +1,91 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.SquadBoat
+-- Decompile time: 3.20 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local u19 = Color3.fromRGB(255, 184, 0)
+
+return {
+    Init = function(a1, a2)
+        -- Line: 13
+        -- upvalues: Players (val), ReplicatedStorage (val), u19 (val), RunService (val)
+        -- types: a2: userdata
+        task.spawn(function()
+            -- Line: 14
+            -- upvalues: a2 (val), Players (upval), ReplicatedStorage (upval), a1 (val), u19 (upval), RunService (upval)
+            local RecruitDock = a2:WaitForChild("RecruitDock")
+            local LocalPlayer = Players.LocalPlayer
+            local SquadBoatRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("SquadBoatRequest", 30)
+            local AirDropStatus = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("AirDropStatus")
+            local u41 = a1.MakeButton(nil, "", UDim2.fromOffset(156, 66), UDim2.new(), Color3.fromRGB(22, 28, 22))
+            u41.Name = "SquadBoat"
+            u41.LayoutOrder = 105
+            u41.Visible = false
+            local UIStroke = u41:FindFirstChildOfClass("UIStroke")
+            UIStroke.Color = u19
+            UIStroke.Thickness = 2
+
+            a1.MakeLabel(u41, "BY LANDING CRAFT", UDim2.new(1, -12, 0, 18), UDim2.fromOffset(6, 4), 11, true, u19)
+
+            local v1 = a1.MakeLabel(u41, "INFANTRY SQUAD", UDim2.new(1, -12, 0, 22), UDim2.fromOffset(6, 20), 14, true)
+            v1.TextScaled = true
+            local u106 = a1.MakeLabel(u41, "", UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 42), 12, true, a1.Colors.Cash)
+            u106.TextScaled = true
+            u41.Parent = RecruitDock
+            local u108 = 0
+
+            u41.Activated:Connect(function() -- Line: 29; upvalues: SquadBoatRequest (val)
+                if SquadBoatRequest then
+                    SquadBoatRequest:FireServer()
+                end
+            end)
+
+            AirDropStatus.OnClientEvent:Connect(function(a1_2, a2, a3)
+                -- Line: 32
+                -- upvalues: u106 (val), a1 (upval), u108 (ref)
+                if a3 == "SquadBoat" and typeof(a2) == "string" then
+                    local Good = if a1_2 ~= true then a1.Colors.Bad else a1.Colors.Good
+                    u106.Text = a2
+                    u106.TextColor3 = Good
+                    u108 = os.clock() + 2.5
+                end
+            end)
+
+            local u119 = 0
+            RunService.Heartbeat:Connect(function(a1_2)
+                -- Line: 39
+                -- upvalues: u119 (ref), LocalPlayer (val), u108 (ref), u41 (val), u106 (val), a1 (upval)
+                local v1
+                u119 = u119 + a1_2
+
+                if u119 < 0.15 then
+                    return
+                end
+
+                u119 = 0
+                local Attribute = LocalPlayer:GetAttribute("SquadBoatLeft")
+                local v2 = os.clock() < u108
+
+                if type(Attribute) ~= "number" then
+                    v1 = v2
+                else
+                    v1 = true
+
+                    if not (Attribute > 0) then
+                        v1 = v2
+                    end
+                end
+
+                u41.Visible = v1
+
+                if not v2 then
+                    local v3 = ("x%d ON THE CARRIER"):format(if type(Attribute) ~= "number" then 0 else Attribute)
+                    local Cash = a1.Colors.Cash
+                    u106.Text = v3
+                    u106.TextColor3 = Cash
+                end
+            end)
+        end)
+    end,
+}

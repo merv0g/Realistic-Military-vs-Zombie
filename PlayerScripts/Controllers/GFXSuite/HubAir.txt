@@ -1,0 +1,235 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXSuite.HubAir
+-- Decompile time: 5.73 ms
+
+local Players = game:GetService("Players")
+local v1 = {}
+local u6 = nil
+local LocalPlayer = Players.LocalPlayer
+local u8 = nil
+local u9 = 0
+
+local function clear() -- Line: 17; upvalues: u8 (ref), u9 (ref)
+    if u8 then
+        u8:Destroy()
+    end
+
+    u8 = nil
+    u9 = 0
+end
+
+local function anchor(a1, a2) -- Line: 22; types: a1: userdata, a2: vector
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Transparency = 1
+    Part.Size = Vector3.new(0.20000000298023224, 0.20000000298023224, 0.20000000298023224)
+    Part.Position = a2
+    Part.Parent = a1
+    local Attachment = Instance.new("Attachment")
+    Attachment.Parent = Part
+
+    return Attachment
+end
+
+local function build(a1) -- Line: 32; upvalues: u8 (ref), u9 (ref); types: a1: boolean
+    local Beam, Color, Parent, Part, Part_2, v1, v2, v3, v4, v5
+
+    if u8 then
+        u8:Destroy()
+    end
+
+    u8 = nil
+    u9 = 0
+    local CommandBaseLobby = workspace:FindFirstChild("CommandBaseLobby")
+
+    if not CommandBaseLobby then
+        return
+    end
+
+    local Folder = Instance.new("Folder")
+    Folder.Name = "GFXHubAir"
+    local v6 = RaycastParams.new()
+    v6.FilterType = Enum.RaycastFilterType.Include
+    v6.FilterDescendantsInstances = {CommandBaseLobby}
+    local v7 = {}
+
+    for i, j in CommandBaseLobby:GetDescendants() do
+        Parent = j.Parent
+
+        if j:IsA("Light")
+            and Parent
+            and Parent:IsA("BasePart")
+            and not v7[Parent]
+            and 518 < Parent.Position.Y then
+            v7[Parent] = true
+            v1 = Parent.Position - Vector3.new(0, Parent.Size.Y / 2 + 0.3, 0)
+            v2 = workspace:Raycast(v1, Vector3.new(0, -60, 0), v6)
+
+            if v2 and 8 < v1.Y - v2.Position.Y then
+                Color = j.Color
+                Beam = Instance.new("Beam")
+                Part = Instance.new("Part")
+                Part.Anchored = true
+                Part.CanCollide = false
+                Part.CanQuery = false
+                Part.CanTouch = false
+                Part.CastShadow = false
+                Part.Transparency = 1
+                Part.Size = Vector3.new(0.20000000298023224, 0.20000000298023224, 0.20000000298023224)
+                Part.Position = v1
+                Part.Parent = Folder
+                v3 = Instance.new("Attachment")
+                v3.Parent = Part
+                v5 = v2.Position + Vector3.new(0, 0.20000000298023224, 0)
+                Part_2 = Instance.new("Part")
+                Part_2.Anchored = true
+                Part_2.CanCollide = false
+                Part_2.CanQuery = false
+                Part_2.CanTouch = false
+                Part_2.CastShadow = false
+                Part_2.Transparency = 1
+                Part_2.Size = Vector3.new(0.20000000298023224, 0.20000000298023224, 0.20000000298023224)
+                Part_2.Position = v5
+                Part_2.Parent = Folder
+                v4 = Instance.new("Attachment")
+                v4.Parent = Part_2
+                Beam.Attachment0 = v3
+                Beam.Attachment1 = v4
+                v3 = math.max(Parent.Size.X, Parent.Size.Z) * 0.9
+                v4 = (math.max(Parent.Size.X, Parent.Size.Z)) * 2.6 + 6
+                Beam.Width0 = v3
+                Beam.Width1 = v4
+                Beam.Color = ColorSequence.new(Color:Lerp(Color3.new(1, 1, 1), 0.5))
+                Beam.Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0, 0.89),
+                    NumberSequenceKeypoint.new(0.7, 0.96),
+                    (NumberSequenceKeypoint.new(1, 1)),
+                })
+                Beam.LightEmission = 1
+                Beam.LightInfluence = 0
+                Beam.FaceCamera = true
+                Beam.Segments = 1
+                Beam.Parent = Folder
+                u9 = u9 + 1
+            end
+        end
+    end
+
+    local Shell = CommandBaseLobby:FindFirstChild("Shell")
+
+    if Shell and not a1 then
+        local BoundingBox, BoundingBox_2 = Shell:GetBoundingBox()
+        v6 = Instance.new("Part")
+        v6.Name = "Motes"
+        v6.Anchored = true
+        v6.CanCollide = false
+        v6.CanQuery = false
+        v6.CanTouch = false
+        v6.CastShadow = false
+        local v8 = Vector3.new(BoundingBox_2.X * 0.9, BoundingBox_2.Y * 0.8, BoundingBox_2.Z * 0.9)
+        v6.Transparency = 1
+        v6.CFrame = BoundingBox
+        v6.Size = v8
+        local ParticleEmitter = Instance.new("ParticleEmitter")
+        ParticleEmitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+        ParticleEmitter.Color = ColorSequence.new(Color3.fromRGB(255, 236, 200))
+        ParticleEmitter.Size = NumberSequence.new(0.14, 0.1)
+        ParticleEmitter.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 1),
+            NumberSequenceKeypoint.new(0.3, 0.45),
+            NumberSequenceKeypoint.new(0.7, 0.55),
+            (NumberSequenceKeypoint.new(1, 1)),
+        })
+        v8 = NumberRange.new(9, 14)
+        local v9 = NumberRange.new(0.1, 0.4)
+        ParticleEmitter.Rate = 45
+        ParticleEmitter.Lifetime = v8
+        ParticleEmitter.Speed = v9
+        v8 = Vector2.new(180, 180)
+        ParticleEmitter.Acceleration = Vector3.new(0.05000000074505806, 0.019999999552965164, 0.029999999329447746)
+        ParticleEmitter.SpreadAngle = v8
+        ParticleEmitter.LightEmission = 0.6
+        ParticleEmitter.LightInfluence = 0.4
+        local Box = Enum.ParticleEmitterShape.Box
+        local Volume = Enum.ParticleEmitterShapeStyle.Volume
+        ParticleEmitter.Shape = Box
+        ParticleEmitter.ShapeStyle = Volume
+        ParticleEmitter.Parent = v6
+        v6.Parent = Folder
+    end
+
+    Folder.Parent = workspace
+    u8 = Folder
+end
+
+function v1.Preview(a1) -- Line: 84; upvalues: u6 (ref), build (val)
+    u6 = a1
+    build(false)
+end
+
+function v1.Clear() -- Line: 89; upvalues: u8 (ref), u9 (ref)
+    if u8 then
+        u8:Destroy()
+    end
+
+    u8 = nil
+    u9 = 0
+end
+
+function v1.Count() -- Line: 93; upvalues: u9 (ref)
+    return u9
+end
+
+function v1.Init(a1) -- Line: 97; upvalues: u6 (ref), LocalPlayer (val), build (val), u8 (ref), u9 (ref)
+    u6 = a1
+    local u1 = ""
+
+    local function refresh()
+        -- Line: 100
+        -- upvalues: LocalPlayer (upval), u6 (upval), u1 (ref), build (upval), u8 (upval), u9 (upval)
+        local v1 = false
+
+        if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+            v1 = not u6.Off()
+        end
+
+        local v2 = (tostring(v1)) .. "/" .. tostring((u6.Low()))
+
+        if v2 == u1 then
+            return
+        end
+
+        u1 = v2
+
+        if v1 then
+            build(u6.Low())
+            return
+        end
+
+        if u8 then
+            u8:Destroy()
+        end
+
+        u8 = nil
+        u9 = 0
+    end
+
+    task.spawn(function() -- Line: 107; upvalues: refresh (val)
+        local err, success
+
+        while true do
+            success, err = pcall(refresh)
+
+            if not success then
+                warn("[GFXHubAir] " .. tostring(err))
+            end
+
+            task.wait(1)
+        end
+    end)
+end
+
+return v1

@@ -1,0 +1,208 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroAirAssault.Shots
+-- Decompile time: 8.42 ms
+
+local v1 = {}
+local new = Vector3.new
+
+local function ss(a1) -- Line: 18; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function lerp(a1, a2, a3) -- Line: 19; types: a1: number, a2: number, a3: number
+    return a1 + (a2 - a1) * a3
+end
+
+local u4 = {}
+u4.dawn = {
+    sat = -0.28,
+    con = 0.14,
+    bri = -0.07,
+    bloom = 0.5,
+    tint = Color3.fromRGB(206, 216, 236),
+}
+u4.steel = {
+    sat = -0.18,
+    con = 0.2,
+    bri = -0.03,
+    bloom = 0.7,
+    tint = Color3.fromRGB(224, 228, 238),
+}
+u4.fire = {
+    sat = -0.06,
+    con = 0.24,
+    bri = -0.01,
+    bloom = 1.1,
+    tint = Color3.fromRGB(255, 220, 188),
+}
+u4.slow = {
+    sat = -0.32,
+    con = 0.3,
+    bri = -0.03,
+    bloom = 1.4,
+    tint = Color3.fromRGB(255, 212, 172),
+}
+u4.after = {
+    sat = -0.22,
+    con = 0.18,
+    bri = -0.05,
+    bloom = 0.9,
+    tint = Color3.fromRGB(236, 212, 192),
+}
+u4.thermal = {
+    sat = -1,
+    con = 0.62,
+    bri = -0.2,
+    bloom = 1.8,
+    tint = Color3.fromRGB(215, 222, 215),
+}
+
+function v1.Build(a1, a2) -- Line: 29; upvalues: new (val), u4 (val); types: a1: number
+    return {
+        Camera = function(a1_2, a2_2)
+            -- Line: 31
+            -- upvalues: a1 (val), new (upval), u4 (upval), a2 (val)
+            -- types: a1_2: number, a2_2: number
+            local v1, v2, v3, v4, v5, v6, v7, v8
+
+            if a1_2 < 5.5 then
+                v2 = math.clamp(a1_2 / 5.5, 0, 1)
+                v1 = v2 * v2 * (3 - v2 * 2)
+                v4 = a1 + 70
+                v2 = new(-1180, v4, -40)
+                v6 = a1 + 46
+                v2 = v2:Lerp(new(-1010, v6, -14), v1)
+                v5 = a1 + 4
+                v3 = new(-800, v5, 8)
+
+                return (CFrame.lookAt(v2, v3)), v1 * -6 + 36,
+                    {hand = 0.25, g = u4.dawn, focus = (v3 - v2).Magnitude}
+            end
+
+            if a1_2 < 9.9 then
+                v3 = a1 + 2.6
+                v1 = new(-795, v3, 48)
+                local Position = a2.hawg1(a2_2 - 0.1).Position
+                v4 = math.clamp((a1_2 - 8.7) / 0.8, 0, 1)
+                v3 = v4 * v4 * (3 - v4 * 2)
+
+                return (CFrame.lookAt(v1, Position)), v3 * 40 + 34,
+                    {
+                        g = u4.steel,
+                        focus = (Position - v1).Magnitude,
+                        hand = v3 * 0.7999999999999999 + 0.6,
+                    }
+            end
+
+            if a1_2 < 11.2 then
+                v1 = a2.hawg2(a2_2)
+                local Position_2 = ((a2.hawg2(a2_2 - 0.07)) * (CFrame.new(9, 4.5, 34))).Position
+                local Position_3 = (v1 * (CFrame.new(0, -8, -170))).Position
+                local Unit = (v1.UpVector:Lerp(Vector3.new(0, 1, 0), 0.55)).Unit
+                v6 = math.clamp((a2_2 - 10.2) / 0.3, 0, 1)
+                v5 = v6 * v6 * (3 - v6 * 2)
+                v8 = math.clamp((a2_2 - 11.8) / 0.4, 0, 1)
+                v1 = v5 * (1 - v8 * v8 * (3 - v8 * 2))
+
+                return (CFrame.lookAt(Position_2, Position_3, Unit)), v1 * 9 + 60,
+                    {focus = 36, g = u4.steel, hand = v1 * 0.5 + 0.35}
+            end
+
+            if a1_2 < 13.4 then
+                v1 = (a1_2 - 11.2) / 2.2
+                v3 = math.clamp(v1, 0, 1)
+                v2 = v3 * v3 * (3 - v3 * 2)
+                v3 = v1 * 0.16 + 0.9
+                local v9 = math.clamp((a1_2 - 11.2) / 1.3, 0, 1)
+                v9 = v9 * v9 * (3 - v9 * 2) * 52
+                v7 = v9 + 140
+                v1 = new(-794, a1, v7)
+                local lookAt = CFrame.lookAt
+                v7 = (math.cos(v3)) * (v2 * -40 + 190)
+                v8 = v2 * -65 + 300
+                v9 = (math.sin(v3)) * (v2 * -40 + 190)
+
+                return (lookAt(v1 + new(v7, v8, v9), v1)), v2 * -13 + 26,
+                    {focus = 360, hand = 0.12, thermal = true, g = u4.thermal}
+            end
+
+            if a1_2 < 18.4 then
+                v3 = a1 + 3.2
+                v1 = new(-776, v3, -175)
+                v5 = a1 + 3.8
+                v3 = new(-777, v5, -194)
+                v5 = math.clamp((a1_2 - 13.4) / 5, 0, 1)
+                v1 = v1:Lerp(v3, v5 * v5 * (3 - v5 * 2))
+                local Position_4 = a2.hornet(a2_2).Position
+                v5 = math.clamp((a2_2 - 15.1) / 0.7, 0, 1)
+                v3 = 1 - v5 * v5 * (3 - v5 * 2)
+                v6 = a1 + 12
+                v4 = (new(-776, v6, 40)):Lerp(Position_4, v3)
+                v3 = a2_2 > 15.3
+                v5 = CFrame.lookAt(v1, v4)
+                v8 = math.clamp((a1_2 - 15) / 1.2, 0, 1)
+                v6 = v8 * v8 * (3 - v8 * 2) * 16 + 42
+                v7 = {near = 0.15}
+                local fire = if not v3 then u4.steel else u4.fire
+                v7.g = fire
+                v7.focus = if not v3 then (Position_4 - v1).Magnitude else 90
+                v7.hand = if not v3 then 0.3 else 0.35
+
+                return v5, v6, v7
+            end
+
+            if a1_2 < 23.8 then
+                if a1_2 < 19.6 then
+                    v3 = a1 + 4
+                    v1 = new(-762, v3, -30)
+                    local Position_5 = (a2.f35(a2_2)).Position
+                    v6 = a1 + 6
+                    v4 = new(-790, v6, 0)
+                    v6 = math.clamp((a1_2 - 18.9) / 0.6, 0, 1)
+                    v2 = Position_5:Lerp(v4, v6 * v6 * (3 - v6 * 2))
+
+                    return (CFrame.lookAt(v1, v2)), 50,
+                        {hand = 0.4, g = u4.steel, focus = (v2 - v1).Magnitude}
+                end
+
+                v2 = math.clamp((a1_2 - 19.6) / 4.2, 0, 1)
+                v1 = v2 * v2 * (3 - v2 * 2)
+                v4 = a1 + 3.4
+                v2 = new(-842, v4, -30)
+                v6 = a1 + 3.8
+                v2 = v2:Lerp(new(-842, v6, 40), v1)
+                local lookAt_2 = CFrame.lookAt
+                v7 = a1 + 7
+                v8 = v2.Z + 30
+
+                return (lookAt_2(v2, (new(-788, v7, v8)))), v1 * -8 + 52, {focus = 38, hand = 0.2, g = u4.slow}
+            end
+
+            if a1_2 < 28.6 then
+                v2 = math.clamp((a1_2 - 23.8) / 4.8, 0, 1)
+                v1 = v2 * v2 * (3 - v2 * 2)
+                v4 = a1 + 12
+                v2 = new(-868, v4, -178)
+                v6 = a1 + 15
+                v2 = v2:Lerp(new(-856, v6, -162), v1)
+                local lookAt_3 = CFrame.lookAt
+                v7 = a1 + 13
+
+                return (lookAt_3(v2, (new(-850, v7, 0)))), v1 * -4 + 46, {focus = 175, hand = 0.3, g = u4.fire}
+            end
+
+            v2 = math.clamp((a1_2 - 28.6) / 3.8, 0, 1)
+            v1 = v2 * v2 * (3 - v2 * 2)
+            v4 = a1 + 9
+            v2 = new(-985, v4, -150)
+            v6 = a1 + 9
+            v2 = v2:Lerp(new(-968, v6, -138), v1)
+            local lookAt_4 = CFrame.lookAt
+            v7 = a1 + 8
+
+            return (lookAt_4(v2, (new(-830, v7, -45)))), v1 * -4 + 42, {focus = 150, hand = 0.25, g = u4.after}
+        end,
+    }
+end
+
+return v1

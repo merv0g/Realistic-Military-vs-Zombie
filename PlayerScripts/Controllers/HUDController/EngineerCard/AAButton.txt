@@ -1,0 +1,158 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.EngineerCard.AAButton
+-- Decompile time: 4.64 ms
+
+local Players = game:GetService("Players")
+local u10 = Color3.fromRGB(255, 128, 60)
+
+local function flat(a1, a2) -- Line: 12; types: a1: vector, a2: vector
+    return Vector3.new(a1.X - a2.X, 0, a1.Z - a2.Z).Magnitude
+end
+
+local function infantryNear(a1, a2) -- Line: 14; types: a1: vector, a2: number
+    local Humanoid, HumanoidRootPart, Position
+    local Units = workspace:FindFirstChild("Units")
+
+    for i, j in if not Units then {} else Units:GetChildren() do
+        HumanoidRootPart = j:FindFirstChild("HumanoidRootPart")
+        Humanoid = j:FindFirstChildOfClass("Humanoid")
+
+        if HumanoidRootPart
+            and Humanoid
+            and 0 < Humanoid.Health
+            and j:GetAttribute("OwnerUserId") == a2
+            and j:GetAttribute("IsVehicle") ~= true then
+            Position = HumanoidRootPart.Position
+
+            if Vector3.new(Position.X - a1.X, 0, Position.Z - a1.Z).Magnitude
+                <= 90 then
+                return true
+            end
+        end
+    end
+
+    return false
+end
+
+local function rigged(a1) -- Line: 25; types: a1: vector
+    local Position
+    local EngineerWorks = workspace:FindFirstChild("EngineerWorks")
+
+    for i, j in if not EngineerWorks then {} else EngineerWorks:GetChildren() do
+        if j:IsA("Model") and j.Name == "EngCharge" then
+            Position = j:GetPivot().Position
+
+            if Vector3.new(Position.X - a1.X, 0, Position.Z - a1.Z).Magnitude
+                <= 40 then
+                return true
+            end
+        end
+    end
+
+    return false
+end
+
+local function button(a1, a2) -- Line: 33; upvalues: u10 (val), Players (val); types: a1: userdata, a2: function
+    local PrimaryPart = a1.PrimaryPart or a1:FindFirstChildWhichIsA("BasePart", true)
+
+    if not PrimaryPart then
+        return nil
+    end
+
+    local BoundingBox, BoundingBox_2 = a1:GetBoundingBox()
+    local BillboardGui = Instance.new("BillboardGui")
+    BillboardGui.Name = "AAChargeButton"
+    BillboardGui.Adornee = PrimaryPart
+    BillboardGui.AlwaysOnTop = true
+    BillboardGui.Active = true
+    BillboardGui.ResetOnSpawn = false
+    BillboardGui.Size = (UDim2.fromOffset(176, 44))
+    BillboardGui.MaxDistance = 1500
+    BillboardGui.StudsOffsetWorldSpace = Vector3.new(0, BoundingBox.Position.Y + BoundingBox_2.Y / 2 + 8 - PrimaryPart.Position.Y, 0)
+    local v1 = Instance.new("TextButton")
+    v1.Size = (UDim2.fromScale(1, 1))
+    v1.BackgroundColor3 = u10
+    v1.BackgroundTransparency = 0.05
+    v1.AutoButtonColor = true
+    local GothamBlack = Enum.Font.GothamBlack
+    local v2 = Color3.new(1, 1, 1)
+    v1.Text = "PLACE CHARGES"
+    v1.TextSize = 18
+    v1.Font = GothamBlack
+    v1.TextColor3 = v2
+    v1.TextStrokeTransparency = 0.4
+    v1.Parent = BillboardGui
+    local v3 = Instance.new("UICorner", v1)
+    v3.CornerRadius = UDim.new(0, 8)
+    local v4 = Instance.new("UIStroke", v1)
+    v3 = Color3.fromRGB(255, 220, 120)
+    local Border = Enum.ApplyStrokeMode.Border
+    v4.Color = v3
+    v4.Thickness = 2
+    v4.ApplyStrokeMode = Border
+
+    v1.Activated:Connect(a2)
+
+    BillboardGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+    return BillboardGui
+end
+
+return {
+    Init = function(a1)
+        -- Line: 56
+        -- upvalues: Players (val), infantryNear (val), rigged (val), button (val)
+        -- types: a1: function
+        local AIDefense, Position, v1, v2, v3, v4
+        local LocalPlayer = Players.LocalPlayer
+        local v5 = {}
+
+        while true do
+            task.wait(0.5)
+
+            v1 = {}
+            AIDefense = workspace:FindFirstChild("AIDefense")
+
+            if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+                for i, j in if not AIDefense then {} else AIDefense:GetChildren() do
+                    if j:IsA("Model") and j:GetAttribute("AAType") ~= nil then
+                        Position = j:GetPivot().Position
+
+                        if infantryNear(Position, LocalPlayer.UserId) and not rigged(Position) then
+                            v1[j] = true
+                        end
+                    end
+                end
+            end
+
+            v3 = nil
+            v4 = nil
+
+            for k, n in v5, v3, v4 do
+                if not v1[k] or not k.Parent then
+                    n:Destroy()
+
+                    v5[k] = nil
+                end
+            end
+
+            for m in v1 do
+                if not v5[m] then
+                    v2 = button(
+                        m,
+                        function() -- Line: 76; upvalues: a1 (val), m (val)
+                            local v1 = a1()
+
+                            if v1 then
+                                v1:FireServer("AACharge", nil, m)
+                            end
+                        end
+                    )
+
+                    if v2 then
+                        v5[m] = v2
+                    end
+                end
+            end
+        end
+    end,
+}

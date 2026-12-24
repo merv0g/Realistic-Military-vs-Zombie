@@ -1,0 +1,277 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.FogLiftPrompt
+-- Decompile time: 7.84 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local GameState = ReplicatedStorage:WaitForChild("GameState")
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local DistrictEvent = Remotes:WaitForChild("DistrictEvent")
+local LiftFogRequest = Remotes:WaitForChild("LiftFogRequest")
+local u41 = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("FogLiftRules"))
+local u51 = require(script.Parent.Parent:WaitForChild("SoundController"))
+local u56 = Color3.fromRGB(255, 208, 84)
+
+return {
+    Init = function(a1, a2)
+        -- Line: 25
+        -- upvalues: Players (val), u56 (val), LiftFogRequest (val), GameState (val), u41 (val), TweenService (val)
+        -- upvalues: u51 (val), DistrictEvent (val)
+        -- types: a2: userdata
+        local Colors = a1.Colors
+        local LocalPlayer = Players.LocalPlayer
+        local u22 = a1.MakePanel(a2, "FogLiftPrompt", UDim2.fromOffset(620, 94), UDim2.new(0.5, 0, 0, 74), Vector2.new(0.5, 0))
+        u22.Visible = false
+        u22.BackgroundColor3 = Color3.fromRGB(30, 24, 8)
+        u22.BackgroundTransparency = 0.06
+        u22.ZIndex = 5
+        local UIStroke = u22:FindFirstChildOfClass("UIStroke")
+
+        if UIStroke then
+            UIStroke.Color = u56
+            UIStroke.Thickness = 2
+        end
+
+        local u55 = a1.MakeLabel(u22, "", UDim2.new(1, -20, 0, 26), UDim2.fromOffset(10, 5), 22, true, u56)
+        a1.MakeLabel(u22, "Lifting the fog reveals the next sector - its horde materializes and starts moving.", UDim2.new(1, -20, 0, 16), UDim2.fromOffset(10, 32), 13, false, Colors.Muted)
+
+        local Frame = Instance.new("Frame")
+        Frame.Name = "Choices"
+        Frame.BackgroundTransparency = 1
+        Frame.Size = UDim2.new(1, -20, 0, 32)
+        Frame.Position = UDim2.fromOffset(10, 54)
+        Frame.Parent = u22
+        local UIListLayout = Instance.new("UIListLayout")
+        UIListLayout.FillDirection = Enum.FillDirection.Horizontal
+        UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+        UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+        UIListLayout.Padding = UDim.new(0, 10)
+        UIListLayout.Parent = Frame
+        local UIScale = Instance.new("UIScale")
+        UIScale.Parent = u22
+        local u102 = 0
+
+        local function close() -- Line: 56; upvalues: u102 (ref), u22 (val)
+            u102 = u102 + 1
+            u22.Visible = false
+        end
+
+        local function fill(a1_2)
+            -- Line: 61
+            -- upvalues: Frame (val), a1 (val), LiftFogRequest (upval), u102 (ref), u22 (val), Colors (val), close (val)
+            -- types: a1_2: table
+            local v1, v2
+
+            for i, j in Frame:GetChildren() do
+                if j:IsA("GuiButton") then
+                    j:Destroy()
+                end
+            end
+
+            local v3 = nil
+            local v4 = nil
+
+            for k, n in a1_2, v3, v4 do
+                if k > 2 then
+                    break
+                end
+
+                v1 = string.upper((tostring(n:GetAttribute("DisplayName") or n.Name)))
+                v2 = a1.MakeButton(Frame, ("LIFT FOG: S%d %s"):format(n:GetAttribute("Order") or 0, v1), UDim2.fromOffset(250, 32), UDim2.new(), Color3.fromRGB(122, 92, 18))
+                v2.Name = "Lift_" .. n.Name
+                v2.LayoutOrder = k
+                v2.TextSize = 15
+
+                v2.Activated:Connect(function()
+                    -- Line: 71
+                    -- upvalues: LiftFogRequest (upval), n (val), u102 (upval), u22 (upval)
+                    LiftFogRequest:FireServer(n.Name)
+
+                    u102 = u102 + 1
+                    u22.Visible = false
+                end)
+            end
+
+            local v5 = a1.MakeButton(Frame, "NOT NOW", UDim2.fromOffset(110, 32), UDim2.new(), Colors.Panel)
+            v5.Name = "Later"
+            v5.LayoutOrder = 99
+            v5.TextSize = 14
+
+            v5.Activated:Connect(close)
+        end
+
+        local function stillWanted() -- Line: 81; upvalues: LocalPlayer (val), GameState (upval), u41 (upval)
+            local v1 = false
+
+            if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+                v1 = false
+
+                if GameState:GetAttribute("Victory") ~= true then
+                    v1 = false
+
+                    if GameState:GetAttribute("DefenseMode") ~= true then
+                        v1 = false
+
+                        if LocalPlayer:GetAttribute("RetreatActive") ~= true then
+                            v1 = #u41.Candidates(LocalPlayer:GetAttribute("Mission")) > 0
+                        end
+                    end
+                end
+            end
+
+            return v1
+        end
+
+        local function open(a1, a2)
+            -- Line: 87
+            -- upvalues: stillWanted (val), u55 (val), fill (val), u41 (upval), LocalPlayer (val), u102 (ref), u22 (val)
+            -- upvalues: UIScale (val), TweenService (upval), u51 (upval)
+            -- types: a1: string?, a2: string?
+            if not stillWanted() then
+                return
+            end
+
+            u55.Text = (a1 or "SECTOR") .. (a2 or " LIBERATED - LIFT THE FOG?")
+            fill(u41.Candidates(LocalPlayer:GetAttribute("Mission")))
+
+            u102 = u102 + 1
+            local u20 = u102
+            u22.Visible = true
+            UIScale.Scale = 0.7
+
+            TweenService:Create(
+                UIScale,
+                TweenInfo.new(0.35, Enum.EasingStyle.Back),
+                {Scale = 1}
+            ):Play()
+
+            u51.PlayUI("Radio")
+
+            task.spawn(function() -- Line: 97; upvalues: u20 (val), u102 (upval), u22 (upval), stillWanted (upval)
+                while u20 == u102 do
+                    if not u22.Visible then
+                        break
+                    end
+
+                    task.wait(0.5)
+
+                    if u20 == u102 and not stillWanted() then
+                        u102 = u102 + 1
+                        u22.Visible = false
+                    end
+                end
+            end)
+        end
+
+        DistrictEvent.OnClientEvent:Connect(function(a1, a2) -- Line: 105; upvalues: GameState (upval), open (val)
+            if a1 == "Liberated" and typeof(a2) == "string" then
+                task.delay(
+                    1.6,
+                    function() -- Line: 107; upvalues: GameState (upval), a2 (val), open (upval)
+                        local Districts = GameState:FindFirstChild("Districts")
+                        local v1 = Districts and Districts:FindFirstChild(a2)
+
+                        open(if not v1 then nil else string.upper((tostring(v1:GetAttribute("DisplayName") or a2))))
+                    end
+                )
+            end
+        end)
+
+        local u114 = {}
+
+        local function watchNear(a1)
+            -- Line: 116
+            -- upvalues: u41 (upval), u114 (val), u22 (val), open (val)
+            -- types: a1: userdata
+            a1.AttributeChanged:Connect(function()
+                -- Line: 117
+                -- upvalues: u41 (upval), a1 (val), u114 (upval), u22 (upval), open (upval)
+                if not u41.NearlyClear(a1) then
+                    if a1:GetAttribute("Status") ~= "Infested" then
+                        u114[a1.Name] = nil
+                    end
+
+                    return
+                end
+
+                if u114[a1.Name] then
+                    return
+                end
+
+                u114[a1.Name] = true
+                local u24 = string.upper((tostring(a1:GetAttribute("DisplayName") or a1.Name)))
+
+                task.delay(
+                    1.6,
+                    function()
+                        -- Line: 122
+                        -- upvalues: u41 (upval), a1 (upval), u114 (upval), u22 (upval), open (upval), u24 (val)
+                        if not u41.NearlyClear(a1) then
+                            u114[a1.Name] = nil
+                            return
+                        end
+
+                        if not u22.Visible then
+                            open(u24, " NEARLY CLEAR - LIFT THE NEXT FOG EARLY?")
+                        end
+                    end
+                )
+            end)
+        end
+
+        task.spawn(function()
+            -- Line: 131
+            -- upvalues: GameState (upval), watchNear (val), u41 (upval), u114 (val), u22 (val), open (val)
+            local Districts = GameState:WaitForChild("Districts")
+            Districts.ChildAdded:Connect(watchNear)
+
+            for i, j in Districts:GetChildren() do
+                j.AttributeChanged:Connect(function()
+                    -- Line: 117
+                    -- upvalues: u41 (upval), j (val), u114 (upval), u22 (upval), open (upval)
+                    if not u41.NearlyClear(j) then
+                        if j:GetAttribute("Status") ~= "Infested" then
+                            u114[j.Name] = nil
+                        end
+
+                        return
+                    end
+
+                    if u114[j.Name] then
+                        return
+                    end
+
+                    u114[j.Name] = true
+                    local u24 = string.upper((tostring(j:GetAttribute("DisplayName") or j.Name)))
+
+                    task.delay(
+                        1.6,
+                        function()
+                            -- Line: 122
+                            -- upvalues: u41 (upval), j (upval), u114 (upval), u22 (upval), open (upval), u24 (val)
+                            if not u41.NearlyClear(j) then
+                                u114[j.Name] = nil
+                                return
+                            end
+
+                            if not u22.Visible then
+                                open(u24, " NEARLY CLEAR - LIFT THE NEXT FOG EARLY?")
+                            end
+                        end
+                    )
+                end)
+            end
+        end)
+
+        ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(function()
+            -- Line: 136
+            -- upvalues: LocalPlayer (val), u102 (ref), u22 (val)
+            if LocalPlayer:GetAttribute("HubState") ~= "Deployed" then
+                u102 = u102 + 1
+                u22.Visible = false
+            end
+        end)
+
+        return u22
+    end,
+}

@@ -1,0 +1,362 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.DivisionResearchUI.Tree
+-- Decompile time: 14.11 ms
+
+local Kit = require(script.Parent:WaitForChild("Kit"))
+local Preview = require(script.Parent:WaitForChild("Preview"))
+
+require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("UnlockNowConfig"))
+
+local UI = Kit.UI
+local Data = Kit.Data
+local Div = Kit.Div
+local C = UI.C
+local fromRGB = Color3.fromRGB
+local Center = Enum.TextXAlignment.Center
+local Right = Enum.TextXAlignment.Right
+local u42 = {}
+u42.done = fromRGB(30, 44, 34)
+u42.open = fromRGB(46, 40, 28)
+u42.locked = fromRGB(30, 32, 35)
+u42.planned = fromRGB(22, 23, 25)
+local v1 = {}
+
+local function chip(a1, a2, a3)
+    -- Line: 21
+    -- upvalues: UI (val), C (val), Center (val), fromRGB (val)
+    -- types: a1: userdata, a2: userdata, a3: userdata
+    local v1 = UI.Label(a1, "", a2, a3, 10, C.Text, Center)
+    local v2 = fromRGB(8, 9, 11)
+    local Center_2 = Enum.TextYAlignment.Center
+    v1.BackgroundColor3 = v2
+    v1.BackgroundTransparency = 0.2
+    v1.TextYAlignment = Center_2
+    v1.ZIndex = 3
+
+    UI.Corner(v1, 8)
+
+    return v1
+end
+
+function v1.Build(a1, a2)
+    -- Line: 28
+    -- upvalues: UI (val), C (val), Kit (val), Right (val), Div (val), Center (val), fromRGB (val), Preview (val)
+    -- upvalues: chip (val), Data (val), u42 (val)
+    -- types: a1: userdata
+    local v1, v2
+    local u2 = {}
+    local u3 = nil
+    local u4 = nil
+    local u20 = UI.Label(a1, "", UDim2.fromOffset(600, 46), UDim2.fromOffset(26, 8), 44, C.Text)
+    u20.FontFace = Kit.POSTER
+    u20.TextWrapped = false
+    local u41 = UI.Label(a1, "Click a unit to see it, research it and its armament.", UDim2.fromOffset(520, 16), UDim2.fromOffset(28, 58), 13, C.Muted, nil, Enum.Font.GothamMedium)
+    local u60 = UI.Label(a1, "", UDim2.fromOffset(300, 40), UDim2.new(1, -500, 0, 8), 36, C.Text, Right)
+    u60.FontFace = Kit.POSTER
+
+    UI.Label(a1, "RESEARCH SAMPLES", UDim2.fromOffset(300, 14), UDim2.new(1, -500, 0, 50), 11, C.Muted, Right, Enum.Font.GothamMedium)
+
+    local u83 = {}
+
+    for i, j in Div.Branches do
+        v1 = UI.Button(a1, j.Name, UDim2.fromOffset(128, 30), UDim2.fromOffset(18 + (i - 1) * 132, 82), C.BG, 14)
+        v1.BackgroundTransparency = 1
+        v2 = UI.Frame(v1, "Underline", UDim2.new(1, -24, 0, 3), UDim2.new(0, 12, 1, -2), C.Amber, 0)
+        u83[j.Id] = {v1, v2}
+
+        v1.Activated:Connect(function() -- Line: 43; upvalues: u2 (val), j (val)
+            u2.Show(j.Id)
+        end)
+    end
+
+    UI.Frame(a1, "Rule", UDim2.new(1, -48, 0, 1), UDim2.fromOffset(24, 114), C.Line, 0.85)
+
+    ;(UI.Button(a1, "<  DIVISIONS", UDim2.fromOffset(150, 38), UDim2.new(0, 24, 1, -50), C.Btn, 14)).Activated:Connect(function()
+        -- Line: 47
+        -- upvalues: a2 (val)
+        a2.back()
+    end)
+
+    local u155 = UI.Frame(a1, "Tree", UDim2.new(1, -468, 1, -196), UDim2.fromOffset(24, 128), C.BG, 1)
+    local u156 = {}
+
+    local function build(a1)
+        -- Line: 51
+        -- upvalues: Kit (upval), UI (upval), u155 (val), C (upval), Center (upval), Div (upval), fromRGB (upval)
+        -- upvalues: Preview (upval), chip (upval), u4 (ref), u2 (val), a2 (val)
+        -- types: a1: string
+        local UIGradient, cards, v1, v2, v3, v4, v5, v6, v7
+        local v8 = Kit.Layout(a1)
+        local v9 = UI.Frame(u155, a1, UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+        local v10 = UI.Frame(v9, "Lines", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+        local X = u155.AbsoluteSize.X
+        local Y = u155.AbsoluteSize.Y
+        local v11 = math.min(270, X / (math.max(v8.cols, 1)))
+        local v12 = math.min(214, v11 - 46)
+        local v13 = math.min(math.floor(v12 * 0.6) + 30, (Y - 24) / (math.max(v8.rows, 1)))
+        local v14 = math.min(math.floor(v12 * 0.6), v13 - 16)
+        local v15 = {L = v8, f = v9, lines = v10}
+        v15.cards = {}
+        v15.pos = {}
+        v15.cw = v12
+        v15.ch = v14
+        local v16 = v8.cols - 1
+
+        for i = 0, v16 do
+            UI.Label(v9, "TIER " .. (Kit.ROMAN[i + 1] or i + 1), UDim2.fromOffset(v12, 14), UDim2.fromOffset(i * v11, 0), 11, C.Muted, Center)
+        end
+
+        local v17 = nil
+        local v18 = nil
+
+        for j, k in v8.ids, v17, v18 do
+            v10 = Div.Nodes[k]
+            v1 = v8.at[k][1] * v11
+            v2 = 22 + v8.at[k][2] * v13
+            v15.pos[k] = (Vector2.new(v1, v2))
+            v3 = UI.Button(v9, "", UDim2.fromOffset(v12, v14), UDim2.fromOffset(v1, v2), C.Card, 12)
+            v3.ZIndex = 2
+            v3.BackgroundTransparency = 0
+
+            UI.Corner(v3, 6)
+
+            v2 = UI.Stroke(v3, C.Line, 1, 0.6)
+            v1 = UI.Frame(v3, "Pic", UDim2.new(1, -8, 1, -28), UDim2.fromOffset(4, 4), Color3.new(1, 1, 1), 0)
+
+            UI.Corner(v1, 4)
+
+            UIGradient = Instance.new("UIGradient")
+            UIGradient.Color = (ColorSequence.new(fromRGB(58, 64, 72), fromRGB(20, 22, 26)))
+            UIGradient.Rotation = 90
+            UIGradient.Parent = v1
+            v4 = Preview.Thumb(v1, k, C.Line)
+            v1 = UI.Label(v3, v10.Name, UDim2.new(1, -14, 0, 14), UDim2.new(0, 8, 1, -20), 11, C.Text)
+            v1.TextTruncate = Enum.TextTruncate.AtEnd
+            v1.TextWrapped = false
+            v10 = chip(v3, UDim2.fromOffset(62, 16), UDim2.fromOffset(8, 8))
+            v5 = Kit.Mods(k)
+            v6 = if not (#v5 > 0) then
+                nil
+            else
+                chip(v3, UDim2.fromOffset(96, 16), UDim2.new(1, -104, 0, 8))
+
+            v3.Activated:Connect(function() -- Line: 84; upvalues: u4 (upval), k (val), u2 (upval), a2 (upval)
+                u4 = k
+                u2.Refresh()
+                a2.pick(k)
+            end)
+
+            cards = v15.cards
+            v7 = {
+                card = v3,
+                stroke = v2,
+                status = v10,
+                badge = v6,
+                mods = v5,
+                vp = v4.vp,
+                flat = v4.flat,
+                name = v1,
+            }
+            cards[k] = v7
+        end
+
+        return v15
+    end
+
+    local function link(a1, a2, a3, a4, a5)
+        -- Line: 94
+        -- upvalues: Kit (upval)
+        -- types: a2: string, a3: string, a4: UDim2, a5: number
+        local v1 = a1.pos[a2]
+        local v2 = a1.pos[a3]
+
+        if v2.X <= v1.X then
+            Kit.Line(a1.lines, Vector2.new(v1.X + a1.cw / 2, v1.Y + a1.ch), Vector2.new(v2.X + a1.cw / 2, v2.Y), 2, a4, a5)
+            return
+        end
+
+        local v3 = Vector2.new(v1.X + a1.cw, v1.Y + a1.ch / 2)
+        local v4 = Vector2.new(v2.X, v2.Y + a1.ch / 2)
+        v2 = v3.X + 12 + a1.L.at[a2][2] % 3 * 10
+
+        Kit.Line(a1.lines, v3, Vector2.new(v2, v3.Y), 2, a4, a5)
+
+        if 1 < (math.abs(v3.Y - v4.Y)) then
+            Kit.Line(a1.lines, Vector2.new(v2, v3.Y), Vector2.new(v2, v4.Y), 2, a4, a5)
+        end
+
+        Kit.Line(a1.lines, Vector2.new(v2, v4.Y), v4, 2, a4, a5)
+    end
+
+    function u2.Refresh()
+        -- Line: 107
+        -- upvalues: u3 (ref), u156 (val), Data (upval), Kit (upval), link (val), Div (upval), u4 (ref), u42 (upval)
+        -- upvalues: C (upval), fromRGB (upval), u60 (val), u41 (val)
+        local Amber_2, Text, badge_2, name, stroke, stroke_2, v1, v2, v3, v4, v5, v6, vp
+        local v7 = u3 and u156[u3]
+
+        if not v7 then
+            return
+        end
+
+        local v8 = Data.Tech()
+        local v9 = Data.Samples()
+
+        v7.lines:ClearAllChildren()
+
+        local v10 = nil
+        local v11 = nil
+
+        for i, j in v7.L.links, v10, v11 do
+            v5 = Kit.State(j[2], v8)
+            link(v7, j[1], j[2], Kit.COLOR[v5], if v5 == "done" then 0.15 else if v5 ~= "open" then 0.6 else 0.15)
+        end
+
+        v10 = nil
+        v11 = nil
+
+        for k, n in v7.cards, v10, v11 do
+            v5 = Div.Nodes[k]
+            v6 = Kit.State(k, v8)
+            v1 = Kit.COLOR[v6]
+            v2 = k == u4
+            n.card.BackgroundColor3 = u42[v6]
+            stroke = n.stroke
+            stroke_2 = n.stroke
+            stroke.Color = if not v2 then v1 else Color3.new(1, 1, 1)
+            stroke_2.Thickness = if not v2 then 1 else 2
+            n.stroke.Transparency = if not v2 then
+                if v6 ~= "open" then if v6 ~= "done" then 0.7 else 0.4 else 0.15
+            else
+                0
+            n.status.Text = if v6 == "done" then
+                "✓"
+            else
+                if v6 == "planned" then
+                    "IN UPDATE"
+                else
+                    if v6 ~= "locked" then ("%d Sa"):format(v5.Sa) else "LOCKED"
+            n.status.TextColor3 = if v6 ~= "open" then
+                v1
+            else
+                if not (v9 < v5.Sa) then v1 else C.Muted
+            n.status.Size = UDim2.fromOffset(if v6 ~= "done" then 62 else 24, 16)
+            name = n.name
+            Text = if v6 == "locked" then
+                C.Muted
+            else
+                if v6 ~= "planned" then C.Text else C.Muted
+            name.TextColor3 = Text
+
+            if n.flat then
+                Kit.Sil.Tint(n.flat, if v6 ~= "planned" then if v6 ~= "locked" then C.Line else fromRGB(112, 118, 126) else fromRGB(52, 55, 60))
+            end
+
+            if n.vp then
+                vp = n.vp
+                v4 = if v6 ~= "planned" then
+                    if v6 ~= "locked" then Color3.new(1, 1, 1) else fromRGB(140, 140, 140)
+                else
+                    fromRGB(34, 36, 40)
+                vp.ImageColor3 = v4
+            end
+
+            if n.badge then
+                v3 = 0
+                v4 = false
+
+                for m, i5 in n.mods do
+                    v2 = Kit.State(i5, v8)
+
+                    if v2 == "done" then
+                        v3 = v3 + 1
+                    elseif v2 == "open" and Div.Nodes[i5].Sa <= v9 then
+                        v4 = true
+                    end
+                end
+
+                n.badge.Text = ("ARMAMENT %d/%d"):format(v3, #n.mods)
+                badge_2 = n.badge
+                Amber_2 = if not v4 then C.Text else C.Amber
+                badge_2.TextColor3 = Amber_2
+            end
+        end
+
+        u60.Text = ("%d Sa"):format(v9)
+        v9 = Kit.BranchPass(u3)
+
+        if v9 then
+            local LocalPlayer = (game:GetService("Players")).LocalPlayer
+            local v12 = u3
+            v9 = LocalPlayer:GetAttribute((Kit.BranchPass(v12))) ~= true
+        end
+
+        u41.Text = if not v9 then
+            "Click a unit to see it, research it and its armament."
+        else
+            "PASS DIVISION - the DELTA FORCE pass (R$ STORE) opens this tree."
+        local Amber = if not v9 then C.Muted else C.Amber
+        u41.TextColor3 = Amber
+    end
+
+    function u2.Show(a1)
+        -- Line: 144
+        -- upvalues: u3 (ref), u4 (ref), a2 (val), UI (upval), u156 (val), build (val), Kit (upval), Div (upval)
+        -- upvalues: u83 (val), C (upval), u20 (val), u2 (val)
+        -- types: a1: string
+        local Text, v1, v2, v3
+
+        if a1 ~= u3 then
+            u4 = nil
+
+            if a2.changed then
+                a2.changed()
+            end
+        end
+
+        u3 = a1
+        UI.Track("Set", "division", "Research_" .. a1)
+        UI.Track("Division", a1)
+
+        if not u156[a1] then
+            u156[a1] = (build(a1))
+        end
+
+        local v4 = nil
+        local v5 = nil
+        local v6 = a1
+
+        for i, j in u156, v4, v5 do
+            j.f.Visible = i == v6
+        end
+
+        local color = Kit.Def(v6).color
+        v5 = nil
+        local v7 = nil
+
+        for k, n in Div.Branches, v5, v7 do
+            v1 = n.Id == v6
+            v2 = u83[n.Id][1]
+            Text = if not v1 then C.Muted else C.Text
+            v2.TextColor3 = Text
+            v2 = u83[n.Id][2]
+            v3 = u83[n.Id][2]
+            v2.Visible = v1
+            v3.BackgroundColor3 = color
+
+            if v1 then
+                u20.Text = n.Name
+            end
+        end
+
+        u2.Refresh()
+    end
+
+    function u2.Select(a1) -- Line: 160; upvalues: u4 (ref), u2 (val); types: a1: string?
+        u4 = a1
+        u2.Refresh()
+    end
+
+    return u2
+end
+
+return v1

@@ -1,0 +1,378 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.CampEnd
+-- Decompile time: 12.40 ms
+
+local Players = game:GetService("Players")
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local Art = require(script.Parent:WaitForChild("Art"))
+local Icons = require((script.Parent:WaitForChild("Landing")):WaitForChild("Icons"))
+local Campaign = require(script.Parent:WaitForChild("Campaign"))
+local CampHall = require(script.Parent:WaitForChild("CampHall"))
+local C = UI.C
+local Right = Enum.TextXAlignment.Right
+local v1 = {}
+
+local function chipBox(a1, a2, a3, a4)
+    -- Line: 19
+    -- upvalues: UI (val), C (val)
+    -- types: a1: userdata, a2: string, a3: number, a4: number
+    local v1 = UI.Frame(a1, a2, UDim2.new(1, -32, 0, a4), UDim2.fromOffset(16, a3), C.BG, 1)
+    local UIListLayout = Instance.new("UIListLayout")
+    local Horizontal = Enum.FillDirection.Horizontal
+    local v2 = UDim.new(0, 6)
+    UIListLayout.FillDirection = Horizontal
+    UIListLayout.Wraps = true
+    UIListLayout.Padding = v2
+    UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    UIListLayout.Parent = v1
+
+    return v1
+end
+
+local function chip(a1, a2, a3, a4, a5)
+    -- Line: 28
+    -- upvalues: C (val), UI (val)
+    -- types: a1: userdata, a2: string, a3: boolean, a4: number, a5: function
+    local TextButton = Instance.new("TextButton")
+    TextButton.Name = "Chip"
+    TextButton.Text = a2
+    TextButton.AutoButtonColor = false
+    TextButton.LayoutOrder = a4
+    local X = Enum.AutomaticSize.X
+    local v1 = UDim2.fromOffset(0, 30)
+    TextButton.AutomaticSize = X
+    TextButton.Size = v1
+    TextButton.Font = Enum.Font.GothamBold
+    TextButton.TextSize = 12
+    local Card = if not a3 then C.Card else Color3.fromRGB(46, 36, 18)
+    local Amber = if not a3 then C.Muted else C.Amber
+    TextButton.BackgroundColor3 = Card
+    TextButton.TextColor3 = Amber
+    TextButton.Parent = a1
+
+    UI.Corner(TextButton, 4)
+
+    local v2 = if not a3 then 0.8 else 0
+    UI.Stroke(TextButton, if not a3 then C.Line else C.Amber, 1, v2)
+
+    local UIPadding = Instance.new("UIPadding")
+    v1 = UDim.new(0, 10)
+    local v3 = UDim.new(0, 10)
+    UIPadding.PaddingLeft = v1
+    UIPadding.PaddingRight = v3
+    UIPadding.Parent = TextButton
+
+    TextButton.Activated:Connect(a5)
+
+    return TextButton
+end
+
+function v1.Build(a1, a2, a3, a4)
+    -- Line: 44
+    -- upvalues: UI (val), C (val), Icons (val), Right (val), chipBox (val), CampHall (val), Art (val), Campaign (val)
+    -- upvalues: chip (val), Players (val)
+    -- types: a1: userdata
+    local Center, Label_6, v1, v2, v3, v4
+    local u17 = UI.Frame(a1, "CampEnd", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+
+    UI.Label(u17, "LIBERATE AMERICA", UDim2.new(1, -80, 0, 16), UDim2.fromOffset(40, 24), 12, C.Muted, nil, Enum.Font.GothamMedium)
+
+    local u55 = UI.Label(u17, "", UDim2.new(1, -400, 0, 48), UDim2.fromOffset(38, 42), 40, C.Bad)
+    local POSTER = Icons.POSTER
+    u55.Name = "Result"
+    u55.FontFace = POSTER
+    u55.TextWrapped = false
+    local u78 = UI.Label(u17, "", UDim2.fromOffset(320, 40), UDim2.new(1, -360, 0, 48), 28, C.Amber, Right)
+    local POSTER_2 = Icons.POSTER
+    u78.Name = "Medals"
+    u78.FontFace = POSTER_2
+    u78.TextWrapped = false
+
+    UI.Frame(u17, "Rule", UDim2.new(1, -80, 0, 1), UDim2.fromOffset(40, 106), C.Line, 0.85)
+
+    local v5 = UI.Frame(u17, "Record", UDim2.fromOffset(380, 268), UDim2.fromOffset(40, 124), C.Panel, 0)
+    UI.Corner(v5, 10)
+    UI.Stroke(v5, C.Line, 1, 0.75)
+
+    local v6 = {"REASON", "DAYS", "PEAK REGIONS", "OPERATIONS WON", "DIFFICULTY", "COMMANDER", "HALL OF FAME"}
+    local u138 = {}
+
+    for i, j in v6 do
+        v1 = 14 + (i - 1) * 35
+        Label_6 = UI.Label
+        v3 = UDim2.fromOffset(150, 30)
+        v4 = UDim2.fromOffset(16, v1)
+        v2 = Label_6(v5, j, v3, v4, 11, C.Muted, nil, Enum.Font.GothamBold)
+        v2.TextYAlignment = Enum.TextYAlignment.Center
+        v2 = UI.Label(v5, "", UDim2.new(1, -176, 0, 30), UDim2.fromOffset(160, v1), 15, C.Text, Right, Enum.Font.GothamBlack)
+        Center = Enum.TextYAlignment.Center
+        v2.Name = j
+        v2.TextWrapped = false
+        v2.TextYAlignment = Center
+        u138[j] = v2
+
+        if i < #v6 then
+            UI.Frame(v5, "Rule", UDim2.new(1, -32, 0, 1), UDim2.fromOffset(16, v1 + 32), C.Line, 0.9)
+        end
+    end
+
+    v6 = UI.Frame(u17, "Keep", UDim2.new(1, -476, 0, 380), UDim2.fromOffset(436, 124), C.Panel, 0)
+    UI.Corner(v6, 10)
+    UI.Stroke(v6, C.Line, 1, 0.75)
+
+    local u202 = UI.Label(v6, "", UDim2.new(1, -32, 0, 14), UDim2.fromOffset(16, 16), 11, C.Muted, nil, Enum.Font.GothamBold)
+    local u208 = chipBox(v6, "Research", 38, 150)
+    local u228 = UI.Label(v6, "", UDim2.new(1, -32, 0, 14), UDim2.fromOffset(16, 204), 11, C.Muted, nil, Enum.Font.GothamBold)
+    local u234 = chipBox(v6, "Cadre", 226, 140)
+    local u239 = CampHall.Build(u17)
+    local v7, v8 = Art.Footer(u17, "‹  BACK", "NEW CAMPAIGN  ›")
+
+    v7.Activated:Connect(function() -- Line: 77; upvalues: a3 (val)
+        a3.home()
+    end)
+
+    v8.Activated:Connect(function() -- Line: 78; upvalues: a3 (val)
+        a3.go("CampStart")
+    end)
+
+    v8 = Art.Btn(u17, "HALL OF FAME", UDim2.fromOffset(190, 50), UDim2.new(0, 246, 1, -76), false)
+    v8.Name = "HallButton"
+
+    v8.Activated:Connect(function() -- Line: 81; upvalues: u239 (val)
+        u239.Show()
+    end)
+
+    local u280 = {}
+
+    local function cost(a1) -- Line: 84; upvalues: Campaign (upval); types: a1: string
+        local v1 = Campaign.Div.Nodes[a1]
+
+        if v1 and v1.Capstone then
+            return 2
+        end
+
+        return 1
+    end
+
+    local function paint()
+        -- Line: 89
+        -- upvalues: u280 (ref), Campaign (upval), u55 (val), C (upval), u78 (val), u138 (val), u208 (val), u234 (val)
+        -- upvalues: u202 (val), chip (upval), a4 (val), UI (upval), u228 (val)
+        local v1, v2, v3, v4
+        u280 = Campaign.View() or {}
+        local End = u280.End
+
+        if not End then
+            End = {}
+        end
+
+        local v5 = u280.Status or "Lost"
+        u55.Text = Campaign.RESULT[v5] or "CAMPAIGN OVER"
+        local Good = if v5 ~= "Won" then
+            if v5 ~= "Lost" then C.Muted else C.Bad
+        else
+            C.Good
+        u55.TextColor3 = Good
+        u78.Text = ("+%d ★  ·  %d TOTAL"):format(End.Medals or 0, u280.Medals or 0)
+        local HQ = u280.HQ and Campaign.T.Regions[u280.HQ]
+        u138.REASON.Text = (Campaign.WHY[u280.Why or ""] or "-")
+            .. (if not HQ then "" else if u280.Why ~= "HQ" then "" else "  ·  " .. HQ.City)
+        u138.DAYS.Text = tostring(u280.Day or 0)
+        u138["PEAK REGIONS"].Text = ("%d / %d"):format(End.Regions or u280.Peak or 0, Campaign.T.N)
+        u138["OPERATIONS WON"].Text = tostring(u280.Wins or 0)
+        u138.DIFFICULTY.Text = Campaign.DiffName(u280.Difficulty)
+        u138.COMMANDER.Text = Campaign.CmdName(u280.Commander)
+        v5 = Campaign.HallRank(u280, u280.Id)
+        u138["HALL OF FAME"].Text = if not v5 then "-" else ("#%d PERSONAL"):format(v5)
+
+        for i, j in u208:GetChildren() do
+            if j:IsA("GuiObject") then
+                j:Destroy()
+            end
+        end
+
+        for k, n in u234:GetChildren() do
+            if n:IsA("GuiObject") then
+                n:Destroy()
+            end
+        end
+
+        local Secured = u280.Secured
+
+        if not Secured then
+            Secured = {}
+        end
+
+        local u429 = 0
+        local v6 = nil
+        local v7 = nil
+
+        for m, i5 in Secured, v6, v7 do
+            v5 = Campaign.Div.Nodes[i5]
+            v4 = if not v5 then 1 else if not v5.Capstone then 1 else 2
+            u429 = u429 + v4
+        end
+
+        u202.Text = ("SECURE RESEARCH  ·  %d OF %d SLOTS"):format(u429, End.Secure or 0)
+        local Researched = u280.Researched or {}
+        v6 = nil
+        v7 = nil
+
+        for i6, i7 in Researched, v6, v7 do
+            v1 = chip
+            v2 = Campaign.NodeName(i7)
+            v3 = Campaign.Div.Nodes[i7]
+
+            v1(
+                u208,
+                v2 .. (if not (1 < (if not v3 then 1 else if not v3.Capstone then 1 else 2)) then "" else "  ×2"),
+                table.find(Secured, i7) ~= nil,
+                i6,
+                function()
+                    -- Line: 112
+                    -- upvalues: Secured (val), i7 (val), u429 (ref), Campaign (upval), End (val), a4 (upval)
+                    local v1 = table.clone(Secured)
+                    local v2 = table.find(v1, i7)
+
+                    if v2 then
+                        table.remove(v1, v2)
+
+                        Campaign.Ask(
+                            "Secure",
+                            v1,
+                            nil,
+                            function(a1, a2) -- Line: 118; upvalues: a4 (upval)
+                                if not a1 then
+                                    a4.toast(a2)
+                                end
+                            end
+                        )
+
+                        return
+                    end
+
+                    local v3 = u429
+                    local v4 = Campaign.Div.Nodes[i7]
+                    local v5 = v3 + (if not v4 then 1 else if not v4.Capstone then 1 else 2)
+
+                    if (End.Secure or 0) < v5 then
+                        return a4.toast(("Only %d research slots - drop one first"):format(End.Secure or 0))
+                    end
+
+                    table.insert(v1, i7)
+
+                    Campaign.Ask(
+                        "Secure",
+                        v1,
+                        nil,
+                        function(a1, a2) -- Line: 118; upvalues: a4 (upval)
+                            if not a1 then
+                                a4.toast(a2)
+                            end
+                        end
+                    )
+                end
+            )
+        end
+
+        local Researched_2 = u280.Researched or {}
+
+        if #Researched_2 == 0 then
+            UI.Label(u208, "No research beyond the starting branches.", UDim2.new(1, 0, 0, 20), UDim2.new(), 13, C.Muted)
+        end
+
+        local Cadre = u280.Cadre
+
+        if not Cadre then
+            Cadre = {}
+        end
+
+        local Max = Campaign.Rules.Cadre.Max
+        u228.Text = ("VETERAN CADRE  ·  %d OF %d"):format(#Cadre, Max)
+        v7 = {}
+
+        for i8, i9 in Cadre do
+            v7[i9.Id] = true
+        end
+
+        local v8 = table.clone(
+            u280.Roster or {}
+        )
+        table.sort(
+            v8,
+            function(a1, a2) -- Line: 127
+                local v1 = a1.Kills or 0
+                return (a2.Kills or 0) < v1
+            end
+        )
+
+        v4 = nil
+        v1 = nil
+
+        for i10, i11 in v8, v4, v1 do
+            if v7[i11.Id] == true then
+                u284 = true
+            else
+                local u284 = false
+            end
+
+            chip(
+                u234,
+                ("%s%s  ·  %d KILLS"):format(if i11.Type ~= "Crew" then "" else "CREW ", string.upper(i11.Name or "?"), i11.Kills or 0),
+                u284,
+                i10,
+                function()
+                    -- Line: 130
+                    -- upvalues: Cadre (val), i11 (val), u284 (val), Max (val), a4 (upval), Campaign (upval)
+                    local v1 = {}
+
+                    for i, j in Cadre do
+                        if j.Id ~= i11.Id then
+                            table.insert(v1, j.Id)
+                        end
+                    end
+
+                    if not u284 then
+                        if Max <= #v1 then
+                            return a4.toast(("Only %d veteran squads - drop one first"):format(Max))
+                        end
+
+                        table.insert(v1, i11.Id)
+                    end
+
+                    Campaign.Ask(
+                        "Cadre",
+                        v1,
+                        nil,
+                        function(a1, a2) -- Line: 137; upvalues: a4 (upval)
+                            if not a1 then
+                                a4.toast(a2)
+                            end
+                        end
+                    )
+                end
+            )
+        end
+
+        if #v8 == 0 then
+            UI.Label(u234, "No squad survived the campaign.", UDim2.new(1, 0, 0, 20), UDim2.new(), 13, C.Muted)
+        end
+    end
+
+    ;(Players.LocalPlayer:GetAttributeChangedSignal("CampaignView")):Connect(function()
+        -- Line: 143
+        -- upvalues: u17 (val), paint (val)
+        if u17.Visible then
+            paint()
+        end
+    end)
+
+    return {
+        frame = u17,
+        Open = function() -- Line: 146; upvalues: u239 (val), paint (val)
+            u239.Hide()
+            paint()
+        end,
+    }
+end
+
+return v1

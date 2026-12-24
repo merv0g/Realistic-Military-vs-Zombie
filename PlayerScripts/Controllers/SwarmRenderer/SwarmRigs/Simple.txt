@@ -1,0 +1,149 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SwarmRenderer.SwarmRigs.Simple
+-- Decompile time: 4.12 ms
+
+local u0 = {}
+local fromRGB = Color3.fromRGB
+local u2 = {}
+local v1 = {fromRGB(150, 152, 146), fromRGB(52, 70, 104), true}
+local v2 = {fromRGB(206, 204, 196), fromRGB(40, 42, 48), false}
+local v3 = {fromRGB(94, 102, 66), fromRGB(110, 98, 70), false}
+local v4 = {fromRGB(132, 40, 36), fromRGB(62, 56, 50), true}
+local v5 = {fromRGB(52, 118, 116), fromRGB(52, 118, 116), true}
+local v6 = {fromRGB(190, 150, 46), fromRGB(70, 66, 58), false}
+u2[1] = v1
+u2[2] = v2
+u2[3] = v3
+u2[4] = v4
+u2[5] = v5
+u2[6] = v6
+local u75 = {}
+v2 = fromRGB(196, 98, 40)
+v3 = fromRGB(196, 98, 40)
+u75[1] = v2
+u75[2] = v3
+u75[3] = false
+local u87 = {Walker = true, Runner = true, Brute = true}
+local u93 = fromRGB(118, 136, 98)
+local u98 = fromRGB(84, 98, 72)
+local u104 = fromRGB(34, 30, 28)
+v6 = fromRGB(200, 230, 120)
+local u114 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+u0.EyeColor = v6
+
+local function extraPart(a1, a2, a3) -- Line: 28; types: a1: vector, a2: CFrame, a3: boolean
+    local Part = Instance.new("Part")
+    Part.Size = a1
+    Part.Color = a2
+    Part.Material = if not a3 then Enum.Material.SmoothPlastic else Enum.Material.Neon
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+
+    return Part
+end
+
+function u0.Decorate(a1, a2, a3, a4)
+    -- Line: 39
+    -- upvalues: u87 (val), u75 (val), u2 (val), u93 (val), u98 (val), u104 (val), u0 (val), u114 (val)
+    -- types: a1: table, a2: string, a3: number, a4: number
+    if not u87[a2] then
+        return nil
+    end
+
+    local v1 = if a2 ~= "Brute" then u2[(math.floor(a3 * 7919)) % #u2 + 1] else u75
+    local v2 = a1[1]
+    local v3 = a1[2]
+    local v4 = a1[3]
+    local v5 = v1[2]
+    local v6 = v1[2]
+    local v7 = v1[1]
+    v2.Color = v5
+    v3.Color = v6
+    v4.Color = v7
+    a1[5].Color = if not v1[3] then v1[1] else u93
+    a1[6].Color = a1[5].Color
+    a1[4].Color = u98
+
+    for i, j in a1 do
+        j.Material = Enum.Material.SmoothPlastic
+    end
+
+    v2 = Vector3.new(2.059999942779541, 0.23999999463558197, 1.059999942779541) * a4
+    v1 = Instance.new("Part")
+    v1.Size = v2
+    v1.Color = u104
+    v1.Material = Enum.Material.SmoothPlastic
+    v1.Anchored = true
+    v1.CanCollide = false
+    v1.CanQuery = false
+    v1.CanTouch = false
+    v1.CastShadow = false
+    v1.Name = "ZBelt"
+    v3 = Vector3.new(0.20000000298023224, 0.1599999964237213, 0.05999999865889549) * a4
+    local EyeColor = u0.EyeColor
+    v2 = Instance.new("Part")
+    v2.Size = v3
+    v2.Color = EyeColor
+    v2.Material = Enum.Material.Neon
+    v2.Anchored = true
+    v2.CanCollide = false
+    v2.CanQuery = false
+    v2.CanTouch = false
+    v2.CastShadow = false
+    v2.Name = "ZEyeL"
+    v3 = v2:Clone()
+    v3.Name = "ZEyeR"
+    u114[v2] = true
+    u114[v3] = true
+
+    return {
+        {host = 3, part = v1, offset = CFrame.new(0, a4 * -0.82, 0)},
+        {
+            host = 4,
+            part = v2,
+            offset = CFrame.new(a4 * -0.22, a4 * 0.12, a4 * -0.57),
+        },
+        {
+            host = 4,
+            part = v3,
+            offset = CFrame.new(a4 * 0.22, a4 * 0.12, a4 * -0.57),
+        },
+    }
+end
+
+local u121 = CFrame.new(0, -1000, 0)
+
+function u0.SetEyes(a1) -- Line: 65; upvalues: u0 (val), u114 (val); types: a1: CFrame
+    u0.EyeColor = a1
+
+    for i in u114 do
+        i.Color = a1
+    end
+end
+
+function u0.Place(a1, a2, a3, a4, a5)
+    -- Line: 67
+    -- upvalues: u121 (val)
+    -- types: a1: table, a2: table, a3: table, a4: number, a5: boolean?
+    local v1
+    local v2 = #a2
+    local v3 = nil
+    local v4 = nil
+    local v5, v6, v7, v8 = a2, a5, a4, a3
+
+    for i, j in a1, v3, v4 do
+        v5[v2 + i] = j.part
+        v1 = v2 + i
+        v8[v1] = if not v6 or not (1 <= v5[v7 + j.host].LocalTransparencyModifier) then
+            v8[v7 + j.host] * j.offset
+        else
+            u121
+    end
+end
+
+return u0

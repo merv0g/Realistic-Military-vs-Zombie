@@ -1,0 +1,391 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.JetShootdown
+-- Decompile time: 15.05 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CinematicController = require(script.Parent:WaitForChild("CinematicController"))
+local Props = require(script:WaitForChild("Props"))
+local u20 = {Times = {launch = 0.5, hit = 3.9, crash = 7.5, done = 9.5}}
+local u22 = false
+
+local function radio(a1, a2, a3) -- Line: 28; types: a1: string, a2: string
+    local HUDController = script.Parent:FindFirstChild("HUDController")
+    local RadioBanner = HUDController and HUDController:FindFirstChild("RadioBanner", true)
+
+    if not RadioBanner then
+        return
+    end
+
+    local success, err = pcall(require, RadioBanner)
+
+    if success and type(err) == "table" then
+        if err.Now or err.Show then
+            pcall(err.Now or err.Show, a1, a2, "negative", a3, nil)
+        end
+    end
+end
+
+local function groundY(a1, a2) -- Line: 36; types: a1: vector, a2: table
+    local v1 = RaycastParams.new()
+    v1.FilterType = Enum.RaycastFilterType.Exclude
+    v1.FilterDescendantsInstances = a2
+    local v2 = workspace:Raycast(Vector3.new(a1.X, a1.Y, a1.Z), Vector3.new(0, -4000, 0), v1)
+
+    if v2 then
+        return v2.Position.Y
+    end
+
+    return 0
+end
+
+local function bezier(a1, a2, a3, a4) -- Line: 44; types: a1: vector, a2: vector, a3: vector, a4: number
+    return a1 * ((1 - a4) * (1 - a4)) + a2 * ((1 - a4) * 2 * a4) + a3 * (a4 * a4)
+end
+
+function u20.Play(a1, a2, a3)
+    -- Line: 48
+    -- upvalues: u22 (ref), Props (val), radio (val), CinematicController (val)
+    -- types: a1: userdata, a2: vector
+    if not u22 and typeof(a1) == "Instance" and a1:IsA("Model") and typeof(a2) == "Vector3" then
+        local AssemblyLinearVelocity, Y_4
+        local u18 = if type(a3) ~= "table" then {} else a3
+        local Pivot = a1:GetPivot()
+        local PrimaryPart = a1.PrimaryPart
+        local v1 = Vector3.new((if not PrimaryPart then Vector3.new(0, 0, 0) else PrimaryPart.AssemblyLinearVelocity).X, 0, AssemblyLinearVelocity.Z)
+        local v2 = Vector3.new(Pivot.LookVector.X, 0, Pivot.LookVector.Z)
+        local Unit = if 20 < v1.Magnitude then
+            v1.Unit
+        else
+            if not (0.1 < v2.Magnitude) then
+                Vector3.new(a2.X - Pivot.X, 0, a2.Z - Pivot.Z).Unit
+            else
+                v2.Unit
+
+        if Unit ~= Unit then
+            Unit = Vector3.new(1, 0, 0)
+        end
+
+        local Rotation = CFrame.lookAt(Vector3.new(0, 0, 0), Unit, (Vector3.new(0, 1, 0))).Rotation
+        local u86 = math.clamp(tonumber(u18.speed) or (if not (20 < v1.Magnitude) then 160 else v1.Magnitude), 110, 220)
+        local Unit_2 = Unit:Cross((Vector3.new(0, 1, 0))).Unit
+        local Position = Pivot.Position
+        local u100 = Position + Unit * (u86 * 3.9)
+        local v3 = u86 * 2.4299999999999997
+        local u109 = Props.Double(a1)
+        local v4 = {a1}
+
+        if u109 then
+            table.insert(v4, u109)
+        end
+
+        local v5 = u100 + Unit * v3
+        local v6 = Vector3.new(v5.X, math.max(u100.Y, v5.Y) + 5, v5.Z)
+        local v7 = RaycastParams.new()
+        v7.FilterType = Enum.RaycastFilterType.Exclude
+        v7.FilterDescendantsInstances = v4
+        local v8 = workspace:Raycast(Vector3.new(v6.X, v6.Y, v6.Z), Vector3.new(0, -4000, 0), v7)
+        local u155 = Vector3.new(v5.X, if not v8 then 0 else v8.Position.Y, v5.Z)
+        local u164 = math.max(u100.Y - Y_4 - 2, 20) * 2 / 12.96
+        local v9 = u100.Y - a2.Y
+        local u182 = a2 + Vector3.new(0, 1, 0) * (math.max(v9, 60) * 0.9)
+            + (u100 - a2) * 0.2
+
+        local function jetPos(a1)
+            -- Line: 77
+            -- upvalues: Position (val), Unit (ref), u86 (val), u100 (val), u164 (val)
+            -- types: a1: number
+            if a1 <= 3.9 then
+                return Position + Unit * (u86 * a1)
+            end
+
+            local v1 = math.min(a1 - 3.9, 3.6)
+            local v2 = u100 + Unit * (u86 * (v1 - v1 * 0.65 * v1 / 7.2))
+                - Vector3.new(0, 1, 0) * (u164 * 0.5 * v1 * v1)
+            local v3 = v1 * 6
+            local v4 = v1 * -3
+
+            return v2 + Vector3.new(0, 1, 0) * (v3 * math.exp(v4))
+        end
+
+        local function jetRot(a1) -- Line: 82; upvalues: Rotation (val), Unit_2 (val), Unit (ref); types: a1: number
+            if a1 <= 3.9 then
+                return Rotation
+            end
+
+            local v1 = math.min(a1 - 3.9, 3.6)
+            local v2 = v1 * 0.6 * v1 + v1 * 0.8
+            local v3 = math.min(v1 * 0.25, 0.45)
+            local v4 = math.sin(v1 * 5) * 0.25 * (math.min(v1, 1))
+
+            return (CFrame.fromAxisAngle(Vector3.new(0, 1, 0), v2))
+                * CFrame.fromAxisAngle(Unit_2, -v3)
+                * CFrame.fromAxisAngle(Unit, v4)
+                * Rotation
+        end
+
+        local function missilePos(a1)
+            -- Line: 88
+            -- upvalues: a2 (val), u182 (val), Position (val), Unit (ref), u86 (val)
+            -- types: a1: number
+            local v1 = math.clamp((a1 - 0.5) / 3.4, 0, 1) ^ 1.15
+            local v2 = Position + Unit * (u86 * 3.9)
+
+            return a2 * ((1 - v1) * (1 - v1)) + u182 * ((1 - v1) * 2 * v1)
+                + v2 * (v1 * v1)
+        end
+
+        local u201 = u100 - Unit * 70 + Unit_2 * 110 - Vector3.new(0, 25, 0)
+        local u207 = u155 - Unit * 20 + Unit_2 * 150 + Vector3.new(0, 28, 0)
+        local u208 = nil
+        local u209 = nil
+        local u210 = 0
+        local u211 = false
+
+        local function finish()
+            -- Line: 99
+            -- upvalues: u211 (ref), u22 (upval), u209 (ref), u208 (ref), u109 (val), Props (upval), u155 (val)
+            -- upvalues: Unit_2 (val), Unit (ref), Rotation (val), a1 (val), u18 (val)
+            if u211 then
+                return
+            end
+
+            u211 = true
+            u22 = false
+
+            if u209 then
+                u209()
+            end
+
+            if u208 then
+                u208:Destroy()
+            end
+
+            if u109 and not u109:GetAttribute("Wrecked") then
+                Props.Wreck(u109, (CFrame.new(u155 + Vector3.new(0, 1.5, 0))) * ((CFrame.fromAxisAngle(Vector3.new(0, 1, 0), 10.656)) * CFrame.fromAxisAngle(Unit_2, -0.45) * CFrame.fromAxisAngle(Unit, -0.187746811692919) * Rotation), 9)
+            end
+
+            Props.Hide(a1, false)
+
+            if type(u18.onEnd) == "function" then
+                task.spawn(u18.onEnd)
+            end
+        end
+
+        local function cues(a1)
+            -- Line: 111
+            -- upvalues: u210 (ref), u209 (ref), Props (upval), radio (upval), u18 (val), u208 (ref), a2 (val)
+            -- upvalues: u100 (val), u109 (val), u155 (val), Unit_2 (val), Unit (ref), Rotation (val)
+            -- types: a1: number
+            if u210 < 1 and a1 >= 0.3 then
+                u210 = 1
+                u209 = Props.Tone()
+            end
+
+            if u210 < 2 and a1 >= 0.3 then
+                u210 = 2
+                radio(u18.callsign or "HAWK 1", u18.line or "Warning, warning, missile tracking me!", u18.voice)
+            end
+
+            if u210 < 3 and a1 >= 0.5 then
+                u210 = 3
+                u208 = Props.Missile()
+
+                Props.Blast(a2, 4, 0.5)
+            end
+
+            if u210 < 4 and a1 >= 3.9 then
+                u210 = 4
+
+                if u209 then
+                    u209()
+
+                    u209 = nil
+                end
+
+                if u208 then
+                    u208:Destroy()
+
+                    u208 = nil
+                end
+
+                Props.Blast(u100, 9, 0.9)
+
+                if u109 then
+                    Props.Burn(u109)
+                end
+            end
+
+            if u210 < 5 and a1 >= 7.5 then
+                u210 = 5
+                Props.Blast(u155 + Vector3.new(0, 2, 0), 24, 1.4)
+
+                if u109 then
+                    Props.Wreck(u109, (CFrame.new(u155 + Vector3.new(0, 1.5, 0))) * ((CFrame.fromAxisAngle(Vector3.new(0, 1, 0), 10.656)) * CFrame.fromAxisAngle(Unit_2, -0.45) * CFrame.fromAxisAngle(Unit, -0.187746811692919) * Rotation), 9)
+                end
+            end
+        end
+
+        u22 = true
+        local HUDController = script.Parent:FindFirstChild("HUDController")
+
+        if HUDController then
+            HUDController = script.Parent.HUDController:FindFirstChild("RadioBanner", true)
+        end
+
+        if HUDController then
+            pcall(function() -- Line: 135; upvalues: HUDController (val), u18 (val)
+                (require(HUDController)).Exclusive(
+                    8.4,
+                    {u18.callsign or "HAWK 1", "FALCON"}
+                )
+            end)
+        end
+
+        Props.Hide(a1, true)
+
+        if CinematicController.Play({
+            name = "JetShootdown",
+            always = true,
+            blendIn = 0.25,
+            blendOut = 0.8,
+            maxTime = 11.5,
+            focus = u155,
+            onStop = finish,
+            onDone = finish,
+            update = function(a1)
+                -- Line: 140
+                -- upvalues: cues (val), u109 (val), Props (upval), Position (val), Unit (ref), u86 (val), u100 (val)
+                -- upvalues: u164 (val), jetRot (val), u208 (ref), a2 (val), u182 (val), Unit_2 (val), u201 (val)
+                -- upvalues: u207 (val), u155 (val)
+                -- types: a1: number
+                cues(a1)
+
+                if not (a1 >= 9.5) then
+                    local v1, v2, v3, v4, v5, v6, v7, v8
+
+                    if u109 then
+                        if a1 < 7.5 then
+                            local Move = Props.Move
+                            local new = CFrame.new
+
+                            if not (a1 <= 3.9) then
+                                v6 = math.min(a1 - 3.9, 3.6)
+                                v7 = u100 + Unit * (u86 * (v6 - v6 * 0.65 * v6 / 7.2))
+                                    - Vector3.new(0, 1, 0) * (u164 * 0.5 * v6 * v6)
+                                local v9 = v6 * 6
+                                local v10 = v6 * -3
+                                v5 = v7 + Vector3.new(0, 1, 0) * (v9 * math.exp(v10))
+                            else
+                                v5 = Position + Unit * (u86 * a1)
+                            end
+
+                            Move(u109, (new(v5)) * jetRot(a1))
+                        end
+                    end
+
+                    if u208 then
+                        v3 = math.clamp((a1 - 0.5) / 3.4, 0, 1) ^ 1.15
+                        v6 = Position + Unit * (u86 * 3.9)
+                        v1 = a2 * ((1 - v3) * (1 - v3)) + u182 * ((1 - v3) * 2 * v3)
+                            + v6 * (v3 * v3)
+                        v4 = math.clamp((a1 + 0.03 - 0.5) / 3.4, 0, 1) ^ 1.15
+                        v7 = Position + Unit * (u86 * 3.9)
+                        v2 = a2 * ((1 - v4) * (1 - v4)) + u182 * ((1 - v4) * 2 * v4)
+                            + v7 * (v4 * v4)
+
+                        if 0.01 < (v2 - v1).Magnitude then
+                            u208.CFrame = CFrame.lookAt(v1, v2)
+                        end
+                    end
+
+                    if not (a1 < 2) then
+                        if not (a1 < 4.25) then
+                            if not (a1 < 7.5) then
+                                v1 = (a1 - 7.5) / 2
+                                return (CFrame.lookAt(u207 + (u155 - u207).Unit * (v1 * 12), u155 + Vector3.new(0, 8, 0))),
+                                    42
+                            else
+                                v1 = (a1 - 3.9 - 0.35) / 3.25
+                                local lookAt_2 = CFrame.lookAt
+
+                                if not (a1 <= 3.9) then
+                                    v5 = math.min(a1 - 3.9, 3.6)
+                                    v6 = u100 + Unit * (u86 * (v5 - v5 * 0.65 * v5 / 7.2))
+                                        - Vector3.new(0, 1, 0) * (u164 * 0.5 * v5 * v5)
+                                    local v11 = v5 * 6
+                                    local v12 = v5 * -3
+                                    v4 = v6 + Vector3.new(0, 1, 0) * (v11 * math.exp(v12))
+                                else
+                                    v4 = Position + Unit * (u86 * a1)
+                                end
+
+                                return (lookAt_2(u207, v4)), 50 - v1 * 8
+                            end
+                        else
+                            if not (a1 <= 3.9) then
+                                v2 = math.min(a1 - 3.9, 3.6)
+                                v3 = u100 + Unit * (u86 * (v2 - v2 * 0.65 * v2 / 7.2))
+                                    - Vector3.new(0, 1, 0) * (u164 * 0.5 * v2 * v2)
+                                v7 = v2 * 6
+                                v8 = v2 * -3
+                                v1 = v3 + Vector3.new(0, 1, 0) * (v7 * math.exp(v8))
+                            else
+                                v1 = Position + Unit * (u86 * a1)
+                            end
+
+                            if not u208 then
+                                v2 = v1
+                            else
+                                v5 = math.clamp((a1 - 0.5) / 3.4, 0, 1) ^ 1.15
+                                local v13 = Position + Unit * (u86 * 3.9)
+                                v2 = v1:Lerp(a2 * ((1 - v5) * (1 - v5)) + u182 * ((1 - v5) * 2 * v5) + v13 * (v5 * v5), 0.35)
+                            end
+
+                            return (CFrame.lookAt(u201, v2)), 55
+                        end
+                    else
+                        if not (a1 <= 3.9) then
+                            v2 = math.min(a1 - 3.9, 3.6)
+                            v3 = u100 + Unit * (u86 * (v2 - v2 * 0.65 * v2 / 7.2))
+                                - Vector3.new(0, 1, 0) * (u164 * 0.5 * v2 * v2)
+                            v7 = v2 * 6
+                            v8 = v2 * -3
+                            v1 = v3 + Vector3.new(0, 1, 0) * (v7 * math.exp(v8))
+                        else
+                            v1 = Position + Unit * (u86 * a1)
+                        end
+
+                        return (CFrame.lookAt(v1 - Unit * 42 + Vector3.new(0, 9, 0) + Unit_2 * 4, v1 + Unit * 40)), 68
+                    end
+                else
+                    return nil
+                end
+            end,
+        }) then
+            return true
+        end
+
+        finish()
+
+        return false
+    end
+
+    return false
+end
+
+function u20.Init() -- Line: 170; upvalues: u20 (val)
+    require(script:WaitForChild("Story3")).Init(u20)
+end
+
+function u20.Listen() -- Line: 174; upvalues: ReplicatedStorage (val), u20 (val)
+    task.spawn(function() -- Line: 175; upvalues: ReplicatedStorage (upval), u20 (upval)
+        local JetShootdownEvent = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("JetShootdownEvent", 900)
+
+        if JetShootdownEvent and JetShootdownEvent:IsA("RemoteEvent") then
+            JetShootdownEvent.OnClientEvent:Connect(function(a1, a2, a3) -- Line: 178; upvalues: u20 (upval)
+                u20.Play(a1, a2, a3)
+            end)
+        end
+    end)
+end
+
+return u20

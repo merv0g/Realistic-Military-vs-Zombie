@@ -1,0 +1,117 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SwarmRenderer.C7
+-- Decompile time: 3.66 ms
+
+local C7Flags = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("C7Flags"))
+local v1 = {}
+local u16 = {Walker = 600, Runner = 200, Brute = 60}
+local u17 = {Walker = 120, Runner = 40, Brute = 10}
+local u18 = nil
+local u19 = {}
+local u20 = {}
+
+function v1.Init(a1) -- Line: 23; upvalues: u18 (ref)
+    u18 = a1
+end
+
+function v1.Mode() -- Line: 27
+    return Enum.BulkMoveMode.FireCFrameChanged
+end
+
+function v1.Fade(a1, a2) -- Line: 31; upvalues: C7Flags (val), u18 (ref); types: a2: number
+    if C7Flags.On("DeathBudget") then
+        local v1 = math.ceil(a2 * 10) / 10
+
+        if a1.fq == v1 then
+            return
+        end
+
+        a2 = v1
+        a1.fq = v1
+    end
+
+    u18.SetTransparency(a1, a2)
+end
+
+function v1.After(a1, a2)
+    -- Line: 42
+    -- upvalues: C7Flags (val), u18 (ref), u16 (val), u19 (val), u20 (val), u17 (val)
+    -- types: a1: table, a2: number
+    if C7Flags.On("DeathBudget") and #a1 > 120 then
+        table.sort(
+            a1,
+            function(a1, a2) -- Line: 44
+                return a2.t0 < a1.t0
+            end
+        )
+
+        for i = #a1, 121, -1 do
+            a1[i].rig.fq = nil
+            u18.Release(a1[i].rig)
+
+            a1[i] = nil
+        end
+    end
+
+    if C7Flags.On("PoolShrink") and u18._pool then
+        local _built, v1, v2, v3, v4, v5, v6
+        local v7 = nil
+        local v8 = nil
+
+        for j, k in u18._pool, v7, v8 do
+            v4 = #k
+            v5 = u16[j] or 60
+
+            if v4 < (u19[j] or 0) then
+                u20[j] = a2
+            end
+
+            if v5 < v4 then
+                v6 = a2 - (u20[j] or 0)
+
+                if v6 > 20 then
+                    v6 = 0
+
+                    for n = v4, 1, -1 do
+                        if not (v6 >= 2) and not (#k <= v5) then
+                            v2 = k[n]
+
+                            if not v2.hq then
+                                table.remove(k, n)
+
+                                for m, i5 in v2.parts do
+                                    i5:Destroy()
+                                end
+
+                                _built = u18._built
+                                v3 = (u18._built[j] or 1) - 1
+                                _built[j] = (math.max(0, v3))
+                                v6 = v6 + 1
+                            end
+
+                            continue
+                        end
+
+                        u19[j] = #k
+                        break
+                    end
+                elseif v4 < (u17[j] or 0) then
+                    v1 = u18._build(j)
+                    table.insert(k, v1)
+
+                    v1 = u18._build(j)
+                    table.insert(k, v1)
+                end
+            elseif v4 < (u17[j] or 0) then
+                v1 = u18._build(j)
+                table.insert(k, v1)
+
+                v1 = u18._build(j)
+                table.insert(k, v1)
+            end
+
+            u19[j] = #k
+        end
+    end
+end
+
+return v1

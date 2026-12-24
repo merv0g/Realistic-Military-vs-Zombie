@@ -1,0 +1,617 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SoundController.UIAudio
+-- Decompile time: 13.65 ms
+
+local Players = game:GetService("Players")
+local SoundService = game:GetService("SoundService")
+local SoundPools = require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("SoundPools"))
+local u29 = {}
+local u30 = nil
+local u31 = nil
+local u32 = true
+local u33 = {}
+local u34 = {}
+local u35 = nil
+local u36 = nil
+local u37 = ""
+local u38 = {}
+local u39 = false
+
+function u29.Now() -- Line: 29; upvalues: SoundService (val), u37 (ref), u31 (ref), u35 (ref)
+    local Sounds = SoundService:FindFirstChild("Sounds") and SoundService.Sounds:FindFirstChild(u37)
+    local v1 = u37
+    local v2 = u31
+    local v3 = Sounds
+
+    if v3 then
+        v3 = false
+
+        if Sounds:GetAttribute("Playlist") ~= nil then
+            v3 = u35 == nil
+        end
+    end
+
+    return v1, v2, v3 == true
+end
+
+function u29.Skip() -- Line: 33; upvalues: u36 (ref)
+    if u36 then
+        u36()
+    end
+end
+
+function u29.Hold(a1) -- Line: 34; upvalues: u39 (ref), u31 (ref), u32 (ref); types: a1: boolean
+    u39 = a1
+    local v1 = u31
+
+    if v1 and u32 then
+        if a1 then
+            v1:Pause()
+            return
+        end
+
+        v1:Resume()
+    end
+end
+
+function u29.Ban(a1) -- Line: 39; upvalues: u38 (val), u29 (val); types: a1: string
+    u38[a1] = true
+    u29.Skip()
+end
+
+function u29.Preview(a1) -- Line: 42; upvalues: u35 (ref), u36 (ref); types: a1: string?
+    u35 = a1
+
+    if u36 then
+        u36()
+    end
+end
+
+function u29.IsMusicOn() -- Line: 43; upvalues: u32 (ref)
+    return u32
+end
+
+function u29.SetMusic(a1) -- Line: 45; upvalues: u32 (ref), Players (val), u31 (ref), u34 (val); types: a1: boolean
+    u32 = a1
+    Players.LocalPlayer:SetAttribute("MusicOff", not a1)
+
+    local v1 = u31
+
+    if v1 then
+        if not a1 then
+            v1:Pause()
+        elseif not (0 < v1.TimePosition) then
+            v1:Play()
+        else
+            v1:Resume()
+        end
+    end
+
+    for i, j in u34 do
+        task.spawn(j, a1)
+    end
+end
+
+function u29.OnMusicChanged(a1) -- Line: 65; upvalues: u34 (val); types: a1: function
+    table.insert(u34, a1)
+end
+
+function u29.Purchase() -- Line: 70; upvalues: u30 (ref)
+    u30.PlayUI("Purchase")
+    u30.PlayUI("PurchaseClunk", 0.8)
+end
+
+local ButtonSounds = require(script:WaitForChild("ButtonSounds"))
+
+function u29.Init(a1)
+    -- Line: 77
+    -- upvalues: u30 (ref), ButtonSounds (val), u29 (val), SoundService (val), u37 (ref), u31 (ref), SoundPools (val)
+    -- upvalues: u35 (ref), u33 (val), u38 (val), u32 (ref), u39 (ref), Players (val), u36 (ref)
+    local start
+    u30 = a1
+
+    ButtonSounds.Init(u30, u29)
+
+    local Sounds = SoundService:WaitForChild("Sounds")
+    local u12 = nil
+    local u13 = nil
+    local u14 = false
+    local u15 = nil
+
+    function start(a1, a2)
+        -- Line: 86
+        -- upvalues: Sounds (val), u37 (upval), u31 (upval), SoundPools (upval), u35 (upval), u33 (upval), u38 (upval)
+        -- upvalues: start (ref), u13 (ref), u12 (ref), u14 (ref), u15 (ref), SoundService (upval), u32 (upval)
+        -- upvalues: u39 (upval)
+        -- types: a1: string, a2: string?
+        local v1 = Sounds:FindFirstChild(a2 or a1)
+
+        if v1 and v1:IsA("Sound") then
+            local v2
+            local v3 = u37
+            u37 = a1
+            local v4 = 2.5
+
+            if u31 then
+                if v3 ~= "LoadingTheme" or a1 ~= "IntroTheme" then
+                    u31:Destroy()
+                else
+                    local u14_2 = u31
+                    v4 = 1
+
+                    ;(game:GetService("TweenService")):Create(
+                        u14_2,
+                        TweenInfo.new(1),
+                        {Volume = 0}
+                    ):Play()
+
+                    task.delay(
+                        1.1,
+                        function() -- Line: 99; upvalues: u14_2 (val)
+                            u14_2:Destroy()
+                        end
+                    )
+                end
+            end
+
+            local u130 = v1:Clone()
+            u130.Name = "BackgroundMusic"
+            local v5 = SoundPools.Ids(v1.Name)
+
+            if not v5 then
+                local Attribute = v1:GetAttribute("Playlist")
+
+                if Attribute then
+                    v5 = string.split(Attribute, ",")
+                end
+            end
+
+            if u35 then
+                u130.SoundId = "rbxassetid://" .. u35
+                u130.Looped = true
+                u130.Volume = 0.3
+            else
+                local v6, v7
+
+                if not v5 then
+                    if v5 and a1 ~= "IntroTheme" then
+                        if a1 == "LoadingTheme" and u33[a1] == nil then
+                            u33[a1] = 0
+                        end
+
+                        v2 = #v5
+
+                        for i = 1, v2 do
+                            v7 = u33
+                            v6 = u33[a1] or math.random(0, #v5 - 1)
+                            v7[a1] = v6 % #v5 + 1
+
+                            if not u38[v5[u33[a1]]] then
+                                break
+                            end
+                        end
+
+                        u130.SoundId = "rbxassetid://" .. v5[u33[a1]]
+                        u130.Looped = false
+
+                        u130.Ended:Once(function()
+                            -- Line: 119
+                            -- upvalues: u31 (upval), u130 (val), u37 (upval), a1 (val), start (upval)
+                            if u31 == u130 and u37 == a1 then
+                                start(a1)
+                            end
+                        end)
+                    end
+                elseif #v5 == 1 then
+                    u130.SoundId = "rbxassetid://" .. v5[1]
+                elseif v5 and a1 ~= "IntroTheme" then
+                    if a1 == "LoadingTheme" and u33[a1] == nil then
+                        u33[a1] = 0
+                    end
+
+                    v2 = #v5
+
+                    for j = 1, v2 do
+                        v7 = u33
+                        v6 = u33[a1] or math.random(0, #v5 - 1)
+                        v7[a1] = v6 % #v5 + 1
+
+                        if not u38[v5[u33[a1]]] then
+                            break
+                        end
+                    end
+
+                    u130.SoundId = "rbxassetid://" .. v5[u33[a1]]
+                    u130.Looped = false
+
+                    u130.Ended:Once(function()
+                        -- Line: 119
+                        -- upvalues: u31 (upval), u130 (val), u37 (upval), a1 (val), start (upval)
+                        if u31 == u130 and u37 == a1 then
+                            start(a1)
+                        end
+                    end)
+                end
+            end
+
+            if a1 == "IntroTheme" and not u35 then
+                local success, err = pcall(function() -- Line: 122
+                    return (require(script.Parent.Parent:WaitForChild("Settings")))
+                end)
+                local v8 = {
+                    MELTDOWN = "1845092181",
+                    RADIOACTIVE = "1842948977",
+                    ["MARCHING OUT D"] = "9040414108",
+                    ["CITY SCORCHER"] = "9045195270",
+                }
+                v2 = "RADIOACTIVE"
+
+                if u13 then
+                    v2 = u13
+                    u13 = nil
+                end
+
+                local u158 = v2
+                u130.SoundId = "rbxassetid://" .. v8[v2]
+                u130.Looped = false
+
+                u130.Ended:Once(function()
+                    -- Line: 131
+                    -- upvalues: u31 (upval), u130 (val), u12 (upval), u158 (val), u13 (upval), start (upval)
+                    -- upvalues: u14 (upval), u15 (upval)
+                    if u31 ~= u130 then
+                        return
+                    end
+
+                    if u12 == nil then
+                        u12 = {}
+
+                        for i, j in {"RADIOACTIVE", "MELTDOWN", "CITY SCORCHER", "MARCHING OUT D"} do
+                            if j ~= u158 then
+                                table.insert(u12, j)
+                            end
+                        end
+                    end
+
+                    local v1 = u12
+
+                    if #v1 > 0 then
+                        u13 = table.remove(v1, 1)
+                        start("IntroTheme")
+
+                        return
+                    end
+
+                    u12 = nil
+                    u14 = true
+
+                    u15()
+                end)
+            end
+
+            local Volume = not u35 and SoundPools.Volume(v1.Name) or u130.Volume
+            u130.Volume = 0
+            u130.Parent = SoundService
+            u31 = u130
+
+            ;(game:GetService("TweenService")):Create(
+                u130,
+                TweenInfo.new(v4),
+                {Volume = Volume}
+            ):Play()
+
+            if u32 and not u39 then
+                u130:Play()
+            end
+        end
+    end
+
+    local LocalPlayer = Players.LocalPlayer
+    local u19 = false
+    local u20 = nil
+    local u21 = nil
+
+    local function pick()
+        -- Line: 162
+        -- upvalues: LocalPlayer (val), u21 (ref), Sounds (val), u14 (ref), u19 (ref), u20 (ref), u37 (upval), u15 (ref)
+        local Attribute = LocalPlayer:GetAttribute("HubState")
+
+        if Attribute ~= "Deployed" then
+            u21 = nil
+        end
+
+        if Attribute == "Debrief"
+            and LocalPlayer:GetAttribute("LastResult") == "Defeat"
+            and Sounds:FindFirstChild("DefeatTheme") then
+            return "DefeatTheme"
+        end
+
+        if Attribute == "Debrief" and LocalPlayer:GetAttribute("LastResult") == "Victory" then
+            return "VictoryTheme"
+        end
+
+        if Attribute ~= "WarRoom" and Attribute ~= "Debrief" then
+            local FirstMissionTheme, GameState
+            local Attribute_2 = LocalPlayer:GetAttribute("Mission")
+            local PlayerGui = LocalPlayer:FindFirstChild("PlayerGui")
+                and LocalPlayer.PlayerGui:FindFirstChild("LoadingScreen")
+
+            if PlayerGui
+                and PlayerGui:IsA("ScreenGui")
+                and PlayerGui.Enabled
+                and Attribute ~= "WarRoom"
+                and Attribute ~= "Debrief"
+                and Sounds:FindFirstChild("LoadingTheme") then
+                return "LoadingTheme"
+            end
+
+            if Attribute == "Deployed" then
+                if Attribute_2 ~= "Replay" and Attribute_2 ~= "Beachhead" then
+                    FirstMissionTheme = Sounds:FindFirstChild("FirstMissionTheme")
+
+                    if Attribute == "Deployed" then
+                        if Attribute_2 ~= "Replay" and Attribute_2 ~= "Beachhead" then
+                            GameState = (game:GetService("ReplicatedStorage")):FindFirstChild("GameState")
+
+                            if Attribute == "Deployed"
+                                and GameState
+                                and GameState:GetAttribute("HQEstablished") == false then
+                                if not u21 then
+                                    u21 = os.clock()
+                                    task.delay(
+                                        0.1,
+                                        function() -- Line: 190; upvalues: u15 (upval)
+                                            u15()
+                                        end
+                                    )
+                                end
+
+                                if os.clock() - u21 < 0 and Sounds:FindFirstChild("AmbientTheme") then
+                                    return "AmbientTheme"
+                                end
+
+                                if Sounds:FindFirstChild("ElectronicTheme") then
+                                    return "ElectronicTheme"
+                                end
+                            end
+
+                            return "TacticalTheme"
+                        end
+
+                        if FirstMissionTheme then
+                            if FirstMissionTheme:GetAttribute("Pool")
+                                and Sounds:FindFirstChild((FirstMissionTheme:GetAttribute("Pool"))) then
+                                return (FirstMissionTheme:GetAttribute("Pool"))
+                            end
+
+                            return "FirstMissionTheme"
+                        end
+                    end
+
+                    GameState = (game:GetService("ReplicatedStorage")):FindFirstChild("GameState")
+
+                    if Attribute == "Deployed"
+                        and GameState
+                        and GameState:GetAttribute("HQEstablished") == false then
+                        if not u21 then
+                            u21 = os.clock()
+                            task.delay(
+                                0.1,
+                                function() -- Line: 190; upvalues: u15 (upval)
+                                    u15()
+                                end
+                            )
+                        end
+
+                        if os.clock() - u21 < 0 and Sounds:FindFirstChild("AmbientTheme") then
+                            return "AmbientTheme"
+                        end
+
+                        if Sounds:FindFirstChild("ElectronicTheme") then
+                            return "ElectronicTheme"
+                        end
+                    end
+
+                    return "TacticalTheme"
+                end
+
+                if not u14 and Sounds:FindFirstChild("IntroTheme") then
+                    if LocalPlayer:GetAttribute("InCinematic") == true then
+                        u19 = true
+                        u20 = nil
+
+                        return "IntroTheme"
+                    end
+
+                    if u37 == "IntroTheme" then
+                        return "IntroTheme"
+                    end
+
+                    if u37 == "LoadingTheme" and not u19 then
+                        u20 = u20 or os.clock()
+
+                        if os.clock() - u20 < 20 then
+                            task.delay(
+                                1,
+                                function() -- Line: 180; upvalues: u15 (upval)
+                                    u15()
+                                end
+                            )
+                            return u37
+                        end
+
+                        u14 = true
+                    end
+                end
+            end
+
+            FirstMissionTheme = Sounds:FindFirstChild("FirstMissionTheme")
+
+            if Attribute == "Deployed" then
+                if Attribute_2 ~= "Replay" and Attribute_2 ~= "Beachhead" then
+                    GameState = (game:GetService("ReplicatedStorage")):FindFirstChild("GameState")
+
+                    if Attribute == "Deployed"
+                        and GameState
+                        and GameState:GetAttribute("HQEstablished") == false then
+                        if not u21 then
+                            u21 = os.clock()
+                            task.delay(
+                                0.1,
+                                function() -- Line: 190; upvalues: u15 (upval)
+                                    u15()
+                                end
+                            )
+                        end
+
+                        if os.clock() - u21 < 0 and Sounds:FindFirstChild("AmbientTheme") then
+                            return "AmbientTheme"
+                        end
+
+                        if Sounds:FindFirstChild("ElectronicTheme") then
+                            return "ElectronicTheme"
+                        end
+                    end
+
+                    return "TacticalTheme"
+                end
+
+                if FirstMissionTheme then
+                    if FirstMissionTheme:GetAttribute("Pool")
+                        and Sounds:FindFirstChild((FirstMissionTheme:GetAttribute("Pool"))) then
+                        return (FirstMissionTheme:GetAttribute("Pool"))
+                    end
+
+                    return "FirstMissionTheme"
+                end
+            end
+
+            GameState = (game:GetService("ReplicatedStorage")):FindFirstChild("GameState")
+
+            if Attribute == "Deployed" and GameState and GameState:GetAttribute("HQEstablished") == false then
+                if not u21 then
+                    u21 = os.clock()
+                    task.delay(
+                        0.1,
+                        function() -- Line: 190; upvalues: u15 (upval)
+                            u15()
+                        end
+                    )
+                end
+
+                if os.clock() - u21 < 0 and Sounds:FindFirstChild("AmbientTheme") then
+                    return "AmbientTheme"
+                end
+
+                if Sounds:FindFirstChild("ElectronicTheme") then
+                    return "ElectronicTheme"
+                end
+            end
+
+            return "TacticalTheme"
+        end
+
+        return "HubTheme"
+    end
+
+    function u15() -- Line: 196; upvalues: pick (val), u37 (upval), start (ref), u31 (upval)
+        local v1 = pick()
+
+        if v1 ~= u37 then
+            start(v1)
+
+            local u6 = u31
+
+            if v1 == "VictoryTheme" and u6 then
+                u6.Ended:Once(function() -- Line: 202; upvalues: u31 (upval), u6 (val), u37 (upval), start (upval)
+                    if u31 == u6 and u37 == "VictoryTheme" then
+                        start("HubTheme")
+                    end
+                end)
+            end
+        end
+    end
+
+    start("TacticalTheme")
+
+    pcall(function() -- Line: 211; upvalues: a1 (val)
+        require(script:WaitForChild("Ducking")).Start(a1)
+    end)
+
+    task.spawn(function() -- Line: 212; upvalues: u15 (ref)
+        local GameState = (game:GetService("ReplicatedStorage")):WaitForChild("GameState", 10)
+
+        if GameState then
+            (GameState:GetAttributeChangedSignal("HQEstablished")):Connect(function()
+                -- Line: 212
+                -- upvalues: u15 (upval)
+                u15()
+            end)
+        end
+    end)
+
+    function u36() -- Line: 213; upvalues: start (ref), u37 (upval)
+        start(u37)
+    end
+
+    local v1 = u15
+
+    ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(v1)
+
+    v1 = u15
+    ;(LocalPlayer:GetAttributeChangedSignal("LastResult")):Connect(v1)
+
+    v1 = u15
+    ;(LocalPlayer:GetAttributeChangedSignal("Mission")):Connect(v1)
+
+    v1 = u15
+    ;(LocalPlayer:GetAttributeChangedSignal("InCinematic")):Connect(v1)
+
+    task.spawn(function() -- Line: 218; upvalues: LocalPlayer (val), u15 (ref)
+        local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+        for i, j in PlayerGui:GetChildren() do
+            if j.Name == "LoadingScreen" and j:IsA("ScreenGui") then
+                (j:GetPropertyChangedSignal("Enabled")):Connect(u15)
+                u15()
+            end
+        end
+
+        PlayerGui.ChildAdded:Connect(function(a1) -- Line: 220; upvalues: u15 (upval); types: a1: userdata
+            if a1.Name == "LoadingScreen" and a1:IsA("ScreenGui") then
+                (a1:GetPropertyChangedSignal("Enabled")):Connect(u15)
+                u15()
+            end
+        end)
+    end)
+
+    u15()
+
+    task.delay(
+        10,
+        function() -- Line: 225; upvalues: u31 (upval), u37 (upval), start (ref)
+            if u31 and not u31.IsLoaded and u37 == "TacticalTheme" then
+                start("TacticalTheme", "TacticalThemeAlt")
+            end
+        end
+    )
+
+    local ProximityPromptService = game:GetService("ProximityPromptService")
+    ProximityPromptService.PromptShown:Connect(function() -- Line: 232; upvalues: u30 (upval)
+        u30.PlayUI("Hover", 0.7)
+    end)
+
+    ProximityPromptService.PromptTriggered:Connect(function() -- Line: 235; upvalues: u30 (upval)
+        u30.PlayUI("RadioConfirm", 0.6)
+    end)
+
+    task.spawn(function() -- Line: 238; upvalues: Players (upval), ButtonSounds (upval)
+        local PlayerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+        PlayerGui.DescendantAdded:Connect(ButtonSounds.Hook)
+
+        for i, j in PlayerGui:GetDescendants() do
+            ButtonSounds.Hook(j)
+        end
+    end)
+end
+
+return u29

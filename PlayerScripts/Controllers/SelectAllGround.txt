@@ -1,0 +1,60 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SelectAllGround
+-- Decompile time: 1.51 ms
+
+local UserInputService = game:GetService("UserInputService")
+local v1 = {}
+local u6 = {AttackHelo = true, Aircraft = true, Naval = true, Ship = true}
+
+local function isGround(a1) -- Line: 9; upvalues: u6 (val); types: a1: userdata
+    if a1:IsA("Model") and a1:GetAttribute("Team") == "Military" then
+        for i in u6 do
+            if a1:GetAttribute(i) == true then
+                return false
+            end
+        end
+
+        local Attribute = a1:GetAttribute("UnitType")
+        local v1 = false
+
+        if Attribute ~= "MQ9" then
+            v1 = Attribute ~= "FighterJet"
+        end
+
+        return v1
+    end
+
+    return false
+end
+
+function v1.Init(a1, a2) -- Line: 18; upvalues: UserInputService (val), isGround (val)
+    local Units = workspace:WaitForChild("Units")
+    UserInputService.InputBegan:Connect(function(a1_2, a2_2)
+        -- Line: 20
+        -- upvalues: a1 (val), a2 (val), UserInputService (upval), Units (val), isGround (upval)
+        if not a2_2
+            and a1_2.KeyCode == Enum.KeyCode.A
+            and not a1.InputBlocked
+            and a2.GetState() == "RTS" then
+            if not UserInputService:IsKeyDown(Enum.KeyCode.LeftControl)
+                and not UserInputService:IsKeyDown(Enum.KeyCode.RightControl) then
+                return
+            end
+
+            if UserInputService:GetFocusedTextBox() then
+                return
+            end
+
+            local v1 = {}
+
+            for i, j in Units:GetChildren() do
+                if isGround(j) then
+                    table.insert(v1, j)
+                end
+            end
+
+            a1.Set(v1)
+        end
+    end)
+end
+
+return v1

@@ -1,0 +1,93 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.MissionStars
+-- Decompile time: 2.91 ms
+
+local Parent = script.Parent
+local u2 = {
+    Threats = {
+        {Id = "Light", Name = "LIGHT", Mult = 0.7, Delta = -1},
+        {Id = "Standard", Name = "STANDARD", Mult = 1, Delta = 0},
+        {Id = "Heavy", Name = "HEAVY", Mult = 1.35, Delta = 1},
+        {Id = "Severe", Name = "SEVERE", Mult = 1.75, Delta = 2},
+    },
+    Weights = {30, 34, 22, 10, 4},
+    Reward = {0.7, 1, 1.35, 1.8, 2.4},
+    Labels = {"ROUTINE", "STANDARD", "DEMANDING", "HAZARDOUS", "EXTREME"},
+    Samples = 7,
+}
+
+function u2.Base(a1) -- Line: 23
+    local v1 = 1
+
+    if a1.Difficulty == "Hard" then
+        v1 = v1 + 1
+    elseif a1.Difficulty == "VeryHard" then
+        v1 = v1 + 2
+    end
+
+    if a1.Full then
+        v1 = v1 + 1
+    end
+
+    return v1 + math.max(0, (a1.Tier or 1) - 1)
+end
+
+function u2.Of(a1, a2) -- Line: 30; upvalues: u2 (val); types: a2: number
+    return (math.clamp((u2.Base(a1)) + u2.Threats[a2].Delta, 1, 5))
+end
+
+function u2.ThreatFor(a1, a2) -- Line: 35; upvalues: u2 (val); types: a2: number
+    local v1
+    local v2 = 2
+    local v3 = (1 / 0)
+    local v4 = #u2.Threats
+    local v5, v6 = a1, a2
+
+    for i = 1, v4 do
+        v1 = math.abs((u2.Of(v5, i)) - v6)
+
+        if v1 < v3 then
+            v2 = i
+            v3 = v1
+        end
+    end
+
+    return v2
+end
+
+function u2.Roll(a1) -- Line: 44; upvalues: u2 (val); types: a1: userdata
+    local v1 = a1:NextNumber() * 100
+
+    for i, j in u2.Weights do
+        v1 = v1 - j
+
+        if v1 <= 0 then
+            return i
+        end
+    end
+
+    return 1
+end
+
+function u2.Text(a1) -- Line: 53; types: a1: number
+    local v1 = math.clamp(math.floor(a1), 0, 5)
+    return (string.rep("★", v1)) .. string.rep("☆", 5 - v1)
+end
+
+function u2.Diff(a1) -- Line: 58; upvalues: u2 (val); types: a1: number
+    return {Mult = u2.Reward[a1] or 1, Name = u2.Labels[a1] or "STANDARD"}
+end
+
+function u2.Payout(a1, a2) -- Line: 63; upvalues: Parent (val), u2 (val); types: a2: number
+    local DivisionConfig = require(Parent:WaitForChild("DivisionConfig"))
+    local ProgressionConfig = require(Parent:WaitForChild("ProgressionConfig"))
+    local v1 = u2.Reward[a2] or 1
+    local v2 = a1.Tier or 1
+    local v3 = math.floor((DivisionConfig.Rewards.Victory + DivisionConfig.Rewards.PerTier * v2) * v1 + 0.5)
+    local v4 = math.floor((ProgressionConfig.Result.Victory + ProgressionConfig.Result.PerTier * v2) * v1 + 0.5)
+    v2 = require(Parent:WaitForChild("EconomyConfig"))
+
+    return v3,
+        (math.floor((v2.Samples(v2.SampleBudget.Victory * v1 / v2.SampleBudget.StarBase)) + 0.5)), v4
+end
+
+return u2
