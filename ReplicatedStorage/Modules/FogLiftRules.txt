@@ -1,0 +1,157 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.FogLiftRules
+-- Decompile time: 3.69 ms
+
+local GameState = (game:GetService("ReplicatedStorage")):WaitForChild("GameState")
+local u9 = {Replay = true}
+local u10 = {EARLY = 0.1}
+
+function u10.NearlyClear(a1) -- Line: 18; types: a1: userdata
+    local v1 = a1:GetAttribute("Total")
+    local Attribute = a1:GetAttribute("Remaining")
+    local v2 = false
+
+    if a1:GetAttribute("Status") == "Infested" then
+        v2 = false
+
+        if type(v1) == "number" then
+            v2 = false
+
+            if type(Attribute) == "number" then
+                v2 = false
+
+                if v1 > 0 then
+                    v2 = Attribute <= v1 * 0.1
+                end
+            end
+        end
+    end
+
+    return v2
+end
+
+function u10.Candidates(a1) -- Line: 23; upvalues: GameState (val), u9 (val), u10 (val)
+    local Attribute_2, v1, v2, v3
+    local v4 = {}
+    local Districts = GameState:FindFirstChild("Districts")
+
+    if not Districts then
+        return v4
+    end
+
+    if type(a1) == "string" and u9[a1] then
+        return v4
+    end
+
+    local Attribute = GameState:GetAttribute("ScopeMaxOrder")
+    local u147 = {}
+
+    for i, j in Districts:GetChildren() do
+        Attribute_2 = j:GetAttribute("Order")
+
+        if j:IsA("Configuration") and type(Attribute_2) == "number" then
+            if type(Attribute) ~= "number" or not (Attribute < Attribute_2) then
+                u147[Attribute_2] = j
+            end
+        end
+    end
+
+    local function liberated(a1) -- Line: 37; upvalues: u147 (val), u10 (upval); types: a1: number
+        local v1 = u147[a1]
+        local v2 = false
+
+        if v1 ~= nil then
+            v2 = true
+
+            if v1:GetAttribute("Status") ~= "Liberated" then
+                v2 = u10.NearlyClear(v1)
+            end
+        end
+
+        return v2
+    end
+
+    local v5 = nil
+    local v6 = nil
+    local v7 = nil
+
+    for k, n in u147, v6, v7 do
+        if n:GetAttribute("Revealed") ~= true and n:GetAttribute("Status") ~= "Liberated" then
+            if not v5 or k < v5 then
+                v5 = k
+            end
+
+            continue
+        end
+
+        v5 = -1
+        break
+    end
+
+    v6 = nil
+    v7 = nil
+
+    for m, i5 in u147, v6, v7 do
+        v1 = false
+
+        if i5:GetAttribute("Revealed") == false then
+            v1 = i5:GetAttribute("Status") ~= "Liberated"
+        end
+
+        if v1 then
+            if m == v5 then
+                table.insert(v4, i5)
+            else
+                v3 = u147[m - 1]
+                v2 = false
+
+                if v3 ~= nil then
+                    v2 = true
+
+                    if v3:GetAttribute("Status") ~= "Liberated" then
+                        v2 = u10.NearlyClear(v3)
+                    end
+                end
+
+                if v2 then
+                    table.insert(v4, i5)
+                else
+                    v3 = u147[m + 1]
+                    v2 = false
+
+                    if v3 ~= nil then
+                        v2 = true
+
+                        if v3:GetAttribute("Status") ~= "Liberated" then
+                            v2 = u10.NearlyClear(v3)
+                        end
+                    end
+
+                    if v2 then
+                        table.insert(v4, i5)
+                    end
+                end
+            end
+        end
+    end
+
+    table.sort(
+        v4,
+        function(a1, a2) -- Line: 52
+            return (a1:GetAttribute("Order")) < a2:GetAttribute("Order")
+        end
+    )
+
+    return v4
+end
+
+function u10.IsCandidate(a1, a2) -- Line: 56; upvalues: u10 (val); types: a1: string
+    for i, j in u10.Candidates(a2) do
+        if j.Name == a1 then
+            return true
+        end
+    end
+
+    return false
+end
+
+return u10

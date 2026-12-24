@@ -1,0 +1,211 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.StoryConfig
+-- Decompile time: 1.13 ms
+
+return {
+    Act = "ACT 1 - PATIENT ZERO",
+    Gap = 6,
+    Docs = {
+        I01 = {
+            Title = "FIELD REPORT 7-ALPHA",
+            From = "CDC field team, Atlanta",
+            Body = "Day 0 +3. The index case was not a patient. He was a lab technician from a contractor site called HALCYON BIO. He walked out of a sealed level with no pulse and bit two guards. Tissue samples are tagged NC-0. Whatever this is, it was built.",
+        },
+        I02 = {
+            Title = "INTERCEPT: HALCYON INTERNAL NET",
+            From = "NSA intercept, automated message",
+            Body = "CONTAINMENT BREACH, LEVEL 4. Specimen line NC-0 \"MOTHER\" has left the tank. Brood cycle estimated at 72 hours. All staff relocate to SITE B immediately. Do NOT contact federal authorities.",
+        },
+        I03 = {
+            Title = "PILOT'S KNEEBOARD",
+            From = "Medevac DUSTOFF 31 (aircraft found empty)",
+            Body = "Last entry: ground traffic all moving one way. Inland. Like they are being called home. Something big under the old storage blocks - thermal will not hold on it. Fuel for one more pass.",
+        },
+        I04 = {
+            Title = "HALCYON SITE B - SHIPPING MANIFEST",
+            From = "Recovered from a Halcyon courier truck",
+            Body = "Destination: SITE B, {GZ}. Cold storage, three sublevels. Consignment NC-0 delivered 14 days before the first reported cases. Signed: Dr. E. Vance, project lead. >> GROUND ZERO LOCATED <<",
+        },
+        I05 = {
+            Title = "VANCE AUDIO LOG (TRANSCRIPT)",
+            From = "Dr. Elena Vance, Halcyon Bio",
+            Body = "She is not infected. She is the source. Every runner out there carries her signal. Kill her and the swarm loses its voice. ... God help me, I gave her a name.",
+        },
+        I06 = {
+            Title = "CHEM-BIO THREAT ASSESSMENT",
+            From = "US Army CBRN cell",
+            Body = "Designation BROOD MOTHER. Estimated bio-mass 40 tons. Sacs along the flanks open for about 5 seconds out of every 14 - that is when she is soft. Recommend massed fire on exposed sacs; keep infantry out of slam range.",
+        },
+        I07 = {
+            Title = "QUARANTINE GRID - ORDER 11",
+            From = "Air defense command log",
+            Body = "IFF keys over the no-fly zone rotated on Dr. Vance's request, two days before the outbreak. The grid around Site B is not a malfunction. Someone wanted it guarded from the air.",
+        },
+        I08 = {
+            Title = "THE LAST PAGE",
+            From = "Unsigned note, Site B sublevel 3",
+            Body = "Patient Zero was never a person. It is a place - and there is more than one. Do not let them close the files. - E.V. >> END OF ACT 1 <<",
+        },
+    },
+    Lines = {
+        Doc_I01 = {
+            Speaker = "INTEL - MAJ. REYES",
+            Text = "Commander, that report names a lab: Halcyon Bio. This thing was built, not born.",
+        },
+        Doc_I02 = {Speaker = "INTEL - MAJ. REYES", Text = "Halcyon knew. They called it Mother - and they ran."},
+        Doc_I03 = {
+            Speaker = "INTEL - MAJ. REYES",
+            Text = "The horde is moving inland, toward one spot. Keep digging.",
+        },
+        Doc_I04 = {
+            Speaker = "INTEL - MAJ. REYES",
+            Text = "We have it. Halcyon Site B, {GZ}. That's Ground Zero, Commander.",
+            Tone = "ack",
+        },
+        Doc_I05 = {
+            Speaker = "INTEL - MAJ. REYES",
+            Text = "Vance says kill the Mother and the swarm loses its voice. That's our target.",
+        },
+        Doc_I06 = {
+            Speaker = "INTEL - MAJ. REYES",
+            Text = "Chem-bio says her sacs open every fourteen seconds. That's your window.",
+        },
+        Doc_I07 = {
+            Speaker = "INTEL - MAJ. REYES",
+            Text = "Someone rigged the Quarantine Grid to guard Site B. Bring SEAD.",
+        },
+        Doc_I08 = {
+            Speaker = "INTEL - MAJ. REYES",
+            Text = "Patient Zero is a place... and more than one. Command wants answers.",
+        },
+        Boss_Sighted = {
+            Speaker = "COMMAND",
+            Text = "Contact! The Brood Mother is in the hive - hit the sacs when they glow!",
+            Tone = "urgent",
+            Voice = "rbxassetid://92640444191397",
+        },
+        Boss_P2 = {
+            Speaker = "INTEL - MAJ. REYES",
+            Text = "She's calling the brood. Watch the red ring - get out of the slam!",
+            Tone = "urgent",
+        },
+        Boss_P3 = {
+            Speaker = "COMMAND",
+            Text = "She's enraged and moving! Keep your distance and pour it on!",
+            Tone = "urgent",
+            Voice = "rbxassetid://83103784111423",
+        },
+        Boss_Down = {
+            Speaker = "COMMAND",
+            Text = "The Mother is down! Ground Zero is ours, Commander.",
+            Tone = "ack",
+            Voice = "rbxassetid://84538957941491",
+        },
+        Story3_Brief = {
+            Speaker = "COMMAND",
+            Text = "Commander, FOB Lancer is surrounded and barely holding. Get your troops ashore and punch through to them!",
+            Tone = "urgent",
+            Voice = "rbxassetid://105898657848829",
+        },
+        Story3_Fob1 = {
+            Speaker = "LANCER ACTUAL",
+            Text = "Lancer to any station - the wall is breaking, we can't hold much longer!",
+            Tone = "urgent",
+            Voice = "rbxassetid://113948216252822",
+        },
+        Story3_Reach = {
+            Speaker = "LANCER ACTUAL",
+            Text = "Friendlies at the wire! God, are we glad to see you.",
+            Tone = "ack",
+            Voice = "rbxassetid://123685816553386",
+        },
+        Story3_Jets = {
+            Speaker = "COMMAND",
+            Text = "Air wing is cleared hot. Send in the jets and break that siege!",
+            Tone = "ack",
+            Voice = "rbxassetid://128212167808543",
+        },
+        Story3_Pilot = {
+            Speaker = "PILOT",
+            Text = "Warning, warning - missile tracking me!",
+            Tone = "urgent",
+            Voice = "rbxassetid://129722014077902",
+        },
+        Story3_Cmd1 = {
+            Speaker = "COMMAND",
+            Text = "Impossible... the air defenses should be offline!",
+            Tone = "urgent",
+            Voice = "rbxassetid://70687429993361",
+        },
+        Story3_Cmd2 = {
+            Speaker = "COMMAND",
+            Text = "Adjust. We need someone to take them out. Keep the planes on the carrier.",
+            Tone = "urgent",
+            Voice = "rbxassetid://84667821328459",
+        },
+        Story3_Found = {
+            Speaker = "COMMAND",
+            Text = "That launch came from deep in their lines. The Quarantine Grid is live, Commander - find that site and destroy it.",
+            Tone = "urgent",
+            Voice = "rbxassetid://129766915853170",
+        },
+        Story3_Fall = {
+            Speaker = "LANCER ACTUAL",
+            Text = "Lancer is overrun! Fall back, fall back!",
+            Tone = "urgent",
+            Voice = "rbxassetid://108512123283396",
+        },
+        Story3_FallCmd = {
+            Speaker = "COMMAND",
+            Text = "We lost Lancer. The mission stands - find whatever fired that missile.",
+            Tone = "urgent",
+            Voice = "rbxassetid://98266495514615",
+        },
+        Story3_Down = {
+            Speaker = "COMMAND",
+            Text = "The site is down and the Grid goes dark. The sky is ours again - for now.",
+            Tone = "ack",
+            Voice = "rbxassetid://85224535286934",
+        },
+        FirstLight_DigIn = {
+            Speaker = "COMMAND",
+            Text = "See that crossing on the marker? That street is their way in. Move the HMG team onto it and dig in.",
+            Tone = "info",
+        },
+        FirstLight_DugIn = {
+            Speaker = "COMMAND",
+            Text = "HMG is dug in. Good field of fire down that street - let it work.",
+            Tone = "ack",
+        },
+        FirstLight_Blob = {
+            Speaker = "COMMAND",
+            Text = "Contact! A whole mass is breaking out up the street, straight at the HMG line. Hold that crossing!",
+            Tone = "urgent",
+        },
+        FirstLight_Win = {
+            Speaker = "COMMAND",
+            Text = "Rail yard is clear. First Light is a success, Commander - and that HMG team stays with you.",
+            Tone = "ack",
+        },
+        GoldenGate_Convoy = {
+            Speaker = "COMMAND",
+            Text = "A supply column is stalled on the road ahead with the dead all over it. Get troops to the trucks and clear them off - then they drive in.",
+            Tone = "urgent",
+        },
+        GoldenGate_DriveOn = {
+            Speaker = "COMMAND",
+            Text = "Column's moving! Keep the road clear - they stop whenever the dead get close.",
+            Tone = "ack",
+        },
+        GoldenGate_Delivered = {Speaker = "COMMAND", Text = "Supply column is in - %d trucks. +$%d.", Tone = "ack"},
+        GoldenGate_Lost = {
+            Speaker = "COMMAND",
+            Text = "We lost the supply column. Nothing we can do for those drivers now - push on.",
+            Tone = "info",
+        },
+        GoldenGate_Win = {
+            Speaker = "COMMAND",
+            Text = "The district is ours. Two coasts, two fleets - the west front is open, Commander.",
+            Tone = "ack",
+        },
+    },
+}

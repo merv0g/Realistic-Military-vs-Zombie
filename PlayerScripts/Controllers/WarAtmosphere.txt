@@ -1,0 +1,207 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarAtmosphere
+-- Decompile time: 5.78 ms
+
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u24 = Color3.fromRGB(255, 222, 190)
+local v1 = {}
+local LocalPlayer = Players.LocalPlayer
+local u27 = 0
+local u28 = 0
+local u29 = nil
+local u30 = nil
+local u31 = nil
+local u32 = nil
+
+local function buildings() -- Line: 28
+    local Attribute, v1, v2, v3
+    local Map = workspace:FindFirstChild("Map")
+    local Environment = Map and Map:FindFirstChild("Environment")
+
+    if not Environment then
+        return 0
+    end
+
+    local u83 = 0
+
+    local function add(a1) -- Line: 33; upvalues: u83 (ref); types: a1: userdata
+        local Attribute = a1:GetAttribute("BuildingState")
+        local v1 = u83
+        u83 = v1 + (if Attribute ~= "Destroyed" then if Attribute ~= "Damaged" then 0 else 0.012 else 0.05)
+    end
+
+    local Buildings = Environment:FindFirstChild("Buildings")
+    local v4 = if not Buildings then {} else Buildings:GetChildren()
+    local v5 = nil
+    local v6 = nil
+
+    for i, j in v4, v5, v6 do
+        Attribute = j:GetAttribute("BuildingState")
+        v2 = if Attribute ~= "Destroyed" then if Attribute ~= "Damaged" then 0 else 0.012 else 0.05
+        u83 = u83 + v2
+    end
+
+    local Procedural = Environment:FindFirstChild("Procedural")
+    v4 = if not Procedural then {} else Procedural:GetChildren()
+    v5 = nil
+    v6 = nil
+
+    for k, n in v4, v5, v6 do
+        for m, i5 in n:GetChildren() do
+            if i5.Name == "Building" then
+                v1 = i5:GetAttribute("BuildingState")
+                v3 = if v1 ~= "Destroyed" then if v1 ~= "Damaged" then 0 else 0.012 else 0.05
+                u83 = u83 + v3
+            end
+        end
+    end
+
+    return u83
+end
+
+local function emitter(a1, a2, a3, a4, a5, a6)
+    -- Line: 46
+    -- upvalues: u30 (ref)
+    -- types: a1: string, a2: userdata, a3: number, a4: table, a5: vector, a6: number
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = a1
+    ParticleEmitter.Color = a2
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.LightEmission = a6
+    ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, a3), (NumberSequenceKeypoint.new(1, a3 * 0.6))})
+    ParticleEmitter.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 1),
+        NumberSequenceKeypoint.new(0.15, 0.25),
+        NumberSequenceKeypoint.new(0.85, 0.35),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    local v1 = NumberRange.new(a4[1], a4[2])
+    local v2 = NumberRange.new(0, 1)
+    ParticleEmitter.Lifetime = v1
+    ParticleEmitter.Speed = v2
+    ParticleEmitter.Acceleration = a5
+    v1 = NumberRange.new(0, 360)
+    v2 = NumberRange.new(-90, 90)
+    local v3 = Vector2.new(180, 180)
+    ParticleEmitter.Rotation = v1
+    ParticleEmitter.RotSpeed = v2
+    ParticleEmitter.SpreadAngle = v3
+    local Box = Enum.ParticleEmitterShape.Box
+    local Volume = Enum.ParticleEmitterShapeStyle.Volume
+    ParticleEmitter.Shape = Box
+    ParticleEmitter.ShapeStyle = Volume
+    ParticleEmitter.Parent = u30
+
+    return ParticleEmitter
+end
+
+local function apply(a1)
+    -- Line: 58
+    -- upvalues: LocalPlayer (val), u28 (ref), buildings (val), u27 (ref), u29 (ref), u24 (val), u31 (ref), u32 (ref)
+    -- upvalues: u30 (ref)
+    -- types: a1: number
+    local v1 = LocalPlayer:GetAttribute("HubState") == "Deployed"
+    local success, err = pcall(function() -- Line: 60
+        return require(script.Parent:WaitForChild("FireFX")).Count()
+    end)
+    u28 = u28 * 0.5 ^ (a1 / 90)
+    local v2 = if not v1 then
+        0
+    else
+        math.clamp((if not success then 0 else err) * 0.012 + buildings() + u28, 0, 1)
+    u27 = u27 + (v2 - u27) * math.min(a1 * 0.08, 1)
+    u29.TintColor = (Color3.new(1, 1, 1)):Lerp(u24, u27 * 0.8)
+    local v3 = u29
+    local v4 = u29
+    local v5 = u27 * -0.14
+    local v6 = u27 * 0.07
+    v3.Saturation = v5
+    v4.Contrast = v6
+    v2 = LocalPlayer:GetAttribute("GraphicsQuality") ~= "LOW"
+    u31.Rate = if not v2 then 0 else u27 * 90
+    u32.Rate = if not v2 then 0 else if not (u27 > 0.35) then 0 else (u27 - 0.35) * 14
+    local CurrentCamera = workspace.CurrentCamera
+
+    if CurrentCamera then
+        u30.CFrame = CFrame.new(CurrentCamera.CFrame.Position + CurrentCamera.CFrame.LookVector * 60 + Vector3.new(0, 45, 0))
+    end
+end
+
+function v1.Intensity() -- Line: 73; upvalues: u27 (ref)
+    return u27
+end
+
+function v1.Init()
+    -- Line: 77
+    -- upvalues: u29 (ref), Lighting (val), u30 (ref), u31 (ref), emitter (val), u32 (ref), ReplicatedStorage (val)
+    -- upvalues: u28 (ref), RunService (val), apply (val)
+    u29 = Instance.new("ColorCorrectionEffect")
+    u29.Name = "WarHaze"
+    u29.Parent = Lighting
+    u30 = Instance.new("Part")
+    local v1 = u30
+    local v2 = u30
+    local v3 = u30
+    local v4 = u30
+    u30.Anchored = true
+    v1.CanCollide = false
+    v2.CanQuery = false
+    v3.CanTouch = false
+    v4.Transparency = 1
+    u30.Size = Vector3.new(260, 60, 260)
+    local v5 = u30
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    v5.Parent = ClientFX
+    u31 = emitter(
+        "rbxasset://textures/particles/smoke_main.dds",
+        ColorSequence.new(Color3.fromRGB(70, 66, 62), Color3.fromRGB(140, 134, 126)),
+        0.45,
+        {8, 13},
+        Vector3.new(2.5, -4, 1),
+        0
+    )
+    u32 = emitter(
+        "rbxasset://textures/particles/sparkles_main.dds",
+        ColorSequence.new(Color3.fromRGB(255, 180, 80), Color3.fromRGB(255, 90, 30)),
+        0.3,
+        {3, 6},
+        Vector3.new(1.5, 5, 0.5),
+        1
+    )
+    local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+
+    ;(Remotes:WaitForChild("ExplosionFX")).OnClientEvent:Connect(function(a1, a2, a3)
+        -- Line: 89
+        -- upvalues: u28 (upval)
+        if typeof(a2) == "number" then
+            if a2 >= 14 or typeof(a3) == "string" then
+                u28 = math.min(u28 + 0.025, 0.5)
+            end
+        end
+    end)
+
+    ;(Remotes:WaitForChild("BuildingCollapse")).OnClientEvent:Connect(function() -- Line: 93; upvalues: u28 (upval)
+        u28 = math.min(u28 + 0.2, 0.6)
+    end)
+
+    local u96 = 0
+    RunService.Heartbeat:Connect(function(a1) -- Line: 95; upvalues: u96 (ref), apply (upval)
+        u96 = u96 + a1
+
+        if u96 < 0.5 then
+            return
+        end
+
+        local success, err = pcall(apply, u96)
+
+        if not success then
+            warn("[WarAtmosphere] " .. tostring(err))
+        end
+
+        u96 = 0
+    end)
+end
+
+return v1

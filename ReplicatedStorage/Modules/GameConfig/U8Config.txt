@@ -1,0 +1,99 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.U8Config
+-- Decompile time: 0.94 ms
+
+return {
+    Prefix = "OP-",
+    MaxMods = 3,
+    Types = {
+        {
+            Key = "Liberation",
+            Op = "RailYard",
+            Name = "SECTOR LIBERATION",
+            Districts = true,
+            Looks = {"City", "Suburb", "Port", "Village"},
+        },
+        {
+            Key = "Breakwater",
+            Op = "Approach",
+            Name = "COASTAL DEFENSE",
+            Defense = true,
+            Looks = {"City", "Suburb", "Port", "Village"},
+        },
+        {
+            Key = "Crossroads",
+            Op = "Crossroads",
+            Name = "INLAND DEFENSE",
+            Defense = true,
+            NoCarrier = true,
+            Looks = {"City", "Suburb", "Village", "Desert"},
+        },
+        {
+            Key = "Inland",
+            Op = "Inland",
+            Name = "INLAND LIBERATION",
+            Districts = true,
+            NoCarrier = true,
+            Looks = {"City", "Desert"},
+        },
+        {
+            Key = "Convoy",
+            Op = "Convoy",
+            Name = "CONVOY ESCORT",
+            Looks = {"City", "Suburb", "Port", "Village"},
+        },
+        {
+            Key = "FullCity",
+            Op = "Metro",
+            Name = "FULL CITY LIBERATION",
+            Districts = true,
+            Looks = {"Coastal"},
+        },
+        {
+            Key = "Holdout",
+            Op = "Holdout",
+            Name = "HOLD THE LINE",
+            Defense = true,
+            Looks = {"Coastal"},
+        },
+        {
+            Key = "Encircled",
+            Op = "Encircled",
+            Name = "ENCIRCLED",
+            Defense = true,
+            Looks = {"City", "Suburb", "Port", "Village"},
+        },
+    },
+    Looks = {"City", "Coastal", "Desert", "Port", "Suburb", "Village"},
+    Weather = {"Default", "Clear", "Rain", "Storm", "Fog", "Snow", "Sandstorm", "Night"},
+    WeatherNames = {
+        Default = "OVERCAST",
+        Clear = "CLEAR SKIES",
+        Rain = "RAIN",
+        Storm = "THUNDERSTORM",
+        Fog = "DENSE FOG",
+        Snow = "SNOWFALL",
+        Sandstorm = "SANDSTORM",
+        Night = "NIGHT OPS",
+    },
+    Mods = {"Spitter", "Screamer", "Frost", "Burrower", "Drowned", "Behemoth", "DoubleHorde", "NoAirWing"},
+    Rules = {
+        Weather = {
+            {Weather = "Sandstorm", Why = "Sandstorms only blow over desert maps", Only = {"Desert"}},
+            {Weather = "Snow", Why = "No snow on desert maps", Not = {"Desert"}},
+        },
+        Mods = {Burrower = {Defense = true}, Drowned = {Carrier = true}, Behemoth = {Districts = true}},
+    },
+    Weekly = {
+        Name = "WEEKLY OP: FROZEN HARBOR",
+        Spec = {
+            Type = "Liberation",
+            Look = "Port",
+            Weather = "Snow",
+            Tier = 2,
+            Stars = 4,
+            Mutation = 2,
+            Seed = 4242,
+            Mods = {"Frost", "Screamer"},
+        },
+    },
+}

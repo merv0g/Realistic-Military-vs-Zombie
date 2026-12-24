@@ -1,0 +1,37 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.Alertness
+-- Decompile time: 0.57 ms
+
+local v1 = {
+    Enabled = true,
+    SpeedEnabled = true,
+    AggroMax = 1.6,
+    SpeedMax = 1.25,
+    EarlyWins = 2,
+    EarlyStrength = 0.5,
+    ReinforceFromStage = 2,
+    ReinforceEvery = 20,
+    ReinforceRange = 600,
+    ReinforceDuration = 30,
+    Tick = 0.5,
+    EyesEnabled = true,
+    Thresholds = {15, 30, 50, 70},
+    StageNames = {
+        [0] = "CALM",
+        "RESTLESS",
+        "AGITATED",
+        "ENRAGED",
+        "FRENZIED",
+    },
+    ReinforceGroup = {[2] = 6, [3] = 10, [4] = 14},
+}
+local v2 = {[0] = Color3.fromRGB(200, 230, 120)}
+local v3 = Color3.fromRGB(235, 205, 90)
+local v4 = Color3.fromRGB(250, 150, 55)
+local v5 = Color3.fromRGB(255, 75, 35)
+v2[1] = v3
+v2[2] = v4
+v2[3] = v5
+v2[4] = Color3.fromRGB(255, 15, 10)
+v1.EyeColors = v2
+
+return v1

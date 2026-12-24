@@ -1,0 +1,554 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CinematicController
+-- Decompile time: 11.34 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig"))
+
+local CinematicUI = require(script:WaitForChild("CinematicUI"))
+local TutorialGate = require(ReplicatedStorage.Modules:WaitForChild("TutorialGate"))
+local u46 = require(script:WaitForChild("ScreenGate"))
+local u47 = {}
+local CanStart = u46.CanStart
+local WaitClear = u46.WaitClear
+u47.CanStart = CanStart
+u47.WaitClear = WaitClear
+u47.Gate = nil
+local u51 = nil
+local u52 = nil
+local u53 = nil
+local u54 = nil
+local u55 = nil
+local u56 = {}
+local u57 = 70
+
+local function ease(a1) -- Line: 40; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function hideHud(a1) -- Line: 45; upvalues: Players (val), u56 (val); types: a1: boolean
+    if not a1 then
+        for i, j in u56 do
+            if j.Parent then
+                j.Enabled = true
+            end
+        end
+
+        table.clear(u56)
+
+        return
+    end
+
+    for k, n in Players.LocalPlayer:WaitForChild("PlayerGui"):GetChildren() do
+        if n:IsA("ScreenGui")
+            and n.Enabled
+            and n.Name ~= "CinematicGui"
+            and n.Name ~= "RadioComms" then
+            n.Enabled = false
+            table.insert(u56, n)
+        end
+    end
+end
+
+local function stopped(a1, a2) -- Line: 61; types: a2: boolean
+    if a1.stopFired then
+        return
+    end
+
+    a1.stopFired = true
+
+    if a1.onStop then
+        task.spawn(a1.onStop, a2)
+    end
+end
+
+local function cleanup()
+    -- Line: 68
+    -- upvalues: u54 (ref), RunService (val), u57 (ref), u56 (val), Players (val), CinematicUI (val), u52 (ref)
+    -- upvalues: u53 (ref)
+    local v1 = u54
+    u54 = nil
+
+    RunService:UnbindFromRenderStep("IntroCinematic")
+
+    workspace.CurrentCamera.FieldOfView = u57
+
+    for i, j in u56 do
+        if j.Parent then
+            j.Enabled = true
+        end
+    end
+
+    table.clear(u56)
+    Players.LocalPlayer:SetAttribute("InCinematic", false)
+    CinematicUI.Show(false)
+
+    local v2 = u52
+    local v3 = false
+
+    if u53 ~= nil then
+        v3 = u53.IsActive()
+    end
+
+    v2.InputBlocked = v3
+
+    if v1 then
+        if not v1.stopFired then
+            v1.stopFired = true
+
+            if v1.onStop then
+                task.spawn(v1.onStop, true)
+            end
+        end
+
+        if v1.onDone then
+            task.spawn(v1.onDone)
+        end
+    end
+end
+
+local function beginOut(a1, a2) -- Line: 83; upvalues: CinematicUI (val); types: a2: boolean
+    if a1.phase ~= "play" then
+        return
+    end
+
+    a1.phase = "out"
+    a1.tOut = 0
+
+    if a2 then
+        a1.blendOut = math.min(a1.blendOut, 0.7)
+    end
+
+    CinematicUI.Show(false)
+
+    if a1.stopFired then
+        return
+    end
+
+    a1.stopFired = true
+
+    if a1.onStop then
+        task.spawn(a1.onStop, a2)
+    end
+end
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+
+local function step(a1)
+    -- Line: 92
+    -- upvalues: u54 (ref), RunService (val), u51 (ref), TutorialGate (val), Players (val), cleanup (val)
+    -- upvalues: GamePause (val), u57 (ref), CinematicUI (val)
+    -- types: a1: number
+    local v1 = u54
+
+    if not v1 then
+        return RunService:UnbindFromRenderStep("IntroCinematic")
+    end
+
+    if u51.GetState() ~= "RTS" then
+        return cleanup()
+    end
+
+    if not v1.always and not TutorialGate.Active(Players.LocalPlayer) then
+        return cleanup()
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+
+    if v1.focus then
+        u51.SetFocus(v1.focus, v1.height)
+    end
+
+    if GamePause.IsPaused() and v1.last then
+        local last = v1.last
+        local lastFov = v1.lastFov
+        CurrentCamera.CFrame = last
+        CurrentCamera.FieldOfView = lastFov
+
+        return
+    end
+
+    v1.t = v1.t + a1
+
+    if v1.phase == "play" then
+        local t_3, v2
+
+        for i, j in v1.cues do
+            if not j.fired then
+                t_3 = v1.t
+
+                if j.t <= t_3 then
+                    j.fired = true
+                    task.spawn(j.fn)
+                end
+            end
+        end
+
+        local success, err, v3 = pcall(v1.update, v1.t, a1)
+
+        if not success then
+            warn("[Cinematic] " .. (tostring(v1.name)) .. ": " .. tostring(err))
+        end
+
+        if success and typeof(err) == "CFrame" and v1.t < v1.maxTime then
+            local v4
+
+            if not (0 < v1.blendIn) then
+                v2 = 1
+            else
+                v4 = math.clamp(v1.t / v1.blendIn, 0, 1)
+                v2 = v4 * v4 * (3 - v4 * 2)
+            end
+
+            v4 = if typeof(v3) ~= "number" then u57 else v3
+            CurrentCamera.CFrame = v1.from:Lerp(err, v2)
+            CurrentCamera.FieldOfView = u57 + (v4 - u57) * v2
+            local CFrame_2 = CurrentCamera.CFrame
+            local FieldOfView = CurrentCamera.FieldOfView
+            v1.last = CFrame_2
+            v1.lastFov = FieldOfView
+
+            return
+        end
+
+        v2 = not success
+
+        if v1.phase == "play" then
+            v1.phase = "out"
+            v1.tOut = 0
+
+            if v2 then
+                v1.blendOut = math.min(v1.blendOut, 0.7)
+            end
+
+            CinematicUI.Show(false)
+
+            if not v1.stopFired then
+                v1.stopFired = true
+
+                if v1.onStop then
+                    task.spawn(v1.onStop, v2)
+                end
+            end
+        end
+    end
+
+    v1.tOut = v1.tOut + a1
+    local v5 = math.clamp(v1.tOut / (math.max(v1.blendOut, 0.05)), 0, 1)
+    local v6 = v5 * v5 * (3 - v5 * 2)
+    CurrentCamera.CFrame = v1.last:Lerp(CurrentCamera.CFrame, v6)
+    CurrentCamera.FieldOfView = v1.lastFov + (u57 - v1.lastFov) * v6
+
+    if v6 >= 1 then
+        cleanup()
+    end
+end
+
+local function dropWaiting(a1) -- Line: 138; upvalues: u55 (ref); types: a1: boolean
+    local v1 = u55
+    u55 = nil
+
+    if v1 and v1.onStop then
+        task.spawn(v1.onStop, a1)
+    end
+
+    if v1 and v1.onDone then
+        task.spawn(v1.onDone)
+    end
+end
+
+function u47.IsPlaying() -- Line: 145; upvalues: u54 (ref), u55 (ref), u46 (val)
+    local v1 = true
+
+    if u54 == nil then
+        v1 = true
+
+        if u55 == nil then
+            v1 = u46.Held()
+        end
+    end
+
+    return v1
+end
+
+function u47.Stop(a1)
+    -- Line: 149
+    -- upvalues: u55 (ref), u46 (val), u54 (ref), CinematicUI (val)
+    -- types: a1: boolean?
+    local v1 = a1 == true
+    local v2 = u55
+    u55 = nil
+
+    if v2 and v2.onStop then
+        task.spawn(v2.onStop, v1)
+    end
+
+    if v2 and v2.onDone then
+        task.spawn(v2.onDone)
+    end
+
+    u46.Drop()
+
+    if u54 then
+        v1 = u54
+        v2 = a1 == true
+
+        if v1.phase ~= "play" then
+            return
+        end
+
+        v1.phase = "out"
+        v1.tOut = 0
+
+        if v2 then
+            v1.blendOut = math.min(v1.blendOut, 0.7)
+        end
+
+        CinematicUI.Show(false)
+
+        if v1.stopFired then
+            return
+        end
+
+        v1.stopFired = true
+
+        if v1.onStop then
+            task.spawn(v1.onStop, v2)
+        end
+    end
+end
+
+function u47.Play(a1)
+    -- Line: 154
+    -- upvalues: TutorialGate (val), Players (val), u46 (val), u47 (val), u55 (ref), u54 (ref), cleanup (val), u51 (ref)
+    -- upvalues: u52 (ref), hideHud (val), CinematicUI (val), RunService (val), step (val)
+    if not a1.always and not TutorialGate.Active(Players.LocalPlayer) then
+        if a1.onStop then
+            task.spawn(a1.onStop, true)
+        end
+
+        if a1.onDone then
+            task.spawn(a1.onDone)
+        end
+
+        return false
+    end
+
+    if u46.Covered() then
+        return u46.Hold(a1, u47.Play)
+    end
+
+    if u55 and u55 ~= a1 then
+        local v1 = u55
+        u55 = nil
+
+        if v1 and v1.onStop then
+            task.spawn(v1.onStop, true)
+        end
+
+        if v1 and v1.onDone then
+            task.spawn(v1.onDone)
+        end
+    end
+
+    local Gate = u47.Gate
+
+    if Gate and not a1.gateDone and Gate() then
+        a1.gateDone = true
+        u55 = a1
+
+        task.spawn(function() -- Line: 168; upvalues: u55 (upval), a1 (val), Gate (val), u47 (upval)
+            local v1 = os.clock()
+
+            while u55 == a1 do
+                if not Gate() or not (os.clock() - v1 < 15) then
+                    break
+                end
+
+                task.wait(0.15)
+            end
+
+            if u55 == a1 then
+                u55 = nil
+                u47.Play(a1)
+            end
+        end)
+
+        return true
+    end
+
+    if u54 then
+        cleanup()
+    end
+
+    if u51.GetState() ~= "RTS" then
+        if a1.onStop then
+            task.spawn(a1.onStop, true)
+        end
+
+        if a1.onDone then
+            task.spawn(a1.onDone)
+        end
+
+        return false
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+    local v2 = {}
+
+    for i, j in a1.cues or {} do
+        table.insert(
+            v2,
+            {fired = false, t = j[1], fn = j[2]}
+        )
+    end
+
+    u54 = {
+        t = 0,
+        tOut = 0,
+        phase = "play",
+        stopFired = false,
+        name = a1.name,
+        update = a1.update,
+        cues = v2,
+        from = CurrentCamera.CFrame,
+        last = CurrentCamera.CFrame,
+        lastFov = CurrentCamera.FieldOfView,
+        blendIn = a1.blendIn or 0.8,
+        blendOut = a1.blendOut or 1.4,
+        maxTime = a1.maxTime or 45,
+        focus = a1.focus,
+        height = a1.height,
+        onStop = a1.onStop,
+        onDone = a1.onDone,
+        always = a1.always,
+        skippable = a1.skippable == true,
+        onSkip = a1.onSkip,
+    }
+    u52.InputBlocked = true
+
+    hideHud(true)
+    Players.LocalPlayer:SetAttribute("InCinematic", true)
+    CinematicUI.Show(true, a1.skippable == true)
+
+    RunService:BindToRenderStep(
+        "IntroCinematic",
+        Enum.RenderPriority.Camera.Value + 2,
+        function(a1) -- Line: 198; upvalues: step (upval), cleanup (upval)
+            local success, err = pcall(step, a1)
+
+            if not success then
+                warn("[Cinematic] step failed, handing control back: " .. tostring(err))
+                cleanup()
+            end
+        end
+    )
+
+    return true
+end
+
+function u47.OrbitShot(a1) -- Line: 211
+    local center = a1.center
+    local u3 = a1.radius or 120
+    local u5 = a1.height or 70
+    local u7 = a1.duration or 6
+    local u9 = a1.turns or 0.15
+    local Position = workspace.CurrentCamera.CFrame.Position
+    local u22 = math.atan2(Position.Z - center.Z, Position.X - center.X)
+    local u24 = center + Vector3.new(0, 4, 0)
+
+    return {
+        blendIn = 1.1,
+        blendOut = 1.3,
+        name = a1.name or "Orbit",
+        maxTime = u7 + 1,
+        focus = a1.focus or center,
+        update = function(a1_2)
+            -- Line: 218
+            -- upvalues: u7 (val), u22 (val), u9 (val), center (val), u3 (val), u5 (val), u24 (val), a1 (val)
+            -- types: a1_2: number
+            if u7 <= a1_2 then
+                return nil
+            end
+
+            local v1 = a1_2 / u7
+            local v2 = u22 + u9 * 2 * 3.141592653589793 * v1
+
+            return (CFrame.lookAt(center + Vector3.new((math.cos(v2)) * u3, u5 - 12 * v1, (math.sin(v2)) * u3), u24)),
+                a1.fov or 55
+        end,
+    }
+end
+
+function u47.Subtitle(a1) -- Line: 231; types: a1: number
+end
+
+function u47.Init(a1, a2)
+    -- Line: 233
+    -- upvalues: u51 (ref), u52 (ref), u53 (ref), u57 (ref), CinematicUI (val), u54 (ref), TutorialGate (val)
+    -- upvalues: Players (val), u47 (val), u55 (ref), u46 (val), cleanup (val)
+    u51 = a1
+    u52 = a2
+    u53 = require(script.Parent:WaitForChild("AirStrikePreviewUI"))
+
+    require(script:WaitForChild("CinematicGate")).Init()
+
+    u57 = workspace.CurrentCamera.FieldOfView
+    CinematicUI.Init(function()
+        -- Line: 238
+        -- upvalues: u54 (upval), TutorialGate (upval), Players (upval), u47 (upval)
+        local v1 = u54
+
+        if not TutorialGate.Active(Players.LocalPlayer) then
+            if v1 and v1.phase == "play" and v1.onSkip then
+                task.spawn(v1.onSkip)
+            end
+
+            u47.Stop(true)
+
+            return
+        end
+
+        if v1 and v1.skippable and v1.phase == "play" then
+            if v1 and v1.phase == "play" and v1.onSkip then
+                task.spawn(v1.onSkip)
+            end
+
+            u47.Stop(true)
+        end
+    end)
+
+    TutorialGate.Changed(
+        Players.LocalPlayer,
+        function(a1)
+            -- Line: 242
+            -- upvalues: u55 (upval), u46 (upval), u54 (upval), cleanup (upval)
+            -- types: a1: boolean
+            if a1 then
+                return
+            end
+
+            local v1 = u55
+            u55 = nil
+
+            if v1 and v1.onStop then
+                task.spawn(v1.onStop, true)
+            end
+
+            if v1 and v1.onDone then
+                task.spawn(v1.onDone)
+            end
+
+            u46.Drop()
+
+            if u54 then
+                cleanup()
+            end
+        end
+    )
+end
+
+return u47

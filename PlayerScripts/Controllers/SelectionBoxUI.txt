@@ -1,0 +1,40 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SelectionBoxUI
+-- Decompile time: 1.01 ms
+
+local Players = game:GetService("Players")
+local v1 = {}
+local u6 = nil
+
+function v1.Init() -- Line: 10; upvalues: u6 (ref), Players (val)
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "RTSSelectionGui"
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 5
+    u6 = Instance.new("Frame")
+    u6.Name = "Box"
+    u6.BackgroundColor3 = Color3.fromRGB(60, 255, 90)
+    u6.BackgroundTransparency = 0.8
+    u6.BorderSizePixel = 0
+    u6.Visible = false
+    u6.Parent = ScreenGui
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = Color3.fromRGB(120, 255, 140)
+    UIStroke.Thickness = 1.5
+    UIStroke.Parent = u6
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+end
+
+function v1.Show(a1, a2) -- Line: 34; upvalues: u6 (ref); types: a1: userdata, a2: userdata
+    local v1 = a1:Min(a2)
+    local v2 = a1:Max(a2)
+    u6.Position = UDim2.fromOffset(v1.X, v1.Y)
+    u6.Size = UDim2.fromOffset(v2.X - v1.X, v2.Y - v1.Y)
+    u6.Visible = true
+end
+
+function v1.Hide() -- Line: 41; upvalues: u6 (ref)
+    u6.Visible = false
+end
+
+return v1

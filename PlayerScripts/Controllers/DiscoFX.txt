@@ -1,0 +1,242 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.DiscoFX
+-- Decompile time: 6.23 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("ReplicatedStorage")
+game:GetService("RunService")
+
+local SoundService = game:GetService("SoundService")
+local AimRing = require(script.Parent:WaitForChild("AimRing"))
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local u51 = Color3.fromRGB(170, 110, 255)
+local u56 = Color3.fromRGB(225, 205, 255)
+local v1 = {}
+local u58 = {}
+local u59 = {}
+local u60 = nil
+
+local function neon(a1) -- Line: 23; upvalues: u51 (val), u60 (ref)
+    local Part = Instance.new("Part")
+
+    if a1 then
+        Part.Shape = a1
+    end
+
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Material = Enum.Material.Neon
+    Part.Color = u51
+    Part.Transparency = 1
+    Part.Parent = u60
+
+    return Part
+end
+
+local function start(a1) -- Line: 32; upvalues: AimRing (val), u58 (val), u51 (val), u60 (ref); types: a1: userdata
+    local v1 = a1:GetAttribute("DiscoLZ")
+    local v2 = a1:GetAttribute("DiscoR")
+    local v3 = a1:GetAttribute("DiscoFrom")
+    local Attribute = a1:GetAttribute("DiscoTo")
+
+    if typeof(v1) == "Vector3"
+        and type(v2) == "number"
+        and type(v3) == "number"
+        and type(Attribute) == "number" then
+        local v4 = {}
+
+        for i = 1, 56 do
+            table.insert(v4, (AimRing.Part()))
+        end
+
+        local v5 = {
+            nextPulse = 0,
+            heli = a1,
+            lz = v1,
+            r = v2,
+            from = v3,
+            to = Attribute,
+        }
+        local Cylinder = Enum.PartType.Cylinder
+        local v6 = Instance.new("Part")
+
+        if Cylinder then
+            v6.Shape = Cylinder
+        end
+
+        v6.Anchored = true
+        v6.CanCollide = false
+        v6.CanQuery = false
+        v6.CanTouch = false
+        v6.CastShadow = false
+        v6.Material = Enum.Material.Neon
+        v6.Color = u51
+        v6.Transparency = 1
+        v6.Parent = u60
+        v5.beam = v6
+        v5.ring = v4
+        u58[a1] = v5
+    end
+end
+
+local function stop(a1) -- Line: 40; upvalues: u58 (val); types: a1: table
+    a1.beam:Destroy()
+
+    for i, j in a1.ring do
+        j:Destroy()
+    end
+
+    if a1.hum then
+        a1.hum:Destroy()
+    end
+
+    u58[a1.heli] = nil
+end
+
+local function pulse(a1, a2)
+    -- Line: 47
+    -- upvalues: u51 (val), u60 (ref), u56 (val), u59 (val), SoundController (val)
+    -- types: a1: table, a2: number
+    local Cylinder = Enum.PartType.Cylinder
+    local v1 = Instance.new("Part")
+
+    if Cylinder then
+        v1.Shape = Cylinder
+    end
+
+    v1.Anchored = true
+    v1.CanCollide = false
+    v1.CanQuery = false
+    v1.CanTouch = false
+    v1.CastShadow = false
+    v1.Material = Enum.Material.Neon
+    v1.Color = u51
+    v1.Transparency = 1
+    v1.Parent = u60
+    v1.Color = u56
+
+    table.insert(
+        u59,
+        {part = v1, t0 = a2, r = a1.r}
+    )
+
+    v1.CFrame = (CFrame.new(a1.lz + Vector3.new(0, 0.4000000059604645, 0)))
+        * CFrame.Angles(0, 0, 1.5707963267948966)
+    SoundController.PlayAtPosition("SonarPing", a1.lz + Vector3.new(0, 4, 0), 1.3, 0.04, true)
+end
+
+local function step()
+    -- Line: 55
+    -- upvalues: GamePause (val), u58 (val), start (val), stop (val), AimRing (val), u51 (val), pulse (val)
+    -- upvalues: SoundService (val), u59 (val)
+    local DiscoBeam, Magnitude, Sounds, WorldPosition, v1, v2, v3, v4, v5
+    local v6 = GamePause.ServerNow()
+    local AirSupport = workspace:FindFirstChild("AirSupport")
+
+    for i, j in if not AirSupport then {} else AirSupport:GetChildren() do
+        if j:IsA("Model")
+            and j:GetAttribute("Disco") == true
+            and not u58[j]
+            and j:GetAttribute("DiscoTo") ~= nil
+            and v6 <= j:GetAttribute("DiscoTo") + 1 then
+            start(j)
+        end
+    end
+
+    local v7 = nil
+    local v8 = nil
+
+    for k, n in u58, v7, v8 do
+        if not k.Parent then
+            stop(n)
+        elseif not (n.to + 1 < v6) then
+            v1 = false
+
+            if n.from <= v6 then
+                v1 = v6 <= n.to
+            end
+
+            v5 = n.lz + Vector3.new(0, 0.5, 0)
+            AimRing.Draw(n.ring, v5, n.r, 1.1, u51, v1)
+
+            DiscoBeam = k:FindFirstChild("DiscoBeam", true)
+
+            if not v1 or not DiscoBeam then
+                n.beam.Transparency = 1
+            else
+                WorldPosition = DiscoBeam.WorldPosition
+                Magnitude = (WorldPosition - v5).Magnitude
+                n.beam.Size = Vector3.new(Magnitude, 5, 5)
+                n.beam.CFrame = (CFrame.lookAt((WorldPosition + v5) / 2, v5))
+                    * CFrame.Angles(0, 1.5707963267948966, 0)
+                n.beam.Transparency = math.sin(v6 * 9) * 0.12 + 0.72
+            end
+
+            if v1 and n.nextPulse <= v6 then
+                n.nextPulse = v6 + 0.9
+                pulse(n, v6)
+            end
+
+            if not v1 then
+                if not v1 and n.hum then
+                    n.hum:Destroy()
+
+                    n.hum = nil
+                end
+            elseif not n.hum then
+                Sounds = SoundService:FindFirstChild("Sounds")
+                    and SoundService.Sounds:FindFirstChild("RadarSweep")
+
+                if Sounds then
+                    local Attachment = Instance.new("Attachment")
+                    Attachment.WorldPosition = v5 + Vector3.new(0, 6, 0)
+                    Attachment.Parent = workspace.Terrain
+                    v2 = Sounds:Clone()
+                    v2.Looped = true
+                    v2.PlaybackSpeed = 0.45
+                    v2.Volume = 1.6
+                    v2.RollOffMinDistance = 40
+                    v2.RollOffMaxDistance = 600
+                    v2.Parent = Attachment
+
+                    v2:Play()
+
+                    v2.Destroying:Once(function() -- Line: 90; upvalues: Attachment (val)
+                        Attachment:Destroy()
+                    end)
+
+                    n.hum = v2
+                end
+            elseif not v1 and n.hum then
+                n.hum:Destroy()
+
+                n.hum = nil
+            end
+        else
+            stop(n)
+        end
+    end
+
+    for m = #u59, 1, -1 do
+        v3 = u59[m]
+        v4 = (v6 - v3.t0) / 1.5
+
+        if not (v4 >= 1) then
+            v5 = (v3.r * 2 - 6) * math.sqrt(v4) + 6
+            v3.part.Size = Vector3.new(0.3, v5, v5)
+            v3.part.Transparency = 0.55 + 0.45 * v4
+        else
+            v3.part:Destroy()
+            table.remove(u59, m)
+        end
+    end
+end
+
+function v1.Init() -- Line: 112; upvalues: u60 (ref), GamePause (val), step (val)
+    u60 = workspace:FindFirstChild("ClientFX") or workspace
+    GamePause.RenderStepped:Connect(step)
+end
+
+return v1

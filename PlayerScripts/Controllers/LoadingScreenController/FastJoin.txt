@@ -1,0 +1,325 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.LoadingScreenController.FastJoin
+-- Decompile time: 6.89 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+local v1 = {}
+
+local function make(a1, a2, a3) -- Line: 15; types: a1: string, a2: table, a3: userdata?
+    local v1 = Instance.new(a1)
+
+    for i, j in a2 do
+        v1[i] = j
+    end
+
+    v1.Parent = a3
+
+    return v1
+end
+
+function v1.Build(a1, a2)
+    -- Line: 22
+    -- upvalues: ReplicatedStorage (val), Players (val), HttpService (val)
+    -- types: a1: userdata, a2: function
+    if not require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("CoopConfig")).Enabled then
+        return
+    end
+
+    local LocalPlayer = Players.LocalPlayer
+    local v1 = a1:FindFirstAncestorOfClass("ScreenGui")
+
+    if not v1 then
+        return
+    end
+
+    local v2 = {
+        Name = "FastJoin",
+        BackgroundTransparency = 0.35,
+        BorderSizePixel = 0,
+        ZIndex = 50,
+        Visible = false,
+        Active = true,
+        Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = Color3.new(0, 0, 0),
+    }
+    local u37 = Instance.new("Frame")
+
+    for i, j in v2 do
+        u37[i] = j
+    end
+
+    u37.Parent = v1
+    v2 = {
+        Name = "Box",
+        BorderSizePixel = 0,
+        ZIndex = 51,
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(520, 230),
+        BackgroundColor3 = Color3.fromRGB(14, 18, 24),
+    }
+    local u71 = Instance.new("Frame")
+
+    for k, n in v2 do
+        u71[k] = n
+    end
+
+    u71.Parent = u37
+    v2 = {CornerRadius = UDim.new(0, 10)}
+    local UICorner = Instance.new("UICorner")
+
+    for m, i5 in v2 do
+        UICorner[m] = i5
+    end
+
+    UICorner.Parent = u71
+    v2 = {Thickness = 2, Transparency = 0.1, Color = Color3.fromRGB(120, 170, 96)}
+    local UIStroke = Instance.new("UIStroke")
+
+    for i6, i7 in v2 do
+        UIStroke[i6] = i7
+    end
+
+    UIStroke.Parent = u71
+    local v3 = {
+        Name = "Title",
+        BackgroundTransparency = 1,
+        TextScaled = true,
+        Text = "",
+        ZIndex = 52,
+        Position = UDim2.fromOffset(24, 22),
+        Size = UDim2.new(1, -48, 0, 38),
+        Font = Enum.Font.GothamBlack,
+        TextColor3 = Color3.fromRGB(255, 208, 72),
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }
+    local u146 = Instance.new("TextLabel")
+
+    for i8, i9 in v3 do
+        u146[i8] = i9
+    end
+
+    u146.Parent = u71
+    v3 = {
+        BackgroundTransparency = 1,
+        TextSize = 15,
+        TextWrapped = true,
+        ZIndex = 52,
+        Text = "Join their operation right away and learn the basics while you play - or play the tutorial first. You can replay the tutorial any time in SETTINGS.",
+        Position = UDim2.fromOffset(24, 66),
+        Size = UDim2.new(1, -48, 0, 44),
+        Font = Enum.Font.Gotham,
+        TextColor3 = Color3.fromRGB(205, 214, 222),
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = Enum.TextYAlignment.Top,
+    }
+    local TextLabel = Instance.new("TextLabel")
+
+    for i10, i11 in v3 do
+        TextLabel[i10] = i11
+    end
+
+    TextLabel.Parent = u71
+
+    local function button(a1, a2, a3, a4, a5)
+        -- Line: 35
+        -- upvalues: u71 (val)
+        -- types: a1: string, a2: string, a3: string, a4: number, a5: userdata
+        local v1 = {
+            BorderSizePixel = 0,
+            AutoButtonColor = true,
+            Text = "",
+            ZIndex = 52,
+            Name = a1,
+            Position = UDim2.new(a4, if a4 ~= 0 then 6 else 24, 1, -96),
+            Size = UDim2.new(0.5, -30, 0, 72),
+            BackgroundColor3 = a5,
+        }
+        local v2 = Instance.new("TextButton")
+
+        for i, j in v1 do
+            v2[i] = j
+        end
+
+        v2.Parent = u71
+        v1 = {CornerRadius = UDim.new(0, 8)}
+        local UICorner = Instance.new("UICorner")
+
+        for k, n in v1 do
+            UICorner[k] = n
+        end
+
+        UICorner.Parent = v2
+        v1 = {
+            BackgroundTransparency = 1,
+            TextScaled = true,
+            ZIndex = 53,
+            Position = UDim2.fromOffset(8, 10),
+            Size = UDim2.new(1, -16, 0, 30),
+            Font = Enum.Font.GothamBlack,
+            TextColor3 = Color3.new(1, 1, 1),
+            Text = a2,
+        }
+        local TextLabel = Instance.new("TextLabel")
+
+        for m, i5 in v1 do
+            TextLabel[m] = i5
+        end
+
+        TextLabel.Parent = v2
+        v1 = {
+            BackgroundTransparency = 1,
+            TextSize = 13,
+            ZIndex = 53,
+            Position = UDim2.fromOffset(8, 42),
+            Size = UDim2.new(1, -16, 0, 18),
+            Font = Enum.Font.GothamMedium,
+            TextColor3 = Color3.fromRGB(225, 232, 220),
+            Text = a3,
+        }
+        local TextLabel_2 = Instance.new("TextLabel")
+
+        for i6, i7 in v1 do
+            TextLabel_2[i6] = i7
+        end
+
+        TextLabel_2.Parent = v2
+
+        return v2
+    end
+
+    local v4 = button("JoinNow", "JOIN NOW", "tutorial later", 0, Color3.fromRGB(70, 110, 58))
+    local v5 = button("Tutorial", "PLAY TUTORIAL FIRST", "about 8 min", 0.5, Color3.fromRGB(52, 60, 72))
+    local u216 = false
+    local u217 = false
+
+    local function req(a1) -- Line: 46; upvalues: ReplicatedStorage (upval); types: a1: string
+        local CoopRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("CoopRequest", 10)
+
+        if CoopRequest then
+            CoopRequest:FireServer("FastJoin", a1)
+        end
+    end
+
+    local function friend() -- Line: 50; upvalues: LocalPlayer (val), HttpService (upval)
+        local Attribute = LocalPlayer:GetAttribute("FastJoin")
+
+        if type(Attribute) ~= "string" then
+            return nil
+        end
+
+        local v1 = HttpService
+        local success, err = pcall(HttpService.JSONDecode, v1, Attribute)
+
+        if success and type(err) == "table" then
+            return (tostring(err.N))
+        end
+
+        return nil
+    end
+
+    local function refresh()
+        -- Line: 56
+        -- upvalues: LocalPlayer (val), HttpService (upval), u37 (val), a1 (val), u216 (ref), u146 (val), u217 (ref)
+        -- upvalues: req (val)
+        local v1
+        local Attribute = LocalPlayer:GetAttribute("FastJoin")
+
+        if type(Attribute) == "string" then
+            local v2 = HttpService
+            local success, err = pcall(HttpService.JSONDecode, v2, Attribute)
+            v1 = if not success or type(err) ~= "table" then nil else tostring(err.N)
+        else
+            v1 = nil
+        end
+
+        local Visible = false
+
+        if v1 ~= nil then
+            Visible = a1.Visible and not u216
+        end
+
+        u37.Visible = Visible
+
+        if v1 then
+            u146.Text = (string.upper(v1)) .. " IS WAITING FOR YOU."
+        end
+
+        if u37.Visible and not u217 then
+            u217 = true
+            task.spawn(req, "Shown")
+        end
+    end
+
+    ;(LocalPlayer:GetAttributeChangedSignal("FastJoin")):Connect(refresh)
+    ;(a1:GetPropertyChangedSignal("Visible")):Connect(refresh)
+    refresh()
+
+    v4.Activated:Connect(function()
+        -- Line: 65
+        -- upvalues: u216 (ref), LocalPlayer (val), HttpService (upval), u37 (val), ReplicatedStorage (upval), a2 (val)
+        if not u216 then
+            local v1
+            local Attribute = LocalPlayer:GetAttribute("FastJoin")
+
+            if type(Attribute) == "string" then
+                local v2 = HttpService
+                local success, err = pcall(HttpService.JSONDecode, v2, Attribute)
+                v1 = if not success or type(err) ~= "table" then nil else tostring(err.N)
+            else
+                v1 = nil
+            end
+
+            if v1 then
+                u216 = true
+                u37.Visible = false
+                v1 = 0
+
+                while LocalPlayer:GetAttribute("HubState") == nil do
+                    if not (v1 < 20) then
+                        break
+                    end
+
+                    v1 = v1 + task.wait(0.1)
+                end
+
+                local CoopRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("CoopRequest", 10)
+
+                if CoopRequest then
+                    CoopRequest:FireServer("FastJoin", "Join")
+                end
+
+                v1 = 0
+
+                while LocalPlayer:GetAttribute("HubState") ~= "WarRoom" do
+                    if not (v1 < 15) then
+                        break
+                    end
+
+                    v1 = v1 + task.wait(0.1)
+                end
+
+                a2(true)
+            end
+        end
+    end)
+
+    v5.Activated:Connect(function() -- Line: 76; upvalues: u216 (ref), u37 (val), ReplicatedStorage (upval), a2 (val)
+        if u216 then
+            return
+        end
+
+        u216 = true
+        u37.Visible = false
+        local CoopRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("CoopRequest", 10)
+
+        if CoopRequest then
+            CoopRequest:FireServer("FastJoin", "Tutorial")
+        end
+
+        a2()
+    end)
+end
+
+return v1

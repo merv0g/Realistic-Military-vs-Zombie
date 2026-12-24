@@ -1,0 +1,187 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.SettingsGear
+-- Decompile time: 7.00 ms
+
+local SoundService = game:GetService("SoundService")
+local UserInputService = game:GetService("UserInputService")
+local SoundController = require(script.Parent.Parent:WaitForChild("SoundController"))
+local Settings = require(script.Parent.Parent:WaitForChild("Settings"))
+local u28 = {{"Music", "MUSIC VOLUME"}, {"SFX", "SOUND EFFECTS"}, {"Radio", "RADIO VOICES"}}
+local v1 = {}
+local u39 = {}
+
+local function groupBase(a1) -- Line: 20; upvalues: SoundService (val), u39 (val); types: a1: string
+    local v1 = SoundService:FindFirstChild(a1)
+
+    if v1 and u39[a1] == nil then
+        u39[a1] = if not (0 < v1.Volume) then 1 else v1.Volume
+    end
+
+    return u39[a1] or 1
+end
+
+local function slider(a1, a2, a3, a4, a5)
+    -- Line: 28
+    -- upvalues: SoundController (val), Settings (val), UserInputService (val)
+    -- types: a2: userdata, a3: string, a4: string, a5: number
+    local v1
+    local Colors = a1.Colors
+    local v2 = a1.MakeLabel(a2, a4, UDim2.new(1, -90, 0, 18), UDim2.fromOffset(14, a5), 13, true, Colors.Muted)
+    v2.TextXAlignment = Enum.TextXAlignment.Left
+    local u39 = a1.MakeLabel(a2, "100%", UDim2.fromOffset(60, 18), UDim2.new(1, -74, 0, a5), 13, true)
+    u39.TextXAlignment = Enum.TextXAlignment.Right
+    local TextButton = Instance.new("TextButton")
+    TextButton.Name = a3 .. "Slider"
+    TextButton.Text = ""
+    TextButton.AutoButtonColor = false
+    TextButton.Size = UDim2.new(1, -28, 0, 12)
+    TextButton.Position = UDim2.fromOffset(14, a5 + 26)
+    TextButton.BackgroundColor3 = Color3.fromRGB(4, 8, 14)
+    TextButton.BorderSizePixel = 0
+    TextButton.Parent = a2
+    local Frame = Instance.new("Frame")
+    Frame.BackgroundColor3 = Colors.Stroke
+    Frame.BorderSizePixel = 0
+    Frame.Size = UDim2.fromScale(1, 1)
+    Frame.Parent = TextButton
+
+    for i, j in {TextButton, Frame} do
+        v1 = Instance.new("UICorner")
+        v1.CornerRadius = UDim.new(0, 6)
+        v1.Parent = j
+    end
+
+    local u86 = 0
+
+    local function set(a1)
+        -- Line: 53
+        -- upvalues: u86 (ref), SoundController (upval), Frame (val), u39 (val), Settings (upval), a3 (val)
+        -- types: a1: number
+        local v1 = math.clamp(a1, 0, 1)
+
+        if 0.07 < os.clock() - u86 then
+            u86 = os.clock()
+            SoundController.PlayUI("Hover", 0.6)
+        end
+
+        Frame.Size = UDim2.fromScale(v1, 1)
+        u39.Text = ("%d%%"):format((math.floor(v1 * 100 + 0.5)))
+
+        Settings.Set(a3, math.floor(v1 * 20 + 0.5) / 20)
+    end
+
+    local v3 = Settings.Get(a3)
+    Frame.Size = UDim2.fromScale(v3, 1)
+    u39.Text = ("%d%%"):format((math.floor(v3 * 100 + 0.5)))
+
+    Settings.Changed:Connect(function() -- Line: 63; upvalues: Settings (upval), a3 (val), Frame (val), u39 (val)
+        local v1 = Settings.Get(a3)
+        Frame.Size = UDim2.fromScale(v1, 1)
+        u39.Text = ("%d%%"):format((math.floor(v1 * 100 + 0.5)))
+    end)
+
+    local u114 = false
+
+    local function fromMouse(a1) -- Line: 67; upvalues: set (val), TextButton (val); types: a1: number
+        set((a1 - TextButton.AbsolutePosition.X) / math.max(TextButton.AbsoluteSize.X, 1))
+    end
+
+    TextButton.InputBegan:Connect(function(a1) -- Line: 70; upvalues: u114 (ref), set (val), TextButton (val)
+        if a1.UserInputType == Enum.UserInputType.MouseButton1
+            or a1.UserInputType == Enum.UserInputType.Touch then
+            u114 = true
+            set((a1.Position.X - TextButton.AbsolutePosition.X) / math.max(TextButton.AbsoluteSize.X, 1))
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(a1) -- Line: 76; upvalues: u114 (ref), set (val), TextButton (val)
+        if u114 then
+            if a1.UserInputType == Enum.UserInputType.MouseMovement
+                or a1.UserInputType == Enum.UserInputType.Touch then
+                set((a1.Position.X - TextButton.AbsolutePosition.X) / math.max(TextButton.AbsoluteSize.X, 1))
+            end
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1) -- Line: 81; upvalues: u114 (ref)
+        if a1.UserInputType == Enum.UserInputType.MouseButton1
+            or a1.UserInputType == Enum.UserInputType.Touch then
+            u114 = false
+        end
+    end)
+end
+
+function v1.Init(a1, a2)
+    -- Line: 88
+    -- upvalues: u28 (val), SoundController (val), Settings (val), slider (val)
+    -- types: a2: userdata
+    local Colors = a1.Colors
+    local v1 = a1.MakeButton(a2, "⚙", UDim2.fromOffset(36, 36), UDim2.fromOffset(12, 8))
+    v1.Name = "SettingsGear"
+    v1.TextSize = 22
+    local u32 = a1.MakePanel(a2, "SettingsPanel", UDim2.fromOffset(300, #u28 * 52 + 96), UDim2.fromOffset(12, 50), Vector2.zero)
+    u32.Visible = false
+    u32.ZIndex = 5
+    local v2 = a1.MakeLabel(u32, "SETTINGS  //  SOUND", UDim2.new(1, -60, 0, 24), UDim2.fromOffset(14, 8), 16, true)
+    v2.TextXAlignment = Enum.TextXAlignment.Left
+
+    ;(a1.MakeButton(u32, "X", UDim2.fromOffset(26, 26), (UDim2.new(1, -38, 0, 7)))).Activated:Connect(function()
+        -- Line: 98
+        -- upvalues: u32 (val)
+        u32.Visible = false
+    end)
+
+    local u84 = a1.MakeButton(u32, "", UDim2.new(1, -28, 0, 32), UDim2.fromOffset(14, 42))
+    u84.Name = "MusicToggle"
+    u84.TextSize = 13
+
+    u84.Activated:Connect(function() -- Line: 109; upvalues: SoundController (upval)
+        SoundController.SetMusic(not SoundController.IsMusicOn())
+    end)
+
+    SoundController.OnMusicChanged(function(a1) -- Line: 105; upvalues: u84 (val), Colors (val); types: a1: boolean
+        u84.Text = if not a1 then "MUSIC:  OFF" else "MUSIC:  ON"
+        local Good = if not a1 then Colors.Muted else Colors.Good
+        u84.TextColor3 = Good
+    end)
+
+    local v3 = SoundController.IsMusicOn()
+    u84.Text = if not v3 then "MUSIC:  OFF" else "MUSIC:  ON"
+    local Good = if not v3 then Colors.Muted else Colors.Good
+    u84.TextColor3 = Good
+    local GoreFX = script.Parent.Parent:FindFirstChild("GoreFX")
+
+    if GoreFX then
+        local u119 = require(GoreFX)
+        u84.Size = UDim2.new(0.5, -17, 0, 32)
+        local u145 = a1.MakeButton(u32, "", UDim2.new(0.5, -17, 0, 32), UDim2.new(0.5, 3, 0, 42))
+        u145.Name = "GoreToggle"
+        u145.TextSize = 12
+
+        u145.Activated:Connect(function() -- Line: 125; upvalues: Settings (upval), u119 (val)
+            Settings.Set("Gore", not u119.IsOn())
+        end)
+
+        u119.Changed(function(a1) -- Line: 121; upvalues: u145 (val), Colors (val); types: a1: boolean
+            u145.Text = if not a1 then "BLOOD & GORE:  OFF" else "BLOOD & GORE:  ON"
+            local Good = if not a1 then Colors.Muted else Colors.Good
+            u145.TextColor3 = Good
+        end)
+
+        local v4 = u119.IsOn()
+        u145.Text = if not v4 then "BLOOD & GORE:  OFF" else "BLOOD & GORE:  ON"
+        local Good_2 = if not v4 then Colors.Muted else Colors.Good
+        u145.TextColor3 = Good_2
+    end
+
+    for i, j in u28 do
+        slider(a1, u32, j[1], j[2], 88 + (i - 1) * 52)
+    end
+
+    require(script.Parent:WaitForChild("MusicPlayer")).Init(a1, a2, u32)
+
+    v1.Activated:Connect(function() -- Line: 134; upvalues: u32 (val)
+        u32.Visible = not u32.Visible
+    end)
+end
+
+return v1

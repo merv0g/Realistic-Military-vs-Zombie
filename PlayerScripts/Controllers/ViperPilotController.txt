@@ -1,0 +1,353 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ViperPilotController
+-- Decompile time: 12.33 ms
+
+local Keybinds = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Keybinds"))
+local Players = game:GetService("Players")
+local ReplicatedStorage_2 = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Modules_2 = ReplicatedStorage_2:WaitForChild("Modules")
+local GameConfig = require(Modules_2:WaitForChild("GameConfig"))
+local LZRules = require(Modules_2:WaitForChild("LZRules"))
+local v1 = ReplicatedStorage_2:WaitForChild("Remotes")
+local u60 = v1:WaitForChild("ViperWeaponRequest")
+local UnpossessUnitRequest = v1:WaitForChild("UnpossessUnitRequest")
+local u73 = require(script.Parent:WaitForChild("ShotEcho"))
+local HeliContact = require(script.Parent:WaitForChild("HeliContact"))
+
+require(script.Parent:WaitForChild("HeliProximity")).Init()
+
+local Viper = GameConfig.Viper
+local u93 = {AH64E = GameConfig.Apache, AH6 = GameConfig.AH6, DAP = GameConfig.DAP}
+local LocalPlayer = Players.LocalPlayer
+local v2 = {}
+local u99 = nil
+local u100 = nil
+local u101 = Vector3.new(0, 0, 0)
+local u102 = Vector3.new(0, 0, 0)
+local u103 = 0
+local u104 = -0.12
+local u105 = false
+local u106 = false
+local u107 = 0
+local u108 = 0
+local u109 = nil
+local u110 = nil
+local u112 = RaycastParams.new()
+u112.FilterType = Enum.RaycastFilterType.Exclude
+
+local function aimPoint() -- Line: 43; upvalues: u112 (val), LZRules (val)
+    local CurrentCamera = workspace.CurrentCamera
+    local v1 = CurrentCamera:ViewportPointToRay(CurrentCamera.ViewportSize.X / 2, CurrentCamera.ViewportSize.Y / 2)
+    u112.FilterDescendantsInstances = LZRules.RuntimeExclude()
+    local v2 = workspace:Raycast(v1.Origin, v1.Direction * 1500, u112)
+
+    if v2 then
+        return v2.Position
+    end
+
+    return v1.Origin + v1.Direction * 1500
+end
+
+local function stop() -- Line: 51; upvalues: u100 (ref), u105 (ref), u106 (ref), u109 (ref), u99 (ref)
+    if not u100 then
+        return
+    end
+
+    u100 = nil
+    u105 = false
+    u106 = false
+    u109.Enabled = false
+
+    u99.EnterRTS()
+end
+
+local function start(a1)
+    -- Line: 61
+    -- upvalues: u100 (ref), u101 (ref), u102 (ref), u103 (ref), u104 (ref), u109 (ref), u99 (ref)
+    -- types: a1: userdata
+    local v1
+    local PrimaryPart = a1.PrimaryPart
+    u100 = a1
+    u101 = PrimaryPart.Position
+    u102 = Vector3.new(0, 0, 0)
+    _, v1 = PrimaryPart.CFrame:ToEulerAnglesYXZ()
+    u103 = v1
+    u104 = -0.12
+    u109.Enabled = true
+
+    u99.EnterJet(a1)
+    require(script.Parent:WaitForChild("SelectionController")).Clear()
+end
+
+local function watch(a1)
+    -- Line: 72
+    -- upvalues: LocalPlayer (val), u100 (ref), start (val), u105 (ref), u106 (ref), u109 (ref), u99 (ref)
+    -- types: a1: userdata
+    if a1:IsA("Model") and a1:GetAttribute("AttackHelo") == true then
+        (a1:GetAttributeChangedSignal("PossessedBy")):Connect(function()
+            -- Line: 76
+            -- upvalues: a1 (val), LocalPlayer (upval), u100 (upval), start (upval), u105 (upval), u106 (upval)
+            -- upvalues: u109 (upval), u99 (upval)
+            local Attribute = a1:GetAttribute("PossessedBy")
+
+            if Attribute == LocalPlayer.UserId and u100 ~= a1 and a1.PrimaryPart then
+                start(a1)
+                return
+            end
+
+            if u100 == a1 and Attribute ~= LocalPlayer.UserId then
+                if not u100 then
+                    return
+                end
+
+                u100 = nil
+                u105 = false
+                u106 = false
+                u109.Enabled = false
+
+                u99.EnterRTS()
+            end
+        end)
+
+        a1.AncestryChanged:Connect(function()
+            -- Line: 84
+            -- upvalues: u100 (upval), a1 (val), u105 (upval), u106 (upval), u109 (upval), u99 (upval)
+            if u100 == a1 and not a1:IsDescendantOf(workspace) then
+                if not u100 then
+                    return
+                end
+
+                u100 = nil
+                u105 = false
+                u106 = false
+                u109.Enabled = false
+
+                u99.EnterRTS()
+            end
+        end)
+    end
+end
+
+local function key(a1) -- Line: 91; upvalues: UserInputService (val)
+    if UserInputService:IsKeyDown(a1) then
+        return 1
+    end
+
+    return 0
+end
+
+local Carriers = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Carriers"))
+
+local function fly(a1)
+    -- Line: 96
+    -- upvalues: u100 (ref), UserInputService (val), u103 (ref), u104 (ref), Keybinds (val), u93 (val), Viper (val)
+    -- upvalues: u102 (ref), u101 (ref), u112 (val), LZRules (val), Carriers (val), HeliContact (val), u60 (val)
+    -- upvalues: u105 (ref), u107 (ref), aimPoint (val), u106 (ref), u108 (ref), u110 (ref)
+    -- types: a1: number
+    local v1 = u100
+    local PrimaryPart = v1 and v1.PrimaryPart
+
+    if v1 and PrimaryPart then
+        local v2, v3, v4
+        local MouseDelta = UserInputService:GetMouseDelta()
+        u103 = u103 - MouseDelta.X * 0.0028
+        u104 = math.clamp(u104 - MouseDelta.Y * 0.0028, -0.6, 0.15)
+        local v5 = if not v2 then
+            math.clamp((if not UserInputService:IsKeyDown((Keybinds.Key("Jump"))) then 0 else 1) + (if not UserInputService:IsKeyDown(Enum.KeyCode.E) then 0 else 1) - (if not UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then 0 else 1) - (if not UserInputService:IsKeyDown(Enum.KeyCode.Q) then 0 else 1), -1, 1)
+        else
+            0
+        v2 = Vector3.new(if not v2 then (if not UserInputService:IsKeyDown((Keybinds.Key("Right"))) then 0 else 1) - (if not UserInputService:IsKeyDown((Keybinds.Key("Left"))) then 0 else 1) else 0, 0, -(if not (UserInputService:GetFocusedTextBox() ~= nil) then (if not UserInputService:IsKeyDown((Keybinds.Key("Forward"))) then 0 else 1) - (if not UserInputService:IsKeyDown((Keybinds.Key("Back"))) then 0 else 1) else 0))
+        local v6 = u93[v1:GetAttribute("UnitType")] or Viper
+        local v7 = if not (0 < v2.Magnitude) then
+            Vector3.new(0, 0, 0)
+        else
+            ((CFrame.Angles(0, u103, 0)):VectorToWorldSpace(v2.Unit)) * v6.PilotSpeed
+        u102 = u102:Lerp(v7, 1 - (math.exp(a1 * -1.8)))
+        u101 = u101 + (u102 + Vector3.new(0, v5 * v6.PilotClimb, 0)) * a1
+        u112.FilterDescendantsInstances = LZRules.RuntimeExclude()
+        v5 = workspace:Raycast(u101 + Vector3.new(0, 4, 0), Vector3.new(0, -400, 0), u112)
+        local MinClearance = if not v5 then
+            Viper.MinClearance
+        else
+            v5.Position.Y + Viper.MinClearance
+        v5 = nil
+
+        for i, j in Carriers.All() do
+            v2 = j:FindFirstChild("ViperPad")
+
+            if v2 then
+                if not v5
+                    or (v2.Position - u101).Magnitude < (v5.Position - u101).Magnitude then
+                    v5 = v2
+                end
+            end
+        end
+
+        if v5
+            and Vector3.new(u101.X - v5.Position.X, 0, u101.Z - v5.Position.Z).Magnitude
+                < 12 then
+            MinClearance = v5.Position.Y + 3.3
+        end
+
+        u101 = Vector3.new(math.clamp(u101.X, -1700, 800), math.clamp(u101.Y, MinClearance, Viper.MaxAltitude), (math.clamp(u101.Z, -800, 800)))
+        v5 = u101 - PrimaryPart.Position
+
+        if 20 < v5.Magnitude then
+            u101 = PrimaryPart.Position + v5.Unit * 20
+        end
+
+        local FlightPosition = PrimaryPart:FindFirstChild("FlightPosition")
+        v7 = PrimaryPart:FindFirstChild("FlightOrientation")
+
+        if FlightPosition and v7 then
+            v3 = ((CFrame.Angles(0, u103, 0)):VectorToObjectSpace(u102)) / v6.PilotSpeed
+            FlightPosition.Position = u101
+            v7.CFrame = (CFrame.Angles(0, u103, 0))
+                * CFrame.Angles(u104 + v3.Z * 0.18, 0, -v3.X * 0.3)
+        end
+
+        v3, v4 = HeliContact.Step(v1, PrimaryPart, u101, u102, a1, u60)
+        u101 = v3
+        u102 = v4
+        v5 = os.clock()
+
+        if u105 and u107 <= v5 then
+            u107 = v5 + 0.1
+            u60:FireServer("Aim", (aimPoint()))
+        end
+
+        if u106 and u108 <= v5 then
+            u108 = v5 + v6.RocketInterval + 0.02
+            u60:FireServer("Rocket", (aimPoint()))
+        end
+
+        v3 = u110
+        local v8 = v6.DisplayName:upper():gsub(" ATTACK HELICOPTER", "")
+        local v9 = math.floor(PrimaryPart.Position.Y)
+        local v10 = math.floor(PrimaryPart.AssemblyLinearVelocity.Magnitude)
+        local GunName = v6.GunName
+        local MissileName = v6.MissileName
+        local v11 = v1:GetAttribute("Rockets") or 0
+        local v12 = v6.GunName:lower()
+        local v13 = (v6.MissileName:sub(1, 1)) .. (v6.MissileName:sub(2):lower())
+        v3.Text = ("%s   ALT %d   SPD %d   %s %d   %s %d\n[LMB] %s  [RMB] %s  [WASD] Fly  [Space/E] Up  [Ctrl/Q] Down  [V] Exit"):format(v8, v9, v10, GunName, v1:GetAttribute("GunRounds") or 0, MissileName, v11, v12, v13)
+    end
+end
+
+local function buildHud() -- Line: 149; upvalues: u109 (ref), u110 (ref), LocalPlayer (val)
+    u109 = Instance.new("ScreenGui")
+    u109.Name = "ViperHUD"
+    u109.ResetOnSpawn = false
+    u109.Enabled = false
+    u109.IgnoreGuiInset = true
+    local TextLabel = Instance.new("TextLabel")
+    local v1 = Vector2.new(0.5, 0.5)
+    local v2 = UDim2.fromScale(0.5, 0.5)
+    local v3 = UDim2.fromOffset(40, 40)
+    TextLabel.AnchorPoint = v1
+    TextLabel.Position = v2
+    TextLabel.Size = v3
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Text = "+"
+    TextLabel.TextSize = 34
+    v1 = Color3.fromRGB(150, 255, 120)
+    local GothamBold = Enum.Font.GothamBold
+    TextLabel.TextColor3 = v1
+    TextLabel.Font = GothamBold
+    TextLabel.Parent = u109
+    u110 = Instance.new("TextLabel")
+    v1 = u110
+    v2 = u110
+    v3 = u110
+    local v4 = Vector2.new(0.5, 1)
+    local v5 = UDim2.new(0.5, 0, 1, -20)
+    local v6 = UDim2.fromOffset(720, 44)
+    v1.AnchorPoint = v4
+    v2.Position = v5
+    v3.Size = v6
+    v2 = u110
+    u110.BackgroundColor3 = (Color3.fromRGB(10, 14, 10))
+    v2.BackgroundTransparency = 0.35
+    v1 = u110
+    v2 = u110
+    v3 = u110
+    v4 = Color3.fromRGB(170, 255, 140)
+    local Code = Enum.Font.Code
+    v1.TextColor3 = v4
+    v2.Font = Code
+    v3.TextSize = 15
+    u110.Parent = u109
+    u109.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+
+function v2.Init(a1)
+    -- Line: 168
+    -- upvalues: u99 (ref), buildHud (val), u109 (ref), u100 (ref), stop (val), watch (val), UserInputService (val)
+    -- upvalues: Keybinds (val), UnpossessUnitRequest (val), u105 (ref), u60 (val), aimPoint (val), u73 (val)
+    -- upvalues: u106 (ref), RunService (val), fly (val)
+    u99 = a1
+    buildHud()
+
+    ;(require((script.Parent:WaitForChild("PilotGuard")))).Own(
+        "Heli",
+        u109,
+        function() -- Line: 171; upvalues: u100 (upval)
+            return u100 ~= nil
+        end,
+        stop
+    )
+
+    task.spawn(function() -- Line: 172; upvalues: watch (upval)
+        local AirSupport = workspace:WaitForChild("AirSupport")
+
+        for i, j in AirSupport:GetChildren() do
+            watch(j)
+        end
+
+        AirSupport.ChildAdded:Connect(watch)
+    end)
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 179
+        -- upvalues: u100 (upval), Keybinds (upval), UnpossessUnitRequest (upval), u105 (upval), u60 (upval)
+        -- upvalues: aimPoint (upval), u73 (upval), u106 (upval)
+        if u100 and not a2 then
+            if Keybinds.Is(a1, "Possess") then
+                UnpossessUnitRequest:FireServer()
+                return
+            end
+
+            if not Keybinds.Click(a1, 1) then
+                if Keybinds.Click(a1, 2) then
+                    u106 = true
+                end
+
+                return
+            end
+
+            u105 = true
+            u60:FireServer("Gun", true, (aimPoint()))
+            u73.PredictViper(u100)
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1)
+        -- Line: 192
+        -- upvalues: Keybinds (upval), u105 (upval), u60 (upval), u106 (upval)
+        if Keybinds.Click(a1, 1) and u105 then
+            u105 = false
+            u60:FireServer("Gun", false)
+
+            return
+        end
+
+        if Keybinds.Click(a1, 2) then
+            u106 = false
+        end
+    end)
+
+    RunService:BindToRenderStep("ViperControl", Enum.RenderPriority.Input.Value + 2, fly)
+end
+
+return v2

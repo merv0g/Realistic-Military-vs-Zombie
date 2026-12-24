@@ -1,0 +1,268 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.EngineerCard
+-- Decompile time: 9.90 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local HttpService = game:GetService("HttpService")
+local EngineerConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("EngineerConfig"))
+local Icons = require(script:WaitForChild("Icons"))
+local Demo = require(script:WaitForChild("Demo"))
+
+return {
+    Init = function(a1, a2, a3)
+        -- Line: 20
+        -- upvalues: ReplicatedStorage (val), Demo (val), Players (val), HttpService (val), EngineerConfig (val)
+        -- upvalues: Icons (val), RunService (val)
+        -- types: a2: userdata
+        local Frame, GothamBold, Text, TextLabel, v1, v2, v3, v4
+        local Parent = script.Parent.Parent
+        local LZTargeting = require(Parent:WaitForChild("LZTargeting"))
+
+        task.spawn(function() -- Line: 23; upvalues: Parent (val)
+            local success, err = pcall(function() -- Line: 24; upvalues: Parent (upval)
+                require(Parent:WaitForChild("EngineerAnim")).Start()
+            end)
+
+            if not success then
+                warn("[EngineerCard] anim: " .. tostring(err))
+            end
+        end)
+
+        local u15 = nil
+        task.spawn(function() -- Line: 28; upvalues: u15 (ref), ReplicatedStorage (upval)
+            u15 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("EngineerRequest")
+        end)
+
+        task.spawn(
+            Demo.Init,
+            function() -- Line: 31; upvalues: u15 (ref)
+                return u15
+            end
+        )
+
+        task.spawn(
+            (require((script:WaitForChild("AAButton")))).Init,
+            function() -- Line: 32; upvalues: u15 (ref)
+                return u15
+            end
+        )
+
+        local LocalPlayer = Players.LocalPlayer
+        local u37 = {}
+
+        local function decode() -- Line: 35; upvalues: LocalPlayer (val), HttpService (upval), u37 (ref)
+            local Attribute = LocalPlayer:GetAttribute("EngState")
+            local success, err = pcall(function() -- Line: 37; upvalues: Attribute (val), HttpService (upval)
+                if typeof(Attribute) == "string" then
+                    return (HttpService:JSONDecode(Attribute))
+                end
+
+                return {}
+            end)
+            u37 = if not success then {} else if typeof(err) ~= "table" then {} else err
+        end
+
+        ;(LocalPlayer:GetAttributeChangedSignal("EngState")):Connect(decode)
+        decode()
+
+        local u66 = a1.MakePanel(a2, "EngineerCard", UDim2.fromOffset(330, 92), UDim2.new(0.5, 0, 1, -194), Vector2.new(0.5, 1))
+        u66.Visible = false
+        local u85 = a1.MakeLabel(u66, "SAPPERS", UDim2.new(0.58, -8, 0, 16), UDim2.fromOffset(8, 4), 12, true, a1.Colors.Cash)
+        u85.TextXAlignment = Enum.TextXAlignment.Left
+        u85.TextTruncate = Enum.TextTruncate.AtEnd
+        local u107 = a1.MakeLabel(u66, "", UDim2.new(0.42, -30, 0, 16), UDim2.new(0.58, 0, 0, 4), 11, true, a1.Colors.Muted)
+        u107.TextXAlignment = Enum.TextXAlignment.Right
+        local u127 = a1.MakeButton(u66, "X", UDim2.fromOffset(20, 16), UDim2.new(1, -24, 0, 4), Color3.fromRGB(90, 30, 26))
+        u127.TextSize = 11
+        u127.Visible = false
+        local u147 = a1.MakeLabel(u66, "", UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, -32), 11, false, a1.Colors.Text)
+        u147.TextWrapped = true
+        u147.TextStrokeTransparency = 0.4
+        u147.Visible = false
+        local u151 = {}
+        local Kit = EngineerConfig.Kit
+        local u154 = {}
+
+        for i, j in EngineerConfig.Order do
+            v1 = a1.MakeButton(u66, "", UDim2.fromOffset(76, 62), UDim2.fromOffset(math.floor((330 - #EngineerConfig.Order * 79) / 2) + 2 + (i - 1) * 79, 24), Color3.fromRGB(34, 58, 30))
+            v1.Name = "Eng" .. j
+            Frame = Instance.new("Frame")
+            v2 = UDim2.fromOffset(28, 28)
+            v3 = UDim2.new(0.5, -14, 0, 6)
+            Frame.BackgroundTransparency = 1
+            Frame.Size = v2
+            Frame.Position = v3
+            Frame.Parent = v1
+
+            Icons.Draw(Frame, j, EngineerConfig.Color[j])
+
+            TextLabel = Instance.new("TextLabel")
+            v2 = UDim2.new(1, -4, 0, 22)
+            v3 = UDim2.new(0, 2, 1, -24)
+            TextLabel.BackgroundTransparency = 1
+            TextLabel.Size = v2
+            TextLabel.Position = v3
+            GothamBold = Enum.Font.GothamBold
+            Text = a1.Colors.Text
+            v4 = EngineerConfig.Label[j]
+            TextLabel.Font = GothamBold
+            TextLabel.TextSize = 11
+            TextLabel.TextColor3 = Text
+            TextLabel.Text = v4
+            TextLabel.Parent = v1
+            u154[j] = {b = v1, l = TextLabel}
+
+            v1.MouseEnter:Connect(function() -- Line: 73; upvalues: u147 (val), EngineerConfig (upval), j (val)
+                u147.Text = EngineerConfig.Hint[j]
+                u147.Visible = true
+            end)
+
+            v1.MouseLeave:Connect(function() -- Line: 74; upvalues: u147 (val)
+                u147.Visible = false
+            end)
+
+            v1.Activated:Connect(function()
+                -- Line: 75
+                -- upvalues: u15 (ref), u151 (val), Kit (ref), j (val), LZTargeting (val), Demo (upval)
+                -- upvalues: EngineerConfig (upval)
+                if u15 and #u151 ~= 0 and not ((Kit[j] or 0) <= 0) then
+                    if LZTargeting.GetMode() then
+                        LZTargeting.Cancel()
+                    end
+
+                    local u16 = table.clone(u151)
+                    local Begin = LZTargeting.Begin
+                    local v1 = {
+                        mode = "Eng" .. j,
+                        label = EngineerConfig.Label[j],
+                        diameter = EngineerConfig.Ring[j],
+                        color = EngineerConfig.Color[j],
+                        validate = function(a1) -- Line: 82
+                            return true, a1
+                        end,
+                    }
+
+                    Begin(
+                        function(a1)
+                            -- Line: 79
+                            -- upvalues: j (upval), Demo (upval), u15 (upval), u16 (val)
+                            -- types: a1: vector
+                            if j == "Charge" then
+                                Demo.Pick(
+                                    a1,
+                                    function(a1_2)
+                                        -- Line: 80
+                                        -- upvalues: u15 (upval), j (upval), u16 (upval), a1 (val)
+                                        if u15 then
+                                            u15:FireServer(j, u16, a1, a1_2)
+                                        end
+                                    end
+                                )
+                                return
+                            end
+
+                            if u15 then
+                                u15:FireServer(j, u16, a1)
+                            end
+                        end,
+                        v1
+                    )
+                end
+            end)
+        end
+
+        u127.Activated:Connect(function() -- Line: 85; upvalues: u15 (ref), u151 (val)
+            if u15 and #u151 > 0 then
+                u15:FireServer("Cancel", u151)
+            end
+        end)
+
+        local u174 = 0
+        RunService.Heartbeat:Connect(function(a1_2)
+            -- Line: 90
+            -- upvalues: u174 (ref), u151 (val), a3 (val), u66 (val), u147 (val), u37 (ref), Kit (ref)
+            -- upvalues: EngineerConfig (upval), u85 (val), u154 (val), u107 (val), a1 (val), u127 (val)
+            local Attribute, b_2, v1
+            u174 = u174 + a1_2
+
+            if u174 < 0.2 then
+                return
+            end
+
+            u174 = 0
+            table.clear(u151)
+
+            local v2 = nil
+            local v3 = nil
+
+            for i, j in a3.GetSelected() do
+                if j.Parent and j:GetAttribute("Engineer") == true then
+                    Attribute = j:GetAttribute("RosterSquad")
+
+                    if v2 == nil or Attribute == v2 then
+                        v2 = Attribute
+                        v3 = j:GetAttribute("SquadName")
+
+                        table.insert(u151, j)
+                    end
+                end
+            end
+
+            u66.Visible = #u151 > 0
+
+            if #u151 == 0 then
+                u147.Visible = false
+                return
+            end
+
+            local v4 = if typeof(v2) ~= "string" then nil else u37[v2]
+            local k_2 = if not v4 then
+                EngineerConfig.Kit
+            else
+                if typeof(v4.k) ~= "table" then EngineerConfig.Kit else v4.k
+            u85.Text = "SAPPERS  -  " .. tostring(v3 or "Engineers")
+            local v5 = nil
+            local v6 = nil
+
+            for k2, n in u154, v5, v6 do
+                v3 = tonumber(k_2[k2]) or 0
+                n.l.Text = ("%s  %d"):format(EngineerConfig.Label[k2], v3)
+                n.b.AutoButtonColor = v3 > 0
+                n.l.TextTransparency = if not (v3 > 0) then 0.55 else 0
+                b_2 = n.b
+                v1 = if not v4 then
+                    if not (v3 > 0) then
+                        Color3.fromRGB(40, 40, 40)
+                    else
+                        Color3.fromRGB(34, 58, 30)
+                else
+                    if v4.j ~= k2 then
+                        if not (v3 > 0) then
+                            Color3.fromRGB(40, 40, 40)
+                        else
+                            Color3.fromRGB(34, 58, 30)
+                    else
+                        Color3.fromRGB(70, 82, 34)
+                b_2.BackgroundColor3 = v1
+            end
+
+            if v4 and v4.j then
+                v5 = if v4.s ~= "Build" then
+                    "MOVING - " .. (EngineerConfig.Label[v4.j] or "")
+                else
+                    ("WORKING - %s %d%%"):format(EngineerConfig.Label[v4.j] or "", (tonumber(v4.f)) or 0)
+                u107.Text = v5
+                u107.TextColor3 = a1.Colors.Cash
+                u127.Visible = true
+
+                return
+            end
+
+            local Good = a1.Colors.Good
+            u107.Text = "READY"
+            u107.TextColor3 = Good
+            u127.Visible = false
+        end)
+    end,
+}

@@ -1,0 +1,492 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXSuite.WeatherFX
+-- Decompile time: 11.34 ms
+
+local setWet
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local u15 = {
+    [Enum.Material.Asphalt] = 0.07,
+    [Enum.Material.Concrete] = 0.05,
+    [Enum.Material.Pavement] = 0.05,
+    [Enum.Material.Slate] = 0.04,
+}
+local v1 = {}
+local u25 = nil
+local u26 = nil
+local u27 = nil
+local u28 = nil
+local u29 = {}
+local u30 = false
+local u31 = false
+local u32 = {}
+
+local function weather() -- Line: 23; upvalues: u26 (ref)
+    return u26:GetAttribute("Weather") or "Default"
+end
+
+local function raining() -- Line: 27; upvalues: u26 (ref), u25 (ref)
+    local v1
+    local v2 = u26:GetAttribute("Weather") or "Default"
+
+    if v2 == "Rain" then
+        v1 = not u25.Off()
+    else
+        v1 = false
+
+        if v2 == "Storm" then
+            v1 = not u25.Off()
+        end
+    end
+
+    return v1
+end
+
+local function dark() -- Line: 32; upvalues: u25 (ref), u26 (ref), Lighting (val)
+    if u25.Off() then
+        return false
+    end
+
+    local v1 = u26:GetAttribute("Weather") or "Default"
+    local ClockTime = Lighting.ClockTime
+    local v2 = true
+
+    if v1 ~= "Night" then
+        v2 = true
+
+        if v1 ~= "Storm" then
+            v2 = true
+
+            if v1 ~= "Fog" then
+                v2 = true
+
+                if not (ClockTime < 6.4) then
+                    v2 = ClockTime > 17.9
+                end
+            end
+        end
+    end
+
+    return v2
+end
+
+function setWet(a1)
+    -- Line: 38
+    -- upvalues: u30 (ref), u31 (ref), u15 (val), u29 (val), u26 (ref), u25 (ref), setWet (val)
+    -- types: a1: boolean
+    if a1 ~= u30 and not u31 then
+        u30 = a1
+        u31 = true
+
+        task.spawn(function()
+            -- Line: 41
+            -- upvalues: a1 (val), u15 (upval), u29 (upval), u31 (upval), u30 (upval), u26 (upval), u25 (upval)
+            -- upvalues: setWet (upval)
+            local v1, v2
+
+            if not a1 then
+                for i, j in u29 do
+                    if i.Parent then
+                        i.Reflectance = j
+                    end
+                end
+
+                table.clear(u29)
+            else
+                local Map = workspace:FindFirstChild("Map")
+                v1 = 0
+                v2 = if not Map then {} else Map:GetDescendants()
+                local v3 = nil
+                local v4 = nil
+
+                for k, n in v2, v3, v4 do
+                    if n:IsA("BasePart")
+                        and u15[n.Material]
+                        and n.Reflectance < 0.02
+                        and n.Size.Y < 6
+                        and 60 < n.Size.X * n.Size.Z then
+                        u29[n] = n.Reflectance
+                        n.Reflectance = u15[n.Material]
+                    end
+
+                    v1 = v1 + 1
+
+                    if v1 % 3000 == 0 then
+                        task.wait()
+                    end
+                end
+            end
+
+            u31 = false
+            local v5 = u30
+            v2 = u26:GetAttribute("Weather") or "Default"
+
+            if v2 == "Rain" then
+                v1 = not u25.Off()
+            else
+                v1 = false
+
+                if v2 == "Storm" then
+                    v1 = not u25.Off()
+                end
+            end
+
+            if v5 ~= v1 then
+                v5 = setWet
+                v2 = u26:GetAttribute("Weather") or "Default"
+
+                if v2 == "Rain" then
+                    v1 = not u25.Off()
+                else
+                    v1 = false
+
+                    if v2 == "Storm" then
+                        v1 = not u25.Off()
+                    end
+                end
+
+                v5(v1)
+            end
+        end)
+    end
+end
+
+local function buildSplash() -- Line: 64; upvalues: u27 (ref), u28 (ref)
+    u27 = Instance.new("Part")
+    local v1 = u27
+    local v2 = u27
+    local v3 = u27
+    local v4 = u27
+    u27.Name = "GFXRainSplash"
+    v1.Anchored = true
+    v2.CanCollide = false
+    v3.CanQuery = false
+    v4.CanTouch = false
+    v1 = u27
+    u27.Transparency = 1
+    v1.Size = Vector3.new(170, 0.20000000298023224, 170)
+    u28 = Instance.new("ParticleEmitter")
+    v1 = u28
+    v2 = u28
+    u28.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+    v1.Rate = 0
+    v2.Enabled = false
+    local v5 = u28
+    v1 = u28
+    v2 = u28
+    local Box = Enum.ParticleEmitterShape.Box
+    local Outward = Enum.ParticleEmitterShapeInOut.Outward
+    local Volume = Enum.ParticleEmitterShapeStyle.Volume
+    v5.Shape = Box
+    v1.ShapeInOut = Outward
+    v2.ShapeStyle = Volume
+    u28.EmissionDirection = Enum.NormalId.Top
+    u28.Color = ColorSequence.new(Color3.fromRGB(205, 214, 224))
+    u28.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.15), (NumberSequenceKeypoint.new(1, 0.7))})
+    u28.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.35), (NumberSequenceKeypoint.new(1, 1))})
+    v5 = u28
+    v1 = u28
+    v2 = u28
+    v3 = NumberRange.new(0.12, 0.24)
+    v4 = NumberRange.new(2, 5)
+    local v6 = Vector2.new(35, 35)
+    v5.Lifetime = v3
+    v1.Speed = v4
+    v2.SpreadAngle = v6
+    v1 = u28
+    u28.Acceleration = Vector3.new(0, -45, 0)
+    v1.LightInfluence = 0.6
+    u28.Parent = u27
+    u27.Parent = workspace
+end
+
+local function headlight(a1) -- Line: 81; types: a1: userdata
+    local Chassis = a1:FindFirstChild("Chassis") or a1:FindFirstChild("Hull")
+
+    if Chassis and Chassis:IsA("BasePart") then
+        local Attachment = Instance.new("Attachment")
+        Attachment.Name = "GFXHeadlight"
+        Attachment.Position = Vector3.new(0, Chassis.Size.Y * 0.15, -Chassis.Size.Z / 2 - 0.3)
+        local Headlight = a1:FindFirstChild("Headlight")
+
+        if Headlight and Headlight:IsA("BasePart") then
+            local v1 = Chassis.CFrame:PointToObjectSpace(Headlight.Position)
+            Attachment.Position = Vector3.new(0, v1.Y, v1.Z - 0.4)
+        end
+
+        Attachment.Parent = Chassis
+        local SpotLight = Instance.new("SpotLight")
+        SpotLight.Face = Enum.NormalId.Front
+        SpotLight.Range = 64
+        SpotLight.Angle = 55
+        SpotLight.Brightness = 3.2
+        SpotLight.Shadows = false
+        SpotLight.Color = Color3.fromRGB(255, 236, 205)
+        SpotLight.Parent = Attachment
+        local v2 = Instance.new("PointLight")
+        local v3 = Color3.fromRGB(255, 226, 190)
+        v2.Range = 9
+        v2.Brightness = 0.9
+        v2.Shadows = false
+        v2.Color = v3
+        v2.Parent = Attachment
+
+        return {SpotLight, v2}
+    end
+
+    return nil
+end
+
+local function drop(a1) -- Line: 103; upvalues: u32 (val); types: a1: userdata
+    local v1 = u32[a1]
+
+    if v1 then
+        local Parent
+
+        for i, j in v1 do
+            Parent = j.Parent
+            j:Destroy()
+
+            if Parent and #Parent:GetChildren() == 0 then
+                Parent:Destroy()
+            end
+        end
+
+        u32[a1] = nil
+    end
+end
+
+local function pickLights()
+    -- Line: 115
+    -- upvalues: u25 (ref), u26 (ref), Lighting (val), u32 (val), drop (val), headlight (val)
+    local Units = workspace:FindFirstChild("Units")
+    local CurrentCamera = workspace.CurrentCamera
+
+    if Units and CurrentCamera then
+        local v1, v2, v3
+        local v4 = {}
+
+        if not u25.Off() then
+            v2 = u26:GetAttribute("Weather") or "Default"
+            local ClockTime = Lighting.ClockTime
+            v1 = true
+
+            if v2 ~= "Night" then
+                v1 = true
+
+                if v2 ~= "Storm" then
+                    v1 = true
+
+                    if v2 ~= "Fog" then
+                        v1 = true
+
+                        if not (ClockTime < 6.4) then
+                            v1 = ClockTime > 17.9
+                        end
+                    end
+                end
+            end
+        else
+            v1 = false
+        end
+
+        if v1 then
+            local Humanoid, Magnitude
+            v1 = {}
+            local Position = CurrentCamera.CFrame.Position
+
+            for i, j in Units:GetChildren() do
+                if j:IsA("Model") and not j:FindFirstChild("Torso") then
+                    if j:FindFirstChild("Chassis") or j:FindFirstChild("Hull") then
+                        Humanoid = j:FindFirstChildOfClass("Humanoid")
+                        Magnitude = (j:GetPivot().Position - Position).Magnitude
+
+                        if Magnitude < 320 then
+                            if not Humanoid or 0 < Humanoid.Health then
+                                table.insert(
+                                    v1,
+                                    {m = j, d = Magnitude}
+                                )
+                            end
+                        end
+                    end
+                end
+            end
+
+            table.sort(
+                v1,
+                function(a1, a2) -- Line: 130
+                    return a1.d < a2.d
+                end
+            )
+
+            local v5 = #v1
+
+            for k = 1, (math.min(if not u25.Low() then 8 else 4, v5)) do
+                v4[v1[k].m] = true
+            end
+        end
+
+        v2 = nil
+        local v6 = nil
+
+        for n in u32, v2, v6 do
+            if not v4[n] or not n.Parent then
+                drop(n)
+            end
+        end
+
+        v2 = nil
+        v6 = nil
+
+        for m in v4, v2, v6 do
+            if not u32[m] then
+                v3 = headlight(m) or {}
+                u32[m] = v3
+            end
+        end
+    end
+end
+
+local function step()
+    -- Line: 142
+    -- upvalues: u26 (ref), u25 (ref), u30 (ref), u31 (ref), u15 (val), u29 (val), setWet (val), u28 (ref), u27 (ref)
+    local u10
+    local v1 = u26:GetAttribute("Weather") or "Default"
+
+    if v1 == "Rain" then
+        u10 = not u25.Off()
+    else
+        u10 = false
+
+        if v1 == "Storm" then
+            u10 = not u25.Off()
+        end
+    end
+
+    if u10 ~= u30 and u10 ~= u30 and not u31 then
+        u30 = u10
+        u31 = true
+
+        task.spawn(function()
+            -- Line: 41
+            -- upvalues: u10 (val), u15 (upval), u29 (upval), u31 (upval), u30 (upval), u26 (upval), u25 (upval)
+            -- upvalues: setWet (upval)
+            local v1, v2
+
+            if not u10 then
+                for i, j in u29 do
+                    if i.Parent then
+                        i.Reflectance = j
+                    end
+                end
+
+                table.clear(u29)
+            else
+                local Map = workspace:FindFirstChild("Map")
+                v1 = 0
+                v2 = if not Map then {} else Map:GetDescendants()
+                local v3 = nil
+                local v4 = nil
+
+                for k, n in v2, v3, v4 do
+                    if n:IsA("BasePart")
+                        and u15[n.Material]
+                        and n.Reflectance < 0.02
+                        and n.Size.Y < 6
+                        and 60 < n.Size.X * n.Size.Z then
+                        u29[n] = n.Reflectance
+                        n.Reflectance = u15[n.Material]
+                    end
+
+                    v1 = v1 + 1
+
+                    if v1 % 3000 == 0 then
+                        task.wait()
+                    end
+                end
+            end
+
+            u31 = false
+            local v5 = u30
+            v2 = u26:GetAttribute("Weather") or "Default"
+
+            if v2 == "Rain" then
+                v1 = not u25.Off()
+            else
+                v1 = false
+
+                if v2 == "Storm" then
+                    v1 = not u25.Off()
+                end
+            end
+
+            if v5 ~= v1 then
+                v5 = setWet
+                v2 = u26:GetAttribute("Weather") or "Default"
+
+                if v2 == "Rain" then
+                    v1 = not u25.Off()
+                else
+                    v1 = false
+
+                    if v2 == "Storm" then
+                        v1 = not u25.Off()
+                    end
+                end
+
+                v5(v1)
+            end
+        end)
+    end
+
+    u28.Enabled = u10
+
+    if not u10 then
+        return
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+
+    if not CurrentCamera then
+        return
+    end
+
+    local CFrame_2 = CurrentCamera.CFrame
+    local LookVector = CFrame_2.LookVector
+    local v2 = if not (LookVector.Y < -0.15) then
+        CFrame_2.Position + LookVector * 40
+    else
+        CFrame_2.Position
+            + LookVector * math.min(-CFrame_2.Position.Y / LookVector.Y, 260)
+    u27.CFrame = CFrame.new(v2.X, 0.4, v2.Z)
+    v2 = (u26:GetAttribute("Weather") or "Default") == "Storm"
+    u28.Rate = (if not v2 then 520 else 900) * (if not u25.Low() then 1 else 0.33)
+end
+
+function v1.Init(a1)
+    -- Line: 157
+    -- upvalues: u25 (ref), u26 (ref), ReplicatedStorage (val), buildSplash (val), RunService (val), step (val)
+    -- upvalues: pickLights (val)
+    u25 = a1
+    u26 = ReplicatedStorage:WaitForChild("GameState")
+
+    buildSplash()
+    RunService.Heartbeat:Connect(step)
+
+    task.spawn(function() -- Line: 162; upvalues: pickLights (upval)
+        local err, success
+
+        while true do
+            success, err = pcall(pickLights)
+
+            if not success then
+                warn("[GFXSuite/WeatherFX] " .. tostring(err))
+            end
+
+            task.wait(1)
+        end
+    end)
+end
+
+return v1

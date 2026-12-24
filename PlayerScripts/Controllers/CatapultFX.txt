@@ -1,0 +1,250 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CatapultFX
+-- Decompile time: 7.36 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local CollectionService = game:GetService("CollectionService")
+
+game:GetService("RunService")
+
+local u25 = {Strike = true, Piloted = true, Wing = true}
+local v1 = {}
+local u27 = {}
+local Carriers = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Carriers"))
+local u43 = {}
+
+local function setup() -- Line: 23; upvalues: Carriers (val), CollectionService (val), u43 (val), u27 (val)
+    local Part, ParticleEmitter, v1, v2, v3, v4, v5, v6, v7, v8
+    local v9 = Carriers.All()
+
+    if #v9 == 0 then
+        return false
+    end
+
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+
+    for i, j in CollectionService:GetTagged("CarrierCatapult") do
+        v6 = tonumber((string.match(j.Name, "%d+")))
+
+        if j:IsA("BasePart") and v6 and not u43[j] then
+            u43[j] = true
+            v7 = v9[1]
+
+            for k, n in v9 do
+                if j:IsDescendantOf(n) then
+                    v7 = n
+                end
+            end
+
+            v8 = {}
+
+            for m, i5 in v7:GetDescendants() do
+                if i5:IsA("BasePart") and i5.Name == "Catapult" .. v6 .. "BlastDeflector" then
+                    table.insert(
+                        v8,
+                        {i5, i5.CFrame}
+                    )
+                end
+            end
+
+            v1 = j:GetAttribute("TrackLength") or 100
+            Part = Instance.new("Part")
+            v3 = Vector3.new(0.6, 0.2, (math.max(4, v1 - 20.5)))
+            Part.Name = "CatapultSteam"
+            Part.Size = v3
+            Part.Transparency = 1
+            Part.Anchored = true
+            Part.CanCollide = false
+            Part.CanQuery = false
+            Part.CanTouch = false
+            Part.CFrame = j.CFrame * CFrame.new(0, -0.9, -(20.5 + v1) / 2)
+            ParticleEmitter = Instance.new("ParticleEmitter")
+            ParticleEmitter.Color = ColorSequence.new(Color3.fromRGB(236, 238, 240))
+            ParticleEmitter.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.55), (NumberSequenceKeypoint.new(1, 1))})
+            ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 1.2), (NumberSequenceKeypoint.new(1, 5.5))})
+            v3 = NumberRange.new(1.4, 2.8)
+            v4 = NumberRange.new(2, 5)
+            ParticleEmitter.Lifetime = v3
+            ParticleEmitter.Speed = v4
+            ParticleEmitter.Rate = 0
+            v3 = Vector2.new(30, 30)
+            v4 = NumberRange.new(-30, 30)
+            ParticleEmitter.SpreadAngle = v3
+            ParticleEmitter.RotSpeed = v4
+            ParticleEmitter.Acceleration = Vector3.new(0, 1.5, 0)
+            ParticleEmitter.EmissionDirection = Enum.NormalId.Top
+            ParticleEmitter.LightInfluence = 1
+            ParticleEmitter.Parent = Part
+            Part.Parent = ClientFX
+            v2 = v7:FindFirstChild("Catapult" .. v6 .. "Shuttle", true)
+            v5 = {
+                up = 0,
+                s = 20.5,
+                steamT = 0,
+                idle = false,
+                start = j,
+                len = v1,
+            }
+            v5.shuttle = if not v2 then nil else if not v2:IsA("BasePart") then nil else v2
+            v5.panels = v8
+            v5.steam = ParticleEmitter
+
+            table.insert(u27, v5)
+        end
+    end
+
+    return #u27 > 0
+end
+
+local function jetOn(a1) -- Line: 59; upvalues: u25 (val); types: a1: table
+    local v1
+    local Aircraft = workspace:FindFirstChild("Aircraft")
+
+    if not Aircraft then
+        return nil
+    end
+
+    for i, j in Aircraft:GetChildren() do
+        if j:IsA("Model") and j.PrimaryPart and u25[j:GetAttribute("JetState")] then
+            v1 = a1.start.CFrame:PointToObjectSpace(j.PrimaryPart.Position)
+
+            if (math.abs(v1.X)) < 5
+                and -1 < v1.Y
+                and v1.Y < 9
+                and 4 < -v1.Z
+                and -v1.Z < a1.len + 60 then
+                return -v1.Z
+            end
+        end
+    end
+
+    return nil
+end
+
+local function step(a1) -- Line: 71; upvalues: u27 (val), jetOn (val); types: a1: number
+    local s, up, v1, v2, v3, v4
+    local v5 = nil
+    local v6 = nil
+    local v7 = a1
+
+    for i, j in u27, v5, v6 do
+        v2 = jetOn(j)
+
+        if v2 then
+            up = j.up
+            v1 = if not v2 then -v7 * 0.7 else v7 * 1.6
+            v4 = up + v1
+            j.up = math.clamp(v4, 0, 1)
+            v3 = j.up * j.up * (3 - j.up * 2)
+            v1 = nil
+
+            for k, n in j.panels, nil, v1 do
+                n[1].CFrame = n[2] * CFrame.new(0, 0, -4)
+                    * CFrame.Angles(v3 * -0.9599310885968813, 0, 0)
+                    * CFrame.new(0, 0, 4)
+            end
+
+            if not v2 then
+                v1 = j.s - v7 * 45
+                j.s = math.max(20.5, v1)
+            else
+                s = j.s
+                v1 = math.clamp(v2 + 10.5, 20.5, j.len - 1)
+                j.s = math.max(s, v1)
+
+                if v2 > 11 then
+                    j.steamT = 3
+                end
+            end
+
+            if j.shuttle then
+                j.shuttle.CFrame = j.start.CFrame * CFrame.new(0, -0.75, -j.s)
+            end
+
+            v1 = j.steamT - v7
+            j.steamT = math.max(0, v1)
+            j.steam.Rate = math.min(1, j.steamT) * 70
+            v4 = not v2
+
+            if v4 then
+                v4 = false
+
+                if j.up == 0 then
+                    v4 = false
+
+                    if j.s == 20.5 then
+                        v4 = j.steamT == 0
+                    end
+                end
+            end
+
+            j.idle = v4
+        elseif not j.idle then
+            up = j.up
+            v1 = if not v2 then -v7 * 0.7 else v7 * 1.6
+            v4 = up + v1
+            j.up = math.clamp(v4, 0, 1)
+            v3 = j.up * j.up * (3 - j.up * 2)
+            v1 = nil
+
+            for m, i5 in j.panels, nil, v1 do
+                i5[1].CFrame = i5[2] * CFrame.new(0, 0, -4)
+                    * CFrame.Angles(v3 * -0.9599310885968813, 0, 0)
+                    * CFrame.new(0, 0, 4)
+            end
+
+            if not v2 then
+                v1 = j.s - v7 * 45
+                j.s = math.max(20.5, v1)
+            else
+                s = j.s
+                v1 = math.clamp(v2 + 10.5, 20.5, j.len - 1)
+                j.s = math.max(s, v1)
+
+                if v2 > 11 then
+                    j.steamT = 3
+                end
+            end
+
+            if j.shuttle then
+                j.shuttle.CFrame = j.start.CFrame * CFrame.new(0, -0.75, -j.s)
+            end
+
+            v1 = j.steamT - v7
+            j.steamT = math.max(0, v1)
+            j.steam.Rate = math.min(1, j.steamT) * 70
+            v4 = not v2
+
+            if v4 then
+                v4 = false
+
+                if j.up == 0 then
+                    v4 = false
+
+                    if j.s == 20.5 then
+                        v4 = j.steamT == 0
+                    end
+                end
+            end
+
+            j.idle = v4
+        end
+    end
+end
+
+function v1.Init() -- Line: 93; upvalues: setup (val), GamePause (val), step (val)
+    task.spawn(function() -- Line: 94; upvalues: setup (upval), GamePause (upval), step (upval)
+        while not setup() do
+            GamePause.Wait(1)
+        end
+
+        local v1 = step
+        GamePause.RenderStepped:Connect(v1)
+
+        while true do
+            GamePause.Wait(2)
+            setup()
+        end
+    end)
+end
+
+return v1

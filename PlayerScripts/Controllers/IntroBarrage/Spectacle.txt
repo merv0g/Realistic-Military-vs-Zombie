@@ -1,0 +1,638 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroBarrage.Spectacle
+-- Decompile time: 18.21 ms
+
+local v1
+local RunService = game:GetService("RunService")
+local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local IntroBarrageSpec = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("IntroBarrageSpec"))
+local TutorialGate = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("TutorialGate"))
+local u40 = {}
+local LocalPlayer = Players.LocalPlayer
+local fromRGB = Color3.fromRGB
+local new = NumberSequence.new
+local new_2 = NumberSequenceKeypoint.new
+local u50 = CFrame.new(0, -1000, 0)
+local u51 = nil
+local u52 = {}
+local u53 = nil
+
+local function fx() -- Line: 26
+    return workspace:FindFirstChild("ClientFX") or workspace
+end
+
+local function part(a1, a2, a3, a4, a5)
+    -- Line: 27
+    -- upvalues: u50 (val)
+    -- types: a2: vector, a3: CFrame, a5: userdata?
+    local Part = Instance.new("Part")
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+
+    if a1 then
+        Part.Shape = a1
+    end
+
+    local SmoothPlastic = a4 or Enum.Material.SmoothPlastic
+    Part.Size = a2
+    Part.Color = a3
+    Part.Material = SmoothPlastic
+    Part.CFrame = u50
+    Part.Parent = a5 or workspace:FindFirstChild("ClientFX") or workspace
+
+    return Part
+end
+
+local u57 = RaycastParams.new()
+u57.FilterType = Enum.RaycastFilterType.Include
+
+local function ground(a1, a2) -- Line: 38; upvalues: u57 (val); types: a1: number, a2: number
+    u57.FilterDescendantsInstances = {workspace:FindFirstChild("Map") or workspace.Terrain, workspace.Terrain}
+    local v1 = workspace:Raycast(Vector3.new(a1, 40, a2), Vector3.new(0, -60, 0), u57)
+    local Y = if not v1 then -4 else v1.Position.Y
+    local v2 = true
+
+    if not (Y < -2.6) then
+        v2 = false
+
+        if v1 ~= nil then
+            v2 = v1.Material == Enum.Material.Water
+        end
+    end
+
+    return Y, v2
+end
+
+local function stepMovers() -- Line: 46; upvalues: u52 (val), u53 (ref)
+    local p_3, v1, v2, v3, v4, v5
+    local v6 = os.clock()
+    local v7 = {}
+    local v8 = {}
+
+    for i = #u52, 1, -1 do
+        v2 = u52[i]
+        v3 = v6 - v2.t0
+
+        if v2.life < v3 then
+            v2.p:Destroy()
+            table.remove(u52, i)
+        elseif v2.kind ~= "clod" then
+            v4 = v3 / v2.life
+            v5 = 1 - (1 - v4) ^ 3
+            p_3 = v2.p
+            v1 = if v2.kind ~= "ring" then
+                Vector3.new(1, 1, 1) * (v2.d * v5 + 1)
+            else
+                Vector3.new(0.3, v2.d * v5 + 1, v2.d * v5 + 1)
+            p_3.Size = v1
+            v2.p.Transparency = v2.a0 + (1 - v2.a0) * v4
+        else
+            v4 = v2.at + v2.v * v3 + Vector3.new(0, -60 * v3 * v3, 0)
+
+            if v4.Y < v2.floor then
+                v4 = Vector3.new(v4.X, v2.floor, v4.Z)
+            end
+
+            v2.p.Transparency = math.clamp((v3 - v2.life + 0.5) / 0.5, 0, 1)
+            table.insert(v7, v2.p)
+            table.insert(v8, (CFrame.new(v4)) * (CFrame.Angles(v3 * v2.spin, v3 * v2.spin * 0.7, 0)))
+        end
+    end
+
+    if #v7 > 0 then
+        workspace:BulkMoveTo(v7, v8, Enum.BulkMoveMode.FireCFrameChanged)
+    end
+
+    if #u52 == 0 and u53 then
+        u53:Disconnect()
+
+        u53 = nil
+    end
+end
+
+local function add(a1) -- Line: 68; upvalues: u52 (val), u53 (ref), RunService (val), stepMovers (val)
+    table.insert(u52, a1)
+
+    if not u53 then
+        u53 = RunService.RenderStepped:Connect(stepMovers)
+    end
+end
+
+function u40.Geyser(a1, a2)
+    -- Line: 73
+    -- upvalues: ground (val), fromRGB (val), u50 (val), u52 (val), u53 (ref), RunService (val), stepMovers (val)
+    -- upvalues: new (val), new_2 (val), Debris (val)
+    -- types: a1: vector, a2: number
+    local Block, ClientFX, Glass, SmoothPlastic, v1, v2, v3, v4, v5, v6
+    local v7, v8 = ground(a1.X, a1.Z)
+    local v9 = Vector3.new(a1.X, v7, a1.Z)
+    local v10 = if not v8 then fromRGB(214, 192, 148) else fromRGB(226, 236, 240)
+    local v11 = if not v8 then fromRGB(150, 128, 96) else fromRGB(160, 186, 196)
+    local v12 = os.clock()
+
+    for i = 1, 14 do
+        v1 = i * 2.39996
+        v2 = i % 4 * 0.7 + 1.2
+        Block = if i % 3 ~= 0 then Enum.PartType.Ball else Enum.PartType.Block
+        v5 = Vector3.new(v2, v2, v2)
+        v6 = if i % 2 ~= 0 then v11 else v10
+        Glass = if not v8 then Enum.Material.Sand else Enum.Material.Glass
+        v3 = Instance.new("Part")
+        v3.Anchored = true
+        v3.CanCollide = false
+        v3.CanQuery = false
+        v3.CanTouch = false
+        v3.CastShadow = false
+
+        if Block then
+            v3.Shape = Block
+        end
+
+        SmoothPlastic = Glass or Enum.Material.SmoothPlastic
+        v3.Size = v5
+        v3.Color = v6
+        v3.Material = SmoothPlastic
+        v3.CFrame = u50
+        ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+        v3.Parent = ClientFX
+        v4 = (Vector3.new(math.cos(v1), 0, (math.sin(v1)))) * (i % 5 * 2.2 + 3)
+
+        table.insert(
+            u52,
+            {
+                kind = "clod",
+                p = v3,
+                t0 = v12,
+                life = i % 3 * 0.25 + 1.9,
+                at = v9 + Vector3.new(0, 1, 0),
+                v = v4 + Vector3.new(0, i % 6 * 9 + 62, 0),
+                floor = v7 + v2 / 2,
+                spin = i % 7 - 3,
+            }
+        )
+
+        if not u53 then
+            u53 = RunService.RenderStepped:Connect(stepMovers)
+        end
+    end
+
+    v8 = Instance.new("Part")
+    v8.Anchored = true
+    v8.CanCollide = false
+    v8.CanQuery = false
+    v8.CanTouch = false
+    v8.CastShadow = false
+    local SmoothPlastic_2 = Enum.Material.SmoothPlastic
+    v8.Size = Vector3.new(1, 1, 1)
+    v8.Color = v10
+    v8.Material = SmoothPlastic_2
+    v8.CFrame = u50
+    local ClientFX_2 = workspace:FindFirstChild("ClientFX") or workspace
+    v8.Parent = ClientFX_2
+    v8.Transparency = 1
+    v8.CFrame = CFrame.new(v9 + Vector3.new(0, 1, 0))
+    v7 = Instance.new("ParticleEmitter")
+    v7.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    v7.Rate = 0
+    v7.LightInfluence = 0.9
+    local Top = Enum.NormalId.Top
+    local v13 = Vector2.new(9, 9)
+    v7.EmissionDirection = Top
+    v7.SpreadAngle = v13
+    local v14 = NumberRange.new(55, 95)
+    v13 = NumberRange.new(1.4, 2.3)
+    v7.Speed = v14
+    v7.Lifetime = v13
+    v7.Acceleration = Vector3.new(0, -70, 0)
+    v7.Drag = 0.4
+    v7.Color = ColorSequence.new(v10, v11)
+    v7.Size = new({new_2(0, 3), new_2(0.35, v15 * 0.15 + 7), (new_2(1, v15 * 0.2 + 10))})
+    v7.Transparency = new({new_2(0, 0.1), new_2(0.6, 0.35), (new_2(1, 1))})
+    v14 = NumberRange.new(0, 360)
+    v13 = NumberRange.new(-40, 40)
+    v7.Rotation = v14
+    v7.RotSpeed = v13
+    v7.Parent = v8
+
+    v7:Emit(70)
+    Debris:AddItem(v8, 3)
+
+    local Ball = Enum.PartType.Ball
+    v13 = fromRGB(255, 246, 226)
+    local Glass_2 = Enum.Material.Glass
+    v11 = Instance.new("Part")
+    v11.Anchored = true
+    v11.CanCollide = false
+    v11.CanQuery = false
+    v11.CanTouch = false
+    v11.CastShadow = false
+
+    if Ball then
+        v11.Shape = Ball
+    end
+
+    local SmoothPlastic_3 = Glass_2 or Enum.Material.SmoothPlastic
+    v11.Size = Vector3.new(1, 1, 1)
+    v11.Color = v13
+    v11.Material = SmoothPlastic_3
+    v11.CFrame = u50
+    local ClientFX_3 = workspace:FindFirstChild("ClientFX") or workspace
+    v11.Parent = ClientFX_3
+    v11.CFrame = CFrame.new(v9 + Vector3.new(0, 2, 0))
+
+    table.insert(
+        u52,
+        {
+            kind = "bubble",
+            life = 0.18,
+            a0 = 0.75,
+            p = v11,
+            t0 = v12,
+            d = v15 * 1.2,
+        }
+    )
+
+    if not u53 then
+        u53 = RunService.RenderStepped:Connect(stepMovers)
+    end
+
+    local Cylinder = Enum.PartType.Cylinder
+    local Sand = Enum.Material.Sand
+    v11 = Instance.new("Part")
+    v11.Anchored = true
+    v11.CanCollide = false
+    v11.CanQuery = false
+    v11.CanTouch = false
+    v11.CastShadow = false
+
+    if Cylinder then
+        v11.Shape = Cylinder
+    end
+
+    local SmoothPlastic_4 = Sand or Enum.Material.SmoothPlastic
+    v11.Size = Vector3.new(1, 1, 1)
+    v11.Color = v10
+    v11.Material = SmoothPlastic_4
+    v11.CFrame = u50
+    local ClientFX_4 = workspace:FindFirstChild("ClientFX") or workspace
+    v11.Parent = ClientFX_4
+    v11.CFrame = (CFrame.new(v9 + Vector3.new(0, 0.25, 0)))
+        * CFrame.Angles(0, 0, 1.5707963267948966)
+
+    table.insert(
+        u52,
+        {
+            kind = "ring",
+            life = 0.45,
+            a0 = 0.45,
+            p = v11,
+            t0 = v12,
+            d = v15 * 2.6,
+        }
+    )
+
+    if not u53 then
+        u53 = RunService.RenderStepped:Connect(stepMovers)
+    end
+end
+
+local u63 = {}
+local v2 = {
+    x = -848,
+    z = 132,
+    y = 6,
+    yaw = 2.05,
+    pitch = 0.1,
+    roll = 0.22,
+    fire = CFrame.new(-6, 9, 1),
+}
+local v3 = {
+    x = -935,
+    z = -192,
+    y = 1,
+    yaw = -0.5,
+    pitch = -0.14,
+    roll = -0.38,
+    fire = CFrame.new(10, 8, 0),
+}
+u63[1] = v2
+u63[2] = v3
+
+local function wreck(a1, a2)
+    -- Line: 116
+    -- upvalues: ReplicatedStorage (val), fromRGB (val), u50 (val), new (val), new_2 (val)
+    -- types: a1: userdata
+    local Assets = ReplicatedStorage:FindFirstChild("Assets")
+        and ReplicatedStorage.Assets:FindFirstChild("IntroProps")
+    local WreckFishingBoat = Assets and Assets:FindFirstChild("WreckFishingBoat")
+
+    if not WreckFishingBoat then
+        return
+    end
+
+    local v1 = (CFrame.new(a2.x, a2.y, a2.z))
+        * CFrame.Angles(0, a2.yaw, 0)
+        * CFrame.Angles(a2.pitch, 0, a2.roll)
+    local v2 = fromRGB(36, 32, 30)
+    local v3 = WreckFishingBoat:Clone()
+    v3.Name = "IntroWreck"
+
+    v3:PivotTo(v1)
+
+    v3.Parent = a1
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    local u58 = Instance.new("Part")
+    u58.Anchored = true
+    u58.CanCollide = false
+    u58.CanQuery = false
+    u58.CanTouch = false
+    u58.CastShadow = false
+    local SmoothPlastic_2 = SmoothPlastic or Enum.Material.SmoothPlastic
+    u58.Size = Vector3.new(1, 1, 1)
+    u58.Color = v2
+    u58.Material = SmoothPlastic_2
+    u58.CFrame = u50
+    u58.Parent = v3 or workspace:FindFirstChild("ClientFX") or workspace
+    u58.CFrame = v1 * a2.fire
+    u58.Transparency = 1
+
+    local function em(a1) -- Line: 129; upvalues: u58 (val); types: a1: table
+        local ParticleEmitter = Instance.new("ParticleEmitter")
+
+        for i, j in a1 do
+            ParticleEmitter[i] = j
+        end
+
+        ParticleEmitter.Parent = u58
+    end
+
+    local v4 = {
+        Texture = "rbxasset://textures/particles/fire_main.dds",
+        Rate = 34,
+        LightEmission = 1,
+        Lifetime = NumberRange.new(0.4, 0.8),
+        Speed = NumberRange.new(3, 7),
+        EmissionDirection = Enum.NormalId.Top,
+        SpreadAngle = Vector2.new(30, 30),
+        Color = ColorSequence.new(fromRGB(255, 214, 140), fromRGB(255, 90, 28)),
+        Size = new({new_2(0, 5), (new_2(1, 1.2))}),
+        Transparency = new(0.1, 1),
+    }
+    v2 = Instance.new("ParticleEmitter")
+
+    for i, j in v4 do
+        v2[i] = j
+    end
+
+    v2.Parent = u58
+    v4 = {
+        Texture = "rbxasset://textures/particles/smoke_main.dds",
+        Rate = 7,
+        Acceleration = Vector3.new(3, 1.5, 2),
+        Drag = 0.25,
+        LightInfluence = 0.8,
+        Lifetime = NumberRange.new(7, 10),
+        Speed = NumberRange.new(9, 14),
+        EmissionDirection = Enum.NormalId.Top,
+        SpreadAngle = Vector2.new(10, 10),
+        Color = ColorSequence.new(fromRGB(30, 28, 26), fromRGB(90, 86, 82)),
+        Size = new({new_2(0, 6), new_2(0.5, 18), (new_2(1, 30))}),
+        Transparency = new({new_2(0, 0.2), new_2(0.7, 0.55), (new_2(1, 1))}),
+        Rotation = NumberRange.new(0, 360),
+        RotSpeed = NumberRange.new(-10, 10),
+    }
+    v1 = Instance.new("ParticleEmitter")
+
+    for k, n in v4 do
+        v1[k] = n
+    end
+
+    v1.Parent = u58
+    local PointLight = Instance.new("PointLight")
+    PointLight.Color = (fromRGB(255, 128, 56))
+    PointLight.Range = 26
+    PointLight.Brightness = 2.4
+    PointLight.Parent = u58
+end
+
+local u77 = {}
+local v4 = {
+    c = Vector3.new(-858, 0, -130),
+    n = 14,
+    spread = Vector3.new(26, 0, 3),
+    go = 0.9,
+    flee = Vector3.new(-0.800000011920929, 0, -0.6000000238418579),
+}
+local v5 = {
+    c = Vector3.new(-801.5, 0, 110),
+    n = 10,
+    spread = Vector3.new(1, 0, 18),
+    go = -1,
+    flee = Vector3.new(-0.699999988079071, 0, 0.699999988079071),
+}
+u77[1] = v4
+u77[2] = v5
+
+local function bird(a1) -- Line: 151; upvalues: fromRGB (val), u50 (val); types: a1: userdata
+    local v1 = {}
+    local v2 = fromRGB(236, 236, 232)
+    local v3 = Instance.new("Part")
+    v3.Anchored = true
+    v3.CanCollide = false
+    v3.CanQuery = false
+    v3.CanTouch = false
+    v3.CastShadow = false
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    v3.Size = Vector3.new(0.41999998688697815, 0.36000001430511475, 1.0499999523162842)
+    v3.Color = v2
+    v3.Material = SmoothPlastic
+    v3.CFrame = u50
+    v3.Parent = a1 or workspace:FindFirstChild("ClientFX") or workspace
+    v1.body = v3
+    v2 = fromRGB(196, 200, 204)
+    v3 = Instance.new("Part")
+    v3.Anchored = true
+    v3.CanCollide = false
+    v3.CanQuery = false
+    v3.CanTouch = false
+    v3.CastShadow = false
+    local SmoothPlastic_2 = Enum.Material.SmoothPlastic
+    v3.Size = Vector3.new(1.2999999523162842, 0.07000000029802322, 0.47999998927116394)
+    v3.Color = v2
+    v3.Material = SmoothPlastic_2
+    v3.CFrame = u50
+    v3.Parent = a1 or workspace:FindFirstChild("ClientFX") or workspace
+    v1.l = v3
+    v2 = fromRGB(196, 200, 204)
+    v3 = Instance.new("Part")
+    v3.Anchored = true
+    v3.CanCollide = false
+    v3.CanQuery = false
+    v3.CanTouch = false
+    v3.CastShadow = false
+    local SmoothPlastic_3 = Enum.Material.SmoothPlastic
+    v3.Size = Vector3.new(1.2999999523162842, 0.07000000029802322, 0.47999998927116394)
+    v3.Color = v2
+    v3.Material = SmoothPlastic_3
+    v3.CFrame = u50
+    v3.Parent = a1 or workspace:FindFirstChild("ClientFX") or workspace
+    v1.r = v3
+
+    return v1
+end
+
+local function birdPose(a1, a2) -- Line: 157; types: a2: number
+    local v1 = a2 - a1.go
+
+    if v1 <= 0 then
+        return (CFrame.new(a1.perch))
+            * CFrame.Angles(0, a1.yaw + math.sin(a2 * 0.7 + a1.seed * 9) * 0.25, 0), -0.15
+    end
+
+    local v2 = 16 + 6 * a1.seed
+    local v3 = 9 * v1 - 0.25 * v1 * v1
+    local v4 = (Vector3.new(-a1.flee.Z, 0, a1.flee.X))
+        * (math.sin(v1 * 1.6 + a1.seed * 6))
+        * 3
+    local v5 = a1.perch + a1.flee * (v2 * v1 * math.min(1, v1 / 0.6))
+        + Vector3.new(0, (math.max(v3, 0)) + math.min(v1 / 0.15, 1) * 0.4, 0)
+        + v4
+    local v6 = a1.flee * v2
+    v3 = if not (v1 < 2.5) then
+        0.35 + 0.65 * (if not (0.3 < (math.sin(v1 * 0.8 + a1.seed * 5))) then 0 else 1)
+    else
+        1
+    v6 = CFrame.lookAt(v5, v5 + (v6 + Vector3.new(0, 9 - 0.5 * v1, 0)))
+
+    return v6, math.sin(v1 * (16 + a1.seed * 4)) * 0.85 * v3
+end
+
+function u40.Stop() -- Line: 171; upvalues: u51 (ref)
+    local v1 = u51
+    u51 = nil
+
+    if not v1 then
+        return
+    end
+
+    if v1.conn then
+        v1.conn:Disconnect()
+    end
+
+    v1.folder:Destroy()
+end
+
+function u40.Start(a1)
+    -- Line: 179
+    -- upvalues: u40 (val), u51 (ref), u63 (val), wreck (val), IntroBarrageSpec (val), u77 (val), ground (val)
+    -- upvalues: bird (val), RunService (val), TutorialGate (val), LocalPlayer (val), birdPose (val), u50 (val)
+    -- types: a1: number
+    local go, n, v1, v2, v3, v4, v5, v6, v7
+    u40.Stop()
+
+    local Folder = Instance.new("Folder")
+    Folder.Name = "IntroSpectacle"
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    Folder.Parent = ClientFX
+    local u159 = {folder = Folder}
+    u159.gulls = {}
+    u51 = u159
+
+    for i, j in u63 do
+        pcall(wreck, Folder, j)
+    end
+
+    local v8 = (1 / 0)
+
+    for k, n2 in IntroBarrageSpec.Bombs() do
+        v8 = math.min(v8, n2.t)
+    end
+
+    local v9 = nil
+    local v10 = nil
+
+    for m, i5 in u77, v9, v10 do
+        n = i5.n
+
+        for i6 = 1, n do
+            v1 = Random.new(m * 100 + i6)
+            v2 = i5.c
+                + Vector3.new((v1:NextNumber() - 0.5) * i5.spread.X, 0, (v1:NextNumber() - 0.5) * i5.spread.Z)
+            v3 = ground(v2.X, v2.Z)
+
+            if not (v3 < -2.5) then
+                v4 = bird(Folder)
+                v5 = Vector3.new(v2.X, v3 + 0.3, v2.Z)
+                v6 = v1:NextNumber()
+                v7 = (v1:NextNumber()) * 6.28
+                v4.perch = v5
+                v4.seed = v6
+                v4.yaw = v7
+                go = if not (i5.go < 0) then i5.go else v8 + 0.15
+                v4.go = go + v1:NextNumber() * 0.45
+                v4.flee = (i5.flee + Vector3.new(v1:NextNumber() - 0.5, 0, (v1:NextNumber()) - 0.5) * 0.6).Unit
+
+                table.insert(u159.gulls, v4)
+            end
+        end
+    end
+
+    u159.conn = RunService.RenderStepped:Connect(function()
+        -- Line: 202
+        -- upvalues: u51 (upval), u159 (val), TutorialGate (upval), LocalPlayer (upval), u40 (upval), a1 (val)
+        -- upvalues: birdPose (upval), u50 (upval)
+        local v1, v2, v3
+
+        if u51 ~= u159 then
+            return
+        end
+
+        if not TutorialGate.Active(LocalPlayer) then
+            return u40.Stop()
+        end
+
+        local v4 = (workspace:GetServerTimeNow()) - a1
+
+        if v4 > 40 then
+            for k, n in u159.gulls do
+                n.body:Destroy()
+                n.l:Destroy()
+                n.r:Destroy()
+            end
+
+            table.clear(u159.gulls)
+            u159.conn:Disconnect()
+
+            u159.conn = nil
+
+            return
+        end
+
+        local v5 = {}
+        local v6 = {}
+        local v7 = nil
+        local v8 = nil
+
+        for i, j in u159.gulls, v7, v8 do
+            v2, v3 = birdPose(j, v4)
+            v1 = 320 < (v2.Position - j.perch).Magnitude
+
+            table.insert(v5, j.body)
+            table.insert(v6, if not v1 then v2 else u50)
+            table.insert(v5, j.l)
+            table.insert(v6, if not v1 then v2 * CFrame.new(-0.2, 0.08, 0) * CFrame.Angles(0, 0, -v3) * CFrame.new(-0.62, 0, 0) else u50)
+            table.insert(v5, j.r)
+            table.insert(v6, if not v1 then v2 * CFrame.new(0.2, 0.08, 0) * CFrame.Angles(0, 0, v3) * CFrame.new(0.62, 0, 0) else u50)
+        end
+
+        if #v5 > 0 then
+            workspace:BulkMoveTo(v5, v6, Enum.BulkMoveMode.FireCFrameChanged)
+        end
+    end)
+end
+
+return u40

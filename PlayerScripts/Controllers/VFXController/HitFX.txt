@@ -1,0 +1,137 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.VFXController.HitFX
+-- Decompile time: 3.75 ms
+
+local Players = game:GetService("Players")
+local v1 = {}
+local u6 = {}
+local u7 = 1
+local u8 = 0
+local u9 = 0
+
+function v1.Init(a1) -- Line: 13; upvalues: u6 (val); types: a1: userdata
+    local Part, ParticleEmitter, ParticleEmitter_2, ParticleEmitter_3, Top, Top_2, Top_3, v1, v2, v3, v4, v5
+
+    for i = 1, 24 do
+        Part = Instance.new("Part")
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.Transparency = 1
+        Part.Size = Vector3.new(0.20000000298023224, 0.20000000298023224, 0.20000000298023224)
+        Part.CFrame = CFrame.new(0, -1000, 0)
+        Part.Parent = a1
+        ParticleEmitter = Instance.new("ParticleEmitter")
+        ParticleEmitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+        ParticleEmitter.Rate = 0
+        ParticleEmitter.Color = ColorSequence.new(Color3.fromRGB(150, 138, 120), Color3.fromRGB(105, 98, 90))
+        ParticleEmitter.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.5), (NumberSequenceKeypoint.new(1, 2.6))})
+        ParticleEmitter.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.35), (NumberSequenceKeypoint.new(1, 1))})
+        v2 = NumberRange.new(0.4, 0.8)
+        v3 = NumberRange.new(4, 9)
+        v4 = Vector2.new(40, 40)
+        ParticleEmitter.Lifetime = v2
+        ParticleEmitter.Speed = v3
+        ParticleEmitter.SpreadAngle = v4
+        ParticleEmitter.Drag = 3
+        Top = Enum.NormalId.Top
+        ParticleEmitter.Acceleration = Vector3.new(0, -9, 0)
+        ParticleEmitter.EmissionDirection = Top
+        ParticleEmitter.Parent = Part
+        ParticleEmitter_2 = Instance.new("ParticleEmitter")
+        ParticleEmitter_2.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+        ParticleEmitter_2.Rate = 0
+        ParticleEmitter_2.LightEmission = 1
+        ParticleEmitter_2.Color = ColorSequence.new(Color3.fromRGB(255, 236, 180), Color3.fromRGB(255, 140, 40))
+        ParticleEmitter_2.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.22), (NumberSequenceKeypoint.new(1, 0))})
+        v3 = NumberRange.new(0.15, 0.35)
+        v4 = NumberRange.new(18, 34)
+        v5 = Vector2.new(55, 55)
+        ParticleEmitter_2.Lifetime = v3
+        ParticleEmitter_2.Speed = v4
+        ParticleEmitter_2.SpreadAngle = v5
+        Top_2 = Enum.NormalId.Top
+        ParticleEmitter_2.Acceleration = Vector3.new(0, -60, 0)
+        ParticleEmitter_2.EmissionDirection = Top_2
+        ParticleEmitter_2.Parent = Part
+        ParticleEmitter_3 = Instance.new("ParticleEmitter")
+        ParticleEmitter_3.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+        ParticleEmitter_3.Rate = 0
+        ParticleEmitter_3.LightEmission = 0
+        ParticleEmitter_3.LightInfluence = 1
+        ParticleEmitter_3.Color = ColorSequence.new(Color3.fromRGB(104, 92, 78), Color3.fromRGB(70, 62, 54))
+        ParticleEmitter_3.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.4), (NumberSequenceKeypoint.new(1, 0.25))})
+        ParticleEmitter_3.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0),
+            NumberSequenceKeypoint.new(0.7, 0.1),
+            (NumberSequenceKeypoint.new(1, 1)),
+        })
+        v4 = NumberRange.new(0.7, 1.1)
+        v5 = NumberRange.new(12, 26)
+        v1 = Vector2.new(55, 55)
+        ParticleEmitter_3.Lifetime = v4
+        ParticleEmitter_3.Speed = v5
+        ParticleEmitter_3.SpreadAngle = v1
+        ParticleEmitter_3.Drag = 0.3
+        Top_3 = Enum.NormalId.Top
+        v1 = NumberRange.new(-200, 200)
+        ParticleEmitter_3.Acceleration = Vector3.new(0, -95, 0)
+        ParticleEmitter_3.EmissionDirection = Top_3
+        ParticleEmitter_3.RotSpeed = v1
+        ParticleEmitter_3.Parent = Part
+
+        table.insert(
+            u6,
+            {
+                part = Part,
+                dust = ParticleEmitter,
+                spark = ParticleEmitter_2,
+                grit = ParticleEmitter_3,
+            }
+        )
+    end
+end
+
+function v1.Hit(a1, a2, a3)
+    -- Line: 46
+    -- upvalues: u6 (val), Players (val), u9 (ref), u8 (ref), u7 (ref)
+    -- types: a1: vector, a2: vector, a3: boolean
+    if #u6 ~= 0 and Players.LocalPlayer:GetAttribute("GraphicsQuality") ~= "LOW" then
+        local v1 = os.clock()
+
+        if 1 < v1 - u9 then
+            u9 = v1
+            u8 = 0
+        end
+
+        if u8 >= 45 then
+            return
+        end
+
+        local CurrentCamera = workspace.CurrentCamera
+
+        if CurrentCamera and 380 < (CurrentCamera.CFrame.Position - a1).Magnitude then
+            return
+        end
+
+        u8 = u8 + 1
+        v1 = u6[u7]
+        u7 = u7 % #u6 + 1
+        local v2 = a2 - a1
+        local v3 = Vector3.new(v2.X, 0, v2.Z).Unit * 0.5 + Vector3.new(0, 1, 0)
+
+        if v3 ~= v3 then
+            v3 = Vector3.new(0, 1, 0)
+        end
+
+        v2 = v3:Cross((Vector3.new(1, 0, 0)))
+        local Unit = if not (v2.Magnitude < 0.01) then v2.Unit else Vector3.new(0, 0, 1)
+        v1.part.CFrame = CFrame.fromMatrix(a1 + Vector3.new(0, 0.20000000298023224, 0), Unit, v3.Unit)
+
+        v1.dust:Emit(if not a3 then 3 else 6)
+        v1.spark:Emit(if not a3 then 2 else 5)
+        v1.grit:Emit(if not a3 then 2 else 4)
+    end
+end
+
+return v1

@@ -1,0 +1,267 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.DevSandboxMenu.PerfTest.Overlay
+-- Decompile time: 8.39 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local v1 = {}
+local u26 = nil
+local u27 = nil
+local u28 = true
+local u29 = 0
+local u30 = 0
+local u31 = 0
+local u32 = {
+    fps = 0,
+    frameMax = 0,
+    mem = 0,
+    swarmKBs = 0,
+    recvKbps = 0,
+}
+
+local function f(a1, a2) -- Line: 20; types: a2: number
+    return string.format("%." .. a2 .. "f", if type(a1) ~= "number" then 0 else a1)
+end
+
+local function render()
+    -- Line: 24
+    -- upvalues: Players (val), u26 (ref), u28 (ref), HttpService (val), f (val), u32 (val), u27 (ref)
+    local LocalPlayer = Players.LocalPlayer
+    local v1 = LocalPlayer:GetAttribute("PerfLive")
+    local Attribute = LocalPlayer:GetAttribute("PerfReport")
+    local v2 = u26
+    local v3 = u28
+
+    if v3 then
+        v3 = true
+
+        if v1 == nil then
+            v3 = Attribute ~= nil
+        end
+    end
+
+    v2.Enabled = v3
+
+    if not u26.Enabled then
+        return
+    end
+
+    local success, err = pcall(HttpService.JSONDecode, HttpService, if type(v1) ~= "string" then "{}" else v1)
+    v3 = {}
+    local v4 = ("ZOMBIE PERF TEST   %s"):format(
+        (tostring(
+            (if not success then {} else if type(err) ~= "table" then {} else err).status or "-"
+        ))
+    )
+    local v5 = ("ZOMBIES  %d alive   (target %d)"):format(v1.n or 0, v1.target or 0)
+    local fps = v1.fps
+    local format = string.format
+    local v6 = if type(fps) ~= "number" then 0 else fps
+    local v7 = format("%." .. 1 .. "f", v6)
+    local frameMax = v1.frameMax
+    local format_2 = string.format
+    local v8 = if type(frameMax) ~= "number" then 0 else frameMax
+    local v9 = format_2("%." .. 0 .. "f", v8)
+    local tick = v1.tick
+    local format_3 = string.format
+    local v10 = if type(tick) ~= "number" then 0 else tick
+    local v11 = ("SERVER   %s fps   worst frame %s ms   swarm tick %s ms (max %s)"):format(v7, v9, format_3("%." .. 2 .. "f", v10), (f(v1.tickMax, 1)))
+    local grid = v1.grid
+    local format_4 = string.format
+    v8 = if type(grid) ~= "number" then 0 else grid
+    v9 = format_4("%." .. 2 .. "f", v8)
+    local hunt = v1.hunt
+    local format_5 = string.format
+    v10 = if type(hunt) ~= "number" then 0 else hunt
+    local v12 = format_5("%." .. 2 .. "f", v10)
+    local nav = v1.nav
+    local format_6 = string.format
+    local v13 = if type(nav) ~= "number" then 0 else nav
+    local v14 = format_6("%." .. 2 .. "f", v13)
+    local spread = v1.spread
+    local format_7 = string.format
+    local v15 = if type(spread) ~= "number" then 0 else spread
+    v6 = format_7("%." .. 2 .. "f", v15)
+    local sim = v1.sim
+    local format_8 = string.format
+    local v16 = if type(sim) ~= "number" then 0 else sim
+    local v17 = ("   grid %s  hunt %s  nav %s  spread %s  sim %s  sync %s   ms/tick"):format(v9, v12, v14, v6, format_8("%." .. 2 .. "f", v16), (f(v1.sync, 2)))
+    local swarmKBs = u32.swarmKBs
+    local format_9 = string.format
+    v10 = if type(swarmKBs) ~= "number" then 0 else swarmKBs
+    v12 = format_9("%." .. 1 .. "f", v10)
+    v6 = u32.recvKbps / 8
+    local format_10 = string.format
+    v13 = if type(v6) ~= "number" then 0 else v6
+    v7 = ("NET      swarm %s KB/s to this client   recv %s KB/s   server send %s KB/s"):format(v12, format_10("%." .. 1 .. "f", v13), (f(v1.sendKBs, 1)))
+    local fps_2 = u32.fps
+    local format_11 = string.format
+    v13 = if type(fps_2) ~= "number" then 0 else fps_2
+    v14 = format_11("%." .. 1 .. "f", v13)
+    local frameMax_2 = u32.frameMax
+    local format_12 = string.format
+    v15 = if type(frameMax_2) ~= "number" then 0 else frameMax_2
+    v9 = ("CLIENT   %s fps   worst frame %s ms   memory %s MB"):format(v14, format_12("%." .. 0 .. "f", v15), (f(u32.mem, 0)))
+    v6 = v1.squads or 0
+    v8 = v1.far or 0
+    v10 = v1.lod or 0
+    v13 = f(v1.squad, 2)
+    v3[1] = v4
+    v3[2] = v5
+    v3[3] = v11
+    v3[4] = v17
+    v3[5] = v7
+    v3[6] = v9
+    v3[7] = ("SQUADS   %d   far %d   LOD members %d   (squad pass %s ms)"):format(v6, v8, v10, v13)
+
+    if type(Attribute) == "string" then
+        table.insert(v3, "")
+        table.insert(v3, Attribute)
+    end
+
+    u27.Text = table.concat(v3, "\n")
+end
+
+function v1.Toggle() -- Line: 49; upvalues: u28 (ref), render (val)
+    u28 = not u28
+    render()
+end
+
+function v1.Init()
+    -- Line: 54
+    -- upvalues: Players (val), u26 (ref), u27 (ref), ReplicatedStorage (val), u31 (ref), RunService (val), u29 (ref)
+    -- upvalues: u30 (ref), u32 (val), Stats (val), render (val)
+    local LocalPlayer = Players.LocalPlayer
+    u26 = Instance.new("ScreenGui")
+    local v1 = u26
+    local v2 = u26
+    local v3 = u26
+    u26.Name = "PerfOverlay"
+    v1.ResetOnSpawn = false
+    v2.DisplayOrder = 210
+    v3.Enabled = false
+    u27 = Instance.new("TextLabel")
+    u27.Name = "Text"
+    local v4 = u27
+    v1 = u27
+    v2 = Vector2.new(1, 0)
+    v3 = UDim2.new(1, -8, 0, 64)
+    v4.AnchorPoint = v2
+    v1.Position = v3
+    v4 = u27
+    v1 = u27
+    v2 = UDim2.fromOffset(520, 0)
+    local Y = Enum.AutomaticSize.Y
+    v4.Size = v2
+    v1.AutomaticSize = Y
+    v1 = u27
+    v2 = u27
+    u27.BackgroundColor3 = (Color3.fromRGB(10, 16, 24))
+    v1.BackgroundTransparency = 0.25
+    v2.BorderSizePixel = 0
+    v4 = u27
+    v1 = u27
+    v2 = u27
+    local Code = Enum.Font.Code
+    local v5 = Color3.fromRGB(200, 255, 200)
+    v4.Font = Code
+    v1.TextSize = 13
+    v2.TextColor3 = v5
+    v4 = u27
+    v1 = u27
+    local Left = Enum.TextXAlignment.Left
+    local Top = Enum.TextYAlignment.Top
+    v4.TextXAlignment = Left
+    v1.TextYAlignment = Top
+    u27.Text = ""
+    local UIPadding = Instance.new("UIPadding")
+    v1 = UDim.new(0, 6)
+    v2 = UDim.new(0, 4)
+    v3 = UDim.new(0, 4)
+    UIPadding.PaddingLeft = v1
+    UIPadding.PaddingTop = v2
+    UIPadding.PaddingBottom = v3
+    UIPadding.Parent = u27
+    u27.Parent = u26
+    u26.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+
+    task.spawn(function() -- Line: 73; upvalues: Remotes (val), u31 (upval)
+        local SwarmSyncEvent = Remotes:WaitForChild("SwarmSyncEvent", 60)
+
+        if not SwarmSyncEvent then
+            return
+        end
+
+        SwarmSyncEvent.OnClientEvent:Connect(function(...) -- Line: 76; upvalues: u31 (upval)
+            local v1
+            local v2 = {...}
+            local v3 = nil
+            local v4 = nil
+
+            for i, j in v2, v3, v4 do
+                v1 = u31
+                u31 = v1 + (if typeof(j) ~= "buffer" then 2 else buffer.len(j))
+            end
+        end)
+    end)
+
+    RunService.RenderStepped:Connect(function(a1) -- Line: 82; upvalues: u29 (upval), u30 (upval)
+        u29 = u29 + 1
+
+        if u30 < a1 then
+            u30 = a1
+        end
+    end)
+
+    task.spawn(function()
+        -- Line: 86
+        -- upvalues: u32 (upval), u29 (upval), u30 (upval), u31 (upval), Stats (upval), LocalPlayer (val), Remotes (val)
+        -- upvalues: render (upval)
+        local DataReceiveKbps, PerfTestEvent, TotalMemoryUsageMb, v1, v2, v3, v4, v5, v6, v7, v8
+        local v9 = os.clock()
+
+        while true do
+            task.wait(1)
+
+            v1 = os.clock()
+            v2 = math.max(0.001, v1 - v9)
+            v9 = v1
+            v3 = u32
+            v4 = u32
+            v5 = u32
+            v6 = u29 / v2
+            v7 = u30 * 1000
+            v8 = u31 / v2 / 1024
+            v3.fps = v6
+            v4.frameMax = v7
+            v5.swarmKBs = v8
+            v3 = u32
+            v4 = u32
+            TotalMemoryUsageMb = Stats:GetTotalMemoryUsageMb()
+            DataReceiveKbps = Stats.DataReceiveKbps
+            v3.mem = TotalMemoryUsageMb
+            v4.recvKbps = DataReceiveKbps
+            u29 = 0
+            u30 = 0
+            u31 = 0
+
+            if LocalPlayer:GetAttribute("PerfTest") then
+                PerfTestEvent = Remotes:FindFirstChild("PerfTestEvent")
+
+                if PerfTestEvent and PerfTestEvent:IsA("RemoteEvent") then
+                    PerfTestEvent:FireServer("Client", u32)
+                end
+            end
+
+            render()
+        end
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("PerfLive")):Connect(render)
+    ;(LocalPlayer:GetAttributeChangedSignal("PerfReport")):Connect(render)
+end
+
+return v1

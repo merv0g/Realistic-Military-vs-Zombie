@@ -1,0 +1,731 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.CallInController.GunshipView
+-- Decompile time: 21.17 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+local GuiService = game:GetService("GuiService")
+local Modules = (game:GetService("ReplicatedStorage")):WaitForChild("Modules")
+local GamePause = require(Modules:WaitForChild("GamePause"))
+local Keybinds = require(Modules:WaitForChild("Keybinds"))
+local GunshipWeapons = require(Modules:WaitForChild("GunshipWeapons"))
+local Parent = script.Parent.Parent
+local CameraController = require(Parent:WaitForChild("CameraController"))
+local SelectionController = require(Parent:WaitForChild("SelectionController"))
+local HubMode = require((Parent:WaitForChild("WarRoomClient")):WaitForChild("HubMode"))
+local LocalPlayer = Players.LocalPlayer
+local u83 = Color3.fromRGB(190, 255, 200)
+local u89 = Color3.fromRGB(90, 130, 100)
+local u94 = Color3.fromRGB(255, 200, 90)
+local u95 = {
+    [Enum.KeyCode.One] = 1,
+    [Enum.KeyCode.Two] = 2,
+    [Enum.KeyCode.Three] = 3,
+    [Enum.KeyCode.Four] = 4,
+}
+local v1 = {}
+
+local function label(a1, a2, a3, a4, a5)
+    -- Line: 34
+    -- upvalues: u83 (val)
+    -- types: a1: userdata, a2: userdata, a3: userdata, a4: string, a5: number
+    local TextLabel = Instance.new("TextLabel")
+    local Code = Enum.Font.Code
+    TextLabel.Size = a2
+    TextLabel.Position = a3
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.TextColor3 = u83
+    TextLabel.Font = Code
+    TextLabel.TextSize = a5
+    TextLabel.Text = a4
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+function v1.Init(a1, a2)
+    -- Line: 41
+    -- upvalues: LocalPlayer (val), Lighting (val), u83 (val), GunshipWeapons (val), GamePause (val), u89 (val)
+    -- upvalues: u94 (val), UserInputService (val), CameraController (val), SelectionController (val), GuiService (val)
+    -- upvalues: HubMode (val), Parent (val), u95 (val), Keybinds (val), RunService (val)
+    -- types: a1: userdata, a2: userdata
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "GunshipViewUI"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 7
+    ScreenGui.Enabled = false
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    local ColorCorrectionEffect = Instance.new("ColorCorrectionEffect")
+    local v1 = Color3.fromRGB(190, 255, 200)
+    ColorCorrectionEffect.Name = "ThermalCC"
+    ColorCorrectionEffect.Saturation = -1
+    ColorCorrectionEffect.TintColor = v1
+    ColorCorrectionEffect.Contrast = 0.35
+    ColorCorrectionEffect.Enabled = false
+    ColorCorrectionEffect.Parent = Lighting
+    local v2 = UDim2.new(1, 0, 0, 60)
+    v1 = UDim2.fromOffset(0, 40)
+    local u40 = Instance.new("TextLabel")
+    local v3 = u83
+    local Code = Enum.Font.Code
+    u40.Size = v2
+    u40.Position = v1
+    u40.BackgroundTransparency = 1
+    u40.TextColor3 = v3
+    u40.Font = Code
+    u40.TextSize = 20
+    u40.Text = ""
+    u40.Parent = ScreenGui
+    v1 = UDim2.fromOffset(60, 60)
+    local v4 = UDim2.new()
+    local u55 = Instance.new("TextLabel")
+    local v5 = u83
+    local Code_2 = Enum.Font.Code
+    u55.Size = v1
+    u55.Position = v4
+    u55.BackgroundTransparency = 1
+    u55.TextColor3 = v5
+    u55.Font = Code_2
+    u55.TextSize = 28
+    u55.Text = "[ + ]"
+    u55.Parent = ScreenGui
+    u55.AnchorPoint = Vector2.new(0.5, 0.5)
+    local Frame = Instance.new("Frame")
+    v3 = Vector2.new(0.5, 1)
+    v5 = UDim2.new(0.5, 0, 1, -24)
+    local v6 = UDim2.fromOffset(712, 52)
+    Frame.Name = "GunshipSlots"
+    Frame.AnchorPoint = v3
+    Frame.Position = v5
+    Frame.Size = v6
+    Frame.BackgroundTransparency = 1
+    Frame.Parent = ScreenGui
+    local UIListLayout = Instance.new("UIListLayout")
+    local Horizontal = Enum.FillDirection.Horizontal
+    local Center = Enum.HorizontalAlignment.Center
+    v6 = UDim.new(0, 8)
+    local LayoutOrder = Enum.SortOrder.LayoutOrder
+    UIListLayout.FillDirection = Horizontal
+    UIListLayout.HorizontalAlignment = Center
+    UIListLayout.Padding = v6
+    UIListLayout.SortOrder = LayoutOrder
+    UIListLayout.Parent = Frame
+    local u94_2 = {}
+    local u95_2 = false
+    local u96 = false
+    local u97 = false
+    local u98 = false
+    local u99 = false
+    local u100 = 1
+    local u101 = Vector3.new(0, 0, 0)
+    local u102 = 0
+    local u103 = 38
+    local u104 = nil
+    local u105 = false
+    local u106 = -1
+    local u107 = {}
+    local u109 = RaycastParams.new()
+    u109.FilterType = Enum.RaycastFilterType.Exclude
+
+    local function slots() -- Line: 66; upvalues: u104 (ref), GunshipWeapons (upval)
+        if u104 and GunshipWeapons.LOADOUT[u104] then
+            return GunshipWeapons.LOADOUT[u104].Slots
+        end
+
+        return {}
+    end
+
+    local function rebuild()
+        -- Line: 67
+        -- upvalues: u94_2 (val), u104 (ref), GunshipWeapons (upval), u83 (upval), u100 (ref), Frame (val)
+        local Border, Code, TextButton, UIStroke, v1, v2
+
+        for i, j in u94_2 do
+            j:Destroy()
+        end
+
+        table.clear(u94_2)
+
+        for k in if not u104 then
+            {}
+        else
+            if not GunshipWeapons.LOADOUT[u104] then
+                {}
+            else
+                GunshipWeapons.LOADOUT[u104].Slots do
+            TextButton = Instance.new("TextButton")
+            v1 = UDim2.fromOffset(170, 50)
+            v2 = Color3.fromRGB(8, 22, 12)
+            Code = Enum.Font.Code
+            TextButton.Size = v1
+            TextButton.BackgroundColor3 = v2
+            TextButton.BorderSizePixel = 0
+            TextButton.Font = Code
+            TextButton.TextSize = 15
+            TextButton.AutoButtonColor = false
+            TextButton.LayoutOrder = k
+            UIStroke = Instance.new("UIStroke")
+            v2 = u83
+            Border = Enum.ApplyStrokeMode.Border
+            UIStroke.Color = v2
+            UIStroke.ApplyStrokeMode = Border
+            UIStroke.Parent = TextButton
+
+            TextButton.MouseButton1Click:Connect(function() -- Line: 76; upvalues: u100 (upval), k (val)
+                u100 = k
+            end)
+
+            TextButton.Parent = Frame
+            u94_2[k] = TextButton
+        end
+    end
+
+    local function ammo() -- Line: 81; upvalues: LocalPlayer (upval)
+        local v1 = LocalPlayer:GetAttribute("GunshipAmmo")
+        local v2 = {}
+
+        if type(v1) == "string" then
+            local v3, v4, v5
+
+            for i in v1:gmatch("[^;]+") do
+                v3, v4, v5 = i:match("(%-?%d+)/(%-?%d+)/([%d%.]+)")
+                table.insert(
+                    v2,
+                    {tonumber(v3) or 0, tonumber(v4) or 0, tonumber(v5) or 0}
+                )
+            end
+        end
+
+        return v2
+    end
+
+    local function paint()
+        -- Line: 91
+        -- upvalues: GamePause (upval), ammo (val), u104 (ref), GunshipWeapons (upval), u94_2 (val), u107 (val)
+        -- upvalues: u89 (upval), u94 (upval), u83 (upval), u100 (ref)
+        local Ammo, UIStroke, v1, v2, v3, v4
+        local v5 = GamePause.ServerNow()
+        local v6 = ammo()
+        local Slots = if not u104 then
+            {}
+        else
+            if not GunshipWeapons.LOADOUT[u104] then
+                {}
+            else
+                GunshipWeapons.LOADOUT[u104].Slots
+        local v7 = nil
+        local v8 = nil
+
+        for i, j in Slots, v7, v8 do
+            v3 = u94_2[i]
+            v4 = v6[i]
+
+            if v3 then
+                Ammo = if not v4 then j.Ammo else v4[1]
+                v1 = if not v4 then 0 else v4[2]
+                v2 = if not v4 then 0 else v4[3]
+                v4 = if Ammo <= 0 then
+                    "EMPTY"
+                else
+                    if not (v5 < v2) then
+                        if not j.Mag then tostring(Ammo) else ("%d | %d"):format(v1, Ammo)
+                    else
+                        ("RELOADING %.1f"):format(v2 - v5)
+
+                if j.Rof <= 60
+                    and Ammo > 0
+                    and v2 <= v5
+                    and u107[i]
+                    and os.clock() - u107[i] < 60 / j.Rof then
+                    v4 = ("COOLING %.1f"):format(60 / j.Rof - ((os.clock()) - u107[i]))
+                end
+
+                v3.Text = ("[%d] %s\n%s"):format(i, j.Short, v4)
+                v3.TextColor3 = if not (Ammo <= 0) then if not (v5 < v2) then u83 else u94 else u89
+                v3.BackgroundTransparency = if i ~= u100 then 0.4 else 0.05
+                UIStroke = v3:FindFirstChildOfClass("UIStroke")
+
+                if UIStroke then
+                    UIStroke.Thickness = if i ~= u100 then 1 else 3
+                end
+            end
+        end
+    end
+
+    local function ship() -- Line: 106; upvalues: LocalPlayer (upval), u104 (ref)
+        local Aircraft = workspace:FindFirstChild("Aircraft")
+
+        for i, j in if not Aircraft then {} else Aircraft:GetChildren() do
+            if j:IsA("Model")
+                and j.PrimaryPart
+                and (j:GetAttribute("OwnerUserId")) == LocalPlayer.UserId
+                and (j:GetAttribute("CallIn")) == u104 then
+                return j.PrimaryPart
+            end
+        end
+
+        return nil
+    end
+
+    local u116 = {}
+    local u117 = nil
+
+    local function unhide() -- Line: 114; upvalues: u116 (ref), u117 (ref)
+        for i, j in u116 do
+            if j.Parent then
+                j.LocalTransparencyModifier = 0
+            end
+        end
+
+        u116 = {}
+        u117 = nil
+    end
+
+    local function hideShip(a1) -- Line: 118; upvalues: u117 (ref), u116 (ref); types: a1: userdata?
+        local Parent = a1
+
+        while Parent do
+            if Parent.Parent == workspace:FindFirstChild("Aircraft") then
+                break
+            end
+
+            Parent = Parent.Parent
+        end
+
+        if Parent == u117 then
+            return
+        end
+
+        for i, j in u116 do
+            if j.Parent then
+                j.LocalTransparencyModifier = 0
+            end
+        end
+
+        u116 = {}
+        u117 = nil
+        u117 = Parent
+
+        if not Parent then
+            return
+        end
+
+        for k, n in Parent:GetDescendants() do
+            if n:IsA("BasePart") then
+                n.LocalTransparencyModifier = 1
+                table.insert(u116, n)
+            end
+        end
+    end
+
+    local function groundAim() -- Line: 129; upvalues: UserInputService (upval), u109 (val)
+        local v1
+        local MouseLocation = UserInputService:GetMouseLocation()
+        local v2 = workspace.CurrentCamera:ViewportPointToRay(MouseLocation.X, MouseLocation.Y)
+        local v3 = {}
+
+        for i, j in {"Aircraft", "AirSupport", "Units", "Wrecks"} do
+            v1 = workspace:FindFirstChild(j)
+
+            if v1 then
+                table.insert(v3, v1)
+            end
+        end
+
+        u109.FilterDescendantsInstances = v3
+        v3 = workspace:Raycast(v2.Origin, v2.Direction * 2000, u109)
+
+        if v3 then
+            return v3.Position
+        end
+
+        if -0.01 <= v2.Direction.Y then
+            return nil
+        end
+
+        return v2.Origin + v2.Direction * (-v2.Origin.Y / v2.Direction.Y)
+    end
+
+    local function rtsFree() -- Line: 140; upvalues: CameraController (upval), SelectionController (upval)
+        local v1 = false
+
+        if CameraController.GetState() == "RTS" then
+            v1 = not CameraController.Suspended and not SelectionController.InputBlocked
+        end
+
+        return v1
+    end
+
+    local function overBar() -- Line: 143; upvalues: UserInputService (upval), GuiService (upval), u94_2 (val)
+        local AbsolutePosition, AbsoluteSize
+        local v1 = (UserInputService:GetMouseLocation()) - GuiService:GetGuiInset()
+
+        for i, j in u94_2 do
+            AbsolutePosition = j.AbsolutePosition
+            AbsoluteSize = j.AbsoluteSize
+
+            if AbsolutePosition.X <= v1.X
+                and v1.X <= AbsolutePosition.X + AbsoluteSize.X
+                and AbsolutePosition.Y <= v1.Y
+                and v1.Y <= AbsolutePosition.Y + AbsoluteSize.Y then
+                return true
+            end
+        end
+
+        return false
+    end
+
+    local function clampAim(a1, a2) -- Line: 152; upvalues: u109 (val); types: a1: vector, a2: vector
+        local v1 = a1.X - a2.X
+        local v2 = a1.Z - a2.Z
+        local v3 = math.sqrt(v1 * v1 + v2 * v2)
+
+        if v3 <= 198 then
+            return a1
+        end
+
+        local v4 = a2.X + v1 / v3 * 198
+        local v5 = a2.Z + v2 / v3 * 198
+        v3 = workspace:Raycast(Vector3.new(v4, 600, v5), Vector3.new(0, -900, 0), u109)
+
+        return (Vector3.new(v4, if not v3 then 0 else v3.Position.Y, v5))
+    end
+
+    local function enter()
+        -- Line: 161
+        -- upvalues: u96 (ref), u98 (ref), u99 (ref), u103 (ref), SelectionController (upval), CameraController (upval)
+        -- upvalues: a1 (val), ScreenGui (val), ColorCorrectionEffect (val), UserInputService (upval), u105 (ref)
+        -- upvalues: u106 (ref)
+        u96 = true
+        u98 = false
+        u99 = false
+        u103 = 38
+
+        SelectionController.Clear()
+
+        SelectionController.InputBlocked = true
+        CameraController.Suspended = true
+        a1.Enabled = false
+        ScreenGui.Enabled = true
+        ColorCorrectionEffect.Enabled = true
+        UserInputService.MouseIconEnabled = false
+        u105 = false
+        u106 = -1
+    end
+
+    local function leave()
+        -- Line: 169
+        -- upvalues: u96 (ref), u99 (ref), u116 (ref), u117 (ref), ScreenGui (val), ColorCorrectionEffect (val)
+        -- upvalues: UserInputService (upval), LocalPlayer (upval), SelectionController (upval), HubMode (upval)
+        -- upvalues: CameraController (upval)
+        if not u96 then
+            return
+        end
+
+        u96 = false
+        u99 = false
+
+        for i, j in u116 do
+            if j.Parent then
+                j.LocalTransparencyModifier = 0
+            end
+        end
+
+        u116 = {}
+        u117 = nil
+        ScreenGui.Enabled = false
+        ColorCorrectionEffect.Enabled = false
+        workspace.CurrentCamera.FieldOfView = 70
+        UserInputService.MouseIconEnabled = true
+
+        if LocalPlayer:GetAttribute("InCinematic") ~= true then
+            SelectionController.InputBlocked = false
+        end
+
+        if not HubMode.Active() then
+            CameraController.Suspended = false
+        end
+
+        UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+    end
+
+    ;(require((Parent:WaitForChild("PilotGuard")))).Own(
+        "Gunship view",
+        ScreenGui,
+        function() -- Line: 180; upvalues: u96 (ref)
+            return u96
+        end,
+        function() -- Line: 180; upvalues: u97 (ref), leave (val)
+            u97 = true
+            leave()
+        end
+    )
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 182
+        -- upvalues: LocalPlayer (upval), u96 (ref), u95 (upval), u104 (ref), GunshipWeapons (upval), u100 (ref)
+        -- upvalues: Keybinds (upval), u97 (ref), leave (val), overBar (val), u99 (ref), u106 (ref)
+        -- upvalues: CameraController (upval), SelectionController (upval)
+        local v1
+
+        if LocalPlayer:GetAttribute("AC130Until") == nil then
+            return
+        end
+
+        if not u96 then
+            if u97 and not a2 and Keybinds.Is(a1, "Possess") then
+                v1 = false
+
+                if CameraController.GetState() == "RTS" then
+                    v1 = not CameraController.Suspended and not SelectionController.InputBlocked
+                end
+
+                if v1 and #SelectionController.GetSelected() == 0 then
+                    u97 = false
+                end
+            end
+
+            return
+        end
+
+        v1 = u95[a1.KeyCode]
+
+        if v1
+            and (if not u104 then {} else if not GunshipWeapons.LOADOUT[u104] then {} else GunshipWeapons.LOADOUT[u104].Slots)[v1] then
+            u100 = v1
+            return
+        end
+
+        if a1.KeyCode ~= Enum.KeyCode.Q and not Keybinds.Is(a1, "Possess") then
+            if Keybinds.Click(a1, 1) and not overBar() then
+                local v2 = os.clock()
+                u99 = true
+                u106 = v2
+
+                return
+            end
+
+            return
+        end
+
+        u97 = true
+        leave()
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1) -- Line: 193; upvalues: Keybinds (upval), u99 (ref)
+        if Keybinds.Click(a1, 1) then
+            u99 = false
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(a1) -- Line: 196; upvalues: u96 (ref), u103 (ref)
+        if u96 and a1.UserInputType == Enum.UserInputType.MouseWheel then
+            u103 = math.clamp(u103 - a1.Position.Z * 4, 14, 55)
+        end
+    end)
+
+    RunService:BindToRenderStep(
+        "AC130Camera",
+        Enum.RenderPriority.Camera.Value + 5,
+        function()
+            -- Line: 199
+            -- upvalues: LocalPlayer (upval), GunshipWeapons (upval), GamePause (upval), u104 (ref), u100 (ref)
+            -- upvalues: rebuild (val), ship (val), u96 (ref), u98 (ref), u95_2 (ref), u97 (ref), leave (val)
+            -- upvalues: CameraController (upval), SelectionController (upval), u99 (ref), u103 (ref), a1 (val)
+            -- upvalues: ScreenGui (val), ColorCorrectionEffect (val), UserInputService (upval), u105 (ref), u106 (ref)
+            -- upvalues: hideShip (val), u55 (val), u101 (ref), groundAim (val), paint (val), u40 (val)
+            -- upvalues: Keybinds (upval), overBar (val), u107 (val), a2 (val), clampAim (val), u102 (ref)
+            local v1
+            local v2 = LocalPlayer:GetAttribute("AC130Until")
+            local v3 = LocalPlayer:GetAttribute("AC130Target")
+            local Attribute = LocalPlayer:GetAttribute("GunshipKind")
+            local v4 = false
+
+            if type(v2) == "number" then
+                v4 = false
+
+                if typeof(v3) == "Vector3" then
+                    v4 = false
+
+                    if type(Attribute) == "string" then
+                        v4 = false
+
+                        if GunshipWeapons.LOADOUT[Attribute] ~= nil then
+                            v4 = false
+
+                            if GamePause.ServerNow() < v2 then
+                                v4 = false
+
+                                if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+                                    v4 = LocalPlayer:GetAttribute("InCinematic") ~= true
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+
+            if v4 and Attribute ~= u104 then
+                u104 = Attribute
+                u100 = 1
+
+                rebuild()
+            end
+
+            local v5 = if not u104 then nil else ship()
+
+            if u96 and v4 then
+                if v5 then
+                    u98 = true
+                elseif u98 then
+                    u95_2 = true
+                end
+            end
+
+            if u95_2 then
+                v4 = false
+            end
+
+            if u96 then
+                if not v4 or u97 then
+                    leave()
+                end
+            end
+
+            if v2 == nil then
+                u97 = false
+                u95_2 = false
+            end
+
+            if not u96 and v4 and not u97 then
+                v1 = false
+
+                if CameraController.GetState() == "RTS" then
+                    v1 = not CameraController.Suspended and not SelectionController.InputBlocked
+                end
+
+                if v1 then
+                    u96 = true
+                    u98 = false
+                    u99 = false
+                    u103 = 38
+
+                    SelectionController.Clear()
+
+                    SelectionController.InputBlocked = true
+                    CameraController.Suspended = true
+                    a1.Enabled = false
+                    ScreenGui.Enabled = true
+                    ColorCorrectionEffect.Enabled = true
+                    UserInputService.MouseIconEnabled = false
+                    u105 = false
+                    u106 = -1
+                end
+            end
+
+            if not u96 then
+                return
+            end
+
+            hideShip(v5)
+
+            local CurrentCamera = workspace.CurrentCamera
+            v1 = if not v5 then
+                v3 + Vector3.new(160, 270, 160)
+            else
+                v5.Position - Vector3.new(0, 6, 0)
+            CurrentCamera.CameraType = Enum.CameraType.Scriptable
+            CurrentCamera.FieldOfView = u103
+            CurrentCamera.CFrame = CFrame.lookAt(v1, v3)
+            UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+            UserInputService.MouseIconEnabled = false
+            local MouseLocation = UserInputService:GetMouseLocation()
+            u55.Position = UDim2.fromOffset(MouseLocation.X, MouseLocation.Y - 36)
+            u101 = groundAim() or u101
+
+            paint()
+
+            local v6 = GunshipWeapons.LOADOUT[Attribute]
+            local v7 = (if not u104 then {} else if not GunshipWeapons.LOADOUT[u104] then {} else GunshipWeapons.LOADOUT[u104].Slots)[u100]
+            local v8 = u40
+            local v9 = "%s   %s   T-%02d   [1-%d] weapon  wheel zoom  [Q] exit"
+            v8.Text = v9:format(
+                v6.Name,
+                if not v7 then "" else v7.Name,
+                math.max(0, (math.floor(v2 - (GamePause.ServerNow())))),
+                #(if not u104 then
+                    {}
+                else
+                    if not GunshipWeapons.LOADOUT[u104] then
+                        {}
+                    else
+                        GunshipWeapons.LOADOUT[u104].Slots)
+            )
+            v1 = Keybinds.Held(1)
+
+            if v1 and not u105 and not overBar() then
+                v9 = os.clock()
+                u99 = true
+                u106 = v9
+            end
+
+            if not v1 then
+                u99 = false
+            end
+
+            u105 = v1
+            v5 = os.clock()
+
+            if GamePause.IsPaused() then
+                return
+            end
+
+            if v7 then
+                if u99 and v1 then
+                    v8 = v5 - (u107[u100] or -99)
+
+                    if math.max(60 / v7.Rof, 0.1) <= v8 then
+                        v9 = u100
+                        u106 = -1
+                        u107[v9] = v5
+
+                        a2:FireServer(u100, (clampAim(u101, v3)))
+
+                        return
+                    end
+
+                    if v6.Laser and 0.12 <= v5 - u102 then
+                        u102 = v5
+                        a2:FireServer(0, (clampAim(u101, v3)))
+                    end
+
+                    return
+                end
+
+                v8 = v5 - u106
+
+                if v8 < 0.6 then
+                    v8 = v5 - (u107[u100] or -99)
+
+                    if math.max(60 / v7.Rof, 0.1) <= v8 then
+                        v9 = u100
+                        u106 = -1
+                        u107[v9] = v5
+
+                        a2:FireServer(u100, (clampAim(u101, v3)))
+
+                        return
+                    end
+                end
+            end
+
+            if v6.Laser and 0.12 <= v5 - u102 then
+                u102 = v5
+                a2:FireServer(0, (clampAim(u101, v3)))
+            end
+        end
+    )
+end
+
+return v1

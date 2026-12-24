@@ -1,0 +1,550 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.AirWingPanel.WeaponRack
+-- Decompile time: 15.27 ms
+
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local Modules = (game:GetService("ReplicatedStorage")):WaitForChild("Modules")
+local GameConfig = require(Modules:WaitForChild("GameConfig"))
+local JetStoresConfig = require(Modules.GameConfig:WaitForChild("JetStoresConfig"))
+local u39 = require(script:WaitForChild("StoreModels"))
+local Stores = JetStoresConfig.Stores
+local AirWing = GameConfig.AirWing
+local LocalPlayer = Players.LocalPlayer
+local u48 = Color3.fromRGB(255, 184, 0)
+local u54 = Color3.fromRGB(228, 240, 250)
+local u59 = Color3.fromRGB(140, 166, 188)
+local u60 = {
+    Missile = 1,
+    HARM = 1,
+    Bomb = 2,
+    Rocket = 3,
+    Gun = 4,
+}
+local u61 = {
+    Missile = "Missile",
+    HARM = "Missile",
+    Bomb = "Bomb",
+    Rocket = "Strafe",
+    Gun = "Strafe",
+}
+local u62 = {{"Anchor", "ANCHOR"}, {"Discretion", "AREA"}, {"FreeHunt", "HUNT"}, {"TIC", "TIC"}, {"RTB", "RTB"}}
+local u78 = {Buttons = {}}
+local u80 = nil
+local u81 = nil
+local u82 = {}
+local u83 = {}
+local u84 = ""
+local u85 = nil
+
+local function decode(a1) -- Line: 37; upvalues: HttpService (val)
+    if type(a1) ~= "string" then
+        return nil
+    end
+
+    local success, err = pcall(function() -- Line: 39; upvalues: HttpService (upval), a1 (val)
+        return HttpService:JSONDecode(a1)
+    end)
+
+    if success and type(err) == "table" then
+        return err
+    end
+
+    return nil
+end
+
+local function countIn(a1, a2) -- Line: 43; upvalues: HttpService (val); types: a2: string
+    local v1
+    local v2 = 0
+
+    if type(a1) == "string" then
+        local success, err = pcall(function() -- Line: 39; upvalues: HttpService (upval), a1 (val)
+            return HttpService:JSONDecode(a1)
+        end)
+        v1 = if not success then nil else if type(err) ~= "table" then nil else err
+    else
+        v1 = nil
+    end
+
+    if not v1 then
+        v1 = {}
+    end
+
+    for i, j in v1 do
+        if j == a2 then
+            v2 = v2 + 1
+        end
+    end
+
+    return v2
+end
+
+local function airframe(a1) -- Line: 49; types: a1: userdata?
+    local Attribute = a1 and a1:GetAttribute("Variant")
+
+    if Attribute == "F35A" then
+        return "F35C"
+    end
+
+    if Attribute ~= "F35C" and Attribute ~= "A10C" and Attribute ~= "F15E" and Attribute ~= "F16CJ" then
+        return "FA18E"
+    end
+
+    return Attribute
+end
+
+local function count(a1, a2, a3)
+    -- Line: 55
+    -- upvalues: HttpService (val)
+    -- types: a1: userdata, a2: string, a3: string
+    local v1, v2
+
+    local function a(a1_2) -- Line: 56; upvalues: a1 (val); types: a1_2: string
+        return a1:GetAttribute(a1_2) or 0
+    end
+
+    if a2 == "GUN" then
+        return a1:GetAttribute("Cannon") or 0
+    end
+
+    if a3 == "Bomb" then
+        local Attribute = a1:GetAttribute("BombQueue")
+        v1 = 0
+
+        if type(Attribute) == "string" then
+            local success, err = pcall(function() -- Line: 39; upvalues: HttpService (upval), Attribute (val)
+                return HttpService:JSONDecode(Attribute)
+            end)
+            v2 = if not success then nil else if type(err) ~= "table" then nil else err
+        else
+            v2 = nil
+        end
+
+        if not v2 then
+            v2 = {}
+        end
+
+        for k, n in v2 do
+            if n == a2 then
+                v1 = v1 + 1
+            end
+        end
+
+        return (math.min(v1, (a1:GetAttribute("Bombs")) or 0))
+    end
+
+    if a3 == "Rocket" then
+        if a1:GetAttribute("RocketStore") == a2 then
+            return a1:GetAttribute("Rockets") or 0
+        end
+
+        return 0
+    end
+
+    if a3 ~= "Missile" then
+        if a3 == "HARM" then
+            return a1:GetAttribute("HARMs") or 0
+        end
+
+        return 0
+    end
+
+    local Attribute_2 = a1:GetAttribute("MissileQueue")
+    v1 = 0
+
+    if type(Attribute_2) == "string" then
+        local success_2, err_2 = pcall(function() -- Line: 39; upvalues: HttpService (upval), Attribute_2 (val)
+            return HttpService:JSONDecode(Attribute_2)
+        end)
+        v2 = if not success_2 then nil else if type(err_2) ~= "table" then nil else err_2
+    else
+        v2 = nil
+    end
+
+    if not v2 then
+        v2 = {}
+    end
+
+    for i, j in v2 do
+        if j == a2 then
+            v1 = v1 + 1
+        end
+    end
+
+    return (math.min(v1, (a1:GetAttribute("Mavericks")) or 0))
+end
+
+local function weaponsOf(a1, a2)
+    -- Line: 66
+    -- upvalues: JetStoresConfig (val), HttpService (val), LocalPlayer (val), Stores (val), count (val), u60 (val)
+    -- types: a1: number, a2: userdata?
+    local Short, v1, v2, v3, v4, v5, v6
+    local Attribute_3 = a2 and a2:GetAttribute("Variant")
+    local v7 = JetStoresConfig.Airframes[if Attribute_3 ~= "F35A" then if Attribute_3 == "F35C" then Attribute_3 else if Attribute_3 == "A10C" then Attribute_3 else if Attribute_3 == "F15E" then Attribute_3 else if Attribute_3 ~= "F16CJ" then "FA18E" else Attribute_3 else "F35C"]
+    local v8 = a2
+
+    if v8 then
+        local Attribute = a2:GetAttribute("Loadout")
+
+        if type(Attribute) == "string" then
+            local success, err = pcall(function() -- Line: 39; upvalues: HttpService (upval), Attribute (val)
+                return HttpService:JSONDecode(Attribute)
+            end)
+            v8 = if not success then nil else if type(err) ~= "table" then nil else err
+        else
+            v8 = nil
+        end
+    end
+
+    local v9 = v8 ~= nil
+
+    if not v8 then
+        local Attribute_2 = LocalPlayer:GetAttribute("JetLoadouts")
+
+        if type(Attribute_2) == "string" then
+            local success_2, err_2 = pcall(function() -- Line: 39; upvalues: HttpService (upval), Attribute_2 (val)
+                return HttpService:JSONDecode(Attribute_2)
+            end)
+            v6 = if not success_2 then nil else if type(err_2) ~= "table" then nil else err_2
+        else
+            v6 = nil
+        end
+
+        if not v6 then
+            v6 = {}
+        end
+
+        v8 = v6[JetStoresConfig.Key(v5, a1)] or v7.Default
+    end
+
+    local v10 = {}
+    v6 = {}
+    local v11 = {}
+    local v12 = v5 ~= "F35C"
+    local v13 = nil
+    local v14 = nil
+
+    for i, j in v8, v13, v14 do
+        v7 = Stores[j]
+
+        if v7 and v7.Kind == "Gun" then
+            v12 = true
+        end
+
+        if v7 and v7.Kind ~= "Fuel" and v7.Kind ~= "Gun" then
+            v3 = v11[j] or 0
+            v11[j] = v3 + JetStoresConfig.Per(j, v5, i)
+
+            if not v6[j] then
+                v6[j] = true
+                v4 = {n = 0, id = j, kind = v7.Kind}
+                Short = JetStoresConfig.RackLabel[j] or v7.Short
+                v4.label = Short
+                v4.order = v7.Order or 0
+
+                table.insert(v10, v4)
+            end
+        end
+    end
+
+    if v12 then
+        table.insert(
+            v10,
+            {
+                id = "GUN",
+                kind = "Gun",
+                n = 0,
+                order = 99,
+                label = JetStoresConfig.RackGun[v5] or "GUN",
+            }
+        )
+    end
+
+    v13 = nil
+    v14 = nil
+
+    for k, n in v10, v13, v14 do
+        v2 = if not v1 then
+            if n.id ~= "GUN" then
+                v11[n.id] or 0
+            else
+                v1 and v1:GetAttribute("Cannon") or 0
+        else
+            if not v9 then
+                if n.id ~= "GUN" then
+                    v11[n.id] or 0
+                else
+                    v1 and v1:GetAttribute("Cannon") or 0
+            else
+                count(v1, n.id, n.kind)
+        n.n = v2
+    end
+
+    table.sort(
+        v10,
+        function(a1, a2) -- Line: 85; upvalues: u60 (upval)
+            if u60[a1.kind] ~= u60[a2.kind] then
+                return u60[a1.kind] < u60[a2.kind]
+            end
+
+            return a1.order < a2.order
+        end
+    )
+
+    return v10
+end
+
+local function makeTile(a1, a2) -- Line: 89; upvalues: u39 (val), u54 (val), u85 (ref), u61 (val); types: a2: table
+    local TextButton = Instance.new("TextButton")
+    TextButton.Name = "Tile_" .. a2.id
+    TextButton.Text = ""
+    TextButton.AutoButtonColor = true
+    TextButton.Size = UDim2.fromOffset(50, 62)
+    TextButton.BackgroundColor3 = (Color3.fromRGB(16, 22, 18))
+    TextButton.BackgroundTransparency = 0.1
+    TextButton.BorderSizePixel = 0
+
+    TextButton:SetAttribute("UISound", "None")
+
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 4)
+    UICorner.Parent = TextButton
+    local UIStroke = Instance.new("UIStroke")
+    local Border = Enum.ApplyStrokeMode.Border
+    local v1 = Color3.fromRGB(52, 58, 49)
+    UIStroke.ApplyStrokeMode = Border
+    UIStroke.Color = v1
+    UIStroke.Thickness = 1
+    UIStroke.Parent = TextButton
+    local ViewportFrame = Instance.new("ViewportFrame")
+    v1 = UDim2.fromOffset(50, 36)
+    local v2 = UDim2.fromOffset(0, 13)
+    ViewportFrame.Size = v1
+    ViewportFrame.Position = v2
+    ViewportFrame.BackgroundTransparency = 1
+    v1 = Color3.fromRGB(135, 135, 135)
+    v2 = Color3.fromRGB(255, 250, 240)
+    ViewportFrame.Ambient = v1
+    ViewportFrame.LightColor = v2
+    ViewportFrame.LightDirection = Vector3.new(-0.4000000059604645, -1, -0.6000000238418579)
+    ViewportFrame.Active = false
+    local Camera = Instance.new("Camera")
+    Camera.FieldOfView = 32
+    Camera.CFrame = CFrame.lookAt(Vector3.new(0.6000000238418579, 1.600000023841858, 6.400000095367432), (Vector3.new(0, 0, 0)))
+    Camera.Parent = ViewportFrame
+    ViewportFrame.CurrentCamera = Camera
+    u39.Make(a2.id).Parent = ViewportFrame
+    ViewportFrame.Parent = TextButton
+    v1 = a1.MakeLabel(TextButton, a2.label, UDim2.new(1, 0, 0, 13), UDim2.fromOffset(0, 1), 11, true, u54)
+    local v3 = a1.MakeLabel(TextButton, "", UDim2.fromOffset(46, 16), UDim2.fromOffset(0, 45), 14, true, u54)
+    v3.TextXAlignment = Enum.TextXAlignment.Right
+
+    TextButton.Activated:Connect(function()
+        -- Line: 113
+        -- upvalues: TextButton (val), u85 (upval), a2 (val), u61 (upval)
+        if TextButton.Active then
+            u85(a2.id, u61[a2.kind], a2.label)
+        end
+    end)
+
+    return {button = TextButton, name = v1, count = v3, stroke = UIStroke}
+end
+
+local function rebuild(a1) -- Line: 119; upvalues: u82 (val), u83 (ref), makeTile (val), u80 (ref)
+    local v1
+
+    for i, j in u82 do
+        j.button:Destroy()
+    end
+
+    table.clear(u82)
+
+    for k, n in u83 do
+        v1 = makeTile(a1, n)
+        v1.button.Position = UDim2.fromOffset((k - 1) % 5 * 56, math.floor((k - 1) / 5) * 68)
+        v1.button.Parent = u80
+        u82[n.id] = v1
+    end
+end
+
+local u93 = nil
+
+function u78.Update(a1, a2, a3, a4)
+    -- Line: 131
+    -- upvalues: u83 (ref), weaponsOf (val), u84 (ref), rebuild (val), u93 (ref), u82 (val), AirWing (val), u78 (val)
+    -- upvalues: u48 (val), u54 (val), u59 (val), u80 (ref), u62 (val), u81 (ref)
+    -- types: a1: number, a2: userdata?, a3: string, a4: boolean
+    local v1, v2, v3, v4
+    u83 = weaponsOf(a1, a2)
+    local v5 = {}
+
+    for i, j in u83 do
+        table.insert(v5, j.id)
+    end
+
+    local v6 = table.concat(v5, ",")
+
+    if v6 ~= u84 then
+        u84 = v6
+        rebuild(u93)
+    end
+
+    local v7 = u83
+    local v8 = nil
+    local v9 = nil
+    local v10, v11, v12 = a3, a2, a4
+
+    for k, n2 in v7, v8, v9 do
+        v6 = u82[n2.id]
+        v5 = v12
+
+        if v5 then
+            v5 = false
+
+            if v11 ~= nil then
+                v5 = false
+
+                if 0 < n2.n then
+                    v5 = true
+
+                    if n2.id == "GUN" then
+                        v5 = AirWing.CannonPerShot <= n2.n
+                    end
+                end
+            end
+        end
+
+        v1 = u78.Armed == n2.id
+        v6.button.Active = v5
+        v6.button.AutoButtonColor = v5
+        v2 = if not v5 then 0.55 else 0.1
+        v6.button.BackgroundTransparency = v2
+        v6.count.Text = tostring(n2.n)
+        v6.count.TextColor3 = if not v1 then
+            if not (0 < n2.n) then Color3.fromRGB(214, 70, 60) else u54
+        else
+            u48
+        v2 = if not v1 then if not v5 then u59 else u54 else u48
+        v6.name.TextColor3 = v2
+        v6.stroke.Color = if not v1 then Color3.fromRGB(52, 58, 49) else u48
+        v2 = if not v1 then 1 else 2
+        v6.stroke.Thickness = v2
+    end
+
+    v7 = 6
+    local Launch = u78.Buttons.Launch
+    Launch.Visible = v10 == "PARKED"
+
+    if Launch.Visible then
+        Launch.Position = UDim2.fromOffset(6, v7)
+        v7 = v7 + 34
+    end
+
+    v8 = math.max(1, (math.ceil(#u83 / 5)))
+    v9 = u80
+    local v13 = u80
+    local v14 = UDim2.fromOffset(6, v7)
+    v1 = UDim2.fromOffset(262, v8 * 68 - 6)
+    v9.Position = v14
+    v13.Size = v1
+    u80.Visible = #u83 > 0
+
+    if #u83 > 0 then
+        v7 = v7 + v8 * 68
+    end
+
+    v8 = false
+
+    if v11 ~= nil then
+        v8 = v11:GetAttribute("Variant") == "A10C"
+    end
+
+    v13 = 0
+    v14 = math.floor((262 - ((if not v8 then 4 else 5) - 1) * 4) / v9)
+    local v15 = nil
+    v2 = nil
+
+    for m, i5 in u62, v15, v2 do
+        v9 = u78.Buttons[i5[1]]
+        v3 = true
+
+        if i5[1] == "TIC" then
+            v3 = v8
+        end
+
+        v9.Visible = v3
+
+        if v9.Visible then
+            v3 = UDim2.fromOffset(v14, 26)
+            v4 = UDim2.fromOffset(v13 * (v14 + 4), 0)
+            v9.Size = v3
+            v9.Position = v4
+            v9.TextSize = if not v8 then 12 else 11
+            v13 = v13 + 1
+        end
+    end
+
+    u81.Position = UDim2.fromOffset(6, v7)
+    v7 = v7 + 30
+    u78.Frame.Size = UDim2.fromOffset(274, v7)
+
+    return v7
+end
+
+function u78.Build(a1, a2, a3, a4)
+    -- Line: 172
+    -- upvalues: u93 (ref), u85 (ref), u48 (val), u78 (val), u80 (ref), u81 (ref), u62 (val)
+    -- types: a2: userdata, a3: function, a4: function
+    u93 = a1
+    u85 = a4
+    local Frame = Instance.new("Frame")
+    Frame.Name = "WeaponRack"
+    Frame.Visible = false
+    Frame.BackgroundColor3 = (Color3.fromRGB(20, 26, 20))
+    Frame.BackgroundTransparency = 0.15
+    Frame.BorderSizePixel = 0
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 5)
+    UICorner.Parent = Frame
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u48
+    UIStroke.Thickness = 1
+    UIStroke.Transparency = 0.25
+    UIStroke.Parent = Frame
+    Frame.Parent = a2
+    u78.Frame = Frame
+    u80 = Instance.new("Frame")
+    local v1 = u80
+    u80.Name = "Tiles"
+    v1.BackgroundTransparency = 1
+    u80.Parent = Frame
+    u81 = Instance.new("Frame")
+    local v2 = u81
+    v1 = u81
+    local v3 = u81
+    local v4 = UDim2.fromOffset(262, 26)
+    v2.Name = "Orders"
+    v1.BackgroundTransparency = 1
+    v3.Size = v4
+    u81.Parent = Frame
+    local v5 = a1.MakeButton(Frame, "LAUNCH & LOITER", UDim2.fromOffset(262, 28), UDim2.fromOffset(6, 6), Color3.fromRGB(70, 52, 10))
+    v5.Name = "Launch"
+    v5.TextSize = 13
+    u78.Buttons.Launch = v5
+
+    for i, j in u62 do
+        v5 = a1.MakeButton(u81, j[2], UDim2.fromOffset(62, 26), UDim2.fromOffset((i - 1) * 66, 0))
+        v5.Name = j[1]
+        v5.TextSize = 12
+        u78.Buttons[j[1]] = v5
+    end
+
+    for k, n in u78.Buttons do
+        n:SetAttribute("UISound", "None")
+
+        n.Activated:Connect(function() -- Line: 198; upvalues: a3 (val), k (val)
+            a3(k)
+        end)
+    end
+end
+
+return u78

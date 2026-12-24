@@ -1,0 +1,55 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.FinishNowConfig
+-- Decompile time: 0.67 ms
+
+local u0 = {
+    Tiers = {
+        {
+            Key = "Finish1",
+            Id = 3743286377,
+            Rank = 1,
+            MaxOps = 1,
+            MaxSecs = 900,
+            Price = 15,
+            Name = "FINISH NOW - 1 operation or 15 min left",
+        },
+        {
+            Key = "Finish2",
+            Id = 3743286506,
+            Rank = 2,
+            MaxOps = 2,
+            MaxSecs = 7200,
+            Price = 29,
+            Name = "FINISH NOW - 2 operations or 2 h left",
+        },
+        {
+            Key = "Finish3",
+            Id = 3743286612,
+            Rank = 3,
+            MaxOps = (1 / 0),
+            MaxSecs = (1 / 0),
+            Price = 45,
+            Name = "FINISH NOW - 3+ operations / over 2 h left",
+        },
+    },
+    ByKey = {},
+}
+
+for i, j in u0.Tiers do
+    u0.ByKey[j.Key] = j
+end
+
+function u0.Tier(a1, a2) -- Line: 19; upvalues: u0 (val); types: a1: number, a2: number?
+    for i, j in u0.Tiers do
+        if a1 <= j.MaxOps then
+            return j
+        end
+
+        if a2 ~= nil and a2 <= j.MaxSecs then
+            return j
+        end
+    end
+
+    return u0.Tiers[#u0.Tiers]
+end
+
+return u0

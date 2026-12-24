@@ -1,0 +1,467 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.M134Gunner
+-- Decompile time: 13.66 ms
+
+local v1
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Modules = ReplicatedStorage:WaitForChild("Modules")
+local Keybinds = require(Modules:WaitForChild("Keybinds"))
+local M134Config = require((Modules:WaitForChild("GameConfig")):WaitForChild("M134Config"))
+local u52 = require((script.Parent:WaitForChild("HMGCrewFX")):WaitForChild("M134Gun"))
+local LocalPlayer = Players.LocalPlayer
+local u57 = math.rad(M134Config.Arc) / 2
+local u58 = {"Gunner", "AssistantGunner", "AmmoBearer"}
+local u67 = Color3.fromRGB(235, 240, 235)
+local u73 = Color3.fromRGB(255, 80, 60)
+local u78 = Color3.fromRGB(255, 190, 60)
+local u79 = {}
+local u80 = false
+local u81 = nil
+local u82 = 0
+local u83 = 0
+local u84 = false
+local u85 = 0
+local u86 = 0
+local u87 = nil
+local u88 = nil
+local u89 = nil
+local u90 = nil
+local u91 = nil
+local u92 = nil
+local u93 = nil
+local u94 = nil
+local u96 = RaycastParams.new()
+u96.FilterType = Enum.RaycastFilterType.Exclude
+
+local function send(...) -- Line: 41; upvalues: u87 (ref), ReplicatedStorage (val)
+    u87 = u87 or (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("M134Gunner")
+
+    if u87 then
+        u87:FireServer(...)
+    end
+end
+
+local function dirOf(a1) -- Line: 46; types: a1: number
+    return (Vector3.new(-math.sin(a1), 0, -(math.cos(a1))))
+end
+
+local u100 = {}
+
+local function show(a1, a2) -- Line: 49; upvalues: u100 (val); types: a1: userdata, a2: boolean
+    local v1 = if not a2 then 1 else 0
+    local v2, v3 = a2, a1
+
+    for i, j in a1:GetDescendants() do
+        if j:IsA("BasePart") or j:IsA("Decal") then
+            j.LocalTransparencyModifier = v1
+        end
+    end
+
+    u100[v3] = if not v2 then true else nil
+end
+
+local function unhideAll() -- Line: 56; upvalues: u100 (val), show (val)
+    for i in u100 do
+        if not i.Parent then
+            u100[i] = nil
+        else
+            show(i, true)
+        end
+    end
+end
+
+local function hideCrew(a1, a2)
+    -- Line: 57
+    -- upvalues: u58 (val), u100 (val), show (val)
+    -- types: a1: userdata, a2: userdata
+    local Position, PrimaryPart, v1, v2, v3
+    local HMGCrewFX = a1:FindFirstChild("HMGCrewFX")
+
+    if not HMGCrewFX then
+        return
+    end
+
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in u58, v4, v5 do
+        v3 = HMGCrewFX:FindFirstChild(j)
+        PrimaryPart = v3 and v3.PrimaryPart
+
+        if v3 and PrimaryPart then
+            Position = PrimaryPart.Position
+            v1 = v6:PointToObjectSpace(Position)
+            v2 = true
+
+            if j ~= "Gunner" then
+                v2 = false
+
+                if v1.Z < 1 then
+                    v2 = v1.Magnitude < 7
+                end
+            end
+
+            if v2 ~= (u100[v3] == true) then
+                show(v3, not v2)
+            end
+        end
+    end
+end
+
+local function usable(a1) -- Line: 71; upvalues: LocalPlayer (val); types: a1: userdata?
+    if a1
+        and a1.Parent
+        and a1:GetAttribute("Gun") == "M134"
+        and a1:GetAttribute("HMGState") == "Ready" then
+        if (a1:GetAttribute("OwnerUserId")) ~= LocalPlayer.UserId then
+            return false
+        end
+
+        local Humanoid = a1:FindFirstChildOfClass("Humanoid")
+        local v1 = false
+
+        if Humanoid ~= nil then
+            v1 = 0 < Humanoid.Health
+        end
+
+        return v1
+    end
+
+    return false
+end
+
+function u79.IsOpen() -- Line: 78; upvalues: u80 (ref)
+    return u80
+end
+
+function u79.Close()
+    -- Line: 80
+    -- upvalues: u80 (ref), u84 (ref), u81 (ref), u88 (ref), UserInputService (val), u52 (val), unhideAll (val)
+    -- upvalues: send (val), u93 (ref)
+    if not u80 then
+        return
+    end
+
+    u80 = false
+    u84 = false
+    local v1 = u81
+    u81 = nil
+    u88.Enabled = false
+    UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+    UserInputService.MouseIconEnabled = true
+    workspace.CurrentCamera.FieldOfView = 70
+
+    if v1 then
+        u52.LocalTrav[v1] = nil
+    end
+
+    unhideAll()
+    send("Leave")
+
+    if u93 then
+        u93.InputBlocked = false
+
+        if v1 and v1.Parent then
+            u93.Set({v1})
+        end
+    end
+end
+
+local u107 = false
+
+function u79.Open(a1)
+    -- Line: 99
+    -- upvalues: u80 (ref), usable (val), u107 (ref), u79 (val), u94 (ref), u93 (ref), LocalPlayer (val), u81 (ref)
+    -- upvalues: u84 (ref), u82 (ref), u83 (ref), u57 (val), u96 (val), u88 (ref), UserInputService (val), send (val)
+    -- types: a1: userdata
+    if not u80 and usable(a1) then
+        if not u107 then
+            u107 = true
+            u79._init()
+        end
+
+        u94 = u94 or require(script.Parent:WaitForChild("CameraController"))
+        u93 = u93 or require(script.Parent:WaitForChild("SelectionController"))
+
+        if not u94.Suspended
+            and u94.GetState() == "RTS"
+            and LocalPlayer:GetAttribute("InCinematic") ~= true then
+            u80 = true
+            u81 = a1
+            u84 = false
+            local v1 = -u57
+            u82 = (math.clamp(a1:GetAttribute("HMGTraverse") or 0, v1, u57))
+            u83 = -0.06981317007977318
+            u96.FilterDescendantsInstances = {a1, (workspace:FindFirstChild("Units"))}
+
+            u93.Clear()
+
+            u93.InputBlocked = true
+            u88.Enabled = true
+            UserInputService.MouseIconEnabled = false
+
+            send("Enter", a1)
+        end
+    end
+end
+
+function u79.Toggle(a1) -- Line: 115; upvalues: u80 (ref), u79 (val); types: a1: userdata?
+    if u80 then
+        u79.Close()
+        return
+    end
+
+    if a1 then
+        u79.Open(a1)
+    end
+end
+
+local function aimPoint(a1) -- Line: 119; upvalues: M134Config (val), u96 (val); types: a1: userdata
+    local v1 = a1:ViewportPointToRay(a1.ViewportSize.X / 2, a1.ViewportSize.Y / 2)
+    local v2 = workspace:Raycast(v1.Origin, v1.Direction * (M134Config.Unit.Range * 1.6), u96)
+
+    if v2 then
+        return v2.Position
+    end
+
+    return v1.Origin + v1.Direction * M134Config.Unit.Range
+end
+
+local function render(a1)
+    -- Line: 125
+    -- upvalues: u80 (ref), u81 (ref), usable (val), u94 (ref), u79 (val), UserInputService (val), LocalPlayer (val)
+    -- upvalues: u82 (ref), u57 (val), u86 (ref), u83 (ref), u52 (val), hideCrew (val), u73 (val), u67 (val), u89 (ref)
+    -- upvalues: u92 (ref), M134Config (val), u90 (ref), u91 (ref), u78 (val), u85 (ref), send (val), aimPoint (val)
+    -- upvalues: u84 (ref)
+    -- types: a1: number
+    if not u80 then
+        return
+    end
+
+    local v1 = u81
+
+    if usable(v1) and u94.GetState() == "RTS" then
+        local HumanoidRootPart = v1:FindFirstChild("HumanoidRootPart")
+        local Humanoid = v1:FindFirstChildOfClass("Humanoid")
+
+        if HumanoidRootPart and Humanoid then
+            UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+            local v2 = UserInputService:GetMouseDelta() * 0.0032
+                * (LocalPlayer:GetAttribute("CamSens") or 1)
+            local v3 = u82 - v2.X
+            u82 = math.clamp(v3, -u57, u57)
+
+            if 0.0001 < (math.abs(v3 - u82)) then
+                u86 = 0.35
+            end
+
+            u83 = math.clamp(u83 - v2.Y, -0.3490658503988659, 0.2617993877991494)
+            u52.LocalTrav[v1] = u82
+            v3 = select(2, HumanoidRootPart.CFrame:ToEulerAnglesYXZ())
+            v2 = v3 + u82
+            local v4 = (Vector3.new(HumanoidRootPart.Position.X, HumanoidRootPart.Position.Y - HumanoidRootPart.Size.Y / 2 - Humanoid.HipHeight, HumanoidRootPart.Position.Z))
+                + Vector3.new(-math.sin(v3), 0, -(math.cos(v3))) * 1.2
+            local LookVector = ((CFrame.Angles(0, v2, 0)) * CFrame.Angles(u83, 0, 0)).LookVector
+            local v5 = if not (v1:GetAttribute("Rotary_M134Muzzle") == 2) then
+                Vector3.new(0, 0, 0)
+            else
+                Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * 0.07
+            local v6 = v4
+                + (CFrame.Angles(0, v2, 0))
+                    * Vector3.new(0.4000000059604645, 2.5999999046325684, 2.299999952316284)
+                + v5
+            local CurrentCamera = workspace.CurrentCamera
+            CurrentCamera.CameraType = Enum.CameraType.Scriptable
+            CurrentCamera.FieldOfView = 62
+            local v7 = CFrame.lookAt(v6, v6 + LookVector * 60)
+            local Angles = CFrame.Angles
+            CurrentCamera.CFrame = v7 * Angles(if not v3 then 0 else 0.004363323129985824, 0, 0)
+
+            hideCrew(v1, CurrentCamera.CFrame)
+
+            u86 = math.max(0, u86 - a1)
+            v6 = if not (u86 > 0) then u67 else u73
+
+            for i, j in u89:GetChildren() do
+                if j:IsA("Frame") then
+                    j.BackgroundColor3 = v6
+                end
+            end
+
+            u92.Visible = u86 > 0
+            v6 = math.tan((math.rad(M134Config.Unit.Spread)) / 2) / 0.6008606190275604
+                * CurrentCamera.ViewportSize.Y
+                / 2
+            u90.Size = UDim2.fromOffset(v6 * 2, v6 * 2)
+            v6 = u52.Spin(v1)
+            u91.Size = UDim2.fromScale(v6, 1)
+            u91.BackgroundColor3 = if not (v6 >= 0.99) then if not (v6 > 0) then u67 else u78 else u73
+            u85 = u85 - a1
+
+            if u85 <= 0 then
+                u85 = 0.05
+                send("Aim", aimPoint(CurrentCamera), u84)
+            end
+
+            return
+        end
+
+        return u79.Close()
+    end
+
+    return u79.Close()
+end
+
+local function build()
+    -- Line: 168
+    -- upvalues: u88 (ref), u89 (ref), u67 (val), u90 (ref), u91 (ref), Keybinds (val), u92 (ref), u73 (val)
+    -- upvalues: LocalPlayer (val)
+    local Frame_2, v1, v2
+    u88 = Instance.new("ScreenGui")
+    local v3 = u88
+    local v4 = u88
+    local v5 = u88
+    local v6 = u88
+    u88.Name = "M134GunnerHUD"
+    v3.ResetOnSpawn = false
+    v4.IgnoreGuiInset = true
+    v5.Enabled = false
+    v6.DisplayOrder = 20
+    u89 = Instance.new("Frame")
+    local v7 = u89
+    v3 = u89
+    v4 = u89
+    v5 = u89
+    v6 = Vector2.new(0.5, 0.5)
+    local v8 = UDim2.fromScale(0.5, 0.5)
+    local v9 = UDim2.fromOffset(40, 40)
+    v7.AnchorPoint = v6
+    v3.Position = v8
+    v4.Size = v9
+    v5.BackgroundTransparency = 1
+    u89.Parent = u88
+
+    for i, j in {{0.5, 0, 2, 12}, {0.5, 1, 2, 12}, {0, 0.5, 12, 2}, {1, 0.5, 12, 2}} do
+        Frame_2 = Instance.new("Frame")
+        v9 = Vector2.new(j[1], j[2])
+        v1 = UDim2.fromScale(j[1], j[2])
+        v2 = UDim2.fromOffset(j[3], j[4])
+        Frame_2.AnchorPoint = v9
+        Frame_2.Position = v1
+        Frame_2.Size = v2
+        Frame_2.BorderSizePixel = 0
+        Frame_2.BackgroundColor3 = u67
+        Frame_2.Parent = u89
+    end
+
+    u90 = Instance.new("Frame")
+    v7 = u90
+    v3 = u90
+    v4 = u90
+    v5 = Vector2.new(0.5, 0.5)
+    v6 = UDim2.fromScale(0.5, 0.5)
+    v7.AnchorPoint = v5
+    v3.Position = v6
+    v4.BackgroundTransparency = 1
+    u90.Parent = u88
+    v7 = Instance.new("UICorner", u90)
+    v7.CornerRadius = UDim.new(0.5, 0)
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u67
+    UIStroke.Thickness = 1.5
+    UIStroke.Transparency = 0.35
+    UIStroke.Parent = u90
+    local Frame = Instance.new("Frame")
+    v3 = Vector2.new(0.5, 0)
+    v4 = UDim2.new(0.5, 0, 0.5, 70)
+    v5 = UDim2.fromOffset(120, 6)
+    Frame.AnchorPoint = v3
+    Frame.Position = v4
+    Frame.Size = v5
+    Frame.BackgroundColor3 = (Color3.fromRGB(20, 22, 20))
+    Frame.BorderSizePixel = 0
+    Frame.BackgroundTransparency = 0.3
+    Frame.Parent = u88
+    u91 = Instance.new("Frame")
+    v4 = u91
+    u91.Size = (UDim2.fromScale(0, 1))
+    v4.BorderSizePixel = 0
+    u91.Parent = Frame
+
+    local function label(a1, a2, a3)
+        -- Line: 194
+        -- upvalues: Keybinds (upval), u88 (upval)
+        -- types: a1: string, a2: number, a3: userdata
+        local TextLabel = Instance.new("TextLabel")
+        local v1 = Vector2.new(0.5, 0)
+        local v2 = UDim2.new(0.5, 0, 0.5, a2)
+        local v3 = UDim2.fromOffset(420, 18)
+        TextLabel.AnchorPoint = v1
+        TextLabel.Position = v2
+        TextLabel.Size = v3
+        TextLabel.BackgroundTransparency = 1
+        local GothamBold = Enum.Font.GothamBold
+        local v4 = Keybinds.Localize(a1)
+        TextLabel.Font = GothamBold
+        TextLabel.TextSize = 13
+        TextLabel.TextColor3 = a3
+        TextLabel.TextStrokeTransparency = 0.4
+        TextLabel.Text = v4
+        TextLabel.Parent = u88
+
+        return TextLabel
+    end
+
+    label("M134 MINIGUN   SPIN", 80, u67)
+    label("[LMB] HOLD TO FIRE   [R] CHANGE BELT   [V] EXIT", 100, u67)
+
+    u92 = label("ARC LIMIT", -60, u73)
+    u92.Visible = false
+    u88.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+
+function u79._init()
+    -- Line: 208
+    -- upvalues: build (val), UserInputService (val), u80 (ref), Keybinds (val), u84 (ref), u85 (ref), send (val)
+    -- upvalues: u79 (val), RunService (val), render (val)
+    build()
+
+    UserInputService.InputBegan:Connect(function(a1, a2)
+        -- Line: 210
+        -- upvalues: u80 (upval), Keybinds (upval), u84 (upval), u85 (upval), send (upval), u79 (upval)
+        if not u80 then
+            return
+        end
+
+        if Keybinds.Click(a1, 1) and not a2 then
+            u84 = true
+            u85 = 0
+
+            return
+        end
+
+        if a1.KeyCode == Enum.KeyCode.R then
+            send("Reload")
+            return
+        end
+
+        if Keybinds.Is(a1, "Possess") or a1.KeyCode == Enum.KeyCode.Escape then
+            task.defer(u79.Close)
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(a1)
+        -- Line: 220
+        -- upvalues: u80 (upval), Keybinds (upval), u84 (upval), u85 (upval)
+        if u80 and Keybinds.Click(a1, 1) then
+            u84 = false
+            u85 = 0
+        end
+    end)
+
+    RunService:BindToRenderStep("M134Gunner", Enum.RenderPriority.Camera.Value + 6, render)
+end
+
+return u79

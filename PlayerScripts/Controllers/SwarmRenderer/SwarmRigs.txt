@@ -1,0 +1,565 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.SwarmRenderer.SwarmRigs
+-- Decompile time: 15.88 ms
+
+local u0 = {}
+local u8 = require(script:WaitForChild("Falls"))
+local Hide = require(script:WaitForChild("Hide"))
+local Skins = require(script:WaitForChild("Skins"))
+u0.Classic = false
+u0.Skins = Skins
+local Burning = require(script:WaitForChild("Burning"))
+local Simple = require(script:WaitForChild("Simple"))
+local C7Flags = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("C7Flags"))
+local u59 = workspace:GetAttribute("ZombieExtras") ~= "off"
+
+;(workspace:GetAttributeChangedSignal("ZombieExtras")):Connect(function() -- Line: 25; upvalues: u59 (ref)
+    u59 = workspace:GetAttribute("ZombieExtras") ~= "off"
+end)
+
+local u70 = {}
+u70.Walker = {
+    s = 1,
+    skin = Color3.fromRGB(122, 140, 98),
+    shirt = Color3.fromRGB(86, 74, 62),
+    pants = Color3.fromRGB(52, 58, 72),
+}
+u70.Runner = {
+    s = 1,
+    skin = Color3.fromRGB(150, 128, 112),
+    shirt = Color3.fromRGB(128, 38, 34),
+    pants = Color3.fromRGB(40, 40, 44),
+}
+u70.Brute = {
+    s = 1.5,
+    skin = Color3.fromRGB(92, 112, 78),
+    shirt = Color3.fromRGB(62, 46, 70),
+    pants = Color3.fromRGB(46, 40, 36),
+}
+u70.Armored = {
+    base = "Walker",
+    s = 1.08,
+    torso = Vector3.new(1.1799999475479126, 1, 1.25),
+    skin = Color3.fromRGB(98, 106, 90),
+    shirt = Color3.fromRGB(78, 82, 88),
+    pants = Color3.fromRGB(44, 48, 56),
+    torsoMat = Enum.Material.DiamondPlate,
+    armMat = Enum.Material.Metal,
+}
+u70.Frenzy = {
+    base = "Runner",
+    s = 1,
+    skin = Color3.fromRGB(178, 104, 94),
+    shirt = Color3.fromRGB(150, 20, 20),
+    pants = Color3.fromRGB(36, 28, 28),
+    head = Color3.fromRGB(215, 38, 28),
+    headMat = Enum.Material.Neon,
+}
+u70.Brood = {
+    base = "Brute",
+    s = 2.4,
+    torso = Vector3.new(1.399999976158142, 1.100000023841858, 1.4500000476837158),
+    skin = Color3.fromRGB(122, 84, 128),
+    shirt = Color3.fromRGB(96, 44, 104),
+    pants = Color3.fromRGB(54, 34, 50),
+    torsoMat = Enum.Material.Pebble,
+}
+u70.Spitter = {
+    base = "Walker",
+    s = 1,
+    headS = Vector3.new(1.4500000476837158, 1.2999999523162842, 1.4500000476837158),
+    skin = Color3.fromRGB(150, 160, 70),
+    shirt = Color3.fromRGB(70, 82, 40),
+    pants = Color3.fromRGB(48, 52, 40),
+    head = Color3.fromRGB(150, 255, 60),
+    headMat = Enum.Material.Neon,
+}
+u70.Mother = {
+    base = "Brute",
+    s = 4,
+    torso = Vector3.new(1.600000023841858, 1.25, 1.600000023841858),
+    skin = Color3.fromRGB(104, 58, 112),
+    shirt = Color3.fromRGB(70, 30, 80),
+    pants = Color3.fromRGB(40, 22, 44),
+    torsoMat = Enum.Material.Pebble,
+    head = Color3.fromRGB(60, 24, 66),
+    armMat = Enum.Material.Slate,
+}
+local u221 = {}
+u221[1] = (Vector3.new(0.8999999761581421, 2, 0.8999999761581421))
+u221[2] = (Vector3.new(0.8999999761581421, 2, 0.8999999761581421))
+u221[3] = (Vector3.new(2, 2, 1))
+u221[4] = (Vector3.new(1.149999976158142, 1.149999976158142, 1.149999976158142))
+u221[5] = (Vector3.new(0.800000011920929, 2, 0.800000011920929))
+u221[6] = (Vector3.new(0.800000011920929, 2, 0.800000011920929))
+
+function u0.Build(a1, a2, a3)
+    -- Line: 56
+    -- upvalues: u70 (val), u221 (val), Skins (val), Simple (val)
+    -- types: a1: string, a2: userdata, a3: userdata
+    local Color, Part, v1, v2, v3, v4
+    local Walker = u70[a1] or u70.Walker
+    local v5 = {}
+    local v6 = nil
+    local v7 = nil
+    local v8 = a1
+
+    for i, j in u221, v6, v7 do
+        Part = Skins.New(i, v8) or Instance.new("Part")
+        Part.Name = "Z" .. i
+        v2 = j * Walker.s
+        Part.Size = v2
+            * (if i ~= 3 then
+                if i ~= 4 then
+                    Vector3.new(1, 1, 1)
+                else
+                    if not Walker.headS then Vector3.new(1, 1, 1) else Walker.headS
+            else
+                if not Walker.torso then
+                    if i ~= 4 then
+                        Vector3.new(1, 1, 1)
+                    else
+                        if not Walker.headS then Vector3.new(1, 1, 1) else Walker.headS
+                else
+                    Walker.torso)
+        Color = if not Part:IsA("MeshPart") then
+            if i ~= 4 then
+                if i ~= 3 then
+                    if not (i <= 2) then Walker.skin else Walker.pants
+                else
+                    Walker.shirt
+            else
+                if not Walker.head then
+                    if i ~= 3 then
+                        if not (i <= 2) then Walker.skin else Walker.pants
+                    else
+                        Walker.shirt
+                else
+                    Walker.head
+        else
+            Part.Color
+        Part.Color = Color
+        Part.Material = if i ~= 3 then
+            if not (i >= 5) then
+                if i ~= 4 then
+                    Enum.Material.SmoothPlastic
+                else
+                    if not Walker.headMat then
+                        Enum.Material.SmoothPlastic
+                    else
+                        Walker.headMat
+            else
+                if not Walker.armMat then
+                    if i ~= 4 then
+                        Enum.Material.SmoothPlastic
+                    else
+                        if not Walker.headMat then
+                            Enum.Material.SmoothPlastic
+                        else
+                            Walker.headMat
+                else
+                    Walker.armMat
+        else
+            if not Walker.torsoMat then
+                if not (i >= 5) then
+                    if i ~= 4 then
+                        Enum.Material.SmoothPlastic
+                    else
+                        if not Walker.headMat then
+                            Enum.Material.SmoothPlastic
+                        else
+                            Walker.headMat
+                else
+                    if not Walker.armMat then
+                        if i ~= 4 then
+                            Enum.Material.SmoothPlastic
+                        else
+                            if not Walker.headMat then
+                                Enum.Material.SmoothPlastic
+                            else
+                                Walker.headMat
+                    else
+                        Walker.armMat
+            else
+                Walker.torsoMat
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.CFrame = v3
+        Part.Parent = v1
+        v5[i] = Part
+    end
+
+    for k, n in (if not v5[1]:IsA("MeshPart") then
+        Simple.Decorate(v5, v8, math.random(), Walker.s)
+    else
+        nil)
+        or {} do
+        n.part.CFrame = v3
+        n.part.Parent = v1
+
+        table.insert(v5, n.part)
+    end
+
+    return {
+        faded = false,
+        parts = v5,
+        key = v8,
+        base = Walker.base or v8,
+        s = Walker.s,
+        extra = v4,
+    }
+end
+
+function u0.SetTransparency(a1, a2) -- Line: 77; types: a1: table, a2: number
+    a1.faded = a2 > 0
+
+    for i, j in a1.parts do
+        j.Transparency = a2
+    end
+end
+
+local u237 = CFrame.new(0, -1000, 0)
+local u238 = {Walker = 260, Runner = 80, Brute = 24}
+local u239 = {Walker = {}, Runner = {}, Brute = {}}
+local u243 = {Walker = 0, Runner = 0, Brute = 0}
+local u246 = nil
+local u247 = {}
+local u249 = RaycastParams.new()
+u249.FilterType = Enum.RaycastFilterType.Include
+
+function u0.InitPool(a1, a2) -- Line: 98; upvalues: u246 (ref), u249 (val); types: a1: userdata, a2: userdata
+    u246 = a1
+    u249.FilterDescendantsInstances = {a2}
+end
+
+function u0.GroundY(a1, a2) -- Line: 104; upvalues: u247 (val), u249 (val); types: a1: number, a2: number
+    local v1 = a1 // 4
+    local v2 = a2 // 4
+    local v3 = (v1 + 2048) * 4096 + (v2 + 2048)
+    local Y = u247[v3]
+
+    if Y == nil then
+        local v4 = workspace:Raycast(Vector3.new(v1 * 4 + 2, 2.5, v2 * 4 + 2), Vector3.new(0, -6, 0), u249)
+        u247[v3] = if not v4 then 0 else v4.Position.Y
+    end
+
+    return Y
+end
+
+local function build(a1) -- Line: 116; upvalues: u243 (val), u0 (val), u246 (ref), u237 (val); types: a1: string
+    u243[a1] = (u243[a1] or 0) + 1
+    return u0.Build(a1, u246, u237)
+end
+
+u0._pool = u239
+u0._built = u243
+u0._build = build
+
+function u0.Take(a1)
+    -- Line: 122
+    -- upvalues: u239 (val), Hide (val), u243 (val), u0 (val), u246 (ref), u237 (val)
+    -- types: a1: string
+    local v1
+    local v2 = u239[a1]
+    local Took = Hide.Took
+
+    if not v2 then
+        u243[a1] = (u243[a1] or 0) + 1
+        v1 = u0.Build(a1, u246, u237)
+    else
+        v1 = table.remove(v2)
+
+        if not v1 then
+            u243[a1] = (u243[a1] or 0) + 1
+            v1 = u0.Build(a1, u246, u237)
+        end
+    end
+
+    return Took(v1)
+end
+
+function u0.Release(a1) -- Line: 128; upvalues: u0 (val), Burning (val), Hide (val), u239 (val); types: a1: table
+    local faded = a1.faded
+
+    if a1.faded then
+        u0.SetTransparency(a1, 0)
+    end
+
+    Burning.Off(a1)
+
+    a1.hitT = nil
+    a1.blastT = nil
+    a1.dk = nil
+
+    Hide.Queue(a1, faded)
+
+    local key = a1.key
+    local v1 = u239[a1.key] or {}
+    u239[key] = v1
+
+    table.insert(u239[a1.key], a1)
+end
+
+function u0.FlushHidden() -- Line: 139; upvalues: Hide (val)
+    Hide.Flush()
+end
+
+function u0.Prewarm() -- Line: 144; upvalues: u238 (val), u243 (val), u239 (val), build (val)
+    local v1 = 0
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in u238, v2, v3 do
+        while (u243[i] or 0) < j do
+            if not (v1 < 2) then
+                break
+            end
+
+            table.insert(u239[i], (build(i)))
+
+            v1 = v1 + 1
+        end
+    end
+end
+
+local Angles = CFrame.Angles
+local new = CFrame.new
+
+function u0.Pose(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
+    -- Line: 159
+    -- upvalues: u0 (val), Burning (val), new (val), Angles (val), u59 (ref), Simple (val)
+    -- types: a1: table, a2: userdata, a3: number, a4: number, a5: number, a6: number, a7: boolean, a8: table, a9: table
+    -- types: a10: userdata?
+    local v1, v2, v3, v4, v5
+    local s = a1.s
+    local base = a1.base or a1.key
+    local v6 = math.sin(a3)
+    local v7 = math.cos(a3)
+    local v8 = -0.12
+    local v9 = 0
+    local v10 = 1.4
+    local v11 = 1.4
+    local v12 = 0.05
+    local v13 = 0.45
+    local v14 = 0.08
+
+    if base == "Runner" then
+        v8 = a4 * -0.5 - 0.15
+        v10 = v6 * 1 * a4 + 0.35
+        v11 = 0.35 - v6 * 1 * a4
+        v12 = 0.12
+        v13 = 0.95
+        v14 = 0.2
+    elseif base == "Brute" then
+        v8 = -0.08
+        v9 = -v6 * 0.14 * a4
+        v12 = 0.35
+        v13 = 0.4
+        v14 = 0.22
+        v10 = 0.45 - v6 * 0.45 * a4
+        v11 = v6 * 0.45 * a4 + 0.45
+    elseif not a7 then
+        v10 = math.sin(a5 * 1.7 + a6) * 0.18 + 1.35
+        v11 = math.sin(a5 * 2.3 + a6 + 1) * 0.15 + 1.45
+        v9 = math.sin(a3 + 0.6) * 0.12 * a4 + math.sin(a5 * 0.7 + a6) * 0.05
+    end
+
+    local v15 = if u0.Classic then 0 else if not a7 then math.floor(a6 * 13) % 6 else 0
+    local v16 = 0
+    local v17 = 0.6
+    local v18 = 0
+
+    if v15 == 2 then
+        v8 = v8 - 0.38
+        v16 = -0.25
+    elseif v15 ~= 3 then
+        if v15 ~= 4 then
+            if v15 == 5 and base == "Walker" then
+                v10 = math.sin(a5 * 2 + a6) * 0.2 + 2.05
+                v11 = math.sin(a5 * 1.6 + a6) * 0.2 + 1.95
+                v16 = 0.3
+            end
+        elseif base == "Walker" then
+            v17 = 0.3
+            v18 = math.max(0, v6) * 0.22 * a4
+            v9 = v9 + v6 * 0.08 * a4
+        elseif v15 == 5 and base == "Walker" then
+            v10 = math.sin(a5 * 2 + a6) * 0.2 + 2.05
+            v11 = math.sin(a5 * 1.6 + a6) * 0.2 + 1.95
+            v16 = 0.3
+        end
+    elseif base ~= "Brute" then
+        v11 = v6 * 0.22 * a4 + 0.1
+        v9 = v9 + 0.12
+    elseif v15 ~= 4 then
+        if v15 == 5 and base == "Walker" then
+            v10 = math.sin(a5 * 2 + a6) * 0.2 + 2.05
+            v11 = math.sin(a5 * 1.6 + a6) * 0.2 + 1.95
+            v16 = 0.3
+        end
+    elseif base == "Walker" then
+        v17 = 0.3
+        v18 = math.max(0, v6) * 0.22 * a4
+        v9 = v9 + v6 * 0.08 * a4
+    elseif v15 == 5 and base == "Walker" then
+        v10 = math.sin(a5 * 2 + a6) * 0.2 + 2.05
+        v11 = math.sin(a5 * 1.6 + a6) * 0.2 + 1.95
+        v16 = 0.3
+    end
+
+    local hitT = a1.hitT
+    local v19 = Vector3.new(0, 0, 0)
+
+    if hitT and not a7 and not u0.Classic then
+        v1 = 1 - (a5 - hitT) / 0.34
+
+        if v1 > 0 and a1.hitDir then
+            v2 = a2:VectorToObjectSpace(a1.hitDir)
+            v3 = v1 * v1 * 0.34 * (a1.hitPow or 1)
+            v8 = v8 + v2.Z * v3
+            v9 = v9 - v2.X * v3
+            v16 = v16 + v2.Z * v3 * 1.6
+            v10 = v10 + v3 * 1.3
+            v11 = v11 + v3 * 0.9
+            v19 = Vector3.new(v2.X, 0, v2.Z) * v3 * 0.9
+        end
+    end
+
+    if a1.burnT and not u0.Classic then
+        if not a7 or a1.dk then
+            local v20, v21
+            v1, v2, v3, v4, v20, v5, v21 = Burning.Pose(a1, a5, a6, v8, v9, v16, v10, v11, v12, v19)
+            v8 = v1
+            v9 = v2
+            v16 = v3
+            v10 = v4
+            v11 = v20
+            v12 = v5
+            v19 = v21
+        end
+    end
+
+    v15 = a2
+        * new(v19.X, math.abs(v7) * v14 * a4 * s - v18 * s, v19.Z)
+
+    if a10 then
+        v15 = v15 * a10
+    end
+
+    v19 = if not a7 then v6 * v13 * a4 else 0
+    v18 = s * 2
+    v14 = #a8
+    v1 = v14 + 1
+    v2 = v14 + 1
+    v3 = a1.parts[1]
+    v4 = v15 * new(s * -0.5, v18, 0) * Angles(-v19, 0, 0) * (new(0, -s, 0))
+    a8[v1] = v3
+    a9[v2] = v4
+    v1 = v14 + 2
+    v2 = v14 + 2
+    v3 = a1.parts[2]
+    v5 = v15 * new(s * 0.5, v18, 0)
+    v4 = v5 * Angles(v19 * (if base ~= "Walker" then 1 else v17), 0, 0) * (new(0, -s, 0))
+    a8[v1] = v3
+    a9[v2] = v4
+    v1 = v15 * new(0, v18, 0)
+    v19 = v1 * Angles(v8, if not a7 then v6 * 0.1 * a4 else 0, v9)
+    v1 = v14 + 3
+    v2 = v14 + 3
+    v3 = a1.parts[3]
+    v4 = v19 * (new(0, s, 0))
+    a8[v1] = v3
+    a9[v2] = v4
+    v18 = if not a7 then math.sin(a5 * 1.1 + a6) * 0.15 + 0.15 else 0.15
+    v1 = v14 + 4
+    v2 = v14 + 4
+    v3 = a1.parts[4]
+    v5 = v19 * new(0, s * 2, 0)
+    local v22 = v16 + 0.1
+    v4 = v5 * Angles(v22, if not a7 then math.sin(a5 * 0.5 + a6) * 0.35 else 0, v18)
+        * (new(0, s * 0.6, 0))
+    a8[v1] = v3
+    a9[v2] = v4
+    v1 = v14 + 5
+    v2 = v14 + 5
+    v3 = a1.parts[5]
+    v4 = v19 * new(s * -1.42, s * 1.85, 0) * Angles(v10, 0, -v12)
+        * (new(0, s * -0.9, 0))
+    a8[v1] = v3
+    a9[v2] = v4
+    v1 = v14 + 6
+    v2 = v14 + 6
+    v3 = a1.parts[6]
+    v4 = v19 * new(s * 1.42, s * 1.85, 0) * Angles(v11, 0, v12)
+        * (new(0, s * -0.9, 0))
+    a8[v1] = v3
+    a9[v2] = v4
+
+    if a1.extra and u59 then
+        Simple.Place(a1.extra, a8, a9, v14, a10 ~= nil)
+
+        a1.exOff = nil
+    end
+end
+
+function u0.DeathPose(a1, a2, a3, a4, a5)
+    -- Line: 217
+    -- upvalues: u8 (val), u0 (val)
+    -- types: a1: table, a2: userdata, a3: number, a4: number, a5: number
+    return u8.Pose(a1, a2, a3, a4, a5, u0.Classic)
+end
+
+local u265 = {}
+
+function u0.PoseFar(a1, a2, a3, a4)
+    -- Line: 223
+    -- upvalues: u265 (val), u0 (val), u59 (ref), C7Flags (val), u237 (val), Simple (val)
+    -- types: a1: table, a2: userdata, a3: table, a4: table
+    local v1, v2, v3, v4
+    local v5 = u265[a1.key]
+
+    if not v5 then
+        local v6 = {}
+        u0.Pose(
+            a1,
+            CFrame.identity,
+            0,
+            0,
+            0,
+            0,
+            true,
+            {},
+            v6
+        )
+
+        u265[a1.key] = v6
+    end
+
+    local v7 = #a3
+
+    for i = 1, 6 do
+        v4 = v7 + i
+        v1 = v7 + i
+        v2 = a1.parts[i]
+        v3 = a2 * v5[i]
+        a3[v4] = v2
+        a4[v1] = v3
+    end
+
+    if a1.extra and u59 then
+        if not C7Flags.On("ExtrasNear") then
+            Simple.Place(a1.extra, a3, a4, v7)
+        elseif not a1.exOff then
+            a1.exOff = true
+
+            for j, k in a1.extra do
+                table.insert(a3, k.part)
+                table.insert(a4, u237)
+            end
+        end
+    end
+end
+
+return u0

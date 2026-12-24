@@ -1,0 +1,101 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WeaponController.PossessHint
+-- Decompile time: 2.71 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Keybinds = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("Keybinds"))
+local u25 = Color3.fromRGB(255, 214, 40)
+local v1 = {}
+local u27 = false
+local u28 = nil
+
+local function show() -- Line: 18; upvalues: u25 (val), Keybinds (val), Players (val), u28 (ref)
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "PossessHint"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.DisplayOrder = 60
+    local Frame = Instance.new("Frame")
+    local v1 = Vector2.new(0.5, 0)
+    local v2 = UDim2.new(0.5, 0, 0, 96)
+    local v3 = UDim2.fromOffset(430, 54)
+    Frame.AnchorPoint = v1
+    Frame.Position = v2
+    Frame.Size = v3
+    Frame.BackgroundColor3 = (Color3.fromRGB(14, 16, 18))
+    Frame.BackgroundTransparency = 0.15
+    Frame.BorderSizePixel = 0
+    Frame.Parent = ScreenGui
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 8)
+    UICorner.Parent = Frame
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u25
+    UIStroke.Thickness = 2
+    UIStroke.Parent = Frame
+    local TextLabel = Instance.new("TextLabel")
+    v3 = UDim2.fromOffset(44, 38)
+    local v4 = UDim2.fromOffset(10, 8)
+    TextLabel.Size = v3
+    TextLabel.Position = v4
+    v4 = Color3.fromRGB(24, 18, 4)
+    TextLabel.BackgroundColor3 = u25
+    TextLabel.TextColor3 = v4
+    local GothamBlack = Enum.Font.GothamBlack
+    local Possess = Keybinds.Short("Possess")
+    TextLabel.Font = GothamBlack
+    TextLabel.TextSize = 22
+    TextLabel.Text = Possess
+    TextLabel.Parent = Frame
+    v3 = UICorner:Clone()
+    v3.CornerRadius = UDim.new(0, 6)
+    v3.Parent = TextLabel
+    local TextLabel_2 = Instance.new("TextLabel")
+    v4 = UDim2.new(1, -74, 1, 0)
+    local v5 = UDim2.fromOffset(64, 0)
+    TextLabel_2.Size = v4
+    TextLabel_2.Position = v5
+    TextLabel_2.BackgroundTransparency = 1
+    local GothamBold = Enum.Font.GothamBold
+    local v6 = Color3.fromRGB(240, 242, 244)
+    TextLabel_2.Font = GothamBold
+    TextLabel_2.TextSize = 17
+    TextLabel_2.TextColor3 = v6
+    TextLabel_2.TextXAlignment = Enum.TextXAlignment.Left
+    TextLabel_2.Text = "Press to leave first-person view"
+    TextLabel_2.Parent = Frame
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+    v3 = os.clock()
+
+    while true do
+        if not (os.clock() - v3 < 25) or u28.GetState() ~= "Possessed" then
+            break
+        end
+
+        task.wait(0.15)
+    end
+
+    ScreenGui:Destroy()
+end
+
+function v1.Fired() -- Line: 53; upvalues: u27 (ref), Players (val), u28 (ref), show (val)
+    if not u27 and Players.LocalPlayer:GetAttribute("TutorialActive") == true then
+        u27 = true
+        task.delay(
+            2.5,
+            function() -- Line: 58; upvalues: u28 (upval), show (upval), u27 (upval)
+                if u28 and u28.GetState() == "Possessed" then
+                    show()
+                    return
+                end
+
+                u27 = false
+            end
+        )
+    end
+end
+
+function v1.Init(a1) -- Line: 67; upvalues: u28 (ref)
+    u28 = a1
+end
+
+return v1

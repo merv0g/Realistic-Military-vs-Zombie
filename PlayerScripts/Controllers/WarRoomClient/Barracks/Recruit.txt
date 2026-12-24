@@ -1,0 +1,625 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.Barracks.Recruit
+-- Decompile time: 21.81 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Parent = script.Parent.Parent
+local UI = require(Parent:WaitForChild("UI"))
+local WarData = require(Parent:WaitForChild("WarData"))
+local Units = require((Parent:WaitForChild("CarrierView")):WaitForChild("Units"))
+local u48 = require(script.Parent:WaitForChild("Stats"))
+local RosterConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("RosterConfig"))
+local RosterRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("RosterRequest")
+local C = UI.C
+local LocalPlayer = Players.LocalPlayer
+local u78 = Color3.fromRGB(96, 102, 110)
+local u83 = Color3.fromRGB(232, 160, 44)
+local v1 = {}
+
+local function squadCount() -- Line: 26; upvalues: HttpService (val), LocalPlayer (val)
+    local success, err = pcall(function() -- Line: 27; upvalues: HttpService (upval), LocalPlayer (upval)
+        return HttpService:JSONDecode((LocalPlayer:GetAttribute("Roster")) or "[]")
+    end)
+
+    if success and type(err) == "table" then
+        return #err
+    end
+
+    return 0
+end
+
+local function stage(a1, a2) -- Line: 31; upvalues: RosterConfig (val), u48 (val), Units (val); types: a2: table
+    local Max, Members, Metal, Metal_2, Part, Part_2, Stand, models, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12
+    local v13 = nil
+    local v14 = nil
+
+    for i, j in a2, v13, v14 do
+        v11 = a1.pads[i]
+        v12 = RosterConfig.Types[j]
+
+        if v11 and v12 then
+            local Model = Instance.new("Model")
+            Model.Name = "Pad_" .. j
+            Members = u48.Members
+            Max = v12.Max
+            v1 = Members(j, (math.min(Max, 5)))
+            v2 = #v1 - 1
+            v4 = nil
+            v5 = nil
+
+            for k, n in v1, v4, v5 do
+                v6 = Units.Soldier(n)
+
+                if v6 then
+                    v7 = 0
+                    v8 = -3.6
+
+                    if k > 1 then
+                        v7 = (k - 1 - (v2 + 1) / 2) * 3.4
+                        v8 = 1.4
+                    end
+
+                    Stand = Units.Stand
+                    v10 = k == 1
+
+                    Stand(v6, v11 * CFrame.new(v7, 0, v8), v10, i * 5 + k)
+
+                    v6.model.Parent = Model
+                end
+            end
+
+            if v12.Unit == "MortarTeam" then
+                Part = Instance.new("Part")
+                Part.Anchored = true
+                Part.CanCollide = false
+                Part.CanQuery = false
+                v4 = Color3.fromRGB(52, 56, 46)
+                Metal = Enum.Material.Metal
+                Part.Size = Vector3.new(2.200000047683716, 0.30000001192092896, 2.200000047683716)
+                Part.Color = v4
+                Part.Material = Metal
+                Part.CFrame = v11 * CFrame.new(4.6, 0.15, -2.6)
+                Part.Parent = Model
+                v1 = Part:Clone()
+                v1.Shape = Enum.PartType.Cylinder
+                v1.Size = Vector3.new(3.5999999046325684, 0.6000000238418579, 0.6000000238418579)
+                v1.CFrame = Part.CFrame * CFrame.new(0, 1.3, 0.4)
+                    * CFrame.Angles(0, 1.5707963267948966, 0)
+                    * CFrame.Angles(0, 0, 0.9599310885968813)
+                v1.Parent = Model
+            end
+
+            if v12.Unit == "HMGTeam" then
+                Part_2 = Instance.new("Part")
+                Part_2.Anchored = true
+                Part_2.CanCollide = false
+                Part_2.CanQuery = false
+                v5 = Color3.fromRGB(46, 48, 44)
+                Metal_2 = Enum.Material.Metal
+                Part_2.Size = Vector3.new(0.5, 0.5, 1.5)
+                Part_2.Color = v5
+                Part_2.Material = Metal_2
+                Part_2.CFrame = v11 * CFrame.new(4.6, 1.45, -2.6)
+                    * CFrame.Angles(0, -0.6108652381980153, 0)
+                Part_2.Parent = Model
+                v4 = Part_2:Clone()
+                v4.Shape = Enum.PartType.Cylinder
+                v4.Size = Vector3.new(3.299999952316284, 0.2199999988079071, 0.2199999988079071)
+                v4.CFrame = Part_2.CFrame * CFrame.new(0, 0.05, -2.3)
+                    * CFrame.Angles(0, 1.5707963267948966, 0)
+                v4.Parent = Model
+
+                for m, i5 in {
+                    Vector3.new(0, -1.149999976158142, -1.399999976158142),
+                    Vector3.new(-0.8999999761581421, -1.149999976158142, 0.8999999761581421),
+                    (Vector3.new(0.8999999761581421, -1.149999976158142, 0.8999999761581421)),
+                } do
+                    v4 = Part_2:Clone()
+                    v8 = Vector3.new(0.12, 0.12, i5.Magnitude)
+                    v9 = Part_2.CFrame * CFrame.new(0, -0.3, 0)
+                        * (CFrame.lookAt(i5 / 2, i5))
+                    v4.Size = v8
+                    v4.CFrame = v9
+                    v4.Parent = Model
+                end
+            end
+
+            Model.Parent = a1.squads
+            models = a1.models or {}
+            a1.models = models
+            a1.models[j] = Model
+
+            Model.Destroying:Once(function() -- Line: 77; upvalues: a1 (val), j (val), Model (val)
+                if a1.models and a1.models[j] == Model then
+                    a1.models[j] = nil
+                    a1.stale = true
+                end
+            end)
+
+            v3 = a1.placards[i]
+            v3.Text = v12.Name
+        end
+    end
+end
+
+function v1.Build(a1, a2, a3)
+    -- Line: 82
+    -- upvalues: UI (val), C (val), RosterConfig (val), ReplicatedStorage (val), LocalPlayer (val), WarData (val)
+    -- upvalues: HttpService (val), u48 (val), u83 (val), u78 (val), RosterRequest (val), stage (val)
+    -- types: a1: userdata
+    local v1
+    local u16 = UI.Frame(a1, "RecruitWindow", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+    u16.Visible = false
+    local v2 = {window = u16}
+    local u19 = {}
+
+    for i in RosterConfig.Types do
+        table.insert(u19, i)
+    end
+
+    table.sort(
+        u19,
+        function(a1, a2) -- Line: 88; upvalues: RosterConfig (upval)
+            return RosterConfig.Types[a1].Order < RosterConfig.Types[a2].Order
+        end
+    )
+
+    local u38 = if not (#u19 > 10) then 46 else 42
+    local u39 = 2
+    local u40 = false
+    local u41 = false
+    local u42 = {}
+    local u66 = UI.Label(u16, "", UDim2.new(1, -40, 0, 22), UDim2.new(0, 20, 0, 54), 16, C.Text, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+    u66.TextStrokeTransparency = 0.5
+    local u89 = UI.Frame(u16, "TypeList", UDim2.fromOffset(240, #u19 * u38 + 44), UDim2.new(0, 20, 0, 92), C.Panel, 0)
+
+    UI.Corner(u89, 8)
+    UI.Glass(u89, C.Line, 0.6)
+
+    local u102 = {}
+    local v3 = UI.Frame(u16, "TypeCard", UDim2.fromOffset(330, 470), UDim2.new(1, -350, 0, 92), C.Panel, 0)
+
+    UI.Corner(v3, 8)
+    UI.Glass(v3, C.Line, 0.6)
+
+    local u152 = UI.Label(v3, "", UDim2.new(1, -24, 0, 24), UDim2.fromOffset(12, 12), 18, C.Text, nil, Enum.Font.GothamBlack)
+    local u172 = UI.Label(v3, "", UDim2.new(1, -24, 0, 18), UDim2.fromOffset(12, 40), 13, C.Amber, nil, Enum.Font.GothamBold)
+    local u192 = UI.Label(v3, "", UDim2.new(1, -24, 0, 16), UDim2.fromOffset(12, 60), 12, C.Muted, nil, Enum.Font.Gotham)
+
+    UI.Label(v3, "PER SOLDIER", UDim2.new(1, -24, 0, 16), UDim2.fromOffset(12, 88), 11, C.Muted, nil, Enum.Font.GothamBold)
+
+    local u232 = UI.Label(v3, "", UDim2.new(1, -24, 0, 170), UDim2.fromOffset(12, 108), 12, C.Text, nil, Enum.Font.Gotham)
+    local Top = Enum.TextYAlignment.Top
+    u232.RichText = true
+    u232.TextWrapped = true
+    u232.TextYAlignment = Top
+    local u255 = UI.Label(v3, "", UDim2.new(1, -24, 0, 34), UDim2.fromOffset(12, 290), 12, C.Amber, nil, Enum.Font.GothamBold)
+    u255.TextWrapped = true
+    local u278 = UI.Label(v3, "", UDim2.new(1, -24, 0, 34), UDim2.new(0, 12, 1, -100), 12, C.Muted, nil, Enum.Font.Gotham)
+    u278.TextWrapped = true
+    local u299 = UI.Button(v3, "TRAIN", UDim2.new(1, -24, 0, 46), UDim2.new(0, 12, 1, -58), C.BtnHot, 16)
+    u299.Name = "Train"
+    v3 = UI.Button(u16, "<", UDim2.fromOffset(54, 54), UDim2.new(0.5, -230, 1, -124), C.Panel, 26)
+    local v4 = UI.Button(u16, ">", UDim2.fromOffset(54, 54), UDim2.new(0.5, 176, 1, -124), C.Panel, 26)
+    v3.Name = "Prev"
+    v4.Name = "Next"
+    local u359 = UI.Label(u16, "", UDim2.fromOffset(340, 26), UDim2.new(0.5, -170, 1, -110), 17, C.Text, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+    u359.TextStrokeTransparency = 0.4
+    local u380 = UI.Button(u16, "YOUR SQUADS  >", UDim2.fromOffset(240, 42), UDim2.new(0, 20, 0, #u19 * u38 + 146), C.Btn, 14)
+    u380.Name = "YourSquads"
+
+    u380.Activated:Connect(function() -- Line: 120; upvalues: a2 (val)
+        a2.open("Squads")
+    end)
+
+    local StoreRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("StoreRequest")
+
+    local function shown(a1) -- Line: 123; upvalues: RosterConfig (upval), LocalPlayer (upval); types: a1: string
+        local v1 = RosterConfig.Types[a1]
+        local v2 = true
+
+        if v1.Grant ~= nil then
+            v2 = true
+
+            if v1.Delta ~= true then
+                v2 = LocalPlayer:GetAttribute(v1.Grant) == true
+            end
+        end
+
+        return v2
+    end
+
+    local function layout()
+        -- Line: 127
+        -- upvalues: a3 (val), u19 (val), RosterConfig (upval), LocalPlayer (upval), u102 (val), u38 (val), u89 (val)
+        -- upvalues: u380 (val), u39 (ref)
+        local v1, v2
+        local v3 = 0
+        local hall = a3.hall
+        local v4 = nil
+        local v5 = nil
+
+        for i, j in u19, v4, v5 do
+            v2 = RosterConfig.Types[j]
+            v1 = true
+
+            if v2.Grant ~= nil then
+                v1 = true
+
+                if v2.Delta ~= true then
+                    v1 = LocalPlayer:GetAttribute(v2.Grant) == true
+                end
+            end
+
+            u102[i].Visible = v1
+
+            if v1 then
+                v2 = u102[i]
+                v2.Position = UDim2.fromOffset(10, v3 * u38 + 34)
+                v3 = v3 + 1
+            end
+
+            if hall and hall.models and hall.models[j] then
+                v2 = hall.models[j]
+                v2.Parent = if not v1 then nil else hall.squads
+            end
+
+            if hall and hall.placards and hall.placards[i] then
+                v2 = hall.placards[i]
+                v2.Text = if not v1 then "CLASSIFIED" else RosterConfig.Types[j].Name
+            end
+        end
+
+        u89.Size = UDim2.fromOffset(240, v3 * u38 + 44)
+        u380.Position = UDim2.new(0, 20, 0, v3 * u38 + 146)
+        v4 = u19[u39]
+        local v6 = RosterConfig.Types[v4]
+        local v7 = true
+
+        if v6.Grant ~= nil then
+            v7 = true
+
+            if v6.Delta ~= true then
+                v7 = LocalPlayer:GetAttribute(v6.Grant) == true
+            end
+        end
+
+        if not v7 then
+            u39 = table.find(u19, "USMC_Rifle") or 1
+        end
+    end
+
+    local function camFor(a1) -- Line: 140; upvalues: a3 (val); types: a1: number
+        local pads = a3.Hall().pads
+        local v1 = pads[a1] or pads[#pads]
+        local Position = v1.Position
+
+        return CFrame.lookAt(Position + Vector3.new(0, 8, 27), Position + Vector3.new(0, 3.200000047683716, 0))
+    end
+
+    local function refresh()
+        -- Line: 145
+        -- upvalues: layout (val), u19 (val), u39 (ref), RosterConfig (upval), WarData (upval), HttpService (upval)
+        -- upvalues: LocalPlayer (upval), u66 (val), u102 (val), C (upval), u152 (val), u359 (val), u172 (val)
+        -- upvalues: u192 (val), u232 (val), u48 (upval), u255 (val), u299 (val), u278 (val), a3 (val), u83 (upval)
+        -- upvalues: u78 (upval)
+        local Card, Text, v1, v2, v3
+        layout()
+
+        local v4 = u19[u39]
+        local v5 = RosterConfig.Types[v4]
+        local v6 = WarData.Funds()
+        local success, err = pcall(function() -- Line: 27; upvalues: HttpService (upval), LocalPlayer (upval)
+            return HttpService:JSONDecode((LocalPlayer:GetAttribute("Roster")) or "[]")
+        end)
+        u66.Text = ("SQUADS  %d / %d"):format(if not success then 0 else if type(err) ~= "table" then 0 else #err, RosterConfig.MaxSquads)
+        local v7 = nil
+        local v8 = nil
+
+        for i, j in u102, v7, v8 do
+            Card = if i ~= u39 then C.Panel else C.Card
+            j.BackgroundColor3 = Card
+            Text = if i ~= u39 then C.Muted else C.Text
+            j.TextColor3 = Text
+        end
+
+        local Name = v5.Name
+        local Name_2 = v5.Name
+        u152.Text = Name
+        u359.Text = Name_2
+        u172.Text = ("%d SOLDIERS   ·   %s"):format(v5.Max, if not (0 < v5.Train) then "FREE" else "$" .. WarData.Money(v5.Train))
+        local Note = v5.Note or (if not v5.Delta then "" else "Elite operators - shop pass")
+        u192.Text = Note
+        u232.Text = u48.Roles(v4, v5.Max, RosterConfig.Levels[1])
+        u255.Text = (u48.Mods(v4))
+
+        if v5.Pass == nil then
+            v2 = false
+
+            if v5.Grant ~= nil then
+                v2 = (game:GetService("Players")).LocalPlayer:GetAttribute(v5.Grant) ~= true
+            end
+        else
+            v2 = not WarData.HasPass(v5.Pass)
+
+            if not v2 then
+                v2 = false
+
+                if v5.Grant ~= nil then
+                    v2 = (game:GetService("Players")).LocalPlayer:GetAttribute(v5.Grant) ~= true
+                end
+            end
+        end
+
+        v4 = not v2
+
+        if v4 then
+            v4 = false
+
+            if v5.Train <= v6 then
+                v4 = v1 < RosterConfig.MaxSquads
+            end
+        end
+
+        v7 = false
+
+        if v5.Pass ~= nil then
+            v7 = not WarData.HasPass(v5.Pass)
+        end
+
+        if not v2 then
+            v3 = if RosterConfig.MaxSquads <= v1 then
+                "BARRACKS FULL"
+            else
+                if v6 < v5.Train then
+                    "NOT ENOUGH FUNDS"
+                else
+                    if not (v5.Train <= 0) then
+                        ("TRAIN SQUAD  -  $%s"):format((WarData.Money(v5.Train)))
+                    else
+                        "DRAFT SQUAD"
+        elseif not v7 then
+            v3 = if not v5.Pass then "RESEARCH NEEDED" else "PASS NEEDED"
+        else
+            v3 = "BUY " .. (if not v5.Delta then tostring(v5.Pass) else "DELTA FORCE") .. " PASS"
+        end
+
+        u299.Text = v3
+        local BtnHot = if not v7 then
+            if not v4 then C.Locked else C.BtnHot
+        else
+            Color3.fromRGB(36, 142, 82)
+        u299.BackgroundColor3 = BtnHot
+        u299.AutoButtonColor = v4 or v7
+        u278.Text = if not v2 then
+            ""
+        else
+            if not v5.Pass then "Research it in the DIVISION tree" else v5.Pass .. " pass  ·  Store"
+        local hall = a3.hall
+
+        if hall then
+            local v9
+            v3 = nil
+            local v10 = nil
+
+            for k, n in hall.rings, v3, v10 do
+                v9 = if k ~= u39 then u78 else u83
+                n.Color = v9
+            end
+        end
+    end
+
+    local function select(a1)
+        -- Line: 173
+        -- upvalues: u39 (ref), u19 (val), u40 (ref), a3 (val), refresh (val)
+        -- types: a1: number
+        u39 = (a1 - 1) % #u19 + 1
+
+        if u40 then
+            local Goal = a3.Goal
+            local v1 = u39
+            local pads = a3.Hall().pads
+            local v2 = pads[v1] or pads[#pads]
+            local Position = v2.Position
+
+            Goal(CFrame.lookAt(Position + Vector3.new(0, 8, 27), Position + Vector3.new(0, 3.200000047683716, 0)), 48)
+        end
+
+        refresh()
+    end
+
+    for j, k in u19 do
+        v1 = UI.Button(u89, RosterConfig.Types[k].Name, UDim2.new(1, -20, 0, u38 - 6), UDim2.fromOffset(10, 34 + (j - 1) * u38), C.Panel, 12)
+        v1.Name = "Type_" .. k
+
+        v1.Activated:Connect(function()
+            -- Line: 181
+            -- upvalues: j (val), u39 (ref), u19 (val), u40 (ref), a3 (val), refresh (val)
+            u39 = (j - 1) % #u19 + 1
+
+            if u40 then
+                local Goal = a3.Goal
+                local v1 = u39
+                local pads = a3.Hall().pads
+                local v2 = pads[v1] or pads[#pads]
+                local Position = v2.Position
+
+                Goal(CFrame.lookAt(Position + Vector3.new(0, 8, 27), Position + Vector3.new(0, 3.200000047683716, 0)), 48)
+            end
+
+            refresh()
+        end)
+
+        u102[j] = v1
+    end
+
+    local function stepSel(a1)
+        -- Line: 184
+        -- upvalues: u39 (ref), u19 (val), RosterConfig (upval), LocalPlayer (upval), u40 (ref), a3 (val), refresh (val)
+        -- types: a1: number
+        local v1, v2, v3
+        local v4 = u39
+        local v5 = #u19
+
+        for i = 1, v5 do
+            v4 = (v4 - 1 + a1) % #u19 + 1
+            v2 = u19[v4]
+            v3 = RosterConfig.Types[v2]
+            v1 = true
+
+            if v3.Grant ~= nil then
+                v1 = true
+
+                if v3.Delta ~= true then
+                    v1 = LocalPlayer:GetAttribute(v3.Grant) == true
+                end
+            end
+
+            if v1 then
+                break
+            end
+        end
+
+        u39 = (v4 - 1) % #u19 + 1
+
+        if u40 then
+            local Goal = a3.Goal
+            v1 = u39
+            local pads = a3.Hall().pads
+            v3 = pads[v1] or pads[#pads]
+            local Position = v3.Position
+
+            Goal(CFrame.lookAt(Position + Vector3.new(0, 8, 27), Position + Vector3.new(0, 3.200000047683716, 0)), 48)
+        end
+
+        refresh()
+    end
+
+    v3.Activated:Connect(function() -- Line: 189; upvalues: stepSel (val)
+        stepSel(-1)
+    end)
+
+    v4.Activated:Connect(function() -- Line: 190; upvalues: stepSel (val)
+        stepSel(1)
+    end)
+
+    u299.Activated:Connect(function()
+        -- Line: 191
+        -- upvalues: RosterConfig (upval), u19 (val), u39 (ref), WarData (upval), StoreRequest (val), u299 (val)
+        -- upvalues: RosterRequest (upval)
+        local v1 = RosterConfig.Types[u19[u39]]
+
+        if v1.Pass and not WarData.HasPass(v1.Pass) then
+            StoreRequest:FireServer("Buy", v1.Pass)
+            return
+        end
+
+        if u299.AutoButtonColor then
+            RosterRequest:FireServer("Train", u19[u39])
+        end
+    end)
+
+    LocalPlayer.AttributeChanged:Connect(function(a1) -- Line: 196; upvalues: u40 (ref), refresh (val)
+        if u40 then
+            if a1:sub(1, 5) == "Pass_"
+                or a1:sub(1, 4) == "Tech"
+                or a1:sub(1, 6) == "Squad_"
+                or a1 == "ThermoTeam" then
+                refresh()
+            end
+        end
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("Roster")):Connect(function()
+        -- Line: 199
+        -- upvalues: u40 (ref), refresh (val)
+        if u40 then
+            refresh()
+        end
+    end)
+
+    WarData.OnChange(function() -- Line: 200; upvalues: u40 (ref), refresh (val)
+        if u40 then
+            refresh()
+        end
+    end)
+
+    function v2.Open()
+        -- Line: 202
+        -- upvalues: u40 (ref), u16 (val), a3 (val), u41 (ref), stage (upval), u19 (val), u39 (ref), refresh (val)
+        local models
+        u40 = true
+        u16.Visible = true
+        local v1 = a3.Hall()
+
+        if not u41 then
+            u41 = true
+            models = v1.models or {}
+            v1.models = {}
+
+            for i, j in models do
+                j:Destroy()
+            end
+
+            stage(v1, u19)
+
+            v1.stale = false
+        elseif v1.stale then
+            u41 = true
+            models = v1.models or {}
+            v1.models = {}
+
+            for k, n in models do
+                n:Destroy()
+            end
+
+            stage(v1, u19)
+
+            v1.stale = false
+        end
+
+        local Enter = a3.Enter
+        local v2 = u39
+        local pads = a3.Hall().pads
+        local v3 = pads[v2] or pads[#pads]
+        local Position = v3.Position
+
+        Enter(CFrame.lookAt(Position + Vector3.new(0, 8, 27), Position + Vector3.new(0, 3.200000047683716, 0)), 48)
+
+        u39 = (u39 - 1) % #u19 + 1
+
+        if u40 then
+            local Goal = a3.Goal
+            v3 = u39
+            local pads_2 = a3.Hall().pads
+            local v4 = pads_2[v3] or pads_2[#pads_2]
+            local Position_2 = v4.Position
+
+            Goal(CFrame.lookAt(Position_2 + Vector3.new(0, 8, 27), Position_2 + Vector3.new(0, 3.200000047683716, 0)), 48)
+        end
+
+        refresh()
+    end
+
+    function v2.Close() -- Line: 215; upvalues: u40 (ref), u42 (val), a3 (val)
+        if not u40 then
+            return
+        end
+
+        u40 = false
+
+        for i, j in u42 do
+            j:Disconnect()
+        end
+
+        table.clear(u42)
+        a3.Leave()
+    end
+
+    v2.Refresh = refresh
+
+    return v2
+end
+
+return v1

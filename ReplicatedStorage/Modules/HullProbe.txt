@@ -1,0 +1,72 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.HullProbe
+-- Decompile time: 2.05 ms
+
+local v1 = {}
+local u1 = {
+    AbramsTank = {hw = 5.5, hl = 10.5},
+    Stryker = {hw = 4.5, hl = 11},
+    Dragoon = {hw = 4.5, hl = 11},
+    SupplyTruck = {hw = 5.2, hl = 12.5},
+    HEMTT = {hw = 4.8, hl = 15},
+    Bradley = {hw = 5.4, hl = 11.5},
+    Humvee = {hw = 4, hl = 8},
+    JLTV = {hw = 5, hl = 10},
+}
+local u10 = {
+    "Units",
+    "Vehicles",
+    "Aircraft",
+    "Effects",
+    "ClientFX",
+    "Zombies",
+    "SwarmVisuals",
+    "FogOfWar",
+    "Drops",
+    "LandingCraft",
+    "AirSupport",
+    "TestZones",
+}
+local u24 = RaycastParams.new()
+u24.FilterType = Enum.RaycastFilterType.Exclude
+u24.RespectCanCollide = true
+local u27 = 0
+
+function v1.Kind(a1) -- Line: 28; upvalues: u1 (val); types: a1: userdata
+    local Attribute = a1:GetAttribute("ConfigKey") or a1:GetAttribute("UnitType") or a1.Name
+    return u1[Attribute]
+end
+
+function v1.Ahead(a1, a2, a3, a4)
+    -- Line: 32
+    -- upvalues: u27 (ref), u10 (val), u24 (val)
+    -- types: a1: vector, a2: vector, a3: number, a4: number
+    local v1
+    local v2 = os.clock()
+
+    if u27 <= v2 then
+        local v3
+        u27 = v2 + 2
+        v1 = {}
+
+        for i, j in u10 do
+            v3 = workspace:FindFirstChild(j)
+
+            if v3 then
+                table.insert(v1, v3)
+            end
+        end
+
+        u24.FilterDescendantsInstances = v1
+    end
+
+    v2 = a1 + Vector3.new(0, 1.5, 0)
+    v1 = workspace:Blockcast(CFrame.lookAt(v2, v2 + a2), Vector3.new(a3 * 2, 2, 0.5), a2 * a4, u24)
+
+    if v1 and v1.Normal.Y < 0.5 then
+        return v1.Distance
+    end
+
+    return nil
+end
+
+return v1

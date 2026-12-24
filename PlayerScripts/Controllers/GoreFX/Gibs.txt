@@ -1,0 +1,218 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GoreFX.Gibs
+-- Decompile time: 6.89 ms
+
+local u4 = CFrame.new(0, -1000, 0)
+local fromRGB = Color3.fromRGB
+local Palette = require(script.Parent:WaitForChild("Palette"))
+local Perf = require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Perf"))
+local LocalPlayer = (game:GetService("Players")).LocalPlayer
+local u39 = {}
+local u40 = {}
+local u41 = {}
+local u42 = {}
+local u43 = {}
+local u44 = nil
+local u45 = nil
+
+local function make() -- Line: 25; upvalues: u4 (val), fromRGB (val), u44 (ref)
+    local Part = Instance.new("Part")
+    Part.Name = "Gib"
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Material = Enum.Material.SmoothPlastic
+    Part.CFrame = u4
+    local v1 = Instance.new("Attachment")
+    local Attachment = Instance.new("Attachment")
+    v1.Position = Vector3.new(0, 0.15000000596046448, 0)
+    Attachment.Position = Vector3.new(0, -0.15000000596046448, 0)
+    v1.Parent = Part
+    Attachment.Parent = Part
+    local Trail = Instance.new("Trail")
+    Trail.Attachment0 = v1
+    Trail.Attachment1 = Attachment
+    Trail.Color = ColorSequence.new(fromRGB(120, 6, 6), fromRGB(70, 0, 0))
+    Trail.Transparency = NumberSequence.new(0.2, 1)
+    Trail.Lifetime = 0.22
+    Trail.MinLength = 0.05
+    Trail.LightInfluence = 1
+    Trail.Enabled = false
+    Trail.Parent = Part
+    Part.Parent = u44
+
+    return {p = Part, trail = Trail}
+end
+
+local function park(a1) -- Line: 44; upvalues: u4 (val), u40 (val); types: a1: table
+    a1.trail.Enabled = false
+    a1.p.CFrame = u4
+
+    table.insert(
+        u40,
+        {p = a1.p, trail = a1.trail}
+    )
+end
+
+function u39.Init(a1, a2) -- Line: 50; upvalues: u44 (ref), u45 (ref); types: a1: userdata
+    u44 = a1
+    u45 = a2
+end
+
+function u39.Throw(a1, a2, a3, a4, a5, a6, a7, a8)
+    -- Line: 54
+    -- upvalues: Perf (val), LocalPlayer (val), u41 (val), u4 (val), u40 (val), make (val), Palette (val)
+    -- types: a1: vector, a2: vector, a3: CFrame, a4: vector, a5: number, a6: boolean, a7: number?, a8: number?
+    if not Perf.GoreLowGibs and LocalPlayer:GetAttribute("GraphicsQuality") == "LOW" then
+        return
+    end
+
+    local v1 = #u41
+
+    if v1 >= 110 then
+        v1 = table.remove(u41, 1)
+        v1.trail.Enabled = false
+        v1.p.CFrame = u4
+
+        table.insert(
+            u40,
+            {p = v1.p, trail = v1.trail}
+        )
+    end
+
+    v1 = table.remove(u40) or make()
+    local p = v1.p
+    local p_2 = v1.p
+    p.Size = a2
+    p_2.Color = a3
+    local trail = v1.trail
+    local trail_2 = v1.trail
+    local trail_3 = (Palette.Get()).trail
+    trail.Enabled = true
+    trail_2.Color = trail_3
+    local v2 = Vector3.new(math.random() - 0.5, math.random() - 0.5, (math.random()) - 0.5)
+
+    table.insert(
+        u41,
+        {
+            bounced = false,
+            p = v1.p,
+            trail = v1.trail,
+            pos = a1,
+            v = a4,
+            rot = CFrame.Angles(math.random() * 6, math.random() * 6, 0),
+            axis = if not (0.01 < v2.Magnitude) then Vector3.new(1, 0, 0) else v2.Unit,
+            spin = (if not a6 then 12 else 7) + math.random() * 8,
+            floor = a5,
+            half = math.min(a2.X, a2.Y, a2.Z) * 0.5,
+            hold = a7 or 6,
+            sink = a8 or 1.5,
+        }
+    )
+end
+
+function u39.Chunks(a1, a2, a3, a4)
+    -- Line: 70
+    -- upvalues: u39 (val), Palette (val)
+    -- types: a1: vector, a2: number, a3: number, a4: number
+    local v1, v2, v3
+
+    for i = 1, a3 do
+        v1 = math.random() * 3.141592653589793 * 2
+        v2 = (0.35 + math.random() * 0.35) * a2
+        v3 = Vector3.new((math.cos(v1)) * (6 + math.random() * 12), 14 + math.random() * 16, (math.sin(v1)) * (6 + (math.random()) * 12))
+        v1 = math.random()
+
+        u39.Throw(a1, Vector3.new(v2, v2 * 0.7, v2 * 0.9), Palette.Chunk(v1), v3, a4, false)
+    end
+end
+
+function u39.Step(a1, a2)
+    -- Line: 80
+    -- upvalues: u41 (val), u42 (val), u43 (val), u4 (val), u40 (val), u45 (ref)
+    -- types: a1: number, a2: number
+    local v1, v2
+
+    if #u41 == 0 then
+        return
+    end
+
+    local v3 = math.min(a1, 0.1)
+    table.clear(u42)
+    table.clear(u43)
+
+    local v4 = a2
+
+    for i = #u41, 1, -1 do
+        v1 = u41[i]
+
+        if not v1.rest then
+            v1.v = v1.v - Vector3.new(0, v3 * 90, 0)
+            v1.pos = v1.pos + v1.v * v3
+            v1.rot = (CFrame.fromAxisAngle(v1.axis, v1.spin * v3)) * v1.rot
+            v2 = v1.pos.Y - v1.half
+
+            if v2 <= v1.floor then
+                v2 = Vector3.new(v1.pos.X, v1.floor + v1.half * 0.8, v1.pos.Z)
+
+                if v1.bounced or not (v1.v.Y < -14) then
+                    v1.pos = v2
+                    v1.rest = v4
+                    v1.trail.Enabled = false
+                else
+                    v1.bounced = true
+                    v1.pos = v2
+                    v1.v = Vector3.new(v1.v.X * 0.4, -v1.v.Y * 0.28, v1.v.Z * 0.4)
+                    v1.spin = v1.spin * 0.5
+
+                    u45.Drop(Vector3.new(v2.X, v1.floor, v2.Z), v1.half + 0.5)
+                end
+            end
+
+            table.insert(u42, v1.p)
+            table.insert(u43, (CFrame.new(v1.pos)) * v1.rot)
+        else
+            v2 = (v4 - v1.rest - v1.hold) / v1.sink
+
+            if v2 >= 1 then
+                v1.trail.Enabled = false
+                v1.p.CFrame = u4
+
+                table.insert(
+                    u40,
+                    {p = v1.p, trail = v1.trail}
+                )
+
+                table.remove(u41, i)
+            elseif v2 > 0 then
+                table.insert(u42, v1.p)
+                table.insert(u43, (CFrame.new(v1.pos - Vector3.new(0, v2 * v1.half * 2.4, 0))) * v1.rot)
+            end
+        end
+    end
+
+    if #u42 > 0 then
+        workspace:BulkMoveTo(u42, u43, Enum.BulkMoveMode.FireCFrameChanged)
+    end
+end
+
+function u39.Clear() -- Line: 122; upvalues: u41 (val), u4 (val), u40 (val)
+    for i, j in u41 do
+        j.trail.Enabled = false
+        j.p.CFrame = u4
+
+        table.insert(
+            u40,
+            {p = j.p, trail = j.trail}
+        )
+    end
+
+    table.clear(u41)
+end
+
+function u39.Count() -- Line: 127; upvalues: u41 (val)
+    return #u41
+end
+
+return u39

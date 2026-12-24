@@ -1,0 +1,340 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MedicFX
+-- Decompile time: 10.27 ms
+
+game:GetService("Players")
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Modules = ReplicatedStorage:WaitForChild("Modules")
+local GamePause = require(Modules:WaitForChild("GamePause"))
+local MedicConfig = require((Modules:WaitForChild("GameConfig")):WaitForChild("MedicConfig"))
+local InfantryVariants = require(Modules.GameConfig:WaitForChild("InfantryVariants"))
+local v1 = {}
+local u52 = Color3.fromRGB(58, 52, 42)
+local u53 = {
+    Torso = "Base",
+    ["Left Arm"] = "Base",
+    ["Right Arm"] = "Base",
+    ["Left Leg"] = "Legs",
+    ["Right Leg"] = "Legs",
+    Helmet = "Helmet",
+    PlateCarrier = "Gear",
+    Backpack = "Gear",
+    BedRoll = "Gear",
+    MagPouch = "Gear",
+    AdminPouch = "Gear",
+    Belt = "Gear",
+}
+local u66 = nil
+local u67 = {}
+
+local function plus(a1) -- Line: 25; upvalues: MedicConfig (val), TweenService (val); types: a1: userdata
+    local BillboardGui = Instance.new("BillboardGui")
+    BillboardGui.Name = "MedicPlus"
+    BillboardGui.Adornee = a1
+    BillboardGui.LightInfluence = 0
+    BillboardGui.AlwaysOnTop = false
+    BillboardGui.Size = (UDim2.fromScale(1.6, 1.6))
+    BillboardGui.StudsOffset = Vector3.new(0, 1.399999976158142, 0)
+    local TextLabel = Instance.new("TextLabel")
+    local v1 = UDim2.fromScale(1, 1)
+    local GothamBlack = Enum.Font.GothamBlack
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.Size = v1
+    TextLabel.Text = "+"
+    TextLabel.TextScaled = true
+    TextLabel.Font = GothamBlack
+    local Plus = MedicConfig.Look.Plus
+    v1 = Color3.new(1, 1, 1)
+    TextLabel.TextColor3 = Plus
+    TextLabel.TextStrokeColor3 = v1
+    TextLabel.TextStrokeTransparency = 0.5
+    TextLabel.Parent = BillboardGui
+    BillboardGui.Parent = a1
+
+    TweenService:Create(
+        BillboardGui,
+        TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {StudsOffset = Vector3.new(0, 3.200000047683716, 0)}
+    ):Play()
+
+    TweenService:Create(
+        TextLabel,
+        TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+        {TextTransparency = 1, TextStrokeTransparency = 1}
+    ):Play()
+
+    task.delay(
+        1,
+        function() -- Line: 37; upvalues: BillboardGui (val)
+            BillboardGui:Destroy()
+        end
+    )
+end
+
+local function pulse() -- Line: 40; upvalues: plus (val)
+    local v1 = workspace:FindFirstChild("Units")
+    local CurrentCamera = workspace.CurrentCamera
+
+    if v1 and CurrentCamera then
+        local PrimaryPart
+        local Position = CurrentCamera.CFrame.Position
+
+        for i, j in v1:GetChildren() do
+            if j:GetAttribute("MedicHeal") == true and j:IsA("Model") then
+                PrimaryPart = j:FindFirstChild("Head") or j.PrimaryPart
+
+                if PrimaryPart
+                    and PrimaryPart:IsA("BasePart")
+                    and (PrimaryPart.Position - Position).Magnitude <= 450 then
+                    plus(PrimaryPart)
+                end
+            end
+        end
+    end
+end
+
+local function figure()
+    -- Line: 53
+    -- upvalues: u66 (ref), ReplicatedStorage (val), InfantryVariants (val), MedicConfig (val), u53 (val)
+    if not u66 then
+        local v1
+        local Rifleman = ReplicatedStorage:WaitForChild("Assets").Units:FindFirstChild("Rifleman")
+
+        if not Rifleman then
+            return nil, 0
+        end
+
+        local v2 = Rifleman:Clone()
+        local Camo = InfantryVariants.Variants[MedicConfig.Variant]
+            and InfantryVariants.Variants[MedicConfig.Variant].Camo
+
+        for i, j in v2:GetDescendants() do
+            if j:IsA("Humanoid") or j:IsA("LuaSourceContainer") or j:IsA("BillboardGui") then
+                j:Destroy()
+            elseif j:IsA("BasePart") then
+                j.Anchored = true
+                j.CanCollide = false
+                j.CanQuery = false
+                j.CanTouch = false
+                j.CastShadow = false
+                v1 = u53[j.Name]
+
+                if Camo and v1 and Camo[v1] then
+                    j.Color = Camo[v1]
+                end
+            end
+        end
+
+        u66 = v2
+    end
+
+    local v3 = u66:Clone()
+    local BoundingBox, BoundingBox_2 = v3:GetBoundingBox()
+
+    return v3,
+        v3:GetPivot().Position.Y - (BoundingBox.Position.Y - BoundingBox_2.Y / 2)
+end
+
+local function ropePart() -- Line: 74; upvalues: u52 (val)
+    local Part = Instance.new("Part")
+    Part.Name = "DustoffRope"
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    local Fabric = Enum.Material.Fabric
+    Part.Color = u52
+    Part.Material = Fabric
+    Part.Size = Vector3.new(0.2199999988079071, 0.10000000149011612, 0.2199999988079071)
+    Part.Parent = workspace
+
+    return Part
+end
+
+local function start(a1)
+    -- Line: 83
+    -- upvalues: u67 (val), u52 (val), figure (val), RunService (val), GamePause (val)
+    -- types: a1: userdata
+    if not u67[a1] and a1:IsA("Configuration") then
+        local figs, h, v1, v2
+        local u7 = {ropes = {}, figs = {}, h = {}}
+        u67[a1] = u7
+        local Heli = a1:FindFirstChild("Heli")
+        local Value = if not Heli then
+            nil
+        else
+            if not Heli:IsA("ObjectValue") then nil else Heli.Value
+        local v3 = a1:GetAttribute("N") or 2
+        local ropes = u7.ropes
+        local Part = Instance.new("Part")
+        Part.Name = "DustoffRope"
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        local Fabric = Enum.Material.Fabric
+        Part.Color = u52
+        Part.Material = Fabric
+        Part.Size = Vector3.new(0.2199999988079071, 0.10000000149011612, 0.2199999988079071)
+        Part.Parent = workspace
+        ropes[1] = Part
+        local ropes_2 = u7.ropes
+        local Part_2 = Instance.new("Part")
+        Part_2.Name = "DustoffRope"
+        Part_2.Anchored = true
+        Part_2.CanCollide = false
+        Part_2.CanQuery = false
+        Part_2.CanTouch = false
+        Part_2.CastShadow = false
+        local Fabric_2 = Enum.Material.Fabric
+        Part_2.Color = u52
+        Part_2.Material = Fabric_2
+        Part_2.Size = Vector3.new(0.2199999988079071, 0.10000000149011612, 0.2199999988079071)
+        Part_2.Parent = workspace
+        ropes_2[2] = Part_2
+
+        for i = 1, v3 do
+            figs = u7.figs
+            h = u7.h
+            v2, v1 = figure()
+            figs[i] = v2
+            h[i] = v1
+        end
+
+        u7.conn = RunService.RenderStepped:Connect(function()
+            -- Line: 92
+            -- upvalues: GamePause (upval), a1 (val), Value (val), u7 (val)
+            local Attribute, Unit, WorldPosition, v1, v2, v3, v4
+            local v5 = GamePause.ServerNow() - (a1:GetAttribute("T0") or 0)
+            local v6 = a1:GetAttribute("RopeAt") or 0.5
+            local v7 = a1:GetAttribute("Gap") or 0.5
+            local v8 = a1:GetAttribute("Slide") or 1.6
+            local v9 = {}
+            local v10 = {}
+            local v11 = {"RopeL", "RopeR"}
+            local v12 = nil
+            local v13 = nil
+
+            for i, j in v11, v12, v13 do
+                v1 = if not Value then
+                    nil
+                else
+                    if not Value.Parent then nil else Value:FindFirstChild(j, true)
+                WorldPosition = if not v1 or not v1:IsA("Attachment") then
+                    a1:GetAttribute("Top" .. i) or Vector3.new(0, 0, 0)
+                else
+                    v1.WorldPosition
+                v9[i] = WorldPosition
+                Attribute = a1:GetAttribute("Foot" .. i) or v9[i]
+                v10[i] = Attribute
+                v2 = math.max((math.max(v9[i].Y - v10[i].Y, 0.1)) * math.clamp(v5 / v6, 0, 1), 0.1)
+                v1 = u7.ropes[i]
+                v1.Size = Vector3.new(0.22, v2, 0.22)
+                v1.CFrame = CFrame.new(v9[i] - Vector3.new(0, v2 / 2, 0))
+            end
+
+            v11 = (v9[1] + v9[2]) / 2
+            v13 = nil
+            local v14 = nil
+
+            for k, n in u7.figs, v13, v14 do
+                if n then
+                    v2 = (k - 1) % 2 + 1
+                    v3 = Vector3.new(v9[v2].X - v11.X, 0, v9[v2].Z - v11.Z)
+                    Unit = if not (0.1 < v3.Magnitude) then Vector3.new(1, 0, 0) else v3.Unit
+                    v3 = math.clamp((v5 - v6 - (k - 1) * v7) / v8, 0, 1)
+
+                    if not (v5 < v6 + (k - 1) * v7) then
+                        v2 = ((v9[v2] - Vector3.new(0, 1.2000000476837158, 0)):Lerp(v10[v2] + (Vector3.new(0, u7.h[k], 0)), v3 * v3 * (1.6 - v3 * 0.6)))
+                            + Unit * 0.6
+                            + Unit * ((k - 1) // 2 * 2.5 * v3)
+                        v4 = if not (v3 < 1) then
+                            CFrame.lookAt(v2, v2 + Unit)
+                        else
+                            CFrame.lookAt(v2, v2 - Unit)
+
+                        n:PivotTo(v4)
+
+                        n.Parent = workspace
+                    else
+                        n.Parent = nil
+                    end
+                end
+            end
+        end)
+    end
+end
+
+local function finish(a1) -- Line: 123; upvalues: u67 (val), TweenService (val); types: a1: userdata
+    local v1, v2
+    local v3 = u67[a1]
+
+    if not v3 then
+        return
+    end
+
+    u67[a1] = nil
+
+    if v3.conn then
+        v3.conn:Disconnect()
+    end
+
+    for i, j in v3.figs do
+        if j then
+            j:Destroy()
+        end
+    end
+
+    for k, n in v3.ropes do
+        v1 = TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+        v2 = {
+            Transparency = 1,
+            CFrame = n.CFrame - Vector3.new(0, n.Size.Y / 2, 0),
+        }
+
+        TweenService:Create(n, v1, v2):Play()
+
+        task.delay(
+            0.9,
+            function() -- Line: 131; upvalues: n (val)
+                n:Destroy()
+            end
+        )
+    end
+end
+
+function v1.Init()
+    -- Line: 135
+    -- upvalues: GamePause (val), pulse (val), ReplicatedStorage (val), start (val), finish (val)
+    local u0 = 0
+    GamePause.Heartbeat:Connect(function(a1) -- Line: 137; upvalues: u0 (ref), pulse (upval); types: a1: number
+        u0 = u0 + a1
+
+        if u0 < 0.8 then
+            return
+        end
+
+        u0 = 0
+        local success, err = pcall(pulse)
+
+        if not success then
+            warn("[MedicFX] " .. tostring(err))
+        end
+    end)
+
+    task.spawn(function() -- Line: 144; upvalues: ReplicatedStorage (upval), start (upval), finish (upval)
+        local DustoffRopes = ReplicatedStorage:WaitForChild("DustoffRopes")
+        DustoffRopes.ChildAdded:Connect(start)
+        DustoffRopes.ChildRemoved:Connect(finish)
+
+        for i, j in DustoffRopes:GetChildren() do
+            start(j)
+        end
+    end)
+end
+
+return v1

@@ -1,0 +1,181 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.ControlHints
+-- Decompile time: 6.17 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Keybinds = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("Keybinds"))
+local GameConfig = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig"))
+local v1 = {}
+local u36 = {Rifleman = true, Radioman = true, DeltaOperator = true, ThermoGunner = true}
+
+local function keyOf(a1) -- Line: 18; types: a1: userdata
+    return a1:GetAttribute("ConfigKey") or a1.Name
+end
+
+local function infantry(a1) -- Line: 22; upvalues: GameConfig (val); types: a1: userdata
+    local Units = GameConfig.Units
+    local Attribute = a1:GetAttribute("ConfigKey") or a1.Name
+    local v1 = Units[Attribute]
+    local v2 = false
+
+    if v1 ~= nil then
+        v2 = not v1.Seats
+            and not a1:GetAttribute("HeavyWeapon")
+                and not a1:GetAttribute("AutoGunner") and a1:FindFirstChildOfClass("Humanoid") ~= nil
+    end
+
+    return v2
+end
+
+function v1.Init(a1, a2)
+    -- Line: 27
+    -- upvalues: Keybinds (val), Players (val), RunService (val), infantry (val), u36 (val)
+    -- types: a2: userdata
+    local GothamBold, MakeLabel, Text, TextLabel, UICorner, UIStroke, v1, v2, v3, v4, v5
+    local Colors = a1.Colors
+    local u20 = a1.MakePanel(a2, "ControlHints", UDim2.fromOffset(214, 141), UDim2.new(1, -12, 0.5, 0), Vector2.new(1, 0.5))
+    u20.BackgroundTransparency = 0.5
+    u20.Visible = false
+    local u23 = {}
+    local u24 = {}
+
+    for i = 1, 8 do
+        v5 = (i - 1) * 19 + 4
+        TextLabel = Instance.new("TextLabel")
+        v1 = UDim2.fromOffset(62, 16)
+        v2 = UDim2.fromOffset(6, v5)
+        TextLabel.Size = v1
+        TextLabel.Position = v2
+        TextLabel.BackgroundColor3 = Colors.Panel
+        TextLabel.BackgroundTransparency = 0.1
+        GothamBold = Enum.Font.GothamBold
+        Text = Colors.Text
+        TextLabel.Font = GothamBold
+        TextLabel.TextSize = 11
+        TextLabel.TextColor3 = Text
+        UICorner = Instance.new("UICorner")
+        UICorner.CornerRadius = UDim.new(0, 4)
+        UICorner.Parent = TextLabel
+        UIStroke = Instance.new("UIStroke")
+        UIStroke.Color = Colors.Stroke
+        UIStroke.Transparency = 0.55
+        UIStroke.Parent = TextLabel
+        TextLabel.Parent = u20
+        u23[i] = TextLabel
+        MakeLabel = a1.MakeLabel
+        v3 = UDim2.fromOffset(138, 16)
+        v4 = UDim2.fromOffset(72, v5)
+        u24[i] = (MakeLabel(u20, "", v3, v4, 11, false, Colors.Muted))
+        u24[i].TextXAlignment = Enum.TextXAlignment.Left
+    end
+
+    local function fill(a1, a2)
+        -- Line: 53
+        -- upvalues: Keybinds (upval), u23 (val), u24 (val), u20 (val)
+        -- types: a1: boolean, a2: boolean
+        local v1 = (Keybinds.Short("Forward"))
+            .. (Keybinds.Short("Left"))
+                .. (Keybinds.Short("Back")) .. Keybinds.Short("Right")
+        local v2 = {}
+        local v3 = {
+            Keybinds.Short("Click1"),
+            if not a1 then "Shoot (hold)" else "Shoot: click burst, hold auto",
+        }
+        local v4 = {"SHIFT", "Sprint (limited stamina)"}
+        local v5 = {"R", "Reload"}
+        local v6 = {Keybinds.Short("Jump"), "Jump  /  pause"}
+        local v7 = {Keybinds.Short("Possess"), "Exit control"}
+        v2[1] = v3
+        v2[2] = {"MOUSE", "Aim"}
+        v2[3] = {v1, "Move"}
+        v2[4] = v4
+        v2[5] = v5
+        v2[6] = v6
+        v2[7] = v7
+
+        if a2 then
+            table.insert(
+                v2,
+                2,
+                {"RMB", "SMAW rocket"}
+            )
+        end
+
+        v3 = #u23
+
+        for i = 1, v3 do
+            v1 = v2[i]
+            v4 = u23[i]
+            v5 = u24[i]
+            v6 = v1 ~= nil
+            v7 = v1 ~= nil
+            v4.Visible = v6
+            v5.Visible = v7
+
+            if v1 then
+                v4 = u23[i]
+                v5 = u24[i]
+                v6 = v1[1]
+                v7 = v1[2]
+                v4.Text = v6
+                v5.Text = v7
+            end
+        end
+
+        u20.Size = UDim2.fromOffset(214, #v2 * 19 + 8)
+    end
+
+    local Units = workspace:WaitForChild("Units")
+    local UserId = Players.LocalPlayer.UserId
+    local u100 = 0
+    local u101 = ""
+
+    RunService.Heartbeat:Connect(function(a1)
+        -- Line: 77
+        -- upvalues: u100 (ref), Units (val), UserId (val), u20 (val), infantry (upval), u36 (upval), Keybinds (upval)
+        -- upvalues: u101 (ref), fill (val)
+        u100 = u100 + a1
+
+        if u100 < 0.25 then
+            return
+        end
+
+        u100 = 0
+        local v1 = nil
+
+        for i, j in Units:GetChildren() do
+            if j:IsA("Model") and (j:GetAttribute("PossessedBy")) == UserId then
+                v1 = j
+                break
+            end
+        end
+
+        local v2 = false
+
+        if v1 ~= nil then
+            v2 = infantry(v1)
+        end
+
+        u20.Visible = v2
+
+        if u20.Visible then
+            local v3 = u36
+            local v4 = v3[v1:GetAttribute("ConfigKey") or v1.Name] == true
+            v3 = (if not ((v1:GetAttribute("ConfigKey") or v1.Name) == "ThermoGunner") then
+                if not v4 then "m" else "r"
+            else
+                "t")
+                .. (Keybinds.Short("Click1"))
+                    .. (Keybinds.Short("Forward"))
+                        .. (Keybinds.Short("Jump")) .. Keybinds.Short("Possess")
+
+            if v3 ~= u101 then
+                u101 = v3
+                fill(v4, v2)
+            end
+        end
+    end)
+end
+
+return v1

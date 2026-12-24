@@ -1,0 +1,101 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.CampHall
+-- Decompile time: 4.29 ms
+
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local Icons = require((script.Parent:WaitForChild("Landing")):WaitForChild("Icons"))
+local Campaign = require(script.Parent:WaitForChild("Campaign"))
+local C = UI.C
+local Right = Enum.TextXAlignment.Right
+
+return {
+    Build = function(a1)
+        -- Line: 13
+        -- upvalues: UI (val), C (val), Icons (val), Campaign (val), Right (val)
+        -- types: a1: userdata
+        local u17 = UI.Frame(a1, "CampHall", UDim2.fromScale(1, 1), UDim2.new(), Color3.new(0, 0, 0), 0.35)
+        u17.Visible = false
+        u17.ZIndex = 50
+        u17.Active = true
+        local v1 = UI.Frame(u17, "Panel", UDim2.fromOffset(620, 470), UDim2.fromScale(0.5, 0.5), C.Panel, 0)
+        v1.AnchorPoint = (Vector2.new(0.5, 0.5))
+        v1.ZIndex = 51
+
+        UI.Corner(v1, 10)
+        UI.Stroke(v1, C.Line, 1, 0.7)
+
+        local v2 = UI.Label(v1, "HALL OF FAME", UDim2.new(1, -40, 0, 40), UDim2.fromOffset(20, 14), 30, C.Text)
+        v2.FontFace = Icons.POSTER
+
+        UI.Label(v1, "YOUR CAMPAIGNS, BEST FIRST", UDim2.new(1, -40, 0, 14), UDim2.fromOffset(20, 56), 11, C.Muted, nil, Enum.Font.GothamBold)
+
+        local u112 = UI.Frame(v1, "Rows", UDim2.new(1, -40, 1, -150), UDim2.fromOffset(20, 84), C.BG, 1)
+        local v3 = UI.Button(v1, "CLOSE", UDim2.fromOffset(160, 44), UDim2.new(1, -180, 1, -60), C.Btn, 15)
+        v3.Font = Enum.Font.GothamBlack
+
+        UI.Corner(v3, 6)
+
+        v3.Activated:Connect(function() -- Line: 27; upvalues: u17 (val)
+            u17.Visible = false
+        end)
+
+        return {
+            Show = function()
+                -- Line: 30
+                -- upvalues: u112 (val), Campaign (upval), UI (upval), C (upval), Right (upval), u17 (val)
+                local Card, Frame, cell, v1, v2, v3, v4
+                u112:ClearAllChildren()
+
+                local v5 = table.clone(
+                    (Campaign.View() or {}).Hall or {}
+                )
+                table.sort(
+                    v5,
+                    function(a1, a2) -- Line: 34
+                        local v1 = a1.Medals or 0
+                        return (a2.Medals or 0) < v1
+                    end
+                )
+
+                if #v5 == 0 then
+                    UI.Label(u112, "No campaign finished yet.", UDim2.new(1, 0, 0, 20), UDim2.new(), 14, C.Muted)
+                end
+
+                local v6 = nil
+                local v7 = nil
+
+                for i, j in v5, v6, v7 do
+                    v4 = j.Result == "Won"
+                    Frame = UI.Frame
+                    v1 = UDim2.new(1, 0, 0, 28)
+                    v2 = UDim2.fromOffset(0, (i - 1) * 31)
+                    Card = C.Card
+                    v3 = if i % 2 ~= 0 then 0.2 else 0.5
+                    local u84 = Frame(u112, "Row" .. i, v1, v2, Card, v3)
+
+                    UI.Corner(u84, 4)
+
+                    function cell(a1, a2, a3, a4, a5)
+                        -- Line: 43
+                        -- upvalues: UI (upval), u84 (val)
+                        -- types: a1: string, a2: number, a3: number, a4: userdata
+                        local v1 = UI.Label(u84, a1, UDim2.fromOffset(a3, 28), UDim2.fromOffset(a2, 0), 13, a4, a5, Enum.Font.GothamBold)
+                        local Center = Enum.TextYAlignment.Center
+                        v1.TextWrapped = false
+                        v1.TextYAlignment = Center
+                    end
+
+                    cell("#" .. i, 10, 34, C.Muted)
+                    cell(if not v4 then Campaign.WHY[j.Why or ""] or string.upper(j.Result or "") else "LIBERATED", 46, 160, if not v4 then C.Bad else C.Good)
+                    cell((Campaign.DiffName(j.Difficulty)) .. "  ·  " .. Campaign.CmdName(j.Commander), 210, 200, C.Text)
+                    cell(("DAY %d  ·  %d REG."):format(j.Day or 0, j.Peak or 0), 410, 110, C.Muted)
+                    cell(("+%d ★"):format(j.Medals or 0), 500, 70, C.Amber, Right)
+                end
+
+                u17.Visible = true
+            end,
+            Hide = function() -- Line: 55; upvalues: u17 (val)
+                u17.Visible = false
+            end,
+        }
+    end,
+}

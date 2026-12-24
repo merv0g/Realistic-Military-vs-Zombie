@@ -1,0 +1,354 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.RotaryGunFX
+-- Decompile time: 7.86 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local CollectionService = game:GetService("CollectionService")
+
+game:GetService("RunService")
+
+local SoundService = game:GetService("SoundService")
+game:GetService("TweenService")
+
+local u35 = nil
+local v1 = {}
+local u37 = {}
+
+local function oneShot(a1, a2)
+    -- Line: 23
+    -- upvalues: SoundService (val), GamePause (val)
+    -- types: a1: string, a2: userdata
+    local Sounds = SoundService:FindFirstChild("Sounds") and SoundService.Sounds:FindFirstChild(a1)
+
+    if not Sounds then
+        return
+    end
+
+    local u16 = Sounds:Clone()
+    u16.Looped = false
+    u16.Parent = a2
+
+    u16:Play()
+
+    u16.Ended:Once(function() -- Line: 30; upvalues: u16 (val)
+        u16:Destroy()
+    end)
+
+    GamePause.Delay(
+        4,
+        function() -- Line: 31; upvalues: u16 (val)
+            if u16.Parent then
+                u16:Destroy()
+            end
+        end
+    )
+end
+
+local function shake(a1) -- Line: 34; upvalues: u35 (ref); types: a1: number
+    if not u35 then
+        local success, err = pcall(function() -- Line: 36
+            return (require((script.Parent:WaitForChild("ExplosionFX", 2))))
+        end)
+        u35 = if not success then
+            function(a1) -- Line: 37; types: a1: number
+            end
+        else
+            if not err then
+                function(a1) -- Line: 37; types: a1: number
+                end
+            else
+                if not err.Shake then
+                    function(a1) -- Line: 37; types: a1: number
+                    end
+                else
+                    err.Shake
+    end
+
+    u35(a1)
+end
+
+local function gauStart(a1)
+    -- Line: 42
+    -- upvalues: GamePause (val), SoundService (val), shake (val)
+    -- types: a1: table
+    a1.burst = a1.burst + 1
+    local burst = a1.burst
+    local CurrentCamera = workspace.CurrentCamera
+    a1.delay = math.clamp((if not CurrentCamera then 400 else (CurrentCamera.CFrame.Position - a1.att.WorldPosition).Magnitude) / 1100, 0.35, 1.2)
+
+    GamePause.Delay(
+        a1.delay,
+        function() -- Line: 46; upvalues: SoundService (upval), a1 (val), burst (val), shake (upval)
+            local Sounds = SoundService:FindFirstChild("Sounds")
+                and SoundService.Sounds:FindFirstChild("GAU8Fire")
+
+            if Sounds and a1.att.Parent then
+                local u17 = Sounds:Clone()
+                u17.Looped = false
+                u17.Parent = a1.att
+
+                u17:Play()
+
+                a1.gau[burst] = u17
+                u17.Ended:Connect(function() -- Line: 54; upvalues: a1 (upval), burst (upval), u17 (val)
+                    if a1.gau[burst] == u17 then
+                        u17:Play()
+                    end
+                end)
+
+                shake((math.clamp(0.55 - a1.delay * 0.4, 0.08, 0.45)))
+            end
+        end
+    )
+end
+
+local function gauStop(a1) -- Line: 59; upvalues: GamePause (val); types: a1: table
+    local burst = a1.burst
+    GamePause.Delay(
+        a1.delay,
+        function() -- Line: 61; upvalues: a1 (val), burst (val), GamePause (upval)
+            local u3 = a1.gau[burst]
+            a1.gau[burst] = nil
+
+            if u3 then
+                GamePause.Tween(
+                    u3,
+                    TweenInfo.new(0.35),
+                    {Volume = 0}
+                ):Play()
+
+                GamePause.Delay(
+                    0.4,
+                    function() -- Line: 66; upvalues: u3 (val)
+                        u3:Destroy()
+                    end
+                )
+            end
+        end
+    )
+end
+
+local function setState(a1, a2)
+    -- Line: 71
+    -- upvalues: gauStart (val), GamePause (val), SoundService (val), oneShot (val)
+    -- types: a1: table, a2: number
+    local loop
+    local state = a1.state
+    local set = a1.set
+    a1.state = a2
+
+    if set == "GAU8" then
+        if a2 == 2 and state ~= 2 then
+            gauStart(a1)
+            return
+        end
+
+        if state == 2 and a2 ~= 2 then
+            local burst = a1.burst
+            GamePause.Delay(
+                a1.delay,
+                function() -- Line: 61; upvalues: a1 (val), burst (val), GamePause (upval)
+                    local u3 = a1.gau[burst]
+                    a1.gau[burst] = nil
+
+                    if u3 then
+                        GamePause.Tween(
+                            u3,
+                            TweenInfo.new(0.35),
+                            {Volume = 0}
+                        ):Play()
+
+                        GamePause.Delay(
+                            0.4,
+                            function() -- Line: 66; upvalues: u3 (val)
+                                u3:Destroy()
+                            end
+                        )
+                    end
+                end
+            )
+        end
+
+        return
+    end
+
+    if a2 ~= 2 then
+        if state == 2 then
+            loop = a1.loop
+            a1.loop = nil
+
+            if not loop then
+                if loop then
+                    loop:Destroy()
+                end
+            elseif not loop.Looped then
+                GamePause.Tween(
+                    loop,
+                    TweenInfo.new(0.35),
+                    {Volume = 0}
+                ):Play()
+
+                GamePause.Delay(
+                    0.4,
+                    function() -- Line: 94; upvalues: loop (val)
+                        loop:Destroy()
+                    end
+                )
+            elseif loop then
+                loop:Destroy()
+            end
+
+            oneShot(set .. "FireStop", a1.att)
+        end
+    elseif state ~= 2 then
+        local Sounds = SoundService:FindFirstChild("Sounds")
+            and SoundService.Sounds:FindFirstChild(set .. "Fire")
+
+        if Sounds and not a1.loop then
+            local u34 = Sounds:Clone()
+            u34.Parent = a1.att
+
+            u34:Play()
+
+            a1.loop = u34
+
+            if not u34.Looped then
+                u34.Ended:Connect(function() -- Line: 86; upvalues: a1 (val), u34 (val)
+                    if a1.loop == u34 and a1.state == 2 then
+                        u34:Play()
+                    end
+                end)
+            end
+        end
+    elseif state == 2 then
+        loop = a1.loop
+        a1.loop = nil
+
+        if not loop then
+            if loop then
+                loop:Destroy()
+            end
+        elseif not loop.Looped then
+            GamePause.Tween(
+                loop,
+                TweenInfo.new(0.35),
+                {Volume = 0}
+            ):Play()
+
+            GamePause.Delay(
+                0.4,
+                function() -- Line: 94; upvalues: loop (val)
+                    loop:Destroy()
+                end
+            )
+        elseif loop then
+            loop:Destroy()
+        end
+
+        oneShot(set .. "FireStop", a1.att)
+    end
+
+    if a2 == 1 and state == 0 then
+        oneShot(set .. "WindUp", a1.att)
+    end
+
+    if a2 == 0 and state ~= 0 then
+        oneShot(set .. "WindDown", a1.att)
+    end
+end
+
+local function track(a1) -- Line: 104; upvalues: u37 (val), setState (val); types: a1: userdata
+    if a1:IsA("Model") and not u37[a1] then
+        local u7 = {}
+        u37[a1] = u7
+
+        local function sync(a1_2) -- Line: 108; upvalues: u7 (val), a1 (val), setState (upval); types: a1_2: string
+            local v1 = string.match(a1_2, "^Rotary_(.+)$")
+
+            if not v1 then
+                return
+            end
+
+            local v2 = u7[v1]
+
+            if v2 then
+                v1 = a1:GetAttribute(a1_2)
+                setState(v2, if type(v1) ~= "number" then 0 else v1)
+
+                return
+            end
+
+            local v3 = a1:FindFirstChild(v1, true)
+
+            if v3 and v3:IsA("Attachment") then
+                local Attribute = a1:GetAttribute("RotarySound")
+                local PointLight = Instance.new("PointLight")
+                local v4 = Color3.fromRGB(255, 196, 110)
+                local v5 = if Attribute ~= "GAU8" then 14 else 24
+                PointLight.Color = v4
+                PointLight.Range = v5
+                PointLight.Brightness = 0
+                PointLight.Enabled = true
+                PointLight.Parent = v3
+                v2 = {
+                    state = 0,
+                    burst = 0,
+                    delay = 0.5,
+                    att = v3,
+                    light = PointLight,
+                    set = if type(Attribute) ~= "string" then "Minigun" else Attribute,
+                    gau = {},
+                }
+                u7[v1] = v2
+                v1 = a1:GetAttribute(a1_2)
+
+                setState(v2, if type(v1) ~= "number" then 0 else v1)
+            end
+        end
+
+        for i in a1:GetAttributes() do
+            sync(i)
+        end
+
+        a1.AttributeChanged:Connect(sync)
+
+        a1.Destroying:Connect(function() -- Line: 127; upvalues: u37 (upval), a1 (val)
+            u37[a1] = nil
+        end)
+    end
+end
+
+function v1.Init() -- Line: 130; upvalues: CollectionService (val), track (val), u37 (val), GamePause (val)
+    for i, j in CollectionService:GetTagged("RotaryGun") do
+        task.spawn(track, j)
+    end
+
+    ;(CollectionService:GetInstanceAddedSignal("RotaryGun")):Connect(track)
+
+    ;(CollectionService:GetInstanceRemovedSignal("RotaryGun")):Connect(function(a1) -- Line: 133; upvalues: u37 (upval)
+        u37[a1] = nil
+    end)
+
+    GamePause.RenderStepped:Connect(function() -- Line: 134; upvalues: u37 (upval)
+        local v1, v2
+        local v3 = nil
+        local v4 = nil
+
+        for i, j in u37, v3, v4 do
+            if i.Parent then
+                v1 = nil
+                v2 = nil
+
+                for k, n in j, v1, v2 do
+                    n.light.Brightness = if n.state ~= 2 then
+                        0
+                    else
+                        if not (math.random() < 0.6) then 0 else 3 + math.random() * 3
+                end
+            else
+                u37[i] = nil
+            end
+        end
+    end)
+end
+
+return v1

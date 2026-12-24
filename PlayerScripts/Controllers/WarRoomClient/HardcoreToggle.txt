@@ -1,0 +1,62 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.HardcoreToggle
+-- Decompile time: 2.12 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UI = require(script.Parent:WaitForChild("UI"))
+local LocalPlayer = game:GetService("Players").LocalPlayer
+local C = UI.C
+local u24 = Color3.fromRGB(120, 36, 36)
+
+return {
+    Attach = function(a1, a2, a3, a4)
+        -- Line: 16
+        -- upvalues: UI (val), C (val), LocalPlayer (val), u24 (val), ReplicatedStorage (val)
+        -- types: a1: userdata, a2: userdata, a3: userdata, a4: boolean?
+        local u13 = UI.Button(a1, "", a2, a3, C.Btn, 14)
+        u13.Name = "HardcoreToggle"
+        u13.TextWrapped = true
+        local u45 = nil
+
+        if a4 then
+            u45 = UI.Label(a1, "Friendly fire: blasts (artillery, bombs, rockets) hurt your own troops, bullets stop at comrades. Applies from your next operation.", UDim2.new(0, 560, a2.Y.Scale, a2.Y.Offset), a3 + UDim2.new(a2.X.Scale, a2.X.Offset + 14, 0, 0), 12, C.Muted, nil, Enum.Font.GothamMedium)
+            local v1 = u45
+            local Center = Enum.TextYAlignment.Center
+            v1.TextWrapped = true
+            v1.TextYAlignment = Center
+        end
+
+        local function paint()
+            -- Line: 26
+            -- upvalues: LocalPlayer (upval), u13 (val), u24 (upval), C (upval), u45 (ref)
+            local v1, v2
+            u13.Text = (if not (LocalPlayer:GetAttribute("Hardcore") == true) then
+                "[  ] HARDCORE: OFF"
+            else
+                "[X] HARDCORE: ON")
+                .. (if not (LocalPlayer:GetAttribute("HubState") == "WarRoom") then "  (next operation)" else "")
+            u13.AutoButtonColor = v2
+            u13.TextTransparency = if not v2 then 0.45 else 0
+            u13.BackgroundColor3 = if not v1 then C.Btn else u24
+
+            if u45 then
+                local v3 = u45
+                local Amber = if not v1 then C.Muted else C.Amber
+                v3.TextColor3 = Amber
+            end
+        end
+
+        u13.Activated:Connect(function() -- Line: 33; upvalues: ReplicatedStorage (upval), LocalPlayer (upval)
+            local HardcoreRequest = (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("HardcoreRequest")
+
+            if HardcoreRequest and LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+                HardcoreRequest:FireServer(LocalPlayer:GetAttribute("Hardcore") ~= true)
+            end
+        end)
+
+        ;(LocalPlayer:GetAttributeChangedSignal("Hardcore")):Connect(paint)
+        ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(paint)
+        paint()
+
+        return u13
+    end,
+}

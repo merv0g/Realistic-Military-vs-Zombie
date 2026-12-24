@@ -1,0 +1,59 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.CoopConfig
+-- Decompile time: 1.19 ms
+
+local u0 = {
+    Enabled = true,
+    InviteCooldown = 5,
+    MaxPendingInvites = 3,
+    InviteTimeout = 30,
+    Dev4 = true,
+    MaxParticipants = 2,
+    FullText = "Party full - max 2 commanders in this alpha",
+    PlayersPerCarrier = 2,
+    SlotShare = "Even",
+    CoopTeam = 1,
+    DeployingTimeout = 60,
+    MissionServer = true,
+    IntroOnOwnServer = true,
+    SoloOnMissionServer = true,
+    AssembleWait = 45,
+    AssembleCap = 90,
+    LateJoin = 120,
+    AarIdle = 180,
+    AliveCap = 4000,
+    SampleBonusPerExtraPlayer = 0.35,
+    MaxSampleMult = 1.5,
+    Carriers = {"A", "B"},
+}
+u0.CarrierBOffset = CFrame.new(-300, 0, 0)
+u0.Scale = {1, 1.5, 2, 2.5}
+u0.Ranks = {
+    {XP = 0, Name = "PRIVATE"},
+    {XP = 250, Name = "PRIVATE FIRST CLASS"},
+    {XP = 600, Name = "CORPORAL"},
+    {XP = 1050, Name = "SERGEANT"},
+    {XP = 1600, Name = "STAFF SERGEANT"},
+    {XP = 2250, Name = "LIEUTENANT"},
+    {XP = 3850, Name = "CAPTAIN"},
+    {XP = 5850, Name = "MAJOR"},
+    {XP = 12600, Name = "COLONEL"},
+    {XP = 33600, Name = "GENERAL"},
+}
+
+function u0.RankOf(a1) -- Line: 44; upvalues: u0 (val)
+    local v1 = tonumber(a1) or 0
+    local Name = u0.Ranks[1].Name
+
+    for i, j in u0.Ranks do
+        if j.XP <= v1 then
+            Name = j.Name
+        end
+    end
+
+    return Name
+end
+
+u0.MaxParticipants = if not u0.Dev4 then 2 else 4
+u0.FullText = ("Party full - max %d commanders in this alpha"):format(u0.MaxParticipants)
+
+return u0

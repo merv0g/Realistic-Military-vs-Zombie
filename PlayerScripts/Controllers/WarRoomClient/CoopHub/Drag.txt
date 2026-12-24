@@ -1,0 +1,211 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.CoopHub.Drag
+-- Decompile time: 7.23 ms
+
+local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
+local TextChatService = game:GetService("TextChatService")
+local v1 = {}
+local u16 = {}
+
+function v1.Moved(a1) -- Line: 15; upvalues: u16 (val); types: a1: string
+    return u16[a1] ~= nil
+end
+
+function v1.Make(a1, a2, a3, a4)
+    -- Line: 19
+    -- upvalues: GuiService (val), TextChatService (val), u16 (val), UserInputService (val)
+    -- types: a1: userdata, a2: userdata, a3: string, a4: number
+    local TextButton = Instance.new("TextButton")
+    TextButton.Name = "DragGrip"
+    TextButton.Text = ""
+    TextButton.AutoButtonColor = false
+    TextButton.BackgroundTransparency = 1
+    TextButton.BorderSizePixel = 0
+    local v1 = UDim2.new(1, 0, 0, a4)
+    local v2 = UDim2.new()
+    local v3 = a1.ZIndex + 5
+    TextButton.Size = v1
+    TextButton.Position = v2
+    TextButton.ZIndex = v3
+    TextButton.Parent = a1
+
+    local function clamp(a1_2)
+        -- Line: 24
+        -- upvalues: a2 (val), a1 (val), GuiService (upval), TextChatService (upval), a4 (val)
+        -- types: a1_2: userdata
+        local AbsoluteSize = a2.AbsoluteSize
+        local AbsoluteSize_2 = a1.AbsoluteSize
+        local Y = if not a2.IgnoreGuiInset then 0 else GuiService:GetGuiInset().Y
+        local v1 = Vector2.new(math.clamp(a1_2.X, 0, (math.max(0, AbsoluteSize.X - AbsoluteSize_2.X))), (math.clamp(a1_2.Y, Y, (math.max(Y, AbsoluteSize.Y - AbsoluteSize_2.Y)))))
+        local success, err, v2 = pcall(function() -- Line: 28; upvalues: TextChatService (upval), a2 (upval)
+            local ChatWindowConfiguration = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
+
+            if ChatWindowConfiguration
+                and ChatWindowConfiguration.Enabled
+                and 0 < ChatWindowConfiguration.AbsoluteSize.X then
+                local AbsolutePosition_2 = ChatWindowConfiguration.AbsolutePosition
+                local v1 = ChatWindowConfiguration.AbsolutePosition
+                    + ChatWindowConfiguration.AbsoluteSize
+                local v2 = TextChatService:FindFirstChildOfClass("ChatInputBarConfiguration")
+
+                if v2 and v2.Enabled and 0 < v2.AbsoluteSize.X then
+                    AbsolutePosition_2 = AbsolutePosition_2:Min(v2.AbsolutePosition)
+                    v1 = v1:Max(v2.AbsolutePosition + v2.AbsoluteSize)
+                end
+
+                return AbsolutePosition_2 - a2.AbsolutePosition, v1 - a2.AbsolutePosition
+            end
+
+            return nil, nil
+        end)
+
+        if success and err and v2 and v1.Y < v2.Y then
+            local v3 = v1.Y + a4
+
+            if err.Y < v3 and v1.X < v2.X then
+                v3 = v1.X + AbsoluteSize_2.X
+
+                if err.X < v3 then
+                    local X_4 = AbsoluteSize_2.X
+                    local v4 = math.min(v1.X + AbsoluteSize_2.X, v2.X)
+
+                    if X_4 - (v4 - math.max(v1.X, err.X)) < 120 then
+                        v3 = v2.Y + 2
+                        local v5 = v2.X + 2
+                        v4 = v3 + AbsoluteSize_2.Y <= AbsoluteSize.Y
+                        local v6 = v5 + AbsoluteSize_2.X <= AbsoluteSize.X
+
+                        if v4 then
+                            if v6 and not (v3 - v1.Y <= v5 - v1.X) then
+                                if v6 then
+                                    v1 = Vector2.new(v5, v1.Y)
+                                end
+
+                                return v1
+                            end
+
+                            return (Vector2.new(v1.X, v3))
+                        end
+
+                        if v6 then
+                            v1 = Vector2.new(v5, v1.Y)
+                        end
+                    end
+                end
+            end
+        end
+
+        return v1
+    end
+
+    local function place() -- Line: 46; upvalues: u16 (upval), a3 (val), clamp (val), a1 (val)
+        local v1 = u16[a3]
+
+        if not v1 then
+            return
+        end
+
+        local v2 = clamp(v1)
+        local AbsoluteSize = a1.AbsoluteSize
+        a1.Position = UDim2.fromOffset(v2.X + a1.AnchorPoint.X * AbsoluteSize.X, v2.Y + a1.AnchorPoint.Y * AbsoluteSize.Y)
+    end
+
+    local u24 = nil
+    local zero = Vector2.zero
+    local zero_2 = Vector2.zero
+
+    TextButton.InputBegan:Connect(function(a1_2)
+        -- Line: 54
+        -- upvalues: u24 (ref), zero (ref), zero_2 (ref), a1 (val), a2 (val)
+        -- types: a1_2: userdata
+        local UserInputType = a1_2.UserInputType
+
+        if UserInputType == Enum.UserInputType.MouseButton1
+            or UserInputType == Enum.UserInputType.Touch then
+            local v1 = Vector2.new(a1_2.Position.X, a1_2.Position.Y)
+            local v2 = a1.AbsolutePosition - a2.AbsolutePosition
+            u24 = a1_2
+            zero = v1
+            zero_2 = v2
+        end
+    end)
+
+    local u32 = {}
+    local v4 = UserInputService.InputChanged:Connect(function(a1_2)
+        -- Line: 61
+        -- upvalues: u24 (ref), u16 (upval), a3 (val), clamp (val), zero_2 (ref), zero (ref), a1 (val)
+        -- types: a1_2: userdata
+        local AbsoluteSize, v1, v2
+
+        if not u24 then
+            return
+        end
+
+        if a1_2 == u24 then
+            u16[a3] = (clamp(zero_2 + Vector2.new(a1_2.Position.X, a1_2.Position.Y) - zero))
+            v1 = u16[a3]
+
+            if not v1 then
+                return
+            end
+
+            v2 = clamp(v1)
+            AbsoluteSize = a1.AbsoluteSize
+            a1.Position = UDim2.fromOffset(v2.X + a1.AnchorPoint.X * AbsoluteSize.X, v2.Y + a1.AnchorPoint.Y * AbsoluteSize.Y)
+
+            return
+        end
+
+        if u24.UserInputType == Enum.UserInputType.MouseButton1
+            and a1_2.UserInputType == Enum.UserInputType.MouseMovement then
+            u16[a3] = (clamp(zero_2 + Vector2.new(a1_2.Position.X, a1_2.Position.Y) - zero))
+            v1 = u16[a3]
+
+            if not v1 then
+                return
+            end
+
+            v2 = clamp(v1)
+            AbsoluteSize = a1.AbsoluteSize
+            a1.Position = UDim2.fromOffset(v2.X + a1.AnchorPoint.X * AbsoluteSize.X, v2.Y + a1.AnchorPoint.Y * AbsoluteSize.Y)
+        end
+    end)
+    local v5 = UserInputService.InputEnded:Connect(function(a1)
+        -- Line: 68
+        -- upvalues: u24 (ref)
+        -- types: a1: userdata
+        if u24 then
+            if a1 == u24 or a1.UserInputType == u24.UserInputType then
+                u24 = nil
+            end
+        end
+    end)
+    local v6 = UserInputService.WindowFocusReleased:Connect(function() -- Line: 71; upvalues: u24 (ref)
+        u24 = nil
+    end)
+    local v7 = (a2:GetPropertyChangedSignal("AbsoluteSize")):Connect(place)
+    local PropertyChangedSignal_2 = a1:GetPropertyChangedSignal("AbsoluteSize")
+    u32[1] = v4
+    u32[2] = v5
+    u32[3] = v6
+    u32[4] = v7
+    u32[5] = PropertyChangedSignal_2:Connect(place)
+
+    a1.Destroying:Connect(function() -- Line: 75; upvalues: u32 (val)
+        for i, j in u32 do
+            j:Disconnect()
+        end
+    end)
+
+    v4 = u16[a3]
+
+    if v4 then
+        v5 = clamp(v4)
+        local AbsoluteSize = a1.AbsoluteSize
+        a1.Position = UDim2.fromOffset(v5.X + a1.AnchorPoint.X * AbsoluteSize.X, v5.Y + a1.AnchorPoint.Y * AbsoluteSize.Y)
+    end
+
+    return place
+end
+
+return v1

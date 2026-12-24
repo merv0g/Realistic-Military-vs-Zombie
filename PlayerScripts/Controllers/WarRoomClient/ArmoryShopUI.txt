@@ -1,0 +1,723 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.ArmoryShopUI
+-- Decompile time: 24.87 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UI = require(script.Parent:WaitForChild("UI"))
+local Silhouettes = require(script.Parent:WaitForChild("Silhouettes"))
+local Glyphs = require(script:WaitForChild("Glyphs"))
+local WarData = require(script.Parent:WaitForChild("WarData"))
+local MonetizationConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("MonetizationConfig"))
+local C = UI.C
+local fromRGB = Color3.fromRGB
+local LocalPlayer = Players.LocalPlayer
+local u71 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("StoreRequest")
+local u77 = fromRGB(226, 168, 58)
+local u83 = fromRGB(255, 214, 120)
+local u88 = fromRGB(22, 18, 10)
+local u94 = fromRGB(84, 196, 170)
+local u106 = ColorSequence.new(fromRGB(44, 49, 55), fromRGB(24, 27, 31))
+local u107 = {
+    Scavengers = "Samples flow in as you fight",
+    SpecOps = "Infantry fade into the night",
+    DELTA = "Delta Force + free MH-6 insert",
+    AC130 = "A gunship on your call",
+    Satellite = "Never lose a sample again",
+    AerialRefuel = "Jets reach inland ops",
+    Expansion = "More room on your carrier",
+    AutoRelaunch = "Your air wing flies itself",
+    Speedup = "Every factory line done now",
+    Moab = "One strike, when you call it",
+    Pack = "Fast cash and samples",
+    Starter = "One per account - the full kit",
+}
+local u108 = {
+    Expansion = "SHIP",
+    AutoRelaunch = "JET",
+    Scavengers = "SCAV",
+    SpecOps = "MOON",
+    DELTA = "OPERATOR",
+    Satellite = "SAT",
+    AerialRefuel = "REFUEL",
+    Moab = "B2",
+}
+local u109 = {}
+u109[1] = {
+    id = "PASSES",
+    sub = "PERMANENT UPGRADES",
+    feat = if not require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("Release")).AC130Enabled then
+        "DELTA"
+    else
+        "AC130",
+}
+u109[2] = {id = "SUPPLIES", sub = "ONE-TIME DELIVERIES", feat = "Moab", keys = {"Starter", "Pack"}}
+local u140 = {
+    {
+        id = "MISSION",
+        sub = "ACTS IN THIS ROUND",
+        feat = "Moab",
+        keys = {"AutoRelaunch", "Satellite", "Scavengers"},
+    },
+}
+local v1 = {}
+
+local function grad(a1, a2, a3) -- Line: 43; types: a1: userdata, a2: userdata, a3: number
+    local UIGradient = Instance.new("UIGradient")
+    UIGradient.Color = a2
+    UIGradient.Rotation = a3
+    UIGradient.Parent = a1
+
+    return UIGradient
+end
+
+local function tween(a1, a2, a3)
+    -- Line: 50
+    -- upvalues: TweenService (val)
+    -- types: a1: userdata, a2: number, a3: table
+    TweenService:Create(a1, TweenInfo.new(a2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), a3):Play()
+end
+
+local function chip(a1, a2, a3, a4, a5, a6)
+    -- Line: 54
+    -- upvalues: UI (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: number, a5: userdata, a6: userdata
+    local v1 = UI.Label(a1, a2, UDim2.fromOffset(a4, 18), a3, 10, a6, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+    local Center = Enum.TextYAlignment.Center
+    v1.BackgroundColor3 = a5
+    v1.BackgroundTransparency = 0.1
+    v1.ZIndex = 3
+    v1.TextYAlignment = Center
+
+    UI.Corner(v1, 4)
+
+    return v1
+end
+
+function v1.Build(a1, a2)
+    -- Line: 61
+    -- upvalues: UI (val), u77 (val), fromRGB (val), C (val), u106 (val), u83 (val), TweenService (val), Glyphs (val)
+    -- upvalues: u108 (val), Silhouettes (val), chip (val), u88 (val), u107 (val), WarData (val), u71 (val)
+    -- upvalues: MonetizationConfig (val), u140 (val), u109 (val), LocalPlayer (val), u94 (val)
+    -- types: a1: userdata
+    local LayoutOrder, UIGridLayout, UIPadding, Y, v1, v2, v3, v4, v5, v6, v7, v8
+    local v9 = u77
+    local u460, v10 = UI.Window(
+        a1,
+        "ShopWindow",
+        "R$ STORE  //  REQUISITIONS",
+        v9,
+        function() -- Line: 62; upvalues: a2 (val)
+            a2.close()
+        end
+    )
+    u460.BackgroundColor3 = (fromRGB(255, 255, 255))
+    u460.BackgroundTransparency = 0
+    local v11 = ColorSequence.new(fromRGB(32, 35, 40), fromRGB(11, 12, 14))
+    local UIGradient = Instance.new("UIGradient")
+    UIGradient.Color = v11
+    UIGradient.Rotation = 90
+    UIGradient.Parent = u460
+    local u478 = UI.Label(v10, "", UDim2.new(0.5, 0, 0, 30), UDim2.new(0.5, 0, 0, 2), 11, C.Good, Enum.TextXAlignment.Right)
+    u478.TextWrapped = true
+
+    UI.Frame(v10, "Rule", UDim2.new(1, 0, 0, 1), UDim2.fromOffset(0, 44), u77, 0.7)
+
+    local u487 = {}
+    local u73 = 0
+
+    local function card(a1, a2, a3, a4, a5)
+        -- Line: 71
+        -- upvalues: UI (upval), fromRGB (upval), u106 (upval), u77 (upval), u83 (upval), TweenService (upval)
+        -- upvalues: C (upval), Glyphs (upval), u108 (upval), Silhouettes (upval), chip (upval), u88 (upval)
+        -- upvalues: u107 (upval), WarData (upval), u73 (ref), u71 (upval), u487 (val)
+        -- types: a1: userdata, a3: number, a4: boolean, a5: boolean
+        local v1, v2
+        local Frame = UI.Frame
+        local Key = a2.Key
+        local v3 = UDim2.new()
+        local v4 = fromRGB(255, 255, 255)
+        local u27 = Frame(a1, Key, if not a5 then UDim2.new() else UDim2.fromScale(1, 1), v3, v4, 0)
+        u27.LayoutOrder = a3
+
+        UI.Corner(u27, 8)
+
+        local v5 = u106
+        local UIGradient = Instance.new("UIGradient")
+        UIGradient.Color = v5
+        UIGradient.Rotation = 90
+        UIGradient.Parent = u27
+        v3 = if not a5 then 1 else 2
+        local u60 = UI.Stroke(u27, if not a5 then fromRGB(70, 76, 84) else u77, v3, 0.1)
+
+        if not a5 then
+            v1 = nil
+        else
+            v2 = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, u77),
+                ColorSequenceKeypoint.new(0.5, u83),
+                (ColorSequenceKeypoint.new(1, u77)),
+            })
+            v1 = Instance.new("UIGradient")
+            v1.Color = v2
+            v1.Rotation = 0
+            v1.Parent = u60
+        end
+
+        if v1 then
+            TweenService:Create(
+                v1,
+                TweenInfo.new(6, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1),
+                {Rotation = 360}
+            ):Play()
+        end
+
+        local UIScale = Instance.new("UIScale")
+        UIScale.Parent = u27
+        local Frame_2 = UI.Frame
+        local v6 = UDim2.fromOffset(if not a5 then 8 else 10, if not a5 then 8 else 10)
+        local v7 = fromRGB(255, 255, 255)
+        v3 = Frame_2(u27, "Art", if not a5 then UDim2.new(1, -16, 0, 76) else UDim2.new(1, -20, if not a5 then 0 else 0.5, 0), v6, v7, 0)
+
+        UI.Corner(v3, 6)
+
+        v4 = ColorSequence.new(fromRGB(58, 44, 20), fromRGB(16, 18, 21))
+        local UIGradient_2 = Instance.new("UIGradient")
+        UIGradient_2.Color = v4
+        UIGradient_2.Rotation = -90
+        UIGradient_2.Parent = v3
+
+        UI.Frame(v3, "Stripe", UDim2.new(1, 0, 0, 2), UDim2.new(0, 0, 1, -2), u77, 0.35)
+
+        local Frame_4 = UI.Frame
+        v7 = UDim2.fromScale(0.5, 0.56)
+        v4 = Frame_4(v3, "Icon", if not a5 then UDim2.fromScale(0.78, 0.82) else UDim2.fromScale(0.6, 0.62), v7, C.BG, 1)
+        v4.AnchorPoint = Vector2.new(0.5, 0.5)
+
+        if not Glyphs.Draw(v4, u108[a2.Key] or "", u83) then
+            Silhouettes.Draw(v4, u108[a2.Key] or a2.Icon or "SQUAD", u83)
+        end
+
+        if a5 then
+            chip(v3, "★ FEATURED", UDim2.fromOffset(8, 8), 92, u77, u88)
+        end
+
+        if a2.Key == "Moab" then
+            v4 = UI.Label(v3, "ONE-TIME USE", UDim2.new(0.8, 0, 0, if not a5 then 24 else 34), UDim2.new(0.1, 0, 1, if not a5 then -30 else -42), if not a5 then 16 else 24, fromRGB(255, 255, 255), Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+            local v8 = fromRGB(176, 40, 34)
+            local Center = Enum.TextYAlignment.Center
+            v4.BackgroundColor3 = v8
+            v4.BackgroundTransparency = 0.05
+            v4.ZIndex = 4
+            v4.TextYAlignment = Center
+
+            UI.Corner(v4, 5)
+            UI.Stroke(v4, u83, 2, 0)
+        end
+
+        chip(v3, if a2.Info then "IN RESEARCH TREE" else if a4 then "PERMANENT" else if not a2.DailyMax then "ONE-TIME" else ("UP TO %d / DAY"):format(a2.DailyMax), UDim2.new(1, -(if not a2.Info then 96 else 118), 0, 8), if not a2.Info then 88 else 110, fromRGB(10, 11, 13), if not a4 then C.Line else u83)
+
+        local u519 = UI.Frame(u27, "Text", if not a5 then UDim2.new(1, -24, 0, 84) else UDim2.new(1, -24, 1 - v2, -96), if not a5 then UDim2.fromOffset(12, 92) else UDim2.new(0, 14, v2, 22), C.BG, 1)
+        u519.ClipsDescendants = true
+        local u524 = Instance.new("UIListLayout")
+        local v9 = UDim.new(0, if not a5 then 2 else 4)
+        local LayoutOrder = Enum.SortOrder.LayoutOrder
+        u524.Padding = v9
+        u524.SortOrder = LayoutOrder
+        u524.Parent = u519
+
+        local function line(a1, a2, a3, a4, a5)
+            -- Line: 102
+            -- upvalues: UI (upval), u519 (val)
+            -- types: a1: string, a2: number, a3: userdata, a5: number
+            local v1 = UI.Label(u519, a1, UDim2.new(1, 0, 0, 0), UDim2.new(), a2, a3, nil, a4)
+            local Y = Enum.AutomaticSize.Y
+            local Top = Enum.TextYAlignment.Top
+            v1.TextWrapped = true
+            v1.AutomaticSize = Y
+            v1.LayoutOrder = a5
+            v1.TextYAlignment = Top
+
+            return v1
+        end
+
+        v7 = if not a5 then 14 else 22
+        local u561 = line(tostring(a2.Name or a2.Key), v7, C.Text, Enum.Font.GothamBlack, 1)
+        local v10 = if not a5 then 12 else 15
+        local u580 = line(u107[a2.Key] or "", v10, u83, Enum.Font.GothamBold, 2)
+        local v11 = if not a5 then 11 else 13
+        local u598 = line(tostring(a2.Desc or ""), v11, C.Muted, Enum.Font.Gotham, 3)
+        local None = Enum.AutomaticSize.None
+        local AtEnd = Enum.TextTruncate.AtEnd
+        u598.AutomaticSize = None
+        u598.TextTruncate = AtEnd
+
+        local function fit() -- Line: 111; upvalues: u598 (val), u519 (val), u561 (val), u580 (val), u524 (val)
+            local v1 = math.ceil(u598.TextSize * 1.25)
+            u598.Size = UDim2.new(1, 0, 0, math.max(0, (math.floor((u519.AbsoluteSize.Y - u561.AbsoluteSize.Y - u580.AbsoluteSize.Y - 2 * u524.Padding.Offset) / v1))) * v1)
+        end
+
+        for i, j in {u519, u561, u580} do
+            (j:GetPropertyChangedSignal("AbsoluteSize")):Connect(fit)
+        end
+
+        fit()
+
+        v2 = UI.Label(u27, "", UDim2.new(1, -24, 0, 14), UDim2.new(0, 12, 1, if not a5 then -58 else -66), 10, C.Line, nil, Enum.Font.GothamBold)
+        local Label_3 = UI.Label
+        local v12 = if not a2.Info then ("R$ %d"):format((tonumber(a2.Price)) or 0) else "R$ 49+"
+        local v13 = UDim2.fromOffset(if not a5 then 92 else 120, if not a5 then 32 else 38)
+        local new_9 = UDim2.new
+        local v14 = if not a5 then 16 else 20
+        v10 = Label_3(u27, v12, v13, new_9(0, 10, 1, if not a5 then -42 else -48), v14, u88, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+        v12 = fromRGB(255, 255, 255)
+        local Center_2 = Enum.TextYAlignment.Center
+        v10.BackgroundTransparency = 0
+        v10.BackgroundColor3 = v12
+        v10.TextYAlignment = Center_2
+
+        UI.Corner(v10, 6)
+
+        v12 = ColorSequence.new(u83, u77)
+        v11 = Instance.new("UIGradient")
+        v11.Color = v12
+        v11.Rotation = 90
+        v11.Parent = v10
+        local v15 = if not a5 then 14 else 16
+        local u823 = UI.Button(u27, "BUY", UDim2.fromOffset(if not a5 then 94 else 130, if not a5 then 32 else 38), UDim2.new(1, if not a5 then -104 else -140, 1, if not a5 then -42 else -48), fromRGB(26, 29, 33), v15)
+        u823.Font = Enum.Font.GothamBlack
+        u823.AutoButtonColor = false
+
+        UI.Corner(u823, 6)
+
+        v13 = UI.Stroke(u823, u77, 1, 0.2)
+
+        if a2.Info then
+            u823.Visible = false
+        end
+
+        local v16 = if a2.Key ~= "Scavengers" then
+            nil
+        else
+            UI.Label(u27, "WARNING: This gamepass would be useless to you – samples are already recovered globally.", UDim2.new(1, -20, 0, if not a5 then 44 else 50), UDim2.new(0, 10, 1, if not a5 then -50 else -56), if not a5 then 11 else 13, fromRGB(255, 128, 96), Enum.TextXAlignment.Center, Enum.Font.GothamBold)
+
+        if v16 then
+            local Center_3 = Enum.TextYAlignment.Center
+            v16.TextWrapped = true
+            v16.Visible = false
+            v16.TextYAlignment = Center_3
+        end
+
+        local UIScale_2 = Instance.new("UIScale")
+        UIScale_2.Parent = u823
+
+        u27.MouseEnter:Connect(function()
+            -- Line: 132
+            -- upvalues: UIScale (val), TweenService (upval), a5 (val), u60 (val), u77 (upval)
+            TweenService:Create(
+                UIScale,
+                TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                {Scale = 1.025}
+            ):Play()
+
+            if not a5 then
+                TweenService:Create(
+                    u60,
+                    TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                    {Transparency = 0, Color = u77}
+                ):Play()
+            end
+        end)
+
+        u27.MouseLeave:Connect(function()
+            -- Line: 133
+            -- upvalues: UIScale (val), TweenService (upval), a5 (val), u60 (val), u27 (val), fromRGB (upval)
+            TweenService:Create(
+                UIScale,
+                TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                {Scale = 1}
+            ):Play()
+
+            if not a5 then
+                local v1 = {Transparency = 0.1}
+                local Attribute = u27:GetAttribute("Edge") or fromRGB(70, 76, 84)
+                v1.Color = Attribute
+
+                TweenService:Create(u60, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v1):Play()
+            end
+        end)
+
+        u823.MouseEnter:Connect(function() -- Line: 134; upvalues: u823 (val), fromRGB (upval), TweenService (upval)
+            if u823:GetAttribute("Off") ~= true then
+                local v1 = {BackgroundColor3 = fromRGB(120, 84, 24)}
+                TweenService:Create(u823, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v1):Play()
+            end
+        end)
+
+        u823.MouseLeave:Connect(function()
+            -- Line: 135
+            -- upvalues: u823 (val), fromRGB (upval), TweenService (upval), UIScale_2 (val)
+            local v1 = {}
+            local Attribute = u823:GetAttribute("Base") or fromRGB(26, 29, 33)
+            v1.BackgroundColor3 = Attribute
+
+            TweenService:Create(u823, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), v1):Play()
+
+            TweenService:Create(
+                UIScale_2,
+                TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                {Scale = 1}
+            ):Play()
+        end)
+
+        u823.MouseButton1Down:Connect(function() -- Line: 136; upvalues: UIScale_2 (val), TweenService (upval)
+            TweenService:Create(
+                UIScale_2,
+                TweenInfo.new(0.06, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                {Scale = 0.94}
+            ):Play()
+        end)
+
+        u823.MouseButton1Up:Connect(function() -- Line: 137; upvalues: UIScale_2 (val), TweenService (upval)
+            TweenService:Create(
+                UIScale_2,
+                TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                {Scale = 1}
+            ):Play()
+        end)
+
+        u823.Activated:Connect(function()
+            -- Line: 138
+            -- upvalues: a2 (val), a4 (val), WarData (upval), u73 (upval), u71 (upval)
+            if a2.Info then
+                return
+            end
+
+            if a4 and WarData.HasPass(a2.Key) then
+                return
+            end
+
+            if os.clock() < u73 then
+                return
+            end
+
+            u73 = os.clock() + 1.5
+            u71:FireServer("Buy", a2.Key)
+        end)
+
+        table.insert(
+            u487,
+            {
+                warn = v16,
+                key = a2.Key,
+                pass = a4,
+                info = a2.Info,
+                card = u27,
+                stroke = u60,
+                btn = u823,
+                bs = v13,
+                tag = v2,
+                badge = v10,
+                bg = v11,
+                price = v10.Text,
+                big = a5,
+            }
+        )
+    end
+
+    local v12 = {}
+    local u426 = {}
+
+    for i, j in MonetizationConfig.Passes do
+        if not j.Hidden then
+            v12[j.Key] = j
+        end
+    end
+
+    for k, n in MonetizationConfig.Products do
+        u426[n.Key] = n
+    end
+
+    local u504 = {}
+    local u512 = {}
+
+    local function show(a1) -- Line: 152; upvalues: u504 (val), u512 (val), C (upval); types: a1: string
+        local Text, b, v1
+        local v2 = nil
+        local v3 = nil
+        local v4 = a1
+
+        for i, j in u504, v2, v3 do
+            v1 = i == v4
+            j.Visible = v1
+        end
+
+        v2 = nil
+        v3 = nil
+
+        for k, n in u512, v2, v3 do
+            b = n.b
+            Text = if k ~= v4 then C.Muted else C.Text
+            b.TextColor3 = Text
+            n.u.Visible = k == v4
+        end
+    end
+
+    local v13 = if not a2.mission then u109 else u140
+    local v14 = nil
+    local v15 = nil
+
+    for m, i5 in v13, v14, v15 do
+        v1 = UI.Button(v10, "", UDim2.fromOffset(150, 38), UDim2.fromOffset((m - 1) * 156, 0), C.BG, 16)
+        v1.Name = "Tab" .. i5.id
+        v1.BackgroundTransparency = 1
+        v2 = UI.Label(v1, i5.id, UDim2.new(1, 0, 0, 22), UDim2.new(), 17, C.Text, Enum.TextXAlignment.Center, Enum.Font.GothamBlack)
+
+        UI.Label(v1, i5.sub, UDim2.new(1, 0, 0, 11), UDim2.fromOffset(0, 22), 9, C.Muted, Enum.TextXAlignment.Center, Enum.Font.GothamBold)
+
+        v3 = UI.Frame(v1, "Underline", UDim2.new(1, -30, 0, 3), UDim2.new(0, 15, 1, 2), u77, 0)
+        u512[i5.id] = {b = v2, u = v3}
+
+        v1.Activated:Connect(function() -- Line: 166; upvalues: show (val), i5 (val)
+            show(i5.id)
+        end)
+
+        v3 = UI.Frame(v10, i5.id, UDim2.new(1, 0, 1, -56), UDim2.fromOffset(0, 56), C.BG, 1)
+        u504[i5.id] = v3
+        v2 = UI.Frame(v3, "Featured", UDim2.new(0.3, 0, 1, -4), UDim2.new(), C.BG, 1)
+        v1 = v12[i5.feat] or u426[i5.feat]
+
+        if v1 then
+            card(v2, v1, 0, v12[i5.feat] ~= nil, true)
+        end
+
+        v2 = Instance.new("ScrollingFrame")
+        v5 = UDim2.new(0.7, -14, 1, 0)
+        v6 = UDim2.new(0.3, 14, 0, 0)
+        v2.Name = "Grid"
+        v2.Size = v5
+        v2.Position = v6
+        v2.BackgroundTransparency = 1
+        v2.BorderSizePixel = 0
+        v2.ScrollBarThickness = 5
+        v4 = u77
+        v5 = UDim2.new()
+        Y = Enum.AutomaticSize.Y
+        v2.ScrollBarImageColor3 = v4
+        v2.CanvasSize = v5
+        v2.AutomaticCanvasSize = Y
+        v2.Parent = v3
+        UIPadding = Instance.new("UIPadding")
+        v4 = UDim.new(0, 4)
+        v5 = UDim.new(0, 4)
+        v6 = UDim.new(0, 10)
+        v7 = UDim.new(0, 6)
+        UIPadding.PaddingTop = v4
+        UIPadding.PaddingLeft = v5
+        UIPadding.PaddingRight = v6
+        UIPadding.PaddingBottom = v7
+        UIPadding.Parent = v2
+        UIGridLayout = Instance.new("UIGridLayout")
+        v4 = UDim2.new(0.3333333333333333, -10, 0, 236)
+        v5 = UDim2.fromOffset(10, 10)
+        LayoutOrder = Enum.SortOrder.LayoutOrder
+        UIGridLayout.CellSize = v4
+        UIGridLayout.CellPadding = v5
+        UIGridLayout.SortOrder = LayoutOrder
+        UIGridLayout.Parent = v2
+
+        if not i5.keys then
+            for i6, i7 in MonetizationConfig.Passes do
+                if not i7.Hidden and i7.Key ~= i5.feat then
+                    card(v2, i7, i6, true, false)
+                end
+            end
+        else
+            v5 = nil
+            v6 = nil
+
+            for i8, i9 in i5.keys, v5, v6 do
+                v3 = v12[i9] or u426[i9]
+
+                if v3 then
+                    v8 = v12[i9] ~= nil
+                    card(v2, v3, i8, v8, false)
+                end
+            end
+        end
+    end
+
+    show(if not a2.mission then "PASSES" else "MISSION")
+
+    local function refresh()
+        -- Line: 191
+        -- upvalues: LocalPlayer (upval), u478 (val), C (upval), u487 (val), u426 (val), WarData (upval), u94 (upval)
+        -- upvalues: fromRGB (upval), u83 (upval), u77 (upval)
+        local Muted, Satellite, badge, bg, btn, btn_3, btn_4, card, pass, v1, v2, v3, v4
+        local v5 = LocalPlayer:GetAttribute("StoreMock") == true
+        u478.Text = if not v5 then
+            if not v5 then
+                "Passes are permanent. Supplies are used up when you use them."
+            else
+                "STUDIO TEST MODE (TestMockPurchases): every purchase is FREE - passes last for this session."
+        else
+            if LocalPlayer:GetAttribute("DevFresh") ~= true then
+                if not v5 then
+                    "Passes are permanent. Supplies are used up when you use them."
+                else
+                    "STUDIO TEST MODE (TestMockPurchases): every purchase is FREE - passes last for this session."
+            else
+                "DEV MOCK (creator, FRESH PROFILE): every purchase is FREE - no Robux charged, nothing saved."
+        local Good = if not v5 then C.Muted else C.Good
+        u478.TextColor3 = Good
+        local Attribute = LocalPlayer:GetAttribute("PackLeft")
+        local v6 = nil
+        local v7 = nil
+
+        for i, j in u487, v6, v7 do
+            if not j.info then
+                if j.key == "Starter" then
+                    card = j.card
+                    v3 = false
+
+                    if LocalPlayer:GetAttribute("StarterPackBought") ~= true then
+                        if 0 < (u426.Starter and u426.Starter.Id or 0) then
+                            v3 = table.find(string.split(tostring((LocalPlayer:GetAttribute("SeenHints")) or ""), ","), "starter")
+                                ~= nil
+                        else
+                            v3 = false
+
+                            if LocalPlayer:GetAttribute("StoreMock") == true then
+                                v3 = table.find(string.split(tostring((LocalPlayer:GetAttribute("SeenHints")) or ""), ","), "starter")
+                                    ~= nil
+                            end
+                        end
+                    end
+
+                    card.Visible = v3
+                end
+
+                pass = j.pass and WarData.HasPass(j.key)
+                Satellite = false
+
+                if j.key == "Scavengers" then
+                    Satellite = not pass and WarData.HasPass("Satellite")
+                end
+
+                if j.warn then
+                    j.warn.Visible = Satellite
+                end
+
+                btn = j.btn
+                badge = j.badge
+                btn.Visible = not Satellite
+                badge.Visible = not Satellite
+                v4 = pass
+
+                if not v4 then
+                    v4 = Satellite
+
+                    if not v4 then
+                        v4 = false
+
+                        if j.key == "Pack" then
+                            v4 = Attribute == 0
+                        end
+                    end
+                end
+
+                v2 = if not pass then nil else u94
+                j.card:SetAttribute("Edge", v2)
+
+                if not j.big then
+                    j.stroke.Color = if not pass then fromRGB(70, 76, 84) else u94
+                end
+
+                j.badge.Text = if not pass then j.price else "OWNED ✓"
+                bg = j.bg
+                v1 = if not pass then
+                    ColorSequence.new(u83, u77)
+                else
+                    ColorSequence.new(fromRGB(120, 220, 196), u94)
+                bg.Color = v1
+                v1 = if not pass then "BUY" else "ACTIVE"
+                j.btn.Text = v1
+
+                j.btn:SetAttribute("Off", v4)
+
+                v3 = if not v4 then fromRGB(26, 29, 33) else fromRGB(34, 36, 39)
+                j.btn:SetAttribute("Base", v3)
+
+                btn_3 = j.btn
+                btn_4 = j.btn
+                Muted = if not v4 then C.Text else C.Muted
+                btn_3.BackgroundColor3 = v3
+                btn_4.TextColor3 = Muted
+                v1 = if not v4 then 0.2 else 0.8
+                j.bs.Transparency = v1
+                j.tag.Text = if j.key ~= "Moab" then
+                    if j.key ~= "Starter" then
+                        if j.key ~= "Pack" then
+                            if not pass then "" else "ACTIVE ON THIS ACCOUNT"
+                        else
+                            if not Attribute then
+                                if not pass then "" else "ACTIVE ON THIS ACCOUNT"
+                            else
+                                ("TODAY: %d LEFT"):format(Attribute)
+                    else
+                        "ONE PER ACCOUNT"
+                else
+                    ("B-2 STRIKES HELD: %d"):format((LocalPlayer:GetAttribute("MoabCredits")) or 0)
+            end
+        end
+    end
+
+    WarData.OnChange(function() -- Line: 222; upvalues: u460 (val), refresh (val)
+        if u460.Visible then
+            refresh()
+        end
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("PackLeft")):Connect(function()
+        -- Line: 223
+        -- upvalues: u460 (val), refresh (val)
+        if u460.Visible then
+            refresh()
+        end
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("Pass_Satellite")):Connect(function()
+        -- Line: 224
+        -- upvalues: u460 (val), refresh (val)
+        if u460.Visible then
+            refresh()
+        end
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("StarterPackBought")):Connect(function()
+        -- Line: 225
+        -- upvalues: u460 (val), refresh (val)
+        if u460.Visible then
+            refresh()
+        end
+    end)
+
+    return {
+        window = u460,
+        Open = function()
+            -- Line: 229
+            -- upvalues: UI (upval), u460 (val), u71 (upval), refresh (val), u487 (val), a2 (val), show (val)
+            UI.Pop(u460)
+            u71:FireServer("Opened", "Shop")
+            refresh()
+
+            for i, j in u487 do
+                if j.key == "Starter" and j.card.Visible and not a2.mission then
+                    show("SUPPLIES")
+                end
+            end
+        end,
+    }
+end
+
+return v1

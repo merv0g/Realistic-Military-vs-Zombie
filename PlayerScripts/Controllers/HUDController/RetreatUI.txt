@@ -1,0 +1,224 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.RetreatUI
+-- Decompile time: 5.84 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local u19 = Color3.fromRGB(96, 52, 30)
+local u25 = Color3.fromRGB(150, 20, 20)
+local u30 = Color3.fromRGB(255, 60, 50)
+local u35 = Color3.fromRGB(28, 120, 52)
+
+return {
+    Init = function(a1, a2)
+        -- Line: 19
+        -- upvalues: Players (val), ReplicatedStorage (val), u19 (val), u25 (val), TweenService (val), u30 (val)
+        -- upvalues: u35 (val)
+        -- types: a2: userdata
+        local LocalPlayer = Players.LocalPlayer
+        local RetreatRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("RetreatRequest")
+        local u30_2 = a1.MakePanel(a2, "RetreatBar", UDim2.fromOffset(210, 52), UDim2.new(1, -12, 0.52, 0), Vector2.new(1, 0.5))
+        u30_2.Visible = false
+        local u46 = a1.MakeButton(u30_2, "[ RETREAT ]", UDim2.new(1, -8, 1, -8), UDim2.fromOffset(4, 4), u19)
+        u46.Name = "Retreat"
+        u46.TextSize = 18
+        local u49 = false
+        local u50 = 0
+        local u51 = nil
+
+        local function setArmed(a1)
+            -- Line: 30
+            -- upvalues: u49 (ref), u51 (ref), u50 (ref), u46 (val), u25 (upval), TweenService (upval), u30 (upval)
+            -- upvalues: u19 (upval)
+            -- types: a1: boolean
+            u49 = a1
+
+            if u51 then
+                u51:Cancel()
+
+                u51 = nil
+            end
+
+            if not a1 then
+                u46.Text = "[ RETREAT ]"
+                u46.BackgroundColor3 = u19
+
+                return
+            end
+
+            u50 = os.clock()
+            u46.Text = "CONFIRM RETREAT?"
+            u46.BackgroundColor3 = u25
+            u51 = TweenService:Create(
+                u46,
+                TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+                {BackgroundColor3 = u30}
+            )
+
+            u51:Play()
+        end
+
+        u46.Activated:Connect(function()
+            -- Line: 44
+            -- upvalues: u49 (ref), LocalPlayer (val), ReplicatedStorage (upval), RetreatRequest (val), setArmed (val)
+            -- upvalues: u51 (ref), u46 (val), u19 (upval)
+            if not u49
+                and LocalPlayer:GetAttribute("TutorialActive") == true
+                and LocalPlayer:GetAttribute("TutorialStage") == "Evacuate"
+                and require(ReplicatedStorage.Modules.GameConfig:WaitForChild("TutorialBeatsConfig")).Choices.OneClickRetreat then
+                RetreatRequest:FireServer("Retreat")
+                return
+            end
+
+            if not u49 then
+                setArmed(true)
+                return
+            end
+
+            u49 = false
+
+            if u51 then
+                u51:Cancel()
+
+                u51 = nil
+            end
+
+            u46.Text = "[ RETREAT ]"
+            u46.BackgroundColor3 = u19
+
+            RetreatRequest:FireServer("Retreat")
+        end)
+
+        local u75 = a1.MakePanel(a2, "DepartBar", UDim2.fromOffset(300, 86), UDim2.new(0.5, 0, 0, 198), Vector2.new(0.5, 0))
+        u75.Visible = false
+        local v1 = a1.MakeButton(u75, "[ DEPART ]", UDim2.new(1, -8, 0, 52), UDim2.fromOffset(4, 4), u35)
+        v1.Name = "Depart"
+        v1.TextSize = 26
+        local TextLabel = Instance.new("TextLabel")
+        local v2 = UDim2.new(1, -8, 0, 22)
+        local v3 = UDim2.fromOffset(4, 59)
+        TextLabel.Name = "InZone"
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.Size = v2
+        TextLabel.Position = v3
+        TextLabel.Font = Enum.Font.GothamBold
+        TextLabel.TextSize = 14
+        TextLabel.Text = ""
+        TextLabel.Parent = u75
+        local u127 = a1.MakePanel(a2, "DepartConfirm", UDim2.fromOffset(420, 190), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+        u127.Visible = false
+        u127.ZIndex = 50
+        local TextLabel_3 = Instance.new("TextLabel")
+        v3 = UDim2.new(1, -24, 0, 80)
+        local v4 = UDim2.fromOffset(12, 10)
+        TextLabel_3.BackgroundTransparency = 1
+        TextLabel_3.Size = v3
+        TextLabel_3.Position = v4
+        local GothamBold = Enum.Font.GothamBold
+        local v5 = Color3.fromRGB(240, 240, 235)
+        TextLabel_3.Font = GothamBold
+        TextLabel_3.TextSize = 19
+        TextLabel_3.TextWrapped = true
+        TextLabel_3.TextColor3 = v5
+        TextLabel_3.Text = "Are you sure you want to depart? All units not in the zone will be left behind."
+        TextLabel_3.ZIndex = 51
+        TextLabel_3.Parent = u127
+        local TextLabel_2 = Instance.new("TextLabel")
+        v3 = UDim2.new(1, -24, 0, 22)
+        v4 = UDim2.fromOffset(12, 92)
+        TextLabel_2.BackgroundTransparency = 1
+        TextLabel_2.Size = v3
+        TextLabel_2.Position = v4
+        local Gotham = Enum.Font.Gotham
+        v4 = Color3.fromRGB(140, 255, 160)
+        TextLabel_2.Font = Gotham
+        TextLabel_2.TextSize = 15
+        TextLabel_2.TextColor3 = v4
+        TextLabel_2.ZIndex = 51
+        TextLabel_2.Parent = u127
+        v2 = a1.MakeButton(u127, "[ YES ]", UDim2.fromOffset(180, 48), UDim2.fromOffset(18, 126), u35)
+        v2.Name = "Yes"
+        v2.ZIndex = 51
+        v3 = a1.MakeButton(u127, "[ NO ]", UDim2.fromOffset(180, 48), UDim2.fromOffset(222, 126), Color3.fromRGB(110, 40, 40))
+        v3.Name = "No"
+        v3.ZIndex = 51
+
+        v1.Activated:Connect(function() -- Line: 84; upvalues: u127 (val)
+            u127.Visible = true
+        end)
+
+        v3.Activated:Connect(function() -- Line: 85; upvalues: u127 (val)
+            u127.Visible = false
+        end)
+
+        v2.Activated:Connect(function() -- Line: 86; upvalues: u127 (val), RetreatRequest (val)
+            u127.Visible = false
+            RetreatRequest:FireServer("Depart")
+        end)
+
+        local function refresh()
+            -- Line: 91
+            -- upvalues: LocalPlayer (val), u30_2 (val), u75 (val), u127 (val), u49 (ref), u51 (ref), u46 (val)
+            -- upvalues: u19 (upval), TextLabel_2 (val), TextLabel (val)
+            local v1 = LocalPlayer:GetAttribute("RetreatUnlocked") == true
+            local v2 = LocalPlayer:GetAttribute("RetreatActive") == true
+            u30_2.Visible = v1 and not v2
+            u75.Visible = v2
+
+            if not v2 then
+                u127.Visible = false
+            end
+
+            if not u30_2.Visible and u49 then
+                u49 = false
+
+                if u51 then
+                    u51:Cancel()
+
+                    u51 = nil
+                end
+
+                u46.Text = "[ RETREAT ]"
+                u46.BackgroundColor3 = u19
+            end
+
+            local v3 = LocalPlayer:GetAttribute("EvacInZone") or 0
+            local v4 = LocalPlayer:GetAttribute("EvacTotal") or 0
+            TextLabel_2.Text = ("Units in the evacuation zone: %d / %d"):format(v3, v4)
+            TextLabel.Text = ("UNITS IN EVACUATION ZONE: %d / %d"):format(v3, v4)
+            local v5 = if not (v4 > 0) then
+                Color3.fromRGB(255, 200, 90)
+            else
+                if not (v4 <= v3) then
+                    Color3.fromRGB(255, 200, 90)
+                else
+                    Color3.fromRGB(110, 255, 140)
+            TextLabel.TextColor3 = v5
+        end
+
+        for i, j in {"RetreatUnlocked", "RetreatActive", "EvacInZone", "EvacTotal"} do
+            (LocalPlayer:GetAttributeChangedSignal(j)):Connect(refresh)
+        end
+
+        task.spawn(function() -- Line: 106; upvalues: u49 (ref), u50 (ref), u51 (ref), u46 (val), u19 (upval)
+            while true do
+                task.wait(0.5)
+
+                if u49 and 6 < os.clock() - u50 then
+                    u49 = false
+
+                    if u51 then
+                        u51:Cancel()
+
+                        u51 = nil
+                    end
+
+                    u46.Text = "[ RETREAT ]"
+                    u46.BackgroundColor3 = u19
+                end
+            end
+        end)
+
+        refresh()
+    end,
+}

@@ -1,0 +1,121 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialController.BeachControl
+-- Decompile time: 3.05 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TutorialOverlayUI = require(script.Parent.Parent:WaitForChild("TutorialOverlayUI"))
+local Tutorial = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")).Tutorial
+local LocalPlayer = Players.LocalPlayer
+local u31 = false
+local v1 = ReplicatedStorage:WaitForChild("Remotes")
+local u41 = v1:WaitForChild("PossessUnitRequest")
+local UnpossessUnitRequest = v1:WaitForChild("UnpossessUnitRequest")
+local u46 = {}
+
+function u46.Refresh(a1)
+    -- Line: 29
+    -- upvalues: LocalPlayer (val), TutorialOverlayUI (val), u31 (ref)
+    -- types: a1: string?
+    if a1 ~= "Beachhead" then
+        return
+    end
+
+    local Attribute = LocalPlayer:GetAttribute("PlazaHostiles")
+    TutorialOverlayUI.Objective(if not u31 then "You are the Radioman: WASD move, LMB fire, [V] Command View. A big group is closing in - your Marines hold fire until YOU open fire (LMB)." else if not Attribute or not (Attribute > 0) then "Weapons free! Fight through to the MAIN SQUARE (Sector 1 plaza) and secure it - the Radioman must get there alive. [V] Command View." else ("MAIN SQUARE reached - %d hostile%s still around the square. Clear them so the Radioman can patch through to the carrier."):format(Attribute, if Attribute ~= 1 then "s" else ""))
+end
+
+function u46.Enter(a1, a2, a3, a4)
+    -- Line: 39
+    -- upvalues: u31 (ref), TutorialOverlayUI (val), u46 (val), LocalPlayer (val), Tutorial (val), u41 (val)
+    -- types: a1: function, a3: function, a4: function
+    u31 = false
+    TutorialOverlayUI.Marker(nil)
+    u46.Refresh("Beachhead")
+    require(script.Parent:WaitForChild("CmdFreeze")).Watch(a2, a4)
+
+    task.spawn(function()
+        -- Line: 44
+        -- upvalues: a4 (val), LocalPlayer (upval), u31 (upval), TutorialOverlayUI (upval), Tutorial (upval)
+        -- upvalues: u46 (upval)
+        local v1, v2
+        local v3 = os.clock()
+        local v4 = false
+
+        while a4() == "Beachhead" do
+            v1 = LocalPlayer:GetAttribute("WeaponsHeld") == true
+            v4 = v4 or v1
+            v2 = os.clock() - v3
+
+            if v4 and not v1 then
+                u31 = true
+                TutorialOverlayUI.Marker(Tutorial.PlazaCenter, "MAIN SQUARE - SECURE IT", 46)
+
+                return u46.Refresh("Beachhead")
+            end
+
+            if not v4 and v2 > 6 then
+                u31 = true
+                TutorialOverlayUI.Marker(Tutorial.PlazaCenter, "MAIN SQUARE - SECURE IT", 46)
+
+                return u46.Refresh("Beachhead")
+            end
+
+            if v2 > 60 then
+                u31 = true
+                TutorialOverlayUI.Marker(Tutorial.PlazaCenter, "MAIN SQUARE - SECURE IT", 46)
+
+                return u46.Refresh("Beachhead")
+            end
+
+            task.wait(0.1)
+        end
+    end)
+
+    task.spawn(function() -- Line: 58; upvalues: a4 (val), a1 (val), a2 (val), a3 (val), u41 (upval)
+        local v1
+        local v2 = os.clock() + 30
+
+        while os.clock() < v2 do
+            if a4() ~= "Beachhead" then
+                break
+            end
+
+            v1 = a1()
+
+            if v1
+                and v1.Parent
+                and v1:GetAttribute("CinematicHold") ~= true
+                and a2.GetState() == "RTS"
+                and not a3() then
+                u41:FireServer(v1)
+                return
+            end
+
+            task.wait(0.4)
+        end
+    end)
+end
+
+function u46.Exit(a1, a2) -- Line: 71; upvalues: UnpossessUnitRequest (val); types: a2: function
+    if a1.GetState() == "RTS" then
+        return a2()
+    end
+
+    UnpossessUnitRequest:FireServer()
+
+    task.spawn(function() -- Line: 76; upvalues: a1 (val), a2 (val)
+        local v1 = os.clock() + 3
+
+        while a1.GetState() ~= "RTS" do
+            if not (os.clock() < v1) then
+                break
+            end
+
+            task.wait(0.1)
+        end
+
+        a2()
+    end)
+end
+
+return u46

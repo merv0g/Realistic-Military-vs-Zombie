@@ -1,0 +1,568 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionCine
+-- Decompile time: 12.38 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local CinematicController = require(script.Parent:WaitForChild("CinematicController"))
+local Settings = require(script.Parent:WaitForChild("Settings"))
+local Flyover = require((script.Parent:WaitForChild("IntroBarrage")):WaitForChild("Flyover"))
+local Insertion = require(script:WaitForChild("Insertion"))
+local Outro = require(script:WaitForChild("Outro"))
+local DefenseWin = require(script:WaitForChild("DefenseWin"))
+local TutorialGate = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("TutorialGate"))
+local CampaignConfig = require((ReplicatedStorage.Modules:WaitForChild("GameConfig")):WaitForChild("CampaignConfig"))
+local u85 = {}
+local LocalPlayer = Players.LocalPlayer
+local u87 = nil
+local u88 = nil
+local u89 = {}
+local u90 = false
+
+function u85.Theme() -- Line: 32; upvalues: ReplicatedStorage (val), Insertion (val)
+    local GameState = ReplicatedStorage:FindFirstChild("GameState")
+
+    if GameState and GameState:GetAttribute("InlandMap") == "Desert" then
+        return "Desert"
+    end
+
+    local Map = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("Environment")
+    local Procedural = Map and Map:FindFirstChild("Procedural")
+    local v1 = Procedural and Procedural:GetAttribute("Theme")
+
+    if type(v1) == "string" and Insertion.THEMES[v1] then
+        return v1
+    end
+
+    return "City"
+end
+
+local function opName() -- Line: 41; upvalues: LocalPlayer (val), CampaignConfig (val)
+    local v1
+    local Attribute = LocalPlayer:GetAttribute("Mission")
+
+    for i, j in CampaignConfig.Operations do
+        if j.Id == Attribute and type(j.Name) == "string" then
+            v1 = string.gsub(j.Name, "%s*%b()", "")
+
+            if string.find(v1, "^PROCEDURAL") then
+                return "OP. SECTOR SWEEP"
+            end
+
+            return v1
+        end
+    end
+
+    return "OPERATION"
+end
+
+local function eligible() -- Line: 52; upvalues: LocalPlayer (val), TutorialGate (val)
+    local Attribute = LocalPlayer:GetAttribute("TutorialStage")
+    local v1 = not TutorialGate.Active(LocalPlayer)
+
+    if v1 then
+        v1 = false
+
+        if LocalPlayer:GetAttribute("Mission") ~= "Replay" then
+            v1 = true
+
+            if Attribute ~= nil then
+                v1 = Attribute == "Done"
+            end
+        end
+    end
+
+    return v1
+end
+
+local function allowed(a1) -- Line: 57; upvalues: Settings (val), u89 (val), LocalPlayer (val); types: a1: string
+    local MissionCine = Settings.Get("MissionCine")
+
+    if MissionCine == "OFF" then
+        return false
+    end
+
+    if MissionCine == "ALWAYS" then
+        return true
+    end
+
+    if u89[a1] then
+        return false
+    end
+
+    for i in string.gmatch(LocalPlayer:GetAttribute("SeenHints") or "", "[^,]+") do
+        if i == a1 then
+            return false
+        end
+    end
+
+    return true
+end
+
+local function mark(a1) -- Line: 68; upvalues: u89 (val), u88 (ref); types: a1: string
+    u89[a1] = true
+
+    if u88 then
+        u88:FireServer("Seen", a1)
+    end
+end
+
+local function loading() -- Line: 73; upvalues: LocalPlayer (val)
+    local LoadingScreen = LocalPlayer.PlayerGui:FindFirstChild("LoadingScreen")
+    local Enabled = false
+
+    if LoadingScreen ~= nil then
+        Enabled = LoadingScreen:IsA("ScreenGui") and LoadingScreen.Enabled
+    end
+
+    return Enabled
+end
+
+local function focusTarget() -- Line: 78; upvalues: ReplicatedStorage (val)
+    local GameState = ReplicatedStorage:FindFirstChild("GameState")
+
+    if not GameState then
+        return nil
+    end
+
+    if GameState:GetAttribute("ConvoyPhase") == "Setup" then
+        local Convoy = workspace:FindFirstChild("Convoy")
+        local ConvoyTruck1 = Convoy and Convoy:FindFirstChild("ConvoyTruck1")
+
+        if ConvoyTruck1 and ConvoyTruck1:IsA("Model") then
+            local Position = ConvoyTruck1:GetPivot().Position
+            return (Vector3.new(Position.X, 0, Position.Z))
+        end
+
+        return nil
+    end
+
+    if GameState:GetAttribute("DefensePhase") == "Setup" then
+        if GameState:GetAttribute("RingMap") ~= true
+            and GameState:GetAttribute("DefenseMap") ~= "Crossroads" then
+            return nil
+        end
+
+        local Map = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("HQ")
+
+        if Map and Map:IsA("BasePart") then
+            return (Vector3.new(Map.Position.X, 0, Map.Position.Z))
+        end
+    end
+
+    return nil
+end
+
+local function insertion(a1, a2)
+    -- Line: 92
+    -- upvalues: u90 (ref), u85 (val), LocalPlayer (val), TutorialGate (val), allowed (val), u87 (ref)
+    -- upvalues: CinematicController (val), Insertion (val), opName (val), focusTarget (val), Flyover (val), u89 (val)
+    -- upvalues: u88 (ref)
+    -- types: a1: string?, a2: boolean?
+    if u90 then
+        return
+    end
+
+    local u6 = a1
+
+    if not u6 then
+        u6 = u85.Theme()
+    end
+
+    local u12 = "cine_" .. string.lower(u6)
+
+    if a2 then
+        u90 = true
+        task.spawn(function()
+            -- Line: 98
+            -- upvalues: LocalPlayer (upval), u87 (upval), CinematicController (upval), a2 (val), Insertion (upval)
+            -- upvalues: u6 (val), opName (upval), focusTarget (upval), Flyover (upval), u12 (val), u89 (upval)
+            -- upvalues: u88 (upval), u90 (upval)
+            local Enabled, LoadingScreen
+            local v1 = os.clock()
+
+            while true do
+                if not (os.clock() - v1 < 120) then
+                    break
+                end
+
+                LoadingScreen = LocalPlayer.PlayerGui:FindFirstChild("LoadingScreen")
+                Enabled = false
+
+                if LoadingScreen ~= nil then
+                    Enabled = LoadingScreen:IsA("ScreenGui") and LoadingScreen.Enabled
+                end
+
+                if not Enabled then
+                    break
+                end
+
+                task.wait(0.2)
+            end
+
+            v1 = os.clock()
+            task.wait(0.15)
+
+            while true do
+                if not (os.clock() - v1 < 4) then
+                    break
+                end
+
+                if u87.GetState() == "RTS" and not CinematicController.IsPlaying() then
+                    break
+                end
+
+                task.wait(0.1)
+            end
+
+            if a2 then
+                if u87.GetState() == "RTS"
+                    and not CinematicController.IsPlaying()
+                    and Insertion.Play(
+                        {
+                            theme = u6,
+                            opName = opName(),
+                            rts = workspace.CurrentCamera.CFrame,
+                            focus = focusTarget(),
+                        },
+                        CinematicController,
+                        Flyover
+                    )
+                    and not a2 then
+                    u89[u12] = true
+
+                    if u88 then
+                        u88:FireServer("Seen", u12)
+                    end
+                end
+            elseif LocalPlayer:GetAttribute("HubState") == "Deployed"
+                and u87.GetState() == "RTS"
+                and not CinematicController.IsPlaying()
+                and Insertion.Play(
+                    {
+                        theme = u6,
+                        opName = opName(),
+                        rts = workspace.CurrentCamera.CFrame,
+                        focus = focusTarget(),
+                    },
+                    CinematicController,
+                    Flyover
+                )
+                and not a2 then
+                u89[u12] = true
+
+                if u88 then
+                    u88:FireServer("Seen", u12)
+                end
+            end
+
+            u90 = false
+        end)
+
+        return
+    end
+
+    local Attribute = LocalPlayer:GetAttribute("TutorialStage")
+    local v1 = not TutorialGate.Active(LocalPlayer)
+
+    if v1 then
+        v1 = false
+
+        if LocalPlayer:GetAttribute("Mission") ~= "Replay" then
+            v1 = true
+
+            if Attribute ~= nil then
+                v1 = Attribute == "Done"
+            end
+        end
+    end
+
+    if v1 and allowed(u12) then
+        u90 = true
+        task.spawn(function()
+            -- Line: 98
+            -- upvalues: LocalPlayer (upval), u87 (upval), CinematicController (upval), a2 (val), Insertion (upval)
+            -- upvalues: u6 (val), opName (upval), focusTarget (upval), Flyover (upval), u12 (val), u89 (upval)
+            -- upvalues: u88 (upval), u90 (upval)
+            local Enabled, LoadingScreen
+            local v1 = os.clock()
+
+            while true do
+                if not (os.clock() - v1 < 120) then
+                    break
+                end
+
+                LoadingScreen = LocalPlayer.PlayerGui:FindFirstChild("LoadingScreen")
+                Enabled = false
+
+                if LoadingScreen ~= nil then
+                    Enabled = LoadingScreen:IsA("ScreenGui") and LoadingScreen.Enabled
+                end
+
+                if not Enabled then
+                    break
+                end
+
+                task.wait(0.2)
+            end
+
+            v1 = os.clock()
+            task.wait(0.15)
+
+            while true do
+                if not (os.clock() - v1 < 4) then
+                    break
+                end
+
+                if u87.GetState() == "RTS" and not CinematicController.IsPlaying() then
+                    break
+                end
+
+                task.wait(0.1)
+            end
+
+            if a2 then
+                if u87.GetState() == "RTS"
+                    and not CinematicController.IsPlaying()
+                    and Insertion.Play(
+                        {
+                            theme = u6,
+                            opName = opName(),
+                            rts = workspace.CurrentCamera.CFrame,
+                            focus = focusTarget(),
+                        },
+                        CinematicController,
+                        Flyover
+                    )
+                    and not a2 then
+                    u89[u12] = true
+
+                    if u88 then
+                        u88:FireServer("Seen", u12)
+                    end
+                end
+            elseif LocalPlayer:GetAttribute("HubState") == "Deployed"
+                and u87.GetState() == "RTS"
+                and not CinematicController.IsPlaying()
+                and Insertion.Play(
+                    {
+                        theme = u6,
+                        opName = opName(),
+                        rts = workspace.CurrentCamera.CFrame,
+                        focus = focusTarget(),
+                    },
+                    CinematicController,
+                    Flyover
+                )
+                and not a2 then
+                u89[u12] = true
+
+                if u88 then
+                    u88:FireServer("Seen", u12)
+                end
+            end
+
+            u90 = false
+        end)
+    end
+end
+
+function u85.Outro(a1, a2)
+    -- Line: 111
+    -- upvalues: u85 (val), DefenseWin (val), LocalPlayer (val), TutorialGate (val), allowed (val), u87 (ref), u89 (val)
+    -- upvalues: u88 (ref), Insertion (val), opName (val), CinematicController (val), Outro (val), Flyover (val)
+    -- types: a2: function
+    local Result = if type(a1) ~= "table" then nil else a1.Result
+
+    if Result ~= "Victory" and Result ~= "Defeat" then
+        Result = "Withdrawn"
+    end
+
+    local v1 = u85.Theme()
+    local v2 = false
+
+    if Result == "Victory" then
+        v2 = DefenseWin.Is(LocalPlayer:GetAttribute("Mission"))
+
+        if not v2 then
+            v2 = false
+
+            if type(a1) == "table" then
+                v2 = a1.DefenseWin == true
+            end
+        end
+    end
+
+    local v3 = if not v2 then
+        if Result ~= "Victory" then
+            "cine_" .. string.lower(Result)
+        else
+            "cine_v_" .. string.lower(v1)
+    else
+        "cine_defwin"
+    local v4 = false
+
+    if type(a1) == "table" then
+        v4 = a1.Test == true
+    end
+
+    if type(a1) == "table" then
+        if not v4 then
+            local Attribute = LocalPlayer:GetAttribute("TutorialStage")
+            local v5 = not TutorialGate.Active(LocalPlayer)
+
+            if v5 then
+                v5 = false
+
+                if LocalPlayer:GetAttribute("Mission") ~= "Replay" then
+                    v5 = true
+
+                    if Attribute ~= nil then
+                        v5 = Attribute == "Done"
+                    end
+                end
+            end
+
+            if v5 and allowed(v3) and u87.GetState() == "RTS" then
+                if not v4 then
+                    u89[v3] = true
+
+                    if u88 then
+                        u88:FireServer("Seen", v3)
+                    end
+                end
+
+                Insertion.Stop()
+
+                v3 = if type(a1.OpName) ~= "string" then
+                    opName()
+                else
+                    if a1.OpName == "" then
+                        opName()
+                    else
+                        string.gsub(a1.OpName, "%s*%b()", "")
+
+                if v2 then
+                    return DefenseWin.Play(
+                        a1,
+                        {theme = v1, opName = v3, rts = workspace.CurrentCamera.CFrame},
+                        CinematicController,
+                        a2
+                    )
+                end
+
+                Outro.Play(
+                    a1,
+                    {theme = v1, opName = v3, rts = workspace.CurrentCamera.CFrame},
+                    CinematicController,
+                    Flyover,
+                    a2
+                )
+
+                return
+            end
+
+            return a2()
+        end
+
+        if u87.GetState() == "RTS" then
+            if not v4 then
+                u89[v3] = true
+
+                if u88 then
+                    u88:FireServer("Seen", v3)
+                end
+            end
+
+            Insertion.Stop()
+
+            v3 = if type(a1.OpName) ~= "string" then
+                opName()
+            else
+                if a1.OpName == "" then
+                    opName()
+                else
+                    string.gsub(a1.OpName, "%s*%b()", "")
+
+            if v2 then
+                return DefenseWin.Play(
+                    a1,
+                    {theme = v1, opName = v3, rts = workspace.CurrentCamera.CFrame},
+                    CinematicController,
+                    a2
+                )
+            end
+
+            Outro.Play(
+                a1,
+                {theme = v1, opName = v3, rts = workspace.CurrentCamera.CFrame},
+                CinematicController,
+                Flyover,
+                a2
+            )
+
+            return
+        end
+    end
+
+    return a2()
+end
+
+function u85.Init(a1)
+    -- Line: 126
+    -- upvalues: u87 (ref), allowed (val), mark (val), u88 (ref), ReplicatedStorage (val), LocalPlayer (val)
+    -- upvalues: insertion (val), Insertion (val), RunService (val), u85 (val)
+    u87 = a1
+    require(script:WaitForChild("Track")).Start()
+    require(script:WaitForChild("Campaign")).Init(allowed, mark)
+    require(script:WaitForChild("Showcase")).Init(allowed, mark)
+
+    task.spawn(function() -- Line: 131; upvalues: u88 (upval), ReplicatedStorage (upval)
+        u88 = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("HintRequest", 30)
+    end)
+
+    ;(LocalPlayer:GetAttributeChangedSignal("HubState")):Connect(function()
+        -- Line: 132
+        -- upvalues: LocalPlayer (upval), insertion (upval), Insertion (upval)
+        if LocalPlayer:GetAttribute("HubState") == "Deployed" then
+            insertion()
+            return
+        end
+
+        Insertion.Stop()
+    end)
+
+    if RunService:IsStudio() then
+        (LocalPlayer:GetAttributeChangedSignal("MissionCineTest")):Connect(function()
+            -- Line: 136
+            -- upvalues: LocalPlayer (upval), insertion (upval), u85 (upval)
+            local Attribute = LocalPlayer:GetAttribute("MissionCineTest")
+
+            if type(Attribute) ~= "string" then
+                return
+            end
+
+            LocalPlayer:SetAttribute("MissionCineTest", nil)
+
+            local v1 = string.match(Attribute, "^Insertion:(%a+)$")
+
+            if v1 then
+                return insertion(v1, true)
+            end
+
+            u85.Outro(
+                {
+                    OpName = "OP. TEST",
+                    Test = true,
+                    Result = if Attribute ~= "DefenseWin" then Attribute else "Victory",
+                    DefenseWin = Attribute == "DefenseWin",
+                },
+                function() -- Line: 142; upvalues: LocalPlayer (upval)
+                    LocalPlayer:SetAttribute("MissionCineTestDone", (os.clock()))
+                end
+            )
+        end)
+    end
+end
+
+return u85

@@ -1,0 +1,379 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.JetShootdown.Props
+-- Decompile time: 8.52 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("Debris")
+
+local SoundService = game:GetService("SoundService")
+game:GetService("TweenService")
+
+local Parent = script.Parent.Parent
+local fromRGB = Color3.fromRGB
+local new = NumberSequence.new
+local new_2 = NumberSequenceKeypoint.new
+local u36 = {}
+
+local function fx() -- Line: 21
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = Instance.new("Folder")
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = workspace
+    end
+
+    return ClientFX
+end
+
+local function mod(a1) -- Line: 31; upvalues: Parent (val); types: a1: table
+    local v1 = Parent
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in a1, v2, v3 do
+        v1 = v1 and v1:FindFirstChild(j)
+    end
+
+    if not v1 then
+        return nil
+    end
+
+    local success, err = pcall(require, v1)
+
+    if success then
+        return err
+    end
+
+    return nil
+end
+
+local function emitter(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 39
+    -- upvalues: new (val), new_2 (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: userdata, a6: number, a7: number
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = a2
+    ParticleEmitter.Color = a3
+    ParticleEmitter.Size = a4
+    ParticleEmitter.Lifetime = a5
+    ParticleEmitter.Rate = a6
+    ParticleEmitter.LightEmission = a7
+    ParticleEmitter.Transparency = new({new_2(0, 0.15), new_2(0.7, 0.6), (new_2(1, 1))})
+    local v1 = NumberRange.new(1, 4)
+    local v2 = Vector2.new(25, 25)
+    local v3 = NumberRange.new(0, 360)
+    local v4 = NumberRange.new(-40, 40)
+    ParticleEmitter.Speed = v1
+    ParticleEmitter.SpreadAngle = v2
+    ParticleEmitter.Rotation = v3
+    ParticleEmitter.RotSpeed = v4
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+function u36.Hide(a1, a2) -- Line: 50; types: a1: userdata?, a2: boolean
+    if a1 and a1.Parent then
+        for i, j in a1:GetDescendants() do
+            if j:IsA("BasePart") then
+                j.LocalTransparencyModifier = if not a2 then 0 else 1
+            end
+        end
+    end
+end
+
+function u36.Double(a1) -- Line: 57; types: a1: userdata
+    local Archivable = a1.Archivable
+    a1.Archivable = true
+    local v1 = a1:Clone()
+    a1.Archivable = Archivable
+
+    if not v1 then
+        return nil
+    end
+
+    for i, j in v1:GetDescendants() do
+        if j:IsA("LuaSourceContainer")
+            or j:IsA("Sound")
+            or j:IsA("Constraint")
+            or j:IsA("JointInstance")
+            or j:IsA("BodyMover")
+            or j:IsA("Humanoid")
+            or j:IsA("ProximityPrompt")
+            or j:IsA("BillboardGui") then
+            j:Destroy()
+        elseif j:IsA("BasePart") then
+            j.Anchored = true
+            j.CanCollide = false
+            j.CanQuery = false
+            j.CanTouch = false
+            j.LocalTransparencyModifier = 0
+        end
+    end
+
+    v1.Name = "ShootdownJet"
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = Instance.new("Folder")
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = workspace
+    end
+
+    v1.Parent = ClientFX
+
+    return v1
+end
+
+function u36.Move(a1, a2) -- Line: 76; types: a1: userdata, a2: userdata
+    a1:PivotTo(a2)
+end
+
+function u36.Missile() -- Line: 80; upvalues: fromRGB (val), new (val), new_2 (val), emitter (val)
+    local Part = Instance.new("Part")
+    Part.Name = "SAM"
+    local v1 = fromRGB(222, 222, 214)
+    local SmoothPlastic = Enum.Material.SmoothPlastic
+    Part.Size = Vector3.new(0.699999988079071, 0.699999988079071, 4.599999904632568)
+    Part.Color = v1
+    Part.Material = SmoothPlastic
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    local v2 = Instance.new("Attachment")
+    v1 = Instance.new("Attachment")
+    local Attachment = Instance.new("Attachment")
+    v2.Position = Vector3.new(0, 0.44999998807907104, 2.299999952316284)
+    v1.Position = Vector3.new(0, -0.44999998807907104, 2.299999952316284)
+    Attachment.Position = Vector3.new(0, 0, 2.5999999046325684)
+    v2.Parent = Part
+    v1.Parent = Part
+    Attachment.Parent = Part
+    local Trail = Instance.new("Trail")
+    Trail.Attachment0 = v2
+    Trail.Attachment1 = v1
+    local v3 = ColorSequence.new(fromRGB(240, 240, 236), fromRGB(170, 170, 166))
+    local v4 = new({new_2(0, 0.05), new_2(0.6, 0.45), (new_2(1, 1))})
+    Trail.Color = v3
+    Trail.Transparency = v4
+    v4 = new({new_2(0, 1), (new_2(1, 5))})
+    Trail.Lifetime = 2.6
+    Trail.WidthScale = v4
+    Trail.FaceCamera = true
+    Trail.LightInfluence = 1
+    Trail.Parent = Part
+
+    emitter(
+        Attachment,
+        "rbxasset://textures/particles/fire_main.dds",
+        ColorSequence.new(fromRGB(255, 230, 150), fromRGB(255, 120, 30)),
+        new({new_2(0, 1.4), (new_2(1, 0.2))}),
+        NumberRange.new(0.08, 0.14),
+        70,
+        1
+    )
+
+    emitter(
+        Attachment,
+        "rbxasset://textures/particles/smoke_main.dds",
+        ColorSequence.new(fromRGB(225, 225, 220), fromRGB(160, 160, 156)),
+        new({new_2(0, 1.2), (new_2(1, 6))}),
+        NumberRange.new(1.4, 2.2),
+        45,
+        0
+    )
+
+    local PointLight = Instance.new("PointLight")
+    PointLight.Color = (fromRGB(255, 170, 80))
+    PointLight.Range = 14
+    PointLight.Brightness = 3
+    PointLight.Parent = Attachment
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = Instance.new("Folder")
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = workspace
+    end
+
+    Part.Parent = ClientFX
+
+    return Part
+end
+
+function u36.Burn(a1)
+    -- Line: 103
+    -- upvalues: emitter (val), fromRGB (val), new (val), new_2 (val)
+    -- types: a1: userdata
+    local v1 = nil
+
+    for i, j in a1:GetDescendants() do
+        if j:IsA("BasePart") then
+            if not v1 or v1.Size.Magnitude < j.Size.Magnitude then
+                v1 = j
+            end
+        end
+    end
+
+    if v1 and not v1:FindFirstChild("ShootdownFire") then
+        local Attachment = Instance.new("Attachment")
+        Attachment.Name = "ShootdownFire"
+        Attachment.Parent = v1
+
+        emitter(
+            Attachment,
+            "rbxasset://textures/particles/fire_main.dds",
+            ColorSequence.new(fromRGB(255, 214, 120), fromRGB(200, 50, 10)),
+            new({new_2(0, 4), (new_2(1, 9))}),
+            NumberRange.new(0.4, 0.8),
+            90,
+            0.9
+        )
+
+        emitter(
+            Attachment,
+            "rbxasset://textures/particles/smoke_main.dds",
+            ColorSequence.new(fromRGB(40, 36, 34), fromRGB(14, 12, 12)),
+            new({new_2(0, 5), (new_2(1, 18))}),
+            NumberRange.new(2.5, 3.6),
+            55,
+            0
+        )
+
+        v1 = Instance.new("PointLight")
+        v1.Color = (fromRGB(255, 130, 50))
+        v1.Range = 30
+        v1.Brightness = 4
+        v1.Parent = Attachment
+    end
+end
+
+function u36.Wreck(a1, a2, a3)
+    -- Line: 120
+    -- upvalues: u36 (val), fromRGB (val), GamePause (val)
+    -- types: a1: userdata, a2: userdata, a3: number
+    local Color, v1
+
+    if a1:GetAttribute("Wrecked") then
+        return
+    end
+
+    a1:SetAttribute("Wrecked", true)
+    a1:PivotTo(a2)
+    u36.Burn(a1)
+
+    for i, j in a1:GetDescendants() do
+        if j:IsA("BasePart") then
+            Color = j.Color
+            v1 = fromRGB(24, 22, 20)
+            j.Color = Color:Lerp(v1, 0.7)
+        end
+
+        if j:IsA("ParticleEmitter") and j.Texture == "rbxasset://textures/particles/fire_main.dds" then
+            j.Rate = 45
+        end
+    end
+
+    GamePause.Delay(
+        a3,
+        function() -- Line: 129; upvalues: a1 (val), GamePause (upval)
+            local Tween, v1
+
+            if not a1.Parent then
+                return
+            end
+
+            for i, j in a1:GetDescendants() do
+                if j:IsA("ParticleEmitter") then
+                    j.Enabled = false
+                end
+
+                if j:IsA("BasePart") then
+                    Tween = GamePause.Tween
+                    v1 = TweenInfo.new(2)
+
+                    Tween(
+                        j,
+                        v1,
+                        {Transparency = 1}
+                    ):Play()
+                end
+            end
+
+            GamePause.AddItem(a1, 4)
+        end
+    )
+end
+
+function u36.Blast(a1, a2, a3) -- Line: 139; upvalues: mod (val); types: a1: vector, a2: number, a3: number
+    local ClientFX = workspace:FindFirstChild("ClientFX")
+
+    if not ClientFX then
+        ClientFX = Instance.new("Folder")
+        ClientFX.Name = "ClientFX"
+        ClientFX.Parent = workspace
+    end
+
+    local v1 = mod({"ExplosionFX", "GFXBlast"})
+    local v2 = mod({"ExplosionFX", "Shockwave"})
+
+    if v1 and v1.Play then
+        pcall(v1.Play, ClientFX, a1, a2)
+    end
+
+    if a2 >= 14 and v2 and v2.Play then
+        pcall(v2.Play, ClientFX, a1, a2)
+    end
+
+    v2 = mod({"ExplosionFX"})
+
+    if v2 and v2.Shake then
+        pcall(v2.Shake, (math.clamp(a2 / 40, 0.12, 0.6)))
+    end
+
+    v2 = mod({"SoundController"})
+
+    if v2 and v2.PlayAtPosition then
+        pcall(v2.PlayAtPosition, "Explosion", a1, a3, 0.1)
+    end
+end
+
+function u36.Tone() -- Line: 151; upvalues: SoundService (val), GamePause (val)
+    local Sounds = SoundService:FindFirstChild("Sounds")
+    local RadioBeep = Sounds
+
+    if RadioBeep then
+        RadioBeep = Sounds:FindFirstChild("RadioBeep")
+    end
+
+    local u10 = true
+
+    if RadioBeep and RadioBeep:IsA("Sound") then
+        task.spawn(function()
+            -- Line: 156
+            -- upvalues: u10 (ref), RadioBeep (val), SoundService (upval), GamePause (upval)
+            local v1, v2
+
+            while u10 do
+                v1 = RadioBeep:Clone()
+                v2 = RadioBeep.Volume * 0.8
+                v1.Looped = false
+                v1.PlaybackSpeed = 1.9
+                v1.Volume = v2
+                v1.Parent = SoundService
+
+                v1:Play()
+                GamePause.AddItem(v1, 1)
+                task.wait(0.16)
+            end
+        end)
+    end
+
+    return function() -- Line: 167; upvalues: u10 (ref)
+        u10 = false
+    end
+end
+
+return u36

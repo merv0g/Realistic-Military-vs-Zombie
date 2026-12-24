@@ -1,0 +1,37 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.U3
+-- Decompile time: 0.76 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u5 = {}
+
+function u5.On(a1) -- Line: 14; upvalues: ReplicatedStorage (val); types: a1: string
+    if workspace:GetAttribute("ForceU3" .. a1) == true then
+        return true
+    end
+
+    local LiveOps = ReplicatedStorage:FindFirstChild("LiveOps")
+    local v1 = false
+
+    if LiveOps ~= nil then
+        v1 = LiveOps:GetAttribute("Flags_U3" .. a1) == true
+    end
+
+    return v1
+end
+
+function u5.ExtremeOnly(a1) -- Line: 20; upvalues: u5 (val); types: a1: table
+    return (setmetatable(
+        {},
+        {
+            __index = function(a1_2, a2) -- Line: 21; upvalues: u5 (upval), a1 (val)
+                if a2 == "Night" and u5.On("Night") then
+                    return nil
+                end
+
+                return a1[a2]
+            end,
+        }
+    ))
+end
+
+return u5

@@ -1,0 +1,169 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.JetShootdown.Story3
+-- Decompile time: 5.31 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local v1 = {}
+local u26 = -1
+
+local function pilotLine() -- Line: 16; upvalues: ReplicatedStorage (val)
+    local success, err = pcall(function() -- Line: 17; upvalues: ReplicatedStorage (upval)
+        return (require((((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("StoryConfig", 5))))
+    end)
+    local Lines = success
+
+    if Lines then
+        Lines = false
+
+        if type(err) == "table" then
+            Lines = err.Lines and err.Lines.Story3_Pilot
+        end
+    end
+
+    if type(Lines) == "table" then
+        return Lines
+    end
+
+    return nil
+end
+
+local function findJet(a1) -- Line: 25; types: a1: string
+    local v1
+
+    for i, j in workspace:GetChildren() do
+        v1 = j:FindFirstChild(a1)
+
+        if v1 and v1:IsA("Model") and v1:GetAttribute("Story3Victim") then
+            return v1
+        end
+    end
+
+    local v2 = workspace:FindFirstChild(a1, true)
+
+    if v2 and v2:IsA("Model") then
+        return v2
+    end
+
+    return nil
+end
+
+local function onTrigger(a1, a2)
+    -- Line: 34
+    -- upvalues: HttpService (val), u26 (ref), GamePause (val), ReplicatedStorage (val), findJet (val), pilotLine (val)
+    if type(a2) == "string" and a2 ~= "" then
+        local success, err = pcall(HttpService.JSONDecode, HttpService, a2)
+
+        if success and type(err) == "table" then
+            local v1 = tonumber(err.t) or 0
+
+            if v1 ~= u26 and not (6 < GamePause.ServerNow() - v1) then
+                u26 = v1
+                local u25 = false
+
+                local function done() -- Line: 42; upvalues: u25 (ref), ReplicatedStorage (upval)
+                    if u25 then
+                        return
+                    end
+
+                    u25 = true
+                    local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+                    local Story3CineDone = Remotes and Remotes:FindFirstChild("Story3CineDone")
+
+                    if Story3CineDone and Story3CineDone:IsA("RemoteEvent") then
+                        Story3CineDone:FireServer()
+                    end
+                end
+
+                local v2 = findJet((tostring(err.jet or "")))
+                local v3 = pilotLine()
+                local v4 = tonumber(err.y) or 0
+                local v5 = tonumber(err.z)
+                local v6 = Vector3.new(tonumber(err.x) or 0, v4, v5 or 0)
+                local v7 = false
+
+                if v2 ~= nil then
+                    local Play = a1.Play
+                    v5 = {
+                        callsign = v3 and not (type(v3.Speaker) ~= "string") and v3.Speaker or nil,
+                    }
+                    v5.line = v3 and not (type(v3.Text) ~= "string") and v3.Text or nil
+                    v5.voice = v3 and v3.Voice or nil
+                    v5.onEnd = done
+                    v7 = Play(v2, v6, v5)
+                end
+
+                if not v7 and not u25 then
+                    u25 = true
+                    local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+                    v3 = Remotes and Remotes:FindFirstChild("Story3CineDone")
+
+                    if v3 and v3:IsA("RemoteEvent") then
+                        v3:FireServer()
+                    end
+                end
+            end
+        end
+    end
+end
+
+function v1.Init(a1) -- Line: 61; upvalues: ReplicatedStorage (val), onTrigger (val)
+    task.spawn(function() -- Line: 62; upvalues: ReplicatedStorage (upval), onTrigger (upval), a1 (val)
+        local GameState = ReplicatedStorage:WaitForChild("GameState", 60)
+
+        if not GameState then
+            return
+        end
+
+        ;(GameState:GetAttributeChangedSignal("Story3Shootdown")):Connect(function()
+            -- Line: 65
+            -- upvalues: onTrigger (upval), a1 (upval), GameState (val)
+            local success, err = pcall(onTrigger, a1, (GameState:GetAttribute("Story3Shootdown")))
+
+            if not success then
+                warn("[JetShootdown/Story3] " .. tostring(err))
+            end
+        end)
+
+        ;(GameState:GetAttributeChangedSignal("Story3AACine")):Connect(function()
+            -- Line: 69
+            -- upvalues: GameState (val)
+            local v1, v2, v3 = string.match(tostring((GameState:GetAttribute("Story3AACine")) or ""), "^([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)$")
+
+            if not v1 then
+                return
+            end
+
+            local CinematicController = require(script.Parent.Parent:WaitForChild("CinematicController"))
+            local v4 = tonumber(v2) or 0
+            local v5 = tonumber(v3)
+            local success, err = pcall(
+                CinematicController.Play,
+                (CinematicController.OrbitShot({
+                    name = "Story3AA",
+                    radius = 126,
+                    height = 70,
+                    duration = 5,
+                    turns = 0.12,
+                    center = Vector3.new(tonumber(v1) or 0, v4, v5 or 0),
+                }))
+            )
+
+            if not success then
+                warn("[JetShootdown/Story3] AA shot: " .. tostring(err))
+            end
+        end)
+
+        ;(GameState:GetAttributeChangedSignal("Story3EndCine")):Connect(function()
+            -- Line: 77
+            -- upvalues: GameState (val)
+            if GameState:GetAttribute("Story3EndCine") == nil then
+                return
+            end
+
+            task.spawn(require(script.Parent:WaitForChild("Story3EndCutscene")).Play)
+        end)
+    end)
+end
+
+return v1

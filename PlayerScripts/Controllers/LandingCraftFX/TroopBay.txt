@@ -1,0 +1,65 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.LandingCraftFX.TroopBay
+-- Decompile time: 2.20 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameConfig = require((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig"))
+local RadiomanAnim = require(script.Parent.Parent:WaitForChild("RadiomanAnim"))
+local Units = (ReplicatedStorage:WaitForChild("Assets")):WaitForChild("Units")
+local u32 = {-12.5, -7.5, -2.5, 2.5}
+
+return {
+    Fill = function(a1, a2)
+        -- Line: 21
+        -- upvalues: GameConfig (val), Units (val), u32 (val), RadiomanAnim (val)
+        -- types: a1: userdata, a2: table
+        local PrimaryPart_2, Y, v1, v2, v3, v4, v5
+        local PrimaryPart = a1.PrimaryPart
+
+        if not PrimaryPart then
+            return
+        end
+
+        local Squad = GameConfig.Landing.Squad
+        local v6 = nil
+        local v7 = nil
+        local v8, v9 = a1, a2
+
+        for i, j in Squad, v6, v7 do
+            v4 = Units:FindFirstChild(j)
+
+            if v4 and v4.PrimaryPart then
+                v5 = u32[(i - 1) // 2 % #u32 + 1]
+                v1 = v4:Clone()
+                Y = v4.PrimaryPart.Position.Y
+
+                for k, n in v1:GetDescendants() do
+                    if n:IsA("Humanoid") or n:IsA("LuaSourceContainer") then
+                        n:Destroy()
+                    elseif n:IsA("BasePart") then
+                        n.Anchored = false
+                        n.CanCollide = false
+                        n.CanQuery = false
+                        n.CanTouch = false
+                        n.Massless = true
+                    end
+                end
+
+                PrimaryPart_2 = v1.PrimaryPart
+                v3 = CFrame.new((if i % 2 ~= 1 then 1 else -1) * 2.6, 2.3 + Y, v5)
+
+                v1:PivotTo(PrimaryPart.CFrame * v3)
+
+                v2 = Instance.new("Weld")
+                v2.Part0 = PrimaryPart
+                v2.Part1 = PrimaryPart_2
+                v2.C0 = v3
+                v2.Parent = PrimaryPart_2
+                v1.Name = "Passenger"
+                v1.Parent = v8
+
+                RadiomanAnim.Kneel(v1, 1)
+                table.insert(v9, v1)
+            end
+        end
+    end,
+}

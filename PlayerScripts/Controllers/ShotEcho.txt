@@ -1,0 +1,291 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ShotEcho
+-- Decompile time: 6.78 ms
+
+local SoundController = require(script.Parent:WaitForChild("SoundController"))
+local u8 = nil
+local u12 = setmetatable(
+    {},
+    {__mode = "k"}
+)
+local v1 = {
+    Bind = function(a1) -- Line: 16; upvalues: u8 (ref); types: a1: function
+        u8 = a1
+    end,
+}
+
+local function note(a1) -- Line: 20; upvalues: u12 (val); types: a1: userdata
+    local v1 = u12[a1]
+
+    if not v1 then
+        u12[a1] = {}
+    end
+
+    table.insert(v1, (os.clock()) + 1.2)
+end
+
+function v1.Skip(a1) -- Line: 27; upvalues: u12 (val)
+    local v1
+
+    if not (if typeof(a1) ~= "Instance" then nil else u12[a1]) then
+        return false
+    end
+
+    local v2 = os.clock()
+
+    while v1[1] do
+        if not (v1[1] < v2) then
+            break
+        end
+
+        table.remove(v1, 1)
+    end
+
+    if not v1[1] then
+        return false
+    end
+
+    table.remove(v1, 1)
+
+    return true
+end
+
+local function where(a1) -- Line: 37; types: a1: userdata
+    local Muzzle = a1:FindFirstChild("Muzzle", true)
+
+    if Muzzle and Muzzle:IsA("Attachment") then
+        return Muzzle.WorldPosition
+    end
+
+    local PrimaryPart = a1.PrimaryPart
+
+    if PrimaryPart then
+        return PrimaryPart.Position + Vector3.new(0, 2, 0)
+    end
+
+    return (Vector3.new(0, 0, 0))
+end
+
+local function ready(a1, a2) -- Line: 44; types: a1: userdata, a2: string
+    local Attribute = a1:GetAttribute(a2 .. "Mag")
+    local v1 = false
+
+    if type(Attribute) == "number" then
+        v1 = Attribute <= 0
+    end
+
+    local v2 = not v1
+
+    if v2 then
+        v2 = false
+
+        if a1:GetAttribute(a2 .. "Reloading") ~= true then
+            v2 = a1:GetAttribute(a2 .. "Winchester") ~= true
+        end
+    end
+
+    return v2
+end
+
+function v1.Predict(a1, a2, a3)
+    -- Line: 50
+    -- upvalues: u8 (ref), SoundController (val), u12 (val)
+    -- types: a1: userdata, a2: string?, a3: string?
+    local u3 = u8
+
+    if u3 and a1.Parent then
+        local v1, v2
+
+        if a3 == "coax" then
+            local Attribute = a1:GetAttribute("CoaxMag")
+            local v3 = false
+
+            if type(Attribute) == "number" then
+                v3 = Attribute <= 0
+            end
+
+            local v4 = not v3
+
+            if v4 then
+                v4 = false
+
+                if a1:GetAttribute("CoaxReloading") ~= true then
+                    v4 = a1:GetAttribute("CoaxWinchester") ~= true
+                end
+            end
+
+            if v4 then
+                local WorldPosition
+                local Muzzle = a1:FindFirstChild("Muzzle", true)
+
+                if not Muzzle or not Muzzle:IsA("Attachment") then
+                    local PrimaryPart = a1.PrimaryPart
+                    WorldPosition = if not PrimaryPart then
+                        Vector3.new(0, 0, 0)
+                    else
+                        PrimaryPart.Position + Vector3.new(0, 2, 0)
+                else
+                    WorldPosition = Muzzle.WorldPosition
+                end
+
+                u3(WorldPosition, a1, false, "coax", true)
+            end
+
+            return
+        end
+
+        local Attribute_2 = a1:GetAttribute("HeavyWeapon")
+
+        if Attribute_2 == "TankCannon" then
+            local Attribute_3 = a1:GetAttribute("Mag")
+            v2 = false
+
+            if type(Attribute_3) == "number" then
+                v2 = Attribute_3 <= 0
+            end
+
+            v1 = not v2
+
+            if v1 then
+                v1 = false
+
+                if a1:GetAttribute("Reloading") ~= true then
+                    v1 = a1:GetAttribute("Winchester") ~= true
+                end
+            end
+
+            if v1 then
+                local WorldPosition_2
+                local Muzzle_2 = a1:FindFirstChild("Muzzle", true)
+
+                if not Muzzle_2 or not Muzzle_2:IsA("Attachment") then
+                    local PrimaryPart_2 = a1.PrimaryPart
+                    WorldPosition_2 = if not PrimaryPart_2 then
+                        Vector3.new(0, 0, 0)
+                    else
+                        PrimaryPart_2.Position + Vector3.new(0, 2, 0)
+                else
+                    WorldPosition_2 = Muzzle_2.WorldPosition
+                end
+
+                SoundController.PlayAtPosition("TankCannon", WorldPosition_2, 1, 0.08)
+                SoundController.PlayAtPosition("TankCannonBoom", WorldPosition_2, 1, 0.05)
+
+                v1 = u12[a1]
+
+                if not v1 then
+                    u12[a1] = {}
+                end
+
+                table.insert(v1, (os.clock()) + 1.2)
+            end
+
+            return
+        end
+
+        if Attribute_2 == nil then
+            local Attribute_4 = a1:GetAttribute("Mag")
+            v2 = false
+
+            if type(Attribute_4) == "number" then
+                v2 = Attribute_4 <= 0
+            end
+
+            v1 = not v2
+
+            if v1 then
+                v1 = false
+
+                if a1:GetAttribute("Reloading") ~= true then
+                    v1 = a1:GetAttribute("Winchester") ~= true
+                end
+            end
+
+            if v1 then
+                local function shot() -- Line: 68; upvalues: a1 (val), u3 (val), u12 (upval)
+                    if a1.Parent then
+                        local WorldPosition
+                        local v1 = a1
+                        local Muzzle = v1:FindFirstChild("Muzzle", true)
+
+                        if not Muzzle or not Muzzle:IsA("Attachment") then
+                            local PrimaryPart = v1.PrimaryPart
+                            WorldPosition = if not PrimaryPart then
+                                Vector3.new(0, 0, 0)
+                            else
+                                PrimaryPart.Position + Vector3.new(0, 2, 0)
+                        else
+                            WorldPosition = Muzzle.WorldPosition
+                        end
+
+                        if u3(WorldPosition, a1, false, nil, true) then
+                            local v2 = u12[a1]
+
+                            if not v2 then
+                                u12[a1] = {}
+                            end
+
+                            table.insert(v2, (os.clock()) + 1.2)
+                        end
+                    end
+                end
+
+                if a1.Parent then
+                    local WorldPosition_3
+                    v1 = u3
+                    local Muzzle_3 = a1:FindFirstChild("Muzzle", true)
+
+                    if not Muzzle_3 or not Muzzle_3:IsA("Attachment") then
+                        local PrimaryPart_3 = a1.PrimaryPart
+                        WorldPosition_3 = if not PrimaryPart_3 then
+                            Vector3.new(0, 0, 0)
+                        else
+                            PrimaryPart_3.Position + Vector3.new(0, 2, 0)
+                    else
+                        WorldPosition_3 = Muzzle_3.WorldPosition
+                    end
+
+                    if v1(WorldPosition_3, a1, false, nil, true) then
+                        v1 = u12[a1]
+
+                        if not v1 then
+                            u12[a1] = {}
+                        end
+
+                        table.insert(v1, (os.clock()) + 1.2)
+                    end
+                end
+
+                if a2 == "Burst" then
+                    task.delay(0.07, shot)
+                    task.delay(0.14, shot)
+                end
+            end
+        end
+    end
+end
+
+function v1.PredictViper(a1) -- Line: 78; upvalues: u8 (ref); types: a1: userdata
+    local v1 = u8
+
+    if v1
+        and a1.Parent
+        and a1:GetAttribute("UnitType") == "AH1Z"
+        and 0 < (a1:GetAttribute("GunRounds") or 0) then
+        local WorldPosition
+        local Muzzle = a1:FindFirstChild("Muzzle", true)
+
+        if not Muzzle or not Muzzle:IsA("Attachment") then
+            local PrimaryPart = a1.PrimaryPart
+            WorldPosition = if not PrimaryPart then
+                Vector3.new(0, 0, 0)
+            else
+                PrimaryPart.Position + Vector3.new(0, 2, 0)
+        else
+            WorldPosition = Muzzle.WorldPosition
+        end
+
+        v1(WorldPosition, a1, true, nil, true)
+    end
+end
+
+return v1

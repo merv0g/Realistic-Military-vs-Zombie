@@ -1,0 +1,56 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.ChatSafe
+-- Decompile time: 1.42 ms
+
+local u0 = {}
+
+function u0.Chat() -- Line: 8
+    local ChatWindowConfiguration = (game:GetService("TextChatService")):FindFirstChildOfClass("ChatWindowConfiguration")
+    local success, err = pcall(function() -- Line: 10
+        return (game:GetService("StarterGui")):GetCoreGuiEnabled(Enum.CoreGuiType.Chat)
+    end)
+
+    if ChatWindowConfiguration and ChatWindowConfiguration.Enabled then
+        if success and not err then
+            return 0, 0
+        end
+
+        if not (ChatWindowConfiguration.AbsoluteSize.Y <= 0) then
+            return ChatWindowConfiguration.AbsolutePosition.X
+                + ChatWindowConfiguration.AbsoluteSize.X,
+                ChatWindowConfiguration.AbsolutePosition.Y
+                    + ChatWindowConfiguration.AbsoluteSize.Y
+        end
+    end
+
+    return 0, 0
+end
+
+function u0.OnChat(a1, a2) -- Line: 15; upvalues: u0 (val); types: a1: function, a2: userdata?
+    local function run() -- Line: 16; upvalues: a1 (val), u0 (upval)
+        a1(u0.Chat())
+    end
+
+    if a2 and a2:IsA("GuiBase2d") then
+        (a2:GetPropertyChangedSignal("AbsoluteSize")):Connect(function() -- Line: 17; upvalues: run (val)
+            task.defer(run)
+        end)
+    end
+
+    local ChatWindowConfiguration = (game:GetService("TextChatService")):FindFirstChildOfClass("ChatWindowConfiguration")
+
+    if ChatWindowConfiguration then
+        for i, j in {"AbsoluteSize", "AbsolutePosition", "Enabled"} do
+            (ChatWindowConfiguration:GetPropertyChangedSignal(j)):Connect(run)
+        end
+    end
+
+    ;(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize")):Connect(function()
+        -- Line: 22
+        -- upvalues: run (val)
+        task.defer(run)
+    end)
+
+    a1(u0.Chat())
+end
+
+return u0

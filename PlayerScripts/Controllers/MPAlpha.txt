@@ -1,0 +1,346 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MPAlpha
+-- Decompile time: 10.64 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local PolicyService = game:GetService("PolicyService")
+local v1 = {}
+local u21 = Color3.fromRGB(236, 232, 224)
+local u27 = Color3.fromRGB(190, 196, 200)
+local u32 = Color3.fromRGB(255, 196, 120)
+
+local function text(a1) -- Line: 18; types: a1: boolean
+    return "This was a single player game initially, bugs are to be expected. Please report them "
+        .. (if not a1 then "" else "to the Discord ")
+            .. "instead of disliking, I will rapidly fix them, trust!\n\nClick on players in the hub to invite them to your lobby."
+end
+
+local function build(a1, a2, a3)
+    -- Line: 24
+    -- upvalues: u32 (val), u21 (val), u27 (val)
+    -- types: a1: userdata, a2: boolean, a3: function
+    local ScreenGui = Instance.new("ScreenGui")
+    local Sibling = Enum.ZIndexBehavior.Sibling
+    ScreenGui.Name = "MPAlpha"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.DisplayOrder = 150
+    ScreenGui.ZIndexBehavior = Sibling
+    local TextButton = Instance.new("TextButton")
+    local v1 = UDim2.fromScale(1, 1)
+    TextButton.Name = "Dim"
+    TextButton.Text = ""
+    TextButton.AutoButtonColor = false
+    TextButton.Size = v1
+    TextButton.BackgroundColor3 = (Color3.fromRGB(6, 8, 10))
+    TextButton.BackgroundTransparency = 0.25
+    TextButton.BorderSizePixel = 0
+    TextButton.Parent = ScreenGui
+    local Frame = Instance.new("Frame")
+    local v2 = Vector2.new(0.5, 0.5)
+    v1 = UDim2.fromScale(0.5, 0.5)
+    local v3 = UDim2.fromScale(0.7, 0.7)
+    Frame.Name = "Box"
+    Frame.AnchorPoint = v2
+    Frame.Position = v1
+    Frame.Size = v3
+    Frame.BackgroundColor3 = (Color3.fromRGB(18, 22, 28))
+    Frame.BorderSizePixel = 0
+    Frame.Parent = TextButton
+    local v4 = Instance.new("UISizeConstraint")
+    local v5 = Vector2.new(920, 560)
+    v2 = Vector2.new(300, 260)
+    v4.MaxSize = v5
+    v4.MinSize = v2
+    v4.Parent = Frame
+    v4 = Instance.new("UICorner")
+    v4.CornerRadius = UDim.new(0, 10)
+    v4.Parent = Frame
+    v4 = Instance.new("UIStroke")
+    v4.Color = u32
+    v4.Thickness = 2
+    v4.Parent = Frame
+
+    local function lab(a1, a2, a3, a4, a5, a6, a7)
+        -- Line: 38
+        -- upvalues: Frame (val)
+        -- types: a1: string, a2: string, a4: userdata, a5: number, a6: number, a7: number
+        local TextLabel = Instance.new("TextLabel")
+        TextLabel.Name = a1
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.Text = a2
+        TextLabel.Font = a3
+        TextLabel.TextColor3 = a4
+        local v1 = Vector2.new(0.5, 0)
+        local v2 = UDim2.fromScale(0.5, a5)
+        local v3 = UDim2.fromScale(0.86, a6)
+        TextLabel.AnchorPoint = v1
+        TextLabel.Position = v2
+        TextLabel.Size = v3
+        TextLabel.TextWrapped = true
+        TextLabel.TextScaled = true
+        local UITextSizeConstraint = Instance.new("UITextSizeConstraint")
+        UITextSizeConstraint.MaxTextSize = a7
+        UITextSizeConstraint.MinTextSize = 10
+        UITextSizeConstraint.Parent = TextLabel
+        TextLabel.Parent = Frame
+
+        return TextLabel
+    end
+
+    lab("Kicker", "ANNOUNCEMENT", Enum.Font.GothamBold, u32, 0.06, 0.06, 18)
+    lab("Title", "MULTIPLAYER ALPHA IS LIVE", Enum.Font.GothamBlack, u21, 0.13, 0.14, 54)
+
+    v5 = lab("Body", "This was a single player game initially, bugs are to be expected. Please report them " .. (if not a2 then "" else "to the Discord ") .. "instead of disliking, I will rapidly fix them, trust!\n\nClick on players in the hub to invite them to your lobby.", Enum.Font.GothamMedium, u27, 0.32, 0.38, 26)
+    v5.TextYAlignment = Enum.TextYAlignment.Top
+    local TextButton_2 = Instance.new("TextButton")
+    local GothamBlack = Enum.Font.GothamBlack
+    local v6 = Color3.fromRGB(16, 18, 20)
+    TextButton_2.Name = "Understand"
+    TextButton_2.Text = "I UNDERSTAND"
+    TextButton_2.Font = GothamBlack
+    TextButton_2.TextColor3 = v6
+    TextButton_2.TextScaled = true
+    v2 = Vector2.new(0.5, 1)
+    v1 = UDim2.fromScale(0.5, 0.92)
+    v3 = UDim2.fromScale(0.5, 0.15)
+    TextButton_2.AnchorPoint = v2
+    TextButton_2.Position = v1
+    TextButton_2.Size = v3
+    TextButton_2.BackgroundColor3 = u32
+    TextButton_2.BorderSizePixel = 0
+    TextButton_2.AutoButtonColor = true
+    v4 = Instance.new("UICorner")
+    v4.CornerRadius = UDim.new(0, 8)
+    v4.Parent = TextButton_2
+    v4 = Instance.new("UITextSizeConstraint")
+    v4.MaxTextSize = 30
+    v4.Parent = TextButton_2
+    v4 = Instance.new("UIPadding")
+    v2 = UDim.new(0.18, 0)
+    v1 = UDim.new(0.18, 0)
+    v4.PaddingTop = v2
+    v4.PaddingBottom = v1
+    v4.Parent = TextButton_2
+    TextButton_2.Parent = Frame
+    v4 = Instance.new("TextButton")
+    local GothamBlack_2 = Enum.Font.GothamBlack
+    v4.Name = "Close"
+    v4.Text = "X"
+    v4.Font = GothamBlack_2
+    v4.TextColor3 = u21
+    v4.TextScaled = true
+    v2 = Vector2.new(1, 0)
+    v1 = UDim2.new(1, -10, 0, 10)
+    v3 = UDim2.fromOffset(44, 44)
+    v4.AnchorPoint = v2
+    v4.Position = v1
+    v4.Size = v3
+    v4.BackgroundColor3 = (Color3.fromRGB(52, 56, 64))
+    v4.BorderSizePixel = 0
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 8)
+    UICorner.Parent = v4
+    local UIPadding = Instance.new("UIPadding")
+    v1 = UDim.new(0, 8)
+    v3 = UDim.new(0, 8)
+    UIPadding.PaddingTop = v1
+    UIPadding.PaddingBottom = v3
+    UIPadding.Parent = v4
+    v4.Parent = Frame
+
+    TextButton_2.Activated:Connect(a3)
+    v4.Activated:Connect(a3)
+
+    ScreenGui.Parent = a1:WaitForChild("PlayerGui")
+
+    return ScreenGui
+end
+
+function v1.Init() -- Line: 71; upvalues: ReplicatedStorage (val), Players (val), PolicyService (val), build (val)
+    local GameConfig = (ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")
+
+    if require(GameConfig:WaitForChild("AnnouncementConfig")).MPAlpha ~= true
+        or require(GameConfig:WaitForChild("CoopConfig")).Enabled ~= true then
+        return
+    end
+
+    local LocalPlayer = Players.LocalPlayer
+    task.spawn(function()
+        -- Line: 76
+        -- upvalues: ReplicatedStorage (upval), LocalPlayer (val), PolicyService (upval), build (upval)
+        local FirstHints, HintCard, LoadingScreen, PlayerGui, v1, v2, v3, v4, v5
+        local HintRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("HintRequest", 30)
+
+        if not HintRequest then
+            return
+        end
+
+        local function has(a1) -- Line: 79; upvalues: LocalPlayer (upval); types: a1: string
+            return table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), a1)
+                ~= nil
+        end
+
+        local function pending(a1) -- Line: 80; upvalues: LocalPlayer (upval); types: a1: string
+            local v1 = a1 .. "_due"
+            return table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), v1)
+                ~= nil
+                and not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), a1)
+                    ~= nil)
+        end
+
+        local RadioBanner = require((script.Parent:WaitForChild("HUDController")):WaitForChild("RadioBanner"))
+        local u355 = nil
+
+        task.spawn(function() -- Line: 83; upvalues: PolicyService (upval), LocalPlayer (upval), u355 (ref)
+            local v1 = LocalPlayer
+            local success, err = pcall(PolicyService.GetPolicyInfoForPlayerAsync, PolicyService, v1)
+            local v2 = success
+
+            if v2 then
+                v2 = false
+
+                if type(err) == "table" then
+                    v2 = err.AreAdsAllowed == true
+                end
+            end
+
+            u355 = v2
+        end)
+
+        local v6 = 0
+        local v7 = false
+
+        while LocalPlayer.Parent do
+            if v7 then
+                break
+            end
+
+            task.wait(0.5)
+
+            PlayerGui = LocalPlayer:FindFirstChild("PlayerGui")
+            LoadingScreen = PlayerGui and PlayerGui:FindFirstChild("LoadingScreen")
+            FirstHints = PlayerGui and PlayerGui:FindFirstChild("FirstHints")
+            HintCard = FirstHints and FirstHints:FindFirstChild("HintCard")
+            v5 = PlayerGui and PlayerGui:FindFirstChild("GameOverScreen")
+            v4 = LocalPlayer:GetAttribute("TutorialStage")
+            v1 = false
+
+            if LocalPlayer:GetAttribute("DataLoaded") == true then
+                v1 = false
+
+                if LocalPlayer:GetAttribute("SeenHints") ~= nil then
+                    v1 = false
+
+                    if LocalPlayer:GetAttribute("HasCompletedIntro") == true then
+                        v1 = not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "mp_alpha_seen")
+                            ~= nil)
+
+                        if v1 then
+                            v1 = false
+
+                            if LocalPlayer:GetAttribute("HubState") == "WarRoom" then
+                                v1 = not (LoadingScreen and LoadingScreen.Enabled)
+
+                                if v1 then
+                                    v1 = not (v5 and v5.Enabled)
+
+                                    if v1 then
+                                        if v4 == nil or v4 == "" then
+                                            v1 = not (HintCard and HintCard.Visible)
+
+                                            if v1 then
+                                                v1 = false
+
+                                                if u355 ~= nil then
+                                                    v1 = not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "community_due")
+                                                        ~= nil
+                                                        and not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "community")
+                                                            ~= nil))
+
+                                                    if v1 then
+                                                        v1 = not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "firstloss_due")
+                                                            ~= nil
+                                                            and not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "firstloss")
+                                                                ~= nil))
+
+                                                        if v1 then
+                                                            v1 = not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "starter_due")
+                                                                ~= nil
+                                                                and not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "starter")
+                                                                    ~= nil))
+                                                                and not RadioBanner.ChannelBusy()
+                                                                    and not RadioBanner.BlockingActive()
+                                                        end
+                                                    end
+                                                end
+                                            end
+                                        else
+                                            v1 = false
+
+                                            if v4 == "Done" then
+                                                v1 = not (HintCard and HintCard.Visible)
+
+                                                if v1 then
+                                                    v1 = false
+
+                                                    if u355 ~= nil then
+                                                        v1 = not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "community_due")
+                                                            ~= nil
+                                                            and not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "community")
+                                                                ~= nil))
+
+                                                        if v1 then
+                                                            v1 = not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "firstloss_due")
+                                                                ~= nil
+                                                                and not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "firstloss")
+                                                                    ~= nil))
+
+                                                            if v1 then
+                                                                v1 = not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "starter_due")
+                                                                    ~= nil
+                                                                    and not (table.find(string.split(LocalPlayer:GetAttribute("SeenHints") or "", ","), "starter")
+                                                                        ~= nil))
+                                                                    and not RadioBanner.ChannelBusy()
+                                                                        and not RadioBanner.BlockingActive()
+                                                            end
+                                                        end
+                                                    end
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+
+            v6 = if not v1 then 0 else v6 + 0.5
+
+            if v6 >= 6 then
+                v7 = true
+                local u303 = nil
+                v2 = build
+                v3 = u355 == true
+                v2 = v2(
+                    LocalPlayer,
+                    v3,
+                    function() -- Line: 105; upvalues: u303 (ref), HintRequest (val)
+                        if u303 then
+                            u303:Destroy()
+
+                            u303 = nil
+                        end
+
+                        HintRequest:FireServer("Seen", "mp_alpha_seen")
+                    end
+                )
+                u303 = v2
+            end
+        end
+    end)
+end
+
+return v1

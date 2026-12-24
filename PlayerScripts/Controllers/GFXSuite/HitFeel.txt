@@ -1,0 +1,321 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXSuite.HitFeel
+-- Decompile time: 8.67 ms
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Parent = script.Parent.Parent
+local Flinch = require(script.Parent:WaitForChild("Flinch"))
+local SwarmRenderer = require(Parent:WaitForChild("SwarmRenderer"))
+local SoundController = require(Parent:WaitForChild("SoundController"))
+local u38 = Color3.fromRGB(190, 20, 14)
+local u39 = {"Units", "Aircraft", "Vehicles"}
+local LocalPlayer = Players.LocalPlayer
+local v1 = {}
+local u45 = nil
+local u46 = 0
+local u47 = 0
+local u48 = -9
+local u49 = 0
+local u50 = -9
+local u51 = 0
+local u52 = {}
+local u53 = nil
+local u54 = nil
+local u55 = nil
+local u56 = {}
+
+local function frame(a1, a2, a3, a4) -- Line: 30; types: a1: userdata, a2: userdata, a3: userdata, a4: userdata
+    local Frame = Instance.new("Frame")
+    Frame.Size = a2
+    Frame.Position = a3
+    Frame.BackgroundColor3 = a4
+    Frame.BorderSizePixel = 0
+    Frame.Parent = a1
+
+    return Frame
+end
+
+local function health(a1) -- Line: 37; types: a1: userdata
+    local Humanoid = a1:FindFirstChildOfClass("Humanoid")
+
+    if Humanoid then
+        return Humanoid.Health, (math.max(Humanoid.MaxHealth, 1))
+    end
+
+    local Attribute = a1:GetAttribute("Health")
+        or a1.PrimaryPart and a1.PrimaryPart:GetAttribute("Health")
+    local Attribute_2 = a1:GetAttribute("MaxHealth")
+        or a1.PrimaryPart and a1.PrimaryPart:GetAttribute("MaxHealth") or 1
+
+    return Attribute, (math.max(Attribute_2, 1))
+end
+
+local function findUnit() -- Line: 45; upvalues: u39 (val), LocalPlayer (val)
+    local v1
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in u39, v2, v3 do
+        v1 = workspace:FindFirstChild(j)
+
+        if v1 then
+            for k, n in v1:GetChildren() do
+                if n:IsA("Model") and (n:GetAttribute("PossessedBy")) == LocalPlayer.UserId then
+                    return n
+                end
+            end
+        end
+    end
+
+    return nil
+end
+
+local function attackerAngle(a1) -- Line: 58; upvalues: SwarmRenderer (val); types: a1: userdata
+    local v1, v2, v3
+    local Position = a1:GetPivot().Position
+    local v4 = nil
+    local v5 = 900
+
+    for i, j in SwarmRenderer.List or {} do
+        v3 = j.tx - Position.X
+        v1 = j.tz - Position.Z
+        v2 = v3 * v3 + v1 * v1
+
+        if v2 < v5 then
+            v4 = Vector3.new(v3, 0, v1)
+            v5 = v2
+        end
+    end
+
+    local CurrentCamera = workspace.CurrentCamera
+
+    if v4 and CurrentCamera then
+        local v6 = CurrentCamera.CFrame:VectorToObjectSpace(v4)
+        return (math.deg((math.atan2(v6.X, -v6.Z))))
+    end
+
+    return nil
+end
+
+local function build()
+    -- Line: 72
+    -- upvalues: u38 (val), u52 (val), u53 (ref), u54 (ref), u55 (ref), u56 (val), LocalPlayer (val)
+    local UIGradient_2, v1, v2, v3, v4, v5
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "GFXHitFeel"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.DisplayOrder = 59
+
+    for i, j in {
+        {UDim2.fromScale(1, 0.24), UDim2.fromScale(0, 0), 90},
+        {UDim2.fromScale(1, 0.24), UDim2.fromScale(0, 0.76), -90},
+        {UDim2.fromScale(0.18, 1), UDim2.fromScale(0, 0), 0},
+        {UDim2.fromScale(0.18, 1), UDim2.fromScale(0.82, 0), 180},
+    } do
+        v3 = j[1]
+        v4 = j[2]
+        v2 = Instance.new("Frame")
+        v2.Size = v3
+        v2.Position = v4
+        v2.BackgroundColor3 = u38
+        v2.BorderSizePixel = 0
+        v2.Parent = ScreenGui
+        v2.BackgroundTransparency = 1
+        v2.Visible = false
+        UIGradient_2 = Instance.new("UIGradient")
+        UIGradient_2.Rotation = j[3]
+        UIGradient_2.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0),
+            NumberSequenceKeypoint.new(0.55, 0.75),
+            (NumberSequenceKeypoint.new(1, 1)),
+        })
+        UIGradient_2.Parent = v2
+
+        table.insert(u52, v2)
+    end
+
+    local v6 = UDim2.fromOffset(0, 0)
+    local v7 = UDim2.fromScale(0.5, 0.5)
+    local v8 = Instance.new("Frame")
+    v8.Size = v6
+    v8.Position = v7
+    v8.BackgroundColor3 = u38
+    v8.BorderSizePixel = 0
+    v8.Parent = ScreenGui
+    u53 = v8
+    v6 = u53
+    u53.BackgroundTransparency = 1
+    v6.Visible = false
+    v6 = u53
+    v7 = UDim2.fromOffset(90, 7)
+    local v9 = UDim2.fromOffset(0, -120)
+    local v10 = Color3.fromRGB(235, 40, 30)
+    v8 = Instance.new("Frame")
+    v8.Size = v7
+    v8.Position = v9
+    v8.BackgroundColor3 = v10
+    v8.BorderSizePixel = 0
+    v8.Parent = v6
+    u54 = v8
+    u54.AnchorPoint = Vector2.new(0.5, 0.5)
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(1, 0)
+    UICorner.Parent = u54
+    local UIGradient = Instance.new("UIGradient")
+    UIGradient.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 1),
+        NumberSequenceKeypoint.new(0.5, 0),
+        (NumberSequenceKeypoint.new(1, 1)),
+    })
+    UIGradient.Parent = u54
+    v7 = UDim2.fromOffset(16, 16)
+    v9 = UDim2.fromScale(0.5, 0.5)
+    v10 = Color3.new()
+    v6 = Instance.new("Frame")
+    v6.Size = v7
+    v6.Position = v9
+    v6.BackgroundColor3 = v10
+    v6.BorderSizePixel = 0
+    v6.Parent = ScreenGui
+    u55 = v6
+    v7 = u55
+    v9 = u55
+    u55.AnchorPoint = (Vector2.new(0.5, 0.5))
+    v7.BackgroundTransparency = 1
+    v9.Visible = false
+
+    for k, n in {45, -45} do
+        v3 = u55
+        v4 = UDim2.new(0, 2, 1, 0)
+        v5 = UDim2.fromScale(0.5, 0.5)
+        v1 = Color3.fromRGB(225, 225, 220)
+        v8 = Instance.new("Frame")
+        v8.Size = v4
+        v8.Position = v5
+        v8.BackgroundColor3 = v1
+        v8.BorderSizePixel = 0
+        v8.Parent = v3
+        v8.AnchorPoint = Vector2.new(0.5, 0.5)
+        v8.Rotation = n
+
+        table.insert(u56, v8)
+    end
+
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local function step(a1)
+    -- Line: 105
+    -- upvalues: u45 (ref), health (val), u46 (ref), u47 (ref), u48 (ref), u49 (ref), attackerAngle (val), u51 (ref)
+    -- upvalues: SoundController (val), u52 (val), u53 (ref), u54 (ref), u50 (ref), u55 (ref), u56 (val)
+    -- types: a1: number
+    local v1, v2, v3
+    local v4 = os.clock()
+    local v5 = u45
+    local v6 = 1
+
+    if not v5 or not v5.Parent then
+        v5 = nil
+    else
+        v2, v3 = health(v5)
+
+        if v2 then
+            v6 = math.clamp(v2 / v3, 0, 1)
+
+            if v2 < u46 - 0.5 then
+                u47 = math.min(1, u47 + 0.3 + (u46 - v2) / v3 * 5)
+
+                if 0.25 < v4 - u48 then
+                    u49 = attackerAngle(v5) or u49
+                end
+
+                u48 = v4
+            end
+
+            u46 = v2
+        end
+    end
+
+    u47 = math.max(0, u47 - a1 * 1.5)
+    v2 = 0
+
+    if v5 and v6 < 0.35 and v6 > 0 then
+        v3 = v4 * ((0.35 - v6) * 2 + 1.1) % 1
+
+        if v3 < u51 and SoundController.Heartbeat then
+            SoundController.Heartbeat()
+        end
+
+        u51 = v3
+        v2 = ((math.max(0, 1 - v3 * 7))
+            + math.max(0, 1 - (math.abs(v3 - 0.2)) * 7) * 0.6)
+            * 0.35
+            + 0.25
+            + (0.35 - v6) / 0.35 * 0.2
+    end
+
+    v6 = if not v5 then 0 else math.clamp(math.max(u47 * 0.8, v2), 0, 0.72)
+    local v7 = nil
+    local v8 = nil
+
+    for i, j in u52, v7, v8 do
+        v1 = v6 > 0.01
+        j.Visible = v1
+        j.BackgroundTransparency = 1 - v6
+    end
+
+    v2 = if not v5 then 0 else 1 - (v4 - u48) / 1.4
+    u53.Visible = v2 > 0
+
+    if v2 > 0 then
+        u53.Rotation = u49
+        u54.BackgroundTransparency = 1 - math.min(1, v2 * 1.4) * 0.9
+    end
+
+    v2 = 1 - (v4 - u50) / 0.14
+    u55.Visible = v2 > 0
+
+    if v2 > 0 then
+        u55.Size = UDim2.fromOffset(14 + (1 - v2) * 8, 14 + (1 - v2) * 8)
+
+        for k, n in u56 do
+            n.BackgroundTransparency = 1 - v2 * 0.9
+        end
+    end
+end
+
+function v1.Init(a1)
+    -- Line: 150
+    -- upvalues: build (val), Flinch (val), u50 (ref), findUnit (val), u45 (ref), u46 (ref), health (val)
+    -- upvalues: RunService (val), step (val)
+    build()
+
+    function Flinch.OnOwnHit(a1_2) -- Line: 152; upvalues: a1 (val), u50 (upval); types: a1_2: vector
+        if not a1.Off() then
+            u50 = os.clock()
+        end
+    end
+
+    task.spawn(function() -- Line: 155; upvalues: a1 (val), findUnit (upval), u45 (upval), u46 (upval), health (upval)
+        local v1
+
+        while true do
+            v1 = if not a1.Off() then findUnit() else nil
+
+            if v1 ~= u45 then
+                u45 = v1
+
+                if v1 then
+                    u46 = health(v1) or 0
+                end
+            end
+
+            task.wait(0.25)
+        end
+    end)
+
+    RunService.RenderStepped:Connect(step)
+end
+
+return v1

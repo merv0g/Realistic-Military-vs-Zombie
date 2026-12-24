@@ -1,0 +1,80 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.DevSandboxMenu.PerfTest
+-- Decompile time: 1.79 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Overlay = require(script:WaitForChild("Overlay"))
+
+return {
+    Build = function(a1, a2)
+        -- Line: 12
+        -- upvalues: ReplicatedStorage (val), Overlay (val)
+        -- types: a1: function, a2: function
+        local v1
+        local WarRoomRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("WarRoomRequest")
+
+        local function go(a1) -- Line: 14; upvalues: WarRoomRequest (val)
+            return function() -- Line: 15; upvalues: WarRoomRequest (upval), a1 (val)
+                WarRoomRequest:FireServer(
+                    "TestOp",
+                    {Perf = a1}
+                )
+            end
+        end
+
+        Overlay.Init()
+        a1("ZOMBIE PERF TEST (suburb, no sectors, your current loadout)")
+
+        local u20 = "Sweep"
+        a2(
+            "PERF SWEEP 1k -> 12k zombies (auto report, ~4 min)",
+            function() -- Line: 15; upvalues: WarRoomRequest (val), u20 (val)
+                WarRoomRequest:FireServer(
+                    "TestOp",
+                    {Perf = u20}
+                )
+            end
+        )
+
+        local u25 = "AB"
+        a2(
+            "PERF A/B: old sim vs squads + LOD (~8 min)",
+            function() -- Line: 15; upvalues: WarRoomRequest (val), u25 (val)
+                WarRoomRequest:FireServer(
+                    "TestOp",
+                    {Perf = u25}
+                )
+            end
+        )
+
+        local v2 = {2000, 4000, 8000, 12000}
+        local v3 = nil
+        local v4 = nil
+        local v5 = a2
+
+        for i, j in v2, v3, v4 do
+            v1 = if j ~= 12000 then "" else " (MAX)"
+            v5(
+                ("Perf: hold %d zombies%s"):format(j, v1),
+                function() -- Line: 15; upvalues: WarRoomRequest (val), j (val)
+                    WarRoomRequest:FireServer(
+                        "TestOp",
+                        {Perf = j}
+                    )
+                end
+            )
+        end
+
+        local u45 = "Stop"
+        v5(
+            "Stop perf test (clear test zombies)",
+            function() -- Line: 15; upvalues: WarRoomRequest (val), u45 (val)
+                WarRoomRequest:FireServer(
+                    "TestOp",
+                    {Perf = u45}
+                )
+            end
+        )
+
+        v5("Perf overlay on / off", Overlay.Toggle)
+    end,
+}

@@ -1,0 +1,151 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialController.FailedScreen
+-- Decompile time: 3.33 ms
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local u14 = Color3.fromRGB(215, 45, 35)
+local v1 = {}
+local u16 = nil
+local u17 = nil
+local u18 = nil
+local u19 = nil
+
+local function corner(a1, a2) -- Line: 17; types: a1: userdata, a2: number
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, a2)
+    UICorner.Parent = a1
+end
+
+local function label(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 23
+    -- types: a1: userdata, a2: string, a3: number, a4: number, a5: number, a6: userdata
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.BackgroundTransparency = 1
+    TextLabel.AnchorPoint = Vector2.new(0.5, 0)
+    TextLabel.Position = UDim2.new(0.5, 0, 0, a4)
+    TextLabel.Size = UDim2.new(1, -36, 0, a5)
+    TextLabel.Font = a7
+    TextLabel.TextSize = a3
+    TextLabel.TextWrapped = true
+    TextLabel.TextColor3 = a6
+    TextLabel.Text = a2
+    TextLabel.Parent = a1
+
+    return TextLabel
+end
+
+local function build()
+    -- Line: 34
+    -- upvalues: u14 (val), label (val), u18 (ref), u17 (ref), u19 (ref), TweenService (val), Players (val)
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "OperationFailed"
+    ScreenGui.DisplayOrder = 95
+    ScreenGui.IgnoreGuiInset = true
+    ScreenGui.ResetOnSpawn = false
+    local Frame = Instance.new("Frame")
+    local v1 = UDim2.fromScale(1, 1)
+    Frame.Name = "Tint"
+    Frame.Size = v1
+    Frame.BorderSizePixel = 0
+    Frame.BackgroundColor3 = (Color3.fromRGB(45, 0, 0))
+    Frame.BackgroundTransparency = 0.45
+    Frame.Parent = ScreenGui
+    local Frame_2 = Instance.new("Frame")
+    local v2 = Vector2.new(0.5, 0.5)
+    local v3 = UDim2.fromScale(0.5, 0.5)
+    Frame_2.Name = "Card"
+    Frame_2.AnchorPoint = v2
+    Frame_2.Position = v3
+    Frame_2.Size = (UDim2.new(1, -32, 0, 260))
+    Frame_2.BorderSizePixel = 0
+    Frame_2.BackgroundColor3 = (Color3.fromRGB(14, 14, 16))
+    Frame_2.BackgroundTransparency = 0.08
+    Frame_2.Parent = Frame
+    local v4 = Instance.new("UISizeConstraint")
+    v4.MaxSize = Vector2.new(540, 260)
+    v4.Parent = Frame_2
+    v4 = Instance.new("UICorner")
+    v4.CornerRadius = UDim.new(0, 8)
+    v4.Parent = Frame_2
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = u14
+    UIStroke.Thickness = 2
+    UIStroke.Parent = Frame_2
+    v1 = label(Frame_2, "OPERATION FAILED", 38, 20, 46, u14, Enum.Font.GothamBlack)
+
+    label(Frame_2, "The Forward HQ has been overrun.", 20, 72, 26, Color3.fromRGB(235, 235, 235), Enum.Font.GothamBold)
+    label(Frame_2, "Checkpoint: Financial District probe. The HQ is rebuilt and the raiders around it are cleared - your liberated sectors and surviving units are kept.", 14, 104, 54, Color3.fromRGB(175, 175, 175), Enum.Font.Gotham)
+
+    local TextButton = Instance.new("TextButton")
+    local v5 = Vector2.new(0.5, 1)
+    local v6 = UDim2.new(0.5, 0, 1, -18)
+    local v7 = UDim2.fromOffset(280, 46)
+    TextButton.Name = "Retry"
+    TextButton.AnchorPoint = v5
+    TextButton.Position = v6
+    TextButton.Size = v7
+    TextButton.BackgroundColor3 = (Color3.fromRGB(150, 30, 24))
+    TextButton.BorderSizePixel = 0
+    local GothamBlack = Enum.Font.GothamBlack
+    v6 = Color3.new(1, 1, 1)
+    TextButton.Font = GothamBlack
+    TextButton.TextSize = 18
+    TextButton.TextColor3 = v6
+    TextButton.Parent = Frame_2
+    local v8 = Instance.new("UICorner")
+    v8.CornerRadius = UDim.new(0, 6)
+    v8.Parent = TextButton
+
+    TextButton.Activated:Connect(function() -- Line: 62; upvalues: u18 (upval), TextButton (val)
+        local v1 = u18
+        u18 = nil
+
+        if v1 then
+            TextButton.Text = "RESTORING CHECKPOINT..."
+            TextButton.AutoButtonColor = false
+
+            v1()
+        end
+    end)
+
+    u17 = TextButton
+    u19 = TweenService:Create(
+        v1,
+        TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {TextTransparency = 0.45}
+    )
+    ScreenGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+    return ScreenGui
+end
+
+function v1.Show(a1)
+    -- Line: 76
+    -- upvalues: u16 (ref), build (val), u18 (ref), u17 (ref), u19 (ref)
+    -- types: a1: function
+    local v1 = u16 or build()
+    u16 = v1
+    u18 = a1
+    local v2 = u17
+    v2.Text = "[ RETRY CHECKPOINT ]"
+    v2.AutoButtonColor = true
+    v1.Enabled = true
+
+    if u19 then
+        u19:Play()
+    end
+end
+
+function v1.Hide() -- Line: 86; upvalues: u18 (ref), u16 (ref), u19 (ref)
+    u18 = nil
+
+    if u16 then
+        u16.Enabled = false
+    end
+
+    if u19 then
+        u19:Cancel()
+    end
+end
+
+return v1

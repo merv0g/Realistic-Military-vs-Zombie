@@ -1,0 +1,257 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.LZRules
+-- Decompile time: 5.44 ms
+
+local u0 = {MAP_LIMIT = 790}
+local u2 = {
+    "Units",
+    "Zombies",
+    "Drops",
+    "AirSupport",
+    "Aircraft",
+    "ClientFX",
+    "SwarmVisuals",
+    "LandingCraft",
+    "FogOfWar",
+}
+
+local function excludeList() -- Line: 17; upvalues: u2 (val)
+    local v1 = {}
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in u2, v2, v3 do
+        for k, n in workspace:GetChildren() do
+            if n.Name == j then
+                table.insert(v1, n)
+            end
+        end
+    end
+
+    return v1
+end
+
+local function blocked(a1, a2, a3) -- Line: 29; types: a1: userdata, a2: vector, a3: userdata
+    for i, j in workspace:GetPartBoundsInBox(a1, a2, a3) do
+        if j.CanCollide and j ~= workspace.Terrain then
+            return true
+        end
+    end
+
+    return false
+end
+
+local function isFinite(a1) -- Line: 38; types: a1: vector
+    local v1 = false
+
+    if a1.X == a1.X then
+        v1 = false
+
+        if a1.Y == a1.Y then
+            v1 = false
+
+            if a1.Z == a1.Z then
+                v1 = false
+
+                if (math.abs(a1.X)) < 100000 then
+                    v1 = false
+
+                    if (math.abs(a1.Y)) < 100000 then
+                        v1 = (math.abs(a1.Z)) < 100000
+                    end
+                end
+            end
+        end
+    end
+
+    return v1
+end
+
+function u0.Validate(a1) -- Line: 43; upvalues: u0 (val), excludeList (val), blocked (val)
+    if typeof(a1) == "Vector3" then
+        local v1 = false
+
+        if a1.X == a1.X then
+            v1 = false
+
+            if a1.Y == a1.Y then
+                v1 = false
+
+                if a1.Z == a1.Z then
+                    v1 = false
+
+                    if (math.abs(a1.X)) < 100000 then
+                        v1 = false
+
+                        if (math.abs(a1.Y)) < 100000 then
+                            v1 = (math.abs(a1.Z)) < 100000
+                        end
+                    end
+                end
+            end
+        end
+
+        if v1 then
+            v1 = math.abs(a1.X)
+
+            if not (u0.MAP_LIMIT < v1) then
+                v1 = math.abs(a1.Z)
+
+                if not (u0.MAP_LIMIT < v1) then
+                    v1 = excludeList()
+                    local v2 = RaycastParams.new()
+                    v2.FilterType = Enum.RaycastFilterType.Exclude
+                    v2.FilterDescendantsInstances = v1
+                    local v3 = workspace:Raycast(Vector3.new(a1.X, 150, a1.Z), Vector3.new(0, -170, 0), v2)
+
+                    if v3 and v3.Material ~= Enum.Material.Water then
+                        local Position = v3.Position
+
+                        if not (Position.Y < -1) and not (1.5 < Position.Y) then
+                            v3 = OverlapParams.new()
+                            v3.FilterType = Enum.RaycastFilterType.Exclude
+                            v3.FilterDescendantsInstances = v1
+
+                            if blocked(CFrame.new(Position + Vector3.new(0, 5.5, 0)), Vector3.new(14, 9, 14), v3) then
+                                return false, "BLOCKED"
+                            end
+
+                            if blocked(CFrame.new(Position + Vector3.new(0, 52.5, 0)), Vector3.new(30, 85, 30), v3) then
+                                return false, "NO ROTOR CLEARANCE"
+                            end
+
+                            return true, Position
+                        end
+
+                        return false, "NOT STREET LEVEL"
+                    end
+
+                    return false, "NO GROUND"
+                end
+            end
+
+            return false, "OUT OF BOUNDS"
+        end
+    end
+
+    return false, "INVALID"
+end
+
+function u0.ValidateCrate(a1) -- Line: 78; upvalues: u0 (val), excludeList (val)
+    if typeof(a1) == "Vector3" then
+        local v1 = false
+
+        if a1.X == a1.X then
+            v1 = false
+
+            if a1.Y == a1.Y then
+                v1 = false
+
+                if a1.Z == a1.Z then
+                    v1 = false
+
+                    if (math.abs(a1.X)) < 100000 then
+                        v1 = false
+
+                        if (math.abs(a1.Y)) < 100000 then
+                            v1 = (math.abs(a1.Z)) < 100000
+                        end
+                    end
+                end
+            end
+        end
+
+        if v1 then
+            v1 = math.abs(a1.X)
+
+            if not (u0.MAP_LIMIT < v1) then
+                v1 = math.abs(a1.Z)
+
+                if not (u0.MAP_LIMIT < v1) then
+                    v1 = RaycastParams.new()
+                    v1.FilterType = Enum.RaycastFilterType.Exclude
+                    v1.FilterDescendantsInstances = excludeList()
+                    local v2 = workspace:Raycast(Vector3.new(a1.X, math.max(a1.Y, 0) + 150, a1.Z), Vector3.new(0, -400, 0), v1)
+
+                    if v2
+                        and v2.Material ~= Enum.Material.Water
+                        and not (v2.Position.Y < -20) then
+                        return true, v2.Position
+                    end
+
+                    return false, "NO GROUND"
+                end
+            end
+
+            return false, "OUT OF BOUNDS"
+        end
+    end
+
+    return false, "INVALID"
+end
+
+function u0.ValidateStrike(a1) -- Line: 96; upvalues: u0 (val), excludeList (val)
+    if typeof(a1) == "Vector3" then
+        local v1 = false
+
+        if a1.X == a1.X then
+            v1 = false
+
+            if a1.Y == a1.Y then
+                v1 = false
+
+                if a1.Z == a1.Z then
+                    v1 = false
+
+                    if (math.abs(a1.X)) < 100000 then
+                        v1 = false
+
+                        if (math.abs(a1.Y)) < 100000 then
+                            v1 = (math.abs(a1.Z)) < 100000
+                        end
+                    end
+                end
+            end
+        end
+
+        if v1 then
+            v1 = math.abs(a1.X)
+
+            if not (u0.MAP_LIMIT < v1) then
+                v1 = math.abs(a1.Z)
+
+                if not (u0.MAP_LIMIT < v1) then
+                    v1 = RaycastParams.new()
+                    v1.FilterType = Enum.RaycastFilterType.Exclude
+                    v1.FilterDescendantsInstances = excludeList()
+                    local v2 = workspace:Raycast(Vector3.new(a1.X, 150, a1.Z), Vector3.new(0, -170, 0), v1)
+
+                    if v2 and not (v2.Position.Y < -1) and not (1.5 < v2.Position.Y) then
+                        return true, v2.Position
+                    end
+
+                    return false, "TARGET A STREET"
+                end
+            end
+
+            return false, "OUT OF BOUNDS"
+        end
+    end
+
+    return false, "INVALID"
+end
+
+u0.RuntimeExclude = excludeList
+
+function u0.GetHelipad() -- Line: 116
+    local Map = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("Environment")
+    local HQ_LZ = Map and Map:FindFirstChild("HQ_LZ")
+    local v1 = HQ_LZ and HQ_LZ:FindFirstChild("Pad")
+
+    if v1 and v1:IsA("BasePart") then
+        return v1.Position + Vector3.new(0, v1.Size.Y / 2, 0)
+    end
+
+    return nil
+end
+
+return u0

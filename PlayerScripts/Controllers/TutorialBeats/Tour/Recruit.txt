@@ -1,0 +1,114 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.TutorialBeats.Tour.Recruit
+-- Decompile time: 3.11 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RosterConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("RosterConfig"))
+local LocalPlayer = Players.LocalPlayer
+local v1 = {}
+local u31 = 0
+local u32 = "USMC_Rifle"
+local u33 = "Logistics"
+local u34 = false
+
+local function count() -- Line: 20; upvalues: HttpService (val), LocalPlayer (val), u32 (ref)
+    local success, err = pcall(function() -- Line: 21; upvalues: HttpService (upval), LocalPlayer (upval)
+        return HttpService:JSONDecode((LocalPlayer:GetAttribute("Roster")) or "[]")
+    end)
+    local v1 = 0
+
+    if success and type(err) == "table" then
+        for i, j in err do
+            if type(j) == "table" and j.UnitType == u32 then
+                v1 = v1 + 1
+            end
+        end
+    end
+
+    return v1
+end
+
+function v1.Start(a1, a2) -- Line: 29; upvalues: u32 (ref), u33 (ref), u31 (ref), u34 (ref), count (val)
+    local v1 = a2.Choices.FreeSquadType or "USMC_Rifle"
+    local Production = a2.Stations.Production
+    u32 = v1
+    u33 = Production
+    u31 = count()
+    u34 = false
+
+    if a2.Choices.FreeFirstSquad then
+        a1.Fire("GrantSquad")
+    end
+
+    a1.Radio(43)
+end
+
+function v1.Tick(a1)
+    -- Line: 36
+    -- upvalues: count (val), u31 (ref), LocalPlayer (val), RosterConfig (val), u32 (ref), u34 (ref), u33 (ref)
+    local v1 = count()
+
+    if u31 < v1 then
+        return true
+    end
+
+    local WarRoomHUD = LocalPlayer.PlayerGui:FindFirstChild("WarRoomHUD")
+
+    if not WarRoomHUD then
+        return false
+    end
+
+    local Attribute = LocalPlayer:GetAttribute("HubMenu")
+    local v2 = "station"
+
+    if Attribute == "Roster" then
+        local RecruitWindow = WarRoomHUD:FindFirstChild("RecruitWindow")
+        local TypeCard = RecruitWindow and RecruitWindow:FindFirstChild("TypeCard")
+        local v3 = RosterConfig.Types[u32]
+        local v4 = false
+
+        for i, j in if not TypeCard then {} else TypeCard:GetChildren() do
+            if j:IsA("TextLabel") and v3 and j.Text == v3.Name then
+                v4 = true
+            end
+        end
+
+        v2 = (if not v4 then
+            RecruitWindow and RecruitWindow:FindFirstChild("Type_" .. u32, true)
+        else
+            TypeCard and TypeCard:FindFirstChild("Train"))
+            or "none"
+    elseif Attribute == "Factory" or Attribute == "Squads" then
+        local HubTabs = WarRoomHUD:FindFirstChild("HubTabs")
+        v2 = HubTabs and HubTabs:FindFirstChild("Card2") or "none"
+    elseif Attribute ~= nil then
+        v2 = "none"
+    end
+
+    if v2 == u34 then
+        return false
+    end
+
+    u34 = v2
+
+    if v2 ~= "station" then
+        a1.unmark()
+
+        if typeof(v2) == "Instance" and v2:IsA("GuiObject") then
+            a1.ring(v2)
+        end
+    else
+        a1.mark(u33)
+
+        local v5 = WarRoomHUD:FindFirstChild("Nav_Production", true)
+
+        if v5 and v5:IsA("GuiObject") then
+            a1.ring(v5)
+        end
+    end
+
+    return false
+end
+
+return v1

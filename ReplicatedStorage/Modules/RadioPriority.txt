@@ -1,0 +1,18 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.RadioPriority
+-- Decompile time: 0.40 ms
+
+local u0 = {Low = 1, Normal = 2, High = 3, LOW_WAIT = 6}
+
+function u0.Parse(a1, a2) -- Line: 12; upvalues: u0 (val); types: a2: number
+    if type(a1) == "number" then
+        return (math.clamp(math.floor(a1), 1, 3))
+    end
+
+    if a1 ~= "Low" and a1 ~= "Normal" and a1 ~= "High" then
+        return a2
+    end
+
+    return u0[a1]
+end
+
+return u0

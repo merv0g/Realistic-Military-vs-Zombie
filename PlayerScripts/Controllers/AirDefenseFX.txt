@@ -1,0 +1,102 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.AirDefenseFX
+-- Decompile time: 3.35 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+game:GetService("RunService")
+
+local u20 = {CRAM = 4.5}
+local v1 = {}
+local u22 = {}
+
+local function add(a1) -- Line: 17; upvalues: u22 (val), GamePause (val), u20 (val); types: a1: userdata
+    if a1:IsA("Model") and a1:GetAttribute("AAType") ~= nil and not u22[a1] then
+        task.spawn(function() -- Line: 21; upvalues: a1 (val), GamePause (upval), u22 (upval), u20 (upval)
+            local Turret = a1:WaitForChild("Turret", 10)
+            local Base = a1:WaitForChild("Base", 10)
+
+            if Turret and Base and Base:IsA("BasePart") then
+                GamePause.Wait(0.2)
+
+                local v1 = {}
+                local v2 = {}
+
+                for i, j in Turret:GetDescendants() do
+                    if j:IsA("BasePart") then
+                        table.insert(v1, j)
+                        table.insert(v2, (Base.CFrame:ToObjectSpace(j.CFrame)))
+                    end
+                end
+
+                u22[a1] = {
+                    yaw = 0,
+                    applied = 0,
+                    base = Base,
+                    pivot = a1:GetAttribute("TurretPivot") or Vector3.new(0, 0, 0),
+                    parts = v1,
+                    rest = v2,
+                    slew = u20[a1:GetAttribute("AAType")] or 2.2,
+                }
+            end
+        end)
+    end
+end
+
+local function step(a1) -- Line: 40; upvalues: u22 (val); types: a1: number
+    local Attribute, v1, v2, v3, v4, yaw
+    local v5 = nil
+    local v6 = nil
+    local v7 = a1
+
+    for i, j in u22, v5, v6 do
+        if i.Parent then
+            Attribute = i:GetAttribute("TurretYaw")
+
+            if not Attribute then
+                j.yaw = (j.yaw + v7 * 0.35) % 6.283185307179586
+            else
+                v4 = (Attribute - j.yaw + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+                yaw = j.yaw
+                v1 = -j.slew * v7
+                v2 = j.slew * v7
+                j.yaw = yaw + math.clamp(v4, v1, v2)
+            end
+
+            if 0.003 < (math.abs(j.yaw - j.applied)) then
+                j.applied = j.yaw
+                v3 = j.base.CFrame * CFrame.new(j.pivot)
+                    * CFrame.Angles(0, j.yaw, 0)
+                    * CFrame.new(-j.pivot)
+
+                for k, n in j.parts do
+                    n.CFrame = v3 * j.rest[k]
+                end
+            end
+        else
+            u22[i] = nil
+        end
+    end
+end
+
+function v1.Init() -- Line: 63; upvalues: add (val), GamePause (val), step (val)
+    local SoundController = require(script.Parent:WaitForChild("SoundController"))
+    task.spawn(function() -- Line: 65; upvalues: add (upval), SoundController (val), GamePause (upval), step (upval)
+        local AIDefense = workspace:WaitForChild("AIDefense")
+
+        for i, j in AIDefense:GetChildren() do
+            add(j)
+        end
+
+        AIDefense.ChildAdded:Connect(function(a1) -- Line: 68; upvalues: add (upval), SoundController (upval)
+            add(a1)
+
+            if a1.Name == "SAMMissile" and a1:IsA("BasePart") then
+                SoundController.PlayAtPosition("MortarLaunch", a1.Position, 1.4, 0.1)
+            end
+        end)
+
+        local v1 = step
+        GamePause.RenderStepped:Connect(v1)
+    end)
+end
+
+return v1

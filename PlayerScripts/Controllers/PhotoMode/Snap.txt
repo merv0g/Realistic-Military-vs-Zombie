@@ -1,0 +1,347 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.PhotoMode.Snap
+-- Decompile time: 11.30 ms
+
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local u10 = {
+    Map = true,
+    TestZones = true,
+    SpawnLocation = true,
+    Baseplate = true,
+    Part = true,
+    CommandBaseLobby = true,
+    FogOfWar = true,
+    Districts = true,
+    LiveOps = true,
+    HangarDisplay = true,
+    DisplayAssets = true,
+}
+local u11 = {}
+local u12 = false
+
+local function r(a1) -- Line: 16; types: a1: number
+    return math.floor(a1 * 1000 + 0.5) / 1000
+end
+
+local function cf(a1) -- Line: 17; types: a1: userdata
+    local v1
+    local v2 = {a1:GetComponents()}
+
+    for i, j in v2 do
+        v1 = j * 1000 + 0.5
+        v2[i] = math.floor(v1) / 1000
+    end
+
+    return v2
+end
+
+local function v1(a1) -- Line: 18; types: a1: vector
+    return {
+        math.floor(a1.X * 1000 + 0.5) / 1000,
+        math.floor(a1.Y * 1000 + 0.5) / 1000,
+        math.floor(a1.Z * 1000 + 0.5) / 1000,
+    }
+end
+
+local function c3(a1) -- Line: 19; types: a1: CFrame
+    return {
+        math.floor(a1.R * 1000 + 0.5) / 1000,
+        math.floor(a1.G * 1000 + 0.5) / 1000,
+        math.floor(a1.B * 1000 + 0.5) / 1000,
+    }
+end
+
+local function attrs(a1) -- Line: 21; types: a1: userdata
+    local v1
+    local v2 = {}
+    local v3 = 0
+
+    for i, j in a1:GetAttributes() do
+        v1 = typeof(j)
+
+        if v1 == "number" or v1 == "string" then
+            if v3 < 16 then
+                v2[i] = j
+                v3 = v3 + 1
+            end
+        elseif v1 == "boolean" and v3 < 16 then
+            v2[i] = j
+            v3 = v3 + 1
+        end
+    end
+
+    if v3 > 0 then
+        return v2
+    end
+
+    return nil
+end
+
+local function keyOf(a1) -- Line: 30; types: a1: userdata
+    return (tostring(a1:GetAttribute("ConfigKey") or a1:GetAttribute("UnitType") or a1:GetAttribute("ZombieType") or a1:GetAttribute("Kind") or a1.Name))
+end
+
+local function pose(a1) -- Line: 34; upvalues: cf (val); types: a1: userdata
+    local v1
+    local v2 = {}
+    local v3 = 0
+
+    for i, j in a1:GetDescendants() do
+        if j:IsA("Motor6D") and j.Part1 then
+            v1 = j.Name .. "|" .. j.Part1.Name
+            v2[v1] = (cf(j.Transform))
+            v3 = v3 + 1
+        end
+    end
+
+    if v3 > 0 then
+        return v2
+    end
+
+    return nil
+end
+
+local function fx(a1) -- Line: 42; types: a1: userdata
+    local Acceleration, Color, Keypoints, Value, v1, v2
+    local v3 = {}
+
+    for i, j in a1:GetChildren() do
+        if j:IsA("ParticleEmitter") then
+            Keypoints = j.Size.Keypoints
+            v1 = {
+                c = "PE",
+                tex = j.Texture,
+                rate = math.floor(j.Rate * 1000 + 0.5) / 1000,
+            }
+            Value = j.Color.Keypoints[1].Value
+            v1.col = {
+                math.floor(Value.R * 1000 + 0.5) / 1000,
+                math.floor(Value.G * 1000 + 0.5) / 1000,
+                math.floor(Value.B * 1000 + 0.5) / 1000,
+            }
+            v1.size0 = math.floor(Keypoints[1].Value * 1000 + 0.5) / 1000
+            v1.size = math.floor(Keypoints[#Keypoints].Value * 1000 + 0.5) / 1000
+            v1.life = {
+                math.floor(j.Lifetime.Min * 1000 + 0.5) / 1000,
+                math.floor(j.Lifetime.Max * 1000 + 0.5) / 1000,
+            }
+            v1.spd = {
+                math.floor(j.Speed.Min * 1000 + 0.5) / 1000,
+                math.floor(j.Speed.Max * 1000 + 0.5) / 1000,
+            }
+            v1.le = math.floor(j.LightEmission * 1000 + 0.5) / 1000
+            v1.tr = math.floor(j.Transparency.Keypoints[1].Value * 1000 + 0.5) / 1000
+            Acceleration = j.Acceleration
+            v1.acc = {
+                math.floor(Acceleration.X * 1000 + 0.5) / 1000,
+                math.floor(Acceleration.Y * 1000 + 0.5) / 1000,
+                math.floor(Acceleration.Z * 1000 + 0.5) / 1000,
+            }
+            v1.spread = {
+                math.floor(j.SpreadAngle.X * 1000 + 0.5) / 1000,
+                math.floor(j.SpreadAngle.Y * 1000 + 0.5) / 1000,
+            }
+            v1.dir = j.EmissionDirection.Name
+
+            table.insert(v3, v1)
+        elseif j:IsA("PointLight") or j:IsA("SpotLight") then
+            v2 = {c = j.ClassName}
+            Color = j.Color
+            v2.col = {
+                math.floor(Color.R * 1000 + 0.5) / 1000,
+                math.floor(Color.G * 1000 + 0.5) / 1000,
+                math.floor(Color.B * 1000 + 0.5) / 1000,
+            }
+            v2.br = math.floor(j.Brightness * 1000 + 0.5) / 1000
+            v2.rng = math.floor(j.Range * 1000 + 0.5) / 1000
+
+            table.insert(v3, v2)
+        end
+    end
+
+    if #v3 > 0 then
+        return v3
+    end
+
+    return nil
+end
+
+function u11.Collect(a1, a2)
+    -- Line: 58
+    -- upvalues: cf (val), attrs (val), fx (val), u10 (val), pose (val)
+    -- types: a1: userdata, a2: number
+    local Position = a1.Position
+    local u3 = {}
+    local u4 = {}
+    local u5 = {}
+    local u6 = nil
+
+    local function take(a1, a2)
+        -- Line: 62
+        -- upvalues: u3 (val), cf (upval), attrs (upval), u5 (val), Position (val), u4 (val), fx (upval), u6 (ref)
+        -- types: a1: userdata, a2: string
+        local v1
+
+        if a1:IsA("Model") then
+            local success, v2
+
+            if #u3 >= 2500 then
+                return
+            end
+
+            success, _, v2 = pcall(function() -- Line: 65; upvalues: a1 (val)
+                return a1:GetBoundingBox()
+            end)
+            local v3 = {f = a2, n = a1.Name}
+            v3.k = tostring(a1:GetAttribute("ConfigKey") or a1:GetAttribute("UnitType") or a1:GetAttribute("ZombieType") or a1:GetAttribute("Kind") or a1.Name)
+            v3.cf = cf(a1:GetPivot())
+
+            if not success or not v2 then
+                v1 = nil
+            else
+                v1 = {
+                    math.floor(v2.X * 1000 + 0.5) / 1000,
+                    math.floor(v2.Y * 1000 + 0.5) / 1000,
+                    math.floor(v2.Z * 1000 + 0.5) / 1000,
+                }
+            end
+
+            v3.sz = v1
+            v3.a = attrs(a1)
+
+            table.insert(u3, v3)
+
+            if not a1:FindFirstChildWhichIsA("Motor6D", true) then
+                return
+            end
+
+            table.insert(
+                u5,
+                {e = v3, m = a1, d = (a1:GetPivot().Position - Position).Magnitude}
+            )
+
+            return
+        end
+
+        if not a1:IsA("BasePart") then
+            if a1:IsA("Folder") then
+                u6(a1, if a2 ~= "" then a2 .. "/" .. a1.Name else a1.Name)
+            end
+
+            return
+        end
+
+        local v4 = #u4
+
+        if not (v4 >= 2000) and not (700 < (a1.Position - Position).Magnitude) then
+            v4 = fx(a1)
+
+            if 1 <= a1.Transparency and not v4 then
+                return
+            end
+
+            v1 = {
+                f = a2,
+                n = a1.Name,
+                cl = a1.ClassName,
+                sh = if not a1:IsA("Part") then nil else a1.Shape.Name,
+            }
+            local Size = a1.Size
+            v1.sz = {
+                math.floor(Size.X * 1000 + 0.5) / 1000,
+                math.floor(Size.Y * 1000 + 0.5) / 1000,
+                math.floor(Size.Z * 1000 + 0.5) / 1000,
+            }
+            v1.cf = cf(a1.CFrame)
+            local Color = a1.Color
+            v1.col = {
+                math.floor(Color.R * 1000 + 0.5) / 1000,
+                math.floor(Color.G * 1000 + 0.5) / 1000,
+                math.floor(Color.B * 1000 + 0.5) / 1000,
+            }
+            v1.mat = a1.Material.Name
+            v1.tr = math.floor(a1.Transparency * 1000 + 0.5) / 1000
+            v1.mesh = if not a1:IsA("MeshPart") then nil else a1.MeshId
+            v1.em = v4
+
+            table.insert(u4, v1)
+        end
+    end
+
+    function u6(a1, a2) -- Line: 82; upvalues: take (val); types: a1: userdata, a2: string
+        for i, j in a1:GetChildren() do
+            take(j, a2)
+        end
+    end
+
+    for i, j in workspace:GetChildren() do
+        if not u10[j.Name] and not j:IsA("Terrain") and not j:IsA("Camera") then
+            take(j, "")
+        end
+    end
+
+    table.sort(
+        u5,
+        function(a1, a2) -- Line: 88
+            return a1.d < a2.d
+        end
+    )
+
+    for k = 1, (math.min(150, #u5)) do
+        u5[k].e.p = pose(u5[k].m)
+    end
+
+    return {
+        v = 1,
+        t = os.time(),
+        place = game.PlaceId,
+        cam = {cf = cf(a1), fov = math.floor(a2 * 1000 + 0.5) / 1000},
+        models = u3,
+        parts = u4,
+    }
+end
+
+function u11.Send(a1, a2)
+    -- Line: 93
+    -- upvalues: ReplicatedStorage (val), u12 (ref), HttpService (val), u11 (val)
+    -- types: a1: userdata, a2: number
+    local v1
+    local PhotoSnap = (ReplicatedStorage:WaitForChild("Remotes")):FindFirstChild("PhotoSnap")
+
+    if not PhotoSnap then
+        warn("[PhotoSnap] Remotes.PhotoSnap missing (server script PhotoSnapServer)")
+        return
+    end
+
+    if not u12 then
+        u12 = true
+        PhotoSnap.OnClientEvent:Connect(function(a1, a2, a3) -- Line: 98
+            (if not a2 then warn else print)(("[PhotoSnap] %s: %s"):format(tostring(a1), (tostring(a3))))
+        end)
+    end
+
+    local success, err = pcall(function() -- Line: 102; upvalues: HttpService (upval), u11 (upval), a1 (val), a2 (val)
+        return HttpService:JSONEncode((u11.Collect(a1, a2)))
+    end)
+
+    if not success then
+        warn("[PhotoSnap] collect failed: " .. tostring(err))
+        return
+    end
+
+    local v2 = (os.date("!%Y%m%d_%H%M%S")) .. "_" .. math.random(100, 999)
+    local v3 = math.ceil(#err / 60000)
+
+    for i = 1, v3 do
+        v1 = string.sub(err, (i - 1) * 60000 + 1, i * 60000)
+        PhotoSnap:FireServer(v2, i, v3, v1)
+
+        if i % 4 == 0 then
+            task.wait(0.1)
+        end
+    end
+
+    print(("[PhotoSnap] sent PhotoSnap_%s (%d KB, %d chunks) - the DataStore result follows"):format(v2, #err // 1024, v3))
+end
+
+return u11

@@ -1,0 +1,174 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.HUDController.MusicPlayer
+-- Decompile time: 5.37 ms
+
+local MarketplaceService = game:GetService("MarketplaceService")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
+local SoundPools = require((((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("SoundPools"))
+local UIAudio = require((script.Parent.Parent:WaitForChild("SoundController")):WaitForChild("UIAudio"))
+local u52 = {
+    TacticalTheme = "MISSION POOL",
+    HubTheme = "WAR ROOM",
+    VictoryTheme = "VICTORY",
+    FirstMissionTheme = "FIRST MISSION",
+    ElectronicTheme = "ELECTRONIC POOL",
+    LoadingTheme = "LOADING SCREEN",
+    IntroTheme = "INTRO CINEMATIC",
+    DefeatTheme = "DEFEAT",
+    AmbientTheme = "AMBIENT",
+}
+local v1 = {}
+local u54 = {}
+
+local function idOf(a1) -- Line: 22; types: a1: userdata?
+    if a1 then
+        return a1.SoundId:match("%d+") or ""
+    end
+
+    return ""
+end
+
+local function nameOf(a1, a2)
+    -- Line: 26
+    -- upvalues: u54 (val), MarketplaceService (val)
+    -- types: a1: string, a2: string
+    if a1 == "" then
+        return a2
+    end
+
+    if u54[a1] == nil then
+        local success, err = pcall(MarketplaceService.GetProductInfo, MarketplaceService, tonumber(a1), Enum.InfoType.Asset)
+        u54[a1] = if not success or type(err) ~= "table" then
+            a2
+        else
+            if type(err.Name) ~= "string" then a2 else err.Name
+    end
+
+    return u54[a1]
+end
+
+function v1.Init(a1, a2, a3)
+    -- Line: 35
+    -- upvalues: RunService (val), UIAudio (val), SoundPools (val), SoundService (val), nameOf (val), u52 (val)
+    -- upvalues: TweenService (val)
+    -- types: a2: userdata, a3: userdata
+    local Colors = a1.Colors
+    local v1 = a3.Size.Y.Offset - 10
+    a3.Size = a3.Size + UDim2.fromOffset(0, 108)
+    local v2 = a1.MakeLabel(a3, "NOW PLAYING", UDim2.new(1, -28, 0, 16), UDim2.fromOffset(14, v1), 12, true, Colors.Muted)
+    v2.TextXAlignment = Enum.TextXAlignment.Left
+    local u47 = a1.MakeLabel(a3, "-", UDim2.new(1, -28, 0, 20), UDim2.fromOffset(14, v1 + 18), 15, true)
+    u47.Name = "MusicTitle"
+    u47.TextXAlignment = Enum.TextXAlignment.Left
+    u47.TextTruncate = Enum.TextTruncate.AtEnd
+    local u67 = a1.MakeLabel(a3, "", UDim2.new(1, -28, 0, 14), UDim2.fromOffset(14, v1 + 40), 11, false, Colors.Muted)
+    u67.TextXAlignment = Enum.TextXAlignment.Left
+    local IsDev = RunService:IsStudio()
+        and require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("IsDev"))
+    local u121 = a1.MakeButton(a3, ">>  SKIP", UDim2.new(if not IsDev then 1 else 0.4, if not IsDev then -28 else -16, 0, 28), UDim2.fromOffset(14, v1 + 62))
+    u121.Name = "MusicSkip"
+    u121.TextSize = 13
+    local u146 = nil
+
+    if IsDev then
+        u146 = a1.MakeButton(a3, "REMOVE FROM POOL", UDim2.new(0.6, -16, 0, 28), UDim2.new(0.4, 2, 0, v1 + 62))
+        u146.Name = "MusicRemove"
+        u146.TextSize = 12
+        local Bad = Colors.Bad or Color3.fromRGB(255, 110, 100)
+        u146.TextColor3 = Bad
+    end
+
+    local u181 = a1.MakeLabel(a2, "", UDim2.fromOffset(330, 26), UDim2.fromOffset(54, 13), 13, true)
+    u181.Name = "MusicToast"
+    u181.TextXAlignment = Enum.TextXAlignment.Left
+    u181.TextTruncate = Enum.TextTruncate.AtEnd
+    u181.TextTransparency = 1
+    local u186 = ""
+
+    local function refresh()
+        -- Line: 66
+        -- upvalues: UIAudio (upval), SoundPools (upval), SoundService (upval), u47 (val), nameOf (upval), u67 (val)
+        -- upvalues: u52 (upval), u121 (val), u146 (ref), u186 (ref), u181 (val), TweenService (upval)
+        local v1, v2, v3 = UIAudio.Now()
+        local v4 = v2 and v2.SoundId:match("%d+") or ""
+        v2 = SoundPools.Ids(v1)
+        local Attribute = if not v2 then
+            SoundService.Sounds:FindFirstChild(v1)
+                and SoundService.Sounds[v1]:GetAttribute("Playlist")
+        else
+            table.concat(v2, ",")
+        v2 = ""
+
+        if v3 and type(Attribute) == "string" then
+            local v5 = string.split(Attribute, ",")
+            v2 = "  //  TRACK " .. (table.find(v5, v4) or "?") .. " / " .. #v5
+        end
+
+        u47.Text = nameOf(v4, v1)
+        u67.Text = (u52[v1] or v1) .. v2 .. "  //  id " .. v4
+        u121.Active = v3
+        u121.AutoButtonColor = v3
+        u121.TextTransparency = if not v3 then 0.6 else 0
+
+        if u146 then
+            u146.Visible = v3
+        end
+
+        if v4 ~= "" and v4 ~= u186 then
+            u186 = v4
+            u181.Text = "♪  " .. u47.Text
+            u181.TextTransparency = 0
+
+            TweenService:Create(
+                u181,
+                TweenInfo.new(1.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 5),
+                {TextTransparency = 1}
+            ):Play()
+        end
+    end
+
+    u121.Activated:Connect(function() -- Line: 88; upvalues: UIAudio (upval)
+        local v1
+        _, _, v1 = UIAudio.Now()
+
+        if v1 then
+            UIAudio.Skip()
+        end
+    end)
+
+    if u146 then
+        u146.Activated:Connect(function() -- Line: 93; upvalues: UIAudio (upval), nameOf (upval)
+            local v1, v2, v3 = UIAudio.Now()
+            local v4 = v2 and v2.SoundId:match("%d+") or ""
+
+            if v3 and v4 ~= "" then
+                warn(("[MusicPlayer] REMOVE FROM POOL: \"%s\" = %s (banned for this session; delete it from SoundService.Sounds.%s attr Playlist in Edit mode)"):format(nameOf(v4, "?"), v4, v1))
+                UIAudio.Ban(v4)
+            end
+        end)
+    end
+
+    SoundService.ChildAdded:Connect(function(a1) -- Line: 101; upvalues: refresh (val)
+        if a1.Name == "BackgroundMusic" then
+            task.defer(refresh)
+        end
+    end)
+
+    task.spawn(function() -- Line: 104; upvalues: refresh (val)
+        local err, success
+
+        while true do
+            success, err = pcall(refresh)
+
+            if not success then
+                warn("[MusicPlayer] " .. tostring(err))
+                task.wait(10)
+            end
+
+            task.wait(2)
+        end
+    end)
+end
+
+return v1

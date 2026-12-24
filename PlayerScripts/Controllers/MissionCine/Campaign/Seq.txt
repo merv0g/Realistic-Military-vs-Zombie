@@ -1,0 +1,663 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.MissionCine.Campaign.Seq
+-- Decompile time: 22.85 ms
+
+local v1
+local C = require(script.Parent:WaitForChild("Stage")).C
+local v2 = {}
+
+local function ramp(a1, a2, a3) -- Line: 17; types: a1: number, a2: number, a3: number
+    return (math.clamp((a1 - a2) / (a3 - a2), 0, 1))
+end
+
+local function ease(a1) -- Line: 18; types: a1: number
+    return a1 * a1 * (3 - a1 * 2)
+end
+
+local function lerp(a1, a2, a3) -- Line: 19; types: a1: number, a2: number, a3: number
+    return a1 + (a2 - a1) * a3
+end
+
+local function window(a1, a2, a3, a4) -- Line: 20; types: a1: number, a2: number, a3: number, a4: number
+    local v1 = a2 + a4
+    local v2 = math.clamp((a1 - a2) / (v1 - a2), 0, 1)
+    local v3 = a3 - a4
+
+    return (math.min(v2, 1 - (math.clamp((a1 - v3) / (a3 - v3), 0, 1))))
+end
+
+local function once(a1, a2, a3, a4, a5) -- Line: 23; types: a2: string, a3: number, a4: number, a5: function
+    local fired = a1.fired or {}
+    a1.fired = fired
+
+    if a4 <= a3 and not a1.fired[a2] then
+        a1.fired[a2] = true
+        a5()
+    end
+end
+
+local function count(a1) -- Line: 28
+    local v1 = 0
+    local Regions = a1.Regions or {}
+    local v2 = nil
+    local v3 = nil
+
+    for i, j in Regions, v2, v3 do
+        if j.S == "L" or j.S == "A" then
+            v1 = v1 + 1
+        end
+    end
+
+    return v1
+end
+
+function v2.Brief(a1, a2) -- Line: 34; upvalues: C (val)
+    local T = a1.T
+    local v = a2.v
+    local u6 = T.Regions[v.HQ]
+    local target = a2.target
+
+    if target then
+        target = T.Regions[a2.target]
+    end
+
+    local target_2 = a2.target
+
+    if target_2 then
+        target_2 = v.Regions[a2.target]
+    end
+
+    local u17 = {}
+    local v1 = if game:GetService("Players").LocalPlayer:GetAttribute("ADRevealed") ~= true then
+        {
+            4.8,
+            8.6,
+            "JTOC  //  TASK FORCE",
+            "THE CARRIER GROUP IS ON STATION. EVERY AIRFRAME ON DECK IS READY TO FLY.",
+        }
+    else
+        {
+            4.8,
+            8.6,
+            "JTOC  //  QUARANTINE GRID",
+            "THE GRID'S CREWS ARE GONE. ITS AIR DEFENCES NOW READ EVERY U.S. AIRCRAFT AS HOSTILE.",
+        }
+    local v2 = {
+        8.8,
+        13.4,
+        a2.cmd,
+        (("WE LAND AT %s. FIRST OBJECTIVE: %s. LIBERATE AMERICA."):format(u6.City, if not target then "THE NEAREST SECTOR" else target.Name)),
+    }
+    u17[1] = {
+        0.9,
+        4.6,
+        "JTOC  //  SITREP",
+        "THE OUTBREAK HAS OVERRUN THE MAINLAND. SIXTEEN REGIONS HAVE GONE DARK.",
+    }
+    u17[2] = v1
+    u17[3] = v2
+
+    return {
+        dur = 14.2,
+        step = function(a1_2)
+            -- Line: 43
+            -- upvalues: a1 (val), u6 (val), target (val), a2 (val), u17 (val), v (val), C (upval), target_2 (val)
+            -- types: a1_2: number
+            local fired_2, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11
+            a1:Fade(1 - (math.clamp((a1_2 - 0) / 0.9, 0, 1)))
+            a1:Alpha(1 - (math.clamp((a1_2 - 13.5) / 0.6999999999999993, 0, 1)))
+
+            local v12 = math.clamp((a1_2 - 0) / 4.6, 0, 1) * 20 + 500
+            local v13 = math.clamp((a1_2 - 0) / 4.6, 0, 1) * 0.08999999999999997 + 0.86
+            local v14 = math.clamp((a1_2 - 4.6) / 3.8000000000000007, 0, 1)
+            local v15 = v14 * v14 * (3 - v14 * 2)
+            v14 = v12
+            v12 = v14 + (u6.X - v14) * v15
+            v14 = 290
+            local v16 = v14 + (u6.Y - v14) * v15
+            v14 = v13
+            v13 = v14 + (1.9 - v14) * v15
+
+            if target then
+                v14 = math.clamp((a1_2 - 8.6) / 3.8000000000000007, 0, 1)
+                v15 = v14 * v14 * (3 - v14 * 2)
+                v14 = v12
+                v12 = v14 + (target.X - v14) * v15
+                v14 = v16
+                v16 = v14 + (target.Y - v14) * v15
+                v14 = v13
+                v13 = v14 + (2.5 - v14) * v15
+            end
+
+            a1:Cam(v12, v16, v13)
+            a1:Title("LIBERATE AMERICA", ("DAY 1  ·  %s  ·  %s"):format(a2.diff, a2.cmd), (math.min(math.clamp((a1_2 - 0.6) / 0.6, 0, 1), 1 - (math.clamp((a1_2 - 3.6) / 0.6000000000000001, 0, 1)))))
+
+            v13 = false
+            local v17 = nil
+            local v18 = nil
+            local v19 = a1_2
+
+            for i, j in u17, v17, v18 do
+                if j[1] <= v19 and v19 < j[2] then
+                    v13 = true
+                    v1 = a1
+                    v3 = j[3]
+                    v4 = j[4]
+                    v6 = j[1] + 0.2
+                    v7 = j[1] + 0.2 + #j[4] / 34
+                    v5 = math.clamp((v19 - v6) / (v7 - v6), 0, 1)
+                    v7 = j[1]
+                    v8 = j[2]
+                    v10 = v7 + 0.3
+                    v9 = math.clamp((v19 - v7) / (v10 - v7), 0, 1)
+                    v11 = v8 - 0.3
+
+                    v1:Radio(v3, v4, v5, (math.min(v9, 1 - (math.clamp((v19 - v11) / (v8 - v11), 0, 1)))))
+
+                    v1 = a1
+                    v2 = "beep" .. i
+                    v3 = j[1]
+
+                    function v4() -- Line: 60; upvalues: i (val), a1 (upval)
+                        if i == 1 then
+                            a1:Sound("Hover", 0.85, 0.3)
+                        end
+                    end
+
+                    fired_2 = v1.fired or {}
+                    v1.fired = fired_2
+
+                    if v3 <= v19 and not v1.fired[v2] then
+                        v1.fired[v2] = true
+
+                        if i == 1 then
+                            a1:Sound("Hover", 0.85, 0.3)
+                        end
+                    end
+                end
+            end
+
+            if not v13 then
+                a1:Radio("", "", 0, 0)
+            end
+
+            a1:Stamp(("%s  //  FORWARD HQ  //  DAY 1"):format(u6.City), math.clamp((v19 - 5.6) / 1.4000000000000004, 0, 1), (math.min(math.clamp((v19 - 5.6) / 0.40000000000000036, 0, 1), 1 - (math.clamp((v19 - 8.799999999999999) / 0.40000000000000036, 0, 1)))))
+            a1:Ring(v.HQ, math.clamp((v19 - 6.2) / 1.2000000000000002, 0, 1), C.Amber)
+
+            v14 = a1
+
+            function v17() -- Line: 66; upvalues: a1 (upval)
+                a1:Sound("RadarSweep", 0.9, 0.22)
+            end
+
+            local fired = v14.fired or {}
+            v14.fired = fired
+
+            if v19 >= 6.2 and not v14.fired.hq then
+                v14.fired.hq = true
+                a1:Sound("RadarSweep", 0.9, 0.22)
+            end
+
+            if target then
+                local v20 = (math.clamp((v19 - 9.8) / 0.7999999999999989, 0, 1))
+                a1:Mark(a2.target, v20, (("FIRST TARGET\n%s  ·  %s  ·  INFESTATION %d%%"):format(target.Name, target.City, target_2 and target_2.I or 0)))
+                a1:Ring(a2.target, if not (v19 < 11.6) then math.clamp((v19 - 11.6) / 1.200000000000001, 0, 1) else math.clamp((v19 - 10.4) / 1.1999999999999993, 0, 1), C.Amber)
+            end
+
+            a1:Bars(1 - (math.clamp((v19 - 13.2) / 0.8000000000000007, 0, 1)))
+        end,
+    }
+end
+
+function v2.Lib(a1, a2) -- Line: 76; upvalues: count (val), C (val)
+    local u13
+    local T = a1.T
+    local v = a2.v
+    local region = a2.region
+    local u6 = T.Regions[region]
+
+    if a2.prev.GZ ~= nil or v.GZ == nil then
+        u13 = nil
+    else
+        u13 = T.Regions[v.GZ]
+
+        if not u13 then
+            u13 = nil
+        end
+    end
+
+    local u16 = if not u13 then 5.8 else 8.4
+    local u22 = count(v)
+
+    return {
+        dur = u16,
+        step = function(a1_2)
+            -- Line: 82
+            -- upvalues: a1 (val), u16 (val), u6 (val), u13 (val), region (val), v (val), C (upval), u22 (val), T (val)
+            -- upvalues: a2 (val)
+            -- types: a1_2: number
+            local v1, v2
+            a1:Fade(0)
+
+            local v3 = a1
+            local v4 = math.clamp((a1_2 - 0) / 0.5, 0, 1)
+            local v5 = u16 - 0.7
+
+            v3:Alpha((math.min(v4, 1 - (math.clamp((a1_2 - v5) / (u16 - v5), 0, 1)))))
+
+            local v6 = math.clamp((a1_2 - 0.2) / 2.4, 0, 1)
+            v3 = v6 * v6 * (3 - v6 * 2) * 0.8999999999999999 + 1.4
+            local X = u6.X
+            local Y = u6.Y
+
+            if u13 then
+                v2 = math.clamp((a1_2 - 5.4) / 1.5999999999999996, 0, 1)
+                v4 = v2 * v2 * (3 - v2 * 2)
+                v2 = X
+                X = v2 + (u13.X - v2) * v4
+                v2 = Y
+                Y = v2 + (u13.Y - v2) * v4
+                v2 = v3
+                v3 = v2 + (1.8 - v2) * v4
+            end
+
+            a1:Cam(X, Y, v3)
+
+            v4 = a1
+            local v7 = region
+            local v8 = math.clamp((a1_2 - 0.9) / 1.4, 0, 1)
+
+            v4:Wipe(v7, v8 * v8 * (3 - v8 * 2))
+
+            v4 = a1
+
+            function v2() -- Line: 93; upvalues: a1 (upval), region (upval), v (upval)
+                local v1 = region
+                a1:Paint(region, v.Regions[v1])
+                a1:Sound("RadarSweep", 0.9, 0.22)
+            end
+
+            local fired = v4.fired or {}
+            v4.fired = fired
+
+            if a1_2 >= 1.6 and not v4.fired.paint then
+                v4.fired.paint = true
+                v1 = region
+
+                a1:Paint(region, v.Regions[v1])
+                a1:Sound("RadarSweep", 0.9, 0.22)
+            end
+
+            a1:Ring(region, math.clamp((a1_2 - 1.6) / 1.1, 0, 1), C.Blue)
+            a1:Pin(region, (math.clamp((a1_2 - 2.2) / 0.6999999999999997, 0, 1)))
+
+            v4 = a1
+            v7 = ("DAY %d  //  %d OF %d REGIONS HELD"):format(v.Day or 1, u22, T.N)
+            v5 = math.clamp((a1_2 - 0.6) / 1.2000000000000002, 0, 1)
+            local v9 = u16 - 0.4
+            v1 = math.clamp((a1_2 - 0.5) / 0.4, 0, 1)
+            local v10 = v9 - 0.4
+
+            v4:Stamp(v7, v5, (math.min(v1, 1 - (math.clamp((a1_2 - v10) / (v9 - v10), 0, 1)))))
+
+            if a1_2 < 5.3 then
+                v6 = ("%s IS SECURE. COLORS ARE UP - %s IS LIBERATED."):format(u6.City, u6.Name)
+                v4 = a1
+                local cmd = a2.cmd
+                v9 = #v6 / 34 + 2.5
+
+                v4:Radio(cmd, v6, math.clamp((a1_2 - 2.5) / (v9 - 2.5), 0, 1), (math.min(math.clamp((a1_2 - 2.3) / 0.2999999999999998, 0, 1), 1 - (math.clamp((a1_2 - 5) / 0.2999999999999998, 0, 1)))))
+
+                return
+            end
+
+            if not u13 then
+                a1:Radio("", "", 0, 0)
+                return
+            end
+
+            local v11 = ("INTEL CONFIRMS GROUND ZERO: %s. THAT IS WHERE THIS ENDS."):format(u13.Name)
+            v4 = a1
+            v9 = #v11 / 34 + 5.5
+            v8 = math.clamp((a1_2 - 5.5) / (v9 - 5.5), 0, 1)
+            local v12 = u16 - 0.3
+            local v13 = math.clamp((a1_2 - 5.3) / 0.2999999999999998, 0, 1)
+            local v14 = v12 - 0.3
+
+            v4:Radio("JTOC  //  INTEL", v11, v8, (math.min(v13, 1 - (math.clamp((a1_2 - v14) / (v12 - v14), 0, 1)))))
+
+            v4 = a1
+
+            function v2() -- Line: 103; upvalues: a1 (upval), v (upval), C (upval)
+                a1:Paint(v.GZ, v.Regions[v.GZ], true)
+
+                local v1 = a1.n[v.GZ]
+
+                if v1 then
+                    local glyph = v1.glyph
+                    local glyph_2 = v1.glyph
+                    local Bad = C.Bad
+                    glyph.Text = "☠"
+                    glyph_2.TextColor3 = Bad
+                end
+
+                a1:Sound("Hover", 0.75, 0.3)
+            end
+
+            local fired_2 = v4.fired or {}
+            v4.fired = fired_2
+
+            if a1_2 >= 6.4 and not v4.fired.gz then
+                v4.fired.gz = true
+                a1:Paint(v.GZ, v.Regions[v.GZ], true)
+
+                v11 = a1.n[v.GZ]
+
+                if v11 then
+                    local glyph = v11.glyph
+                    local glyph_2 = v11.glyph
+                    local Bad = C.Bad
+                    glyph.Text = "☠"
+                    glyph_2.TextColor3 = Bad
+                end
+
+                a1:Sound("Hover", 0.75, 0.3)
+            end
+
+            a1:Ring(v.GZ, math.clamp((a1_2 - 6.4) / 1.1999999999999993, 0, 1), C.Bad)
+        end,
+    }
+end
+
+function v2.End(a1, a2) -- Line: 116; upvalues: C (val)
+    local Regions_2, u21, v1, v2, v3
+    local T = a1.T
+    local v = a2.v
+    local prev = a2.prev
+    local u185 = v.Status == "Won"
+    local Status = v.Status
+
+    if not u185 then
+        local Regions = T.Regions
+        local HQ = prev.HQ or v.HQ
+        u21 = Regions[HQ]
+    else
+        u21 = T.Regions[v.GZ]
+    end
+
+    local u214 = {}
+    local u206 = 1
+    local v4 = nil
+    local v5 = nil
+
+    for i, j in T.Ids, v4, v5 do
+        Regions_2 = prev.Regions and prev.Regions[j]
+        v1 = false
+
+        if Regions_2 ~= nil then
+            v1 = true
+
+            if Regions_2.S ~= "L" then
+                v1 = Regions_2.S == "A"
+            end
+        end
+
+        if Regions_2 and v1 ~= u185 then
+            v2 = T.Regions[j]
+            v3 = math.sqrt((v2.X - u21.X) ^ 2 + (v2.Y - u21.Y) ^ 2)
+            u206 = math.max(u206, v3)
+
+            table.insert(
+                u214,
+                {id = j, d = v3}
+            )
+        end
+    end
+
+    local u38 = if not u185 then 10 else 10.5
+    local u44 = if not u185 then
+        if Status ~= "Abandoned" then "CAMPAIGN LOST" else "CAMPAIGN ABANDONED"
+    else
+        "AMERICA LIBERATED"
+    local u67 = if not u185 then
+        ("%s  ·  DAY %d"):format(v6.why, v.Day or 1)
+    else
+        ("DAY %d  ·  %d OPERATIONS WON  ·  %s"):format(v.Day or 1, v.Wins or 0, v6.cmd)
+    local cmd = if not u185 then v6.cmd else "ALL STATIONS"
+    local u78 = if not u185 then
+        if Status ~= "Abandoned" then
+            "ALL UNITS, FALL BACK TO THE CARRIER. WE REGROUP - AND WE COME BACK."
+        else
+            "ORDERS RECEIVED. ALL UNITS, PULL OUT TO THE CARRIER."
+    else
+        "GROUND ZERO IS DOWN AND THE GRID IS SILENT. AMERICA IS FREE - WELCOME HOME."
+    local u81 = if not u185 then 1.4 else 2.4
+    local u84 = if not u185 then 5 else 5.4
+
+    return {
+        dur = u38,
+        step = function(a1_2)
+            -- Line: 140
+            -- upvalues: a1 (val), u38 (val), u185 (val), u21 (val), v (val), C (upval), prev (val), u214 (val)
+            -- upvalues: u81 (val), u84 (val), u206 (ref), u44 (val), u67 (val), Status (val), cmd (val), u78 (val)
+            -- upvalues: T (val)
+            -- types: a1_2: number
+            local fired_4, fired_5, id, id_2, id_4, id_5, id_6, id_8, v1, v2, v3, v4, v5, v6
+            a1:Fade(0)
+
+            local v7 = a1
+            local v8 = math.clamp((a1_2 - 0) / 0.7, 0, 1)
+            local v9 = u38 - 0.7
+
+            v7:Alpha((math.min(v8, 1 - (math.clamp((a1_2 - v9) / (u38 - v9), 0, 1)))))
+
+            local v10 = if not u185 then 1.8 else 2.8
+            v8 = if not u185 then 5 else 5.6
+            local v11 = math.clamp((a1_2 - v10) / (v8 - v10), 0, 1)
+            v7 = v11 * v11 * (3 - v11 * 2)
+            v11 = a1
+            local X = u21.X
+            v8 = X + (500 - X) * v7
+            local Y = u21.Y
+
+            v11:Cam(v8, Y + (290 - Y) * v7, v7 * -1.12 + 2)
+
+            if not u185 then
+                a1:Dim(math.clamp((a1_2 - 1) / 4, 0, 1) * 0.35 + 0 + ((math.clamp((a1_2 - 8) / 1.1999999999999993, 0, 1)) * 0.4 + 0))
+
+                v11 = a1
+
+                function v10() -- Line: 151; upvalues: a1 (upval)
+                    a1:Sound("RadioNegative", 1, 0.5)
+                end
+
+                local fired_2 = v11.fired or {}
+                v11.fired = fired_2
+
+                if a1_2 >= 0.9 and not v11.fired.hq then
+                    v11.fired.hq = true
+                    a1:Sound("RadioNegative", 1, 0.5)
+                end
+
+                a1:Ring(prev.HQ or v.HQ, math.clamp((a1_2 - 0.9) / 1.2000000000000002, 0, 1), C.Bad)
+            else
+                v11 = a1
+                local fired = v11.fired or {}
+                v11.fired = fired
+
+                if a1_2 >= 1.4 and not v11.fired.gz then
+                    v11.fired.gz = true
+                    ;(function() -- Line: 146; upvalues: a1 (upval), v (upval)
+                        a1:Paint(
+                            v.GZ,
+                            {S = "L"}
+                        )
+
+                        a1.n[v.GZ].glyph.Text = ""
+                        a1:Sound("RadarSweep", 0.9, 0.22)
+                    end)()
+                end
+
+                a1:Ring(v.GZ, math.clamp((a1_2 - 1.4) / 1.2000000000000002, 0, 1), C.Gold)
+
+                v11 = a1
+                local GZ_2 = v.GZ
+                v5 = math.clamp((a1_2 - 1) / 1.2000000000000002, 0, 1)
+
+                v11:Wipe(GZ_2, v5 * v5 * (3 - v5 * 2))
+            end
+
+            v10 = nil
+            v8 = nil
+            local v12 = a1_2
+
+            for i, j in u214, v10, v8 do
+                v6 = j.d / u206
+                v7 = u81 + (u84 - u81) * v6
+
+                if not u185 then
+                    v9 = a1
+                    id_5 = j.id
+                    v4 = v7 + 0.8
+                    v3 = math.clamp((v12 - v7) / (v4 - v7), 0, 1)
+
+                    v9:Haze(id_5, v3 * v3 * (3 - v3 * 2) * 0.6)
+
+                    v9 = a1
+                    id_6 = j.id
+                    v6 = v7 + 0.3
+
+                    function v1() -- Line: 162; upvalues: a1 (upval), j (val)
+                        a1:Paint(
+                            j.id,
+                            {S = "I"}
+                        )
+
+                        local v1 = a1.n[j.id]
+
+                        if v1 then
+                            v1.glyph.Text = ""
+                        end
+                    end
+
+                    fired_5 = v9.fired or {}
+                    v9.fired = fired_5
+
+                    if v6 <= v12 and not v9.fired[id_6] then
+                        v9.fired[id_6] = true
+                        a1:Paint(
+                            j.id,
+                            {S = "I"}
+                        )
+
+                        v2 = a1.n[j.id]
+
+                        if v2 then
+                            v2.glyph.Text = ""
+                        end
+                    end
+
+                    v9 = a1
+                    id_8 = j.id
+                    v2 = v7 + 0.3
+                    v3 = v7 + 1.3
+
+                    v9:Ring(id_8, math.clamp((v12 - v2) / (v3 - v2), 0, 1), C.Bad)
+                else
+                    v9 = a1
+                    id = j.id
+                    v3 = v7 + 0.8
+                    v2 = math.clamp((v12 - v7) / (v3 - v7), 0, 1)
+
+                    v9:Wipe(id, v2 * v2 * (3 - v2 * 2))
+
+                    v9 = a1
+                    id_2 = j.id
+                    v6 = v7 + 0.3
+
+                    function v1() -- Line: 158; upvalues: a1 (upval), j (val)
+                        a1:Paint(
+                            j.id,
+                            {S = "L"}
+                        )
+                    end
+
+                    fired_4 = v9.fired or {}
+                    v9.fired = fired_4
+
+                    if v6 <= v12 and not v9.fired[id_2] then
+                        v9.fired[id_2] = true
+                        a1:Paint(
+                            j.id,
+                            {S = "L"}
+                        )
+                    end
+
+                    v9 = a1
+                    id_4 = j.id
+                    v2 = v7 + 0.3
+                    v3 = v7 + 1.3
+
+                    v9:Ring(id_4, math.clamp((v12 - v2) / (v3 - v2), 0, 1), C.Blue)
+                end
+            end
+
+            v11 = a1
+            v9 = u84 + 0.3
+            local v13 = u38 - 0.6
+            v2 = v9 + 0.5
+            v1 = math.clamp((v12 - v9) / (v2 - v9), 0, 1)
+            v4 = v13 - 0.5
+
+            v11:Title(u44, u67, math.min(v1, 1 - (math.clamp((v12 - v4) / (v13 - v4), 0, 1))), if not u185 then if Status ~= "Lost" then C.Muted else C.Bad else C.Gold)
+
+            v11 = u84 + 0.7
+            v10 = a1
+            v13 = v11 + 0.2
+            v6 = v11 + 0.2 + #u78 / 34
+            v9 = math.clamp((v12 - v13) / (v6 - v13), 0, 1)
+            v6 = if not u185 then 8.2 else u38 - 0.7
+            v3 = v11 + 0.3
+            v2 = math.clamp((v12 - v11) / (v3 - v11), 0, 1)
+            local v14 = v6 - 0.3
+
+            v10:Radio(cmd, u78, v9, (math.min(v2, 1 - (math.clamp((v12 - v14) / (v6 - v14), 0, 1)))))
+
+            v10 = a1
+
+            function v8() -- Line: 169; upvalues: a1 (upval), u185 (upval)
+                a1:Sound(if not u185 then "RadioStatic" else "RadioConfirm", 1, 0.45)
+            end
+
+            local fired_3 = v10.fired or {}
+            v10.fired = fired_3
+
+            if v11 <= v12 and not v10.fired.radio then
+                v10.fired.radio = true
+                a1:Sound(if not u185 then "RadioStatic" else "RadioConfirm", 1, 0.45)
+            end
+
+            if not u185 then
+                v10 = a1
+                v5 = math.clamp((v12 - 8.1) / 0.9000000000000004, 0, 1)
+                v13 = u38 - 0.3
+                v1 = math.clamp((v12 - 8) / 0.3000000000000007, 0, 1)
+                v4 = v13 - 0.3
+
+                v10:Stamp("CAMPAIGN RESET  //  THE CARRIER GROUP STANDS BY FOR A NEW LANDING", v5, (math.min(v1, 1 - (math.clamp((v12 - v4) / (v13 - v4), 0, 1)))))
+
+                return
+            end
+
+            v10 = a1
+            local v15 = ("DAY %d  //  %d OF %d REGIONS FREE"):format(v.Day or 1, T.N, T.N)
+            v5 = math.clamp((v12 - 6) / 1, 0, 1)
+            v13 = u38 - 0.5
+            v1 = math.clamp((v12 - 5.8) / 0.40000000000000036, 0, 1)
+            v4 = v13 - 0.4
+
+            v10:Stamp(v15, v5, (math.min(v1, 1 - (math.clamp((v12 - v4) / (v13 - v4), 0, 1)))))
+        end,
+    }
+end
+
+return v2

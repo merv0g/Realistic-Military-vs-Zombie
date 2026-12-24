@@ -1,0 +1,160 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GroundMark
+-- Decompile time: 5.48 ms
+
+local u4 = Color3.fromRGB(44, 37, 31)
+local v1 = {}
+local u7 = RaycastParams.new()
+u7.FilterType = Enum.RaycastFilterType.Exclude
+u7.IgnoreWater = false
+
+local function solid(a1) -- Line: 18; types: a1: userdata
+    if a1.Material == Enum.Material.Water then
+        return false
+    end
+
+    local v1 = a1.Instance:IsA("BasePart")
+        and a1.Instance.Material == Enum.Material.Water
+
+    return not v1
+end
+
+function v1.Fit(a1, a2, a3) -- Line: 23; upvalues: u7 (val); types: a1: vector, a2: number, a3: table
+    u7.FilterDescendantsInstances = a3
+    local v1 = workspace:Raycast(a1 + Vector3.new(0, 4, 0), Vector3.new(0, -16, 0), u7)
+
+    if v1 and not (v1.Normal.Y < 0.8) then
+        local v2, v3
+
+        if v1.Material ~= Enum.Material.Water then
+            v3 = v1.Instance:IsA("BasePart")
+                and v1.Instance.Material == Enum.Material.Water
+            v2 = not v3
+        else
+            v2 = false
+        end
+
+        if v2 then
+            local v4, v5, v6, v7
+            v2 = a2
+
+            while a2 * 0.45 <= v2 do
+                v3 = true
+
+                for i = 0, 7 do
+                    v7 = i / 8 * 3.141592653589793 * 2
+                    v4 = v1.Position
+                        + Vector3.new(math.cos(v7), 0, (math.sin(v7))) * v2
+                    v7 = workspace:Raycast(v4 + Vector3.new(0, 4, 0), Vector3.new(0, -9, 0), u7)
+
+                    if v7 then
+                        if v7.Material ~= Enum.Material.Water then
+                            v6 = v7.Instance:IsA("BasePart")
+                                and v7.Instance.Material == Enum.Material.Water
+                            v5 = not v6
+                        else
+                            v5 = false
+                        end
+
+                        if v5
+                            and not (1.6 < (math.abs(v7.Position.Y - v1.Position.Y))) then
+                            continue
+                        end
+                    end
+
+                    v3 = false
+                    break
+                end
+
+                if v3 then
+                    return v1.Position, v1.Normal, v2
+                end
+
+                v2 = v2 * 0.75
+            end
+
+            return nil, nil, nil
+        end
+    end
+
+    return nil, nil, nil
+end
+
+function v1.Mark(a1, a2, a3, a4, a5)
+    -- Line: 42
+    -- upvalues: u4 (val)
+    -- types: a1: userdata, a2: vector, a3: vector, a4: number, a5: boolean
+    local v1, v2
+    local Model = Instance.new("Model")
+    Model.Name = "GroundMark"
+    local u35 = (CFrame.fromMatrix(a2, a3, (if not ((math.abs(a3.Y)) < 0.95) then Vector3.new(1, 0, 0) else Vector3.new(0, 1, 0)):Cross(a3).Unit))
+        * CFrame.Angles(math.random() * 3.141592653589793 * 2, 0, 0)
+    local u40 = 0.8 + math.random() * 0.4
+    local u41 = 0.03
+
+    local function disc(a1, a2, a3, a4)
+        -- Line: 49
+        -- upvalues: u40 (val), u35 (val), u41 (ref), Model (val)
+        -- types: a1: number, a2: RaycastResult, a3: number, a4: vector?
+        local Part = Instance.new("Part")
+        local Cylinder = Enum.PartType.Cylinder
+        local SmoothPlastic = Enum.Material.SmoothPlastic
+        Part.Shape = Cylinder
+        Part.Material = SmoothPlastic
+        Part.Color = a2
+        Part.Transparency = a3
+        Part.Size = Vector3.new(0.04, a1 * 2, a1 * 2 * u40)
+        Part.CFrame = u35
+            * CFrame.new(u41, (a4 or Vector3.new(0, 0, 0)).Y, (a4 or Vector3.new(0, 0, 0)).Z)
+        Part.Anchored = true
+        Part.CanCollide = false
+        Part.CanQuery = false
+        Part.CanTouch = false
+        Part.CastShadow = false
+        Part.Parent = Model
+        u41 = u41 + 0.025
+    end
+
+    for i = 0, 7 do
+        disc(a4 * (1 - i * 0.7 / 7), u4, 0.87)
+    end
+
+    for j = 1, 10 do
+        v1 = math.random() * 3.141592653589793 * 2
+        v2 = a4 * (0.62 + math.random() * 0.2)
+
+        disc(a4 * (0.2 + math.random() * 0.14), u4, 0.9, (Vector3.new(0, math.cos(v1) * v2, (math.sin(v1)) * v2)))
+    end
+
+    if a5 then
+        local Ground, Part, v3
+        disc(a4 * 0.24, Color3.fromRGB(26, 22, 18), 0.4)
+        disc(a4 * 0.15, Color3.fromRGB(20, 17, 14), 0.45)
+
+        local v4 = math.clamp(a4 / 18, 0.6, 1.4)
+
+        for k = 1, 7 do
+            v2 = k / 7 * 3.141592653589793 * 2 + math.random() * 0.5
+            Part = Instance.new("Part")
+            Part.Size = Vector3.new(0.5 + math.random() * 0.8, 0.25 + math.random() * 0.3, 0.5 + (math.random()) * 0.8)
+                * v4
+            Part.CFrame = (CFrame.new(a2 + Vector3.new(math.cos(v2), 0, (math.sin(v2))) * a4 * (0.32 + math.random() * 0.18)))
+                * CFrame.Angles(math.random() * 0.4, math.random() * 6.3, math.random() * 0.4)
+            v3 = Color3.fromRGB(66 + math.random(0, 14), 58 + math.random(0, 10), 48)
+            Ground = Enum.Material.Ground
+            Part.Color = v3
+            Part.Material = Ground
+            Part.Anchored = true
+            Part.CanCollide = false
+            Part.CanQuery = false
+            Part.CanTouch = false
+            Part.CastShadow = false
+            Part.Parent = Model
+        end
+    end
+
+    Model.Parent = a1
+
+    return Model
+end
+
+return v1

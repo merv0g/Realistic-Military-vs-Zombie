@@ -1,0 +1,199 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.HangarDisplay
+-- Decompile time: 5.67 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Units = require((script.Parent:WaitForChild("CarrierView")):WaitForChild("Units"))
+local RosterConfig = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("RosterConfig"))
+local LocalPlayer = Players.LocalPlayer
+local v1 = {}
+local u46 = nil
+local u47 = false
+
+local function decode(a1) -- Line: 23; upvalues: LocalPlayer (val), HttpService (val); types: a1: string
+    local Attribute = LocalPlayer:GetAttribute(a1)
+    local success, err = pcall(function() -- Line: 25; upvalues: HttpService (upval), Attribute (val)
+        return HttpService:JSONDecode(if type(Attribute) ~= "string" then "{}" else Attribute)
+    end)
+
+    if success and type(err) == "table" then
+        return err
+    end
+
+    return {}
+end
+
+local function block(a1, a2) -- Line: 29; types: a1: userdata, a2: userdata
+    local BoundingBox, BoundingBox_2 = a1:GetBoundingBox()
+    local Part = Instance.new("Part")
+    local v1 = BoundingBox_2 * Vector3.new(0.8500000238418579, 1, 0.8500000238418579)
+    Part.Name = "Block"
+    Part.Size = v1
+    Part.CFrame = BoundingBox
+    Part.Transparency = 1
+    Part.Anchored = true
+    Part.CanCollide = true
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Parent = a2
+end
+
+local function park(a1, a2, a3) -- Line: 37; upvalues: Units (val); types: a1: string, a2: userdata, a3: userdata
+    local v1 = Units.Vehicle(a1)
+
+    if not v1 then
+        return
+    end
+
+    Units.Place(v1, a2)
+
+    v1.Parent = a3
+    local BoundingBox, BoundingBox_2 = v1:GetBoundingBox()
+    local Part = Instance.new("Part")
+    local v2 = BoundingBox_2 * Vector3.new(0.8500000238418579, 1, 0.8500000238418579)
+    Part.Name = "Block"
+    Part.Size = v2
+    Part.CFrame = BoundingBox
+    Part.Transparency = 1
+    Part.Anchored = true
+    Part.CanCollide = true
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.Parent = a3
+end
+
+local function rebuild()
+    -- Line: 45
+    -- upvalues: u47 (ref), u46 (ref), LocalPlayer (val), decode (val), Units (val), RosterConfig (val)
+    u47 = false
+
+    if u46 then
+        u46:ClearAllChildren()
+    end
+
+    if LocalPlayer:GetAttribute("HubState") ~= "WarRoom" then
+        return
+    end
+
+    local CommandBaseLobby = workspace:FindFirstChild("CommandBaseLobby")
+    local Origin = CommandBaseLobby and CommandBaseLobby:FindFirstChild("Origin")
+
+    if Origin and Origin:IsA("BasePart") then
+        local BoundingBox, BoundingBox_2, BoundingBox_3, BoundingBox_4, Formation, Part, Part_2, v1, v2, v3, v4, v5
+
+        if not u46 then
+            u46 = Instance.new("Folder")
+            u46.Name = "HangarDisplay"
+            u46.Parent = workspace
+        end
+
+        local v6 = u46
+        local CFrame_2 = Origin.CFrame
+        local Layout = decode("UnitStorage").Layout or {}
+
+        for i, j in Layout.Air or {} do
+            if type(j) == "string" and j ~= "" then
+                v4 = CFrame_2 * CFrame.new(-33, 0, -38 + (i - 1) * 24)
+                    * CFrame.lookAt(Vector3.new(0, 0, 0), (Vector3.new(0.8199999928474426, 0, 0.5699999928474426)))
+                v5 = Units.Vehicle(j)
+
+                if v5 then
+                    Units.Place(v5, v4)
+
+                    v5.Parent = v6
+                    BoundingBox_3, BoundingBox_4 = v5:GetBoundingBox()
+                    Part_2 = Instance.new("Part")
+                    v3 = BoundingBox_4 * Vector3.new(0.8500000238418579, 1, 0.8500000238418579)
+                    Part_2.Name = "Block"
+                    Part_2.Size = v3
+                    Part_2.CFrame = BoundingBox_3
+                    Part_2.Transparency = 1
+                    Part_2.Anchored = true
+                    Part_2.CanCollide = true
+                    Part_2.CanQuery = false
+                    Part_2.CanTouch = false
+                    Part_2.Parent = v6
+                end
+            end
+        end
+
+        for k, n in Layout.Ground or {} do
+            if type(n) == "string" and n ~= "" then
+                v4 = CFrame_2 * CFrame.new(20, 0, -14 + (k - 1) * 22)
+                    * CFrame.lookAt(Vector3.new(0, 0, 0), (Vector3.new(1, 0, 0)))
+                v5 = Units.Vehicle(n)
+
+                if v5 then
+                    Units.Place(v5, v4)
+
+                    v5.Parent = v6
+                    BoundingBox, BoundingBox_2 = v5:GetBoundingBox()
+                    Part = Instance.new("Part")
+                    v3 = BoundingBox_2 * Vector3.new(0.8500000238418579, 1, 0.8500000238418579)
+                    Part.Name = "Block"
+                    Part.Size = v3
+                    Part.CFrame = BoundingBox
+                    Part.Transparency = 1
+                    Part.Anchored = true
+                    Part.CanCollide = true
+                    Part.CanQuery = false
+                    Part.CanTouch = false
+                    Part.Parent = v6
+                end
+            end
+        end
+
+        local v7 = {}
+
+        for m, i5 in decode("Roster") do
+            if type(i5) == "table" and i5.Id then
+                v7[i5.Id] = i5
+            end
+        end
+
+        local Squad = Layout.Squad or {}
+        local v8 = nil
+        local v9 = nil
+
+        for i6, i7 in Squad, v8, v9 do
+            v5 = v7[i7]
+
+            if v5 then
+                v1 = RosterConfig.Types[v5.UnitType]
+                v2 = {
+                    id = v5.Id,
+                    unit = if not v1 then "Rifleman" else v1.Unit,
+                    n = v5.CurrentMembers or 4,
+                }
+                Formation = Units.Formation
+                v3 = CFrame_2 * CFrame.new(-48 + (i6 - 1) * 16, 0, 131)
+                Formation(v2, v3, i6).Parent = v6
+            end
+        end
+    end
+end
+
+local function queue() -- Line: 80; upvalues: u47 (ref), rebuild (val)
+    if u47 then
+        return
+    end
+
+    u47 = true
+    task.defer(rebuild)
+end
+
+function v1.Init() -- Line: 86; upvalues: LocalPlayer (val), queue (val), u47 (ref), rebuild (val)
+    for i, j in {"HubState", "UnitStorage", "Roster"} do
+        (LocalPlayer:GetAttributeChangedSignal(j)):Connect(queue)
+    end
+
+    if u47 then
+        return
+    end
+
+    u47 = true
+    task.defer(rebuild)
+end
+
+return v1

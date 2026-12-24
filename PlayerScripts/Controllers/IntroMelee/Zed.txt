@@ -1,0 +1,386 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.IntroMelee.Zed
+-- Decompile time: 15.73 ms
+
+local Body = require(script.Parent:WaitForChild("Body"))
+local Cast = require(script.Parent:WaitForChild("Cast"))
+local u16 = {}
+
+local function smooth(a1) -- Line: 14; types: a1: number
+    local v1 = math.clamp(a1, 0, 1)
+    return v1 * v1 * (3 - v1 * 2)
+end
+
+local function wrap(a1) -- Line: 15; types: a1: number
+    return (a1 + 3.141592653589793) % 6.283185307179586 - 3.141592653589793
+end
+
+local u19 = {}
+
+local function prep(a1) -- Line: 18; upvalues: u19 (val); types: a1: table
+    local v1, v2, v3, v4, v5, v6, v7, v8, zero
+    local v9 = u19[a1]
+
+    if v9 then
+        return v9
+    end
+
+    v9 = {}
+    local v10 = #a1
+
+    local function P(a1_2) -- Line: 23; upvalues: a1 (val); types: a1_2: number
+        return Vector2.new(a1[a1_2][2], a1[a1_2][3])
+    end
+
+    for i = 1, v10 do
+        v6 = true
+
+        if i ~= 1 then
+            v8 = Vector2.new(a1[i][2], a1[i][3])
+            v2 = i - 1
+            v6 = (v8 - Vector2.new(a1[v2][2], a1[v2][3])).Magnitude < 0.3
+        end
+
+        v7 = false
+
+        if i < v10 then
+            v2 = i + 1
+            v7 = ((Vector2.new(a1[v2][2], a1[v2][3])) - Vector2.new(a1[i][2], a1[i][3])).Magnitude
+                < 0.3
+        end
+
+        if i == 1 or v6 or v7 then
+            v9[i] = Vector2.zero
+        elseif i ~= v10 then
+            v4 = i + 1
+            v3 = Vector2.new(a1[v4][2], a1[v4][3])
+            v5 = i - 1
+            v1 = (v3 - Vector2.new(a1[v5][2], a1[v5][3]))
+                / (a1[i + 1][1] - a1[i - 1][1])
+            v2 = if a1[i][4] ~= "in" then 1 else 1.4
+            v9[i] = v1 * v2
+        else
+            if a1[v10][4] ~= "in" then
+                zero = Vector2.zero
+            else
+                v3 = Vector2.new(a1[v10][2], a1[v10][3])
+                v5 = v10 - 1
+                zero = (v3 - Vector2.new(a1[v5][2], a1[v5][3]))
+                    / (a1[v10][1] - a1[v10 - 1][1])
+                    * 1.6
+            end
+
+            v9[i] = zero
+        end
+    end
+
+    u19[a1] = v9
+
+    return v9
+end
+
+function u16.Path(a1, a2) -- Line: 39; upvalues: prep (val); types: a1: table, a2: number
+    local v1 = #a1
+
+    if a2 <= a1[1][1] then
+        return a1[1][2], a1[1][3], 0, 0
+    end
+
+    if a1[v1][1] <= a2 then
+        return a1[v1][2], a1[v1][3], 0, 0
+    end
+
+    v1 = prep(a1)
+    local v2 = 1
+
+    while a1[v2 + 1][1] < a2 do
+        v2 = v2 + 1
+    end
+
+    local v3 = a1[v2]
+    local v4 = a1[v2 + 1]
+    local v5 = v4[1] - v3[1]
+    local v6 = (a2 - v3[1]) / v5
+    local v7 = v6 * v6
+    local v8 = v6 * v6 * v6
+    local v9 = 2 * v8 - 3 * v7 + 1
+    local v10 = v8 - 2 * v7 + v6
+    local v11 = -2 * v8 + 3 * v7
+    local v12 = v8 - v7
+    local v13 = 6 * v7 - 6 * v6
+    local v14 = 3 * v7 - 4 * v6 + 1
+    local v15 = -6 * v7 + 6 * v6
+    local v16 = 3 * v7 - 2 * v6
+    local v17 = Vector2.new(v3[2], v3[3])
+    local v18 = Vector2.new(v4[2], v4[3])
+    v8 = v17 * v9 + v1[v2] * (v10 * v5) + v18 * v11
+        + v1[v2 + 1] * (v12 * v5)
+    v12 = (v17 * v13 + v1[v2] * (v14 * v5) + v18 * v15
+        + v1[v2 + 1] * (v16 * v5))
+        / v5
+
+    return v8.X, v8.Y, v12.X, v12.Y
+end
+
+function u16.Make(a1, a2) -- Line: 58; upvalues: Cast (val), u16 (val); types: a1: function, a2: function
+    local v1, v2, v3, v4, v5
+    local v6 = {}
+    local Z = Cast.Z
+    local v7 = nil
+    local v8 = nil
+    local v9, v10 = a1, a2
+
+    for i, j in Z, v7, v8 do
+        v4 = 0
+        v5 = nil
+        v1 = {}
+
+        for k = 0, 600 do
+            v2, v3 = u16.Path(j.path, k * 0.02)
+
+            if v5 then
+                v4 = v4 + (Vector2.new(v2, v3) - v5).Magnitude
+            end
+
+            v5 = Vector2.new(v2, v3)
+            v1[k] = v4
+        end
+
+        v6[i] = v1
+    end
+
+    return {W = v9, ground = v10, arc = v6, falls = {}}
+end
+
+local function feetAt(a1, a2, a3) -- Line: 73; upvalues: u16 (val); types: a3: number
+    local v1, v2, v3, v4 = u16.Path(a2.path, a3)
+    local leap = a2.leap
+
+    if leap and leap.s <= a3 then
+        local v5, v6 = u16.Path(a2.path, leap.s)
+        local v7 = math.min((a3 - leap.s) / leap.dur, 1)
+        v1 = v5 + (leap.to[1] - v5) * v7
+        v2 = v6 + (leap.to[2] - v6) * v7
+        v3 = (leap.to[1] - v5) / leap.dur
+        v4 = (leap.to[2] - v6) / leap.dur
+
+        if v7 >= 1 then
+            v3 = 0
+            v4 = 0
+        end
+
+        v6 = a1.W(v1, 0, v2)
+        v5 = leap.h * 4 * v7 * (1 - v7)
+
+        return (Vector3.new(v6.X, a1.ground(v6) + v5, v6.Z)), (a1.W(v3, 0, v4)) - a1.W(0, 0, 0), v5
+    end
+
+    local v8 = a1.W(v1, 0, v2)
+
+    return (Vector3.new(v8.X, a1.ground(v8), v8.Z)), (a1.W(v3, 0, v4)) - a1.W(0, 0, 0), 0
+end
+
+local function alive(a1, a2, a3, a4)
+    -- Line: 90
+    -- upvalues: Cast (val), feetAt (val), Body (val)
+    -- types: a2: number, a3: number
+    local lean, lean_2, lean_3, nod, v1, v2, v3, v4, v5, v6, v7, v8
+    local v9 = Cast.Z[a2]
+    local v10, v11, v12 = feetAt(a1, v9, a3)
+    local Magnitude = v11.Magnitude
+    local v13 = a4(v9.m, a3)
+    local v14 = Vector3.new(v13.X - v10.X, 0, v13.Z - v10.Z)
+    v13 = if not (0.05 < v14.Magnitude) then 0 else math.atan2(-v14.X, -v14.Z)
+
+    if Magnitude > 0.8 then
+        v1 = (math.atan2(-v11.X, -v11.Z) - v13 + 3.141592653589793) % 6.283185307179586
+            - 3.141592653589793
+        v2 = math.clamp((Magnitude - 0.8) / 3, 0, 1)
+        v13 = v13 + v1 * (v2 * v2 * (3 - v2 * 2))
+    end
+
+    v14 = a1.arc[a2]
+    local v15 = math.clamp(a3 / 0.02, 0, 599)
+    v15 = Body.Gait(v9.key, (v14[v15 // 1] + (v14[v15 // 1 + 1] - v14[v15 // 1]) * (v15 % 1)) * (if v9.key ~= "Runner" then 1.1 else 0.75), math.clamp(Magnitude / 2.5, 0.1, 1), a3, a2 * 0.37 % 1)
+    local acts = v9.acts or {}
+    v2 = nil
+    local v16 = nil
+    local v17, v18 = a3, a2
+
+    for i, j in acts, v2, v16 do
+        if j[1] <= v17 and v17 < j[2] then
+            v1 = (v17 - j[1]) / (j[2] - j[1])
+            v14 = math.sin(3.141592653589793 * v1)
+
+            if j[3] == "snarl" then
+                v15.lean = v15.lean + v14 * 0.25
+                v15.nod = v15.nod
+                    + (math.sin(6.283185307179586 * v1) * 0.9 * v14
+                        + math.sin(v17 * 47) * 0.08 * v14)
+                v15.hy = v15.hy + math.sin(v17 * 23) * 0.12 * v14
+                v5 = v14 * -0.95
+                v6 = v14 * 0.95
+                v15.aL = 1.1
+                v15.aR = 1.2
+                v15.aLz = v5
+                v15.aRz = v6
+            elseif j[3] == "crouch" then
+                lean = v15.lean
+                v7 = math.clamp(v1 * 2, 0, 1)
+                v3 = lean - v7 * v7 * (3 - v7 * 2) * 0.6
+                v6 = math.clamp(v1 * 2, 0, 1)
+                v4 = v6 * v6 * (3 - v6 * 2) * -0.35
+                v15.lean = v3
+                v15.bob = v4
+                v15.aL = -0.3
+                v15.aR = -0.3
+                v15.lL = 0.35
+                v15.lR = -0.45
+            elseif j[3] == "grab" or j[3] == "tackle" then
+                v15.reach = {v9.m, if j[3] ~= "grab" then "torso" else "muzzle"}
+                lean_3 = v15.lean
+                v15.lean = lean_3 - (if j[3] ~= "grab" then 0.85 else 0.3)
+                v15.hy = v15.hy + math.sin(v17 * 26) * 0.25
+                v15.nod = v15.nod - 0.2
+                v15.lL = 0.35
+                v15.lR = -0.5
+            elseif j[3] == "lunge" then
+                lean_2 = v15.lean
+                v6 = math.clamp(v1 * 2, 0, 1)
+                v15.lean = lean_2 - v6 * v6 * (3 - v6 * 2) * 0.9
+                v15.aL = 2.1
+                v15.aR = 2
+                v15.aLz = -0.3
+                v15.aRz = 0.3
+            elseif j[3] == "stagger" then
+                v8 = math.exp(-v1 * 3)
+                v15.lean = v15.lean + v8 * 0.5
+                v15.nod = v15.nod + v8 * 0.6
+                v15.roll = v15.roll + math.sin(v1 * 9) * 0.2 * v8
+                v3 = math.sin(v17 * 15) * 0.4 + 2.3
+                v5 = v8 * -0.9
+                v6 = v8 * 0.7
+                v15.aL = v3
+                v15.aR = 1.6
+                v15.aLz = v5
+                v15.aRz = v6
+                v3 = math.sin(v1 * 7) * 0.45
+                v4 = (math.sin(v1 * 7)) * -0.45
+                v15.lL = v3
+                v15.lR = v4
+            end
+        end
+    end
+
+    if v9.leap and v9.leap.s <= v17 then
+        v15.lean = math.min((v17 - v9.leap.s) / v9.leap.dur, 1) * 0.3 + -1
+        v15.aL = 2.5
+        v15.aR = 2.4
+        v15.aLz = -0.35
+        v15.aRz = 0.35
+        v15.lL = -0.8
+        v15.lR = -0.35
+        v15.nod = 0.35
+    end
+
+    v2 = nil
+    v16 = nil
+
+    for k, n in Cast.SHOTS, v2, v16 do
+        v9 = v17 - n[1]
+
+        if n[3] == v18 and v9 >= 0 and v9 < 0.3 then
+            v3 = (1 - v9 / 0.3) ^ 2
+            v15.lean = v15.lean + 0.35 * v3
+            nod = v15.nod
+            v15.nod = nod + (if not n[4] then 0.4 else 1) * v3
+            v15.aL = v15.aL + 0.6 * v3
+            v15.aR = v15.aR + 0.4 * v3
+        end
+    end
+
+    return (CFrame.new(v10)) * CFrame.Angles(0, v13, 0), v15, v12, v11
+end
+
+function u16.Eval(a1, a2, a3, a4)
+    -- Line: 140
+    -- upvalues: Cast (val), alive (val), Body (val)
+    -- types: a2: number, a3: number
+    local v1, v2, v3, v4
+    local v5 = Cast.Z[a2]
+    local die = v5.die
+
+    if a3 < die.s then
+        v2, v3 = alive(a1, a2, a3, a4)
+        return v2, v3
+    end
+
+    v2 = a1.falls[a2]
+
+    if not v2 then
+        local Unit, v6, v7, v8
+        v3, v4, v8, v6 = alive(a1, a2, die.s - 0.001, a4)
+        _, v7 = v3:ToEulerAnglesYXZ()
+
+        if die.dir == "move" then
+            Unit = if not (0.3 < v6.Magnitude) then v3.LookVector else v6.Unit
+        elseif die.dir ~= "back" then
+            Unit = ((a1.W(die.dir[1], 0, die.dir[2])) - a1.W(0, 0, 0)).Unit
+        else
+            local v9 = a4(v5.m, die.s)
+            v1 = Vector3.new(v3.X - v9.X, 0, v3.Z - v9.Z)
+            Unit = if not (0.05 < v1.Magnitude) then -v3.LookVector else v1.Unit
+        end
+
+        local Unit_2 = Vector3.new(Unit.X, 0, Unit.Z).Unit
+        local Position = v3.Position
+        v2 = {
+            s = 1,
+            t0 = die.s,
+            pos = Vector3.new(Position.X, Position.Y - v8, Position.Z),
+            h = v8,
+            yaw = v7,
+            dir = Unit_2,
+            kind = die.kind,
+            vh = die.vh or 3,
+            vy = die.vy or 0,
+            seed = a2 * 0.37 % 1,
+            ground = a1.ground,
+            from = v4,
+        }
+        a1.falls[a2] = v2
+    end
+
+    v3, v4 = Body.Fall(v2, a3)
+    v2 = a3 - die.s
+
+    if die.head and v2 < 0.6 then
+        v5 = (math.sin((math.min(v2 / 0.06, 1)) * 3.141592653589793 / 2))
+            * math.exp(-v2 * 4)
+        v4.nod = (v4.nod or 0) + v5 * 1.1
+        v4.aL = (v4.aL or 0) + v5 * 0.8
+        v4.aR = (v4.aR or 0) + v5 * 0.6
+    end
+
+    for i, j in Cast.SHOTS do
+        v2 = a3 - j[1]
+
+        if j[3] == a2 then
+            v1 = j[1]
+
+            if die.s < v1 and v2 >= 0 and v2 < 0.35 then
+                v1 = math.exp(-v2 * 12) * 0.5
+                v4.roll = (v4.roll or 0) + v1
+                v4.nod = (v4.nod or 0) + v1
+                v4.aR = (v4.aR or 0) + v1
+            end
+        end
+    end
+
+    return v3, v4
+end
+
+function u16.Chest(a1) -- Line: 184; types: a1: Vector2
+    return (a1 * CFrame.new(0, 3, 0)).Position
+end
+
+return u16

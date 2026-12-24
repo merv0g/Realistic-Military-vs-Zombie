@@ -1,0 +1,525 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.LoadingScreenController.MainMenu
+-- Decompile time: 12.57 ms
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local u20 = Color3.fromRGB(232, 190, 70)
+local u26 = Color3.fromRGB(104, 128, 78)
+local u31 = Color3.fromRGB(205, 214, 196)
+local u32 = {
+    {"COASTAL CITY  (tutorial map)", "Restore", "Coastal City"},
+    {"DOWNTOWN CITY  (procedural)", "City", "Downtown"},
+    {"SUBURB  (procedural)", "Suburb", "Suburb"},
+    {"CONTAINER PORT  (procedural)", "Port", "Container Port"},
+    {"FARMING VILLAGE  (procedural)", "Village", "Farming Village"},
+    {"CANYON  (MapGen, sealable passes)", "Canyon", "Canyon"},
+}
+
+return {
+    Build = function(a1, a2, a3, a4)
+        -- Line: 27
+        -- upvalues: Players (val), RunService (val), ReplicatedStorage (val), u32 (val), u20 (val), u26 (val)
+        -- upvalues: u31 (val)
+        -- types: a1: userdata, a2: userdata, a3: userdata
+        local DevSandboxRequest, Text, TextLabel, UIStroke, action, make, paint, u118, u160, u161, u181, u259, v1, v2,
+            v3, v4, v5, v6
+        local LocalPlayer = Players.LocalPlayer
+
+        if not require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("IsDev")) then
+            return
+        end
+
+        if RunService:IsStudio() then
+            DevSandboxRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("DevSandboxRequest", 15)
+
+            if not DevSandboxRequest then
+                return
+            end
+
+            Text = a3.Text
+
+            function make(a1, a2, a3) -- Line: 33; types: a1: string, a2: table, a3: userdata
+                local v1 = Instance.new(a1)
+
+                for i, j in a2 do
+                    v1[i] = j
+                end
+
+                v1.Parent = a3
+
+                return v1
+            end
+
+            v6 = {
+                BackgroundTransparency = 0.08,
+                BorderSizePixel = 0,
+                AnchorPoint = Vector2.new(0, 1),
+                Position = UDim2.new(0, 24, 1, -24),
+                Size = UDim2.fromOffset(340, #u32 * 34 + 56 + 152 + 34),
+                BackgroundColor3 = Color3.fromRGB(18, 24, 16),
+            }
+            u259 = Instance.new("Frame")
+
+            for i12, i13 in v6 do
+                u259[i12] = i13
+            end
+
+            u259.Parent = a1
+            UIStroke = Instance.new("UIStroke")
+
+            for i14, i15 in {Thickness = 1, Color = u20} do
+                UIStroke[i14] = i15
+            end
+
+            UIStroke.Parent = u259
+            v1 = {
+                Text = "DEV OPTIONS  -  MAP SELECT",
+                TextSize = 15,
+                BackgroundTransparency = 1,
+                Font = Enum.Font.GothamBold,
+                TextColor3 = u20,
+                Position = UDim2.fromOffset(12, 8),
+                Size = UDim2.new(1, -24, 0, 20),
+                TextXAlignment = Enum.TextXAlignment.Left,
+            }
+            u118 = Instance.new("TextLabel")
+
+            for i16, i17 in v1 do
+                u118[i16] = i17
+            end
+
+            u118.Parent = u259
+            v1 = {
+                Text = "Tutorial map (the others are experimental).",
+                TextSize = 11,
+                BackgroundTransparency = 1,
+                Font = Enum.Font.Gotham,
+                TextColor3 = u26,
+                Position = UDim2.fromOffset(12, 28),
+                Size = UDim2.new(1, -24, 0, 14),
+                TextXAlignment = Enum.TextXAlignment.Left,
+            }
+            TextLabel = Instance.new("TextLabel")
+
+            for i18, i19 in v1 do
+                TextLabel[i18] = i19
+            end
+
+            TextLabel.Parent = u259
+            u160 = "Restore"
+            u161 = {}
+
+            function paint()
+                -- Line: 49
+                -- upvalues: LocalPlayer (val), u118 (val), u32 (upval), u160 (ref), u161 (val), a3 (val), Text (val)
+                local v1, v2, v3, v4
+                u118.Text = if not (LocalPlayer:GetAttribute("DevMapBusy") == true) then
+                    "DEV OPTIONS  -  MAP SELECT"
+                else
+                    "DEV OPTIONS  -  BUILDING MAP..."
+                local v5 = nil
+                local v6 = nil
+
+                for i, j in u32, v5, v6 do
+                    v2 = j[2] == u160
+                    v3 = u161[j[2]]
+                    v4 = if not v2 then
+                        Color3.fromRGB(34, 44, 30)
+                    else
+                        Color3.fromRGB(64, 92, 48)
+                    v3.BackgroundColor3 = v4
+                    v3.Text = (if not v2 then "   " else "> ") .. j[1]
+
+                    if v2 then
+                        a3.Text = if j[2] ~= "Restore" then
+                            ("[ START TUTORIAL ON: %s ]"):format((j[3]:upper()))
+                        else
+                            Text
+                    end
+                end
+
+                a3.AutoButtonColor = not v1
+                a3.TextTransparency = if not v1 then 0 else 0.55
+            end
+
+            v2 = nil
+            v3 = nil
+
+            for i20, i21 in u32, v2, v3 do
+                v5 = {
+                    TextSize = 13,
+                    BorderSizePixel = 0,
+                    Text = i21[1],
+                    Font = Enum.Font.GothamBold,
+                    TextColor3 = u31,
+                    TextXAlignment = Enum.TextXAlignment.Left,
+                    BackgroundColor3 = Color3.fromRGB(34, 44, 30),
+                    Position = UDim2.fromOffset(12, 48 + (i20 - 1) * 34),
+                    Size = UDim2.new(1, -24, 0, 30),
+                }
+                v4 = Instance.new("TextButton")
+
+                for i22, i23 in v5 do
+                    v4[i22] = i23
+                end
+
+                v4.Parent = u259
+                u161[i21[2]] = v4
+
+                v4.Activated:Connect(function()
+                    -- Line: 66
+                    -- upvalues: LocalPlayer (val), u160 (ref), i21 (val), DevSandboxRequest (val), paint (val)
+                    if LocalPlayer:GetAttribute("DevMapBusy") ~= true and u160 ~= i21[2] then
+                        u160 = i21[2]
+                        DevSandboxRequest:FireServer("Map", i21[2])
+                        paint()
+                    end
+                end)
+            end
+
+            u181 = #u32 * 34 + 48 + 6
+
+            function action(a1, a2_2, a3, a4_2)
+                -- Line: 74
+                -- upvalues: u20 (upval), u181 (val), u259 (val), a4 (val), a2 (val)
+                -- types: a1: string, a2_2: number, a3: function, a4_2: boolean?
+                local v1 = {
+                    TextSize = 13,
+                    BorderSizePixel = 0,
+                    Text = a1,
+                    Font = Enum.Font.GothamBold,
+                    TextColor3 = u20,
+                    BackgroundColor3 = Color3.fromRGB(34, 44, 30),
+                    Position = UDim2.fromOffset(12, u181 + a2_2 * 38),
+                    Size = UDim2.new(1, -24, 0, 32),
+                }
+                local v2 = Instance.new("TextButton")
+
+                for i, j in v1 do
+                    v2[i] = j
+                end
+
+                v2.Parent = u259
+                local UIStroke = Instance.new("UIStroke")
+
+                for k, n in {Thickness = 1, Color = u20} do
+                    UIStroke[k] = n
+                end
+
+                UIStroke.Parent = v2
+                v2.Activated:Connect(function() -- Line: 78; upvalues: a4 (upval), a4_2 (val), a2 (upval), a3 (val)
+                    if not a4.Pending() then
+                        return
+                    end
+
+                    if not a4_2 then
+                        a2.Enabled = false
+                    end
+
+                    a3()
+                end)
+            end
+
+            action(
+                "PREVIEW MAP  (hides the menu)",
+                0,
+                function() -- Line: 84; upvalues: a4 (val)
+                    if a4.OnPreview then
+                        a4.OnPreview()
+                    end
+                end
+            )
+
+            action(
+                "QUICKSTART  skip mission 1, test loadout",
+                1,
+                function() -- Line: 86; upvalues: a4 (val)
+                    if a4.OnQuickstart then
+                        a4.OnQuickstart()
+                    end
+                end,
+                true
+            )
+
+            action(
+                "TEST OPERATION  pick mission + loadout",
+                2,
+                function() -- Line: 87; upvalues: a4 (val)
+                    if a4.OnTestOp then
+                        a4.OnTestOp()
+                    end
+                end,
+                true
+            )
+
+            action(
+                "QUICKTEST  Do AA mission (Story 3)",
+                3,
+                function() -- Line: 90; upvalues: a4 (val), DevSandboxRequest (val)
+                    if not a4.OnQuickstart then
+                        return
+                    end
+
+                    a4.OnQuickstart()
+
+                    task.spawn(function() -- Line: 93; upvalues: DevSandboxRequest (upval)
+                        task.wait(3)
+                        DevSandboxRequest:FireServer("Campaign", "Story3")
+                    end)
+                end,
+                true
+            )
+
+            ;(LocalPlayer:GetAttributeChangedSignal("DevMapBusy")):Connect(paint)
+            paint()
+
+            return
+        end
+
+        if game.CreatorId ~= 0 and LocalPlayer.UserId == game.CreatorId then
+            DevSandboxRequest = (ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("DevSandboxRequest", 15)
+
+            if not DevSandboxRequest then
+                return
+            end
+
+            Text = a3.Text
+
+            function make(a1, a2, a3) -- Line: 33; types: a1: string, a2: table, a3: userdata
+                local v1 = Instance.new(a1)
+
+                for i, j in a2 do
+                    v1[i] = j
+                end
+
+                v1.Parent = a3
+
+                return v1
+            end
+
+            v6 = {
+                BackgroundTransparency = 0.08,
+                BorderSizePixel = 0,
+                AnchorPoint = Vector2.new(0, 1),
+                Position = UDim2.new(0, 24, 1, -24),
+                Size = UDim2.fromOffset(340, #u32 * 34 + 56 + 152 + 34),
+                BackgroundColor3 = Color3.fromRGB(18, 24, 16),
+            }
+            u259 = Instance.new("Frame")
+
+            for i, j in v6 do
+                u259[i] = j
+            end
+
+            u259.Parent = a1
+            UIStroke = Instance.new("UIStroke")
+
+            for k, n in {Thickness = 1, Color = u20} do
+                UIStroke[k] = n
+            end
+
+            UIStroke.Parent = u259
+            v1 = {
+                Text = "DEV OPTIONS  -  MAP SELECT",
+                TextSize = 15,
+                BackgroundTransparency = 1,
+                Font = Enum.Font.GothamBold,
+                TextColor3 = u20,
+                Position = UDim2.fromOffset(12, 8),
+                Size = UDim2.new(1, -24, 0, 20),
+                TextXAlignment = Enum.TextXAlignment.Left,
+            }
+            u118 = Instance.new("TextLabel")
+
+            for m, i5 in v1 do
+                u118[m] = i5
+            end
+
+            u118.Parent = u259
+            v1 = {
+                Text = "Tutorial map (the others are experimental).",
+                TextSize = 11,
+                BackgroundTransparency = 1,
+                Font = Enum.Font.Gotham,
+                TextColor3 = u26,
+                Position = UDim2.fromOffset(12, 28),
+                Size = UDim2.new(1, -24, 0, 14),
+                TextXAlignment = Enum.TextXAlignment.Left,
+            }
+            TextLabel = Instance.new("TextLabel")
+
+            for i6, i7 in v1 do
+                TextLabel[i6] = i7
+            end
+
+            TextLabel.Parent = u259
+            u160 = "Restore"
+            u161 = {}
+
+            function paint()
+                -- Line: 49
+                -- upvalues: LocalPlayer (val), u118 (val), u32 (upval), u160 (ref), u161 (val), a3 (val), Text (val)
+                local v1, v2, v3, v4
+                u118.Text = if not (LocalPlayer:GetAttribute("DevMapBusy") == true) then
+                    "DEV OPTIONS  -  MAP SELECT"
+                else
+                    "DEV OPTIONS  -  BUILDING MAP..."
+                local v5 = nil
+                local v6 = nil
+
+                for i, j in u32, v5, v6 do
+                    v2 = j[2] == u160
+                    v3 = u161[j[2]]
+                    v4 = if not v2 then
+                        Color3.fromRGB(34, 44, 30)
+                    else
+                        Color3.fromRGB(64, 92, 48)
+                    v3.BackgroundColor3 = v4
+                    v3.Text = (if not v2 then "   " else "> ") .. j[1]
+
+                    if v2 then
+                        a3.Text = if j[2] ~= "Restore" then
+                            ("[ START TUTORIAL ON: %s ]"):format((j[3]:upper()))
+                        else
+                            Text
+                    end
+                end
+
+                a3.AutoButtonColor = not v1
+                a3.TextTransparency = if not v1 then 0 else 0.55
+            end
+
+            v2 = nil
+            v3 = nil
+
+            for i8, i9 in u32, v2, v3 do
+                v5 = {
+                    TextSize = 13,
+                    BorderSizePixel = 0,
+                    Text = i9[1],
+                    Font = Enum.Font.GothamBold,
+                    TextColor3 = u31,
+                    TextXAlignment = Enum.TextXAlignment.Left,
+                    BackgroundColor3 = Color3.fromRGB(34, 44, 30),
+                    Position = UDim2.fromOffset(12, 48 + (i8 - 1) * 34),
+                    Size = UDim2.new(1, -24, 0, 30),
+                }
+                v4 = Instance.new("TextButton")
+
+                for i10, i11 in v5 do
+                    v4[i10] = i11
+                end
+
+                v4.Parent = u259
+                u161[i9[2]] = v4
+
+                v4.Activated:Connect(function()
+                    -- Line: 66
+                    -- upvalues: LocalPlayer (val), u160 (ref), i9 (val), DevSandboxRequest (val), paint (val)
+                    if LocalPlayer:GetAttribute("DevMapBusy") ~= true and u160 ~= i9[2] then
+                        u160 = i9[2]
+                        DevSandboxRequest:FireServer("Map", i9[2])
+                        paint()
+                    end
+                end)
+            end
+
+            u181 = #u32 * 34 + 48 + 6
+
+            function action(a1, a2_2, a3, a4_2)
+                -- Line: 74
+                -- upvalues: u20 (upval), u181 (val), u259 (val), a4 (val), a2 (val)
+                -- types: a1: string, a2_2: number, a3: function, a4_2: boolean?
+                local v1 = {
+                    TextSize = 13,
+                    BorderSizePixel = 0,
+                    Text = a1,
+                    Font = Enum.Font.GothamBold,
+                    TextColor3 = u20,
+                    BackgroundColor3 = Color3.fromRGB(34, 44, 30),
+                    Position = UDim2.fromOffset(12, u181 + a2_2 * 38),
+                    Size = UDim2.new(1, -24, 0, 32),
+                }
+                local v2 = Instance.new("TextButton")
+
+                for i, j in v1 do
+                    v2[i] = j
+                end
+
+                v2.Parent = u259
+                local UIStroke = Instance.new("UIStroke")
+
+                for k, n in {Thickness = 1, Color = u20} do
+                    UIStroke[k] = n
+                end
+
+                UIStroke.Parent = v2
+                v2.Activated:Connect(function() -- Line: 78; upvalues: a4 (upval), a4_2 (val), a2 (upval), a3 (val)
+                    if not a4.Pending() then
+                        return
+                    end
+
+                    if not a4_2 then
+                        a2.Enabled = false
+                    end
+
+                    a3()
+                end)
+            end
+
+            action(
+                "PREVIEW MAP  (hides the menu)",
+                0,
+                function() -- Line: 84; upvalues: a4 (val)
+                    if a4.OnPreview then
+                        a4.OnPreview()
+                    end
+                end
+            )
+
+            action(
+                "QUICKSTART  skip mission 1, test loadout",
+                1,
+                function() -- Line: 86; upvalues: a4 (val)
+                    if a4.OnQuickstart then
+                        a4.OnQuickstart()
+                    end
+                end,
+                true
+            )
+
+            action(
+                "TEST OPERATION  pick mission + loadout",
+                2,
+                function() -- Line: 87; upvalues: a4 (val)
+                    if a4.OnTestOp then
+                        a4.OnTestOp()
+                    end
+                end,
+                true
+            )
+
+            action(
+                "QUICKTEST  Do AA mission (Story 3)",
+                3,
+                function() -- Line: 90; upvalues: a4 (val), DevSandboxRequest (val)
+                    if not a4.OnQuickstart then
+                        return
+                    end
+
+                    a4.OnQuickstart()
+
+                    task.spawn(function() -- Line: 93; upvalues: DevSandboxRequest (upval)
+                        task.wait(3)
+                        DevSandboxRequest:FireServer("Campaign", "Story3")
+                    end)
+                end,
+                true
+            )
+
+            ;(LocalPlayer:GetAttributeChangedSignal("DevMapBusy")):Connect(paint)
+            paint()
+        end
+    end,
+}

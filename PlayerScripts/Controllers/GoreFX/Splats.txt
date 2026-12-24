@@ -1,0 +1,243 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GoreFX.Splats
+-- Decompile time: 7.51 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local GoreLowSplatCap = require((game:GetService("ReplicatedStorage").Modules:WaitForChild("GameConfig")):WaitForChild("Perf")).GoreLowSplatCap
+local u37 = CFrame.new(0, -1000, 0)
+local Palette = require(script.Parent:WaitForChild("Palette"))
+local v1 = {}
+local u47 = {}
+local u48 = {}
+local u49 = nil
+local u51 = RaycastParams.new()
+u51.FilterType = Enum.RaycastFilterType.Include
+local u53 = 0
+local u54 = 0
+local u55 = false
+
+local function make() -- Line: 23; upvalues: u37 (val), u49 (ref)
+    local Part = Instance.new("Part")
+    Part.Name = "Blood"
+    local SpecialMesh = Instance.new("SpecialMesh")
+    SpecialMesh.MeshType = Enum.MeshType.Sphere
+    SpecialMesh.Parent = Part
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Material = Enum.Material.SmoothPlastic
+    Part.Reflectance = 0.06
+    Part.CFrame = u37
+    Part.Parent = u49
+
+    return Part
+end
+
+local function take() -- Line: 36; upvalues: u55 (ref), GoreLowSplatCap (val), u48 (val), u47 (val), make (val)
+    if (if not u55 then 160 else GoreLowSplatCap) <= #u48 then
+        return table.remove(u48, 1).p
+    end
+
+    return table.remove(u47) or make()
+end
+
+local function paint(a1, a2, a3, a4, a5, a6)
+    -- Line: 45
+    -- upvalues: u53 (ref), u55 (ref), GoreLowSplatCap (val), u48 (val), u47 (val), make (val), Palette (val)
+    -- upvalues: GamePause (val)
+    -- types: a1: vector, a2: vector, a3: vector, a4: number, a5: number, a6: number
+    local v1 = a3 - a2 * a3:Dot(a2)
+
+    if v1.Magnitude < 0.05 then
+        v1 = a2:Cross((Vector3.new(1, 0, 0)))
+    end
+
+    if v1.Magnitude < 0.05 then
+        v1 = a2:Cross((Vector3.new(0, 0, 1)))
+    end
+
+    local Unit = v1.Unit
+    u53 = u53 + 1
+    local p = if not ((if not u55 then 160 else GoreLowSplatCap) <= #u48) then
+        table.remove(u47) or make()
+    else
+        table.remove(u48, 1).p
+    local v2 = Palette.Splat((math.random()))
+    local refl = (Palette.Get()).refl
+    p.Color = v2
+    p.Reflectance = refl
+    p.Transparency = a6
+    p.Size = Vector3.new(a4, 0.05, a5)
+    p.CFrame = CFrame.fromMatrix(a1 + a2 * (u53 % 12 * 0.005 + 0.04), Unit, a2)
+
+    table.insert(
+        u48,
+        {p = p, t = GamePause.Now(), a = a6, life = if not u55 then 26 else 14}
+    )
+end
+
+local function surface(a1, a2) -- Line: 60; upvalues: u51 (val); types: a1: vector, a2: vector
+    local v1 = workspace:Raycast(a1, a2, u51)
+
+    if v1 then
+        return v1.Position, v1.Normal
+    end
+
+    return nil, nil
+end
+
+function v1.Init(a1, a2) -- Line: 66; upvalues: u49 (ref), u51 (val); types: a1: userdata, a2: userdata?
+    u49 = a1
+    local v1 = {workspace.Terrain}
+
+    if a2 then
+        table.insert(v1, a2)
+    end
+
+    u51.FilterDescendantsInstances = v1
+end
+
+function v1.Pool(a1, a2, a3)
+    -- Line: 73
+    -- upvalues: u55 (ref), u51 (val), Palette (val), paint (val)
+    -- types: a1: vector, a2: number, a3: boolean
+    local Normal, Position, v1, v2
+    u55 = a3
+    local v3 = a1 + Vector3.new(0, 3, 0)
+    local v4 = workspace:Raycast(v3, Vector3.new(-0, -8, -0), u51)
+
+    if not v4 then
+        Position = nil
+        Normal = nil
+    else
+        Position = v4.Position
+        Normal = v4.Normal
+    end
+
+    local v5 = Position or a1
+    local v6 = Normal or Vector3.new(0, 1, 0)
+    v3 = math.random() * 3.141592653589793 * 2
+    v4 = Palette.Get()
+    local v7 = (2.2 + math.random() * 2.2) * a2 * v4.pool
+
+    paint(v5, v6, Vector3.new(math.cos(v3), 0, (math.sin(v3))), v7 * 1.25, v7, 0.08 + math.random() * 0.1)
+
+    for i = 1, if not a3 then v4.streaks else 1 do
+        v1 = v3 + i * 2.1 + math.random()
+        v2 = Vector3.new(math.cos(v1), 0, (math.sin(v1)))
+        v1 = (1.6 + math.random() * 2.2) * a2
+
+        paint(v5 + v2 * (v7 * 0.4 + v1 * 0.6), v6, v2, v1, (0.3 + math.random() * 0.35) * a2, 0.12 + math.random() * 0.15)
+    end
+end
+
+function v1.Wall(a1, a2) -- Line: 89; upvalues: u51 (val), paint (val); types: a1: vector, a2: number
+    local Normal, Position
+    local v1 = math.random() * 3.141592653589793 * 2
+    local v2 = (Vector3.new(math.cos(v1), -0.15, (math.sin(v1)))) * (a2 * 7)
+    local v3 = workspace:Raycast(a1, v2, u51)
+
+    if not v3 then
+        Position = nil
+        Normal = nil
+    else
+        Position = v3.Position
+        Normal = v3.Normal
+    end
+
+    if Position and Normal and not (0.5 < (math.abs(Normal.Y))) then
+        local v4, v5
+        local v6 = (2 + math.random() * 1.8) * a2
+        local v7 = (0.9 + math.random() * 0.7) * a2
+
+        paint(Position, Normal, Vector3.new(-0, -1, -0), v6, v7, 0.1)
+
+        for i = 1, 2 do
+            v6 = Position
+                + (Normal:Cross((Vector3.new(0, 1, 0))).Unit * (math.random() * 2 - 1)
+                    * 1.6
+                    + Vector3.new(0, 1, 0) * (math.random() * 1.4 - 0.4))
+            v4 = 0.5 + math.random() * 0.5
+            v5 = 0.35 + math.random() * 0.25
+
+            paint(v6, Normal, Vector3.new(-0, -1, -0), v4, v5, 0.15)
+        end
+    end
+end
+
+function v1.Drop(a1, a2) -- Line: 101; upvalues: paint (val); types: a1: vector, a2: number
+    local v1 = math.random() * 3.141592653589793 * 2
+    local v2 = Vector3.new(math.cos(v1), 0, (math.sin(v1)))
+
+    paint(a1, Vector3.new(0, 1, 0), v2, a2 * 1.6, a2, 0.15)
+end
+
+function v1.Step(a1) -- Line: 106; upvalues: u54 (ref), u48 (val), u37 (val), u47 (val); types: a1: number
+    local p, p_2, v1, v2, v3, v4
+
+    if a1 - u54 < 0.1 then
+        return
+    end
+
+    u54 = a1
+
+    while true do
+        if not (#u48 > 0) then
+            break
+        end
+
+        v1 = u48[1]
+        v2 = (a1 - v1.t - v1.life) / 5
+
+        if v2 < 0 then
+            break
+        end
+
+        if not (v2 >= 1) then
+            v1.p.Transparency = v1.a + (1 - v1.a) * v2
+            break
+        else
+            table.remove(u48, 1)
+
+            p = v1.p
+            p_2 = v1.p
+            p.CFrame = u37
+            p_2.Transparency = 1
+
+            table.insert(u47, v1.p)
+        end
+    end
+
+    for i = 2, (math.min(#u48, 40)) do
+        v3 = u48[i]
+        v4 = (a1 - v3.t - v3.life) / 5
+
+        if v4 < 0 then
+            break
+        end
+
+        v3.p.Transparency = v3.a + (1 - v3.a) * math.min(v4, 1)
+    end
+end
+
+function v1.Clear() -- Line: 130; upvalues: u48 (val), u37 (val), u47 (val)
+    local p, p_2
+
+    for i, j in u48 do
+        p = j.p
+        p_2 = j.p
+        p.CFrame = u37
+        p_2.Transparency = 1
+
+        table.insert(u47, j.p)
+    end
+
+    table.clear(u48)
+end
+
+function v1.Count() -- Line: 138; upvalues: u48 (val)
+    return #u48
+end
+
+return v1

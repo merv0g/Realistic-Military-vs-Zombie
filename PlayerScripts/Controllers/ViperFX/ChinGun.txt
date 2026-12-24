@@ -1,0 +1,140 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.ViperFX.ChinGun
+-- Decompile time: 3.69 ms
+
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local u15 = {}
+u15.__index = u15
+
+function u15.new(a1) -- Line: 17; upvalues: u15 (val); types: a1: userdata
+    if a1:GetAttribute("UnitType") ~= "AH64E" then
+        return nil
+    end
+
+    a1:WaitForChild("Skin", 5)
+
+    local ChinTurret = a1:FindFirstChild("ChinTurret", true)
+
+    if ChinTurret and ChinTurret:IsA("BasePart") then
+        local Weld, v1
+        local v2 = (CFrame.new(ChinTurret.Position)) * a1:GetPivot().Rotation
+        local v3 = {}
+        local v4 = {"ChinTurret", "M230Barrel", "GunBarrel0"}
+        local v5 = nil
+        local v6 = nil
+        local v7 = a1
+
+        for i, j in v4, v5, v6 do
+            v1 = v7:FindFirstChild(j, true)
+            Weld = if not v1 then nil else v1:FindFirstChildOfClass("Weld")
+
+            if v1 and v1:IsA("BasePart") and Weld and Weld.Part1 == v1 and Weld.Part0 then
+                table.insert(
+                    v3,
+                    {
+                        w = Weld,
+                        c1 = Weld.C1,
+                        base0 = Weld.Part0.CFrame:ToObjectSpace(v2),
+                        off = v2:ToObjectSpace(v1.CFrame),
+                    }
+                )
+            end
+        end
+
+        if #v3 == 0 then
+            return nil
+        end
+
+        return (setmetatable(
+            {
+                yaw = 0,
+                pitch = 0,
+                seen = (-1 / 0),
+                rest = true,
+                m = v7,
+                parts = v3,
+            },
+            u15
+        ))
+    end
+
+    return nil
+end
+
+function u15.Step(a1, a2) -- Line: 35; upvalues: GamePause (val); types: a1: table, a2: number
+    local v1, v2, v3
+    local v4 = GamePause.Dt(a2)
+
+    if v4 <= 0 then
+        return
+    end
+
+    local m = a1.m
+    local Attribute = m:GetAttribute("GunAimT")
+
+    if Attribute ~= a1.stamp then
+        v1 = GamePause.Now()
+        a1.stamp = Attribute
+        a1.seen = v1
+    end
+
+    local Attribute_2 = m:GetAttribute("GunAim")
+    v1 = a1.parts[1]
+    local Part0 = v1.w.Part0
+
+    if not Part0 then
+        return
+    end
+
+    local v5 = 0
+    local v6 = 0
+
+    if typeof(Attribute_2) == "Vector3" then
+        v2 = GamePause.Now() - a1.seen
+
+        if v2 < 1.2 and m:GetAttribute("ViperState") ~= "Destroyed" then
+            v2 = Part0.CFrame * v1.base0
+            v3 = v2:VectorToObjectSpace(Attribute_2 - v2.Position)
+            v5 = math.clamp(math.atan2(-v3.X, -v3.Z), -1.9198621771937625, 1.9198621771937625)
+            v6 = math.clamp(math.atan2(v3.Y, (math.sqrt(v3.X * v3.X + v3.Z * v3.Z))), -0.9948376736367679, 0.19198621771937624)
+        end
+    end
+
+    if a1.rest and v5 == 0 and v6 == 0 then
+        return
+    end
+
+    v2 = v4 * 2.792526803190927
+    v3 = math.min(1, v4 * 7)
+    a1.yaw = a1.yaw + math.clamp((v5 - a1.yaw) * v3, -v2, v2)
+    a1.pitch = a1.pitch + math.clamp((v6 - a1.pitch) * v3, -v2, v2)
+    local v7 = false
+
+    if v5 == 0 then
+        v7 = false
+
+        if v6 == 0 then
+            v7 = false
+
+            if (math.abs(a1.yaw)) < 0.001 then
+                v7 = (math.abs(a1.pitch)) < 0.001
+            end
+        end
+    end
+
+    a1.rest = v7
+
+    if a1.rest then
+        a1.yaw = 0
+        a1.pitch = 0
+    end
+
+    v3 = (CFrame.Angles(0, a1.yaw, 0)) * CFrame.Angles(a1.pitch, 0, 0)
+
+    for i, j in a1.parts do
+        if j.w.Parent then
+            j.w.C0 = j.base0 * v3 * j.off * j.c1
+        end
+    end
+end
+
+return u15

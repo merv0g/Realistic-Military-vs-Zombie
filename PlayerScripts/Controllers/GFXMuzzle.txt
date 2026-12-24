@@ -1,0 +1,425 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.GFXMuzzle
+-- Decompile time: 11.15 ms
+
+local Lighting = game:GetService("Lighting")
+local GFXBudget = require(script.Parent:WaitForChild("GFXBudget"))
+local GamePause = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("GamePause"))
+local u28 = {
+    {
+        s = 1,
+        cone = 2,
+        core = 1,
+        puff = 2,
+        wisp = 1,
+        range = 9,
+        cost = 6,
+    },
+    {
+        s = 1.6,
+        cone = 3,
+        core = 1,
+        puff = 3,
+        wisp = 2,
+        range = 13,
+        cost = 9,
+    },
+    {
+        s = 2.2,
+        cone = 3,
+        core = 2,
+        puff = 2,
+        wisp = 1,
+        range = 18,
+        cost = 9,
+    },
+    {
+        s = 3,
+        cone = 4,
+        core = 2,
+        puff = 5,
+        wisp = 4,
+        range = 22,
+        cost = 15,
+    },
+}
+local v1 = {}
+local u34 = {}
+local u35 = 0
+local u36 = nil
+
+local function seq(...) -- Line: 31
+    local v1 = {...}
+    local v2 = {}
+    local v3 = #v1
+
+    for i = 1, v3, 2 do
+        table.insert(v2, (NumberSequenceKeypoint.new(v1[i], v1[i + 1])))
+    end
+
+    return NumberSequence.new(v2)
+end
+
+local function emitter(a1, a2, a3, a4) -- Line: 39; types: a1: userdata, a2: string, a3: userdata, a4: userdata
+    local ParticleEmitter = Instance.new("ParticleEmitter")
+    ParticleEmitter.Texture = "rbxasset://textures/particles/" .. a2
+    ParticleEmitter.Color = a3
+    ParticleEmitter.Transparency = a4
+    ParticleEmitter.Rate = 0
+    ParticleEmitter.EmissionDirection = Enum.NormalId.Front
+    ParticleEmitter.Rotation = NumberRange.new(0, 360)
+    ParticleEmitter.Parent = a1
+
+    return ParticleEmitter
+end
+
+local function holder() -- Line: 48; upvalues: u36 (ref), u34 (val)
+    if u36 and u36.Parent then
+        return u36
+    end
+
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+    local Part = Instance.new("Part")
+    local v1 = CFrame.new()
+    Part.Name = "GFXMuzzleHolder"
+    Part.Size = Vector3.new(1, 1, 1)
+    Part.CFrame = v1
+    Part.Transparency = 1
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Parent = ClientFX
+    u36 = Part
+
+    table.clear(u34)
+
+    return Part
+end
+
+local function slot() -- Line: 62; upvalues: holder (val), u35 (ref), u34 (val), seq (val)
+    local v1 = holder()
+    u35 = u35 % 32 + 1
+    local v2 = u34[u35]
+
+    if v2 and v2.att.Parent then
+        return v2
+    end
+
+    local Attachment = Instance.new("Attachment")
+    Attachment.Parent = v1
+    v1 = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 246, 210)),
+        ColorSequenceKeypoint.new(0.4, Color3.fromRGB(255, 176, 70)),
+        (ColorSequenceKeypoint.new(1, Color3.fromRGB(230, 90, 30))),
+    })
+    local v3 = seq(0, 0, 0.6, 0.3, 1, 1)
+    local v4 = Instance.new("ParticleEmitter")
+    v4.Texture = "rbxasset://textures/particles/fire_main.dds"
+    v4.Color = v1
+    v4.Transparency = v3
+    v4.Rate = 0
+    v4.EmissionDirection = Enum.NormalId.Front
+    v4.Rotation = NumberRange.new(0, 360)
+    v4.Parent = Attachment
+    v4.Orientation = Enum.ParticleOrientation.VelocityParallel
+    v4.LightEmission = 1
+    v4.Brightness = 3
+    v4.Squash = seq(0, -2.6, 1, -1.6)
+    v3 = Vector2.new(9, 9)
+    local v5 = NumberRange.new(-6, 6)
+    v4.SpreadAngle = v3
+    v4.Drag = 14
+    v4.Rotation = v5
+    local v6 = seq(0, 0, 1, 1)
+    v3 = Instance.new("ParticleEmitter")
+    v3.Texture = "rbxasset://textures/particles/explosion01_core_main.dds"
+    v3.Color = v1
+    v3.Transparency = v6
+    v3.Rate = 0
+    v3.EmissionDirection = Enum.NormalId.Front
+    v3.Rotation = NumberRange.new(0, 360)
+    v3.Parent = Attachment
+    local v7 = NumberRange.new(0)
+    v3.LightEmission = 1
+    v3.Brightness = 4
+    v3.Speed = v7
+    v6 = ColorSequence.new(Color3.fromRGB(205, 198, 186))
+    v5 = seq(0, 0.55, 1, 1)
+    v1 = Instance.new("ParticleEmitter")
+    v1.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    v1.Color = v6
+    v1.Transparency = v5
+    v1.Rate = 0
+    v1.EmissionDirection = Enum.NormalId.Front
+    v1.Rotation = NumberRange.new(0, 360)
+    v1.Parent = Attachment
+    v6 = Vector2.new(75, 75)
+    v7 = NumberRange.new(-60, 60)
+    v1.SpreadAngle = v6
+    v1.Drag = 6
+    v1.RotSpeed = v7
+    v5 = ColorSequence.new(Color3.fromRGB(190, 186, 178))
+    v7 = seq(0, 0.7, 1, 1)
+    v6 = Instance.new("ParticleEmitter")
+    v6.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    v6.Color = v5
+    v6.Transparency = v7
+    v6.Rate = 0
+    v6.EmissionDirection = Enum.NormalId.Front
+    v6.Rotation = NumberRange.new(0, 360)
+    v6.Parent = Attachment
+    v6.SpreadAngle = (Vector2.new(20, 20))
+    v6.Drag = 2
+    v6.Acceleration = Vector3.new(0, 2.5, 0)
+    local PointLight = Instance.new("PointLight")
+    PointLight.Color = (Color3.fromRGB(255, 190, 110))
+    PointLight.Shadows = false
+    PointLight.Enabled = false
+    PointLight.Parent = Attachment
+    v2 = {
+        gen = 0,
+        att = Attachment,
+        cone = v4,
+        core = v3,
+        puff = v1,
+        wisp = v6,
+        light = PointLight,
+    }
+    u34[u35] = v2
+
+    return v2
+end
+
+local function size(a1, a2, a3) -- Line: 90; upvalues: seq (val); types: a1: userdata, a2: number, a3: number
+    a1.Size = seq(0, a2, 1, a3)
+end
+
+function v1.Flash(a1, a2, a3)
+    -- Line: 94
+    -- upvalues: GamePause (val), u28 (val), GFXBudget (val), slot (val), seq (val), Lighting (val)
+    -- types: a1: vector, a2: vector, a3: number
+    if GamePause.IsPaused() then
+        return
+    end
+
+    local v1 = u28[math.clamp(a3, 1, #u28)]
+    local v2 = GFXBudget.Low()
+    local Take = GFXBudget.Take
+
+    if not Take(if not v2 then v1.cost else 3, 0.6) then
+        return
+    end
+
+    local u27 = slot()
+    local s = v1.s
+    u27.att.WorldCFrame = CFrame.lookAt(a1, a1 + (if not (0.01 < a2.Magnitude) then Vector3.new(0, 1, 0) else a2))
+    u27.cone.Size = seq(0, 0.95 * s, 1, 0.4 * s)
+    local cone_2 = u27.cone
+    local cone_3 = u27.cone
+    local v3 = NumberRange.new(0.045, 0.075)
+    local v4 = NumberRange.new(18 * s, 32 * s)
+    cone_2.Lifetime = v3
+    cone_3.Speed = v4
+
+    u27.cone:Emit(v1.cone)
+
+    u27.core.Size = seq(0, 0.55 * s, 1, 0.9 * s)
+    u27.core.Lifetime = NumberRange.new(0.03, 0.05)
+
+    u27.core:Emit(v1.core)
+
+    if not v2 then
+        u27.puff.Size = seq(0, 0.35 * s, 1, 1.3 * s)
+        local puff_2 = u27.puff
+        local puff_3 = u27.puff
+        v3 = NumberRange.new(0.25, 0.5)
+        v4 = NumberRange.new(3 * s, 7 * s)
+        puff_2.Lifetime = v3
+        puff_3.Speed = v4
+
+        u27.puff:Emit(v1.puff)
+
+        u27.wisp.Size = seq(0, 0.3 * s, 1, 1.6 * s)
+        local wisp_2 = u27.wisp
+        local wisp_3 = u27.wisp
+        v3 = NumberRange.new(0.8, 1.5)
+        v4 = NumberRange.new(0.5 * s, 1.5 * s)
+        wisp_2.Lifetime = v3
+        wisp_3.Speed = v4
+
+        u27.wisp:Emit(v1.wisp)
+    end
+
+    if not v2 then
+        local ClockTime = Lighting.ClockTime
+        local v5 = if ClockTime < 6.4 then 1.9 else if not (ClockTime > 17.6) then 1 else 1.9
+        u27.gen = u27.gen + 1
+        local gen = u27.gen
+        local light = u27.light
+        local light_2 = u27.light
+        local light_3 = u27.light
+        local v6 = v1.range * v5
+        local v7 = v5 * 3
+        light.Range = v6
+        light_2.Brightness = v7
+        light_3.Enabled = true
+
+        GamePause.Delay(
+            a3 * 0.012 + 0.05,
+            function() -- Line: 123; upvalues: u27 (val), gen (val)
+                if u27.gen == gen then
+                    u27.light.Enabled = false
+                end
+            end
+        )
+    end
+end
+
+function v1.Cannon(a1, a2)
+    -- Line: 130
+    -- upvalues: GamePause (val), GFXBudget (val), Lighting (val), seq (val)
+    -- types: a1: vector, a2: vector
+    local ClientFX = workspace:FindFirstChild("ClientFX") or workspace
+
+    if GamePause.IsPaused() then
+        return
+    end
+
+    local v1 = (GFXBudget.Grant(70, 3)) * GFXBudget.Scale()
+    local Unit = if not (0.01 < a2.Magnitude) then Vector3.new(0, 0, 1) else a2.Unit
+    local Part = Instance.new("Part")
+    local v2 = CFrame.lookAt(a1, a1 + Unit)
+    Part.Size = Vector3.new(1, 1, 1)
+    Part.CFrame = v2
+    Part.Transparency = 1
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.CanQuery = false
+    Part.CanTouch = false
+    Part.CastShadow = false
+    Part.Parent = ClientFX
+
+    GamePause.Delay(
+        4.5,
+        function() -- Line: 139; upvalues: Part (val)
+            Part:Destroy()
+        end
+    )
+
+    local ClockTime = Lighting.ClockTime
+    local PointLight = Instance.new("PointLight")
+    v2 = Color3.fromRGB(255, 186, 100)
+    local v3 = if ClockTime < 6.4 then 45 else if not (ClockTime > 17.6) then 30 else 45
+    PointLight.Color = v2
+    PointLight.Range = v3
+    PointLight.Brightness = 8
+    PointLight.Shadows = false
+    PointLight.Parent = Part
+
+    GamePause.Delay(
+        0.09,
+        function() -- Line: 144; upvalues: PointLight (val)
+            PointLight.Enabled = false
+        end
+    )
+
+    local v4 = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 248, 220)),
+        ColorSequenceKeypoint.new(0.35, Color3.fromRGB(255, 160, 60)),
+        (ColorSequenceKeypoint.new(1, Color3.fromRGB(140, 50, 20))),
+    })
+
+    local function e(a1, a2, a3, a4, a5, a6, a7, a8)
+        -- Line: 146
+        -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: userdata, a6: userdata, a7: userdata
+        -- types: a8: number
+        local ParticleEmitter = Instance.new("ParticleEmitter")
+        ParticleEmitter.Texture = "rbxasset://textures/particles/" .. a2
+        ParticleEmitter.Color = a3
+        ParticleEmitter.Size = a4
+        ParticleEmitter.Transparency = a5
+        ParticleEmitter.Lifetime = a6
+        ParticleEmitter.Speed = a7
+        local v1 = Vector2.new(a8, a8)
+        local Front = Enum.NormalId.Front
+        local v2 = NumberRange.new(0, 360)
+        ParticleEmitter.SpreadAngle = v1
+        ParticleEmitter.EmissionDirection = Front
+        ParticleEmitter.Rate = 0
+        ParticleEmitter.Rotation = v2
+        ParticleEmitter.RotSpeed = NumberRange.new(-40, 40)
+        ParticleEmitter.Parent = a1
+
+        return ParticleEmitter
+    end
+
+    v3 = e(Part, "fire_main.dds", v4, seq(0, 2.4, 0.4, 3.6, 1, 1.5), seq(0, 0, 0.6, 0.3, 1, 1), NumberRange.new(0.08, 0.16), NumberRange.new(40, 80), 10)
+    local VelocityParallel = Enum.ParticleOrientation.VelocityParallel
+    local v5 = seq(0, -1.8, 1, -1)
+    v3.Orientation = VelocityParallel
+    v3.Squash = v5
+    v3.LightEmission = 1
+    v3.Drag = 12
+    v3.Rotation = NumberRange.new(-8, 8)
+
+    v3:Emit(6)
+
+    v3 = e(Part, "explosion01_core_main.dds", v4, seq(0, 4, 1, 7), seq(0, 0, 1, 1), NumberRange.new(0.06, 0.09), NumberRange.new(0, 2), 0)
+    v3.LightEmission = 1
+    v3.Brightness = 5
+
+    v3:Emit(2)
+
+    if v1 <= 0 then
+        return
+    end
+
+    for i = 1, 6 do
+        v3 = Instance.new("Attachment")
+        v3.CFrame = (CFrame.Angles(0, 0, i * 3.141592653589793 / 3))
+            * CFrame.Angles(0, 1.5707963267948966, 0)
+        v3.Parent = Part
+        v4 = e(v3, "smoke_main.dds", ColorSequence.new(Color3.fromRGB(214, 206, 192), Color3.fromRGB(160, 154, 144)), seq(0, 1.2, 1, 5), seq(0, 0.25, 0.5, 0.55, 1, 1), NumberRange.new(0.5, 1.1), NumberRange.new(16, 28), 25)
+        v4.Drag = 6
+
+        v4:Emit((math.max(1, (math.floor(2 * v1 + 0.5)))))
+    end
+
+    local v6 = e(Part, "smoke_main.dds", ColorSequence.new(Color3.fromRGB(200, 194, 182), Color3.fromRGB(150, 146, 138)), seq(0, 2, 1, 9), seq(0, 0.3, 0.5, 0.6, 1, 1), NumberRange.new(1.8, 3.2), NumberRange.new(6, 18), 30)
+    v6.Drag = 2.5
+    v6.Acceleration = Vector3.new(0, 1.5, 0)
+
+    v6:Emit((math.ceil(10 * v1)))
+
+    v6 = RaycastParams.new()
+    v6.FilterType = Enum.RaycastFilterType.Exclude
+    v5 = {ClientFX}
+    local v7 = workspace:FindFirstChild("Units")
+
+    if v7 then
+        table.insert(v5, v7)
+    end
+
+    v6.FilterDescendantsInstances = v5
+    v5 = workspace:Raycast(a1, Vector3.new(0, -9, 0), v6)
+
+    if v5 and v5.Material ~= Enum.Material.Water then
+        local v8
+        v6 = v5.Position + Vector3.new(0, 0.4000000059604645, 0)
+
+        for j = 1, 8 do
+            v7 = Instance.new("Attachment")
+            v7.CFrame = CFrame.Angles(0, j * 3.141592653589793 / 4, 0)
+            v7.Parent = Part
+            v7.WorldPosition = v6
+            v8 = e(v7, "smoke_main.dds", ColorSequence.new(Color3.fromRGB(168, 152, 124), Color3.fromRGB(126, 116, 100)), seq(0, 1.5, 1, 6), seq(0, 0.4, 0.6, 0.7, 1, 1), NumberRange.new(0.9, 1.8), NumberRange.new(14, 26), 14)
+            v8.Drag = 3.5
+            v8.Acceleration = Vector3.new(0, 1.2000000476837158, 0)
+
+            v8:Emit((math.max(1, (math.floor(2 * v1 + 0.5)))))
+        end
+    end
+end
+
+return v1

@@ -1,0 +1,360 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.CampStart
+-- Decompile time: 26.41 ms
+
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local Art = require(script.Parent:WaitForChild("Art"))
+local Icons = require((script.Parent:WaitForChild("Landing")):WaitForChild("Icons"))
+local Campaign = require(script.Parent:WaitForChild("Campaign"))
+local CampHall = require(script.Parent:WaitForChild("CampHall"))
+local Cols = require(script:WaitForChild("Cols"))
+local CampConfirm = require(script.Parent:WaitForChild("CampConfirm"))
+local C = UI.C
+local fromRGB = Color3.fromRGB
+local Right = Enum.TextXAlignment.Right
+local v1 = {}
+
+local function text(a1, a2, a3, a4, a5, a6, a7)
+    -- Line: 21
+    -- upvalues: UI (val)
+    -- types: a1: userdata, a2: string, a3: userdata, a4: userdata, a5: number, a6: UDim2
+    local v1 = UI.Label(a1, a2, a3, a4, a5, a6, nil, a7 or Enum.Font.GothamBold)
+    v1.TextWrapped = true
+
+    return v1
+end
+
+function v1.Build(a1, a2, a3, a4)
+    -- Line: 27
+    -- upvalues: UI (val), C (val), Icons (val), Right (val), CampHall (val), Art (val), Campaign (val), fromRGB (val)
+    -- upvalues: Cols (val), CampConfirm (val)
+    -- types: a1: userdata
+    local GothamBlack, v1, v2
+    local v3 = UI.Frame(a1, "CampStart", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+
+    UI.Label(v3, "LIBERATE AMERICA", UDim2.new(1, -80, 0, 16), UDim2.fromOffset(40, 24), 12, C.Muted, nil, Enum.Font.GothamMedium)
+
+    local v4 = UI.Label(v3, "NEW CAMPAIGN", UDim2.new(1, -400, 0, 48), UDim2.fromOffset(38, 42), 40, C.Text)
+    v4.FontFace = Icons.POSTER
+    v4.TextWrapped = false
+    local u77 = UI.Label(v3, "", UDim2.fromOffset(300, 40), UDim2.new(1, -500, 0, 48), 28, C.Amber, Right)
+    local POSTER = Icons.POSTER
+    u77.Name = "Medals"
+    u77.FontFace = POSTER
+    u77.TextWrapped = false
+
+    UI.Frame(v3, "Rule", UDim2.new(1, -80, 0, 1), UDim2.fromOffset(40, 106), C.Line, 0.85)
+    UI.Label(v3, "COMMANDER", UDim2.fromOffset(300, 14), UDim2.fromOffset(40, 124), 11, C.Muted, nil, Enum.Font.GothamBold)
+    UI.Label(v3, "DIFFICULTY", UDim2.fromOffset(300, 14), UDim2.fromOffset(40, 492), 11, C.Muted, nil, Enum.Font.GothamBold)
+
+    local u159 = UI.Label(v3, "", UDim2.new(1, -80, 0, 16), UDim2.fromOffset(40, 574), 13, C.Text, nil, Enum.Font.GothamBold)
+    u159.TextWrapped = true
+    u159.Name = "Carry"
+    local u196 = UI.Label(v3, "Starting resets War Funds, motor pool and research. Medals, secured research and veterans stay.", UDim2.new(1, -80, 0, 16), UDim2.fromOffset(40, 596), 12, C.Muted, nil, Enum.Font.GothamMedium or Enum.Font.GothamBold)
+    u196.TextWrapped = true
+    u196.Name = "Note"
+
+    require(script.Parent.Parent:WaitForChild("HardcoreToggle")).Attach(v3, UDim2.fromOffset(200, 34), UDim2.fromOffset(40, 620), true)
+
+    local u224 = CampHall.Build(v3)
+    local v5, u231 = Art.Footer(v3, "‹  BACK", "LAUNCH CAMPAIGN  ›")
+
+    v5.Activated:Connect(function() -- Line: 46; upvalues: a3 (val)
+        a3.home()
+    end)
+
+    v5 = Art.Btn(v3, "HALL OF FAME", UDim2.fromOffset(190, 50), UDim2.new(0, 246, 1, -76), false)
+    v5.Name = "HallButton"
+
+    v5.Activated:Connect(function() -- Line: 49; upvalues: u224 (val)
+        u224.Show()
+    end)
+
+    v5 = Art.Btn(v3, "QUICK OPERATION", UDim2.fromOffset(210, 50), UDim2.new(0, 452, 1, -76), false)
+    v5.Name = "QuickButton"
+
+    v5.Activated:Connect(function() -- Line: 52; upvalues: a3 (val)
+        a3.go("WorldMap")
+    end)
+
+    local u284 = {cmd = "Harlan", diff = "Regular"}
+    local u285 = nil
+    local u286 = {}
+    local u287 = {}
+
+    local function owned(a1) -- Line: 58; upvalues: Campaign (upval), u287 (ref); types: a1: string
+        local v1 = Campaign.Cmd[a1]
+        local Commanders = u287.Commanders or {}
+
+        for i, j in Campaign.Cmd.Legacy or {} do
+            if j == a1 and table.find(Commanders, i) then
+                return true
+            end
+        end
+
+        local v2 = true
+
+        if not (v1.Cost <= 0) then
+            v2 = table.find(Commanders, a1) ~= nil
+        end
+
+        return v2
+    end
+
+    local function diffOpen(a1) -- Line: 64; upvalues: Campaign (upval), u287 (ref); types: a1: string
+        local v1 = Campaign.Diff[a1]
+        local v2 = not v1.Hidden
+
+        if v2 then
+            v2 = true
+
+            if v1.Unlock ~= nil then
+                local find = table.find
+                local Unlocked = u287.Unlocked or {}
+                v2 = find(Unlocked, a1) ~= nil
+            end
+        end
+
+        return v2
+    end
+
+    local function paint()
+        -- Line: 69
+        -- upvalues: u285 (ref), u284 (val), Campaign (upval), owned (val), C (upval), u287 (ref), u286 (val)
+        -- upvalues: fromRGB (upval), u77 (val), u196 (val), u159 (val)
+        local Amber, Name, Text, Unlocked, find, v1, v2, v3, v4, v5
+        u285.Paint(
+            u284.cmd,
+            function(a1)
+                -- Line: 70
+                -- upvalues: Campaign (upval), owned (upval), C (upval), u287 (upval)
+                -- types: a1: string
+                local Cost = Campaign.Cmd[a1].Cost
+                local v1 = if not (Cost <= 0) then
+                    if not owned(a1) then ("UNLOCK · %d MEDALS"):format(Cost) else "OWNED"
+                else
+                    "FREE"
+
+                if not owned(a1) and not (Cost <= 0) then
+                    if Cost <= (u287.Medals or 0) then
+                        return v1, C.Amber
+                    end
+
+                    return v1, C.Bad
+                end
+
+                return v1, C.Muted
+            end
+        )
+
+        local v6 = nil
+        local v7 = nil
+
+        for i, j in u286, v6, v7 do
+            v2 = Campaign.Diff[i]
+            v3 = u284.diff == i
+            v5 = Campaign.Diff[i]
+            v4 = not v5.Hidden
+
+            if v4 then
+                v4 = true
+
+                if v5.Unlock ~= nil then
+                    find = table.find
+                    Unlocked = u287.Unlocked or {}
+                    v4 = find(Unlocked, i) ~= nil
+                end
+            end
+
+            Name = v2.Name
+            v1 = if not v2.Hidden then if v4 then "" else "  ·  LOCKED" else "  ·  SOON"
+            j.Text = Name .. v1
+            Amber = if not v3 then C.Panel else C.Amber
+            j.BackgroundColor3 = Amber
+            Text = if not v3 then if not v4 then C.Grey else C.Text else fromRGB(24, 17, 6)
+            j.TextColor3 = Text
+        end
+
+        u77.Text = ("%d ★ MEDALS"):format(u287.Medals or 0)
+        local Secured = u287.Secured or {}
+        local v8 = #Secured
+        local Cadre = u287.Cadre or {}
+        v6 = #Cadre
+        u196.Text = if not (u287.Status == "None") then
+            "Starting resets War Funds, motor pool and research. Medals, secured research and veterans stay."
+        else
+            "Nothing is reset for your first campaign. Later campaigns reset War Funds, motor pool and research."
+        u159.Text = if v7 then
+            "FIRST CAMPAIGN  ·  YOUR HANGAR, SQUADS, RESEARCH AND WAR FUNDS COME WITH YOU"
+        else
+            if v8 + v6 ~= 0 then
+                ("CARRIED OVER  ·  %d RESEARCH  ·  %d VETERAN%s"):format(v8, v6, if v6 ~= 1 then "S" else "")
+            else
+                "NOTHING CARRIED OVER YET"
+    end
+
+    u285 = (Cols.Build(
+        v3,
+        UDim2.new(1, -80, 0, 330),
+        UDim2.fromOffset(40, 144),
+        Campaign.Cmd.Order,
+        function(a1) -- Line: 89; upvalues: Campaign (upval)
+            return Campaign.Cmd[a1]
+        end,
+        function(a1)
+            -- Line: 89
+            -- upvalues: Campaign (upval), owned (val), u287 (ref), a4 (val), u284 (val), paint (val)
+            -- types: a1: string
+            local v1 = Campaign.Cmd[a1]
+
+            if not owned(a1) and (u287.Medals or 0) < v1.Cost then
+                return a4.toast(("%s needs %d medals"):format(v1.Name, v1.Cost))
+            end
+
+            u284.cmd = a1
+            paint()
+        end
+    ))
+
+    for i, j in Campaign.Diff.Order do
+        v1 = UI.Button(v3, "", UDim2.fromOffset(170, 40), UDim2.fromOffset(40 + (i - 1) * 180, 512), C.Panel, 14)
+        v2 = "Diff_" .. j
+        GothamBlack = Enum.Font.GothamBlack
+        v1.Name = v2
+        v1.Font = GothamBlack
+        v1.AutoButtonColor = false
+
+        UI.Corner(v1, 6)
+
+        u286[j] = v1
+        v1.Activated:Connect(function()
+            -- Line: 100
+            -- upvalues: Campaign (upval), j (val), a4 (val), u287 (ref), u284 (val), paint (val)
+            local v1 = Campaign.Diff[j]
+
+            if v1.Hidden then
+                return a4.toast(v1.Name .. " comes in a later update")
+            end
+
+            local v2 = j
+            local v3 = Campaign.Diff[v2]
+            local v4 = not v3.Hidden
+
+            if v4 then
+                v4 = true
+
+                if v3.Unlock ~= nil then
+                    local find = table.find
+                    local Unlocked = u287.Unlocked or {}
+                    v4 = find(Unlocked, v2) ~= nil
+                end
+            end
+
+            if not v4 then
+                local Unlock = v1.Unlock or {}
+                return a4.toast(("%s: reach day %d or win a %s campaign"):format(v1.Name, Unlock.Day or 0, (Campaign.DiffName(Unlock.Won))))
+            end
+
+            u284.diff = j
+            paint()
+        end)
+    end
+
+    local u326 = false
+    local u327 = nil
+
+    local function done(a1, a2)
+        -- Line: 114
+        -- upvalues: u326 (ref), u231 (val), u327 (ref), a4 (val), a3 (val)
+        -- types: a1: boolean, a2: string
+        u326 = false
+        u231.Text = "LAUNCH CAMPAIGN  ›"
+
+        if not a1 and a2 == "CONFIRM" then
+            if not u327.Show() then
+                a4.toast("Could not load the reset warning - try again")
+            end
+
+            return
+        end
+
+        a4.toast(a2)
+
+        if a1 then
+            a3.go("Landing")
+        end
+    end
+
+    u327 = CampConfirm.Build(
+        v3,
+        function(a1, a2, a3)
+            -- Line: 124
+            -- upvalues: u326 (ref), u231 (val), Campaign (upval), done (val)
+            -- types: a1: string, a2: string, a3: string
+            if u326 then
+                return
+            end
+
+            u326 = true
+            u231.Text = "STARTING..."
+
+            Campaign.Ask("Start", a2, a3, done, a1)
+        end
+    )
+
+    u231.Activated:Connect(function()
+        -- Line: 130
+        -- upvalues: u326 (ref), u231 (val), Campaign (upval), u284 (val), done (val)
+        if u326 then
+            return
+        end
+
+        u326 = true
+        u231.Text = "STARTING..."
+
+        Campaign.Ask("Start", u284.diff, u284.cmd, done)
+    end)
+
+    return {
+        frame = v3,
+        Open = function()
+            -- Line: 137
+            -- upvalues: u287 (ref), Campaign (upval), owned (val), u284 (val), a2 (val), u224 (val), u327 (ref)
+            -- upvalues: paint (val)
+            u287 = Campaign.View() or {}
+
+            if not owned(u284.cmd) then
+                u284.cmd = "Harlan"
+            end
+
+            local diff = u284.diff
+            local v1 = Campaign.Diff[diff]
+            local v2 = not v1.Hidden
+
+            if v2 then
+                v2 = true
+
+                if v1.Unlock ~= nil then
+                    local find = table.find
+                    local Unlocked = u287.Unlocked or {}
+                    v2 = find(Unlocked, diff) ~= nil
+                end
+            end
+
+            if not v2 then
+                u284.diff = "Regular"
+            end
+
+            local Hall = u287.Hall or {}
+
+            if #Hall == 0 and not a2.campPicked then
+                u284.diff = "Recruit"
+            end
+
+            u224.Hide()
+            u327.Hide()
+            paint()
+        end,
+    }
+end
+
+return v1

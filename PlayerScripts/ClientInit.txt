@@ -1,0 +1,782 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.ClientInit
+-- Decompile time: 19.86 ms
+
+local Controllers = script.Parent:WaitForChild("Controllers")
+local Boot = require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("Boot"))
+local Run = Boot.Run
+
+Run(
+    "ADGate",
+    function() -- Line: 6; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("ADGate")).Init()
+    end
+)
+
+Run(
+    "ErrorReport",
+    function() -- Line: 7; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("ErrorReport")).Init()
+    end
+)
+
+local LoadingScreenController = require(Controllers:WaitForChild("LoadingScreenController"))
+Run(
+    "LoadingScreen",
+    function() -- Line: 9; upvalues: LoadingScreenController (val)
+        LoadingScreenController.Init()
+    end
+)
+
+Run(
+    "ScenarioSelect",
+    function() -- Line: 10; upvalues: Controllers (val), LoadingScreenController (val)
+        require(Controllers:WaitForChild("ScenarioSelect")).Init(LoadingScreenController)
+    end
+)
+
+local CameraController = require(Controllers:WaitForChild("CameraController"))
+local SelectionController = require(Controllers:WaitForChild("SelectionController"))
+local CommandController = require(Controllers:WaitForChild("CommandController"))
+local PlayerController = require(Controllers:WaitForChild("PlayerController"))
+local WeaponController = require(Controllers:WaitForChild("WeaponController"))
+local VFXController = require(Controllers:WaitForChild("VFXController"))
+local AmbientFXController = require(Controllers:WaitForChild("AmbientFXController"))
+local AnimationController = require(Controllers:WaitForChild("AnimationController"))
+local HUDController = require(Controllers:WaitForChild("HUDController"))
+local RecruitDock = require(Controllers:WaitForChild("RecruitDock"))
+local AirSupportController = require(Controllers:WaitForChild("AirSupportController"))
+local JetPilotController = require(Controllers:WaitForChild("JetPilotController"))
+local JetFX = require(Controllers:WaitForChild("JetFX"))
+local ExplosionFX = require(Controllers:WaitForChild("ExplosionFX"))
+local SampleController = require(Controllers:WaitForChild("SampleController"))
+local ResearchUIController = require(Controllers:WaitForChild("ResearchUIController"))
+local SwarmRenderer = require(Controllers:WaitForChild("SwarmRenderer"))
+local LandingCraftFX = require(Controllers:WaitForChild("LandingCraftFX"))
+local FogOfWarController = require(Controllers:WaitForChild("FogOfWarController"))
+local HQDropFX = require(Controllers:WaitForChild("HQDropFX"))
+local HQ = (workspace:WaitForChild("Map")):WaitForChild("HQ")
+
+Run(
+    "CameraController",
+    function() -- Line: 34; upvalues: CameraController (val), HQ (val)
+        CameraController.Init(HQ.Position)
+    end
+)
+
+Run(
+    "SelectionController",
+    function() -- Line: 35; upvalues: SelectionController (val), CameraController (val)
+        SelectionController.Init(CameraController)
+    end
+)
+
+Run(
+    "CommandController",
+    function() -- Line: 36; upvalues: CommandController (val), CameraController (val), SelectionController (val)
+        CommandController.Init(CameraController, SelectionController)
+    end
+)
+
+Run(
+    "PlayerController",
+    function() -- Line: 37; upvalues: PlayerController (val), CameraController (val), SelectionController (val)
+        PlayerController.Init(CameraController, SelectionController)
+    end
+)
+
+Run(
+    "WeaponController",
+    function() -- Line: 38; upvalues: WeaponController (val), CameraController (val), PlayerController (val)
+        WeaponController.Init(CameraController, PlayerController)
+    end
+)
+
+Run(
+    "VFXController",
+    function() -- Line: 39; upvalues: VFXController (val)
+        VFXController.Init()
+    end
+)
+
+Run(
+    "AmbientFXController",
+    function() -- Line: 40; upvalues: AmbientFXController (val)
+        AmbientFXController.Init()
+    end
+)
+
+Run(
+    "AnimationController",
+    function() -- Line: 41; upvalues: AnimationController (val)
+        AnimationController.Init()
+    end
+)
+
+Run(
+    "HUDController",
+    function() -- Line: 42; upvalues: HUDController (val)
+        HUDController.Init()
+    end
+)
+
+Run(
+    "MissionStore",
+    function() -- Line: 43; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("MissionStore")).Init()
+    end
+)
+
+Run(
+    "AirStrikePreviewUI",
+    function()
+        -- Line: 44
+        -- upvalues: Controllers (val), CameraController (val), SelectionController (val), HUDController (val)
+        require(Controllers:WaitForChild("AirStrikePreviewUI")).Init(CameraController, SelectionController, HUDController)
+    end
+)
+
+Run(
+    "VehicleUI",
+    function()
+        -- Line: 45
+        -- upvalues: Controllers (val), HUDController (val), CameraController (val), SelectionController (val)
+        require(Controllers:WaitForChild("VehicleUI")).Init(HUDController, CameraController, SelectionController)
+    end
+)
+
+Run(
+    "RecruitDock",
+    function() -- Line: 46; upvalues: RecruitDock (val), HUDController (val), CameraController (val)
+        RecruitDock.Init(HUDController, CameraController)
+    end
+)
+
+Run(
+    "AirSupportController",
+    function()
+        -- Line: 47
+        -- upvalues: AirSupportController (val), HUDController (val), CameraController (val), SelectionController (val)
+        AirSupportController.Init(HUDController, CameraController, SelectionController)
+    end
+)
+
+Run(
+    "SquadGroupController",
+    function()
+        -- Line: 48
+        -- upvalues: Controllers (val), HUDController (val), CameraController (val), SelectionController (val)
+        require(Controllers:WaitForChild("SquadGroupController")).Init(HUDController, CameraController, SelectionController)
+    end
+)
+
+Run(
+    "JetPilotController",
+    function() -- Line: 49; upvalues: JetPilotController (val), CameraController (val), SelectionController (val)
+        JetPilotController.Init(CameraController, SelectionController)
+    end
+)
+
+Run(
+    "JetFX",
+    function() -- Line: 50; upvalues: JetFX (val)
+        JetFX.Init()
+    end
+)
+
+Run(
+    "CatapultFX",
+    function() -- Line: 51; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("CatapultFX")).Init()
+    end
+)
+
+Run(
+    "CoopTags",
+    function() -- Line: 52; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("CoopTags")).Init()
+    end
+)
+
+Run(
+    "MPAlpha",
+    function() -- Line: 53; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("MPAlpha")).Init()
+    end
+)
+
+Run(
+    "ExplosionFX",
+    function() -- Line: 54; upvalues: ExplosionFX (val)
+        ExplosionFX.Init()
+    end
+)
+
+Run(
+    "SampleController",
+    function() -- Line: 55; upvalues: SampleController (val), CameraController (val)
+        SampleController.Init(CameraController)
+    end
+)
+
+Run(
+    "ResearchUIController",
+    function() -- Line: 56; upvalues: ResearchUIController (val), HUDController (val), CameraController (val)
+        ResearchUIController.Init(HUDController, CameraController)
+    end
+)
+
+Run(
+    "SwarmRenderer",
+    function() -- Line: 57; upvalues: SwarmRenderer (val)
+        SwarmRenderer.Init()
+    end
+)
+
+Run(
+    "U1FX",
+    function() -- Line: 58; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("U1FX")).Init()
+    end
+)
+
+Run(
+    "U2Panel",
+    function() -- Line: 59; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("U2Panel")).Init()
+    end
+)
+
+Run(
+    "Story3HUD",
+    function() -- Line: 60; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("Story3HUD")).Init()
+    end
+)
+
+Run(
+    "StoryCodex",
+    function() -- Line: 61; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("StoryCodex")).Init()
+    end
+)
+
+Run(
+    "FogOfWarController",
+    function() -- Line: 62; upvalues: FogOfWarController (val)
+        FogOfWarController.Init()
+    end
+)
+
+Run(
+    "HQDropFX",
+    function() -- Line: 63; upvalues: HQDropFX (val)
+        HQDropFX.Init()
+    end
+)
+
+Run(
+    "LandingCraftFX",
+    function() -- Line: 64; upvalues: LandingCraftFX (val), CameraController (val)
+        LandingCraftFX.Init(CameraController)
+    end
+)
+
+Run(
+    "TankFX",
+    function() -- Line: 65; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("TankFX")).Init()
+    end
+)
+
+Run(
+    "TankCrushFX",
+    function() -- Line: 66; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("TankCrushFX")).Init()
+    end
+)
+
+Run(
+    "ShellFX",
+    function() -- Line: 67; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("ShellFX")).Init()
+    end
+)
+
+Run(
+    "ThermoFX",
+    function() -- Line: 67; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("ThermoFX")).Init()
+    end
+)
+
+Run(
+    "CommanderAbilityHUD",
+    function() -- Line: 68; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("CommanderAbilityHUD")).Init()
+    end
+)
+
+Run(
+    "MortarCrewFX",
+    function() -- Line: 69; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("MortarCrewFX")).Init()
+    end
+)
+
+Run(
+    "ShellTypesFX",
+    function() -- Line: 70; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("ShellTypesFX")).Init()
+    end
+)
+
+Run(
+    "ReconFX",
+    function() -- Line: 71; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("ReconFX")).Init()
+    end
+)
+
+Run(
+    "ViperFX",
+    function() -- Line: 72; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("ViperFX")).Init()
+    end
+)
+
+Run(
+    "HeliFlareFX",
+    function() -- Line: 73; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("HeliFlareFX")).Init()
+    end
+)
+
+Run(
+    "ArrivalShots",
+    function() -- Line: 74; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("ArrivalShots")).Init()
+    end
+)
+
+Run(
+    "MissionCine",
+    function() -- Line: 75; upvalues: Controllers (val), CameraController (val)
+        require(Controllers:WaitForChild("MissionCine")).Init(CameraController)
+    end
+)
+
+Run(
+    "ViperPilotController",
+    function() -- Line: 76; upvalues: Controllers (val), CameraController (val)
+        require(Controllers:WaitForChild("ViperPilotController")).Init(CameraController)
+    end
+)
+
+Run(
+    "TutorialController",
+    function() -- Line: 77; upvalues: Controllers (val), CameraController (val), SelectionController (val)
+        require(Controllers:WaitForChild("TutorialController")).Init(CameraController, SelectionController)
+    end
+)
+
+Run(
+    "TutorialBeats",
+    function() -- Line: 78; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("TutorialBeats")).Init()
+    end
+)
+
+Run(
+    "AirborneFX",
+    function() -- Line: 79; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("AirborneFX")).Init()
+    end
+)
+
+Run(
+    "MedicFX",
+    function() -- Line: 80; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("MedicFX")).Init()
+    end
+)
+
+Run(
+    "FirstHints",
+    function() -- Line: 81; upvalues: Controllers (val), CameraController (val), SelectionController (val)
+        require(Controllers:WaitForChild("FirstHints")).Init(CameraController, SelectionController)
+    end
+)
+
+Run(
+    "JetOrdnanceController",
+    function() -- Line: 82; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("JetOrdnanceController")).Init()
+    end
+)
+
+Run(
+    "WarRoomClient",
+    function()
+        -- Line: 83
+        -- upvalues: Controllers (val), LoadingScreenController (val), CameraController (val)
+        -- upvalues: ResearchUIController (val)
+        require(Controllers:WaitForChild("WarRoomClient")).Init(LoadingScreenController, CameraController, ResearchUIController)
+    end
+)
+
+Run(
+    "CallInController",
+    function() -- Line: 84; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("CallInController")).Init()
+    end
+)
+
+Run(
+    "ReaperView",
+    function() -- Line: 85; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("ReaperView")).Init()
+    end
+)
+
+Run(
+    "GamePauseClient",
+    function() -- Line: 85; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("GamePauseClient")).Init()
+    end
+)
+
+Run(
+    "HeatHUD",
+    function() -- Line: 86; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("HeatHUD")).Init()
+    end
+)
+
+Run(
+    "HardcoreTag",
+    function() -- Line: 87; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("HardcoreTag")).Init()
+    end
+)
+
+Run(
+    "AlertHUD",
+    function() -- Line: 88; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("AlertHUD")).Init()
+    end
+)
+
+Run(
+    "B2Offer",
+    function() -- Line: 89; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("B2Offer")).Init()
+    end
+)
+
+Run(
+    "RotaryGunFX",
+    function() -- Line: 90; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("RotaryGunFX")).Init()
+    end
+)
+
+Run(
+    "DeltaLasers",
+    function() -- Line: 90; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("DeltaLasers")).Init()
+    end
+)
+
+Run(
+    "B2StrikeFX",
+    function() -- Line: 91; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("B2StrikeFX")).Init()
+    end
+)
+
+Run(
+    "ArtilleryCrewFX",
+    function() -- Line: 92; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("ArtilleryCrewFX")).Init()
+    end
+)
+
+Run(
+    "PaladinFX",
+    function() -- Line: 92; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("PaladinFX")).Init()
+    end
+)
+
+Run(
+    "HimarsFX",
+    function() -- Line: 93; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("HimarsFX")).Init()
+    end
+)
+
+Run(
+    "NavalGunFX",
+    function() -- Line: 94; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("NavalGunFX")).Init()
+    end
+)
+
+Run(
+    "TomahawkFX",
+    function() -- Line: 95; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("TomahawkFX")).Init()
+    end
+)
+
+Run(
+    "DiscoFX",
+    function() -- Line: 96; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("DiscoFX")).Init()
+    end
+)
+
+Run(
+    "CollapseFX",
+    function() -- Line: 97; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("CollapseFX")).Init()
+    end
+)
+
+Run(
+    "ToppleFX",
+    function() -- Line: 98; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("ToppleFX")).Init()
+    end
+)
+
+Run(
+    "FireFX",
+    function() -- Line: 99; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("FireFX")).Init()
+    end
+)
+
+Run(
+    "MotionFX",
+    function() -- Line: 100; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("MotionFX")).Init()
+    end
+)
+
+Run(
+    "WarAtmosphere",
+    function() -- Line: 101; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("WarAtmosphere")).Init()
+    end
+)
+
+Run(
+    "ImpactMoment",
+    function() -- Line: 102; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("ImpactMoment")).Init()
+    end
+)
+
+Run(
+    "StrikeCam",
+    function() -- Line: 103; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("StrikeCam")).Init()
+    end
+)
+
+Run(
+    "JetStores",
+    function() -- Line: 104; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("JetStores")).Init()
+    end
+)
+
+Run(
+    "ArtilleryAim",
+    function() -- Line: 105; upvalues: Controllers (val), CameraController (val), SelectionController (val)
+        require(Controllers:WaitForChild("ArtilleryAim")).Init(CameraController, SelectionController)
+    end
+)
+
+Run(
+    "FireQueueFX",
+    function() -- Line: 106; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("FireQueueFX")).Init()
+    end
+)
+
+Run(
+    "NavalAim",
+    function() -- Line: 107; upvalues: Controllers (val), CameraController (val), SelectionController (val)
+        require(Controllers:WaitForChild("NavalAim")).Init(CameraController, SelectionController)
+    end
+)
+
+Run(
+    "AmmoAlertIcons",
+    function() -- Line: 108; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("AmmoAlertIcons")).Init()
+    end
+)
+
+if game:GetService("RunService"):IsStudio() then
+    Run(
+        "AgentMute",
+        function() -- Line: 108; upvalues: Controllers (val)
+            require(Controllers:WaitForChild("AgentMute")).Init()
+        end
+    )
+end
+
+Run(
+    "WeatherController",
+    function() -- Line: 109; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("WeatherController")).Init()
+    end
+)
+
+Run(
+    "DefenseHUD",
+    function() -- Line: 110; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("DefenseHUD")).Init()
+    end
+)
+
+Run(
+    "CanyonHUD",
+    function() -- Line: 111; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("CanyonHUD")).Init()
+    end
+)
+
+Run(
+    "ConvoyHUD",
+    function() -- Line: 112; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("ConvoyHUD")).Init()
+    end
+)
+
+Run(
+    "ConvoyOrders",
+    function() -- Line: 113; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("ConvoyOrders")).Init()
+    end
+)
+
+Run(
+    "BombVisuals",
+    function() -- Line: 114; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("BombVisuals")).Init()
+    end
+)
+
+Run(
+    "GoreFX",
+    function() -- Line: 115; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("GoreFX")).Init()
+    end
+)
+
+Run(
+    "NapalmFX",
+    function() -- Line: 116; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("NapalmFX")).Init()
+    end
+)
+
+Run(
+    "Settings",
+    function() -- Line: 117; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("Settings")).Init()
+    end
+)
+
+Run(
+    "SaveStatus",
+    function() -- Line: 117; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("SaveStatus")).Init()
+    end
+)
+
+Run(
+    "SaveTick",
+    function() -- Line: 118; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("SaveTick")).Init()
+    end
+)
+
+Run(
+    "GFXSuite",
+    function() -- Line: 119; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("GFXSuite")).Init()
+    end
+)
+
+Run(
+    "ZombieFX",
+    function() -- Line: 120; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("ZombieFX")).Init()
+    end
+)
+
+Run(
+    "JetShootdown",
+    function() -- Line: 121; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("JetShootdown")).Init()
+    end
+)
+
+task.spawn(function() -- Line: 122; upvalues: Run (val), Controllers (val)
+    Run(
+        "AirSmoothing",
+        function() -- Line: 122; upvalues: Controllers (upval)
+            require(Controllers:WaitForChild("AirSmoothing")).Init()
+        end,
+        (1 / 0)
+    )
+end)
+
+task.spawn(function() -- Line: 123; upvalues: Run (val), Controllers (val)
+    Run(
+        "VeteranCrews",
+        function() -- Line: 123; upvalues: Controllers (upval)
+            require(Controllers:WaitForChild("VeteranCrews")).Init()
+        end,
+        (1 / 0)
+    )
+end)
+
+if require(((game:GetService("ReplicatedStorage")):WaitForChild("Modules")):WaitForChild("IsDev")) then
+    Run(
+        "DevSandboxMenu",
+        function() -- Line: 124; upvalues: Controllers (val), CameraController (val), LoadingScreenController (val)
+            require(Controllers:WaitForChild("DevSandboxMenu")).Init(CameraController, LoadingScreenController)
+        end
+    )
+end
+
+Run(
+    "PhotoMode",
+    function() -- Line: 125; upvalues: Controllers (val)
+        require(Controllers:WaitForChild("PhotoMode")).Init()
+    end
+)
+
+Run(
+    "PingWheel",
+    function() -- Line: 126; upvalues: Controllers (val), CameraController (val)
+        require(Controllers:WaitForChild("PingWheel")).Init(CameraController)
+    end
+)
+
+if require(game:GetService("ReplicatedStorage").Modules.GameConfig:WaitForChild("LeaderboardConfig")).Enabled then
+    Run(
+        "LeaderboardBoards",
+        function() -- Line: 127; upvalues: Controllers (val)
+            require(Controllers:WaitForChild("LeaderboardBoards")).Init()
+        end
+    )
+end
+
+Boot.Finish()

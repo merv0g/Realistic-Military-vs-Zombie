@@ -1,0 +1,171 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.DeltaLasers
+-- Decompile time: 4.07 ms
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Laser = require(((ReplicatedStorage:WaitForChild("Modules")):WaitForChild("GameConfig")):WaitForChild("DeltaInsertConfig")).Laser
+local v1 = {}
+local u26 = {}
+local u27 = 0
+
+local function isDelta(a1) -- Line: 17
+    local v1 = false
+
+    if typeof(a1) == "Instance" then
+        v1 = a1:IsA("Model")
+
+        if v1 then
+            v1 = true
+
+            if a1:GetAttribute("Elite") ~= "DELTA" then
+                v1 = a1:GetAttribute("DeltaRider") == true
+            end
+        end
+    end
+
+    return v1
+end
+
+local function make(a1) -- Line: 21; upvalues: u27 (ref), Laser (val), u26 (val); types: a1: userdata
+    if Laser.Max <= u27 then
+        return nil
+    end
+
+    local TurretGun = a1:FindFirstChild("TurretGun")
+    local Muzzle = TurretGun and TurretGun:FindFirstChild("Muzzle") or a1:FindFirstChild("Muzzle", true)
+
+    if Muzzle and Muzzle:IsA("Attachment") then
+        local v1 = Instance.new("Attachment")
+        v1.Name = "DeltaLaserTip"
+        v1.Parent = workspace.Terrain
+        local Beam = Instance.new("Beam")
+        Beam.Name = "DeltaLaser"
+        Beam.Attachment0 = Muzzle
+        Beam.Attachment1 = v1
+        Beam.Color = ColorSequence.new(Laser.Color)
+        local Width = Laser.Width
+        local Width_2 = Laser.Width
+        Beam.Width0 = Width
+        Beam.Width1 = Width_2
+        local Brightness = Laser.Brightness
+        Beam.LightEmission = 1
+        Beam.LightInfluence = 0
+        Beam.Brightness = Brightness
+        Beam.Transparency = NumberSequence.new(Laser.Transparency)
+        Beam.FaceCamera = true
+        Beam.Segments = 1
+        Beam.Parent = workspace.Terrain
+        u27 = u27 + 1
+        local v2 = {last = 0, beam = Beam, tip = v1}
+        u26[a1] = v2
+
+        return v2
+    end
+
+    return nil
+end
+
+local function drop(a1) -- Line: 44; upvalues: u26 (val), u27 (ref); types: a1: userdata
+    local v1 = u26[a1]
+
+    if not v1 then
+        return
+    end
+
+    v1.beam:Destroy()
+    v1.tip:Destroy()
+
+    u26[a1] = nil
+    u27 = u27 - 1
+end
+
+function v1.Init()
+    -- Line: 52
+    -- upvalues: ReplicatedStorage (val), u26 (val), make (val), RunService (val), u27 (ref), Laser (val)
+    ((ReplicatedStorage:WaitForChild("Remotes")):WaitForChild("BulletTracerEvent")).OnClientEvent:Connect(function(a1)
+        -- Line: 54
+        -- upvalues: u26 (upval), make (upval)
+        local v1, v2
+
+        if typeof(a1) ~= "table" then
+            return
+        end
+
+        local v3 = os.clock()
+        local v4 = nil
+        local v5 = nil
+
+        for i, j in a1, v4, v5 do
+            if typeof(j) == "table" then
+                v2 = j[2]
+
+                if typeof(v2) == "Vector3" then
+                    v2 = j[3]
+                    v1 = false
+
+                    if typeof(v2) == "Instance" then
+                        v1 = v2:IsA("Model")
+
+                        if v1 then
+                            v1 = true
+
+                            if v2:GetAttribute("Elite") ~= "DELTA" then
+                                v1 = v2:GetAttribute("DeltaRider") == true
+                            end
+                        end
+                    end
+
+                    if v1 then
+                        v1 = u26[j[3]] or make(j[3])
+
+                        if v1 then
+                            v1.tip.WorldPosition = j[2]
+                            v1.beam.Enabled = true
+                            v1.last = v3
+                        end
+                    end
+                end
+            end
+        end
+    end)
+
+    local u14 = 0
+    RunService.Heartbeat:Connect(function(a1)
+        -- Line: 69
+        -- upvalues: u14 (ref), u27 (upval), u26 (upval), Laser (upval)
+        -- types: a1: number
+        u14 = u14 + a1
+
+        if not (u14 < 0.2) and u27 ~= 0 then
+            local v1
+            u14 = 0
+            local v2 = os.clock()
+            local v3 = nil
+            local v4 = nil
+
+            for i, j in u26, v3, v4 do
+                if not i.Parent
+                    or not j.beam.Attachment0
+                    or not j.beam.Attachment0:IsDescendantOf(workspace) then
+                    v1 = u26[i]
+
+                    if v1 then
+                        v1.beam:Destroy()
+                        v1.tip:Destroy()
+
+                        u26[i] = nil
+                        u27 = u27 - 1
+                    end
+                elseif j.beam.Enabled then
+                    v1 = v2 - j.last
+
+                    if Laser.Hold < v1 then
+                        j.beam.Enabled = false
+                    end
+                end
+            end
+        end
+    end)
+end
+
+return v1

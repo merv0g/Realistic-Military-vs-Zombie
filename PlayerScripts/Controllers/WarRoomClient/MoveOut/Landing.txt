@@ -1,0 +1,251 @@
+-- Script path: game:GetService("Players").V73Fk.PlayerScripts.Controllers.WarRoomClient.MoveOut.Landing
+-- Decompile time: 13.65 ms
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local Art = require(script.Parent:WaitForChild("Art"))
+local Icons = require(script:WaitForChild("Icons"))
+local Marker = require(script:WaitForChild("Marker"))
+local Card = require(script:WaitForChild("Card"))
+local C = UI.C
+local Right = Enum.TextXAlignment.Right
+local fromRGB = Color3.fromRGB
+local LocalPlayer = Players.LocalPlayer
+
+local function offers() -- Line: 21; upvalues: LocalPlayer (val), HttpService (val)
+    local Attribute = LocalPlayer:GetAttribute("MissionOffers")
+    local success, err = pcall(function() -- Line: 23; upvalues: HttpService (upval), Attribute (val)
+        return HttpService:JSONDecode(Attribute or "[]")
+    end)
+
+    if success and type(err) == "table" then
+        table.sort(
+            err,
+            function(a1, a2) -- Line: 25
+                return (a1.Stars or 1) < (a2.Stars or 1)
+            end
+        )
+        return err
+    end
+
+    return {}
+end
+
+return {
+    Build = function(a1, a2, a3, a4)
+        -- Line: 31
+        -- upvalues: UI (val), C (val), Icons (val), Right (val), Card (val), fromRGB (val), Art (val), offers (val)
+        -- upvalues: Marker (val), LocalPlayer (val)
+        -- types: a1: userdata
+        local v1, v2
+        local u17 = UI.Frame(a1, "Landing", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+        local v3 = UI.Label(u17, "MOVE OUT  //  OPERATIONS MAP", UDim2.new(1, -80, 0, 16), UDim2.fromOffset(40, 24), 12, C.Muted, nil, Enum.Font.GothamMedium)
+        local v4 = UI.Label(u17, "CHOOSE YOUR OPERATION", UDim2.new(1, -400, 0, 48), UDim2.fromOffset(38, 42), 40, C.Text)
+        v4.FontFace = Icons.POSTER
+        v4.TextWrapped = false
+        local u77 = UI.Label(u17, "", UDim2.fromOffset(300, 40), UDim2.new(1, -340, 0, 48), 28, C.Text, Right)
+        local POSTER = Icons.POSTER
+        u77.Name = "Count"
+        u77.FontFace = POSTER
+        u77.TextWrapped = false
+        local v5 = UI.Label(u17, "", UDim2.fromOffset(600, 16), UDim2.new(1, -640, 0, 88), 12, C.Muted, Right, Enum.Font.GothamBold)
+        v5.Name = "CampaignStatus"
+        v5.RichText = true
+        v5.TextWrapped = false
+        v5.Visible = false
+
+        UI.Frame(u17, "Rule", UDim2.new(1, -80, 0, 1), UDim2.fromOffset(40, 106), C.Line, 0.85)
+
+        local v6 = UI.Frame(u17, "MapArea", UDim2.new(1, -(Card.W + 100), 1, -214), UDim2.fromOffset(40, 124), fromRGB(9, 11, 13), 0)
+        UI.Corner(v6, 10)
+        UI.Stroke(v6, C.Line, 1, 0.8)
+
+        local v7 = UI.Frame(v6, "Map", UDim2.new(1, -24, 1, -24), UDim2.fromScale(0.5, 0.5), C.BG, 1)
+        v7.AnchorPoint = Vector2.new(0.5, 0.5)
+        v6 = Instance.new("UIAspectRatioConstraint")
+        v6.AspectRatio = 1.7857142857142858
+        v6.Parent = v7
+        v6 = Art.Image(v7, Art.Maps.Coast, UDim2.fromScale(1, 1), UDim2.new())
+        v6.Name = "Coast"
+        v6.ImageTransparency = 0.15
+        local u217 = require(script:WaitForChild("Campaign")).Build(v7, v3, u77, v5)
+        local u232 = UI.Frame(v7, "Markers", UDim2.fromScale(1, 1), UDim2.new(), C.BG, 1)
+        local u239 = Card.Build(
+            u17,
+            {
+                go = function() -- Line: 56; upvalues: a2 (val), a4 (val), a3 (val)
+                    local zone = a2.zone and a2.offer
+
+                    if not zone then
+                        return a4.toast("Pick an operation on the map first")
+                    end
+
+                    if zone.Locked then
+                        return a4.toast(zone.LockWhy or "Locked")
+                    end
+
+                    if zone._blocked then
+                        return a4.toast(zone._blocked)
+                    end
+
+                    if a4.joint and a4.joint.InParty() then
+                        a3.deploy()
+                        return
+                    end
+
+                    a3.go("SeaForces")
+                end,
+            },
+            a2
+        )
+        v3 = Art.Btn(u17, "‹  WORLD MAP", UDim2.fromOffset(190, 50), UDim2.new(0, 40, 1, -76), false)
+        v3.Name = "FooterLeft"
+
+        v3.Activated:Connect(function() -- Line: 66; upvalues: a3 (val)
+            a3.go("WorldMap")
+        end)
+
+        require(script:WaitForChild("Abandon")).Build(u17, a3, a4)
+
+        v3 = UI.Frame(u17, "Legend", UDim2.fromOffset(470, 22), UDim2.new(0, 256, 1, -62), C.BG, 1)
+
+        for i, j in Icons.MODES do
+            v1 = (i - 1) * 118
+            Icons.Icon(v3, j, 16, C.Muted, UDim2.fromOffset(v1, 3))
+
+            v2 = UI.Label(v3, Icons.WORD[j], UDim2.fromOffset(92, 14), UDim2.fromOffset(v1 + 22, 4), 11, C.Muted, nil, Enum.Font.GothamBold)
+            v2.TextWrapped = false
+        end
+
+        local u305 = {}
+        local u306 = {}
+        local u307 = nil
+
+        local function select(a1, a2_2)
+            -- Line: 78
+            -- upvalues: u307 (ref), a2 (val), u305 (ref), u239 (val)
+            -- types: a2_2: boolean?
+            local Select, v1
+
+            if a2_2
+                and a1
+                and a1.NoCarrier == true
+                and not a1.Locked
+                and a1.Key ~= u307 then
+                local u33 = (require(game:GetService("ReplicatedStorage").Modules.GameConfig:WaitForChild("RadioVoiceConfig")))[if game:GetService("Players").LocalPlayer:GetAttribute("Pass_AerialRefuel") ~= true then "InlandNoCarrier" else "InlandTanker"]
+                pcall(function() -- Line: 81; upvalues: u33 (val)
+                    require((script.Parent.Parent.Parent:WaitForChild("HUDController")):WaitForChild("RadioBanner")).Show(u33.Callsign, u33.Text, u33.Tone, u33.SoundId)
+                end)
+            end
+
+            u307 = if not a1 then nil else a1.Key
+            a2.zone = if not a1 then nil else a1.Key
+            a2.offer = a1
+            local v2 = nil
+            local v3 = nil
+
+            for i, j in u305, v2, v3 do
+                Select = j.Select
+                v1 = false
+
+                if a1 ~= nil then
+                    v1 = i == a1.Key
+                end
+
+                Select(v1)
+            end
+
+            u239.Show(a1)
+        end
+
+        function u217.OnRegion(a1) -- Line: 88; upvalues: u306 (ref), a4 (val), select (val), u217 (val)
+            for i, j in u306 do
+                if j.Region == a1 then
+                    if j.Locked then
+                        a4.toast(j.LockWhy or "Locked")
+                    end
+
+                    return select(j, true)
+                end
+            end
+
+            a4.toast(u217.Info(a1))
+        end
+
+        local function open()
+            -- Line: 93
+            -- upvalues: u232 (val), u305 (ref), offers (upval), u77 (val), u306 (ref), u217 (val), Marker (upval)
+            -- upvalues: a4 (val), select (val), a2 (val)
+            local v1
+            u232:ClearAllChildren()
+
+            u305 = {}
+            local v2 = offers()
+            u77.Text = ("%d OPERATION%s"):format(#v2, if #v2 ~= 1 then "S" else "")
+            u306 = v2
+
+            u217.Refresh(v2)
+
+            local v3 = {}
+            local v4 = nil
+            local v5 = nil
+            local v6 = nil
+            local v7 = nil
+
+            for i, j in v2, v6, v7 do
+                v1 = 0
+
+                for k, n in v3 do
+                    if (math.abs((n.X or 0) - (j.X or 0))) < 70
+                        and (math.abs((n.Y or 0) - (j.Y or 0))) < 45 then
+                        v1 = v1 + 1
+                    end
+                end
+
+                table.insert(v3, j)
+
+                u305[j.Key] = (Marker.Build(
+                    u232,
+                    j,
+                    v1,
+                    function() -- Line: 107; upvalues: j (val), a4 (upval), select (upval)
+                        if j.Locked then
+                            a4.toast(j.LockWhy or "Locked")
+                        end
+
+                        select(j, true)
+                    end
+                ))
+
+                if j.Key == a2.zone then
+                    v4 = j
+                end
+
+                if not v5 and not j.Locked then
+                    v5 = j
+                end
+            end
+
+            select(v4 or v5, v4 == nil)
+        end
+
+        ;(LocalPlayer:GetAttributeChangedSignal("MissionOffers")):Connect(function()
+            -- Line: 116
+            -- upvalues: u17 (val), open (val)
+            if u17.Visible then
+                open()
+            end
+        end)
+
+        ;(LocalPlayer:GetAttributeChangedSignal("CampaignView")):Connect(function()
+            -- Line: 119
+            -- upvalues: u17 (val), open (val)
+            if u17.Visible then
+                open()
+            end
+        end)
+
+        return {frame = u17, Open = open}
+    end,
+}

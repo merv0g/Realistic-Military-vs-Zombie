@@ -1,0 +1,71 @@
+-- Script path: game:GetService("ReplicatedStorage").Modules.GameConfig.CommandVO
+-- Decompile time: 0.73 ms
+
+local u0 = {
+    HugeAt = 9000,
+    D1 = {
+        Speaker = "COMMAND",
+        Tone = "info",
+        Voice = "rbxassetid://117887662517398",
+        Text = "This is a defense mission, Commander. It may seem easy at first - but you wouldn't be the first to underestimate their numbers.",
+    },
+    D4 = {
+        Speaker = "COMMAND",
+        Tone = "negative",
+        Voice = "rbxassetid://125447135339930",
+        Text = "It's starting to get serious now, Commander. Brace yourselves.",
+    },
+    HF = {
+        Speaker = "COMMAND",
+        Tone = "urgent",
+        Voice = "rbxassetid://106351944274354",
+        Text = "Dammit, we made too much noise - a horde is on its way!",
+    },
+    HS = {
+        Speaker = "COMMAND",
+        Tone = "negative",
+        Voice = "rbxassetid://111473599320159",
+        Text = "Not good, Commander. We've drawn the attention of a horde - consider the implications for our operation here.",
+    },
+    HL = {
+        Speaker = "COMMAND",
+        Tone = "urgent",
+        Voice = "rbxassetid://85391475180108",
+        Gain = 0.5,
+        Text = "Goddammit! A massive horde of them is closing in - survival chances slim to none. Fall back, retreat heavily advised!",
+    },
+    AA1 = {
+        Speaker = "COMMAND",
+        Tone = "urgent",
+        Voice = "rbxassetid://122233100278072",
+        Text = "Target identified! Destroy it by any means possible so we can regain air support.",
+    },
+    CV2 = {
+        Speaker = "COMMAND",
+        Tone = "info",
+        Voice = "rbxassetid://72325605433615",
+        Text = "Sending out choppers to pick up the stragglers. Move them to the flares for quick exfil.",
+    },
+    FL1 = {
+        Speaker = "COMMAND",
+        Tone = "info",
+        Voice = "rbxassetid://119897954917427",
+        Text = "Don't beat yourself up, Commander. Failures are to be expected out here. If you've worked yourself into a corner financially, you can always restart the campaign.",
+    },
+    DC = {
+        Speaker = "COMMAND",
+        Tone = "info",
+        Voice = "rbxassetid://83413031554527",
+        Text = "Good work out there. Link up with your fellow commanders on our Discord. Free rewards, codes, and your feedback shapes this war.",
+    },
+}
+
+function u0.Fire(a1, a2, a3) -- Line: 31; upvalues: u0 (val); types: a1: userdata, a2: userdata, a3: string
+    local v1 = u0[a3]
+
+    if type(v1) == "table" and v1.Text then
+        a1:FireClient(a2, v1.Speaker, v1.Text, v1.Tone, v1.Voice, "Normal")
+    end
+end
+
+return u0
